@@ -753,10 +753,11 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
 <summary>The <code>.ini</code> dialect: sections, encodings and untidy files</summary>
 
 - **The dialect is the common one**: a section is a line starting
-  (after any spaces) with `[` and holding a `]`, its name what's between
-  them, ending at the first `]`, and anything after it ignored
-  (`[Video] ; display` is `Video`); a setting is a line `<key>=<value>`, spaces around the `=` and at either end
-  ignored, and a line starting with `;` or `#` a comment. Sections and keys
+  (after any spaces) with `[` and holding a `]`. Its name is what's between
+  them, ending at the first `]`, and anything after it is ignored
+  (`[Video] ; display` is `Video`). A setting is a line `<key>=<value>`,
+  with spaces around the `=` and at either end ignored. A line starting with
+  `;` or `#` is a comment. Sections and keys
   are matched ignoring case, as Windows reads an `.ini`, so
   `--ini=video.width=1280` changes `Width` in `[Video]`; a setting it adds
   is written as the option gives it. Everything the step doesn't change
@@ -764,11 +765,12 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
   changes keeps its line, written `<key>=<value>`, the key as the file
   had it and the line's indent kept. A setting holding a line break (as
   a `${…}` can give it) fails the step.
-- **The file keeps its form**: its line endings (`\r\n`, `\n` or `\r`,
-  as an old Mac file has, the file's first line ending deciding for the
-  lines it adds, each line keeping its own), and its encoding, UTF-8, or UTF-16
-  with a byte-order mark, little- or big-endian, its mark kept (a UTF-8
-  byte-order mark is kept too). Lines it adds follow them, a file whose
+- **The file keeps its form**: its line endings and its encoding. Its line
+  endings are `\r\n`, `\n` or `\r` (as an old Mac file has), each line
+  keeping its own, and the file's first line ending deciding for the lines
+  it adds. Its encoding is UTF-8, or UTF-16 with a byte-order mark, little-
+  or big-endian, its mark kept (a UTF-8 byte-order mark is kept too). Lines
+  it adds follow them, a file whose
   last line has no line ending getting one before them. A new file
   (`--create`) is UTF-8 with `\n`.
 - **Text it can't edit fails the step**: a file with a UTF-32 byte-order
@@ -789,8 +791,10 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
   - **A setting that's missing** is added at the end of the last section
     that matches, after its last setting (before any blank lines and
     comments that end the section), or straight after its `[<name>]` line
-    when it has none; above every section, with none there, it's added
-    after the lines there, before any blank lines ending them. A section
+    when it has none. Above every section (`--ini=.<key>=<value>`), it's
+    added after the last setting there in the same way. With no setting
+    there, it's added after the other lines there (comments and the like),
+    before any blank lines ending them. A section
     added at the file's end has no blank line before it.
   - **A line with no `=` in a section** is kept as it is, and never
     matches a key.
@@ -992,7 +996,7 @@ END
 <summary>Full rules: arguments, the program, stores, which one wins, and launch.json</summary>
 
 - **Its arguments are text**, as a program's are: a word with no `${…}` is
-  its text (`3` is the text `3`), a value read alone that's a number or a
+  its text (`3` is the text `3`). A value read alone that's a number or a
   boolean is written as JSON writes it, a list is one argument for each
   item, and an object is an error.
 - **What it reads is known when planned**, except for `${platform.…}` in an
@@ -1001,8 +1005,8 @@ END
   program's path reading anything known only when reached
   (`LAUNCH Resources/${platform.arch}/dosbox`) fails the plan
   (`known-when-reached`), as a launch that works its program out is a block
-  ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)),
-  and so does an argument reading anything known only when reached except
+  ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)).
+  So does an argument reading anything known only when reached except
   `${platform.…}`, `${store.…}` among them, as it takes no stores (below).
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
   absolute path, a program of the [host](../glossary.md#host)'s**
@@ -1013,11 +1017,10 @@ END
   it is its arguments. It starts
   in the app's `Contents/`, as a `LAUNCH` block's `RUN` does. It takes no
   environment and no stores of its own, except through `/usr/bin/env` as above,
-  which sets variables before starting the program: a program that needs a
-  store's folder, or that
-  writes to the folder it starts in, is started by a `LAUNCH` block's `RUN`,
-  which sets its environment as any shell command can, passes it a store's
-  folder, or starts it there
+  which sets variables before starting the program. A program that needs a
+  store's folder, or that writes to the folder it starts in, is started by a
+  `LAUNCH` block's `RUN`. That `RUN` sets its environment as any shell
+  command can, passes it a store's folder, or starts it there
   ([The block form](#the-block-form)):
 
   ```dockerfile
@@ -1094,11 +1097,11 @@ in the app, the first time only.
 
 - **Its body is the launch context**, the instructions whose signatures take
   it: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
-  `${store.<name>}/…`, as the app isn't written to: [EDIT](#edit)), code instructions that
-  can be used in a launch
-  ([extensions/executable-handlers.md § "Where it can be used"](../extensions/executable-handlers.md#where-it-can-be-used)),
-  `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`, `WHILE` and
-  `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, `MOUNT`,
+  `${store.<name>}/…`, as the app isn't written to: [EDIT](#edit)), and code
+  instructions that can be used in a launch
+  ([extensions/executable-handlers.md § "Where it can be used"](../extensions/executable-handlers.md#where-it-can-be-used)).
+  It also takes `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`,
+  `WHILE` and `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, `MOUNT`,
   `UNMOUNT` and `RUN --mount` of a mount type usable at launch, and `IF`s
   and custom instructions made only of these.
   - **The rest aren't taken there**: `ADD`, every record (`APP`, `LAUNCH`), the
@@ -1527,8 +1530,8 @@ END
   `APP`, `LAUNCH`, an `ON`, or a declaration
   ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
 - **It may change states**, by `SET` or a code instruction's, as the
-  [run order](../glossary.md#run-order) carries on through the end steps:
-  one end step's state is read by those after it, and a `LAUNCH` starts
+  [run order](../glossary.md#run-order) carries on through the end steps.
+  One end step's state is read by those after it, and a `LAUNCH` starts
   from after the last, so it sees the states they leave
   ([states-and-signals.md § "The run order"](states-and-signals.md#the-run-order)).
 - **It's planned like any step**, and the plan lists the end steps after
@@ -1562,12 +1565,12 @@ END
 
 ## REGISTER
 
-Registers a handler for an extension point: a custom instruction
-(`INSTRUCTION`), a way to unpack archives (`UNPACKER`), a kind of path
-(`PATH-SCHEME`), a kind of change `EDIT` makes (`EDITOR`), or a way to run
-a command (`COMMAND-RUNNER`), a kind of mount (`MOUNT-TYPE`), a module's
-command-line tool (`TOOL`), or a kind of thing `ON` can watch
-(`WATCHABLE`). The handler is the block's body or, on one
+Registers a handler for an extension point. The extension points are a
+custom instruction (`INSTRUCTION`), a way to unpack archives (`UNPACKER`), a
+kind of path (`PATH-SCHEME`), and a kind of change `EDIT` makes (`EDITOR`).
+They are also a way to run a command (`COMMAND-RUNNER`), a kind of mount
+(`MOUNT-TYPE`), a module's command-line tool (`TOOL`), and a kind of thing
+`ON` can watch (`WATCHABLE`). The handler is the block's body or, on one
 line, a program at `<path>`. It has inherited scope
 ([extensions/extension-points.md](../extensions/extension-points.md)).
 [`REGISTER KIND`](#register-kind) registers no handler: it declares a kind.
@@ -1896,9 +1899,9 @@ SERVER AS api
   ([blocks-and-scope.md § "Finding a name"](blocks-and-scope.md#finding-a-name)).
   It's declared as the kind of handle the use returns, so whatever the
   caller may declare beside that handle it may have beside the use, and the
-  reverse: `START … AS m` then `MODE AS m` (`MODE` returning a state) is
-  fine, as `START … AS m` then `STATE m` is; `START … AS p` then
-  `SERVE AS p` (`SERVE` returning a process) is `declared-twice`; and a
+  reverse. `START … AS m` then `MODE AS m` (`MODE` returning a state) is
+  fine, as `START … AS m` then `STATE m` is. `START … AS p` then
+  `SERVE AS p` (`SERVE` returning a process) is `declared-twice`. A
   returned signal and a state, or a returned state and a signal, named
   alike are `signal-and-state-share-name`, as declaring them would be.
   A returned param is the handle it was given: `PASS phase AS other` sets
@@ -1908,7 +1911,7 @@ SERVER AS api
 - **`RETURN <name>` takes any statement in the body that makes a
   handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
   or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
-  name, of the kind that use returns (`INNER AS x` then `RETURN x`), so a
+  name, of the kind that use returns (`INNER AS x` then `RETURN x`). So a
   handle of any kind is passed on through any number of instructions.
   A name the body declares as more than one kind of handle (`STATE server` and
   `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
@@ -2006,10 +2009,10 @@ no further into it ([syntax.md](syntax.md)).
   app, as everywhere in a `.wap` file ([syntax.md](syntax.md)), and an absolute path
   is the Mac's. Nothing in the command is rewritten.
 - **A sandbox (`sandbox-exec`) keeps it to the build**: it may read and write
-  the app, its mounts and its temporary folder; read and run the Mac's own
-  system files, what the build may read outside the app, and the programs it
-  uses; reach the network only with `--network=default`; and nothing else,
-  not the person's files
+  the app, its mounts and its temporary folder. It may read and run the Mac's
+  own system files, what the build may read outside the app, and the programs
+  it uses. It may reach the network only with `--network=default`. It may
+  reach nothing else, not the person's files
   ([isolation.md § "RUN's sandbox"](../isolation.md#runs-sandbox)).
 - **`--network=none|default`** says whether the command may reach the
   network, as Docker's `RUN --network` does. `none`, the default, refuses
@@ -2040,9 +2043,9 @@ no further into it ([syntax.md](syntax.md)).
   isn't: `RUN --uses=node cd tools && node build.js`.
 - **Its environment** is a `PATH` of macOS's folders, the folders of the
   search path that are allowed, and those of the programs it uses
-  ([isolation.md § "The search path"](../isolation.md#the-search-path)),
-  `HOME` and `TMPDIR` a temporary folder of its own (removed after the step), and
-  `LANG=en_US.UTF-8`, and nothing of the builder's own.
+  ([isolation.md § "The search path"](../isolation.md#the-search-path)).
+  Its `HOME` and `TMPDIR` are a temporary folder of its own (removed after
+  the step), and it has `LANG=en_US.UTF-8`, and nothing of the builder's own.
 - **A command sets its own environment variables**, as any shell command can:
   start it with `env`, or `export` them first.
 
@@ -2146,14 +2149,14 @@ no further into it ([syntax.md](syntax.md)).
     On a `bind` of anything else, or a `fetch`, it's an error
     (`rebuild-without-store`).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the
-    Mac's, cloned in: one the build may read
-    ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
-    a relative one in the `.wap` file's folder; another stage's
-    (`stage://<stage>/<path>`); a cache or session store's
+    Mac's, cloned in. It may be one the build may read
+    ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app));
+    a relative one is in the `.wap` file's folder. It may be another stage's
+    (`stage://<stage>/<path>`), or a cache or session store's
     (`store://<store>/<path>`), with the store's lock held while the clone
     is in place, as for a mount of the store
-    ([paths.md § "`store://`"](paths.md#store)); or a path scheme's that
-    resolves to one of these.
+    ([paths.md § "`store://`"](paths.md#store)). It may also be a path
+    scheme's that resolves to one of these.
   - **`type=<module>::<name>,…`**: a module's
     [mount type](../glossary.md#mount-type), with settings of its own
     (`type=wine::drive,letter=d,source=${input.disc-1}`), registered with
@@ -2170,11 +2173,11 @@ no further into it ([syntax.md](syntax.md)).
     [`ADD --mirror`](#add)'s are; as the mount always has its `sha256=`,
     it needs nothing more.
 
-  > **Coming from Docker?** Unlike Docker's `RUN --mount`: the target is a path in the app,
-  > relative, and mustn't exist, where Docker's is an absolute path that a
-  > mount may cover; `bind` is a writable clone, so what the step changes
-  > there is thrown away rather than written to the source, and needs no
-  > `rw`; and the types are wrappa's. `store` is close to Docker's `cache`,
+  > **Coming from Docker?** Unlike Docker's `RUN --mount`, the target is a
+  > path in the app, relative, and mustn't exist, where Docker's is an
+  > absolute path that a mount may cover. `bind` is a writable clone, so what
+  > the step changes there is thrown away rather than written to the source,
+  > and it needs no `rw`. The types are wrappa's. `store` is close to Docker's `cache`,
   > but it's named, declared and can outlive the app; `fetch` is wrappa's
   > own; Docker's `secret`, `ssh` and `tmpfs` aren't taken. Docker reads
   > `--mount` as CSV, so a quoted field may hold a comma; wrappa's quotes
@@ -2314,9 +2317,10 @@ SIGNAL progress ON MANUAL TRIGGER
   unarmed, it can't, until something arms it
   ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
   - **With no `PARAM`s, it's armed from its declaration** until the end of
-    its scope: the launch's end, in a launch; in a build, while anything that
-    can see it is built (a top-level one for the whole build, one declared
-    in a stage while that stage and the stages built `FROM` it are). Every
+    its scope. In a launch, that's the launch's end. In a build, it's while
+    anything that can see it is built (a top-level one for the whole build,
+    one declared in a stage while that stage and the stages built `FROM` it
+    are). Every
     stage that can see it hears the same triggers.
   - **With `PARAM`s, it's unarmed until something arms it** with its
     arguments: `RUN --monitor-process`, `START --monitor-process`,
@@ -2719,15 +2723,15 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 <details>
 <summary>Full rules: retention, sharing, keys and locks</summary>
 
-- **`--retention` says how long it lasts, and so where it is**: `keep` (the
-  default) until someone removes it, in Application Support, and never
-  reached by a build, only a launch; `cache` until
-  space is needed, in the caches folder; `session` for the build or launch
+- **`--retention` says how long it lasts, and so where it is**. `keep` (the
+  default) lasts until someone removes it, in Application Support, and is
+  never reached by a build, only a launch. `cache` lasts until space is
+  needed, in the caches folder. `session` lasts for the build or launch
   that made it, in the temporary folder, removed when it ends. A session
   store can't be shared by `key`.
-- **`--shared-by` says which apps share it**: `app-bundle-id` (the
-  default), one for each app id, so every build and copy of an app has the
-  same one; `key`, one for every app that declares the same key: a
+- **`--shared-by` says which apps share it**. `app-bundle-id` (the
+  default) is one for each app id, so every build and copy of an app has the
+  same one. `key` is one for every app that declares the same key: a
   platform module's sign-in, serving every game that imports the module
   with the same account ([Stores](stores.md)). It's the same wherever the
   store is declared: an app's `.wap` file, a module or an instruction's body.
@@ -3116,11 +3120,11 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   another statement is `wrong-context`.
 - **It's reported where it's given its value**, as an `INPUT` is, with that
   value as its `result`
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)):
-  the built file's own as its top level starts; a custom instruction's at
-  each use, after the use's own events; a module's at its first `USE`; a
-  signal's where a step arms it; a command runner's first among its
-  statements in the `RUN`'s `handled-by`.
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  The built file's own is reported as its top level starts, a custom
+  instruction's at each use, after the use's own events, and a module's at
+  its first `USE`. A signal's is reported where a step arms it, and a
+  command runner's first among its statements in the `RUN`'s `handled-by`.
 - **Without `--option`, it's an argument**, given by position. The
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.
@@ -3152,10 +3156,9 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   stage and a mount have none, so reading one is `wrong-kind`. A stage
   given is named in the body's `stage://<name>/…` paths, where it hides a
   stage of the same name, as the closest `PARAM` is the one read, and the
-  stage given is planned; such a path is never the
-  file's stage of that name, so it's no `stage-cycle` and no need of that
-  stage; and the plan,
-  like a launch, knows each handle by the name it has where it was given.
+  stage given is planned. Such a path is never the file's stage of that
+  name, so it's no `stage-cycle` and no need of that stage. The plan, like
+  a launch, knows each handle by the name it has where it was given.
 - **An option of kind `bool` may be given bare**, `--<name>`, for `true`;
   left out, it's its default, or `false` without one (`--default=true`
   makes it on unless turned off). It may also be given a value,

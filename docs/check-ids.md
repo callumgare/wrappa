@@ -28,7 +28,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `unknown-option`
 
-An option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)); a mount's setting its mount type's signature doesn't have; an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
+An option the instruction doesn't take. For a `RUN` or `START`, it's an option neither the instruction nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount's setting its mount type's signature doesn't have, or an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
 
 <!-- expect: unknown-option -->
 ```dockerfile
@@ -104,7 +104,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `wrong-kind`
 
-A value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type), a launch's watched `store://` path whose `..` leaves its store's folder; a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character; a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from, or a path in the app that leaves it; a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from, or a path in the app that leaves it. It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
 <!-- expect: wrong-kind -->
 ```dockerfile
@@ -327,13 +327,13 @@ END
 
 ## `handler-failed`
 
-An executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, a request not answered within its time limit, a message wrappa doesn't understand or at the wrong time, or exiting with a request unanswered, shown with the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
+An executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, or a request not answered within its time limit. The handler may also send a message wrappa doesn't understand, or one at the wrong time, or exit with a request unanswered. The error shows the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
 
 Reported by `lint`, `plan` or `build` when an executable handler, a program a `REGISTER` names, breaks the protocol, such as a program that isn't a handler at all and never sends `hello`.
 
 ## `handler-unusable`
 
-A registered handler wrappa can't run: not an executable file, a folder that's neither a program nor an artifact bundle (a Swift package's, which wrappa doesn't compile), or an artifact bundle without exactly one artifact, of type `executable`, with a variant for the Mac, or a pinned one with a symlink leading out of it ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)).
+A registered handler wrappa can't run: not an executable file, or a folder that's neither a program nor an artifact bundle (a Swift package's, which wrappa doesn't compile). It's also an artifact bundle without exactly one artifact, of type `executable`, with a variant for the Mac, or a pinned one with a symlink leading out of it ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)).
 
 Reported when a `REGISTER` names a handler that's there, and allowed to be read, which wrappa can't run, such as a plain file that isn't executable.
 
@@ -369,7 +369,7 @@ END
 
 ## `not-one-process-step`
 
-A code instruction's use run as a process (`--monitor-process`), or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process; or such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
+A code instruction's use run as a process (`--monitor-process`), or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process. It's also such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
 
 Reported when an executable handler, asked for a use that's run as a process, answers with no execute step marked as the process, or with more than one.
 
@@ -506,7 +506,7 @@ LAUNCH /usr/bin/true
 
 ## `wrong-context`
 
-An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
+An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
 
 <!-- expect: wrong-context -->
 ```dockerfile
@@ -684,7 +684,7 @@ LAUNCH /usr/bin/true
 
 ## `reserved-option`
 
-A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli.md § "wrappa module"](cli.md#wrappa-module)) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)).
+A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli.md § "wrappa module"](cli.md#wrappa-module)).
 
 <!-- expect: reserved-option -->
 ```dockerfile
@@ -732,7 +732,7 @@ LAUNCH /usr/bin/true
 
 ## `handler-cycle`
 
-A chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)); or a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)).
+A chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)). It's also a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)).
 
 <!-- expect: handler-cycle -->
 ```dockerfile
@@ -776,7 +776,7 @@ LAUNCH /usr/bin/true
 
 ## `bad-name`
 
-A name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)); a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind)); or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as.
+A name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)). It's also a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind)), or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as.
 
 <!-- expect: bad-name -->
 ```dockerfile
@@ -1136,7 +1136,7 @@ LAUNCH MacOS/stay-awake
 
 ## `undeclared-name`
 
-A value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state; a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give; or a path whose scheme no registration names ([wrapp/paths.md § "Paths with a scheme"](wrapp/paths.md#paths-with-a-scheme)).
+A value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state. It's also a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give, or a path whose scheme no registration names ([wrapp/paths.md § "Paths with a scheme"](wrapp/paths.md#paths-with-a-scheme)).
 
 <!-- expect: undeclared-name -->
 ```dockerfile
@@ -1205,7 +1205,7 @@ LAUNCH MacOS/openttd
 
 ## `recursive-instruction`
 
-A custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain; or, for a cycle through a code instruction's steps, found as it's planned, at the use that closes it ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)).
+A custom instruction whose body uses itself, directly or through others. There's one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain. For a cycle through a code instruction's steps, found as it's planned, it's at the use that closes it ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)).
 
 <!-- expect: recursive-instruction -->
 ```dockerfile
@@ -1353,7 +1353,7 @@ LAUNCH MacOS/openttd
 
 ## `too-many-steps`
 
-A plan holding more than 50,000 statements, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes, which wrappa doesn't plan (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)).
+A plan holding more than 50,000 statements, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes. wrappa doesn't plan that many (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)).
 
 <!-- expect: too-many-steps -->
 ```dockerfile
@@ -2586,7 +2586,7 @@ LAUNCH /usr/bin/true
 
 ## `known-when-reached`
 
-A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)), or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}`, or a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)), or a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)), or a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)) ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)).
+A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)). The slot may be a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)). It may be a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached except `${platform.…}`. It may be a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)). It may be a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)). It may be a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
 
 <!-- expect: known-when-reached -->
 ```dockerfile
@@ -2749,7 +2749,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\putty.exe\Mac Driver\ColorDepth=
 
 ## `prefix-not-created`
 
-`WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, `--create` of one that is; a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed); or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Running programs"](modules/wine.md#running-programs), [§ "Windows paths"](modules/wine.md#windows-paths)).
+`WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, or `--create` of one that is. It's also a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed), or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Running programs"](modules/wine.md#running-programs), [§ "Windows paths"](modules/wine.md#windows-paths)).
 
 <!-- expect: prefix-not-created -->
 ```dockerfile

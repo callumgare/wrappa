@@ -56,11 +56,11 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 <details>
 <summary>Full rules: sharing, store keys, names and two declarations</summary>
 
-- **Who shares one is said by `--shared-by`**: `app-bundle-id`, the
-  default, one store for each app id, so every build and copy of an app has
-  the same one; or `key`, one store for every app that declares its
-  [store key](../glossary.md#store-key), so a platform module's sign-in
-  serves every game that imports the module with the same account. Where
+- **Who shares one is said by `--shared-by`**: `app-bundle-id` or `key`.
+  `app-bundle-id`, the default, is one store for each app id, so every
+  build and copy of an app has the same one. `key` is one store for every
+  app that declares its [store key](../glossary.md#store-key), so a
+  platform module's sign-in serves every game that imports the module with the same account. Where
   the store is declared doesn't matter (an app's `.wap` file, a module, an
   instruction's body): apps share a store only when a `.wap` file says
   `--shared-by=key`, with a key it chose.
@@ -128,7 +128,7 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
   store. A kept store's path in a build fails the plan, as a mount of it
   does.
 - **A handler that uses a store itself declares it** in its `stores` need,
-  rather than having it mounted in its tree: its sandbox reaches the
+  rather than having it mounted in its tree. Its sandbox reaches the
   store's folder, and writes it only if the need says so, with the same
   lock and the same part in the step's key as a mount
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
@@ -358,10 +358,10 @@ A store's folder holds these:
   and when that process started (seconds and microseconds, as macOS
   records it), a rename only one launch can make, as the record's old
   name is gone once it's made. Only the launch whose rename succeeded goes
-  on: it reads the record again, checks again that what was set aside is
+  on. It reads the record again, checks again that what was set aside is
   still there (gone, it was put back already, and the record is just
-  cleared), puts it back and clears the record; one it can't put back is
-  renamed back to `<id>.json`, for a later launch. A claim whose process
+  cleared), puts it back and clears the record. If it can't put it back,
+  the record is renamed back to `<id>.json`, for a later launch. A claim whose process
   isn't running, or is a later process given the same id (it started at
   another time), was left by a launch that ended while recovering, and is
   claimed again the same way by the next launch that reads the folder.
@@ -455,8 +455,8 @@ other way can corrupt a store another is using.
     does.
 - **To make or open a store**: check a `store.json` that's already there
   first, so a store declared otherwise is refused before anything is added
-  to it (no link); then make the lock's folder, then the store's
-  folder and its link, trying again if a folder vanishes (`ENOENT`) while
+  to it (no link). Then make the lock's folder, then the store's folder and
+  its link, trying again if a folder vanishes (`ENOENT`) while
   a remove runs; a maker that finds the link already made (`EEXIST`) uses
   it. Take the lock (below), then make or check `contents/` and
   `store.json`, which is written with `O_EXCL`: a maker that finds one
@@ -464,12 +464,12 @@ other way can corrupt a store another is using.
   waiting checks the store again, and makes it if it's gone, as it may
   have been removed meanwhile.
 - **To take it**: open `<store>/lock` (made if it's missing, mode
-  `0644`), then check it's the real file: its `fstat` device and inode must
+  `0644`), then check it's the real file. Its `fstat` device and inode must
   match a `stat` of the lock's file, worked out from the lock's key and
   sharing (as the declaration gives them, or `store.json` records them for
-  a program that has only the store), or taking it fails, naming both. A link leading
-  elsewhere (`~/Library/Caches` a symlink to another volume) would
-  otherwise make a second file, and a second holder. Then
+  a program that has only the store), or taking it fails, naming both. A
+  link leading elsewhere (`~/Library/Caches` a symlink to another volume)
+  would otherwise make a second file, and a second holder. Then
   `flock(fd, LOCK_EX | LOCK_NB)`. Taken, write the holder (below) into it.
   Refused, read the holder, report it (one of the builder's events, or a
   line in a launch's log), and
@@ -480,12 +480,12 @@ other way can corrupt a store another is using.
   own end (a `wineserver` that lingers). Within one build or launch, every
   step that needs it shares the one open file.
 - **The locks a step takes at once are taken in their keys' order**, as
-  are a launch's before its first step (by
-  key, then sharing, `app-bundle-id` first), one at a time: each is waited
-  for until it's taken before the next is tried, so two builds whose steps
-  need the same locks never each hold one the other waits for. Two stores
-  with the same lock share the one open file, so it's taken once. A `MOUNT` holds
-  its store's lock while later steps take others, which no order can
+  are a launch's before its first step (by key, then sharing,
+  `app-bundle-id` first). They're taken one at a time: each is waited for
+  until it's taken before the next is tried, so two builds whose steps need
+  the same locks never each hold one the other waits for. Two stores with
+  the same lock share the one open file, so it's taken once. A `MOUNT`
+  holds its store's lock while later steps take others, which no order can
   cover: two builds that each keep one store mounted while a later step
   uses the other's wait for each other until a lock wait ends. `.wap` files
   that keep one locked store mounted while a step uses another avoid it by

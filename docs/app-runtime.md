@@ -82,14 +82,13 @@ the app or an absolute path on this Mac, it:
 **A launch of steps.** A `LAUNCH` written as a block runs its steps in
 order, each when the one before it ends, in place of starting one program
 ([wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form)).
-The launch is all of them: the stores its steps read are made or checked
-once, before the first, and their [locks](glossary.md#lock) held until the last ends
-([Before the first step](#before-the-first-step)); quitting ends
-the one running; a step that fails is a program that fails, unless it's in
-a [`TRY`](wrapp/instructions.md#try), whose `ELSE` runs instead,
-reading the failure as `${error.…}`; and the launch
-ends when the last one ends. A code
-instruction among them is run by the launcher
+The launch is all of them. The stores its steps read are made or checked
+once, before the first, and their [locks](glossary.md#lock) held until the
+last ends ([Before the first step](#before-the-first-step)). Quitting ends
+the one running. A step that fails is a program that fails, unless it's in
+a [`TRY`](wrapp/instructions.md#try), whose `ELSE` runs instead, reading
+the failure as `${error.…}`. The launch ends when the last one ends. A
+code instruction among them is run by the launcher
 ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)).
 Its [values](glossary.md#value) are [known when reached](glossary.md#known-when-reached), so a launch may compute and loop as a
 build may not: `WHILE`, `REPEAT … UNTIL` and `BREAK`, a `FOR` over a list
@@ -139,21 +138,22 @@ Before it starts the program, or a block's first step, the launcher:
   whose launch isn't still running
   ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
 - **Checks the programs the launch is sure to use**, for a block: each
-  program a `RUN` or `START` uses (its first word and its `--uses`, as its
-  statement's `programs` record them), and, for a script, the interpreter its
-  first line names, read as the app is opened, a script in the app
-  included, as its interpreter is the Mac's (`#!/usr/bin/env python3`
-  looks for `python3`); each reached whatever happens, outside every `IF`,
-  `TRY`, loop and `ON`. One that isn't on this Mac, or can't be run, fails
-  the launch, naming it and the step that uses it, as the Mac that opens an app may not be the one
-  that built it. A bare name is looked for on the launcher's own `PATH`.
+  program a `RUN` or `START` uses that's reached whatever happens, outside
+  every `IF`, `TRY`, loop and `ON`. A step's programs are its first word
+  and its `--uses`, as its statement's `programs` record them, and, for a
+  script, the interpreter its first line names. That interpreter is read
+  as the app is opened, a script in the app included, as its interpreter
+  is the Mac's (`#!/usr/bin/env python3` looks for `python3`). One that
+  isn't on this Mac, or can't be run, fails the launch, naming it and the
+  step that uses it, as the Mac that opens an app may not be the one that
+  built it. A bare name is looked for on the launcher's own `PATH`.
   The others are checked as they're reached, failing that step as a program
   that can't be run does, so one in an `IF` that isn't taken never fails
   the launch, and one in a `TRY` can be handled (`${error.exit-code}` is
   `null`, as no command ran). So is a first word or `--uses` that reads a
   value known only when reached, which the launcher works out, and looks
   for, as it reaches the step. A program that an earlier step of the
-  launch makes or installs is looked for before that step has run, so,
+  launch makes or installs is looked for before that step has run. So,
   reached whatever happens, it fails the launch: put the step that uses
   it in a `TRY` (or an `IF`), or name it by a value known only when
   reached (`RUN ${state.tool}`), and it's looked for as it's reached.
@@ -182,13 +182,12 @@ Before it starts the program, or a block's first step, the launcher:
 
 ### The error window
 
-- **The error window** is an alert shown when a launch fails. It
-  says what happened: the program and its exit status or the signal that
-  ended it, or the step that failed, by its keyword and its line, as
+- **The error window** is an alert shown when a launch fails. It says what
+  happened. That's the program and its exit status or the signal that
+  ended it; or the step that failed, by its keyword and its line, as
   `${error.step}` gives it (`RUN at app.wap:12 failed: its command
-  exited with status 3`), with its message, or the
-  launcher's own message (a launch it can't read, a store refused, a
-  program missing). Its buttons are **Show Log**, which shows the
+  exited with status 3`), with its message; or the launcher's own message
+  (a launch it can't read, a store refused, a program missing). Its buttons are **Show Log**, which shows the
   launch's log in the Finder, and **Quit**. The launcher exits once it's
   dismissed, however it is. A quit never shows it
   ([Quitting](#quitting)).
@@ -244,18 +243,19 @@ window is shown is a quit, and shows none.
 ### The Dock
 
 The launcher stays in the Dock beside the program, from the moment the app
-is opened, with Quit in its Dock menu. Clicked there, or chosen in ⌘-Tab, it brings forward the newest process of
-the launch with a window on screen; with none, the error window, if one is
-showing; otherwise nothing. Exactly: a window counts
-once it's an ordinary window (not a menu, a panel or the Dock's) on screen,
-owned by one of the launch's processes (its own, or that of a process it
-started, however far down: Wine's windows are a grandchild's, which may have
-left its session), at least 2 points wide and 2 high, and not wholly
-transparent, so a program's hidden or 1×1 window (Wine's own) never counts. A program that
-has a Dock icon of its own (Wine's does) shows it as well: the launcher
-can't hide another program's. It keeps App Nap off
-for as long as it runs, as a napped launcher behind the program couldn't see the
-program end or quit when asked.
+is opened, with Quit in its Dock menu. Clicked there, or chosen in ⌘-Tab,
+it brings forward the newest process of the launch with a window on
+screen; with none, the error window, if one is showing; otherwise nothing.
+Exactly: a window counts once it's an ordinary window (not a menu, a panel
+or the Dock's) on screen, owned by one of the launch's processes, at least
+2 points wide and 2 high, and not wholly transparent. So a program's
+hidden or 1×1 window (Wine's own) never counts. The launch's processes are
+those it starts and those they start in turn, however far down: Wine's windows are a
+grandchild's, which may have left its session. A program that has a Dock
+icon of its own (Wine's does) shows it as well: the launcher can't hide
+another program's. It keeps App Nap off for as long as it runs, as a
+napped launcher behind the program couldn't see the program end or quit
+when asked.
 
 ### Logs
 
@@ -267,10 +267,10 @@ Every launch keeps its log in
   second launch that starts within the same second.
 - **It holds the launcher's own lines**, each starting `[wrappa] ` and the
   time, in local time to the millisecond (`[wrappa] 2026-12-10 14:30:05.123
-  quit (SIGTERM): …`): the launch starting, each store made or checked, a wait for a lock
-  and its holder, each step starting and ending, named by its keyword and
-  line (`RUN at app.wap:12 started`), each
-  trigger, each failure, a quit, and the exit status.
+  quit (SIGTERM): …`). They tell of the launch starting, each store made
+  or checked, a wait for a lock and its holder, each step starting and
+  ending, named by its keyword and line (`RUN at app.wap:12 started`),
+  each trigger, each failure, a quit, and the exit status.
 - **And everything the launch's processes write**, to their standard
   output and error, as they write it.
 - **The newest 10 are kept**, this one included: older ones are removed as

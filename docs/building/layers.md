@@ -37,12 +37,13 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 <details>
 <summary>Full rules: what's in a step's key</summary>
 
-- **Every step has a key**, a hash of its parent's (the step before it, or for
-  a [stage](../glossary.md#stage)'s first, the last of the stage it's built from; for one built
-  `FROM <path>`, the folder's fingerprint, as an input's path is
-  fingerprinted; and for one built from nothing, an empty tree) and its own
-  inputs, every one of them, so a layer is restored only when the step would
-  make it again:
+- **Every step has a key**, a hash of its parent's and its own inputs,
+  every one of them, so a layer is restored only when the step would make
+  it again. Its parent is the step before it, or for a
+  [stage](../glossary.md#stage)'s first, the last of the stage it's built
+  from. For one built `FROM <path>`, the parent's is the folder's
+  fingerprint, as an input's path is fingerprinted; for one built from
+  nothing, it's an empty tree. Its own inputs are:
   - its text as planned (its keyword, options and arguments, every value
     worked out), but not where it was written (its file, line and `via`)
     nor its stage's name, so a comment added above it keeps its layer; and
@@ -57,10 +58,10 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
     of its needs there, as they say how it's fetched, not what
     ([extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers));
   - for an execute step, each of its declared calls' own inputs, as the
-    call written out as a step would have them: its sources (an `ADD`'s file,
-    a call's unpinned download fetched while looking for the layer, which
-    the call then adds, its mounts' sources, what a command may read), the
-    stores it reaches and the programs it uses. A call that writes a store
+    call written out as a step would have them. They are its sources (an
+    `ADD`'s file, a call's unpinned download fetched while looking for the
+    layer, which the call then adds, its mounts' sources, what a command
+    may read), the stores it reaches and the programs it uses. A call that writes a store
     counts as the step writing it, so one that writes a session store means
     the step is never restored;
   - the key of a stage it copies from;
@@ -73,17 +74,16 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
     program answered with, and their calls) are part of the step: each is
     in its key as a call is, what it reads beside the tree included, and
     one that writes a session store means the step is never restored.
-A path scheme counts whether it downloads what the
-    step reads or only resolves its path, and when
-    it resolves a path among a code instruction's options or arguments, in
-    the key of each of the use's execute steps. An `ADD`
-    that unpacks holds every registered unpacker that could unpack each
-    level, newest first, rather than which one does: which follows from
-    them and the archive, which the key holds already, so the key is the
-    same whether it's chosen while planning or when built, and a layer kept
-    by a build that chose it when built is restored by one that chose it
-    while planning. A program among them is in the
-    key with the context it's asked in, its folder written from the
+    A path scheme counts whether it downloads what the step reads or only
+    resolves its path, and when it resolves a path among a code
+    instruction's options or arguments, in the key of each of the use's
+    execute steps. An `ADD` that unpacks holds every registered unpacker
+    that could unpack each level, newest first, rather than which one does.
+    Which one does follows from them and the archive, which the key holds
+    already. So the key is the same whether it's chosen while planning or
+    when built, and a layer kept by a build that chose it when built is
+    restored by one that chose it while planning. A program among them is
+    in the key with the context it's asked in, its folder written from the
     `.wap` file's folder (`.`, `modules/zstd`), in full only when it's
     outside it, so the same project in another folder keeps its layers;
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
@@ -98,7 +98,8 @@ A path scheme counts whether it downloads what the
     - **a fingerprint of what it holds**, as an input's path is
       fingerprinted, so a step that reads a cache store runs again when it
       changes, unless the step says the store's changes don't change what
-      it writes: `rebuild-on-contents-change=false` on the mount (a
+      it writes. It says so with `rebuild-on-contents-change=false` on the
+      mount (a
       module's mount type's included), on `ADD`, or in the handler's need
       ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
       A step that says so of a store that does change what it writes gets
@@ -131,14 +132,17 @@ A path scheme counts whether it downloads what the
 <details>
 <summary>Full rules: restoring, keeping, the cache policy, misses and pruning</summary>
 
-- **A build restores the deepest layer each stage has kept**, reports the
-  [triggers](../glossary.md#trigger) that follow the [run order](../glossary.md#run-order) (a `TRIGGER` between steps, a [state](../glossary.md#state)
-  changing, an `ON CONDITION`'s condition becoming true) of the steps it covers again, in order, from the [plan](../glossary.md#plan) being
-  built, and runs from the step after it. Triggers that follow a process (a
-  log, a file) aren't replayed, as a restored layer never ran it
+- **A build restores the deepest layer each stage has kept**, and runs from
+  the step after it. It reports the [triggers](../glossary.md#trigger)
+  that follow the [run order](../glossary.md#run-order) (a `TRIGGER`
+  between steps, a [state](../glossary.md#state) changing, an
+  `ON CONDITION`'s condition becoming true) of the steps it covers again,
+  in order, from the [plan](../glossary.md#plan) being built. Triggers that
+  follow a process (a log, a file) aren't replayed, as a restored layer
+  never ran it
   ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals),
-  [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)). A stage nothing still to run reads isn't
-  built at all.
+  [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)).
+  A stage nothing still to run reads isn't built at all.
 - **The build's end steps keep one layer**
   ([`ON BUILD END`](../wrapp/instructions.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end
@@ -153,19 +157,21 @@ A path scheme counts whether it downloads what the
   one for every instruction, so a Dockerfile chains commands with `&&` to keep
   a file one command makes and a later one removes out of every layer. Here,
   steps written apart can share one.
-- **Today, a layer is kept after a step where one is worth it**: at the end of a
-  `LAYER-HINT` [block](../glossary.md#block), whatever its steps are (`ADD`s alone included); at the end of a stage another is built or copied from;
-  and after a `RUN` or an execute step; but not inside a `LAYER-HINT`
-  block, and never while a started process is alive or a `MOUNT`'s mount in
-  place, when the next is kept at the first point after where nothing is. A code instruction whose steps are all instruction steps is
-  expanded, and each of its steps is layered as that instruction is, so an
+- **Today, a layer is kept after a step where one is worth it**: at the end
+  of a `LAYER-HINT` [block](../glossary.md#block), whatever its steps are
+  (`ADD`s alone included); at the end of a stage another is built or copied
+  from; and after a `RUN` or an execute step. None is kept inside a
+  `LAYER-HINT` block, and never while a started process is alive or a
+  `MOUNT`'s mount in place; the next is then kept at the first point after
+  where nothing is. A code instruction whose steps are all instruction
+  steps is expanded, and each of its steps is layered as that instruction is, so an
   `ADD` among them keeps none.
 - **`LAYER-HINT` is a hint, not a promise**: it says its steps are worth one
   layer, kept after the last, and none between them. wrappa follows it
   unless it has a reason not to, such as a process still alive or a mount
-  still in place at its end (the layer is then kept at the first point
-  after where nothing is), and logs the reason, as a `warning` event at the
-  `LAYER-HINT`
+  still in place at its end. The layer is then kept at the first point
+  after where nothing is, and wrappa logs the reason, as a `warning` event
+  at the `LAYER-HINT`
   ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
@@ -173,12 +179,12 @@ A path scheme counts whether it downloads what the
   [interpreter record](#a-scripts-interpreter), what explains a miss), nor
   prunes. A plan reads the hash cache and the interpreter record, to work out
   its keys, but writes neither: only a build keeping layers does.
-- **Every layer keeps its key's inputs**, so a miss is explained: the build
+- **Every layer keeps its key's inputs**, so a miss is explained. The build
   logs, in the `layers` category
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), which
   inputs differ, each named (a source by its path, an input by its name),
-  from the layer last used for the same slot: the
-  same step of the same build, by the built `.wap` file's real path, the
+  from the layer last used for the same slot. The slot is the same step of
+  the same build, by the built `.wap` file's real path, the
   target, the stage, and the step's `at` with its `via`
   ([planning.md § "Its schema"](planning.md#its-schema)).
 - **A layer is put in place whole**, under a lock on its key, so none is ever
@@ -228,10 +234,10 @@ looking for a layer to restore, below.
   mode and modification time, and each link's target. An input's path is fingerprinted
   rather than hashed, as a disc or an installed game can be gigabytes, and
   the person gives it again on every build.
-- **A hash is worked out once while its file is unchanged**: the hash cache,
+- **A hash is worked out once while its file is unchanged**. The hash cache,
   beside the layer cache, keeps each file's hash by its device, inode, size,
-  mode, and modification and change times, and each folder's by the same of
-  every entry beneath it, so a change of contents or mode is seen even with a
+  mode, and modification and change times. It keeps each folder's by the
+  same of every entry beneath it, so a change of contents or mode is seen even with a
   modification time put back. A folder is still walked on every build to see
   whether it changed, so an allowed path that's a big folder costs a walk of
   it each build.

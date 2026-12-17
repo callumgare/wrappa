@@ -72,7 +72,7 @@ if ! $quiet; then
     }
     /^[ \t]*([-*+]|[0-9]+\.)[ \t]/ { flush() }
     {
-      if (text == "") start = FNR
+      if (text == "") { start = FNR; startfile = FILENAME; startlimit = limit }
       text = text " " $0
     }
     END { flush() }
@@ -86,8 +86,8 @@ if ! $quiet; then
       for (i = 1; i <= n; i++) {
         words = split(parts[i], w, /[ \t]+/)
         if (w[1] == "") words--
-        if (words > limit)
-          printf "warning: %s:%d: a sentence of %d words (at most %d)\n", FILENAME, start, words, limit
+        if (words > startlimit)
+          printf "warning: %s:%d: a sentence of %d words (at most %d)\n", startfile, start, words, startlimit
       }
       text = ""
     }

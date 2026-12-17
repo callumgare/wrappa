@@ -8,8 +8,8 @@ against [the goals](goals-and-principles.md).
 
 In short: a `.wap` file is parsed and checked, then **planned**, which works
 out everything that can be known before anything runs and leaves the rest
-as structure; the plan's steps are then **built**, in a fixed order, into an
-app; and the app **launches** what the build recorded, each time someone
+as structure. The plan's steps are then **built**, in a fixed order, into an
+app, and the app **launches** what the build recorded, each time someone
 opens it. Planning and building give the same result from the same inputs,
 as far as wrappa can make them; a launch follows the person, the clock and
 its processes, and doesn't.
@@ -56,12 +56,12 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
   its own, which is why a step's [layer](glossary.md#layer) is keyed by what
   it reads, and a download is better pinned by a checksum.
 - **The run order is fixed by the target.** It's the order a build of the
-  target, one step at a time, would reach each line: the
-  [top level](#the-top-level-and-the-tree) first when a target is given; a
-  stage's `FROM` stage before its body; a stage it adds from at the step
-  that adds from it, the stage needing it waiting there; a stage needed in
-  two places at the first; and last, the target's
-  [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps,
+  target, one step at a time, would reach each line. The
+  [top level](#the-top-level-and-the-tree) comes first when a target is
+  given. A stage's `FROM` stage comes before its body, and a stage it adds
+  from comes at the step that adds from it, the stage needing it waiting
+  there. A stage needed in two places comes at the first. Last come the
+  target's [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps,
   last-registered first. It never depends on the order stages are
   written in, or on how long anything takes.
 - **Stages are built side by side only where that can't change anything a
@@ -109,8 +109,8 @@ out.
 - **Planning works out everything known when planned, and leaves the rest as
   structure**: in the `lint` phase, an executable handler is given what
   isn't known yet marked `{ "unknown": … }`
-  ([extensions/extension-protocol.md](extensions/extension-protocol.md)),
-  and a launch is recorded in the app as its parts, its `IF`s and `ON`s
+  ([extensions/extension-protocol.md](extensions/extension-protocol.md)).
+  A launch is recorded in the app as its parts, its `IF`s and `ON`s
   kept, its values filled in where they're known
   ([building/planning.md](building/planning.md)).
 
@@ -127,7 +127,7 @@ limited is *when*, to keep three properties:
   and `wrappa lint` never work anything out to know a line's shape
   ([wrapp/syntax.md](wrapp/syntax.md)). What decides a line's shape
   is its keyword's [signature](glossary.md#signature), so nothing that adds
-  keywords depends on a value either: a `STAGE`, `REGISTER` or `USE` is never
+  keywords depends on a value either. A `STAGE`, `REGISTER` or `USE` is never
   written inside an `IF`, a loop or a `TRY`, and a `FROM` given a value takes
   only a path, which passes on no declarations
   ([wrapp/blocks-and-scope.md § "Scope blocks"](wrapp/blocks-and-scope.md#scope-blocks)).

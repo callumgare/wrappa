@@ -58,14 +58,14 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
 - **The hash is checked as a file is added, and again when another account
   uses it.** A file an account added itself is taken to be what its name
   says, so someone who changes one on purpose (to test something) gets what
-  they asked for, unless it has another name (a hard link, which another
-  account could make) or is in a folder another account owns (which could
-  rename it): then it's checked as another account's is. One another
-  account added is cloned first, and the clone
-  hashed and used, so a change its owner makes after the check can't reach
-  the build; one that doesn't match is set aside and downloaded again into
-  the account's own cache (below), so one account's change, or a copy cut
-  short, never reaches another's build. Each account remembers which files it has
+  they asked for. The exception is a file with another name (a hard link,
+  which another account could make) or in a folder another account owns
+  (which could rename it): it's checked as another account's is. One
+  another account added is cloned first, and the clone hashed and used, so
+  a change its owner makes after the check can't reach the build. One that
+  doesn't match is set aside and downloaded again into the account's own
+  cache (below), so one account's change, or a copy cut short, never
+  reaches another's build. Each account remembers which files it has
   checked, so a file is hashed once for each account that uses it.
 - **Builds share the cache safely**, at once and across accounts:
   - a file is downloaded beside the cache under a name of its own, checked,
@@ -83,11 +83,11 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
   starts again. A download that isn't pinned is resumed only where the
   server names the file so, as no hash would catch two files joined
   together. Files are asked for as stored (`Accept-Encoding: identity`).
-- **Downloading is polite**: one download at a time from each site, a host (in
-  each process using wrappa; two builds run by two processes may each have
-  one), a User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,
-  three times at most, and only then trying the next mirror, if there is
-  one.
+- **Downloading is polite**: one download at a time from each site, a host
+  (in each process using wrappa; two builds run by two processes may each
+  have one), and a User-Agent naming wrappa. On a 429 or 503 it waits as
+  `Retry-After` says, three times at most, and only then tries the next
+  mirror, if there is one.
 - **What's cached is the file as downloaded.** Unpacking it
   (`ADD --unpack`) happens in the step, each time it runs: it isn't kept in
   the download cache, and no [layer](../glossary.md#layer) is kept after an `ADD`.

@@ -144,14 +144,15 @@ of the Swift API reads. The events and their JSON are in
   no name to follow: it isn't in the plan, and its own triggers aren't
   reported, only the signals its body triggers.
 - **A trigger that follows the run order is reported when the build reaches
-  it**, before the line after it: a [`TRIGGER`](instructions.md) between
-  steps, and one from a state changing or a condition becoming true, at the
-  `SET` that does it, and one an `ON SIGNAL`'s body triggers on hearing a
-  lasting trigger, right after the trigger it heard. It's *lasting*: when a
-  layer is restored, the lasting triggers of the steps it covers are
-  reported again, in order, from the plan being built, not from the layer,
-  so a caller hears the same whether the build ran or was restored, and
-  hears the data the `.wap` file now gives even when it has changed since the
+  it**, before the line after it. A [`TRIGGER`](instructions.md) between
+  steps is reported there. One from a state changing or a condition
+  becoming true is reported at the `SET` that does it. One an
+  `ON SIGNAL`'s body triggers on hearing a lasting trigger is reported
+  right after the trigger it heard. It's *lasting*: when a layer is
+  restored, the lasting triggers of the steps it covers are reported again,
+  in order, from the plan being built, not from the layer. So a caller
+  hears the same whether the build ran or was restored, and hears the data
+  the `.wap` file gives in this build even when it has changed since the
   layer was made ([building/layers.md](../building/layers.md)).
 - **A trigger that follows a process is a *moment***: a log line, a file
   appearing, a process ending, a spell of [`QUIET`](#quiet-nothing-for-a-while),
@@ -293,8 +294,8 @@ when a [`TRIGGER`](instructions.md) names the signal
 - **Triggers without end fail a build**: an `ON` that triggers a signal it hears,
   directly or through others, would trigger for ever. More than 50,000
   triggers that follow the run order fail the plan
-  ([`too-many-steps`](../check-ids.md#too-many-steps)),
-  and more than 50,000 coming, one after another, from one trigger as a
+  ([`too-many-steps`](../check-ids.md#too-many-steps)).
+  More than 50,000 coming, one after another, from one trigger as a
   build runs (a moment, and what the `ON`s hearing it trigger, and what
   those trigger) fail the build, naming the signals, as a step failing
   does, whatever step is running then. A body that triggers its own signal
@@ -358,7 +359,7 @@ END
   is text, converted to a number by `FIELD done --kind=number`, or an error
   naming the line when it isn't one. As a build runs, that error fails the
   build, naming the watcher's line, as a step failing does, whatever step is
-  running then; so does any data a watcher finds that doesn't fit the
+  running then. So does any data a watcher finds that doesn't fit the
   signal's `FIELD`s, as a `TRIGGER`'s wouldn't: text for a `bool` other
   than `true` or `false`, a number that isn't finite, a value not in its
   `--one-of`, or a field with no `--default` that an optional group left
@@ -375,9 +376,9 @@ END
   (`${const.…}`, `${input.…}`), **a `${param.…}` where it's armed, and a
   `${state.…}` as it's watched.**
 - **One whose watcher can't exist where it's armed fails the plan.** A
-  signal with no parameters declared at the top level, so armed there, whose
-  watcher reads the tree (a `FILE` path in it) is an error, whether or not a
-  target is given, as the same `.wap` file can be built either way
+  signal with no parameters declared at the top level is armed there. If
+  its watcher reads the tree (a `FILE` path in it), it's an error, whether
+  or not a target is given, as the same `.wap` file can be built either way
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
   So is a top-level `ON` with its watcher written in place that reads the
   tree, being an unnamed signal with no parameters armed there. One with
@@ -433,9 +434,9 @@ to it once. Unarmed, it can't, until something arms it.
   whenever the signal is armed, and never arms it
   ([Where `ON` can be written](#where-on-can-be-written)).
 - **What a `START` arms with its process is armed while the process is
-  alive, at most**: once it ends, however it ends (by itself, at its `STOP`
+  alive, at most**. Once it ends, however it ends (by itself, at its `STOP`
   or `WAIT`, at its stage's end), its watchers are read a last time and
-  disarmed, and its `--fail-when` no longer fails the build. A `LOG` armed
+  disarmed. From then on, its `--fail-when` doesn't fail the build. A `LOG` armed
   with a process reads its output from its first line, as it's armed as
   the process starts.
 - **What a step arms with its process is armed before the process runs
@@ -453,10 +454,10 @@ Each trigger carries what its watcher found: a `MATCHES`'s named groups, a
 as its work sends them. A `QUIET` has none. Each is a value
 ([types.md](types.md)).
 
-- **A watcher's own fields have kinds of their own**: a `FILE`'s `path` is
+- **A watcher's own fields have kinds of their own**. A `FILE`'s `path` is
   text, the path it watches as a plan writes a path (in the app, from its
-  `Contents/`, as `Resources/done.flag`; outside it, in full); a `GROWS`'s
-  `size` an integer, the folder's size in bytes; a `PROCESS … --end`'s
+  `Contents/`, as `Resources/done.flag`; outside it, in full). A `GROWS`'s
+  `size` is an integer, the folder's size in bytes; a `PROCESS … --end`'s
   `code` an integer, its exit status. A `MATCHES`'s named group is text, or
   its `FIELD`'s kind.
 - **A `TRIGGER`'s data holds every field**: one it doesn't give has its
@@ -544,13 +545,14 @@ STEAM::INSTALL --app=12345
 - **A name no declaration makes is checked once the uses are planned.**
   An `ON SIGNAL steam::download`, or a read of its data, may come above the
   `STEAM::INSTALL` that declares it, and only `describe` declares it. So a
-  signal name nothing in any `.wap` file declares, read through a module
-  that registers a code instruction (or, for a name alone, in a file that
-  registers one itself), is held until the stage's statements are planned, its
-  `LAUNCH` block's included (an `ON SIGNAL` in a `LAUNCH` block may come
-  above the use there that declares it, as at the top level): `plan`
-  then fails at the read if no use declared it, and `lint`, where it can't
-  plan, lists the read as unchecked rather than wrong.
+  signal name nothing in any `.wap` file declares is held when it's read
+  through a module that registers a code instruction (or, for a name
+  alone, in a file that registers one itself). It's held until the stage's
+  statements are planned, its `LAUNCH` block's included: an `ON SIGNAL`
+  in a `LAUNCH` block may come above the use there that declares it, as at
+  the top level. Once they're planned, `plan` fails at the read if no use
+  declared it, and `lint`, where it can't plan, lists the read as unchecked
+  rather than wrong.
 - **Only its handler triggers one**, while one of its execute steps runs,
   at any point, outside its calls' order. A `TRIGGER` naming one is an
   error. Data that doesn't match its schema fails the step.
@@ -605,9 +607,9 @@ RUN --monitor-process=copying wine setup.exe
 - **A signal can end a step**: `--fail-when` and `--done-when` end the
   process when the signal triggers, and `STALLED` watches for no progress
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
-- **A step ends only once its signals' `ON`s are done**: after the process
+- **A step ends only once its signals' `ON`s are done**. After the process
   exits, wrappa reads each watcher a last time, so the output written just
-  before it exited isn't missed, and the step waits for every trigger of
+  before it exited isn't missed. Then the step waits for every trigger of
   its signals still waiting, and every `ON` body running for one, to
   finish, with what those bodies trigger or `SET` in turn. Only then does
   the next step start. A started process's `STOP` or `WAIT` waits the same
@@ -697,10 +699,10 @@ an unnamed signal with no parameters, armed from its line
     ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)).
   - **A signal declared outside the launch** (at the top level, in a
     stage, or in a module) **is the launch's own when the launch names it**
-    (`ON SIGNAL`, `--monitor-process` and the like, `TRIGGER`): the build
+    (`ON SIGNAL`, `--monitor-process` and the like, `TRIGGER`). The build
     records its declaration with the launch
     ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
-    `launch.signals`), one with no parameters is armed afresh as the launch
+    `launch.signals`). One with no parameters is armed afresh as the launch
     starts, and nothing the build triggered reaches it.
   - **`ON STATE CHANGE <state>`'s body** hands it no data: it reads
     `${state.<name>}`, the value where the body is reached, not the previous

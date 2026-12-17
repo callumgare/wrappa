@@ -132,10 +132,10 @@ When a value is known, and what may be computed then, is
 - **A `REGISTER` can be written at the top level, in a stage, or in another
   `REGISTER`'s block, but never inside an `IF`, a `FOR`, a `REPEAT`, a
   `WHILE` or a `TRY`**, as a `USE` can't be either
-  ([modules/overview.md](../modules/overview.md)), so what a keyword means,
+  ([modules/overview.md](../modules/overview.md)). So what a keyword means,
   and whether its line opens a body, never depends on a value
-  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)). It has inherited scope, as any declaration does: a
-  stage can use what's registered in the top level before it runs, above it
+  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
+  It has inherited scope, as any declaration does: a stage can use what's registered in the top level before it runs, above it
   in the stage, or in a stage it's built `FROM`. One in a block is
   registered in the stage using that block
   ([In a `REGISTER` block](#in-a-register-block)).
@@ -345,9 +345,9 @@ These have it:
 
 - **`PARAM`** declares a parameter of a custom instruction, a signal or a
   command runner, in its signature ([Contexts](#contexts),
-  [instructions.md](instructions.md)), which can be used only in that block;
-  or of a module, at the start of its top level, given on `USE`, which can
-  be used anywhere in the module's file
+  [instructions.md](instructions.md)), which can be used only in that block.
+  It also declares a parameter of a module, at the start of its top level,
+  given on `USE`, which can be used anywhere in the module's file
   ([modules/overview.md § "Its params"](../modules/overview.md#its-params)).
   A module's `PARAM`s are options only, and values only, never a handle.
   A `PARAM` of a handle's kind (`--kind=process`) is a handle in the body,
@@ -456,9 +456,9 @@ What its body records (its `APP`, its `LAUNCH`) belongs to the stage
 using it, and its steps change that stage's tree.
 
 - **An instruction its body uses is found where the instruction is defined**,
-  as a value is, **then where it's used**, as the body is planned as if written
-  there: so two instructions registered one after the other can use each
-  other, and a body using itself, directly or through others, is the error
+  as a value is, **then where it's used**, as the body is planned as if
+  written there. So two instructions registered one after the other can use
+  each other, and a body using itself, directly or through others, is the error
   [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)
   describes, rather than a name not found. `lint` checks such a use where the
   instruction is used, as it's planned.
@@ -497,8 +497,8 @@ END
 ### Finding a name
 
 - **A `${param.…}` or `${handler.…}` is looked up in the block it's written
-  in**, then the blocks around it, and a name with inherited scope in what the
-  stage has at that point: its `FROM` chain, the top level as it stood when the
+  in**, then the blocks around it. A name with inherited scope is looked up
+  in what the stage has at that point: its `FROM` chain, the top level as it stood when the
   stage started, and its own declarations above.
 - **A name with inherited scope is declared once in what a stage has.**
   Declaring a name the stage already has, whether its own, inherited through
@@ -573,12 +573,12 @@ what it means for scope is here.
     declarations.
 - **Reading a top-level declaration from below where it's declared is an
   error `wrappa lint` reports, whether or not a target is given**, as the
-  same `.wap` file can be built either way: a step reading one declared
-  below it, or a stage reading one declared below the step that needs it
-  ([Inherited scope](#inherited-scope)).
+  same `.wap` file can be built either way. That's a step reading one
+  declared below it, or a stage reading one declared below the step that
+  needs it ([Inherited scope](#inherited-scope)).
 - **A file with no stage whose top level has a `LAUNCH` and no step builds
   an app that runs a program already on the Mac**, from an empty tree, as a
-  Dockerfile of `FROM` and `CMD` builds an image that adds no files:
+  Dockerfile of `FROM` and `CMD` builds an image that adds no files.
   `APP --default-id=com.example.stay-awake` and
   `LAUNCH /usr/bin/caffeinate -d` alone make an app.
 - **Any other file with no top-level steps can't be built without a

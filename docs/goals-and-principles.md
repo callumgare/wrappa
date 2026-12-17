@@ -18,10 +18,11 @@ Command Line Tools installed. Someone shouldn't need a developer toolchain to
 build an app from a `.wap` file, let alone to open one.
 
 So wrappa can't rely on anything those tools provide, including at build
-time: no compiling with `swiftc` or `clang` (a [launcher](glossary.md#launcher) wrappa needs is shipped
-prebuilt, not compiled per app), and no shelling out to `git`, `python3` or
-`make`, which on a standard install are stubs that prompt to install the
-Command Line Tools. What wrappa uses from the system must be part of macOS
+time. It doesn't compile with `swiftc` or `clang` (a
+[launcher](glossary.md#launcher) wrappa needs is shipped prebuilt, not
+compiled per app). Nor does it shell out to `git`, `python3` or `make`,
+which on a standard install are stubs that prompt to install the Command
+Line Tools. What wrappa uses from the system must be part of macOS
 itself.
 
 **This binds what we control**: the library, the CLI, the launcher, the [core
@@ -72,18 +73,19 @@ So we want to:
 ### 2. Isolate where it can, to prevent accidents
 
 Code that runs in a build or an app is trusted not to be malicious. wrappa
-isolates what it runs where it can with the goal of avoiding mistakes (like a [step](glossary.md#step) that
-writes in the wrong folder, or a program that searches every disk), and so
-that anyone trying to understand what an app can reach can see it, as access
-to the Mac's resources is made explicit. Any security benefit that comes from
+isolates what it runs where it can, with the goal of avoiding mistakes
+(like a [step](glossary.md#step) that writes in the wrong folder, or a
+program that searches every disk). It also isolates so that anyone trying
+to understand what an app can reach can see it, as access to the Mac's
+resources is made explicit. Any security benefit that comes from
 isolation is provided on a best-effort basis. We promise none of the
 separation of a Docker container, so wrappa shouldn't be used to run code that
 isn't trusted (at least not without other security measures in place first).
 
-- **A build reads only what it is given**: outside the app, the paths whoever
-  runs it allows, the paths its [inputs](glossary.md#input) give, files pinned by a checksum, the
-  Mac's own system files, and the programs its steps name, with what they
-  need to run
+- **A build reads only what it is given**. Outside the app, that's the
+  paths whoever runs it allows, the paths its [inputs](glossary.md#input)
+  give, files pinned by a checksum, and the Mac's own system files. It's
+  also the programs its steps name, with what they need to run
   ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
   Nothing is read for being "next to" the `.wap` file
   ([isolation.md § "File system access"](isolation.md#file-system-access)).

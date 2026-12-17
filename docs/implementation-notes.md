@@ -54,13 +54,16 @@ pending Callum's look*: `WrappaExtensionKit` is a library product too
   downloads, programs, processes, mounts and stores) stays out of its
   public API (*agreed, M5 plan, 2026-12-10*).
 
-- **The [launcher](glossary.md#launcher) links `WrappaExecutor` and [core modules](glossary.md#core-module)' [instruction](glossary.md#instruction) code
-  only**, with `WrappaLaunch` (its logic, with no AppKit, so it's tested
-  in-process with fakes) and `WrappaValues` (what the planner and the
-  launcher both compute, so a value known when reached comes to what
-  planning would have worked out; it carries its own place in a `.wap` file,
-  not the syntax tree's) (*agreed, M4 plan D2 and D3, 2026-12-10*). AppKit
-  stays in the launcher's own target. It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
+- **The [launcher](glossary.md#launcher) links `WrappaExecutor` and
+  [core modules](glossary.md#core-module)'
+  [instruction](glossary.md#instruction) code only**, with `WrappaLaunch`
+  and `WrappaValues`.
+  `WrappaLaunch` is its logic, with no AppKit, so it's tested in-process
+  with fakes. `WrappaValues` is what the planner and the launcher both
+  compute, so a value known when reached comes to what planning would have
+  worked out; it carries its own place in a `.wap` file, not the syntax
+  tree's (*agreed, M4 plan D2 and D3, 2026-12-10*). AppKit stays in the launcher's own target. It reads the launch
+  the build recorded, in the [plan](glossary.md#plan)'s JSON form
   ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)),
   fills in what's known only at launch (the person's home, the [stores](glossary.md#store)'
   folders) and runs it.
@@ -128,8 +131,8 @@ pending Callum's look*: `WrappaExtensionKit` is a library product too
     uses `/usr/bin/codesign`, which is macOS's own.
   - **Not chosen**: a build-tool plugin compiling the launcher in the
     caller's build (its architectures then follow the caller's build
-    flags, so a plain `swift build` makes an arm64-only launcher), and a
-    `binaryTarget` downloaded from a release (it needs a plugin to copy it
+    flags, so a plain `swift build` makes an arm64-only launcher). Also not
+    chosen: a `binaryTarget` downloaded from a release (it needs a plugin to copy it
     in, and a checksum updated each release; worth it only if repo size
     comes to matter).
 
@@ -186,28 +189,29 @@ What's here is how they might be built.
   their asking actions ([swift-api.md § "In-process handlers"](swift-api.md#in-process-handlers),
   2026-11-21); for core modules it stays internal.
 - **Rules for in-process code**, as nothing sandboxes it: files outside the
-  [tree](glossary.md#tree), declared URLs and programs reached only through `StepContext`,
-  which refuses what the instruction didn't declare, so it's held to its
-  needs by code, as a third party's is by its sandbox; programs it starts
-  run under `sandbox-exec` with the profile its needs make, as a third
-  party's whole process does; a fresh instruction value for each step, with no
-  static state (Swift 6's strict concurrency catches most); cooperating with
-  `Task` cancellation in long loops, as it can't be killed. *The one
+  [tree](glossary.md#tree), declared URLs and programs are reached only
+  through `StepContext`, which refuses what the instruction didn't declare,
+  so it's held to its needs by code, as a third party's is by its sandbox.
+  Programs it starts run under `sandbox-exec` with the profile its needs
+  make, as a third party's whole process does. Each step gets a fresh
+  instruction value, with no static state (Swift 6's strict concurrency
+  catches most). It cooperates with `Task` cancellation in long loops, as
+  it can't be killed. *The one
   exception, agreed as built in M6d–M6g, 2026-12-12* (the M6 plan's Q9):
   a core module's code may run what can't run in a step's sandbox from
-  wrappa itself, outside any sandbox, each through a capability of its
-  own, never a need: `hdiutil` (the attach lock's, through `DiskImages`),
+  wrappa itself, outside any sandbox. Each is done through a capability of
+  its own, never a need: `hdiutil` (the attach lock's, through `DiskImages`),
   and Wine's shutdown (`wineserver -k` and signals to its own Wine
   processes), as
   [isolation.md § "Executable handlers' sandbox"](isolation.md#executable-handlers-sandbox)
   says.
 - **What a core module's code gets beyond a third party's** (*agreed, as
   built in M6b and M6c, 2026-12-11*; the M6 plan's D3): a context of its own,
-  `CoreModuleStepContext`, package access, never the kit's public API, each
-  part a named capability: `startProgram` (a process started into the
-  step's sandbox), `log`, `environment` (what a program handler would have
-  been given: the launch's, or at build its `PATH`), and `waiting(for:)`,
-  which says in the launch's log what a launch waits for, or that it no
+  `CoreModuleStepContext`, package access, never the kit's public API.
+  Each part is a named capability: `startProgram` (a process started into
+  the step's sandbox), `log`, `environment` (what a program handler would
+  have been given: the launch's, or at build its `PATH`), and
+  `waiting(for:)`. `waiting(for:)` says in the launch's log what a launch waits for, or that it no
   longer does (`nil`), and does nothing outside a launch
   ([app-runtime.md § "The error window"](app-runtime.md#the-error-window); until
   2026-12-13 it said so in the loading window).
@@ -231,9 +235,9 @@ What's here is how they might be built.
   To start with: one process per implementation for the whole plan, as
   Bazel's persistent workers do, and one per step when building. As built
   for planning (M5a, *agreed, 2026-12-10*): a `Wrappa` keeps a pool of
-  processes for each implementation and sandbox; a request goes to one
+  processes for each implementation and sandbox. A request goes to one
   that's waiting, or a new one, so two asked at once never share a
-  process, and one that's gone when a request is sent to it is replaced
+  process. One that's gone when a request is sent to it is replaced
   and the request sent again, once. A process that fails or breaks the
   protocol is ended. `endHandlers` ends them all. The planner asks through
   a `HandlerAsking` protocol of its own, which `Wrappa` gives it, so it
@@ -365,20 +369,21 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   one ordinary target, `Sources/Wrappa<Name>Handlers/` (a test checks the
   name for each module under `Modules/`; testcore's is
   `Tests/WrappaTestcoreHandlers/`), whose `<Name>Handlers` is a
-  `WrappaHandlerProgram` listing every kit type the module registers; the
+  `WrappaHandlerProgram` listing every kit type the module registers. The
   module registers them all at one folder, `./Handlers/` (the M6 plan's Q3
   and D2), so one table entry serves every registration, told apart by
   `provider` and `name` as one program's are.
-- **The script writes**, checked in: each module's `CoreModule` type, in
-  its own product's target (`Sources/Wrappa<Name>/`), whose `source` is
-  its name (which messages also show as its file: `wine:12`), its
+- **The script writes**, checked in, each module's `CoreModule` type and
+  the table of core modules. A module's type is in its own product's
+  target (`Sources/Wrappa<Name>/`), and its `source` is its name (which
+  messages also show as its file: `wine:12`). It holds the module's
   `.wap` file, embedded as a raw string with more `#`s than any run of `#`
   after a `"` or a `\` in the file, so nothing in it ends the string or is
-  an escape there, its revision, its handlers' kit types and the core
-  modules its `USE`s name; and
-  `Sources/WrappaCoreModules/CoreModuleTable.swift`, every module's
-  handler folder with its kit types and revision, which the launcher
-  serves `.core` handlers from and checks a plan's revision against (the
+  an escape there. It also holds its revision, its handlers' kit types and
+  the core modules its `USE`s name. The table,
+  `Sources/WrappaCoreModules/CoreModuleTable.swift`, holds every module's
+  handler folder with its kit types and revision. The launcher serves
+  `.core` handlers from it and checks a plan's revision against it (the
   builder serves them from the `CoreModule`s it's given). A generated file
   no module writes any more (a removed or renamed module's) is removed,
   and `--check` fails while it's there.
@@ -396,10 +401,11 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   `Sources/`.
 - **Files a module's handlers carry** (*M6c*): `module.json`'s `embed`,
   `{"folder", "into", "type"}`, has the script write each file of the
-  folder, by its path, its mode and its bytes (base64, as a string compiles
-  quickly where an array of bytes doesn't), as the enum `type` in the file
-  `into`, in the handlers' folder, left out of the revision's hash as it's
-  made from the module's folder. The rosetta module embeds its helper app,
+  folder as the enum `type` in the file `into`, in the handlers' folder.
+  Each is written by its path, its mode and its bytes (base64, as a string
+  compiles quickly where an array of bytes doesn't). The file `into` is left
+  out of the revision's hash, as it's made from the module's folder.
+  The rosetta module embeds its helper app,
   `Modules/rosetta/Install Rosetta.app`, which
   `Scripts/rebuild-rosetta-helper` builds from `Modules/rosetta/helper/`
   with Xcode's tools and checks in, recording the hash of what it was built
@@ -422,8 +428,8 @@ per instruction, as every core module's code compiles against its library.
 ### Testing core modules
 
 *Agreed, M6b, 2026-12-11.* `testcore` is a core module that only tests
-have, so the machinery is tested without Wine: an instruction usable at
-build and launch, a command runner whose command runs as a process, a path
+have, so the machinery is tested without Wine. It has an instruction usable
+at build and launch, a command runner whose command runs as a process, a path
 scheme, an editor, a mount type, a watchable and a tool
 (`Tests/CoreModules/testcore/`, its handlers in
 `Tests/WrappaTestcoreHandlers/`, described in
@@ -457,7 +463,8 @@ spec:
   and Q8), read the same way:
   - **`WRAPPA_TEST_WINE_VERSIONS`**, a JSON list of versions as
     `versions.json` writes them, added to the module's table (an id the
-    table has is replaced), so a test lays in a Wine its own server serves:
+    table has is replaced). With it, a test lays in a Wine its own server
+    serves:
     a fake one, a tiny archive whose `bin/wine` and `bin/wineserver` are
     `/bin/sh` scripts, or a local real build
     (`WRAPPA_TEST_WINE_ARCHIVE`, below). It's the seam
@@ -486,18 +493,18 @@ spec:
   download cache and layer cache, and must run in a Screen Slots login.
 - **What a core module's handlers are told and given beyond a third
   party's** (*agreed, M6e, 2026-12-11*; the M6 plan's D3), package access
-  only: a core module's `describe` context also has `at`, the line the
+  only. A core module's `describe` context also has `at`, the line the
   outermost use was written on (`app.wap:7`), so a step's failure can
-  name the line that made a state what it is; its body, as it's planned,
+  name the line that made a state what it is. Its body, as it's planned,
   reads the request's whole `context` (`alive` among it) and may carry
   values into its execute step's input, read back in the work, so the
-  plan's facts (a version's features, a server alive) reach the build, and
-  may warn, shown as `handler-warning` at that outermost use (M6f,
-  2026-12-12); an editor's and a mount type's body is told the states and
-  the request's context as an instruction's is (M6f); its
+  plan's facts (a version's features, a server alive) reach the build. The
+  body may also warn, shown as `handler-warning` at that outermost use
+  (M6f, 2026-12-12). An editor's and a mount type's body is told the
+  states and the request's context as an instruction's is (M6f). A body's
   programs may be started with the sandbox rules a capability names (Wine's
   server, the window server) and with a copy of their output in a file of
-  its own; and a command runner's `stop`, given no step, runs what it
+  its own. A command runner's `stop`, given no step, runs what it
   runs itself, outside any sandbox (Wine's `wineserver -k`). A refusal
   its body gives as it's planned is reported at that outermost use, not
   at the line in the module's file that used it.
@@ -510,17 +517,17 @@ spec:
   `WRAPPA_TEST_*` out of the environment Wine's programs are given, so a
   game never sees a test's hooks.
 - **What a core module's launch work is given** (*M6g, 2026-12-12*),
-  package access only (`CoreLaunchHooks`): `atLaunchEnd(key, body)` has
+  package access only (`CoreLaunchHooks`). `atLaunchEnd(key, body)` has
   `body` run once the launch has ended, after its processes have been
   stopped and its mounts removed, newest first, once for each key (the
-  wine module's session, closed whichever of its steps opened it); and
-  the programs it starts are told to the launch as its step's
+  wine module's session, closed whichever of its steps opened it). The
+  programs it starts are told to the launch as its step's
   ([Finding a launch's processes](#finding-a-launchs-processes)).
 - **A command runner's and a mount type's `describe` at launch**
   (*M6g, 2026-12-12*): a module's registration is given the module's
   states, as its instruction's is, so `wine` at launch knows the prefix
-  was made; a mount type at launch sends no `writes`, as a launch has
-  no tree to write; and a runner's body's warnings at `describe` are
+  was made. A mount type at launch sends no `writes`, as a launch has
+  no tree to write. A runner's body's warnings at `describe` are
   shown as `handler-warning`, as an instruction's are.
 
 ### A launch: the plan's JSON, in the app
@@ -588,7 +595,7 @@ M6d, 2026-12-12*: as below, in `DiskImages`.
   minutes and lets the disk go. wrappa gives it 150 s.
 - **One image at a time on the Mac**, across processes, under `flock` on
   `/tmp/wrappa-disk-image-attach.lock`, held from before the attach until
-  the detach has finished (the copy from the volume included): three
+  the detach has finished (the copy from the volume included). Three
   attaches at once have made diskarbitration lose a disk, and a detach whose
   unmount stalls, with an attach in that window, has latched diskarbitration
   for 120 s. A lock that covered only the attach wouldn't stop that latch.
@@ -604,20 +611,22 @@ M6d, 2026-12-12*: as below, in `DiskImages`.
   target, so `WrappaCoreInstructions` (unpacking) and `WineKit` (the
   prefix's image) share one lock and one detach. It's no product.
 - **An image attached for a session** (the wine module's prefix, attached
-  for a whole launch) can't hold the lock for as long as it's attached:
-  the lock is held across its attach, and again across its detach, and
+  for a whole launch) can't hold the lock for as long as it's attached.
+  The lock is held across its attach, and again across its detach, and
   across `hdiutil create -srcfolder`, which attaches an image of its own
   while it copies (*M6d, 2026-12-11*). An unpack's attach, copy and detach
   still hold it throughout.
 - **Detaching is always deferred**, each try with a deadline: `hdiutil
   detach`, then `-force`, then `diskutil unmountDisk force` and `diskutil
   eject`. An attach given up on at its deadline has any disk `hdiutil info`
-  lists from its image detached too. *M6d's review, 2026-12-11*: a try
-  that succeeds counts only once `hdiutil info` no longer lists the
-  device (an unmount alone leaves it attached); `hdiutil info` failing is
-  "can't tell", an error, never "detached"; and an image attached for a
-  session is found by its image's path as well as its mount point, so one
-  whose volume isn't at the mount point any more is still detached.
+  lists from its image detached too. *M6d's review, 2026-12-11*, three
+  rules:
+  - A try that succeeds counts only once `hdiutil info` no longer lists
+    the device (an unmount alone leaves it attached).
+  - `hdiutil info` failing is "can't tell", an error, never "detached".
+  - An image attached for a session is found by its image's path as well
+    as its mount point, so one whose volume isn't at the mount point any
+    more is still detached.
 - **A disk image's licence agreement isn't accepted for anyone**: `hdiutil`
   reads no answer, so its attach fails, saying so where `hdiutil`'s output
   mentions the agreement. (Not yet tried on such an image.)
@@ -709,10 +718,10 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   [packing](modules/wine.md#packing) remove, so tests can check them.
 - **The disk image works, quickly**, with `hdiutil` under the
   [attach lock](#attaching-disk-images) (another app's, as another
-  session was attaching): create sparse 5.8 s, attach 0.6-1.3 s (6.8 s
+  session was attaching), `-nobrowse` with a mount point inside the
+  test's folder. It took: create sparse 5.8 s, attach 0.6-1.3 s (6.8 s
   with a new shadow), copy a 337 MB prefix in 1.7 s, detach 0.7-3 s,
-  convert to ULFO 6.1 s (115 MB), `-nobrowse` with a mount point inside
-  the test's folder. A value written through the shadow survived detaching
+  convert to ULFO 6.1 s (115 MB). A value written through the shadow survived detaching
   and re-attaching twice. No attach hung.
 - **`.fseventsd/no_log` can't be written into the attached volume**:
   `fseventsd` has made `.fseventsd` already, root's and mode 700. Made in
@@ -737,8 +746,9 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
 - **What a fake `wine` can test** (no Wine, no Rosetta, seconds): the
   version table and its stages, `WINE::INSTALL`'s steps and the feature
   checks when planning, the runner's reading of a command (`start /wait
-  /unix`, Windows paths) and the environment it gives, `WINE::PREFIX`'s
-  states and its `ON BUILD END`, the shutdown sequence against a fake
+  /unix`, Windows paths) and the environment it gives, and `WINE::PREFIX`'s
+  states and its `ON BUILD END`. It can also test the shutdown sequence
+  against a fake
   `wineserver` (`-k`, `-k9`, `-w`) and `wrappa-test-helper` processes in a
   folder, packing's registry clean-up on fixture `.reg` text, the record's
   JSON and the shadow's name. Packing, attaching and detaching need no
@@ -756,26 +766,25 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   `PlainWineProgramRunner`), and `hdiutil` through a `DiskImaging`.
 - **Disk images behind `DiskImaging`**: `HDIUtilImaging`, the real one
   (on `DiskImages`), and `FolderImaging`, a stand-in for tests
-  (`@_spi(Testing)`): packing copies the folder to
+  (`@_spi(Testing)`). Packing copies the folder to
   `wine-prefix.dmg.folder` beside an image file of a few random bytes (so
-  each packing has a new hash, as `hdiutil` gives each image new ids);
-  attaching clones the folder, or the shadow's when there is one, to the
-  mount point; detaching moves the mount point's contents into the
+  each packing has a new hash, as `hdiutil` gives each image new ids).
+  Attaching clones the folder, or the shadow's when there is one, to the
+  mount point. Detaching moves the mount point's contents into the
   shadow, a folder at the shadow's path. It's a test hook, never spec.
 - **A Wine session's state is on disk** (`WineSession`), in a folder the
   caller gives (beside the mount point at launch, the tree's session folder
-  at build), as `session.json` under an `flock` on `session.lock`: what's
-  attached, the links placed and what each set aside, the drives at a path
+  at build), as `session.json` under an `flock` on `session.lock`.
+  `session.json` holds what's attached, the links placed and what each set aside, the drives at a path
   of the Mac's, and what came from where in the registry. Each request
   stands alone (extensions/extension-protocol.md § "Processes"), so a
   `WineSession` read from the same folder by another process, or by the
   next launch after a crash, carries on or cleans up.
-- **The shutdown's tests** use a fake `wineserver` (a `/bin/sh` script
+- **The shutdown's tests** (M6d's review, 2026-12-11) use a fake `wineserver` (a `/bin/sh` script
   answering `-k`, `-k9` and `-w`, logging each call) and copies of
   `wrappa-test-helper` in a fake Wine folder, started with a Windows name
-  as their `argv[0]`, so the process list finds them as it finds Wine's;
-  a running server is such a copy too, daemonized, named `wineserver`
-  (M6d's review, 2026-12-11).
+  as their `argv[0]`, so the process list finds them as it finds Wine's.
+  A running server is such a copy too, daemonized, named `wineserver`.
 
 ### Checks on real Macs
 
@@ -785,8 +794,8 @@ To check on real Macs, any of which could change the design:
 
 - **The image**: random reads on a large game, and attach time with a
   shadow (under a second); that a `--sign` build with a nested `.dmg`
-  notarizes and staples; that a quarantined app's image attaches; that
-  files on the volume appear owned by the person; that Wine's writes
+  notarizes and staples; that a quarantined app's image attaches. Also
+  that files on the volume appear owned by the person; that Wine's writes
   through links on the mounted image behave as on a folder; that a
   translocated or read-only copy of the app works.
 - **Wine's own DLLs in each image**: whether the prefix can hold Wine's
@@ -834,10 +843,11 @@ versions.
   with it (a person quitting an app, a build step whose session ends), it
   shouldn't wait the linger out.
 - **So it shuts Wine down on purpose, more forcefully at each stage**, and
-  watches for it to end: wait a grace period for its programs to end, telling
-  "only Wine's own system programs are left" (`services`, `winedevice`,
-  `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`) from a program still
-  running; then `wineserver -k`; then `wineserver -k9`; then kill any
+  watches for it to end. First it waits a grace period for its programs
+  to end, telling "only Wine's own system programs are left" (`services`,
+  `winedevice`, `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`) from a
+  program still running. Then `wineserver -k`; then `wineserver -k9`; then
+  it kills any
   process still in the prefix, found by its working folder, as `-k9` kills
   only the server. (*M6d's review, 2026-12-11*: found by their executable
   being the app's own Wine instead, wherever they work, as one app has one
@@ -933,8 +943,8 @@ spec asks for that macOS makes hard, to weigh when each is planned.
   - **`sandbox_check` takes variable arguments**, which Swift can't call
     portably, so it needs a small C target.
   *Built in M3c, 2026-12-09*, as the leaning says: the marker and control
-  are kept in a folder the step can't write, the profile's last rules deny
-  the one and allow the other, and a check that finds wrappa's own process
+  are kept in a folder the step can't write, and the profile's last rules
+  deny the one and allow the other. A check that finds wrappa's own process
   (never sandboxed) is taken as broken and finds nothing, so a missing
   marker can never make every process the step's. `sandbox_check` is asked
   with `SANDBOX_CHECK_NO_REPORT`, so a denial isn't logged.
@@ -1106,7 +1116,7 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   the launcher becomes an `NSApplication` with the main thread running
   its run loop, so the blocking `waitpid` moves to a
   `DispatchSource.makeProcessSource` and the signal sources to the main
-  queue; it needs a main menu made in code for ⌘Q; and `WrappaRuntime`
+  queue. It needs a main menu made in code for ⌘Q. `WrappaRuntime`
   stays free of AppKit, as it must, with the windows in the launcher's
   own target.
 
@@ -1129,13 +1139,13 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   does for those a program of the launch causes. macOS's other helpers are
   held the same way: `diskimages-helper` (in a private framework's
   `Resources/`, its parent launchd) runs under the responsible pid of
-  whoever attached a disk image, so a launch that attaches one (a Wine
+  whoever attached a disk image. So a launch that attaches one (a Wine
   prefix in a disk image) would never end, and a quit would signal it
   (observed, *M4b review, 2026-12-10*). Counted, they'd keep the launch
-  from ending and a quit would signal them, so a process found only by the
+  from ending and a quit would signal them. So a process found only by the
   responsible pid is left out when its executable is an XPC service's
-  (`<name>.xpc/Contents/MacOS/`) or the system's: under `/System/` (but
-  not `/System/Volumes/`, the data volume), `/usr/libexec/` or
+  (`<name>.xpc/Contents/MacOS/`) or the system's: under `/System/` (except
+  `/System/Volumes/`, the data volume), `/usr/libexec/` or
   `/usr/sbin/`. launchd ends them when it sees fit. One found otherwise
   (it has the launch's `WRAPPA_LAUNCH`, or is in a session or under a
   parent of the launch's) is still the launch's.
@@ -1146,12 +1156,12 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   an `NSAlert`'s window, laid out (`layout()`) and shown as an ordinary
   window, its buttons' targets the launcher's own: never `runModal`. As
   first built, it ran `runModal` from a block on the main queue, and in a
-  Screen Slots login a quit Apple event while it was up didn't dismiss it:
-  a modal loop entered from a main-queue block never drains the main
+  Screen Slots login a quit Apple event while it was up didn't dismiss it,
+  as seen (*M4b review, 2026-12-10*).
+  A modal loop entered from a main-queue block never drains the main
   queue, so the quitting signals' sources, the main actor's work and
-  `showError`'s continuation all wait for it, and AppKit doesn't act on
-  the quit Apple event while an app-modal loop runs, as seen
-  (*M4b review, 2026-12-10*). Shown modelessly, the app's own run loop
+  `showError`'s continuation all wait for it. AppKit doesn't act on
+  the quit Apple event while an app-modal loop runs. Shown modelessly, the app's own run loop
   goes on: ⌘Q, the Dock menu's Quit and the quit Apple event reach
   `applicationShouldTerminate`, and a quit, or Quit, takes the window
   down and lets `showError` return. Its Show Log leaves the alert up; only
@@ -1159,12 +1169,12 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   forward. A quit that reaches the UI before the alert is shown shows
   nothing, and `showError` returns false, so the session counts the
   launch as a quit (exit 0), its quit possibly not having reached the
-  session yet; a quit while it's up keeps the status the launch ended
+  session yet. A quit while it's up keeps the status the launch ended
   with ([app-runtime.md § "When a launch ends"](app-runtime.md#when-a-launch-ends)).
 - **A Dock click (`applicationShouldHandleReopen`) and becoming active
   (`applicationDidBecomeActive`)** ask the session for the newest process
   of the launch with a window on screen (by start time), and hand it the
-  front with `activate(from:)` while the launcher is active; with none, a
+  front with `activate(from:)` while the launcher is active. With none, a
   Dock click brings the error window forward, if it's showing.
 - **The GUI checks** are `Scripts/check-launcher-gui`, run in a Screen
   Slots login only, with the apps in `Tests/LauncherGUI/`.
@@ -1192,8 +1202,8 @@ spec doesn't mention them.
   loading window since taken out. It records outside
   headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
   `started` lets a test count its time limits from when the launcher runs,
-  not from when it was spawned: macOS checks a new executable, the whole
-  file, before its first run, and the checks queue, so with many new apps
+  not from when it was spawned. macOS checks a new executable, the whole
+  file, before its first run, and the checks queue. So with many new apps
   at once (a full test run) a launcher has been seen to start a minute
   after it was spawned (2026-12-13), and nothing reports when a check ends.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
@@ -1217,11 +1227,11 @@ spec doesn't mention them.
 
 *Agreed, 2026-12-10, for M4e (the M4 plan's "one signal bus pulled out for
 both build and launch")*: `SignalWatchers` (in `WrappaExecutor`) holds what
-a build's and a launch's signals share: the watchers armed and read each
-poll, each `QUIET`, the steps waiting for a trigger, and a watcher's data
+a build's and a launch's signals share. These are the watchers armed and
+read each poll, each `QUIET`, the steps waiting for a trigger, and a watcher's data
 converted by its signal's `FIELD`s. Each side keeps its own bus around it,
-an actor: the build's `SignalBus` works its `ON`s out at once and follows
-stages; the launch's `LaunchSession` runs its `ON` bodies beside the steps,
+an actor. The build's `SignalBus` works its `ON`s out at once and follows
+stages. The launch's `LaunchSession` runs its `ON` bodies beside the steps,
 one trigger at a time, on a strand of their own (a task-local), with their
 own constants, `FOR` names and failures, the states shared. A watcher armed
 until its first trigger (`--ready-when`, `--fail-when`) gives no more than
@@ -1249,16 +1259,16 @@ started no earlier than the launcher. One is the launch's when, best first:
 - **its session** is one a program of the launch was started in: each is
   started with `POSIX_SPAWN_SETSID`;
 - **a parent**, as far up as the table knows, is such a program, still
-  running: once one has exited and been reaped its pid may be another
+  running. Once one has exited and been reaped its pid may be another
   process's, so only its session is matched, and that only while no live
-  process has the pid: macOS won't reuse a pid still in use as a session's
+  process has the pid. macOS won't reuse a pid still in use as a session's
   id, so a live one means the session has gone and the id is another's
   (*post-review, 2026-12-10*). The launcher's other
   children aren't the launch's: run in a test, the launcher is the test
   runner, whose children are other tests' (*post-review, 2026-12-10*).
 - **a core module's programs are roots** (*M6g, 2026-12-12*): its work
   is served in the launcher, so it has no handler's process for its
-  programs to descend from, and macOS shows no other process the
+  programs to descend from. macOS shows no other process the
   environment of one of its own programs (`/bin/sh` running a script, as
   the fake Wine's `wineserver` is): `KERN_PROCARGS2` returns only their
   arguments. So `CoreHandlerSession` tells the launch each program it
@@ -1266,7 +1276,7 @@ started no earlier than the launcher. One is the launch's when, best first:
   `LaunchHanded` counts them as its step's roots beside a handler's
   process, an ended one matched by its session alone. The launch keeps
   every step's as roots of its own processes too, for its windows, the
-  Dock and a quit: real Wine overwrites its programs' environment, so
+  Dock and a quit. Real Wine overwrites its programs' environment, so
   `notepad.exe`'s `WRAPPA_LAUNCH` can't be read either, and its parent is
   `launchd` once `start.exe` has gone; its session is still the root's.
   Found by hand in a Screen Slots login, where the loading window (since
@@ -1274,17 +1284,18 @@ started no earlier than the launcher. One is the launch's when, best first:
 
 A launch's wait for what its program left ends when two looks in a row
 find nothing, as a process that's forking may be between its parent and
-its child: one look may list the processes before the child is made and
+its child. One look may list the processes before the child is made and
 read the parent after it has exited, but the child is made before the
 parent exits, so a second look starting after the first has ended finds
 it. They're 10 ms apart, not 100 ms (*M4d review, 2026-12-10*: two looks
 100 ms apart, then another 100 ms, cost every step a quarter of a
-second); while something is left, it's looked for again after 20 ms,
+second). While something is left, it's looked for again after 20 ms,
 doubling to 250 ms. The plan's inherited marker descriptor
 (`PROC_PIDLISTFDS`) waits for M4e, with the rest of a launch's processes;
-the launch's session folder it would be open on is made from M4c. The program's output and error output are the log's
-descriptor itself, opened to append, not a pipe the launcher relays, so
-they're in the log as written whatever becomes of the launcher.
+the launch's session folder it would be open on is made from M4c. The
+program's output and error output are the log's descriptor itself, opened
+to append, not a pipe the launcher relays, so they're in the log as
+written whatever becomes of the launcher.
 
 ## Programs a handler names
 
@@ -1309,9 +1320,9 @@ as wrappa, unsandboxed, later signals them.
 - **Programs handed over are tracked by a lineage for each started
   process** (`Lineages`, one for each process programs were handed to, so
   `STOP` of one never ends what was handed to another; *M5e's second
-  review, 2026-12-11*): the programs named, what has them as a parent, and
-  anything in a process group or session of their own (one no other of the
-  step's processes, those handed to another process included, was in when
+  review, 2026-12-11*). A lineage holds the programs named, what has them
+  as a parent, and anything in a process group or session of their own
+  (one no other of the step's processes, those handed to another process included, was in when
   they were handed over). A process two lineages could claim goes by its
   parent first, then to the first handed programs. What's found is
   remembered each time it's looked for (every 250 ms while the `RUN` runs,
@@ -1336,7 +1347,7 @@ as wrappa, unsandboxed, later signals them.
 - **Looking every 250 ms costs little** (*M5e's second review,
   2026-12-11*): a launch remembers each process's `WRAPPA_LAUNCH` by its
   pid and start, so a scan reads the environment (`KERN_PROCARGS2`) only of
-  processes it hasn't seen, into one buffer kept between scans; what's
+  processes it hasn't seen, into one buffer kept between scans. What's
   handed over, which ending a handler's session spares, is looked for once
   for each signal, and only when the session has someone left. A process
   that replaces itself with an empty environment after it was first seen
@@ -1442,7 +1453,7 @@ So three sources, checked against each other:
 - **The language server** (`cli/Sources/WrappaLanguageServer/`, a library
   `wrappa lsp` runs): JSON-RPC and the few LSP messages it uses written by
   hand (no dependency, sourcekit-lsp's protocol package being larger than
-  they are), full text sync, semantic tokens from the highlighter, the
+  they are). It has full text sync, semantic tokens from the highlighter, the
   syntax's problems on each change, a full `lint` on open and save with the
   buffer as `BuildRequest.text`, and `format` as formatting.
 
@@ -1516,12 +1527,13 @@ the launcher's Dock icon (no loading window since 2026-12-13)
   using it run at a time.
 - **The idea**: after a short wait, the launcher shows a dialog saying what
   it's waiting for: the store, and what holds its lock (the holder recorded
-  in the lock's file, an app and its process), with a way to bring that app
-  forward or quit it, and to stop waiting.
+  in the lock's file, an app and its process). The dialog has a way to
+  bring that app forward or quit it, and to stop waiting.
 - **Open questions**: whether it's the launcher's or the caller's to show
   (a caller may have its own progress screen, and a caller's own launcher
   waits through `WrappaRuntime`), so the runtime may only need to report the
-  wait and its holder as an event; and how long to wait before showing it.
+  wait and its holder as an event. Also: how long to wait before showing
+  it.
 
 ## A store's link to its lock
 

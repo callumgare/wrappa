@@ -143,9 +143,9 @@ option  := "--" name [ "=" ( word | list | object ) ]
   out is its default, or `false` without one; `--name=<value>` gives one
   too, as in `--create=${param.create}` or `--name=false`
   ([types.md § "Booleans given bare"](types.md#booleans-given-bare)).
-- **A value with no `${…}` in it is read by the slot's kind**: given to a
+- **A value with no `${…}` in it is read by the slot's kind**. Given to a
   slot whose kind isn't text, it's read as JSON, as `--input`'s value is, and
-  is an error if it doesn't parse as that kind; in a slot of kind `any`, it's
+  is an error if it doesn't parse as that kind. In a slot of kind `any`, it's
   the JSON value if it parses and text if it doesn't. So `--port=8123` is
   the number 8123 where a number is taken, and the text `8123` where text
   is. Quotes don't change it (`--port="8123"` is 8123 too), as they're only

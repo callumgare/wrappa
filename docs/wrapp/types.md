@@ -80,17 +80,17 @@ Where a value is given, and so which folder a relative path in it is in,
 is the line that writes it:
 
 - **A value written on a line is given there**, in that `.wap` file's
-  folder: a `CONST`'s, `STATE`'s or `SET`'s value, a `TRIGGER`'s fields, a
-  use's options and arguments (a custom or code instruction's, in the
-  caller's folder, not the folder of the module defining it), and a
-  module's params on its `USE` (the importer's folder), in a build and in
-  a launch alike. **One a launch works out only when it reaches it** (a
+  folder, in a build and in a launch alike. That's a `CONST`'s, `STATE`'s
+  or `SET`'s value, a `TRIGGER`'s fields, a use's options and arguments (a
+  custom or code instruction's, in the caller's folder, not the folder of
+  the module defining it), and a module's params on its `USE` (the
+  importer's folder). **One a launch works out only when it reaches it** (a
   launch's `CONST`, `STATE` or `SET` reading a state, a `TRIGGER`'s field,
   a custom instruction's option or argument) is checked against its kind
-  and resolved there too, once worked out: the plan records the folder of
+  and resolved there too, once worked out. The plan records the folder of
   the `.wap` file whose line gives it with its expression, a path of the
-  building Mac's as for a value known when planned, and the launcher
-  resolves the value's paths through its kind as the planner would
+  building Mac's as for a value known when planned. The launcher resolves
+  the value's paths through its kind as the planner would
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
 - **A `--default` is given where it's declared**, in the declaring file's
   folder: an `INPUT`'s, a `PARAM`'s (a module's or an instruction's, in the
@@ -106,10 +106,10 @@ is the line that writes it:
 - **A path with a scheme stays as written where it's given**
   (`stage://…`, `store://…`, `wine://…`), and is resolved where a path is
   taken
-  ([paths.md § "Where a path can have a scheme"](paths.md#where-a-path-can-have-a-scheme)):
-  a code instruction's option or argument, in a record's fields and a
-  list's items too, through the schemes visible at its use, before its
-  handler is asked.
+  ([paths.md § "Where a path can have a scheme"](paths.md#where-a-path-can-have-a-scheme)).
+  For a code instruction's option or argument, in a record's fields and a
+  list's items too, that's through the schemes visible at its use, before
+  its handler is asked.
 
 ## Kinds
 
@@ -235,11 +235,11 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
   ([REGISTER KIND](#register-kind)).
   - **Each schema is a document of its own** (a slot's, a signature's
     `options`, `arguments` or `returns`, a plan's `schema`): its `$ref`s are
-    `#/$defs/<name>`, naming one of the `$defs` at its own root, and one
+    `#/$defs/<name>`, naming one of the `$defs` at its own root. One
     written any other way, naming nothing there, or `$defs` below the root,
     is a keyword wrappa doesn't support. A handler's signature may use them
-    too, its kinds named as it likes. A schema wrappa
-    puts together from kinds, such as a signal's data's from its `FIELD`s,
+    too, its kinds named as it likes. A schema wrappa puts together from
+    kinds, such as a signal's data's from its `FIELD`s,
     gathers the `$defs` they bring at its root, as does one the kit puts
     together for a handler.
   - **A full name is the kind's name as the schema's own slot names it**:
@@ -259,11 +259,12 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 ### Left out
 
 To keep what a kind can say easy to check and to explain, these are left
-out for now: unions beyond optional (having a default) and `null` (having
-`null` as a value or default, a `type` list that only adds `"null"`, or
-for a kind a `$ref` names, `anyOf` it and `null`); JSON Schema's other
-`anyOf`s, `oneOf`, `allOf` and `if`/`then`; custom validators; and generics beyond
-`--of=`. Each is an error if written, by the strict subset's rule.
+out for now: unions beyond optional and `null`; JSON Schema's other
+`anyOf`s, `oneOf`, `allOf` and `if`/`then`; custom validators; and
+generics beyond `--of=`. Optional means having a default. `null` means
+having `null` as a value or default, a `type` list that only adds
+`"null"`, or for a kind a `$ref` names, `anyOf` it and `null`. Each
+left-out feature is an error if written, by the strict subset's rule.
 
 ## A state's or constant's kind
 
@@ -302,7 +303,7 @@ A `STATE` or `CONST` needn't say its kind:
 - **A word with no `${…}`, given to a slot whose kind isn't text, is read as
   JSON**, as `--input` reads its value
   ([input.md § "Its value"](input.md#its-value)), and is an error if it
-  doesn't parse as the slot's kind: `--port=8123` gives the number 8123 to a
+  doesn't parse as the slot's kind. `--port=8123` gives the number 8123 to a
   `--kind=number` slot, and `TRIGGER progress --done=3` a number to
   `FIELD done --kind=number`. Given to a text slot, or one of text with a
   meaning, it stays text.
@@ -376,16 +377,15 @@ END
 
 - **A value of it takes exactly its fields**, as an object a `STATE` takes
   its kind from does, so a misspelt field is an error
-  (`"additionalProperties": false`); **a field it leaves out is its
+  (`"additionalProperties": false`). **A field it leaves out is its
   default**, filled in wherever the value is checked against the kind (when
   planned, or by the launcher when it's reached), so
   `${param.session.drives}` reads `["C:"]` for a session given only its
-  `prefix`. That includes a trigger's data: a
-  `FIELD` of the kind, given by a `TRIGGER` or found by a watcher, has its
+  `prefix`. That includes a trigger's data: a `FIELD` of the kind, given by a `TRIGGER` or found by a watcher, has its
   defaults filled in, in a build and in a launch.
 - **A path in one of its fields is resolved where the value is given**, as
   any text with a meaning is ([Text with a meaning](#text-with-a-meaning)),
-  in its lists' items and its fields' own records too: a session given by
+  in its lists' items and its fields' own records too. A session given by
   an importer, `{prefix: "assets/p"}`, has its `host-relative-path` in the
   importer's folder, not the module's.
 - **It's used as a kind by its name**: `--kind=session` in the module, and

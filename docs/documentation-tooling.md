@@ -91,7 +91,7 @@ and any failure fails the pull request:
 - **Spec–parser agreement tests**: a test lists the instructions and flags the
   parser accepts and checks that each has a section in
   [wrapp/instructions.md](wrapp/instructions.md), and the reverse
-  (`KeywordTableTests`, `SpecAgreementTests`): each keyword's options are in
+  (`KeywordTableTests`, `SpecAgreementTests`). Each keyword's options are in
   its section (a kind's companions, `--of` and the rest, in
   [wrapp/types.md](wrapp/types.md)), and each option a section's
   synopsis gives is one the parser takes. A similar test compares
@@ -184,8 +184,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
   "you": getting started, concepts, how-tos and troubleshooting. It says less
   than the Reference and links to it, and tests never cite it. Every other
   published page is Reference, the spec, in the third person, and what tests
-  cite, except the notes in the Architecture topic (the goals and
-  principles, the implementation notes and this file) and the tutorial
+  cite. The exceptions are the notes in the Architecture topic (the goals
+  and principles, the implementation notes and this file) and the tutorial
   that opens the Creating Modules & Extensions topic
   (`docs/extensions/first-handler.md`), which teaches as the Guide does.
 - **The site is in six topics**, each with a sidebar of its own and a
@@ -265,9 +265,8 @@ zips it with `ditto`, so it opens on another Mac without Gatekeeper's warning.
 It needs a `Developer ID Application` identity in the keychain (named by
 `WRAPPA_SIGN_IDENTITY`, or else the keychain's only one), `notarytool`'s
 credentials stored once as a keychain profile (named by
-`WRAPPA_NOTARY_PROFILE`, by default `notary`, the one Second Chance's
-releases use), and the network. Both are in the login keychain, which opens
-only in the person's logged-in session: run from elsewhere (over SSH, or an
+`WRAPPA_NOTARY_PROFILE`, by default `notary`), and the network. Both are in the login keychain,
+which opens only in the person's logged-in session: run from elsewhere (over SSH, or an
 agent's shell), the script runs itself again there as a launchd job (in the
 `gui/<uid>` domain), shows its output and ends with its status.
 Notarising takes minutes, so the notarised zip is kept in `.build/demo-app/`

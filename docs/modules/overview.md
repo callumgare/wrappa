@@ -72,10 +72,10 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   fails the plan. Each `USE` is held to this, a second `USE` of a file read
   already too, and one not allowed fails the same way whether or not the file
   is there, as nothing about it is looked at before it's allowed.
-- **`USE` has inherited scope**: written at the top level, in a stage or in a
-  `REGISTER` block (where it's the using stage's), but never inside an `IF`,
-  a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER` can't be, so
-  which modules a line can name never depends on a value
+- **`USE` has inherited scope**: it's written at the top level, in a stage or
+  in a `REGISTER` block (where it's the using stage's). It's never written
+  inside an `IF`, a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER`
+  can't be, so which modules a line can name never depends on a value
   ([blocks-and-scope.md § "Scope blocks"](../wrapp/blocks-and-scope.md#scope-blocks)). What the module defines can
   be used from the next line on, in the build's run order: in that stage and the
   stages built `FROM` it, or, imported at the top level, in the top level below

@@ -127,6 +127,6 @@ nothing, whatever its text looks like:
   absolute path it is ([building/planning.md](../building/planning.md)).
 - **A step's key holds each input it reads**: a `host-relative-path` input by its
   fingerprint (a file's size and time, every entry beneath a folder), and any
-  other by its value, so giving a different disc rebuilds from the first step
+  other by its value. So giving a different disc rebuilds from the first step
   that reads it
   ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).

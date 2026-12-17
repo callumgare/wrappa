@@ -1,18 +1,19 @@
 # Build planning
 
-Before a build runs anything, its [target](../glossary.md#target) is worked out into a [plan](../glossary.md#plan):
-the [stages](../glossary.md#stage) it needs, in the [run order](../glossary.md#run-order), which the target fixes, so whatever a
+Before a build runs anything, its [target](../glossary.md#target) is worked out into a [plan](../glossary.md#plan).
+The plan holds the [stages](../glossary.md#stage) it needs, in the [run order](../glossary.md#run-order), which the target fixes, so whatever a
 [step](../glossary.md#step) reads is the same in every build of that target
-([wrapp/states-and-signals.md § "The run order"](../wrapp/states-and-signals.md#the-run-order)),
-and the [top level](../glossary.md#top-level): run first, without a [tree](../glossary.md#tree), given a target, or as a stage
+([wrapp/states-and-signals.md § "The run order"](../wrapp/states-and-signals.md#the-run-order)).
+It also holds the [top level](../glossary.md#top-level): run first, without a [tree](../glossary.md#tree), given a target, or as a stage
 of its own without one
 ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 Planning works out everything [known when planned](../glossary.md#known-when-planned)
-([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)):
-[custom instructions](../glossary.md#custom-instruction) expanded,
-`${…}` and [expressions](../glossary.md#expression) worked out, and `IF`s decided for this build (the
-Mac, and the [inputs](../glossary.md#input) it's given), except what a `LAUNCH` [block](../glossary.md#block) leaves for when the [app](../glossary.md#app) runs
-([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)). Every path comes out in full form, an input's path included,
+([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)),
+except what a `LAUNCH` [block](../glossary.md#block) leaves for when the [app](../glossary.md#app) runs
+([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
+It expands [custom instructions](../glossary.md#custom-instruction), works out
+`${…}` and [expressions](../glossary.md#expression), and decides `IF`s for this build (the
+Mac, and the [inputs](../glossary.md#input) it's given). Every path comes out in full form, an input's path included,
 and each [instruction](../glossary.md#instruction) in upper case. The files the steps read are recorded with the plan, for
 [layers](../glossary.md#layer) to hash. `wrappa plan` prints one, each
 [statement](../glossary.md#statement) with where it was written: a step as
@@ -39,10 +40,10 @@ rather than fail halfway through an install. It's a lower bound, with what
 it couldn't count listed:
 
 - **Counted**: what an `ADD` copies from another volume (a disc's files, by
-  their sizes, which planning reads anyway to fingerprint them); what an
-  archive unpacks to, where its listing gives sizes (zip, 7z, tar and the
-  other formats wrappa unpacks itself list them); and a pinned download
-  already in the [download cache](caching.md#the-download-cache), when it's
+  their sizes, which planning reads anyway to fingerprint them). What an
+  archive unpacks to is counted, where its listing gives sizes (zip, 7z, tar
+  and the other formats wrappa unpacks itself list them). So is a pinned
+  download already in the [download cache](caching.md#the-download-cache), when it's
   cloned onto another volume. A copy within one volume is an APFS clone,
   and costs nothing until it's changed, so it isn't counted; nor is a layer
   restored.
@@ -54,9 +55,9 @@ it couldn't count listed:
   [layers](layers.md) are on, so restoring one is a clone; that volume
   needs what's counted above. The finished app is then put in
   [staging](../glossary.md#staging), beside its destination when it has
-  one ([swift-api.md § "Staging"](../swift-api.md#staging)): cloned on the
-  same volume, which costs nothing, or copied to another, which then needs
-  the whole app, as far as it's known: what's counted of the stages the
+  one ([swift-api.md § "Staging"](../swift-api.md#staging)). It's cloned on
+  the same volume, which costs nothing, or copied to another, which then
+  needs the whole app, as far as it's known. That's what's counted of the stages the
   app's tree is built from (the target and those it's built `FROM`, never
   a stage only copied from), and the size of the deepest layer restored
   along them, which each layer records. Each volume is named with
@@ -92,16 +93,15 @@ thing.
   `fetch` mount's `mirror`s among its settings
   ([wrapp/instructions.md § "ADD"](../wrapp/instructions.md#add)),
   in text as in JSON. They're not in its layer key, as its checksum is.
-- **What the plan [records](../glossary.md#record) is in it too**: each stage's `APP` (and so the
+- **What the plan [records](../glossary.md#record) is in it too**, in text as in JSON: each stage's `APP` (and so the
   app's executable, wrappa's launcher unless `APP --executable` names another) and `LAUNCH`,
-  a `LAUNCH` block's steps planned as a build's are, and the app's
+  a `LAUNCH` block's steps planned as a build's are. So are the app's
   entitlements, the whole set its `APP`s add up to
-  ([wrapp/instructions.md § "APP"](../wrapp/instructions.md#app)), in
-  text as in JSON.
+  ([wrapp/instructions.md § "APP"](../wrapp/instructions.md#app)).
 - **Its [signals](../glossary.md#signal)**: every signal in the plan, which whoever runs the build
   can follow, each with its data's schema (the JSON form of its `FIELD`s,
   [wrapp/types.md § "The JSON form"](../wrapp/types.md#the-json-form)),
-  for a caller to check against the shape it expects, and the [triggers](../glossary.md#trigger) that follow the run order (a `TRIGGER`
+  for a caller to check against the shape it expects. Each signal also has the [triggers](../glossary.md#trigger) that follow the run order (a `TRIGGER`
   between steps, a [state](../glossary.md#state) changing at its `SET`), with their data, in the
   order they'll be reported among themselves; moments can come between
   them. A signal triggered by a [watcher](../glossary.md#watcher) that follows a
@@ -167,14 +167,14 @@ there's nothing):
   read as: given, or its default; of its kind (`--input port=8123` for a
   `number` input is `8123`); a `host-relative-path` in full.
 - **`stores`** are those the build or the launch use, and those
-  [`APP --store`](../wrapp/instructions.md#app) names, each once: the
-  `names` it's declared under, with their namespaces as a launch's
-  `{"read": "store.…"}` names them (`platform::sign-in`); its
+  [`APP --store`](../wrapp/instructions.md#app) names, each once. Each has
+  the `names` it's declared under, with their namespaces as a launch's
+  `{"read": "store.…"}` names them (`platform::sign-in`). It has its
   [store key](../glossary.md#store-key), lower-cased, as worked out when
-  planned; its retention; its sharing (`app-bundle-id` or `key`); and its
-  lock, as the lock's `key` and `shared-by` (`null` without one), as the
-  launch needs them to make, check and lock; and **`launch`**, `true` when
-  the launch reads the store (a `${store.…}`, a `store://` path, or a
+  planned, its retention, and its sharing (`app-bundle-id` or `key`). It
+  has its lock, as the lock's `key` and `shared-by` (`null` without one), as
+  the launch needs them to make, check and lock. Its **`launch`** is `true`
+  when the launch reads the store (a `${store.…}`, a `store://` path, or a
   handler's `stores` need, in the launch), and `false` for one only the
   build uses or only `APP --store` names. The launcher makes, checks and
   locks only those with `launch: true`
@@ -199,37 +199,38 @@ there's nothing):
   and in `required`, in the order they're declared, the `FIELD`s with no
   `--default`. A signal's `triggers`
   are those that follow the run order, in order, each
-  `{"data": {…}, "after-step": <number>, "at": <at>}`: its data, the
-  `number` of the last step the build starts before it's reported (`0`
-  before the first), as the builder's events count steps, a `TRIGGER`
-  not being one
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)),
-  and where the `TRIGGER` that makes it is written (in an `ON`'s body, the
-  body's line). A signal whose triggers are known only as the
+  `{"data": {…}, "after-step": <number>, "at": <at>}`. Its `data` is its
+  data, and its `after-step` the `number` of the last step the build starts
+  before it's reported (`0` before the first), as the builder's events
+  count steps, a `TRIGGER` not being one
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  Its `at` is where the `TRIGGER` that makes it is written (in an `ON`'s
+  body, the body's line). A signal whose triggers are known only as the
   build runs (a watcher's, a code instruction's) has `"triggers": null`;
   a `MANUAL TRIGGER` signal has a list, empty if only `ON`s hearing
   moments trigger it.
 - **`stages`** are in the run order, a stage another one's step needs
-  (`FROM`, `ADD stage://`) before it, as it's built first; each a `name`
-  (as its `STAGE` declares it, a module's through the module's name as the
-  target's `.wap` file calls it, `engine::base`: a module imported through
-  several chains of `USE`s has a name through each (`wine::engine::base`,
-  `engine::base`), any of which `--target` takes, and is shown by the
-  shortest, the first in order among those as short; `null` for the default
-  build's top level; with a target, the top level runs without a tree, so
-  it isn't among them), what it's `from` (`{"stage": "<name>"}`,
+  (`FROM`, `ADD stage://`) before it, as it's built first. Each has a
+  `name`, what it's `from` (`{"stage": "<name>"}`,
   `{"path": "<absolute path>"}`, a link followed to the folder it leads to,
-  or `null`), and its `statements`: every
+  or `null`), and its `statements`. Its `name` is as its `STAGE` declares
+  it, a module's through the module's name as the target's `.wap` file
+  calls it (`engine::base`). A module imported through several chains of
+  `USE`s has a name through each (`wine::engine::base`, `engine::base`),
+  any of which `--target` takes. It's shown by the shortest, the first in
+  order among those as short. The `name` is `null` for the default build's
+  top level; with a target, the top level runs without a tree, so it isn't
+  among them. Its `statements` are every
   [statement](../glossary.md#statement) the run order reaches in it, in
   order (below), the steps the build runs and those worked out while
-  planning alike: what it records (`APP`, `LAUNCH`, also in `app` and
-  `launch`), its declarations (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`,
-  `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a `TRIGGER`, an `ON`. An `IF`
-  decided while planning is followed by the statements of the branch it
-  took, a `FOR` by each round's, and a custom instruction's use by its
-  `PARAM`s, each with the value it was given as its `result`, then its
-  body's, each with `via` naming the custom instructions it was expanded
-  from. A `USE` is followed by its module's `PARAM`s, the first time it's
+  planning alike. They include what it records (`APP`, `LAUNCH`, also in
+  `app` and `launch`), its declarations (`INPUT`, `CONST`, `STATE`, `SET`,
+  `STORE`, `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a `TRIGGER`, an `ON`. An
+  `IF` decided while planning is followed by the statements of the branch
+  it took, and a `FOR` by each round's. A custom instruction's use is
+  followed by its `PARAM`s, each with the value it was given as its
+  `result`, then its body's, each with `via` naming the custom instructions
+  it was expanded from. A `USE` is followed by its module's `PARAM`s, the first time it's
   used, and the step that arms a `SIGNAL` with parameters is preceded by
   the signal's `PARAM`s, each with what it was given. The built file's own
   `PARAM`s come first, each with its default. A step's `alive` lists what's
@@ -264,7 +265,7 @@ there's nothing):
     end, with its value there, which the launch starts from.
   - **A block's `signals`** are the `SIGNAL`s declared outside the launch
     that it names (in an `ON SIGNAL`, a `--monitor-process` and the like,
-    or a `TRIGGER`): a top-level one, a stage's, or a module's, each as a
+    or a `TRIGGER`): a top-level one, a stage's, or a module's. Each is a
     planned `SIGNAL` node, its `PARAM`s, `ON` line and `FIELD`s in its
     `body`, in that order (below), so the
     launch can watch it without reading the `.wap` file. They're in the
@@ -304,8 +305,9 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)),
   `null` for a statement that isn't a step. A statement worked out while
   planning has `[]` for `options` and `arguments` and `null` for `body`
-  (but a `TRIGGER`, which keeps its data as its options, and a
-  `LAYER-HINT`, below), what it came to being in the statements after it, and **`decided`** and **`result`**: what an `IF` decided or a
+  (except a `TRIGGER`, which keeps its data as its options, and a
+  `LAYER-HINT`, below), what it came to being in the statements after it.
+  It has **`decided`** and **`result`**: what an `IF` decided or a
   `FOR`'s rounds, and what a declaration or `SET` came to, as its
   `statement-finished` event has them. A launch's statements have
   `written`, and no `when`, `number`, `position`, `decided` or `result`:
@@ -320,7 +322,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   are values. **`as`** is the name after `AS`, or `null`. **`at`** is where
   it was written: its `file`, the `.wap` file's path from the folder of the
   `.wap` file the build was given (`app.wap`, `modules/steam.wap`),
-  and its `line` and `column`, counted from 1; `via` the custom
+  and its `line` and `column`, counted from 1. Its `via` is the custom
   instructions it was expanded from, outermost first, `[]` for a node
   written where it is (one an `IF` or `FOR` came to included). **`value`**
   is what follows `=`, for a node that has one (a launch's `CONST`,
@@ -337,15 +339,15 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   tagged `{"value": …}`). A `LAYER-HINT` is kept with its `body`, in a
   build's statements, as its layer is the build's to keep.
 - **A raw command** (`RUN`'s, `START`'s) is one argument,
-  `{"command": [ <part>, … ]}`: each part a piece of text as written (`$$`
-  already a `$`, and a continued line joined to the one before it by one
-  space, the `\` and the line's indent taken out), or
+  `{"command": [ <part>, … ]}`. Each part is a piece of text as written
+  (`$$` already a `$`, and a continued line joined to the one before it by
+  one space, the `\` and the line's indent taken out). Or it's
   `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
-  where it stood in the shell's quotes (in a build's steps, `read` is the
-  value it worked out to, of its own kind, so a number is a number; in a
-  launch, a tagged value, below, the command itself staying
-  `{"command": […]}`), each run
-  of text between two of them one part, so whoever runs it quotes it as
+  where it stood in the shell's quotes. In a build's steps, `read` is the
+  value it worked out to, of its own kind, so a number is a number. In a
+  launch, it's a tagged value, below, the command itself staying
+  `{"command": […]}`. Each run of text between two of them is one part, so
+  whoever runs it quotes it as
   [wrapp/syntax.md § "A raw command"](../wrapp/syntax.md#a-raw-command)
   says.
 - **A code instruction's use** names its implementation: a core module's
@@ -374,7 +376,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     and its calls each a node, fully planned. `declared` is each call as
     its `describe` declared it, which the handler's `call` is compared with,
     and `nodes` how many of `calls`' nodes it was planned into (one, or a
-    custom instruction's several); `signals` is the signals its use
+    custom instruction's several). Its `signals` is the signals its use
     declared, by the handler's names, each as the plan names it and its
     data's schema, which its `trigger`s are checked against
     ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests)).
@@ -401,15 +403,15 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   handlers that do part of it, besides its own instruction, each
   `{"point": "unpacker" | "path-scheme" | "command-runner" | "editor" |
   "mount-type", "by": "zstd:2", "handler": <its implementation, as above,
-  or null for a block>, "statements": [ <statement>, … ]}`, `by` named as the text
-  form names a registration
-  ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)),
-  and `statements` those its `describe` answered, part of this step; a
+  or null for a block>, "statements": [ <statement>, … ]}`. Its `by` is
+  named as the text form names a registration
+  ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)).
+  Its `statements` are those its `describe` answered, part of this step; a
   command runner's block's, in a build its `PARAM`s first, each with the
   value the `RUN` gave it as its `result`. A mount
   type's has `place` and `remove` in place of `statements`, on the `RUN` whose
   `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
-  none), and `writes`, `replaces-target`, `name`
+  none). It also has `writes`, `replaces-target`, `name`
   (the type's, as registered), `as` (a `MOUNT`'s name), `target` (its
   `target` setting, when known when planned) and, in a launch,
   `target-reached` (that setting's expression, when it's known only when
@@ -438,11 +440,11 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   its command uses, found by a build's rule (its first word,
   and its `--uses`,
   [isolation.md § "Which programs"](../isolation.md#which-programs)), as
-  written, each `{"name", "path"}`: its name as written, and its path, a
-  path in the app written as a one-program `LAUNCH`'s is, from `Contents/`
-  with `.` and `..` taken out (`MacOS/tool`), an absolute one, or `null`
-  for a bare name, which the
-  launcher looks for on its own `PATH` when the app is opened; `[]` for a
+  written. Each is `{"name", "path"}`: its name as written, and its path.
+  The path is a path in the app written as a one-program `LAUNCH`'s is,
+  from `Contents/` with `.` and `..` taken out (`MacOS/tool`), or an
+  absolute one. It's `null` for a bare name, which the launcher looks for
+  on its own `PATH` when the app is opened. `programs` is `[]` for a
   command whose first word names no program. A `${…}` known when planned
   is read into the first word first, so `RUN ${const.game}/scummvm` uses
   `Resources/game/scummvm`; a first word or `--uses` that reads a value known
@@ -455,26 +457,28 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   kind of the constant or state it declares or sets, as a schema
   ([wrapp/types.md](../wrapp/types.md)), which the launcher checks
   the value it works out when reached against, failing the step naming the
-  value; absent for one of any kind. It's a field added within
+  value. It's absent for one of any kind. It's a field added within
   `wrappa-plan/1`.
 - **In a launch, a `SIGNAL` node** (one the launch declares, or one of a
   block's `signals`) has its name as its one argument and its data's
-  `schema`, as the plan's `signals` give one, and in its `body`: a `PARAM`
-  node for each parameter, its name its argument, with `schema`
+  `schema`, as the plan's `signals` give one. Its `body` holds a `PARAM`
+  node for each parameter, an `ON` node, and a `FIELD` node for each field.
+  A `PARAM` node has its name as its argument, with `schema`
   `{"wrappa:handle": "process"}` for one of kind process and its default as
-  `value`; an `ON` node with `"watcher"`, its watcher as the launcher reads
-  it (`{"watchable": "LOG", "path": <value>, "contains" | "matches": <text>}`,
-  `FILE`, `GROWS` and `STALLED` with `path`, `STALLED` and `QUIET` with
-  `"for"` in seconds, `QUIET` with `"signals"`, the names it listens to,
-  `PROCESS` with `"event"` and the process it watches as read,
-  `"process": "param.p"`, or `"named"`; `{"watchable": "MANUAL TRIGGER"}`
-  for one with none; a registered watchable's as
+  `value`. The `ON` node has `"watcher"`, its watcher as the launcher reads
+  it. A `LOG` watcher is
+  `{"watchable": "LOG", "path": <value>, "contains" | "matches": <text>}`.
+  `FILE`, `GROWS` and `STALLED` have `path`, `STALLED` and `QUIET` have
+  `"for"` in seconds, and `QUIET` has `"signals"`, the names it listens
+  to. `PROCESS` has `"event"` and the process it watches as read,
+  `"process": "param.p"`, or `"named"`. `{"watchable": "MANUAL TRIGGER"}`
+  is for one with none. A registered watchable's is
   `{"watchable": "NET::PORT-OPEN", "name": "PORT-OPEN", "handler": <its
   implementation, as a code instruction's>, "arguments": [ <value>, … ],
   "fields": <its signature's fields>, "context": <the context its `watch` is
   sent>}`, `name` as registered, its `fields` kept so the launcher checks
-  each trigger of a watcher written in place too); and a `FIELD` node
-  for each field, with `schema` and its default as `value`.
+  each trigger of a watcher written in place too. A `FIELD` node has
+  `schema` and its default as `value`.
 - **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
   watcher written in place, in the `SIGNAL` node's form; its `--when`, a
@@ -484,12 +488,12 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   `STOP` or `WAIT` node** has the process's name as its argument. **An
   `EDIT` node whose file is known only when reached** has
   `"path-schemes"`, the path schemes visible where it's written, newest
-  first, which the launcher resolves its file through: each
+  first, which the launcher resolves its file through. Each is
   `{"scheme", "by", "short"}` (`short`, its short form's pattern, or
-  `null`) with `"match"`, `"to"` and `"separator"` for a declarative one,
-  `"handler"` (its program as the app holds it, as a code instruction's)
-  and `"context"` (what its `resolve` is sent) for a program, or
-  `"block": true` for a block, which can't resolve
+  `null`). A declarative one's adds `"match"`, `"to"` and `"separator"`. A
+  program's adds `"handler"` (its program as the app holds it, as a code
+  instruction's) and `"context"` (what its `resolve` is sent). A block's
+  adds `"block": true`; a block can't resolve
   ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
   These are fields added within `wrappa-plan/1`.
 - **In a build's stages**, a node is a step as it will run, every value
@@ -499,10 +503,11 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     ([layers.md § "What a source adds to a key"](layers.md#what-a-source-adds-to-a-key));
   - **`programs`**: each program it uses outside macOS
     ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)),
-    `{"name", "path", "interpreter", "installation"}`: its name as written,
-    its real path (a path in the app, for one in the tree), its interpreter (a program in the same shape, `"decided
-    when built"`, or `null` for none) and the installation allowed with it
-    (`null` for none);
+    `{"name", "path", "interpreter", "installation"}`. That's its name as
+    written, its real path (a path in the app, for one in the tree), its
+    interpreter (a program in the same shape, `"decided when built"`, or
+    `null` for none) and the installation allowed with it (`null` for
+    none);
   - **`search-path`**: its `PATH`, a list of folders
     ([isolation.md § "The search path"](../isolation.md#the-search-path));
   - **`alive`**: what's alive beside it, newest first, each
@@ -539,35 +544,37 @@ fills in only what's known when it's reached.
 **A value given for a kind that holds a path**, known only when reached
 (a launch's `CONST`, `STATE` or `SET` with a `schema` holding one, a
 `TRIGGER`'s field), is tagged
-`{"expression": <expression>, "folder": "<folder>"}`: `folder` is the
+`{"expression": <expression>, "folder": "<folder>"}`. Its `folder` is the
 folder of the `.wap` file whose line gives it, an absolute path on the Mac
 that built the app, as a value known when planned is resolved in. Once
 the launcher has worked the value out and checked it against its kind,
 it writes its paths in full through that kind, as the planner does one
-it knows: a `host-relative-path` from `folder`, a `app-relative-path`
-normalized (one leaving the app failing the step, naming the value), one
-with a scheme as written, through a list's items, a map's values and a
-record's fields, a `REGISTER KIND`'s too
+it knows. A `host-relative-path` is written from `folder`, and an
+`app-relative-path` normalized (one leaving the app failing the step,
+naming the value). One with a scheme stays as written. It writes them
+through a list's items, a map's values and a record's fields, a
+`REGISTER KIND`'s too
 ([wrapp/types.md § "Text with a meaning"](../wrapp/types.md#text-with-a-meaning)).
 A value of another kind, or one known when planned (already in full), has
 no `folder`. It's a field added within `wrappa-plan/1`.
 
 **A value given a custom instruction's `PARAM`**, known only when reached,
 is `{"given": <expression>, "schema": <its kind>, "param": "<INSTRUCTION>
-<name>"}`, wherever the instruction's body reads the param: once the
+<name>"}`, wherever the instruction's body reads the param. Once the
 launcher has worked the expression out, it checks it against the
-param's kind, the step reading it failing, naming the param and the value
+param's kind. If it doesn't match, the step reading it fails, naming the
+param and the value
 (`PICK mode = "gamma": expected one of "alpha", "beta", got "gamma"`), as
-planning reports one known when planned; then, for a kind that holds a
+planning reports one known when planned. Then, for a kind that holds a
 path, it writes its paths in full from `folder`, the folder of the
 `.wap` file whose line uses the instruction (not the one defining it), as
-above; then it fills in the fields left out, as a kind's defaults do
+above. Then it fills in the fields left out, as a kind's defaults do
 ([wrapp/types.md § "Text with a meaning"](../wrapp/types.md#text-with-a-meaning);
 [wrapp/blocks-and-scope.md § "Lexical scope"](../wrapp/blocks-and-scope.md#lexical-scope)).
 It's worked out each time the body reads it. It's an expression added
 within `wrappa-plan/1`.
 
 A launch's own `CONST` is filled in where it's read when its value is known
-when planned and it's declared at the launch's top; one declared in a block
+when planned and it's declared at the launch's top. One declared in a block
 (an `IF`, a `TRY`), which may not run, and a `FOR`'s name, are read as
 `{"read": "const.<name>"}`, the launch running the node that declares them.

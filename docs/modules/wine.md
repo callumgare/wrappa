@@ -1,8 +1,8 @@
 # The wine module
 
 A [core module](../glossary.md#core-module) for apps that run Windows
-programs through Wine: it puts Wine in the app, makes a Windows prefix and
-installs into it, runs Windows programs at build and at launch, and keeps
+programs through Wine. It puts Wine in the app, makes a Windows prefix and
+installs into it, and runs Windows programs at build and at launch. It keeps
 what a program writes out of the signed app, in
 [stores](../glossary.md#store) and a disk image's shadow.
 
@@ -119,8 +119,8 @@ WINE::INSTALL [--version=<version>]
   ([Versions and their features](#versions-and-their-features)). Exactly:
   - **without `--version`**, it lays in the newest build the table
     doesn't mark a preview (the first such in the table, which lists the
-    newest first), and the plan shows which, in the `ADD`'s URL and the
-    version the module records; a version the table doesn't have fails
+    newest first). The plan shows which, in the `ADD`'s URL and the
+    version the module records. A version the table doesn't have fails
     the plan, naming the versions it has;
   - **the archive holds one folder**, `wine-<id>-macos-x86_64/`, with
     `bin/`, `lib/` and `share/` (GStreamer's framework is in `lib/`, found
@@ -129,9 +129,9 @@ WINE::INSTALL [--version=<version>]
     after it moves that one folder to `SharedSupport/wine`, removing
     `.wine-unpacked`;
   - **its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, then the
-    module's step that lays the folder in; the `APP` giving the
+    module's step that lays the folder in. The `APP` giving the
     entitlements comes between them, as an `APP` does, as the app's
-    entitlements rather than a step of the plan, and the version and its
+    entitlements rather than a step of the plan. The version and its
     features are recorded in the module's own states as it's planned.
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
@@ -389,18 +389,18 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   itself (a developer's own `WINEPREFIX`, `WINEDLLOVERRIDES`,
   `WINESERVER`, `WINELOADER`), the three Vulkan variables above, and
   GStreamer's `GST_PLUGIN_PATH`, `GST_PLUGIN_SYSTEM_PATH`,
-  `GST_PLUGIN_SCANNER` and `GST_REGISTRY*`, so a Wine process sees the
-  build's own of each.
+  `GST_PLUGIN_SCANNER` and `GST_REGISTRY*`. Without them, a Wine process
+  sees the build's own of each.
 
   A caller's own launcher adds its own variables and in-process plugins
   through `WineKit` (`WINEMAC_PLUGINS`, the plugins' paths joined by `:`,
   with `plugin-hook`); the module adds none. A caller's variables are
   added last, over the rest, but never replace `WINEPREFIX` or `USER`.
-- **In a build, it waits its programs out itself**, before its step ends, as a build's `RUN`'s
-  leftovers get only ten seconds
-  ([processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
-  with a limit, then ends what's left of Wine's processes (an installer
-  hands off to a child). At launch, a step already waits for
+- **In a build, it waits its programs out itself**, with a limit, before its
+  step ends, as a build's `RUN`'s leftovers get only ten seconds
+  ([processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)).
+  It then ends what's left of Wine's processes (an installer hands off to a
+  child). At launch, a step already waits for
   everything its program started, with no limit, so it ends nothing early
   there
   ([processes-and-mounts.md § "In a `LAUNCH` block"](../wrapp/processes-and-mounts.md#in-a-launch-block)). Beside a started server it waits until
@@ -418,7 +418,7 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   programs still running and ends them, Wine's own way (shutting Wine
   down, below), without a server of its own, or, beside a started server,
   by killing what's left that isn't a system program and that the `RUN`
-  started; it doesn't fail the step, whose own program has finished. If
+  started. It doesn't fail the step, whose own program has finished. If
   the step's `--timeout` runs out first, the step fails, as any `RUN`'s
   timeout does, and what it was running is ended.
 - **No display** (`nodrv_CreateWindow`) fails the step, which is tried
@@ -437,20 +437,20 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   (`explorer`), and waits for it to end with no limit; a `RUN` beside a
   started server, whose desktop is up already, skips it.
 - **In a build, each Wine program runs in the step's sandbox**, its needs
-  the runner's (the `gstreamer-build` store), with the rules Wine's server
-  and the window server need beside them, which only a core module's
-  runner is given ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)): reading and writing `/private/tmp/.wine-<uid>`,
+  the runner's (the `gstreamer-build` store). Beside them are the rules
+  Wine's server and the window server need, which only a core module's
+  runner is given ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)).
+  For the server, these are reading and writing `/private/tmp/.wine-<uid>`,
   `AF_UNIX` sockets, binding and connecting a unix socket there, and
   registering and looking up Mach names starting `/tmp/.wine-<uid>/`, and
-  with `msync` those starting `wine-` (its `wine-<hash>-msync`), for the
-  server; and for the window server, what a program that may show a
-  window needs, as [Wine's window server rules](#wine-and-the-window-server)
-  list.
+  with `msync` those starting `wine-` (its `wine-<hash>-msync`). For the
+  window server, they're what a program that may show a window needs, as
+  [Wine's window server rules](#wine-and-the-window-server) list.
 - **`--monitor-process` works**, the program being the process. Exactly:
 a `RUN` given a signal that takes its process
   (`--monitor-process`, `--fail-when`, `--done-when`) is run as any `RUN`
   is, the desktop first and its leftovers waited for, its one step marked
-  as the process; the process is the program's first run (`wine start
+  as the process. The process is the program's first run (`wine start
   /wait /unix …`, or `wine` with what follows), so a "no display" retry
   is part of the step, not a second process. `--fail-when` or
   `--done-when` ends it, and what the step started, as for any `RUN` run
@@ -520,10 +520,10 @@ a `RUN` given a signal that takes its process
     game's process: they warn. `--quit-confirm-key` without `--quit-key`
     fails the plan. The keys are text, and aren't checked.
   - **`--clean-exit-log=<file>` and `--clean-exit-line=<text>`**, given
-    together or the plan fails, are built: for a game whose exit status
-    means nothing (one whose engine exits with an error status even when it
-    quit cleanly), a program that exits with a status other than 0 has quit
-    cleanly if `<file>`, a Windows path resolved against the attached
+    together or the plan fails, are built. They're for a game whose exit
+    status means nothing (one whose engine exits with an error status even
+    when it quit cleanly). A program that exits with a status other than 0
+    has quit cleanly if `<file>`, a Windows path resolved against the attached
     image, was written since the program started and has a line holding
     `<text>`. The step then succeeds, and the launch log says so, naming
     the log; otherwise the status fails it as any `RUN`'s does.
@@ -531,12 +531,12 @@ a `RUN` given a signal that takes its process
     own fullscreen setting, so the person's last choice with the window's
     green button is written back into it once the game has quit. Only the
     native fullscreen helper sees that choice: it warns.
-  - **`--clear=<path>[;<path>…]`** is built: each path, split at `;`, is a
-    Windows path on `C:`, not `C:\` itself and with no `.` or `..` part,
-    or the plan fails; each is removed, a file or a folder, from the
-    attached image (so from the shadow) once the session has opened and
-    before the program starts, at every launch, for a game that leaves a
-    mark that stops its next start (Webmaster's `wmLaunch.tmp`). One
+  - **`--clear=<path>[;<path>…]`** is built, for a game that leaves a mark
+    that stops its next start (Webmaster's `wmLaunch.tmp`). Each path, split
+    at `;`, is a Windows path on `C:`, not `C:\` itself and with no `.` or
+    `..` part, or the plan fails. Each is removed, a file or a folder, from
+    the attached image (so from the shadow) once the session has opened and
+    before the program starts, at every launch. One
     that isn't there is passed over. One that passes through a symbolic
     link, or is one (a `wine::link`'s, say), fails the step, as removing
     it would reach outside the image or undo a link.
@@ -581,9 +581,8 @@ STOP wineserver
   - **Wine's processes in the prefix** are the programs run from the
     app's own Wine (their executable, by its real path, in the app's
     `SharedSupport/wine`, so never another app's), wherever they work, as
-    a program on a drive works through the `app` link or under `/Volumes`:
-    one app has one prefix (the
-    working folder was the test before). They're found from the Mac's
+    a program on a drive works through the `app` link or under `/Volumes`.
+    One app has one prefix. They're found from the Mac's
     process list, never by asking the server, so they're found when the
     server has gone. A program's name is its Windows one
     (`C:\windows\system32\services.exe` is `services.exe`), matched
@@ -613,7 +612,7 @@ Exactly, at build:
 
 - **`START wineserver …`** is the runner's process: it runs Wine's
   `bin/wineserver` with the arguments as written (programs left in the
-  prefix by a killed session cleared first), and it's ready once the
+  prefix by a killed session cleared first). It's ready once the
   server answers, its socket there in its folder under
   `/private/tmp/.wine-<uid>/` (`server-<device>-<inode>/socket`, by the
   prefix folder's device and inode, in hex, as Wine names it). Its `stop`
@@ -779,14 +778,15 @@ EDIT --registry-import=assets/settings.reg
   `wineserver`. With none, or with a target other than the prefix, the
   `EDIT` is one execute step, "edit the registry", which writes the files
   with no Wine. With one, and the prefix its target, it's a call,
-  `RUN wine regedit /S 'C:\windows\temp\wrappa-registry-<hash>.reg'`,
-  the file (`Windows Registry Editor Version 5.00`, in UTF-16 with its
-  byte-order mark, as Wine's regedit reads a `REGEDIT4` file in the
-  Windows ANSI code page and would garble text that isn't ASCII; the edits
-  in order; `<hash>` the first 16 hex
-  digits of the SHA-256 of its options as written) written there by the step's work first and removed
-  after, so the plan shows the `RUN`. `--registry-import`'s file is read
-  as the step's own, a path of the Mac's checked as an `ADD`'s source.
+  `RUN wine regedit /S 'C:\windows\temp\wrappa-registry-<hash>.reg'`.
+  The step's work first writes the file there and removes it after, so
+  the plan shows the `RUN`. The file has the header `Windows Registry
+  Editor Version 5.00` and is in UTF-16 with its byte-order mark, as
+  Wine's regedit reads a `REGEDIT4` file in the Windows ANSI code page and
+  would garble text that isn't ASCII. It holds the edits in order.
+  `<hash>` is the first 16 hex digits of the SHA-256 of the `EDIT`'s
+  options as written. `--registry-import`'s file is read as the step's
+  own, a path of the Mac's checked as an `ADD`'s source.
   An `EDIT` with the editor's options in a `LAUNCH` is the launch's, not
   built yet.
 
@@ -824,14 +824,14 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
   its text.
 - **Exactly**:
   - it needs `WINE::INSTALL` and the prefix `created`, as a Wine `RUN`
-    does, and runs as the runner runs a program
+    does. It runs as the runner runs a program
     ([Running programs](#running-programs)): Wine's environment, in the
     step's sandbox with Wine's rules, the desktop first unless a started
     server is alive, its leftovers waited for, and Wine shut down after
     (or, beside a server, its services handed over);
   - the script and `cabextract` (the one `bin/cabextract` in its archive)
     are laid in `SharedSupport/.wine-winetricks/`, removed when the step
-    ends, so neither reaches a layer; winetricks runs as
+    ends, so neither reaches a layer. Winetricks runs as
     `/bin/sh <script> -q <verb>`, with `WINE` and `WINESERVER` (the
     stand-in), `WINETRICKS_DOWNLOADER=curl`,
     `WINETRICKS_LATEST_VERSION_CHECK=disabled`, its cache
@@ -846,8 +846,8 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
     refused or failing makes `curl` exit 22, as curl does for an HTTP
     error, and fails the step, naming it, as any download a handler asks
     for that's refused or fails does
-    ([extensions/extension-protocol.md § "`download`"](../extensions/extension-protocol.md#download-getting-a-file)):
-    a URL winetricks asks for is allowed when its line in the script
+    ([extensions/extension-protocol.md § "`download`"](../extensions/extension-protocol.md#download-getting-a-file)).
+    A URL winetricks asks for is allowed when its line in the script
     gives its SHA-256, or by `--allow-net-req`;
   - with no `--script`, the module pins Sikarugir's macOS fork of
     winetricks, by its URL and SHA-256.
@@ -934,8 +934,9 @@ END
 
 - **In a build, it's kept**: recorded in the prefix's registry (a CD-ROM
   with `--cdrom`: the value `<letter>:`, `cdrom`, in
-  `HKLM\Software\Wine\Drives`, which a drive without it doesn't have) and the `drives` state, and its link made in the prefix
-  then, a relative link that's packed into the image and never remade:
+  `HKLM\Software\Wine\Drives`, which a drive without it doesn't have) and
+  the `drives` state. Its link is made in the prefix then, a relative link
+  that's packed into the image and never remade:
   - **a folder in the prefix** is linked inside it;
   - **a folder elsewhere in the app** is linked through the `app` link
     beside the prefix, which leads to the app's `Contents/`:
@@ -987,15 +988,15 @@ at build, it replaces only the letter's blocked
   steps only is a mount, which is a handle already.
 - **Exactly, at build**: the letter is one of
   `d` to `y` (`c` is the prefix's, `z` blocked), either case. The folder is
-  read by its form: a Windows path (`C:\…`) is in the prefix; a path
-  starting `/` is the Mac's; one with a scheme other than `wine://` is
-  refused at build (a store as a drive is a launch's, kept or not); any
+  read by its form. A Windows path (`C:\…`) is in the prefix, and a path
+  starting `/` is the Mac's. One with a scheme other than `wine://` is
+  refused at build (a store as a drive is a launch's, kept or not). Any
   other is a path in the app, from `Contents/`. It needs `WINE::INSTALL`
   and the prefix `created`, and nothing of Wine's alive (`wine-alive`), as
   it writes the registry. Its step places the link and the registry type
-  and writes `--label` and `--serial` into a folder in the app; the
+  and writes `--label` and `--serial` into a folder in the app. The
   `drives` state maps the letter to the folder as `D:\…` resolves it (the
-  path in the app, or the Mac's path), and a drive at a path of the Mac's
+  path in the app, or the Mac's path). A drive at a path of the Mac's
   is also kept in the module's state `mac-drives`, which packing writes
   into the record. A drive at a path of the Mac's is made each time a
   session opens at build too, reaching only what the step's sandbox lets
@@ -1004,9 +1005,10 @@ at build, it replaces only the letter's blocked
 - **Exactly, at launch**: the letter is one of `a`,
   `b` or `d` to `y` (`a` and `b`, which a build blocks as any other,
   for a game that wants its saves on a floppy's letter, as Webmaster's on
-  `A:`), and not one the record lists as a drive at a path of the Mac's,
-  nor one another of the launch's drives holds now, which fails the step;
-one the build gave the prefix (in the image) is
+  `A:`). The letter isn't one the record lists as a drive at a path of
+  the Mac's, nor one another of the launch's drives holds now, which fails
+  the step.
+  One the build gave the prefix (in the image) is
   replaced for the launch. The folder is read by its form, as at build: a Windows path on
   `C:` is in the attached image; a path starting `/` is the Mac's; a
   `store://` path is a store's folder, any store, a kept one included; any
@@ -1053,8 +1055,8 @@ UNMOUNT lent-y
   Exactly: a launch can't clone into the signed
   app, so at launch it takes one `source` (a store's folder, any store,
   a folder in the app or a path of the Mac's), or `path` (a folder in the
-  app), and links the drive to it as `WINE::DRIVE` at launch does, with
-  its registry type; several `source`s fail the plan. `seed` fills an
+  app). It links the drive to it as `WINE::DRIVE` at launch does, with
+  its registry type. Several `source`s fail the plan. `seed` fills an
   empty store's folder from a folder in the app the first time, as
   `WINE::DRIVE --seed` does. `label` and `serial` are written into a
   store's folder only. Its letter is never one the record lists, nor one
@@ -1063,10 +1065,10 @@ UNMOUNT lent-y
   step otherwise, and its removal leaves the letter as the image has it.
 - **Exactly, at build**: exactly one of `source`
   and `path` is given. Each `source` is a `bind` mount of the step's own,
-  at `SharedSupport/.wine-drives/<letter>-<n>`, and its place step merges
+  at `SharedSupport/.wine-drives/<letter>-<n>`. Its place step merges
   them into `SharedSupport/.wine-drives/<letter>` (clones, the first given
   winning), writes `label` and `serial` there, and links the drive to it
-  through the `app` link; `path` is linked as it is, through the `app`
+  through the `app` link. A `path` is linked as it is, through the `app`
   link, and given the label and serial. Its remove step removes the link
   (the letter blocked again, as `WINE::PREFIX --create` left it), the
   registry type and the merged folder; for `path`, the `.windows-label`
@@ -1091,7 +1093,7 @@ asks for one.
   read straight from the inputs and kept nowhere, merged into one drive so
   an installer that asks for disc 2 in the same drive finds it.
 - **For a game that reads its disc at launch**, each is `ADD`ed into the
-  app and made a drive with `WINE::DRIVE`: a drive each, or one merged
+  app and made a drive with `WINE::DRIVE`. It's a drive each, or one merged
   drive, as `ADD` merges a folder into one that's there, the later
   replacing the earlier (so the disc whose files should win is added
   last):
@@ -1148,37 +1150,38 @@ END
   shadow kept. Exactly: a
   matching file in the folder seeds the store when the store has no file
   of that name, and otherwise the store's copy always wins, dates never
-  compared; each matching file the store holds is linked, whether or not
-  the folder had one; and at close a matching file that isn't a link (one
+  compared. Each matching file the store holds is linked, whether or not
+  the folder had one. At close, a matching file that isn't a link (one
   the program made, or wrote over its link) replaces the store's copy, as
   it's the newest the program saved. Names match without case: the
   build's `IJI.INI` and the store's `iji.ini` are one file, kept under the
   store's name, as the store's copy wins.
 - **A folder a program put in place of a folder link** (removing the link
-  and writing a folder of its own) holds what it saved newest: at close,
+  and writing a folder of its own) holds what it saved newest. At close,
   and after a crash, its contents go into the store, each replacing the
   store's copy of that name, as a file written afresh does, and the folder
   the build had is put back.
 - **A person's file is never overwritten by the build's**: a link is recorded before it's placed, so
   one that fails partway is cleaned up, and recorded as being removed
-  before what it set aside is put back; nothing is collected from a link
+  before what it set aside is put back. Nothing is collected from a link
   being placed or removed, as what's in its folder then is the build's.
   The session's record is saved after each step, so a close killed at
   any point leaves the next launch what's left to do.
 - **At build**, a link takes a cache or session store, as a build never
   reaches a kept store, so the person's saves are linked at launch only.
-  Exactly: its target is set aside by the module's
-  library into `SharedSupport/.wine-mounts/<id>/`, beside the record of
-  the link (`<id>` the first 16 hex digits of the SHA-256 of its source and
-  target), as at launch, rather than by wrappa's `set-aside`, so a
-  file-pattern target, which is several files, is set aside the same way.
+  Exactly: its target is set aside by the module's library, as at launch,
+  rather than by wrappa's `set-aside`, so a file-pattern target, which is
+  several files, is set aside the same way. The target is set aside into
+  `SharedSupport/.wine-mounts/<id>/`, beside the record of the link
+  (`<id>` the first 16 hex digits of the SHA-256 of its source and
+  target).
   It needs the prefix `created`. Its remove step collects what the program
   wrote, removes the links and puts back what was set aside. Its `writes`
   is that folder.
 - **At launch**, a link is made in the attached image, so it writes to
   the shadow, never the app, and it's made again at every launch.
   Exactly: its `source` is a store's folder, any
-  store, a kept one included, or a folder in the app; it's placed through
+  store, a kept one included, or a folder in the app. It's placed through
   the session's record, so a crash's link is recovered at the next
   launch, and its removal (its `UNMOUNT`, or the launch's end) collects
   what the program wrote, removes it, and puts back what it set aside in
@@ -1196,8 +1199,8 @@ a folder of its own there, `windows` and `user`, and neither is seeded.
 
 At build, that folder is
 `SharedSupport/.wine-session/temp`, in the tree, as a step's sandbox
-writes only its tree: a session opens before a Wine `RUN`'s desktop when
-no server is alive, and before a started `wineserver`, and closes once
+writes only its tree. A session opens before a Wine `RUN`'s desktop when
+no server is alive, and before a started `wineserver`. It closes once
 Wine is shut down after the `RUN`, or at the server's `STOP`, or once the
 server has ended by itself and Wine's processes are gone. Its record
 is `SharedSupport/.wine-session`, removed with it when it closes, so it's
@@ -1273,7 +1276,7 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
     to writing it. **The compare-and-set** reads the file's SHA-256 with
     it, and writes (a temporary file renamed over it) only if the hash is
     unchanged just before, so a writer that doesn't take the lock isn't
-    overwritten; otherwise the split is done again from a fresh read,
+    overwritten. Otherwise the split is done again from a fresh read,
     once, and fails the second time, naming the file;
   - **per-session and per-Mac keys**
     ([Per-session and per-Mac keys](#per-session-and-per-mac-keys)) are
@@ -1283,9 +1286,9 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
     a value in one, takes it.
 - **It's placed and removed only while nothing of Wine's is alive**, as
   edits to the files while a server runs aren't seen, and are overwritten
-  at its next save: checked when planned at build, its removal where it's
-  removed (its `UNMOUNT`, or its stage's end), and
-  failing the step at launch. What's alive is stopped newest first, so a
+  at its next save. That's checked when planned at build, its removal
+  where it's removed (its `UNMOUNT`, or its stage's end), and failing the
+  step at launch. What's alive is stopped newest first, so a
   server started after the layers has written its files before they're
   split.
 - **Wine's own per-session keys** (fonts, displays, audio devices, mounted
@@ -1375,16 +1378,17 @@ The record is JSON:
   ([The prefix](#the-prefix): `--unpack`). A record that isn't JSON, or
   lacks a field, is refused, naming the file. Migrating, exactly:
 the library has a step from each older format
-  to the next, changing the record and the prefix's folder; a record of
+  to the next, changing the record and the prefix's folder. A record of
   an older format is migrated as it's read, in memory, step by step to
-  the library's format, and refused, naming both formats, when a step is
+  the library's format. It's refused, naming both formats, when a step is
   missing (or it's newer). The prefix itself is migrated by the same
   steps once it's attached at launch, so in its shadow, which then holds
-  `.wine-prefix-format`, the format it has reached, so it's migrated once
-  per shadow, not at every launch (the file is written after each step,
+  `.wine-prefix-format`, the format it has reached. So it's migrated once
+  per shadow, not at every launch. The file is written after each step,
   so a migration that fails or is killed partway goes on from the step
-  after the last one done, never running one twice); and by `--unpack`, once copied out,
-  the end of the build packing it again in the library's format. Format 1
+  after the last one done, never running one twice. `--unpack` migrates
+  the prefix too, once copied out, the end of the build packing it again
+  in the library's format. Format 1
   is the first, so there are no steps yet, and any other format is
   refused.
 - **`wine`** is the version packed with and its features, by name, sorted.
@@ -1396,14 +1400,12 @@ the library has a step from each older format
 
 ### Per-session and per-Mac keys
 
-What Wine writes about the Mac it runs on and the session it's in, which
-packing removes, and which a registry layer takes only by naming it
-([Registry layers](#registry-layers)), as `identity.reg` names
-`MachineGuid` (written from what Wine is known to write, and to be checked against a
-real prefix once wrappa runs Wine). Each key goes with its subkeys and,
-under `Software`, its 32-bit view. A key under
-`HKLM\System\CurrentControlSet` is matched as the
-`HKLM\System\ControlSet001` key it links to, which is where Wine's
+These keys are what Wine writes about the Mac it runs on and the session
+it's in. Packing removes them, and a registry layer takes one only by
+naming it ([Registry layers](#registry-layers)), as `identity.reg` names
+`MachineGuid`. Each key goes with its subkeys and, under `Software`, its
+32-bit view. A key under `HKLM\System\CurrentControlSet` is matched as
+the `HKLM\System\ControlSet001` key it links to, which is where Wine's
 `system.reg` keeps it:
 
 | What | Keys, or values in a key |
@@ -1429,7 +1431,7 @@ Opening Wine's session first requires Rosetta, then:
 3. Recovers a session found unclosed (the launch before was killed),
    before anything else, from its record kept with the session, on that
    session's own image and shadow, never the image about to be attached,
-   which may be another build's: its unsplit
+   which may be another build's. Its unsplit
    registry is split first, then the new files its file-pattern links'
    folders hold are collected into their stores, then its links and
    drives are removed. Then
@@ -1477,16 +1479,16 @@ Exactly, in wrappa's launch:
   record names. When its attachment is still attached, the recovery is
   done on it, then it's detached. When it isn't (the Mac restarted, or a
   close detached it with something left undone), the recorded image and
-  shadow are attached again for the recovery, then detached, as long as
-  both are still there and the image is the one the shadow was made
+  shadow are attached again for the recovery, then detached. This
+  reattaching is done only as long as both are still there and the image is the one the shadow was made
   against (the prefix's record beside the image names that shadow). When
   either is gone (the app rebuilt or updated in place, the
   `prefix-data` store removed), or they can't be attached, nothing is
-  recovered: the record's registry composition is dropped with no split,
-  nothing is collected, its links' and drives' records are dropped, the
+  recovered. The record's registry composition is dropped with no split,
+  and nothing is collected. Its links' and drives' records are dropped, the
   links' set-aside copies are removed, and the launch log says what was
   dropped. Only then is the app's own image attached.
-- **A recovery that fails** is tried once more; then whatever is still
+- **A recovery that fails** is tried once more. Then whatever is still
   left in the record (a link or drive that couldn't be removed, a
   registry that couldn't be split) is dropped from it, logging so, its
   files left where they are, in the image's shadow or the stores, rather
@@ -1502,9 +1504,9 @@ Exactly, in wrappa's launch:
   drive, and the launch log says so. Then `MachineGuid`'s layer,
   `identity.reg` in the `prefix-data` store (made on the first launch),
   is composed, before any Wine program starts.
-- **Wine's saves are watched** while the session is open: every two
+- **Wine's saves are watched** while the session is open. Every two
   seconds the three `.reg` files' modification times are compared with
-  the session's record, and a file newer than its last split is split
+  the session's record. A file newer than its last split is split
   into the layers, which reads the files and writes only the layers' own,
   so it's done while Wine runs.
 - **It's closed once nothing of the module's needs it**: after a Wine
@@ -1514,14 +1516,14 @@ Exactly, in wrappa's launch:
   `WINE::DRIVE` in a `LAUNCH` block needs it until the launch's end, and
   so does a mount still in place. At the launch's end (by itself, by a
   failure, or by a quit), once its processes have been stopped and its
-  mounts removed, whatever is still open is closed: Wine shut down if any
-  of it is left, then the close above, the `app` link removed, and the
-  record with it once nothing is left to undo. A close that fails leaves
+  mounts removed, whatever is still open is closed. Wine is shut down if
+  any of it is left, then the close above is done, the `app` link removed,
+  and the record with it once nothing is left to undo. A close that fails leaves
   the session closed to the launch: the next of the
   module's steps that needs the prefix opens it afresh, its step 3
   recovering what the failed close left.
 - **A split that fails** (one of Wine's files missing) is logged, and the
-  layers keep what they had; the record keeps what came from where for
+  layers keep what they had. The record keeps what came from where for
   the next launch, and a recovery whose split fails again drops it,
   logging so, rather than failing every launch after, as a recovery that
   fails does.
@@ -1570,10 +1572,10 @@ whatever the importer calls the module, and never the same as an app's own
   ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 - **The runner declares the stores it uses** in its `stores` need
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
-  as the `.wap` file never names them: at launch, `prefix-data`, `temp` and
-  `gstreamer`, which wrappa's launcher makes, checks and locks before the
-  launch's first step (a caller's own launcher does so itself:
-  [A caller's own launcher](#a-callers-own-launcher)); at build,
+  as the `.wap` file never names them. At launch, they're `prefix-data`,
+  `temp` and `gstreamer`, which wrappa's launcher makes, checks and locks
+  before the launch's first step (a caller's own launcher does so itself:
+  [A caller's own launcher](#a-callers-own-launcher)). At build, it's
   `gstreamer-build` alone. At build,
   `C:\windows\temp` is a temporary folder of the session's own
   ([The module's own links](#the-modules-own-links)), not the `temp` store.
@@ -1581,8 +1583,8 @@ whatever the importer calls the module, and never the same as an app's own
   and `WINE::PREFIX --create` stay one layer for every app
   ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
   is keyed to that app ([wrapp/stores.md](../wrapp/stores.md)).
-  `gstreamer-build` is shared by key, so it doesn't key a step to an app,
-  and it's a cache store rather than a session one, as a step that writes
+  `gstreamer-build` is shared by key, so it doesn't key a step to an app.
+  It's a cache store rather than a session one, as a step that writes
   a session store is never restored, nor is anything after it in its stage
   ([building/layers.md](../building/layers.md)): with it, every Wine step
   at build would run on every build.
@@ -1614,10 +1616,10 @@ WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
   made of, for a signal of a `.wap` file's own.
 - **Exactly**: `WINE::CPU-IDLE
   [<duration>]` (10 seconds by default) takes its duration as an
-  argument, as a registered watcher takes no options, and must be armed
+  argument, as a registered watcher takes no options. It must be armed
   with a process (a signal with a process `PARAM`, given by
   `--monitor-process`, `--fail-when` or `--done-when`), as Wine's
-  processes are those run from the same Wine as that process's program; a
+  processes are those run from the same Wine as that process's program. A
   watch with none fails what armed it. Idle is Wine's processes together
   using under 2% of one core over each second, every second for the whole
   duration; it then triggers, with no data, and starts counting again.
@@ -1650,7 +1652,7 @@ wrappa module wine shadows ~/Applications/Notepad++.app --remove=4c13…
   given the `prefix-data` store's folder and holds no lock: the module's
   tools find the store and take its lock themselves, as a caller's would.
 - **Exactly**:
-  - **`<app>`** is the app's path; its bundle id says where its
+  - **`<app>`** is the app's path. Its bundle id says where its
     `prefix-data` store is ([Its stores](#its-stores)), in the home
     folder `HOME` names, which must be an absolute path or the tool fails,
     as the session's folder at launch is found from the launch's `HOME`,
@@ -1671,14 +1673,14 @@ and its
   - **The lock**: `--remove` and `audit` try the `prefix-data` store's
     lock once, and fail at once when it's held (the app is open, or a
     build is using the store), naming its holder, rather than waiting for
-    an app to quit; plain `shadows` takes none, as it only reads, and
+    an app to quit. Plain `shadows` takes none, as it only reads, and
     makes nothing. They take it as
     [wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)
     says something taking it for a moment does, through `WrappaRuntime`
     (its file's device and inode checked against the lock's file, and its
-    holder emptied), and fail, saying why, when it can't be opened (its
+    holder emptied). They fail, saying why, when it can't be opened (its
     link missing, or leading where no file can be made) or isn't the
-    lock's file, never going ahead without it; a store never made has
+    lock's file, never going ahead without it. A store never made has
     nothing in it to lock.
   - **`audit`** returns `{"files": [{"path": "<path in the prefix>",
     "change": "added" | "changed" | "removed"}], "registry": [{"key":
@@ -1686,8 +1688,8 @@ and its
     `registry` entry without `value` for a key added or removed whole. It
     attaches the app's image read-only without a shadow, and again with a
     copy of its shadow, so the person's is never written, and compares the
-    two: a file by its type, size and contents (`path` from the prefix's
-    root, `drive_c/…`), leaving out the three `.reg` files, which are
+    two. It compares a file by its type, size and contents (`path` from the
+    prefix's root, `drive_c/…`), leaving out the three `.reg` files, which are
     compared by key and value, the volume's own files
     (`.fseventsd`, `.Spotlight-V100`, `.Trashes`,
     `.metadata_never_index`), and a migration's `.wine-prefix-format`
@@ -1695,7 +1697,7 @@ and its
     attachment at a time, the image alone attached, read and detached,
     then the image with the copy, read and detached, each detached by its
     own mount point alone, never by the image's path, so a launch's
-    attachment of the same image is never touched; each is detached
+    attachment of the same image is never touched. Each is detached
     before it returns, however it ends. While the image is attached at
     the app's mount point (by a launch, open or killed), it fails at once,
     saying so.

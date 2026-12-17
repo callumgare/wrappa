@@ -147,10 +147,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   that doesn't is left to the build, which fails it.
 - **The plan shows which handler handles each step**, or, where that's
   decided while building, `decided when built` and the candidates, newest
-  first (`zstd:2, wrappa`). The build's output
-  says which was used: `ADD … # unpacked by zstd:2`,
-  `ADD … ftp://… # downloaded by ftp:3`, naming the file and line that
-  registered it: a module's by the module's name and the line
+  first (`zstd:2, wrappa`). The build's output says which was used:
+  `ADD … # unpacked by zstd:2`, `ADD … ftp://… # downloaded by ftp:3`. Each
+  names its handler by the file and line that registered it: a module's by the module's
+  name and the line
   (`zstd:2`, for `modules/zstd.wap`'s line 2), the `.wap` file's own by
   its file as the plan's `at` names it and the line (`app.wap:4`), and
   wrappa's own as `wrappa`. The plan's JSON names them the same way.
@@ -162,9 +162,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   downloaded into the download cache by its checksum, a file of the Mac's,
   or another stage's), so `statement-started` names it. An archive inside
   another, or one a registered scheme downloads, is read only as the step
-  unpacks it, so the one chosen for it then isn't named there, but in `statement-finished`. A program
-  chosen then is asked `describe` in the `build` phase, its `context` as the plan would have sent it, and may answer only
-  execute steps, needing only `fs-access` and `network-access`, each
+  unpacks it, so the one chosen for it then isn't named there, but in
+  `statement-finished`. A program chosen then is asked `describe` in the
+  `build` phase, its `context` as the plan would have sent it. It may answer
+  only execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a
   request wrappa makes or pinned); anything else fails the step.
 
@@ -189,11 +190,12 @@ and, for an executable handler, in
 [executable-handlers.md § "Code instructions"](executable-handlers.md#code-instructions).
 
 - **Its [signature](../glossary.md#signature)** (its options and
-  arguments, their kinds, where it may be used, and what it returns; a code
-  instruction says `build` and/or `launch`) is known without running the `.wap` file: a block's from its `PARAM`s
-  and body, a code instruction's from its program's answer to `signature`
+  arguments, their kinds, where it may be used, and what it returns) is
+  known without running the `.wap` file: a block's from its `PARAM`s and
+  body, a code instruction's from its program's answer to `signature`
   ([executable-handlers.md § "Its signature"](executable-handlers.md#its-signature)).
-  `lint`, `fmt`, the plan and generated reference pages read it.
+  For where it may be used, a code instruction's says `build` and/or
+  `launch`. `lint`, `fmt`, the plan and generated reference pages read it.
 - **It may return a handle**, which the line using it names with `AS`
   (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`): a block with its
   last statement, `RETURN`, and a code instruction with its plan's answer
@@ -234,11 +236,11 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
   planning, by the archive's name, or by its first bytes when it's in the
   download cache; in v1, one only the build could read is unpacked by
   wrappa's own (v1.x: chosen when built, as an `ADD`'s is).
-- **A block's statements are part of the step that unpacks**, not steps of their
-  own: they share its temporary folder and what it's allowed to reach (an
-  `ADD`'s source, a `fetch` mount's download), each `RUN` in them is held to
-  its own options (`--uses`, `--network`), and no layer is kept between or
-  after them. A failure among them fails that step.
+- **A block's statements are part of the step that unpacks**, not steps of
+  their own. They share its temporary folder and what it's allowed to reach
+  (an `ADD`'s source, a `fetch` mount's download). Each `RUN` in them is
+  held to its own options (`--uses`, `--network`), and no layer is kept
+  between or after them. A failure among them fails that step.
 
 ## REGISTER PATH-SCHEME
 
@@ -480,7 +482,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   ([wrapp/instructions.md § "EDIT"](../wrapp/instructions.md#edit)).
   One with no target is given the editor's default target all the same, a
   path in the app as registered, which `launch-writes-app` doesn't apply
-  to: the editor, told the use is in a launch, places the change outside
+  to. The editor, told the use is in a launch, places the change outside
   the app where its module says (a Wine prefix in the image the launch
   attached), or refuses the use.
 - **It's an executable handler**, asked for the statements that make the
@@ -529,11 +531,11 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
 - **Runners are asked newest first**, as unpackers are
   ([Which one is used](#which-one-is-used)), and the first that takes the
   command is used. With none, the shell runs it as written.
-- **A runner answers in one of three ways**: the command isn't its own, and
-  the next is asked; a **rewritten command**, run instead by the same `RUN`
-  with the same options, and asked about again from the newest runner; or
-  that it **handles the command itself**, and its statements take the `RUN`'s
-  place. A chain of rewrites that comes back to a command it has already
+- **A runner answers in one of three ways.** It may say the command isn't
+  its own, and the next is asked. It may give a **rewritten command**, run
+  instead by the same `RUN` with the same options, and asked about again
+  from the newest runner. Or it may say that it **handles the command
+  itself**, and its statements take the `RUN`'s place. A chain of rewrites that comes back to a command it has already
   seen is an error, naming the chain.
 - **It's asked while planning**, so the plan shows what runs:
   `RUN python3 … # rewritten by python:3`, `RUN wine … # run by wine:2`,
@@ -549,7 +551,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
 - **Declaratively, with `--match` and `--to`**: `--match` is a regular
   expression the command must match from its start, and `--to` replaces
   what it matched, the rest of the command kept as written. `$1` to `$9`
-  in what `--to` reaches are the groups `--match` captured, and the
+  in what `--to` reaches are the groups `--match` captured. The
   `.wap` file's own `$` rules come first, as for a path scheme's `--to`
   ([Resolving](#resolving)): `$$` is a literal `$`, wherever a word is read,
   so a capture is written `$$1`, and a regular expression's `$` (its end)
@@ -586,10 +588,11 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   `\` in a command, so `RUN wine C:\setup.exe` reaches Wine as
   `C:setup.exe`; a runner for `wine` reads the command its own way and
   quotes what it hands on.
-- **A `START`'s command, or that of a `RUN` given a signal that takes its
-  process (`--monitor-process`, `--fail-when`, `--done-when`), a runner
-  handles itself** is a process its handler runs, which says which program it
-  started, and, for a `START`, can say when it's ready and how to stop it
+- **A `START`'s command that a runner handles itself is a process its
+  handler runs**, as is a command a runner handles itself for a `RUN`
+  given a signal that takes its process (`--monitor-process`, `--fail-when`, `--done-when`). The handler
+  says which program it started, and, for a `START`, can say when it's
+  ready and how to stop it
   ([executable-handlers.md § "As a process"](executable-handlers.md#as-a-process)).
 
 ### Its options
@@ -647,7 +650,7 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 
 A kind of [mount](../glossary.md#mount), beside wrappa's own `store`,
 `bind` and `fetch`: something a module places for some steps, given by a
-`RUN`'s `--mount` or a `MOUNT` as any mount is, so it has a mount's
+`RUN`'s `--mount` or a `MOUNT` as any mount is. So it has a mount's
 lifetime, handle, place in the plan and in each step's key, with nothing
 written for it:
 
@@ -691,7 +694,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   `rebuild-on-contents-change` applies to each setting whose value is a
   `store://` path; on a mount with none it's `rebuild-without-store`.
   A setting of a path's kind is resolved as any path is (a
-  `host-relative-path` for something read, `store://` included); one of
+  `host-relative-path` for something read, `store://` included). One of
   kind `text` is handed over as written, for a path the type reads its own
   way (a Windows path, which the wine module's types resolve against the
   prefix when the mount is placed).
@@ -720,18 +723,18 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   mount's does, unless the type replaces its target (below). wrappa knows
   no other setting's meaning.
 - **A type may replace its target**, saying so in its signature. Its
-  target may then exist, unlike any other mount's: as the mount is placed,
+  target may then exist, unlike any other mount's. As the mount is placed,
   the handler asks wrappa to set the target aside, and wrappa puts it back
-  when the mount is removed, whatever happens: at launch, a crash included,
-  as what's set aside is recorded in its store first, and the next launch
-  puts back what a launch that crashed left
-  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)). Putting back after a crash runs none of the
-  type's `remove` statements, as the handling that placed the mount ended with
-  the crash: what is in place of the target is removed (never crossing
-  onto another volume) and what was set aside renamed back, so anything
-  those statements would have saved from the crashed launch (changes written
-  through the mount, copied back to where they're kept) is lost.
-It's the one exception to "a
+  when the mount is removed, whatever happens. At launch, that includes a
+  crash, as what's set aside is recorded in its store first, and the next
+  launch puts back what a launch that crashed left
+  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
+  Putting back after a crash runs none of the type's `remove` statements,
+  as the handling that placed the mount ended with the crash. What is in
+  place of the target is removed (never crossing onto another volume) and
+  what was set aside renamed back. So anything those statements would have
+  saved from the crashed launch (changes written through the mount, copied
+  back to where they're kept) is lost. It's the one exception to "a
   mount never hides a file"
   ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)),
   for a type that replaces a folder (a link to a store in place of the
@@ -832,15 +835,18 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   has, a module's read through its name (`NET::PORT-OPEN`). It's written in
   upper case by convention, and case means nothing.
 - **wrappa's own watchables are registered before anything** in a
-  `.wap` file, as its instructions are, and can't be replaced: `LOG`, `FILE`,
-  `GROWS` and `STALLED` (something written, appearing, growing, or not
-  growing), `PROCESS` (a process starting, ending, or opening a window),
-  `SIGNAL` (a named signal's triggers), `QUIET` (none of several named
-  signals triggering for a while,
-  [wrapp/states-and-signals.md § "`QUIET`: nothing for a while"](../wrapp/states-and-signals.md#quiet-nothing-for-a-while)),
-  `STATE CHANGE` (a state changing),
-  `CONDITION` (an expression becoming true) and `MANUAL TRIGGER` (a signal
-  only `TRIGGER` triggers). `BUILD` is reserved too, for
+  `.wap` file, as its instructions are, and can't be replaced. They are:
+  - `LOG`, `FILE`, `GROWS` and `STALLED`: something written, appearing,
+    growing, or not growing;
+  - `PROCESS`: a process starting, ending, or opening a window;
+  - `SIGNAL`: a named signal's triggers;
+  - `QUIET`: none of several named signals triggering for a while
+    ([wrapp/states-and-signals.md § "`QUIET`: nothing for a while"](../wrapp/states-and-signals.md#quiet-nothing-for-a-while));
+  - `STATE CHANGE`: a state changing;
+  - `CONDITION`: an expression becoming true;
+  - `MANUAL TRIGGER`: a signal only `TRIGGER` triggers.
+
+  `BUILD` is reserved too, for
   [`ON BUILD END`](../wrapp/instructions.md#on-build-end), which isn't
   a watcher.
 - **A watcher's arguments and fields** are its watchable's to give, in the
@@ -860,7 +866,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
 - **What its watching needs**, its signature's `needs`
   ([extension-protocol.md § "What it needs"](extension-protocol.md#what-it-needs)),
   is checked when the build is planned, at each watcher of it the plan
-  reaches (its `SIGNAL`'s or `ON`'s line), as an execute step's are: a
+  reaches (its `SIGNAL`'s or `ON`'s line), as an execute step's are. A
   path the build may not read is `path-not-allowed`, a URL it may not
   request `request-not-allowed`. In a build, its `watch` runs in the
   sandbox those needs make, and nothing else.

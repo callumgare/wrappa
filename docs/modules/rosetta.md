@@ -136,10 +136,10 @@ if await !rosetta.isInstalled() {
 Exactly: `isInstalled()` is the check
 `ROSETTA::REQUIRE` makes (true on an Intel Mac), `openHelper(at:)` opens
 the helper the build put at `Contents/Helpers/Install Rosetta.app`
-(`RosettaInstaller.helperPath`), failing when it isn't there, and
-`waitUntilInstalled(openingHelper:)` does both, then waits, telling the
-caller once that it's waiting, so it can say so, as wrappa's launcher
-does in its log. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
+(`RosettaInstaller.helperPath`), failing when it isn't there.
+`waitUntilInstalled(openingHelper:)` does both, then waits. It tells the
+caller once that it's waiting, so the caller can say so, as wrappa's
+launcher does in its log. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
 a caller's own launcher does this first
 ([wine.md § "A caller's own launcher"](wine.md#a-callers-own-launcher)).
 

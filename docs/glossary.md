@@ -192,7 +192,7 @@ itself, such as with a bundled program: one of the
 ### Context
 
 A kind of [body](#body). It says which [instructions](#instruction) may be
-used in it, and when its values must be known: the top level, a stage, a
+used in it, and when its values must be known. The top level, a stage, a
 handler's body, a launch and an `ON`'s body take the build's and launch's
 instructions; a [signature](#signature) takes `PARAM`; a `REGISTER KIND`'s
 body takes `FIELD`; a `SIGNAL`'s body takes `PARAM`, its watcher's `ON` and
@@ -592,11 +592,11 @@ with its data. A caller follows a build through its signals
 
 What a [keyword](#keyword)'s line takes: its arguments and options with
 their [kinds](#kind), the words it expects between them (`FROM`,
-`MATCHES`), whether it takes `= <expression>` or `AS <name>`, whether it
-opens a body and of which [context](#context), whether the rest of its line
-is raw, its closing lines, and the contexts it may be used in (a code
-instruction's says `build` and/or `launch`). Every
-instruction has one, core ones included; a custom instruction's comes from
+`MATCHES`), and whether it takes `= <expression>` or `AS <name>`. It also
+says whether it opens a body and of which [context](#context), whether the
+rest of its line is raw, its closing lines, and the contexts it may be used
+in (a code instruction's says `build` and/or `launch`). Every instruction
+has one, core ones included; a custom instruction's comes from
 its `PARAM`s and body, and a code instruction's from asking its program
 ([wrapp/syntax.md](wrapp/syntax.md#what-a-signature-tells-the-parser)).
 

@@ -146,12 +146,12 @@ request.destination = .init(URL(filePath: "/Applications/Beneath a Steel Sky.app
 ```
 
 - **`BuildRequest` is a value** (`Sendable`, `Codable`), every flag of
-  `wrappa build` by name: `file` (the `.wap` file), `text` (the file's text
-  in place of what's on disk, as a code editor has it, its path still
-  `file`'s: no flag gives it), `target`, `inputs`, `access`
-  (`--allow-path`, `--allow-net-req`), `app` (`--app-id`, `--icon`),
-  `signing` (`--sign`), `cache`, `lockWait` and `destination` (`--out`,
-  `--force`). `lint` and `plan` take the same value and read what they need.
+  `wrappa build` by name: `file` (the `.wap` file), `text`, `target`,
+  `inputs`, `access` (`--allow-path`, `--allow-net-req`), `app`
+  (`--app-id`, `--icon`), `signing` (`--sign`), `cache`, `lockWait` and
+  `destination` (`--out`, `--force`). `text` is the file's text in place of
+  what's on disk, as a code editor has it, its path still `file`'s; no flag
+  gives it. `lint` and `plan` take the same value and read what they need.
   Its JSON form uses wrappa's kebab-case names: `file`, `text`, `target`,
   `inputs` (each `{"text": …}`, `{"value": …}`, `{"host-relative-path":
   …}` or `{"url": …}`), `access` (`paths`, `any-path`, `requests`), `app`
@@ -190,16 +190,17 @@ let plan = try await wrappa.plan(request)
 - **`inspect`** parses and binds a `.wap` file, needing no inputs, so a caller
   can ask only for what a target reads before asking the person: its
   targets, its inputs (name, kind, default, and the targets that may read
-  each; whether one does can hang on an `IF` only a plan decides), and its
-  [signals](glossary.md#signal), each with its data's schema. Binding reads
-  modules and asks code instructions for their signatures, so it takes
-  `access`. It gives an `Inspection`: `targets` (`nil` for the default
-  build, when the top level has steps, then the `.wap` file's own stages);
-  `inputs`, each with its kind as a schema, its default and `readBy`, the
+  each), and its [signals](glossary.md#signal), each with its data's schema.
+  Whether a target reads an input can hang on an `IF` only a plan decides.
+  Binding reads modules and asks code instructions for their signatures, so
+  it takes `access`. It gives an `Inspection`: `targets` (`nil` for the
+  default build, when the top level has steps, then the `.wap` file's own
+  stages), `inputs`, `signals` (each with its schema) and `unplanned`. Each
+  of `inputs` has its kind as a schema, its default and `readBy`, the
   targets that reach it when each is planned as `lint` plans, with no
-  inputs; `signals`, each with its schema; and `unplanned`, each target
-  that couldn't be planned so, with the problems that stopped it, so a
-  caller knows its signals may be missing. Its inputs are every `INPUT`
+  inputs. `unplanned` holds each target that couldn't be planned so, with
+  the problems that stopped it, so a caller knows its signals may be
+  missing. Its inputs are every `INPUT`
   the `.wap` file declares: at its top level, in its stages, in their plain
   blocks, and in its `REGISTER` blocks. A `.wap` file that doesn't parse or
   bind throws its problems.
@@ -208,8 +209,8 @@ let plan = try await wrappa.plan(request)
   warnings, and the uses no handler could check without planning
   ([cli.md § "What it checks"](cli.md#what-it-checks)).
 - **`plan`** is `wrappa plan`, its result the package's plan value, the
-  same the JSON form encodes ([building/planning.md](building/planning.md)):
-  its stages and steps, the inputs it read, its signals with their data's
+  same the JSON form encodes ([building/planning.md](building/planning.md)).
+  It holds its stages and steps, the inputs it read, its signals with their data's
   schemas, what it records (the app's id, name, icon, entitlements and
   executable, and its [launch](glossary.md#launch), none for an app with
   `APP --executable`), its space estimate, and its warnings. Problems are
@@ -358,14 +359,15 @@ build's `events`.
   take part in, listed under its `handled-by` in the plan, with no events of
   their own.
 - **A `PARAM` is reported where it's given its value**, with that value as
-  its `result`, as an `INPUT`'s is: the built file's own as its top level
-  starts, each its default; a custom instruction's at each use, after the
-  use's own events and before its body's statements; a module's at its
-  first `USE`, with the value the `USE` gives or its default; a
-  `SIGNAL`'s just before the `statement-started` of the step that arms it,
-  once each time it's armed, its `result` the handle's name, or `null` for a
-  `RUN`'s own process (never for a step restored from a layer, which
-  doesn't run, so arms nothing). A command runner's `PARAM`s are listed first
+  its `result`, as an `INPUT`'s is. The built file's own are reported as its
+  top level starts, each with its default. A custom instruction's are
+  reported at each use, after the use's own events and before its body's
+  statements. A module's are reported at its first `USE`, with the value the
+  `USE` gives or its default. A `SIGNAL`'s are reported just before the
+  `statement-started` of the step that arms it, once each time it's armed,
+  its `result` the handle's name, or `null` for a `RUN`'s own process. A
+  `SIGNAL`'s are never reported for a step restored from a layer, which doesn't run,
+  so arms nothing. A command runner's `PARAM`s are listed first
   among its statements in the `RUN`'s `handled-by`, with their values, and
   have no events of their own. A `PARAM` given no value has its default.
 - **A statement worked out while planning** has its two events one after
@@ -392,7 +394,7 @@ build's `events`.
   download, a command runner, an editor, a mount type) has, in
   `statement-started`, **`handled-by`**: the names of those handlers as
   [extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)
-  writes them (`["zstd:2"]`), which the plain form shows after the step as
+  writes them (`["zstd:2"]`). The plain form shows them after the step as
   `# unpacked by zstd:2`. A statement no handler takes part in has none.
   `handled-by` is a key of the event itself, a list of names. A path
   scheme is named only for a download it makes: one that only resolves a
@@ -400,8 +402,8 @@ build's `events`.
   and its unpacking, are never named.
 - **`statement-finished` has `handled-by` too**, for one that was run (one
   restored from a layer has none): every handler that took part, named the
-  same way, `statement-started`'s first, then those chosen only as it ran,
-  which `statement-started` can't name: the unpacker of an archive inside
+  same way. `statement-started`'s come first, then those chosen only as it
+  ran, which `statement-started` can't name: the unpacker of an archive inside
   another, or of one a registered scheme downloads, read only as the step
   unpacks it
   ([extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)).
@@ -470,7 +472,7 @@ build had a destination, its `url` the destination's.
   is at least a minute old. An entry that's empty or only a few seconds
   old is left alone, as it may be a build's that hasn't locked it yet.
 - **`init` removes nothing itself**: the abandoned folders in the caches
-  are renamed aside (into `removing/`) and removed in the background; one
+  are renamed aside (into `removing/`) and removed in the background. One
   beside a destination is removed in the background with its entry's lock
   held, the entry removed after it, so one a process that ends first
   didn't finish is found again by the next `Wrappa.init`. A process about
@@ -497,26 +499,25 @@ try await staged.install(at: URL(filePath: "/Applications/Beneath a Steel Sky.ap
   so an app is installed only where the person said. A destination given
   with a trailing slash (`Beneath a Steel Sky.app/`) is read without it,
   so it names the link, not what the link leads to.
-- **What may be replaced** is `replacing`'s: `.sameBundleID` replaces only
+- **What may be replaced** is `replacing`'s. `.sameBundleID` replaces only
   an app with the same id (compared ignoring case, as LaunchServices
-  compares bundle ids), refusing one with another id, naming both, as
-  `wrappa build --out` does ([cli.md § "wrappa build"](cli.md#wrappa-build)),
-  and anything else there (a file, a folder that isn't an app, an app with
-  no id), which has no id to match; `.anything` is `--force`; `.never`
-  refuses anything there.
+  compares bundle ids), and anything else there that has no id to match (a
+  file, a folder that isn't an app, an app with no id). It refuses an app
+  with another id, naming both, as `wrappa build --out` does
+  ([cli.md § "wrappa build"](cli.md#wrappa-build)). `.anything` is
+  `--force`; `.never` refuses anything there.
 - **A failed install leaves the app staged**: `install(at:replacing:)`
   that's refused (`destination-taken`, `app-running`) or fails leaves the
   `StagedApp` as it was, so the caller can install it again once the
   person has quit the app, or discard it. A build given a destination
   that fails at the install removes its staging, as a failed build does,
   leaving what was there as it was.
-- **An app that's running is refused**, naming its processes: any process
-  whose executable is inside the app's bundle, the app's own and one it
-  started from inside it (a `wineserver` in `SharedSupport/`) alike, and
-  any whose first argument that isn't an option is a path inside it, as a
-  script is run (`/bin/sh` running an `APP --executable` script, named by
-  the script's path). The
-  caller asks the person to quit it. Only the person's own processes are
+- **An app that's running is refused**, naming its processes. A process
+  counts when its executable is inside the app's bundle, the app's own and
+  one it started from inside it (a `wineserver` in `SharedSupport/`) alike.
+  It also counts when its first argument that isn't an option is a path
+  inside the bundle, as a script is run (`/bin/sh` running an
+  `APP --executable` script, named by the script's path). The caller asks the person to quit it. Only the person's own processes are
   seen, as macOS doesn't show another account's executables without root,
   so an app another account is running isn't refused. It's checked before
   the app is moved in beside the destination, and again just before the
@@ -574,8 +575,8 @@ A failure is a `WrappaError`:
 
 ## WrappaRuntime
 
-A small public product, with no planner and no AppKit, for what a program
-running an app must do exactly as wrappa's builds do: find a
+A small public product, with no planner and no AppKit. It does what a
+program running an app must do exactly as wrappa's builds do: find a
 [store](glossary.md#store)'s folder
 ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)),
 check its recorded declaration, and take, hold and release its lock
@@ -626,9 +627,9 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
 - **Taking a lock for a moment**:
   `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
   store that's there, to read or change what's in it without being its
-  holder, as a tool does: the same open and check, the holder emptied
-  rather than written, and nothing of the store made, so a link that's
-  missing, or leads where no file can be made, fails, naming it. The wine
+  holder, as a tool does. It makes the same open and check, empties the
+  holder rather than writing it, and makes nothing of the store, so a link
+  that's missing, or leads where no file can be made, fails, naming it. The wine
   module's tools take `prefix-data`'s lock this way
   ([modules/wine.md § "Tools"](modules/wine.md#tools)).
 
@@ -652,12 +653,12 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 - **The type and the program must be the same code**: each reports an
   implementation revision, the type as its `static var revision` and the
   program in its `hello`'s reply
-  ([extensions/extension-protocol.md § "The handshake"](extensions/extension-protocol.md#the-handshake)),
-  and wrappa answers a request in-process only with a type serving that
-  request's provider and name whose revision is the program's and which
+  ([extensions/extension-protocol.md § "The handshake"](extensions/extension-protocol.md#the-handshake)).
+  wrappa answers a request in-process only with a type that serves that
+  request's provider and name, whose revision is the program's, and which
   the program's `hello` lists as serving that provider and name, by the
-  type's fully qualified Swift name (`serves`). So
-  the program is always started, for its `hello`; a type with no revision,
+  type's fully qualified Swift name (`serves`). So the program is always
+  started, for its `hello`. A type with no revision,
   another one, or one the program doesn't list (as an unpacker, editor or
   command runner has no name to tell it by) is passed over, and the
   program is asked instead. A program not built on the kit lists none, so
@@ -702,9 +703,9 @@ given the module's params (`params:`), and its arguments and options, which are 
 returning the value it gives back
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
 A module by path may be given `access:`, the paths it may read, as a
-build's `access` gives them, which allow the handlers it registers, and
+build's `access` gives them. They allow the handlers it registers, and
 any module it uses ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)),
-so a tool registered without `--checksum` can run; `.core(_:)` needs
+so a tool registered without `--checksum` can run. `.core(_:)` needs
 none, as a core module's are part of wrappa. It's `wrappa module`'s
 `--allow-path`.
 

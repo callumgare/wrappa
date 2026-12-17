@@ -59,11 +59,11 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install));
   a Mac without it fails the plan, naming it.
 - **The path is read as `USE`'s is**: written out, never worked out from a
-  value, and so is a code instruction's name, as its signature is asked
-  before the `.wap` file runs (one with `${…}` fails its line,
-  `not-written-out`); a relative one is in the `.wap` file's
-  folder (a module's own, in a module), and it's read only when allowed,
-  pinned by `--checksum`, or inside an input's path
+  value. So is a code instruction's name, as its signature is asked before
+  the `.wap` file runs (one with `${…}` fails its line, `not-written-out`).
+  A relative path is in the `.wap` file's folder (a module's own, in a
+  module), and it's read only when allowed, pinned by `--checksum`, or
+  inside an input's path
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   `--checksum` is of the file's bytes for an executable, and the
   [folder checksum](../wrapp/instructions.md#add) for a bundle.
@@ -75,15 +75,15 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   target, not what it leads to). A pinned bundle with a symlink leading
   out of it (an absolute one, or one whose `..`s climb out, its own links
   followed) is refused, `handler-unusable`, as what it leads to isn't
-  pinned. An unpinned one runs from its path, so the file that runs is
+  pinned. An unpinned one runs from its path. So the file that runs is
   hashed again each time a process of it starts, whatever it's asked (an
   instruction's `execute`, a path scheme's `resolve` or `download`, an
   unpacker's `match`, `describe` or `execute`), and as it's copied into the
-  app for a launch ([In a launch](#in-a-launch)): one that isn't the file
+  app for a launch ([In a launch](#in-a-launch)). One that isn't the file
   the build was planned with fails the step that would run it, or the
-  build, for the app's copy (`step-failed`), naming it. This holds for every process, not
-  only an execute step's. Like every check in isolation,
-  this guards against accidents: a file changed between its hash and its
+  build, for the app's copy (`step-failed`), naming it. This holds for
+  every process, not only an execute step's. Like every check in
+  isolation, this guards against accidents: a file changed between its hash and its
   run isn't caught.
 - **A core module's** names the module's own folder of Swift,
   `./Handlers/`, with no `--checksum`: compiled when wrappa itself is, and
@@ -212,7 +212,7 @@ SharedSupport/fonts/`), in order.
 
 - **Its statements are where the use is**: a relative path of the Mac's in
   them is read from the folder of the file the use is written in, as if
-  written at the use, whoever registered the instruction; and in the plan
+  written at the use, whoever registered the instruction. In the plan,
   each statement's place is the use's line, through the instruction, as a
   block custom instruction's statements are
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
@@ -231,16 +231,15 @@ SharedSupport/fonts/`), in order.
 - **It names states as they're named where it was registered**, in what it's
   told and what it sets: a module's handler names its module's states by
   their short names (`drives`, not `wine::drives`), whatever the importer
-  called the module, and a handler the `.wap` file registered names a
-  module's as the `.wap` file does (`wine::drives`). So with the stores its
-  statements need: a module's handler names its module's by their short names
-  (`store://gstreamer-build`), wherever it's used,
-  and a store its module doesn't have by its name where it's used, as a
-  store an importer's mount gives its type in a setting
-  (`source=store://saves`) is. A module's handler may set
-  its own module's states, even used in an importer's stage, as the module's
-  instructions are how its states change; another's handler may only set
-  the states it could `SET`
+  called the module. A handler the `.wap` file registered names a module's
+  as the `.wap` file does (`wine::drives`). So with the stores its
+  statements need: a module's handler names its module's by their short
+  names (`store://gstreamer-build`), wherever it's used, and a store its
+  module doesn't have by its name where it's used, as a store an
+  importer's mount gives its type in a setting (`source=store://saves`) is.
+  A module's handler may set its own module's states, even used in an
+  importer's stage, as the module's instructions are how its states
+  change; another's handler may only set the states it could `SET`
   ([wrapp/instructions.md § "SET"](../wrapp/instructions.md#set)).
 - **It may declare [signals](../glossary.md#signal) of its own**, which its
   execute steps trigger while they run, to report progress: each a name and
@@ -351,9 +350,9 @@ REGISTER PATH-SCHEME <name> [--short=<pattern>] [--checksum=sha256:<hash>] <path
 An executable handler can do two things for a path scheme
 ([extension-points.md § "REGISTER PATH-SCHEME"](extension-points.md#register-path-scheme)):
 
-- **Resolve** a path, when the scheme has no `--match` and `--to`: given a
-  path in its full form and how it's used, it answers with a path as if
-  written in its place (a path in the app, a file of the Mac's, another
+- **Resolve** a path, when the scheme has no `--match` and `--to`. It's
+  given a path in its full form and how it's used. It answers with a path
+  as if written in its place (a path in the app, a file of the Mac's, another
   scheme's path, or its own to download), or that the path isn't its own,
   or an error. It's asked while planning, while linting for a path that's
   written out, and while launching for a path only a launch knows.
@@ -377,15 +376,16 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   whether `--create` was given, and what's alive. It checks what follows
   each option's `=`, as a code instruction checks its options, and refuses
   what it can't read, in `lint` as in `plan`.
-- **What `describe` is sent**: `target`, the path
-  in the app as a plan writes one, from `Contents/` (a glob as written),
-  once any path scheme has resolved it; in a launch, one known only when
-  reached is `{ "unknown": "<its source text>" }`, which its execute
-  steps' input may carry for the launcher to fill in
-  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch));
-  `options`, each `{ "name", "value" }` (no `value` for one given bare),
-  in the order written, a repeat a separate entry; `create`, `true` or
-  `false`; and `context`. An editor is registered under no name, so its
+- **What `describe` is sent**: `target`, `options`, `create` and
+  `context`. `target` is the path in the app as a plan writes one, from
+  `Contents/` (a glob as written), once any path scheme has resolved it. In
+  a launch, a target known only when reached is
+  `{ "unknown": "<its source text>" }`, which its execute steps' input may
+  carry for the launcher to fill in
+  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
+  `options` holds each option as `{ "name", "value" }` (no `value` for one
+  given bare), in the order written, a repeat a separate entry. `create` is
+  `true` or `false`. An editor is registered under no name, so its
   requests carry no `name`.
 - **It can make the change through a process that's alive**, rather than in
   the file, when one holds what the target holds, by calling an
@@ -619,7 +619,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   the building Mac's variant from an artifact bundle, or a script itself)
   is copied, keeping its name, with mode 755, to
   `Resources/wrappa/handlers/<sha256>/`, `<sha256>` that file's own
-  SHA-256, so two uses of it are one copy; a core module's is part of the
+  SHA-256, so two uses of it are one copy. A core module's is part of the
   launcher already, and nothing is copied for it. The launch records which:
   a core module's by its module, path and revision
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
@@ -630,22 +630,22 @@ instruction's statements run when the app is opened, by the app's launcher.
   libraries from beside it, finds them missing at launch, so a handler
   used in a launch is one self-contained file.
 - **A download it declared is fetched at launch** as the build allowed it
-  when the use was planned, not checked against the build's rules again: a
+  when the use was planned, not checked against the build's rules again. A
   pinned one is checked against its checksum and kept in the Mac's
   download cache, and one that isn't is fetched each time it's asked for
   ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
 - **It runs as a launch's `RUN` does**
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 - **A path scheme's** handler may be asked to resolve a path only a launch
-  knows (one read from a state an `ON` sets, which only a launch's `ON`
-  can: in a build, every state is known when planned), and to download
-  what a launch's work declared in its scheme; the app holds its program
-  for either.
+  knows, and to download what a launch's work declared in its scheme; the
+  app holds its program for either. A path only a launch knows is one read
+  from a state an `ON` sets, which only a launch's `ON` can: in a build,
+  every state is known when planned.
 - **A command runner's** answer for a `RUN` in a `LAUNCH` block was planned
   when the app was built; a value only the launch knows is marked unknown
   in the command, and filled in when the app reaches the step. A command
   it runs itself is run by the app's copy of its program, sent `execute`
-  in the `launch` phase; a `START`'s is started, ready and stopped as at
+  in the `launch` phase. A `START`'s is started, ready and stopped as at
   build, its `stop` sent in the `launch` phase too, and what a `RUN`'s work
   hands a started process with `belongs-to` is left to that process, which
   the `RUN` doesn't wait for.
@@ -745,19 +745,20 @@ import WrappaExtensionKit
   `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
   `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
   answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their statements. **Editors** conform to `WrappaEditor`, with a `body`;
-  **mount types** to `WrappaMountType`: its settings, and the statements
-  that place and remove a mount; **tools** to `WrappaTool`: its options,
-  arguments and `returns`, and the work it does when run; and
-  **watchables** to `WrappaWatchable`: its arguments and fields, and
+  their statements. **Editors** conform to `WrappaEditor`, with a `body`.
+  **Mount types** conform to `WrappaMountType`: its settings, and the
+  statements that place and remove a mount. **Tools** conform to
+  `WrappaTool`: its options, arguments and `returns`, and the work it does
+  when run. **Watchables** conform to `WrappaWatchable`: its arguments and fields, and
   `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
   cancelled ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
 - **One program can be several of them**: `@main` on one type serves that
   type alone, under whatever name it's registered with, as a program of one
-  type needs none to tell it apart; on a `WrappaHandlerProgram`, listing
-  several, it serves each, answering a request with the type of its provider and name (an
-  instruction's or watchable's keyword, a path scheme's, mount type's or
-  tool's name) and with an `error` for one it doesn't list
+  type needs none to tell it apart. On a `WrappaHandlerProgram`, listing
+  several, it serves each. It answers a request with the type of its
+  provider and name (an instruction's or watchable's keyword, a path
+  scheme's, mount type's or tool's name), and with an `error` for one it
+  doesn't list
   ([Registering one](#registering-one)).
 - **Its revision** is `static var revision: String?`, sent in `hello`'s
   reply ([extension-protocol.md § "The handshake"](extension-protocol.md#the-handshake)).

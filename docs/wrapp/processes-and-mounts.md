@@ -20,10 +20,10 @@ RUN wine C:\setup\patch.exe /s
 STOP wineserver
 ```
 
-- **They're pairs of [statements](../glossary.md#statement), not blocks.** This is the escape hatch for
-  what a line of `RUN`s can't do, so it's the most flexible shape: a process
-  can be stopped in one branch of an `IF` and later in another, and two
-  lifetimes can overlap without one being inside the other, as the mount and
+- **They're pairs of [statements](../glossary.md#statement), not blocks.**
+  This is the escape hatch for what a line of `RUN`s can't do, so it's the
+  most flexible shape. A process can be stopped in one branch of an `IF`
+  and later in another, and two lifetimes can overlap without one being inside the other, as the mount and
   the server's above do. A block would fix each lifetime to its lines.
 - **`AS` names one, and is optional.** A named process or mount is a
   [handle](../glossary.md#handle), ended by its name (`STOP wineserver`,
@@ -92,7 +92,7 @@ already ended) fails the plan.
   from its layers, and a layer never has one alive.
 - **A store a mount links to stays locked while a process started beside
   the mount is alive.** The process's sandbox lets it write the store for
-  as long as it runs, so an `UNMOUNT` removes the link at once, but the
+  as long as it runs. So an `UNMOUNT` removes the link at once, but the
   store's lock is let go only when the last such process ends (its `STOP`
   or `WAIT`, or its stage's end), as it's still using the store
   ([stores.md § "Stores"](stores.md#stores)).
@@ -222,13 +222,13 @@ END
   ([What ends them](#what-ends-them)). An unnamed process or mount lasts
   until then. An `ON` body still running at the launch's end is left to
   finish first, its signals still working for it (`--ready-when`,
-  `--done-when`), and the triggers still waiting are dropped; when the
+  `--done-when`), and the triggers still waiting are dropped. When the
   launch failed, the steps running (the main one and the body's) are
   ended whole first, and the body's next step doesn't run.
   - **When the person quits**, every process of the launch is sent the
     quit's signal at once, and what's left is killed ten seconds later
     ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)), as a
-    quit at log out can't wait for each in turn; what's alive is then
+    quit at log out can't wait for each in turn. What's alive is then
     removed from the table newest first, and its mounts removed.
 
 ## Command runners

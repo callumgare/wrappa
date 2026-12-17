@@ -133,15 +133,15 @@ the program, so what's run is still written down.
   aren't seen. A first word that names no program is skipped: an
   assignment (`A=1`), one of the shell's reserved words, unquoted (`if`,
   `for`, `time`, `{`, `!`, …, or a `(`), or one of its built-ins, quoted
-  or not, as quoting stops only a reserved word from being one (`'exec'`
-  and `"export"` run the built-in, so a value read into the first word,
-  quoted as a value is, can name one): a special built-in (`export`, `set`,
-  `exec`, …), one the shell runs itself though macOS has a program of its
-  name (`cd`, `read`, `wait`, `command`, …), whose program on macOS is only
-  a script that runs the built-in, and the rest of `/bin/sh`'s (bash's:
+  or not. Quoting stops only a reserved word from being one: `'exec'` and
+  `"export"` run the built-in, so a value read into the first word, quoted
+  as a value is, can name one. The built-ins skipped are the special ones
+  (`export`, `set`, `exec`, …), those the shell runs itself though macOS
+  has a program of their name, and the rest of `/bin/sh`'s (bash's:
   `declare`, `local`, `pushd`, `shopt`, …), which macOS has no program of.
-  One the shell also has built in, but that macOS has as a program of its
-  own (`echo`, `test`, `printf`, `true`, `false`, `kill`, `pwd`), is a
+  For those (`cd`, `read`, `wait`, `command`, …), the program on macOS
+  is only a script that runs the built-in. One the shell also has built
+  in, but that macOS has as a program of its own (`echo`, `test`, `printf`, `true`, `false`, `kill`, `pwd`), is a
   program, found as one (`/bin/echo`), though
   the shell runs its own: so a launch's `RUN echo …` records `echo`, which
   every Mac has. A word the shell works out (`$CC`, a
@@ -208,7 +208,7 @@ For each other one, and its interpreter, the step may read and run:
   needs there takes an allowed path;
 - **the libraries it loads**, read from its load commands, and theirs, each
   with its installation as above (Homebrew's `openssl` for its `node`), and
-  the links met on the way to each from the path that names it: Homebrew
+  the links met on the way to each from the path that names it. Homebrew
   names a library by its `opt/` link (`/opt/homebrew/opt/pcre2/lib/…`,
   `opt/pcre2` leading into the Cellar), which is the path the loader
   opens. `@rpath` is looked up as the loader does: in the library's own
@@ -331,10 +331,10 @@ its `fs-access`. It may:
 
 The URLs it declares (`network-access`) are checked against
 [the rules for a request wrappa makes](#requests-wrappa-makes) when the build
-is planned, and again as its step is given them, so its network is turned on
-only for needs that were checked (an unpacker's steps a `describe` answers as
-the build runs are checked then). Each must be
-allowed, or beneath an input's URL: a checksum on one doesn't allow it, as
+is planned, and again as its step is given them. So its network is turned
+on only for needs that were checked (an unpacker's steps a `describe`
+answers as the build runs are checked then). Each must be allowed, or
+beneath an input's URL: a checksum on one doesn't allow it, as
 wrappa never sees what the handler fetches itself, so can't check it.
 So are the paths it declares it may have wrappa download
 (`downloads`), which wrappa downloads for it on request. One that declares
@@ -384,12 +384,13 @@ holds them to it:
   output the step's. At launch, as any launch step's, they run
   unsandboxed ([At launch](#at-launch)).
 - **What only a core module may do is named, one capability at a time**,
-  given by a context only wrappa's own code gets, never by a need, so a
-  third party's handler can't ask for it in v1: the rules Wine's server
-  and the window server need beside a step's own, for the Wine programs
-  the wine module starts; running `hdiutil`, which can't run in a step's
-  sandbox, and signalling its own Wine processes to shut Wine down, from
-  wrappa itself; and writing in a launch's log what it waits for.
+  given by a context only wrappa's own code gets, never by a need. So a
+  third party's handler can't ask for it in v1. For the Wine programs the
+  wine module starts, they're the rules Wine's server and the window
+  server need beside a step's own. From wrappa itself, they're running
+  `hdiutil`, which can't run in a step's sandbox, and signalling its own
+  Wine processes to shut Wine down. One more is writing in a launch's
+  log what it waits for.
   What a capability allows is listed with the module that uses it
   ([modules/wine.md](modules/wine.md)), and none is recorded in the plan.
   Wine's server's rules are a folder, a socket and Mach names of its own;

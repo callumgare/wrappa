@@ -64,12 +64,13 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   program `LAUNCH` starts, and the rest), and where something is
   read from (`ADD`'s source, a `bind` or `fetch` mount's source,
   `APP --icon`). That includes a watcher's path (`FILE`, `LOG`, `GROWS`,
-  `STALLED`), as a path in the app or the Mac's, and a code instruction's
-  options and arguments of a path's kind, resolved before its handler is
-  asked: a `app-relative-path` as a path in the app, a
+  `STALLED`), as a path in the app or the Mac's. It also includes a code
+  instruction's options and arguments of a path's kind, resolved before
+  its handler is asked: a `app-relative-path` as a path in the app, a
   `host-relative-path` as where something is read from, an `any-path` as
-  either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning)), in a list's items, a map's values and a record's
-  fields of those kinds too, through a `$ref` to a kind
+  either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning)).
+  So are paths in a list's items, a map's values and a record's fields
+  of those kinds, through a `$ref` to a kind
   ([types.md § "REGISTER KIND"](types.md#register-kind)).
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
@@ -77,24 +78,25 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 - **When planned, or, for a path only a launch knows, when reached.** A
   launch's path read from a state its `ON` sets, known only when reached,
   is resolved when the launch reaches it, through the schemes visible where
-  it's written, as the plan resolves one it knows: a `--match` and `--to`
-  by the launcher, a program by the app's copy of it, sent `resolve` in the
-  `launch` phase
+  it's written. That's as the plan resolves one it knows: a `--match` and
+  `--to` by the launcher, a program by the app's copy of it, sent `resolve`
+  in the `launch` phase
   ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
-  A scheme nothing registers there fails the step, as it fails a plan; so
+  A scheme nothing registers there fails the step, as it fails a plan. So
   does a path a scheme answers as its own, to download, as a launch
-  downloads only what its work declared when the app was built; and a
-  `store://` path it resolves to names a store the launch already uses, as
-  a store named only by a value never becomes the launch's
+  downloads only what its work declared when the app was built. A
+  `store://` path it resolves to fails the step unless it names a store
+  the launch already uses, as a store named only by a value never becomes
+  the launch's
   ([`store://`](#store)). In v1, that's `EDIT`'s file, the slot of a
   `LAUNCH` block that takes a path in the app and reads one known when
-  reached. Any other path known only when reached
-  (a watcher's, read from a state) isn't resolved: one with a scheme fails
-  the step, as it's never read as a relative path.
-  So does a code instruction's option or argument of a path's kind known
-  only when a launch reaches it, any path with a scheme in it failing the
-  step before its handler is sent `execute`, `https://` too, as a launch
-  downloads only what was declared when planned.
+  reached. Any other path known only when reached (a watcher's, read from
+  a state) isn't resolved: one with a scheme fails the step, as it's never
+  read as a relative path. So does a code instruction's option or argument
+  of a path's kind known only when a launch reaches it, any path with a
+  scheme in it failing the step before its handler is sent `execute`,
+  `https://` too, as a launch downloads only what was declared when
+  planned.
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)
