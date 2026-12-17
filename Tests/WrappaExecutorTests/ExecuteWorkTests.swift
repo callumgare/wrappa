@@ -49,7 +49,7 @@ import WrappaTestSupport
         request: ExecuteRequest(
           name: "INSTALL-FONTS", phase: .build, input: [:], tree: folder, temp: temp,
           granted: [:]), sandbox: nil, environment: [:], responder: responder,
-        output: { _, _ in }, helloTimeLimit: .seconds(60))
+        output: { _, _ in }, helloTimeLimit: testHelloTimeLimit)
     }
     return (folder, outcome)
   }
@@ -177,7 +177,7 @@ import WrappaTestSupport
         request: ExecuteRequest(
           name: "INSTALL-FONTS", phase: .build, input: [:], tree: folder, temp: temp,
           granted: [:]), sandbox: nil, environment: [:], responder: responder,
-        output: { _, _ in }, helloTimeLimit: .seconds(60))
+        output: { _, _ in }, helloTimeLimit: testHelloTimeLimit)
     }
     let started = await waitUntil(.seconds(30)) {
       marks.all.contains("call 0 started") ? true : nil

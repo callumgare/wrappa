@@ -78,7 +78,7 @@ extension RealWineTests {
       environment: [
         "HOME": home.path(percentEncoded: false), "TMPDIR": temporary.path(percentEncoded: false),
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "WRAPPA_TEST_WINE_GRAPHICS": "null",
-        "WRAPPA_TEST_WINE_IMAGES": "folder", "WRAPPA_TEST_HELLO_LIMIT": "120",
+        "WRAPPA_TEST_WINE_IMAGES": "folder", "WRAPPA_TEST_HELLO_LIMIT": testHelloTimeLimitSeconds,
         "WRAPPA_TEST_SHARED_DOWNLOADS": work.appending(path: "shared-downloads")
           .path(percentEncoded: false),
       ])

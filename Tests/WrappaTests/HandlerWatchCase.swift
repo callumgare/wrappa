@@ -31,7 +31,7 @@ struct HandlerWatchCase {
     let roots = try fixtureRoots(under: caches.appending(path: "roots"))
     var wrappa = try fixtureWrappa(fixture, caches: caches, roots: roots, log: { log.append($0) })
     if let seconds = info["handler-time-limit"]?.numberValue {
-      wrappa = try wrappa.withHandlerTimeLimit(.seconds(seconds))
+      wrappa = try wrappa.withHandlerTimeLimit(.seconds(seconds), hello: testHelloTimeLimit)
     }
     let request = fixtureRequest(fixture)
     let registered = try asking.registration(info, in: copy)

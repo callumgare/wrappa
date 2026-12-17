@@ -308,6 +308,9 @@ extension LaunchFixtureRun {
       // /Library/Caches/wrappa/downloads, so a launch never reaches the real one.
       "WRAPPA_TEST_SHARED_DOWNLOADS": work.appending(path: "shared-downloads")
         .path(percentEncoded: false),
+      // A handler's time to answer `hello`, as long as the build's: a full run starts so
+      // many new programs that one can take over wrappa's minute to start.
+      "WRAPPA_TEST_HELLO_LIMIT": testHelloTimeLimitSeconds,
     ]
     if case .object(let given)? = info["environment"] {
       for case (let name, .string(let value)) in given { environment[name] = value }

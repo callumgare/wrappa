@@ -75,7 +75,7 @@ import WrappaTestSupport
     var configuration = Configuration(
       caches: .isolated(at: caches), resourceFolder: try builtProductsFolder())
     configuration.roots = try fixtureRoots(under: caches.appending(path: "roots"))
-    return (try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60)), caches)
+    return (try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit), caches)
   }
 
   /// The error a call threw, as a `WrappaError`.

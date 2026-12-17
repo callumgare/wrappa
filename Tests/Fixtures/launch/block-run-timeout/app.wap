@@ -2,7 +2,7 @@ APP --default-id=com.example.launch-block-run-timeout
 RUN true
 LAUNCH
   TRY
-    RUN --timeout=1s $HELPER --tag=timeout-$RUN --on-quit=$HOME/ended.txt sleep 300
+    RUN --timeout=10s $HELPER --tag=timeout-$RUN --on-quit=$HOME/ended.txt sleep 300
   ELSE
     RUN touch "$HOME/else.txt"
   END

@@ -37,7 +37,7 @@ import WrappaTestSupport
     HandlerPool(start: { implementation, _ in
       try await HandlerProcess.start(
         implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-        helloTimeLimit: .seconds(60))
+        helloTimeLimit: testHelloTimeLimit)
     })
   }
 
@@ -190,7 +190,7 @@ import WrappaTestSupport
       await gate.pass()
       return try await HandlerProcess.start(
         implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-        helloTimeLimit: .seconds(60))
+        helloTimeLimit: testHelloTimeLimit)
     })
     let asking = Task { try await Self.ask(pool, script) }
     let reached = await waitUntil(.seconds(60)) { gate.isWaiting ? true : nil }
@@ -299,7 +299,7 @@ import WrappaTestSupport
     try "#!/bin/sh\nexit 3\n".write(to: script, atomically: false, encoding: .utf8)
     let process = try await HandlerProcess.start(
       implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-      helloTimeLimit: .seconds(60))
+      helloTimeLimit: testHelloTimeLimit)
     let answer = try await HandlerClient(process: process, timeLimit: .seconds(60)).ask(
       provider: "instruction", action: "signature", phase: "lint", name: "INSTALL-FONTS",
       properties: [:])

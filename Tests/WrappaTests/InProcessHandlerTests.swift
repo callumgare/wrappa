@@ -102,7 +102,7 @@ import WrappaTestSupport
         inProcess: inProcess)
       configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
       configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
-      wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
+      wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit)
       request = BuildRequest(file: folder.appending(path: "app.wap"))
       request.access.paths = [folder]
     }

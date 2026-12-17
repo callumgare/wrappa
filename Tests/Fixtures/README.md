@@ -331,6 +331,8 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   so a launch never reaches the real one. A case expecting a file there
   (`files`' `$WORK/shared-downloads/<hex>`) also fails if that file reached
   the real one.
+- **A handler's `hello`** has the tests' three minutes at launch too: the
+  runner gives every launch `WRAPPA_TEST_HELLO_LIMIT` (`testHelloTimeLimit`).
 - **`case.json`'s keys**:
   - `prepare`: `write` (`{"<path>": "<text>"}`, its folders made) then
     `age` (`{"<path>": <seconds>}`, its modification time that long ago),
@@ -480,8 +482,10 @@ with a `server` does (`$CASE_DIR` is the copy), in `mac` (given without
 - **`handler-time-limit`**: seconds, given to the `Wrappa` in place of the
   time limits on the asking actions, as a debug build's
   `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (implementation-notes.md § "Code
-  instructions"). `hello` keeps its minute, as a full run starts so many new
-  programs at once that a handler can be slow to start.
+  instructions"). `hello` keeps the tests' own limit, three minutes
+  (`testHelloTimeLimit`), not wrappa's one: a full run starts so many new
+  programs at once, more with two runs on one Mac, that a handler can take
+  over a minute to start.
   **`hello-time-limit`**: seconds, `hello`'s limit, for a case about it
   (`hello-time-limit`).
 - **`beside`**: `{"<name>": "<text>"}`, files written in the folder that

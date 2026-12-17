@@ -50,7 +50,7 @@ import WrappaTestSupport
   {
     try await HandlerProcess.start(
       implementation: .executable(script), sandbox: nil, environment: [:], log: log,
-      helloTimeLimit: .seconds(60))
+      helloTimeLimit: testHelloTimeLimit)
   }
 
   /// @see docs/extensions/executable-handlers.md § "Registering one" - the file that
@@ -74,7 +74,7 @@ import WrappaTestSupport
     await #expect(throws: HandlerFailure.self) {
       try await HandlerProcess.start(
         implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-        helloTimeLimit: .seconds(60))
+        helloTimeLimit: testHelloTimeLimit)
     }
     #expect(Self.marks(in: folder).isEmpty)
   }
@@ -252,7 +252,7 @@ import WrappaTestSupport
       starts.increment()
       return try await HandlerProcess.start(
         implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-        helloTimeLimit: .seconds(60))
+        helloTimeLimit: testHelloTimeLimit)
     })
     for name in ["INSTALL-FONTS", "GREET", "SET-RESOLUTION"] {
       _ = try await pool.ask(

@@ -71,7 +71,7 @@ struct HandlerAskCase {
         // M5a: the time limits a debug build reads from WRAPPA_TEST_HANDLER_TIMEOUT, given
         // to this Wrappa alone, so cases running at once don't shorten each other's.
         wrappa = try wrappa.withHandlerTimeLimit(
-          limit.map { .seconds($0) }, hello: hello.map { .seconds($0) })
+          limit.map { .seconds($0) }, hello: hello.map { .seconds($0) } ?? testHelloTimeLimit)
       }
       return wrappa
     }

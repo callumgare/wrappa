@@ -77,7 +77,7 @@ import WrappaTestSupport
       at: folder.appending(path: "bin/types"), rules: rules, placeholders: [:])
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
-    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
+    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit)
     var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))

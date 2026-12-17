@@ -53,7 +53,7 @@ import WrappaTestSupport
       caches: .isolated(at: folder.appending(path: "caches")),
       resourceFolder: try builtProductsFolder())
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
-    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
+    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit)
     var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))

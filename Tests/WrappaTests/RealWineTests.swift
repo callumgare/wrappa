@@ -80,7 +80,7 @@ struct RealWineTests {
       "WRAPPA_TEST_WINE_GRAPHICS": nullDriver ? "null" : "",
       "WRAPPA_TEST_WINE_IMAGES": "folder",
     ]
-    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(120))
+    let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit)
     let file = work.appending(path: "app.wap")
     try wapFile.write(to: file, atomically: true, encoding: .utf8)
     var request = BuildRequest(file: file)

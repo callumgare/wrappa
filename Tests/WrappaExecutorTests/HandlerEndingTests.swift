@@ -51,7 +51,7 @@ import WrappaTestSupport
       await gate.pass()
       return try await HandlerProcess.start(
         implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
-        helloTimeLimit: .seconds(60))
+        helloTimeLimit: testHelloTimeLimit)
     })
     let asking = Task { try await HandlerTransportTests.ask(pool, script) }
     let reached = await waitUntil(.seconds(60)) { gate.isWaiting ? true : nil }

@@ -1215,7 +1215,9 @@ spec doesn't mention them.
   a failed launch (M4e).
 - **`WRAPPA_TEST_HELLO_LIMIT`** (seconds), read by a debug launcher only
   (`#if DEBUG`), replaces the minute a handler the launch starts has to
-  answer `hello`, as the library's own tests do (`withHelloTimeLimit`).
+  answer `hello`, as the library's own tests do (`withHelloTimeLimit`): the
+  tests give three minutes (`testHelloTimeLimit`), as a full run starts so
+  many new programs at once that one can take over a minute to start.
 - **`WRAPPA_TEST_SHARED_DOWNLOADS`** (a folder), read by a debug launcher
   only (`#if DEBUG`), replaces `/Library/Caches/wrappa/downloads` as the
   Mac's download cache a launch's code instruction keeps a pinned download

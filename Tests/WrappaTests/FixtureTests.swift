@@ -64,8 +64,10 @@ func fixtureWrappa(
   let wrappa = try Wrappa(configuration: configuration)
   let info = try? WrappaTestSupport.JSONValue(data: Data(contentsOf: fixture.file("case.json")))
   let seconds = info?["handler-time-limit"]?.numberValue
-  return try seconds.map { try wrappa.withHandlerTimeLimit(.seconds($0)) }
-    ?? wrappa.withHelloTimeLimit(.seconds(60))
+  return try seconds.map {
+    try wrappa.withHandlerTimeLimit(.seconds($0), hello: testHelloTimeLimit)
+  }
+    ?? wrappa.withHelloTimeLimit(testHelloTimeLimit)
 }
 
 /// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,
