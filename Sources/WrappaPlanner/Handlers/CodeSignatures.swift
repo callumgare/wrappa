@@ -69,7 +69,20 @@ struct CodeSignature: Sendable {
     // An argument list is checked item by item: `prefixItems` is how a signature lists
     // its arguments, not a schema a value is checked against.
     var checked: [(String, Schema)] = []
-    if let schema = signature["options"] { checked.append(("options", Schema(json: schema))) }
+    // docs/extensions/extension-protocol.md § "Signatures" - `wrappa:repeat` marks an
+    // option's own property, so it's taken there and nowhere else in the schema.
+    if var schema = signature["options"]?.objectValue {
+      if let properties = schema["properties"]?.objectValue {
+        schema["properties"] = .object(
+          properties.mapValues { property in
+            property.objectValue.map { .object($0.filter { $0.key != "wrappa:repeat" }) }
+              ?? property
+          })
+      }
+      checked.append(("options", Schema(json: .object(schema))))
+    } else if let schema = signature["options"] {
+      checked.append(("options", Schema(json: schema)))
+    }
     if let schema = signature["returns"] { checked.append(("returns", Schema(json: schema))) }
     if let arguments = signature["arguments"] {
       let whole = Schema(json: arguments)
@@ -92,8 +105,9 @@ struct CodeSignature: Sendable {
       guard property.objectValue != nil else {
         throw SignatureUnreadable("its option \(name) has no schema")
       }
-      let schema = Schema(json: options).part(property)
       let repeats = property["wrappa:repeat"] == true
+      let schema = Schema(json: options).part(
+        .object(property.objectValue!.filter { $0.key != "wrappa:repeat" }))
       slots.append(
         SlotDeclaration(
           role: .option, name: name, schema: schema,

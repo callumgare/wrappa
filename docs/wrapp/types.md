@@ -253,8 +253,10 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
   checked by an earlier one.) So taking in more of JSON Schema later is
   explicit and safe: what was an error becomes allowed.
 - **wrappa's own additions are prefixed `wrappa:`**: the `wrappa:handle`
-  keyword, and the `wrappa:` formats for text with a meaning. None can ever
-  clash with something JSON Schema adds.
+  keyword, the `wrappa:` formats for text with a meaning, and, on a
+  signature's option alone, `wrappa:repeat`
+  ([extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
+  None can ever clash with something JSON Schema adds.
 
 ### Left out
 
