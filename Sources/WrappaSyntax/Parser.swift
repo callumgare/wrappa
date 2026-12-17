@@ -19,8 +19,8 @@ public enum Parser {
     var state = ParseState(cursor: Cursor(file: file, lines: lines), signatures: signatures)
     state.parseFile()
     return SyntaxTree(
-      file: file, nodes: state.topLevel, problems: ordered(state.problems),
-      warnings: ordered(state.warnings), lines: lines)
+      file: file, nodes: state.topLevel, strayClosingLines: state.strayClosingLines,
+      problems: ordered(state.problems), warnings: ordered(state.warnings), lines: lines)
   }
 
   /// Problems by where they are, those at one place in the order found.
@@ -82,6 +82,8 @@ struct ParseState {
   /// The bodies open, innermost last.
   var open: [OpenBody] = []
   var topLevel: [Node] = []
+  /// The closing lines that closed nothing, in order.
+  var strayClosingLines: [Branch] = []
 
   /// The keywords of the open bodies' nodes, outermost first, as the lookup is given them.
   var context: [String] { open.map { $0.node.keyword.uppercased() } }
@@ -134,6 +136,7 @@ struct ParseState {
       report(
         "unexpected-end", "This `\(header.keyword)` closes nothing: no open body takes it.",
         at: header.location)
+      strayClosingLines.append(Branch(header: header))
     } else {
       let shape = signatures.shape(of: words, in: context) ?? LineShape()
       let header = readLine(shape: shape)
@@ -154,6 +157,7 @@ struct ParseState {
     }
     guard var body = open.popLast() else {
       report("unexpected-end", "This END closes nothing: no body is open.", at: header.location)
+      strayClosingLines.append(Branch(header: header))
       return
     }
     if !body.shape.closedByEnd {
@@ -163,6 +167,7 @@ struct ParseState {
           + "\(body.closedBy), not END.", at: header.location)
     }
     body.node.endLocation = header.location
+    body.node.endLine = Branch(header: header)
     attach(body.node)
   }
 
@@ -185,10 +190,7 @@ struct ParseState {
         "words-after-closing", "`\(header.keyword)` takes no ` = `, `AS` or command after it.",
         at: header.location)
     }
-    let branch = Branch(
-      keyword: header.keyword, items: header.items, expression: header.expression, body: [],
-      location: header.location, lineRange: header.lineRange, comment: header.comment)
-    open[index].node.branches.append(branch)
+    open[index].node.branches.append(Branch(header: header))
     if !closing.opensBranch, var body = open.popLast() {
       body.node.endLocation = header.location
       attach(body.node)
@@ -212,6 +214,15 @@ extension Node {
       expression: header.expression, raw: header.raw, asName: header.asName,
       asKeyword: header.asKeyword, body: opensBody ? [] : nil, branches: [],
       location: header.location,
-      lineRange: header.lineRange, endLocation: nil, comment: header.comment)
+      lineRange: header.lineRange, endLocation: nil, endLine: nil, comment: header.comment)
+  }
+}
+
+extension Branch {
+  /// A closing line, from its header, with no body yet.
+  init(header: LineHeader) {
+    self.init(
+      keyword: header.keyword, items: header.items, expression: header.expression, body: [],
+      location: header.location, lineRange: header.lineRange, comment: header.comment)
   }
 }

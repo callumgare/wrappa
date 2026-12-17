@@ -149,6 +149,28 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
       parts("RETURN --kind=text SIGNAL done\nEND").prefix(3) == [
         "instruction RETURN", "option --kind=", "instruction SIGNAL",
       ])
+    #expect(
+      parts("RETURN --kind=\"a b\" SIGNAL done\nEND").prefix(4) == [
+        "instruction RETURN", "option --kind=", "string \"a b\"", "instruction SIGNAL",
+      ])
+  }
+
+  /// docs/wrapp/blocks-and-scope.md § "Ending a block"
+  @Test func whatFollowsAnEndIsStillHighlighted() {
+    #expect(
+      parts("IF x\nEND \"a\" # done").suffix(3) == [
+        "control END", "string \"a\"", "comment # done",
+      ])
+    #expect(parts("END # done") == ["control END", "comment # done"])
+    #expect(
+      parts("ELSE IF ${x}").prefix(3) == ["control ELSE", "control IF", "interpolationBegin ${"])
+  }
+
+  /// docs/wrapp/syntax.md § "Words and quoting" - a quote isn't continued onto the next
+  /// line, so a ` \` inside one continues nothing.
+  @Test func aQuoteLeftOpenBeforeAContinuationEndsTheStatement() {
+    #expect(parts("RUN echo \"a \\\n  b\"") == ["instruction RUN", "shellCommand echo \"a \\"])
+    #expect(parts("ADD \"a \\\n  b\" c") == ["instruction ADD", "string \"a \\"])
   }
 
   /// docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like an

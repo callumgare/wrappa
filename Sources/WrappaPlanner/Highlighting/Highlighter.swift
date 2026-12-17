@@ -10,6 +10,9 @@ package struct Highlighter {
   /// The text's physical lines, as characters, without a carriage return ending one.
   let lines: [[Character]]
   var spans: [HighlightSpan] = []
+  /// The rows whose lone ` \` doesn't continue them: an unclosed quote or `${` on the row
+  /// leaves its rest unread, and the parser skips the lines it would continue onto.
+  var unreadContinuations: Set<Int> = []
 
   init(lines: [String]) {
     self.lines = lines.map { line in
@@ -23,9 +26,29 @@ package struct Highlighter {
   package static func highlight(_ text: String, as mode: HighlightMode) -> [HighlightSpan] {
     let tree = parse(text, file: "", as: mode)
     var highlighter = Highlighter(lines: tree.lines)
+    highlighter.unreadContinuations = highlighter.rowsLeftUnread(by: tree.problems)
     highlighter.commentLines()
     highlighter.nodes(tree.nodes)
+    for line in tree.strayClosingLines { highlighter.closingLine(line) }
     return highlighter.ordered()
+  }
+
+  /// The rows an unclosed quote, or an unclosed `${`, leaves unread to their end, so a
+  /// lone ` \` ending one continues nothing (docs/wrapp/syntax.md § "Words and quoting").
+  func rowsLeftUnread(by problems: [SyntaxProblem]) -> Set<Int> {
+    Set(
+      problems.compactMap { problem in
+        let row = problem.location.line - 1
+        let column = problem.location.column - 1
+        guard row < lines.count, column < lines[row].count else { return nil }
+        switch problem.check {
+        case "unclosed-quote": return row
+        // An expression's own bracket continues it onto the next line; only a `${`'s
+        // doesn't.
+        case "unclosed-bracket" where lines[row][column] == "$": return row
+        default: return nil
+        }
+      })
   }
 
   /// The text parsed as `fmt` parses a file: with the signatures of the custom
@@ -87,7 +110,8 @@ package struct Highlighter {
   /// (docs/wrapp/syntax.md § "Words and quoting").
   func isContinuation(row: Int, column: Int) -> Bool {
     let line = lines[row]
-    guard column < line.count, line[column] == "\\", column > 0, line[column - 1].isBlank
+    guard !unreadContinuations.contains(row), column < line.count, line[column] == "\\",
+      column > 0, line[column - 1].isBlank
     else { return false }
     return line[..<column].contains { !$0.isBlank } && line[(column + 1)...].allSatisfy(\.isBlank)
   }
@@ -117,34 +141,70 @@ extension Highlighter {
     lineEnd(node.location.line - 1...lastRow, comment: node.comment)
     nodes(node.body ?? [])
     for branch in node.branches {
-      keyword(branch.keyword, at: branch.location, scope: .control)
-      rest(
-        items: branch.items, assignment: nil, expression: branch.expression, raw: nil,
-        lastRow: branch.lineRange.upperBound - 1, stop: nil)
-      lineEnd(branch.location.line - 1...branch.lineRange.upperBound - 1, comment: branch.comment)
+      closingLine(branch)
       nodes(branch.body)
     }
-    if let end = node.endLocation, !node.branches.contains(where: { $0.location == end }) {
-      add(.control, at: end, length: 3)
-      endComment(row: end.line - 1)
-    }
+    if let end = node.endLine { closingLine(end) }
+  }
+
+  /// A closing line: `END`, `ELSE`, `ELSE IF` or `UNTIL`, with what follows it, even what
+  /// it takes none of (`END foo`), and its comment.
+  mutating func closingLine(_ line: Branch) {
+    let lastRow = line.lineRange.upperBound - 1
+    keyword(line.keyword, at: line.location, scope: .control)
+    rest(
+      items: line.items, assignment: nil, expression: line.expression, raw: nil,
+      lastRow: lastRow, stop: nil)
+    lineEnd(line.location.line - 1...lastRow, comment: line.comment)
   }
 
   /// A keyword's words: each a span, a module's namespace apart, and a `RETURN`'s
-  /// options as options.
+  /// options as options. Its words are found as the parser reads them, so a quoted
+  /// option value with a blank in it is one (`RETURN --kind="a b" SIGNAL x`).
   mutating func keyword(_ keyword: String, at location: SourceLocation, scope: HighlightScope) {
     var row = location.line - 1
     var column = location.column - 1
-    for _ in keyword.split(separator: " ") {
+    // The keyword's characters still to find, its words joined by one blank.
+    var left = keyword.count
+    while left > 0 {
       while column < lines[row].count, lines[row][column].isBlank { column += 1 }
       if isContinuation(row: row, column: column), let next = continuedRow(after: row, upTo: .max) {
         row = next
         column = lines[row].firstIndex { !$0.isBlank } ?? 0
       }
       let start = column
-      while column < lines[row].count, !lines[row][column].isBlank { column += 1 }
+      column = wordEnd(row: row, from: start)
+      guard column > start else { return }
       keywordWord(row: row, start: start, end: column, scope: scope)
+      left -= column - start + 1
     }
+  }
+
+  /// The column after a word that starts at `start`, as the parser lexes one: quoted
+  /// text and a `${…}` are part of it, blanks in them included.
+  func wordEnd(row: Int, from start: Int) -> Int {
+    let line = lines[row]
+    var column = start
+    while column < line.count, !line[column].isBlank {
+      if line[column] == "\"" {
+        column += 1
+        while column < line.count {
+          if line[column] == "\"" && column + 1 < line.count && line[column + 1] == "\"" {
+            column += 2
+          } else if line[column] == "\"" {
+            column += 1
+            break
+          } else {
+            column += 1
+          }
+        }
+      } else if line[column] == "$", column + 1 < line.count, line[column + 1] == "{" {
+        column = (matchingBrace(row: row, from: column + 2, end: line.count) ?? line.count - 1) + 1
+      } else {
+        column += 1
+      }
+    }
+    return column
   }
 
   private mutating func keywordWord(row: Int, start: Int, end: Int, scope: HighlightScope) {
@@ -152,6 +212,7 @@ extension Highlighter {
     if word.starts(with: ["-", "-"]) {
       let equals = word.firstIndex(of: "=")
       add(.option, row: row, column: start, length: (equals.map { $0 + 1 } ?? end) - start)
+      if let equals { wordParts(row: row, start: equals + 1, end: end) }
       return
     }
     // docs/modules/overview.md § "Its namespace" - `WINE::PREFIX`.
@@ -222,8 +283,11 @@ extension Highlighter {
   }
 
   /// A statement's lines' ends: each ` \` that continues one, and the comment ending it.
+  /// The lines after one whose rest is unread aren't the statement's: the parser skips
+  /// them.
   mutating func lineEnd(_ rows: ClosedRange<Int>, comment: String?) {
     for row in rows where row < lines.count && !isCommentLine(row) {
+      if unreadContinuations.contains(row) { break }
       let end = trimmedEnd(row)
       if end > 0, isContinuation(row: row, column: end - 1) {
         add(.lineContinuation, row: row, column: end - 1, length: 1)
@@ -238,114 +302,4 @@ extension Highlighter {
       }
     }
   }
-
-  /// A comment after an `END`.
-  mutating func endComment(row: Int) {
-    let line = lines[row]
-    guard let start = line.firstIndex(where: { !$0.isBlank }) else { return }
-    var column = start + 3
-    while column < line.count, line[column].isBlank { column += 1 }
-    if column < line.count, line[column] == "#" {
-      add(.comment, row: row, column: column, length: trimmedEnd(row) - column)
-    }
-  }
-}
-
-extension Highlighter {
-  /// A word, by what's in it: quoted text, `""`, `$$`, and `${…}`, whose expression is
-  /// coloured as one (docs/wrapp/syntax.md § "Words and quoting").
-  mutating func word(_ word: Word) {
-    let row = word.location.line - 1
-    let start = word.location.column - 1
-    let end = min(start + word.text.count, lines[row].count)
-    var column = start
-    while column < end {
-      switch lines[row][column] {
-      case "\"": column = quoted(row: row, from: column, end: end)
-      case "$": column = dollar(row: row, at: column, end: end)
-      default: column += 1
-      }
-    }
-  }
-
-  /// Quoted text from its opening `"`, to its closing one or `end`; the column after it.
-  mutating func quoted(row: Int, from open: Int, end: Int) -> Int {
-    var runStart = open
-    var column = open + 1
-    let line = lines[row]
-    while column < end {
-      if line[column] == "\"" && column + 1 < end && line[column + 1] == "\"" {
-        add(.string, row: row, column: runStart, length: column - runStart)
-        add(.escape, row: row, column: column, length: 2)
-        column += 2
-        runStart = column
-      } else if line[column] == "\"" {
-        column += 1
-        break
-      } else if line[column] == "$" {
-        add(.string, row: row, column: runStart, length: column - runStart)
-        column = dollar(row: row, at: column, end: end)
-        runStart = column
-      } else {
-        column += 1
-      }
-    }
-    add(.string, row: row, column: runStart, length: column - runStart)
-    return column
-  }
-
-  /// A `$` in a word: `$$`, `${…}`, or one that starts no value; the column after it.
-  mutating func dollar(row: Int, at column: Int, end: Int) -> Int {
-    let next = column + 1 < end ? lines[row][column + 1] : nil
-    switch next {
-    case "$":
-      add(.escape, row: row, column: column, length: 2)
-      return column + 2
-    case "{":
-      return interpolation(row: row, at: column, end: end)
-    default:
-      add(.invalid, row: row, column: column, length: 1)
-      return column + 1
-    }
-  }
-
-  /// A `${…}` from its `$`, to its matching `}` or `end`, its expression coloured; the
-  /// column after it. Brackets in it are counted and quoted text skipped, as the parser
-  /// reads it.
-  mutating func interpolation(row: Int, at column: Int, end: Int) -> Int {
-    add(.interpolationBegin, row: row, column: column, length: 2)
-    let close = matchingBrace(row: row, from: column + 2, end: end)
-    var scan = ExpressionHighlight(row: row, column: column + 2)
-    scan.run(in: &self, endRow: row, endColumn: close ?? end)
-    guard let close else { return end }
-    add(.interpolationEnd, row: row, column: close, length: 1)
-    return close + 1
-  }
-
-  /// The column of the `}` that closes a `${` whose expression starts at `start`.
-  func matchingBrace(row: Int, from start: Int, end: Int) -> Int? {
-    var depth = 1
-    var inQuote = false
-    var column = start
-    while column < end {
-      let character = lines[row][column]
-      if inQuote {
-        inQuote = character != "\""
-      } else if character == "\"" {
-        inQuote = true
-      } else if character.isOpeningBracket {
-        depth += 1
-      } else if character.isClosingBracket {
-        depth -= 1
-        if depth == 0 { return column }
-      }
-      column += 1
-    }
-    return nil
-  }
-}
-
-extension Character {
-  var isOpeningBracket: Bool { self == "[" || self == "{" || self == "(" }
-  var isClosingBracket: Bool { self == "]" || self == "}" || self == ")" }
 }

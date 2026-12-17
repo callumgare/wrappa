@@ -26,6 +26,9 @@ public struct SyntaxTree: Sendable, Equatable {
   public var file: String
   /// The top level's nodes, in order; a body's nodes are in its node.
   public var nodes: [Node]
+  /// The closing lines (`END`, `ELSE`, `UNTIL`, …) that close nothing, in order: each is
+  /// a problem (`unexpected-end`), kept so the line can still be highlighted.
+  public var strayClosingLines: [Branch]
   /// What couldn't be read, ordered by where it is. The tree is still whole: the parser
   /// carries on after each problem to find the next.
   public var problems: [SyntaxProblem]
@@ -90,6 +93,10 @@ public struct Node: Sendable, Equatable {
   /// Where the `END` (or a closing line that ends the body, such as `UNTIL`) is; nil
   /// when the line opens no body, or its body is never closed.
   public var endLocation: SourceLocation?
+  /// The `END` line that closes the body, as read: what follows `END` is a problem
+  /// (`words-after-end`), but it's kept, with the line's comment, so it can be
+  /// highlighted. Nil when another closing line (`UNTIL`) ends it, or nothing does.
+  public var endLine: Branch?
   /// A comment ending the line, as written from its `#`.
   public var comment: String?
 }

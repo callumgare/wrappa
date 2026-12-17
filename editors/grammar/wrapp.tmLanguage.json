@@ -251,7 +251,7 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:FOR))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?:[ \\t]+(\\S+)[ \\t]+(\\S+)(?=\\s|$))?",
+          "begin": "^\\s*((?i:FOR))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+(\\S+)[ \\t]+(\\S+)(?=\\s|$))?",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"
@@ -279,7 +279,7 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:ON[ \\t]+CONDITION|WHILE|IF))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?=\\s|$)",
+          "begin": "^\\s*((?i:ON[ \\t]+CONDITION|WHILE|IF))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?=\\s|$)",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"
@@ -300,7 +300,7 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:LAUNCH))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?=\\s|$)",
+          "begin": "^\\s*((?i:LAUNCH))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?=\\s|$)",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"
@@ -327,7 +327,7 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|STAGE|START|STATE|STORE|WHILE|EDIT|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|IF|ON))(?=\\s|$))?",
+          "begin": "^\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|STAGE|START|STATE|STORE|WHILE|EDIT|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|IF|ON))(?=\\s|$))?",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"

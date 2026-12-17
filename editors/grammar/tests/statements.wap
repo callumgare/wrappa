@@ -37,3 +37,16 @@ ADD a \
 #     ^ constant.character.escape.line-continuation.wrapp
   b /c # trailing
 #      ^^^^^^^^^^ comment.line.number-sign.wrapp
+
+# A quoted option value with a blank in it, before the instruction RETURN makes.
+RETURN --kind="a b" SIGNAL done
+#      ^^^^^^^ variable.parameter.option.wrapp
+#             ^^^^^ string.quoted.double.wrapp
+#                   ^^^^^^ keyword.other.instruction.wrapp
+END
+# <--- keyword.control.wrapp
+
+END "a" # done
+# <--- keyword.control.wrapp
+#   ^^^ string.quoted.double.wrapp
+#       ^^^^^^ comment.line.number-sign.wrapp
