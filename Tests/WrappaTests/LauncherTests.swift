@@ -92,8 +92,9 @@ struct FakeApp {
       .split(separator: "\n", omittingEmptySubsequences: false).dropLast().map(String.init)
   }
 
+  /// Its launcher, a placed link, is kept until the test process ends.
   func remove() {
-    try? FileManager.default.removeItem(at: folder)
+    FixtureTree.remove(folder)
   }
 }
 

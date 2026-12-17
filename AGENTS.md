@@ -76,17 +76,22 @@ Command Line Tools alone); wrappa's users need neither.
   (`tests_never_block_a_thread`) fails them in `Tests/` and `cli/Tests/`,
   except in the separate programs tests start.
 - **Locally, always run `Scripts/check --record-signals`**, never bare
-  `Scripts/check` (CI runs it bare). Now and then, under load, a handler is
-  killed (`SIGKILL`) before it answers `hello`, and nothing else can name
-  what killed it: the option records every `SIGKILL` and `SIGTERM` sent on
-  the Mac while the tests run, with its sender (`eslogger`, as root through
-  `sudo`; it needs `jq` and `gtimeout`, `brew install jq coreutils`), keeps
-  them in `.build/signals/`, and ends by showing what was sent to each
-  handler that exited before `hello`. If such a failure shows up, keep its
-  record and report it: it's the evidence the hunt is waiting for (a
-  handler's failure names its pid and when it ended, to look it up by).
-  What's known so far, and what to do with a catch, is in
-  `.local/plans/in-progress/2026-12-17-handler-sigkill-before-hello.md`.
+  `Scripts/check` (CI runs it bare). The option records every `SIGKILL` and
+  `SIGTERM` sent on the Mac while the tests run, with its sender
+  (`eslogger`, as root through `sudo`; it needs `jq` and `gtimeout`,
+  `brew install jq coreutils`), keeps them in `.build/signals/`, and ends by
+  showing what was sent to each handler that exited before `hello`. It found
+  why handlers were killed before `hello` (syspolicyd, through the tests'
+  hard-linked executables: below); if such a failure shows up again, keep
+  its record and report it (a handler's failure names its pid and when it
+  ended, to look it up by). The hunt that found it:
+  [docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md](docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md).
+- **A built executable a test runs from a path of its own** (the test
+  handler as a case's `bin/…`, the launcher in an app) is placed with
+  `placeExecutable`, a hard link, and its folder removed with
+  `FixtureTree.remove`, never `FileManager.removeItem`: a link deleted while
+  a process of the same file starts gets that process killed by syspolicyd
+  ([docs/implementation-notes.md § "Hard-linked executables in tests"](docs/implementation-notes.md#hard-linked-executables-in-tests)).
 - **A warning is an error**: `Scripts/check`, and so CI, builds and tests
   both packages with `-Xswiftc -warnings-as-errors` (and the root package,
   which has C targets, with `-Xcc -Werror` too), so a change leaves no

@@ -78,8 +78,50 @@ public enum FixtureTree {
     }
   }
 
-  /// Removes a tree a fixture made, its folders made writable first.
+  /// Removes a tree a test made, its folders made writable first, but for the built
+  /// executables ``placeExecutable(_:at:)`` linked into it, and the folders on their paths,
+  /// which are kept until the test process has ended (a later one removes them): one
+  /// deleted while a process of the same file starts can have syspolicyd kill that
+  /// process (docs/implementation-notes.md § "Hard-linked executables in tests").
   public static func remove(_ root: URL) {
+    let rootPath = root.path(percentEncoded: false)
+    var keep: Set<String> = []
+    var entries: [String] = []
+    if let enumerator = FileManager.default.enumerator(atPath: rootPath) {
+      chmod(rootPath, 0o755)
+      for case let relative as String in enumerator {
+        let path = root.appending(path: relative).path(percentEncoded: false)
+        var info = stat()
+        guard lstat(path, &info) == 0 else { continue }
+        if info.st_mode & S_IFMT == S_IFDIR { chmod(path, 0o755) }
+        entries.append(relative)
+        if PlacedExecutables.isPlaced(info) {
+          // The link and every folder on its path.
+          var kept = relative
+          while !kept.isEmpty {
+            keep.insert(kept)
+            kept = (kept as NSString).deletingLastPathComponent
+          }
+        }
+      }
+    }
+    guard !keep.isEmpty else {
+      try? FileManager.default.removeItem(at: root)
+      return
+    }
+    // Everything else: each entry not kept whose folder is (or is the root), with all in it.
+    for relative in entries where !keep.contains(relative) {
+      let parent = (relative as NSString).deletingLastPathComponent
+      if parent.isEmpty || keep.contains(parent) {
+        try? FileManager.default.removeItem(at: root.appending(path: relative))
+      }
+    }
+    PlacedExecutables.kept(root)
+  }
+
+  /// Removes a tree whole, its folders made writable first, placed links and all: only
+  /// for what a test process that has ended kept.
+  static func removeAll(_ root: URL) {
     if let enumerator = FileManager.default.enumerator(atPath: root.path(percentEncoded: false)) {
       chmod(root.path(percentEncoded: false), 0o755)
       for case let relative as String in enumerator {

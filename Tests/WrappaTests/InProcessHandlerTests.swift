@@ -86,11 +86,7 @@ import WrappaTestSupport
       let program = folder.appending(path: "bin/kit")
       try FileManager.default.createDirectory(
         at: program.deletingLastPathComponent(), withIntermediateDirectories: true)
-      do {
-        try FileManager.default.linkItem(at: try testHandlerProgram(), to: program)
-      } catch {
-        try FileManager.default.copyItem(at: try testHandlerProgram(), to: program)
-      }
+      try placeExecutable(try testHandlerProgram(), at: program)
       if let replay {
         try replay.write(
           to: URL(fileURLWithPath: program.path(percentEncoded: false) + ".replay.jsonl"),

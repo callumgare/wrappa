@@ -1179,6 +1179,47 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
 - **The GUI checks** are `Scripts/check-launcher-gui`, run in a Screen
   Slots login only, with the apps in `Tests/LauncherGUI/`.
 
+## Hard-linked executables in tests
+
+*Agreed, Callum, 2026-12-18 (found by the test review, 2026-12-17)*: how the
+tests place a built executable they run from a path of their own (the test
+handler as a case's `bin/patcher`, the launcher in an app's
+`Contents/MacOS`), and why a test never deletes one while it runs.
+
+- **Placed as hard links** to the build's file (`placeExecutable` in
+  `Tests/WrappaTestSupport/PlacedExecutables.swift`). A program's first run
+  from a new file waits while macOS checks it, a second or more for the
+  launcher and far longer under load; a link is the file already checked.
+  The launch fixtures, run one at a time, took 518 s with copies and 162 s
+  with links, and a handler case's one-second limits failed with copies.
+- **macOS names a process by the link its file was last run through.** Every
+  link is one vnode, so a process started from one case's link can be named,
+  a moment later, by another case's (checked by hand: run `b/h`, then its
+  hard link `a/h`, and `proc_pidpath` of the first process says `a/h`).
+- **syspolicyd kills a process whose file it can't read.** It checks each new
+  process by reading the file at the path macOS names it by. If that's
+  another case's link, deleted with its folder just then, the read fails
+  (`ENOENT`) and syspolicyd sends `SIGKILL`, logging "Unable (errno: 2) to
+  read file … for pid: N" and "Terminating process due to Malware rejection:
+  N". The test sees a handler that "exited (signal 9) before it answered
+  hello" a few milliseconds after it started, or a launcher that never wrote
+  `started`. Load widens the window; it isn't the cause. A rename is the
+  same as a delete here.
+- **So a placed link outlives its folder until the test process ends.**
+  `FixtureTree.remove` keeps every placed link in the tree, and the folders
+  on its path, deletes the rest, and lists the folder in the process's record
+  (`$TMPDIR/wrappa-placed-executables/<pid>-<start time>`). The next test
+  process's first `placeExecutable` removes what processes that have ended
+  kept: no process runs through those links any more, so none is named by
+  one. A folder holding a placed link is removed with `FixtureTree.remove`,
+  never `FileManager.removeItem`.
+- **How it was found**: `eslogger signal` (as `Scripts/check
+  --record-signals` runs it) named `/usr/libexec/syspolicyd` as the sender,
+  with a target path in another case's folder, while
+  `swift test --skip-build --filter LintFixtureTests` ran in a loop (about one
+  run in 40 to 100 failed). The hunt's notes are in
+  `docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md`.
+
 ## Running the launcher headless
 
 *Agreed, 2026-12-10, for M4 (the M4 plan's D6, written down by the M4a

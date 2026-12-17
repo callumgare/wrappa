@@ -56,13 +56,8 @@ struct HandlerUses {
         let manager = FileManager.default
         try manager.createDirectory(
           at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-        // A hard link where it can be, not a copy: a new copy's first run waits for macOS
-        // to check it.
-        do {
-          try manager.linkItem(at: try testHandlerProgram(), to: destination)
-        } catch {
-          try manager.copyItem(at: try testHandlerProgram(), to: destination)
-        }
+        // Not a copy: a new copy's first run waits for macOS to check it.
+        try placeExecutable(try testHandlerProgram(), at: destination)
         try manager.copyItem(
           at: copy.appending(path: file),
           to: URL(fileURLWithPath: destination.path(percentEncoded: false) + suffix))

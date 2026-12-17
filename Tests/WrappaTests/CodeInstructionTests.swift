@@ -16,7 +16,7 @@ import WrappaTestSupport
     let handler = folder.appending(path: "bin/fonts")
     try FileManager.default.createDirectory(
       at: handler.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try FileManager.default.linkItem(at: try testHandlerProgram(), to: handler)
+    try placeExecutable(try testHandlerProgram(), at: handler)
     try rules.write(
       to: folder.appending(path: "bin/fonts.rules.json"), atomically: true, encoding: .utf8)
     return folder
