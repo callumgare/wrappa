@@ -3,7 +3,8 @@
 # tag wrapp-vscode-v<version> is pushed (docs/language-support.md § "VS Code"). The
 # extension is versioned apart from wrappa: its tags don't start with `v`, which
 # cocogitto's are (cog.toml's tag_prefix). Each run waits for approval in the
-# `marketplaces` environment, which holds the registries' tokens.
+# `marketplaces` environment, which holds the registries' tokens: OVSX_PAT, and VSCE_PAT if
+# the Marketplace is published to automatically (without it, by hand).
 name: publish-vscode-extension
 
 on:
@@ -40,11 +41,25 @@ jobs:
         run: Scripts/check-grammar
       - name: Scripts/package-vscode-extension
         run: Scripts/package-vscode-extension
+      # Without VSCE_PAT (an Azure DevOps token, which needs an Azure subscription), the
+      # .vsix is uploaded by hand on the Marketplace's manage page, from the GitHub
+      # release below; the run's summary says so.
       - name: VS Code Marketplace
         working-directory: editors/vscode
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx vsce publish --packagePath dist/wrapp.vsix
+        run: |
+          if [ -n "$VSCE_PAT" ]; then
+            npx vsce publish --packagePath dist/wrapp.vsix
+          else
+            echo "::notice::no VSCE_PAT: upload the .vsix from the GitHub release at https://marketplace.visualstudio.com/manage/publishers/callumgare"
+            {
+              echo "### Upload to the VS Code Marketplace by hand"
+              echo "There's no \`VSCE_PAT\` secret, so the extension wasn't published to the Marketplace."
+              echo "Download \`wrapp.vsix\` from the [$GITHUB_REF_NAME release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME),"
+              echo "then on [the publisher's page](https://marketplace.visualstudio.com/manage/publishers/callumgare) choose the extension's *…* → *Update* and upload it."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Open VSX
         working-directory: editors/vscode
         env:
