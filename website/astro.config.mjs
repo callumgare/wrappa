@@ -22,6 +22,13 @@ export default defineConfig({
       description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
       customCss: ['./src/styles/custom.css'],
+      components: {
+        // The site's header, as the home page's design draws it
+        Header: './src/components/Header.astro',
+        // The theme follows the system's, with no picker
+        ThemeProvider: './src/components/ThemeProvider.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
+      },
       head: [
         // docs/documentation-tooling.md § "Single sources" - a link into a collapsed
         // <details> opens it, so a deep link never lands on a closed box.

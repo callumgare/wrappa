@@ -1,0 +1,18 @@
+---
+// The site's theme always follows the system's light or dark setting: there's no picker
+// (ThemeSelect.astro is empty), so Starlight's ThemeProvider is replaced by this. A choice
+// stored by an earlier picker is forgotten. Inlined, as Starlight's is, so a page never
+// flashes the wrong theme.
+---
+
+<script is:inline>
+  (() => {
+    try {
+      localStorage.removeItem('starlight-theme');
+    } catch {}
+    const light = matchMedia('(prefers-color-scheme: light)');
+    const apply = () => (document.documentElement.dataset.theme = light.matches ? 'light' : 'dark');
+    apply();
+    light.addEventListener('change', apply);
+  })();
+</script>

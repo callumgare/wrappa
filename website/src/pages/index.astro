@@ -73,6 +73,10 @@ const actions = [
   main > .content-panel + .content-panel {
     border-top: 0;
   }
+  /* Nor is the line under the header: the headline stands on the page as it does */
+  .page > .header {
+    border-bottom-color: transparent;
+  }
   /* The blurred shapes behind the glass leak past the page's sides, and would widen it */
   .main-frame {
     overflow-x: clip;

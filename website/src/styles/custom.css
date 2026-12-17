@@ -7,3 +7,10 @@
   line-height: 1.15;
   padding-block: 0;
 }
+
+/* The header is the page's own colour, as the home page's design draws it, with a hairline
+   under it (src/components/Header.astro). */
+:root,
+:root[data-theme='light'] {
+  --sl-color-bg-nav: var(--sl-color-bg);
+}

@@ -256,7 +256,9 @@ configuration, its scripts, the home page and the home page's demo app
 (`website/demo/`). The home page is an Astro page,
 `website/src/pages/index.astro`, made of the components in
 `website/src/components/home/`. It's a Starlight page with no sidebar, so it
-has the site's header, search and theme.
+has the site's header and search. Every page's header is the site's own
+(`website/src/components/Header.astro`, in place of Starlight's), and its
+theme follows the system's light or dark setting, with no picker.
 
 ### The demo app
 

@@ -25,7 +25,8 @@ const { title, links } = Astro.props;
     gap: clamp(24px, 4vw, 56px);
     align-items: center;
   }
-  .feature:nth-child(even) .words {
+  /* Counted among sections, as a band's script can sit between them */
+  .feature:nth-of-type(even) .words {
     order: 2;
   }
   h2 {
@@ -70,7 +71,7 @@ const { title, links } = Astro.props;
     .feature {
       grid-template-columns: minmax(0, 1fr);
     }
-    .feature:nth-child(even) .words {
+    .feature:nth-of-type(even) .words {
       order: 0;
     }
   }

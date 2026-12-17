@@ -1,0 +1,189 @@
+---
+// The site's header, on every page, in place of Starlight's (astro.config.mjs, `components`):
+// the mark and name, links to the main parts of the docs, then Starlight's own search and
+// GitHub link, drawn as the home page draws its buttons. There's no theme picker: the theme
+// follows the system's (ThemeProvider.astro). On a narrow window it keeps only the mark, the
+// name and search, as Starlight's does; GitHub is in the menu.
+import Search from '@astrojs/starlight/components/Search.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import '@fontsource-variable/manrope';
+
+const links = [
+  { href: '/guide/start/install/', label: 'Guide' },
+  { href: '/wrapp/overview/', label: 'Reference' },
+  { href: '/modules/overview/', label: 'Modules' },
+  { href: '/swift-api/', label: 'API' },
+];
+---
+
+<div class="site-header">
+  <a class="brand" href="/">
+    {/* The mark: three of the icon's layers, stacked */}
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+      <defs>
+        <path id="brand-slab" d="M22 0 H78 Q100 0 100 22 V78 Q100 100 78 100 H22 Q0 100 0 78 V22 Q0 0 22 0 Z"></path>
+      </defs>
+      <g transform="translate(80 104) matrix(-.7071 -.389 .7071 -.389 0 0) translate(-50 -50)">
+        <use href="#brand-slab" class="slab"></use>
+        <rect x="16.1" y="15.1" width="30.3" height="30.3" rx="5.7" fill="#1F63E0" transform="translate(-6 -6) scale(1.3)"></rect>
+      </g>
+      <g transform="translate(80 80) matrix(-.7071 -.389 .7071 -.389 0 0) translate(-50 -50)">
+        <use href="#brand-slab" class="slab"></use>
+        <circle cx="68.75" cy="30.3" r="19" fill="#23A84B"></circle>
+      </g>
+      <g transform="translate(80 56) matrix(-.7071 -.389 .7071 -.389 0 0) translate(-50 -50)">
+        <use href="#brand-slab" class="slab"></use>
+        <path d="M50 46 L72 84 A22 6 0 0 1 28 84 Z" fill="#D23A2F"></path>
+      </g>
+    </svg>
+    <span translate="no">wrappa</span>
+  </a>
+  <nav class="links" aria-label="Site">
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <div class="tools">
+    <Search />
+    <div class="wide">
+      <div class="social"><SocialIcons /></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    --fg: #1c2230;
+    --muted: #5a6275;
+    --chip: rgba(255, 255, 255, 0.7);
+    --chip-line: #d4d9e3;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    height: 100%;
+    font-family: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  }
+  :global(:root[data-theme='dark']) .site-header {
+    --fg: #e8ebf2;
+    --muted: #9aa2b5;
+    --chip: rgba(255, 255, 255, 0.06);
+    --chip-line: #3a4150;
+  }
+  /* On a page with no sidebar (the home page), lined up with the page's content */
+  :global(:root:not([data-has-sidebar])) .site-header {
+    max-width: var(--sl-content-width);
+    margin-inline: auto;
+  }
+  .site-header :focus-visible {
+    outline: 2px solid #0064e1;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-right: auto;
+    color: var(--fg);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+  .slab {
+    fill: var(--sl-color-bg);
+    stroke: currentColor;
+    stroke-width: 9;
+  }
+
+  .links {
+    display: none;
+    gap: 22px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .links a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--fg);
+  }
+
+  .tools,
+  .wide {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 50rem) {
+    .links,
+    .wide {
+      display: flex;
+    }
+
+    /* Starlight's search, as a button like the home page's */
+    .tools :global(button[data-open-modal]) {
+      width: auto;
+      height: 40px;
+      gap: 8px;
+      padding: 0 8px 0 12px;
+      background: var(--chip);
+      border: 1px solid var(--chip-line);
+      border-radius: 10px;
+      color: var(--muted);
+      font: 600 14px inherit;
+      font-family: inherit;
+    }
+    .tools :global(button[data-open-modal]:hover) {
+      border-color: var(--muted);
+      color: var(--fg);
+    }
+    .tools :global(button[data-open-modal] svg) {
+      width: 16px;
+      height: 16px;
+    }
+    .tools :global(button[data-open-modal] > kbd) {
+      gap: 0;
+      margin-inline-start: 0;
+      padding: 2px 6px;
+      background: none;
+      border: 1px solid var(--chip-line);
+      border-radius: 5px;
+      font: 600 11px inherit;
+      font-family: inherit;
+      color: var(--muted);
+    }
+    .tools :global(button[data-open-modal] > kbd kbd) {
+      font: inherit;
+    }
+
+    /* GitHub, a 40px square */
+    .social :global(a) {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      color: var(--fg);
+    }
+    .social :global(a:hover) {
+      color: var(--muted);
+    }
+    .social :global(svg) {
+      width: 22px;
+      height: 22px;
+    }
+  }
+</style>
