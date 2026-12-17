@@ -9,7 +9,7 @@ import WrappaTestSupport
 /// A `RUN`'s processes are its own: what its command leaves is found, through its
 /// sandbox, and stopped.
 /// @see docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
-@Suite(.serialized) struct ContainmentTests {
+@Suite struct ContainmentTests {
   let root: URL
   let tree: URL
   let temporary: URL

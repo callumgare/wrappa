@@ -133,7 +133,7 @@ private struct IjiSession {
 /// point leaves the next one what it needs, and never loses a person's file.
 ///
 /// @see docs/modules/wine.md § "Links"
-@Suite(.serialized) struct ClosingTests {
+@Suite struct ClosingTests {
   /// A close killed after putting the build's file back, before its record went: the
   /// next launch never takes the build's file for the person's.
   @Test func aCloseKilledAfterPuttingBackNeverOverwritesTheStore() throws {
