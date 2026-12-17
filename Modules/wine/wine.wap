@@ -21,6 +21,9 @@ STATE has --kind=list --of=text = []
 STATE drives --kind=object = {}
 # Each drive at a path of the Mac's, by its letter, as the prefix's record lists it.
 STATE mac-drives --kind=object = {}
+# Each change a build's EDIT --registry made to the prefix, and where, which a launch's
+# wine::registry mount that owns it warns of (§ "Registry layers").
+STATE registry-edits --kind=list --of=object = []
 
 # docs/modules/wine.md § "Its stores"
 STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive

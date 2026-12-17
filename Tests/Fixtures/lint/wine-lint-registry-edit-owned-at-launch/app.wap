@@ -1,0 +1,16 @@
+USE wine
+APP --default-id=com.example.wine-lint-owned
+STORE settings --key=com.example.wine-lint-owned.settings
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  EDIT --registry="HKCU\Software\Game\Volume=dword:00000005"
+  EDIT --registry="HKCU\Software\Wow6432Node\Game\Volume=dword:00000005"
+  EDIT --registry-remove="HKCU\Software\Game\Old\"
+  EDIT --registry="HKCU\Software\Wine\DllOverrides\ddraw=native"
+  EDIT --registry="HKCU\Software\Other\Game=1"
+  LAUNCH
+    RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
+        wine 'C:\Game\Game.exe'
+  END
+END

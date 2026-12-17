@@ -21,10 +21,29 @@ extension Planning {
     _ answer: JSONValue, definition: Definition, useName: String,
     at: SourceLocation
   ) {
-    applySets(answer["sets"], definition: definition, useName: useName, at: at)
-    for case .string(let warning) in answer["warnings"]?.arrayValue ?? [] {
+    applySets(answer["sets"], file: definition.file, useName: useName, at: at)
+    if case .signed(let implementation, _)? = definition.code {
+      handlerWarnings(answer, implementation: implementation, useName: useName, at: at)
+    }
+  }
+
+  /// A describe's `warnings`, each at the use's line as `handler-warning`; a core
+  /// module's `{"check", "message"}` with its own check and message, as its refusal's are
+  /// (docs/extensions/extension-protocol.md § "The actions" - warnings).
+  mutating func handlerWarnings(
+    _ answer: JSONValue, implementation: HandlerImplementation, useName: String,
+    at location: SourceLocation
+  ) {
+    for warning in answer["warnings"]?.arrayValue ?? [] {
+      if implementation.core != nil, let check = warning["check"]?.stringValue,
+        let message = warning["message"]?.stringValue
+      {
+        warnings.append(Problem(check: check, message: message, location: location))
+        continue
+      }
+      let text = warning.stringValue ?? warning["message"]?.stringValue ?? warning.jsonText
       warnings.append(
-        Problem(check: "handler-warning", message: "\(useName): \(warning)", location: at))
+        Problem(check: "handler-warning", message: "\(useName): \(text)", location: location))
     }
   }
 
@@ -355,13 +374,11 @@ extension Planning {
   /// `sets`: each state's new value, as a `SET` after the use's steps, a module's handler
   /// naming its module's states by their short names
   /// (docs/extensions/extension-protocol.md § "The actions").
-  private mutating func applySets(
-    _ sets: JSONValue?, definition: Definition, useName: String, at location: SourceLocation
+  mutating func applySets(
+    _ sets: JSONValue?, file: Int, useName: String, at location: SourceLocation
   ) {
     guard let sets = sets?.objectValue else { return }
-    let isModule =
-      program.files.indices.contains(definition.file)
-      && program.files[definition.file].isModule
+    let isModule = program.files.indices.contains(file) && program.files[file].isModule
     for (name, value) in sets.sorted(by: { $0.key < $1.key }) {
       // docs/wrapp/states-and-signals.md § "States" - a module's states are its own,
       // which a SET elsewhere can't change, so a handler sets a state by its name alone: a
@@ -371,7 +388,7 @@ extension Planning {
         name.contains("::")
         ? nil
         : isModule
-          ? instances[definition.file]?.names[NameKey.value([], "state", name)]?.id
+          ? instances[file]?.names[NameKey.value([], "state", name)]?.id
           : scope.declaration([], "state", name)
       guard let id, let state = scope.states[id] else {
         problems.append(

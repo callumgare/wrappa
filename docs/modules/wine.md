@@ -1319,6 +1319,18 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   removing one splits them all, then composes the rest again; the
   session's close splits what's left. Placing or removing one while any of
   Wine's processes runs fails the step.
+- **A build's edit under a key a launch's layer owns** is overridden at
+  every launch, as composing clears what the layer owns and writes the
+  layer's own: an `EDIT --registry` or `--registry-remove` of the prefix
+  that sets or removes a value the layer takes, or removes a key at, above
+  or beneath one it owns. That's kept as it is, but the plan, and so `lint`,
+  warns of it at the launch's mount, once, naming each such `EDIT` and
+  its line (`registry-edit-owned-at-launch`). An `EDIT --registry-import`'s keys
+  aren't known until its file is read, so it isn't checked. Exactly: the
+  module records each set or remove of the prefix's registry in its state
+  `registry-edits` as it's planned, and a launch's `wine::registry` mount,
+  planned with the module's states, warns of each it owns, its view
+  included unless `include-32-bit=false`.
 - **At build**, a step can have layers too, for a sign-in that serves
   every app and belongs in no layer or app (in a cache store, as a build
   never reaches a kept one). Without a layer, a build step's registry

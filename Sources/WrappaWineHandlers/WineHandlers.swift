@@ -40,6 +40,10 @@ enum WineState {
   static let packedAt = "packed-at"
   /// The drives at a path of the Mac's, by letter, as the record lists them.
   static let macDrives = "mac-drives"
+  /// Each change a build's `EDIT --registry` made to the prefix: `{"change", "at",
+  /// "edit"}`, the change as a layer's owner (docs/modules/wine.md § "Registry layers" -
+  /// a build's edit under a key a launch's layer owns).
+  static let registryEdits = "registry-edits"
 
   /// The version laid in, from the states as they stand, or nil before any
   /// `WINE::INSTALL`.

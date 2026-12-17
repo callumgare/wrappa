@@ -1,0 +1,1 @@
+{"errors": [], "warnings": [{"check": "registry-edit-owned-at-launch", "message": {"$matches": "Volume=dword:00000005 at app\\.wap:7; [^;]*Wow6432Node[^;]* at app\\.wap:8; [^;]*Game.Old[^;]* at app\\.wap:9\\. Put"}, "at": {"file": "app.wap", "line": 13}}]}

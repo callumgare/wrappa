@@ -2812,6 +2812,40 @@ LAUNCH
 END
 ```
 
+## `registry-edit-owned-at-launch`
+
+A warning: a build's `EDIT --registry` or `--registry-remove` of the prefix changes a value or key a launch's `wine::registry` mount owns, so composing the mount's layer overrides the change at every launch. It's reported once at the mount, naming each such `EDIT` and its line ([modules/wine.md § "Registry layers"](modules/wine.md#registry-layers)).
+
+<!-- expect: registry-edit-owned-at-launch -->
+```dockerfile
+USE wine
+APP --default-id=com.example.windows-game
+STORE settings --key=com.example.windows-game.settings
+WINE::INSTALL
+WINE::PREFIX --create
+EDIT --registry="HKCU\Software\Game\Volume=dword:00000005"   # the layer owns HKCU\Software\Game
+LAUNCH
+  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
+      wine 'C:\Game\Game.exe'
+END
+```
+
+The fix: own only what the game changes as it runs, so the build's value stays the default.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+APP --default-id=com.example.windows-game
+STORE settings --key=com.example.windows-game.settings
+WINE::INSTALL
+WINE::PREFIX --create
+EDIT --registry="HKCU\Software\Game\Volume=dword:00000005"
+LAUNCH
+  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game\Saves" \
+      wine 'C:\Game\Game.exe'
+END
+```
+
 ## `rosetta-helper-missing`
 
 A `ROSETTA::REQUIRE` in a launch whose app has no Rosetta helper, as no `ROSETTA::REQUIRE` in its build comes before it ([modules/rosetta.md § "ROSETTA::REQUIRE"](modules/rosetta.md#rosettarequire)).

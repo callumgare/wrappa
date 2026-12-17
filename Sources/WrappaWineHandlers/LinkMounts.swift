@@ -121,6 +121,7 @@ struct RegistryMount: WrappaMountType {
     if step.phase == .plan {
       if step.usedIn == .launch {
         try WineState.requireMade(step.states, for: "a wine::registry mount")
+        warnOfBuildEdits(owners, step)
       } else {
         try WineState.requireCreated(step.states, for: "a wine::registry mount")
       }
@@ -162,6 +163,30 @@ struct RegistryMount: WrappaMountType {
         layers.removeAll { $0.file.standardizedFileURL == file }
       }
     }
+  }
+
+  /// Warns, once, of the changes a build's `EDIT --registry` made that this launch's layer
+  /// owns, each named with its line, as composing the layer overrides them at every launch
+  /// (`registry-edit-owned-at-launch`; docs/modules/wine.md § "Registry layers" - a
+  /// build's edit under a key a launch's layer owns).
+  func warnOfBuildEdits(_ owners: [RegistryOwner], _ step: any StepContext) {
+    let layer = RegistryLayer(
+      file: URL(fileURLWithPath: "/"), owns: owners, includes32Bit: include32Bit)
+    let owned = (step.states[WineState.registryEdits]?.arrayValue ?? []).compactMap {
+      edit -> String? in
+      guard let json = edit["change"],
+        let change = try? JSONDecoder().decode(RegistryOwner.self, from: Data(json.jsonText.utf8)),
+        layer.overrides(change)
+      else { return nil }
+      let written = edit["edit"]?.stringValue ?? "EDIT --registry"
+      return written + (edit["at"]?.stringValue.map { " at \($0)" } ?? "")
+    }
+    guard !owned.isEmpty else { return }
+    (step as? any CorePlanContext)?.warn(
+      "this wine::registry mount owns what the build changed in the prefix's registry, so "
+        + "composing its layer (\(source)) overrides \(owned.count == 1 ? "it" : "them") at "
+        + "every launch: \(owned.joined(separator: "; ")). Put the change in the layer's file "
+        + "instead, or leave it out of what the mount owns", check: "registry-edit-owned-at-launch")
   }
 
   /// `owns`, each a key or `{key, value}`.

@@ -199,7 +199,11 @@ struct MountTypeServer<MountType: WrappaMountType> {
       placing["part"] = "place"
       var removing = input
       removing["part"] = "remove"
-      return [
+      // docs/extensions/extension-protocol.md § "The actions" - a mount type's warnings.
+      let warnings =
+        (place.setsAndWarnings["warnings"]?.arrayValue ?? [])
+        + (remove.setsAndWarnings["warnings"]?.arrayValue ?? [])
+      var answer: [String: JSONValue] = [
         "place": .array(removalOnly ? [] : place.steps(input: .object(placing))),
         "remove": .array(remove.steps(input: .object(removing))),
         // At launch a mount writes outside the app, so it says it writes nothing there
@@ -207,6 +211,8 @@ struct MountTypeServer<MountType: WrappaMountType> {
         "writes": .array(
           context.usedIn == .launch ? [] : mount.writes.map(JSONValue.string)),
       ]
+      if !warnings.isEmpty { answer["warnings"] = .array(warnings) }
+      return answer
     }
   }
 }
@@ -234,7 +240,13 @@ struct EditorServer<Editor: WrappaEditor> {
       for key in ["target", "options", "create"] { input[key] = request.properties[key] }
       return try Recording.describeAnswer(
         subject: "the editor", linting: linting, unknown: unknown, failure: failure
-      ) { ["statements": .array(recorder.steps(input: .object(input)))] }
+      ) {
+        // docs/extensions/extension-protocol.md § "The actions" - an editor's sets and
+        // warnings, as an instruction's.
+        recorder.setsAndWarnings.merging(
+          ["statements": .array(recorder.steps(input: .object(input)))]
+        ) { _, new in new }
+      }
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input, sent: request.properties["context"])

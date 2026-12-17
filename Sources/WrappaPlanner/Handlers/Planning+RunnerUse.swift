@@ -284,12 +284,7 @@ extension Planning {
     }
     // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in
     // the plan too.
-    for warning in answer["warnings"]?.arrayValue ?? [] {
-      warnings.append(
-        Problem(
-          check: "handler-warning",
-          message: "\(useName): \(warning.stringValue ?? warning.jsonText)", location: location))
-    }
+    handlerWarnings(answer, implementation: implementation, useName: useName, at: location)
     let handler = Self.plannedHandler(implementation)
     guard
       let made = await plannedHandlerAnswer(

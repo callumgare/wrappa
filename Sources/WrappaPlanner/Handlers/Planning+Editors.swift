@@ -159,9 +159,17 @@ extension Planning {
       return .some(PlannedHandling(point: .editor, by: registration.by, handler: nil, steps: []))
     }
     let create = planned.use.options.contains { $0.name == "create" && $0.value != false }
+    var context = runnerContext(registration)
+    // A core module's handler is told where its use was written, outermost first, as a
+    // code instruction's is (docs/implementation-notes.md § "Testing core modules" - a core
+    // module's plan body).
+    if implementation.core != nil {
+      let written = expansion.uses.first ?? at
+      context["at"] = ["file": .string(written.file), "line": .number(Double(written.line))]
+    }
     let properties: [String: JSONValue] = [
       "target": target, "options": .array(options), "create": .bool(create),
-      "context": .object(runnerContext(registration)),
+      "context": .object(context),
     ]
     let useName = "EDIT (edited by \(registration.by))"
     guard
@@ -180,6 +188,10 @@ extension Planning {
         answered, keyword: "EDIT", provider: .editor, registration: registration,
         handler: handler, values: &values, useName: useName, at: at)
     else { return .some(nil) }
+    // docs/extensions/extension-protocol.md § "The actions" - an editor's sets and
+    // warnings, as an instruction's.
+    applySets(answer["sets"], file: registration.file, useName: useName, at: at)
+    handlerWarnings(answer, implementation: implementation, useName: useName, at: at)
     return .some(
       Self.lifted(
         PlannedHandling(point: .editor, by: registration.by, handler: handler, steps: made)))

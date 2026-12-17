@@ -96,6 +96,10 @@ package protocol CorePlanContext: StepContext {
   /// A warning, shown at the use's line in the plan's `warnings` (`handler-warning`),
   /// failing nothing (docs/extensions/extension-protocol.md § "The actions" - warnings).
   func warn(_ message: String)
+  /// A warning with a check id of its own (docs/cli.md § "Check ids"), shown at the
+  /// use's line, failing nothing: answered as `{"check", "message"}`, which wrappa reads
+  /// of a core module's handlers alone, as it does a refusal's check.
+  func warn(_ message: String, check: String)
 }
 
 /// A core module's refusal with a check id of its own (docs/cli.md § "Check ids"),

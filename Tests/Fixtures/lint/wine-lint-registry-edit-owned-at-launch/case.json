@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Registry layers\" - a build's edit under a key a launch's layer owns: the plan, and so lint, warns of it at the launch's mount, naming the EDIT and its line (registry-edit-owned-at-launch), its view included unless include-32-bit=false",
+    "docs/cli.md \u00a7 \"What it checks\" - a launch's mount types are asked in the plan phase, and what they warn of is shown"
+  ],
+  "about": "lint warns, at the launch's wine::registry mount, of each build EDIT of the prefix's registry the layer owns (a value under its key, one in the key's 32-bit view, a key removed beneath it), naming each EDIT's line, and of none it doesn't own.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

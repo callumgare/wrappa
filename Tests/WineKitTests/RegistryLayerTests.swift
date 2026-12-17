@@ -39,4 +39,27 @@ import Testing
     #expect(error?.description.contains("user.reg") == true)
     #expect(try String(contentsOf: layerFile, encoding: .utf8) == layer)
   }
+
+  /// What composing a layer overrides of a change made beneath it: a value it takes, in its
+  /// key's 32-bit view too unless that's left out, and a key removed at, above or beneath
+  /// one it owns; nothing else.
+  /// @see docs/modules/wine.md § "Registry layers" - a build's edit under a key a launch's layer owns
+  @Test func aLayerOverridesWhatItOwnsBeneathIt() {
+    let file = URL(fileURLWithPath: "/layer.reg")
+    let layer = RegistryLayer(
+      file: file,
+      owns: [.key(#"HKCU\Software\Game"#), .value(key: #"HKLM\Software\Tool"#, name: "Path")])
+    #expect(layer.overrides(.value(key: #"hkey_current_user\software\game\sub"#, name: "x")))
+    #expect(layer.overrides(.value(key: #"HKCU\Software\Wow6432Node\Game"#, name: nil)))
+    #expect(layer.overrides(.value(key: #"HKLM\Software\Tool"#, name: "path")))
+    #expect(!layer.overrides(.value(key: #"HKLM\Software\Tool"#, name: "Other")))
+    #expect(!layer.overrides(.value(key: #"HKCU\Software\Gamer"#, name: "x")))
+    #expect(layer.overrides(.key(#"HKCU\Software\Game\Old"#)))
+    #expect(layer.overrides(.key(#"HKCU\Software"#)))
+    #expect(layer.overrides(.key(#"HKLM\Software"#)))
+    #expect(!layer.overrides(.key(#"HKCU\Software\Other"#)))
+    let without = RegistryLayer(
+      file: file, owns: [.key(#"HKCU\Software\Game"#)], includes32Bit: false)
+    #expect(!without.overrides(.value(key: #"HKCU\Software\Wow6432Node\Game"#, name: "x")))
+  }
 }

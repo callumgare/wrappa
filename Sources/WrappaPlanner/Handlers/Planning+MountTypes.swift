@@ -164,8 +164,10 @@ extension Planning {
         handling.stores[name] = store
       }
     }
-    // In lint, its type was asked by lint's own walk.
-    guard !scope.lint else { return handling }
+    // In lint, its type was asked by lint's own walk; a launch's use is asked in the plan
+    // phase too, with the module's states, for what only they show
+    // (docs/cli.md § "What it checks").
+    guard !scope.lint || flow.inLaunch else { return handling }
     let useName = "type=\(type) (mounted by \(registration.by))"
     guard
       let answer = await ask(
@@ -175,6 +177,8 @@ extension Planning {
           "context": .object(runnerContext(registration)),
         ], useName: useName, at: location)
     else { return nil }
+    // docs/extensions/extension-protocol.md § "The actions" - a mount type's warnings.
+    handlerWarnings(answer, implementation: implementation, useName: useName, at: location)
     guard case .array(let place)? = answer["place"], case .array(let remove)? = answer["remove"]
     else {
       refuse(useName, "its handler answered with no place and remove steps", at: location)

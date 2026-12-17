@@ -32,8 +32,9 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   let environment: [String: String]
   /// What a core module's body carries into its execute step's input, under `carried`.
   private var carried: [String: JSONValue] = [:]
-  /// What a core module's body warns of, answered as `warnings`.
-  private var warnings: [String] = []
+  /// What a core module's body warns of, answered as `warnings`: text, or, with a check
+  /// of its own, `{"check", "message"}`.
+  private var warnings: [JSONValue] = []
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
@@ -54,7 +55,24 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   }
 
   func warn(_ message: String) {
-    lock.withLock { warnings.append(message) }
+    lock.withLock { warnings.append(.string(message)) }
+  }
+
+  func warn(_ message: String, check: String) {
+    lock.withLock {
+      warnings.append(["check": .string(check), "message": .string(message)])
+    }
+  }
+
+  /// What the body set and warned of, as an answer gives them: `sets` and `warnings`,
+  /// each only when there's some.
+  var setsAndWarnings: [String: JSONValue] {
+    lock.withLock {
+      var answer: [String: JSONValue] = [:]
+      if !sets.isEmpty { answer["sets"] = .object(sets) }
+      if !warnings.isEmpty { answer["warnings"] = .array(warnings) }
+      return answer
+    }
   }
 
   func set(_ state: String, to value: JSONValue) async throws {
@@ -173,7 +191,7 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
     lock.withLock {
       if !signals.isEmpty { answer["signals"] = .object(signals) }
       if !sets.isEmpty { answer["sets"] = .object(sets) }
-      if !warnings.isEmpty { answer["warnings"] = .array(warnings.map { .string($0) }) }
+      if !warnings.isEmpty { answer["warnings"] = .array(warnings) }
     }
     return answer
   }

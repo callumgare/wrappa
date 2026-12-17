@@ -227,7 +227,7 @@ Every message is an object with a `type`.
   | "RUN" | "instruction", "as": <name, for a START named with AS> }`
   ([`started`](#started-the-processs-program)). **`arguments`** are as
   written. `${…}` is already substituted in both.
-- **`sets`**, from an instruction's `describe` in `plan`, is the new values
+- **`sets`**, from an instruction's or an editor's `describe` in `plan`, is the new values
   of states, as if a `SET` for each were written after its statements: each a
   state declared where it's used, by its name alone. A module's state
   (`steam::mode`) is set only by its own module's handlers, as a `SET`
@@ -241,9 +241,14 @@ Every message is an object with a `type`.
   `handler-warning`, failing nothing, as in [the `lint` phase](#the-lint-phase).
   The wine module, for one, warns of DXMT and DXVK on a version without
   `view-layer`. A skipped use's are dropped with its `sets`.
-  A command runner's `describe` may answer `warnings` too, shown at the
-  `RUN`'s or `START`'s line the same way. The wine module's runner, for
-  one, warns of launch options whose helpers aren't built.
+  A command runner's, an editor's and a mount type's `describe` may answer
+  `warnings` too, shown at the `RUN`'s, `START`'s, `EDIT`'s or mount's line
+  the same way. The wine module's runner, for one, warns of launch options
+  whose helpers aren't built. A core module's warning may be
+  `{"check": <id>, "message": <text>}` instead, shown with that check and
+  message, as its refusal's `check` is: the wine module's
+  `registry-edit-owned-at-launch`, for one. A third party's is always
+  `handler-warning`.
 - **`returns`**, from an instruction's `describe` in `plan`, is the
   statement whose [handle](../glossary.md#handle) the use returns, by its
   position in `statements`, counting from 0: `"returns": 0`. It's given when,
@@ -404,7 +409,7 @@ editor's or a mount type's) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
 plan, and in `IF` branches a plan wouldn't take. It then plans the
 target too, as `wrappa plan` does, asking each instruction, command
-runner and editor in the `plan` phase, with the states as they stand there, and each
+runner and editor, and a launch's mount types, in the `plan` phase, with the states as they stand there, and each
 path scheme in the `lint` phase. A build's `RUN` or `START` given an option
 read from an input `lint` isn't given is asked in the `lint` phase instead,
 as that value isn't known. So a mistake is found even where no plan

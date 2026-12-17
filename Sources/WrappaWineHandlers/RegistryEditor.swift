@@ -37,6 +37,7 @@ struct RegistryEditor: WrappaEditor {
     if step.phase == .plan {
       _ = try WineState.requireInstalled(step.states, for: "EDIT --registry")
       try WineState.requireCreated(step.states, for: "EDIT --registry")
+      if Self.isThePrefix(edit.target) { try await Self.record(written, step) }
     }
     let target = edit.target
     let imported = imports
@@ -76,6 +77,36 @@ struct RegistryEditor: WrappaEditor {
     try await step.work(label) {
       try? FileManager.default.removeItem(at: try Self.temp(step, target).appending(path: name))
     }
+  }
+
+  /// Records each change a set or remove makes to the prefix, and where, in the module's
+  /// `registry-edits`, so a launch's `wine::registry` mount that owns one warns of it
+  /// (docs/modules/wine.md § "Registry layers" - a build's edit under a key a launch's
+  /// layer owns). An import's keys aren't known until its file is read, in the work.
+  static func record(_ written: [Written], _ step: any StepContext) async throws {
+    var edits = step.states[WineState.registryEdits]?.arrayValue ?? []
+    let at = WineState.written(step)
+    for item in written {
+      // The change as a layer's owner is written (`wine::registry`'s `owns`): a key, or
+      // `{key, value}`, a default value's name `@`.
+      let json: JSONValue
+      switch try? parse({
+        item.option == "registry"
+          ? try RegistryEdit.set(item.value) : try RegistryEdit.remove(item.value)
+      }) {
+      case .set(let key, let name, _)?, .removeValue(let key, let name)?:
+        json = ["key": .string(key), "value": .string(name ?? "@")]
+      case .removeKey(let key)?:
+        json = .string(key)
+      default:
+        continue
+      }
+      edits.append([
+        "change": json, "at": at.map(JSONValue.string) ?? .null,
+        "edit": .string("EDIT --\(item.option)=\(item.value)"),
+      ])
+    }
+    try await step.set(WineState.registryEdits, to: .array(edits))
   }
 
   /// Whether a target is the module's prefix, `SharedSupport/wine-prefix`, as written in
