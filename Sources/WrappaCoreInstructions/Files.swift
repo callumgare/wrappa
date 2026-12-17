@@ -10,8 +10,11 @@ package enum FileChecksum {
   }
 
   /// Fails unless what's at a path matches a checksum: a file's bytes, or a folder's NAR
-  /// serialisation (the folder checksum).
-  package static func verify(_ path: URL, matches expected: String) throws {
+  /// serialisation (the folder checksum). A mismatch names it `shown`, where what's
+  /// checked is a copy of what was written (docs/wrapp/instructions.md § "ADD").
+  package static func verify(_ path: URL, matches expected: String, shown: String? = nil)
+    throws
+  {
     var isFolder: ObjCBool = false
     guard
       FileManager.default.fileExists(
@@ -23,7 +26,8 @@ package enum FileChecksum {
       isFolder.boolValue ? try NAR.checksum(of: path) : try Checksum.ofFile(path)
     guard actual.description == expected.lowercased() else {
       throw ChecksumMismatch(
-        what: path.path(percentEncoded: false), expected: expected, found: actual.description)
+        what: shown ?? path.path(percentEncoded: false), expected: expected,
+        found: actual.description)
     }
   }
 }

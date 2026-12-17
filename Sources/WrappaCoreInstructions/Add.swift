@@ -90,7 +90,7 @@ public struct Add: WrappaInstruction {
           // The source's own link is followed, as `wrappa hash` follows it
           // (docs/cli.md § "wrappa hash"); links inside a folder are copied as links.
           try FileManager.default.copyItem(at: Access.realPath(from), to: copy)
-          try FileChecksum.verify(copy, matches: checksum)
+          try FileChecksum.verify(copy, matches: checksum, shown: source)
           from = copy
         }
       }

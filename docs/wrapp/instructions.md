@@ -184,7 +184,8 @@ source, not more sources.
     `shasum -a 256` hashes it.
   - **A folder** is hashed as Nix hashes one: its NAR serialisation (the
     folder checksum, below).
-  - **A source that doesn't match it fails the step.** A folder is checked as
+  - **A source that doesn't match it fails the step**, naming the source as
+    written, with the checksum expected and the one found. A folder is checked as
     it's added: what's hashed is what was added alone, before it's merged
     into a folder already at `<dest>` and before `--chmod` changes it.
   - **It allows what it pins**: a URL pinned by one may be requested, and a

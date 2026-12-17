@@ -1,8 +1,16 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\""
+    "docs/wrapp/instructions.md § \"ADD\" - a source that doesn't match it fails the step, naming the source as written"
   ],
-  "about": "A file that doesn't match its ADD --checksum fails the step.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+  "about": "A file that doesn't match its ADD --checksum fails the step, naming the source as written, never the copy that was checked.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
 }

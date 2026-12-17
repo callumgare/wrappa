@@ -1,1 +1,1 @@
-{"code": "step-failed"}
+{"code": "step-failed", "message-contains": ["data.txt doesn't match its checksum"], "message-lacks": ["checked-"]}
