@@ -191,7 +191,7 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 | `store-declared-differently` | Two declarations of one store with different locks. |
 | `lock-shared-differently` | A store shared by key whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id`. |
 | `rebuild-without-store` | `rebuild-on-contents-change=false` where the source isn't in a store. |
-| `step-failed` | A store whose recorded declaration (`store.json`) differs from the build's. |
+| `wrong-context` | A `${store.<name>}` read outside a `LAUNCH` block. |
 | `store-no-key` | A warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`. |
 | `store-key-no-dot` | A warning: a key shared by key with no `.` in it. |
 | `store-in-two-files` | A warning: one store declared in two files, unless both give `--key`. |

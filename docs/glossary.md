@@ -664,10 +664,10 @@ have a [lock](#lock). What a store holds is in its folder's `contents/`
 ### Store key
 
 What names a [store](#store) or [lock](#lock) on disk (`--key=`,
-`com.example.drift.saves`), its name by default. With its sharing it says
-which apps share it: shared by `app-bundle-id`, each app has its own store
-with that key; shared by `key`, every app declaring the key shares one. Not
-to be confused with a step's key in the [layer](#layer) cache
+`com.example.beneath-a-steel-sky.saves`), its name by default. With its
+sharing it says which apps share it: shared by `app-bundle-id`, each app has
+its own store with that key; shared by `key`, every app declaring the key
+shares one. Not to be confused with a step's key in the [layer](#layer) cache
 ([wrapp/stores.md](wrapp/stores.md)).
 
 ### Target

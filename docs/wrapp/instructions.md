@@ -514,7 +514,6 @@ APP --executable=MacOS/my-launcher \
 | --- | --- |
 | `no-app-id` | The app has no id: neither the caller's nor `--default-id`. |
 | `path-not-allowed` | An icon outside the app isn't allowed. |
-| `step-failed`, when built | The icon doesn't match `--icon-checksum`. |
 | `app-store-needs-executable` | `--store` is given on an `APP` with no `--executable`. |
 | `app-store-session` | `--store` names a session store. |
 | `undeclared-name` | `--store` names no store declared above. |
@@ -1321,7 +1320,6 @@ STOP wineserver
 
 | Check id | When |
 | --- | --- |
-| `step-failed`, when built | Its target exists already, when the build reaches it. |
 | `rebuild-without-store` | `rebuild-on-contents-change=false` is given and its source isn't a store. |
 | `kept-store-in-build` | A build mounts a kept store. |
 | `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
@@ -1923,7 +1921,9 @@ SERVER AS api
   ([stores.md § "A returned store"](stores.md#a-returned-store)). So must
   a returned `LOCK` made by the `RETURN` (`RETURN LOCK --key=…`), as its
   key would otherwise be its name (`store-key-needed`).
-- **Handles only, for now**: a custom instruction can't return a value.
+- **A custom instruction returns handles only**, never a value.
+
+> **Not yet supported:** a custom instruction returning a value.
 
 </details>
 
@@ -2189,7 +2189,6 @@ no further into it ([syntax.md](syntax.md)).
 | --- | --- |
 | `unknown-option` | An option neither `RUN` nor the command runner that runs its command takes. |
 | `not-a-process-signal` | A `--monitor-process`, `--fail-when` or `--done-when` signal's parameters don't take the step's process. |
-| `step-failed`, when built | The command exits non-zero or times out, or a mount's target exists already. |
 | `rebuild-without-store` | `rebuild-on-contents-change=false` is on a mount whose source isn't a store. |
 | `kept-store-in-build` | A build's step mounts a kept store. |
 | `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
@@ -3181,7 +3180,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   ([modules/overview.md § "Its params"](../modules/overview.md#its-params)):
   - **it's always an option**, so `--option` is implied, and needn't be
     written;
-  - **it's a value only**, never a handle's kind, for now;
+  - **it's a value only**, never a handle's kind;
   - **it isn't named `checksum`**, `USE`'s own option, **nor `format`,
     `help` or `allow-path`**, `wrappa module`'s;
   - **in a file built rather than imported**, it's its default, and one
@@ -3191,8 +3190,8 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   error.
 
 > **Not yet supported:** a last argument that takes every word left
-> (`--many`); and a way to give a signal's `--option`, which always takes its
-> default.
+> (`--many`); a way to give a signal's `--option`, which always takes its
+> default; and a module's param of a handle's kind.
 
 <details>
 <summary>Errors</summary>

@@ -25,8 +25,8 @@ came to. With a target, the top level's statements come first, under
 ```text
 STAGE download
   IF ${input.edition} == "deluxe"    # app.wap:6, taken
-  ADD /Users/me/Downloads/drift Resources/game/    # app.wap:7
-  ADD /Users/me/drift/assets/drift.icns Resources/drift.icns    # app.wap:3 from app.wap:8
+  ADD /Users/me/Downloads/bass-cd-1.2 Resources/game/    # app.wap:7
+  ADD /Users/me/beneath-a-steel-sky/assets/beneath-a-steel-sky.icns Resources/beneath-a-steel-sky.icns    # app.wap:3 from app.wap:8
   RUN node build.js    # app.wap:9
     # uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation /opt/homebrew/Cellar/node/23.1.0
 ```
@@ -137,12 +137,12 @@ there's nothing):
   "wrappa": "<the revision that planned it>",
   "target": "game",
   "app": {
-    "id": "com.example.drift", "name": "Drift", "icon": "Resources/drift.icns",
+    "id": "com.example.beneath-a-steel-sky", "name": "Beneath a Steel Sky", "icon": "Resources/beneath-a-steel-sky.icns",
     "executable": { "launcher": "<revision>" },
     "entitlements": ["com.apple.security.cs.allow-unsigned-executable-memory"]
   },
-  "inputs": { "disc-1": "/Users/me/Drift/disc-1" },
-  "stores": [ { "names": ["saves"], "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.drift.saves", "shared-by": "app-bundle-id" }, "launch": true } ],
+  "inputs": { "disc-1": "/Users/me/Beneath a Steel Sky/disc-1" },
+  "stores": [ { "names": ["saves"], "key": "com.example.beneath-a-steel-sky.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.beneath-a-steel-sky.saves", "shared-by": "app-bundle-id" }, "launch": true } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "top-level": { "statements": [ <statement>, … ] },
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "statements": [ <statement>, … ] } ],
@@ -383,7 +383,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     {"value": <signal>}}` for each signal it arms with the process;
   - **`unknowns`**, in a launch, pair each `{"unknown": "<source text>"}`
     its `input` holds with the value it stands for:
-    `[{"unknown": "${store.settings}/drift.ini", "expression": <expression>}]`,
+    `[{"unknown": "${store.settings}/scummvm.ini", "expression": <expression>}]`,
     the expression tagged as below, which the launcher works out when it
     reaches the step and puts in place of every object in `input` exactly
     equal to `{"unknown": <that text>}`
@@ -444,8 +444,8 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   for a bare name, which the
   launcher looks for on its own `PATH` when the app is opened; `[]` for a
   command whose first word names no program. A `${…}` known when planned
-  is read into the first word first, so `RUN ${const.game}/drift` uses
-  `Resources/game/drift`; a first word or `--uses` that reads a value known
+  is read into the first word first, so `RUN ${const.game}/scummvm` uses
+  `Resources/game/scummvm`; a first word or `--uses` that reads a value known
   only when reached isn't among them, and the launcher works it out, and
   looks for it, when it reaches the step. A script's
   interpreter isn't among them, as it's read from the script on the Mac

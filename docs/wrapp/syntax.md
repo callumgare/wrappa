@@ -19,7 +19,7 @@ STAGE game FROM wine::macfixes-11.23-build4
   ADD ${input.disc} Resources/game/
   START wineserver --foreground --persistent AS wineserver
   RUN wine C:\setup\setup.exe /s \
-      /dir="C:\Games\Drift"
+      /dir="C:\Games\OpenTTD"
   STOP wineserver
 END
 ```
@@ -115,7 +115,7 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   is special to the `.wap` file (in a raw command, the shell reads it:
   [A raw command](#a-raw-command)), so Windows paths and registry keys are written as they are
   (`HKCU\Software\Wine`), even at a line's end: `ADD setup.exe
-  C:\Games\Drift\` ends there. `wrappa lint` warns about a line ending in a
+  C:\Games\OpenTTD\` ends there. `wrappa lint` warns about a line ending in a
   `\` that's part of a word, in case a continuation was meant.
 - **`${…}` reads a value** into a word, on one line
   ([Handles and values](#handles-and-values)): `${const.install-dir}`,
@@ -219,7 +219,7 @@ taken out, and the command's trailing spaces are dropped.
 - **A comment is only a line of its own**, as in a Dockerfile. A `#` later
   in the line is the shell's, which reads a word starting with `#` as a
   comment too, so `RUN make   # builds it` works as it reads, and
-  `RUN echo '[Video] # set by wrappa' >> drift.ini` writes the whole text.
+  `RUN echo '[Video] # set by wrappa' >> scummvm.ini` writes the whole text.
   So a `START`'s `AS <name>` takes no comment after it: the comment goes on
   the line above.
 - **`$` is the `.wap` file's first.** `${…}` reads a `.wap` file value, so a
@@ -230,8 +230,8 @@ taken out, and the command's trailing spaces are dropped.
   the shell's quotes (`'…'`, `"…"` and `\`) to know how:
   - **outside quotes, it's one single-quoted word**, so
     `RUN cp -R ${input.disc}/Data Resources/game/`, given
-    `/Volumes/Drift Disc 1`, hands the shell
-    `cp -R '/Volumes/Drift Disc 1'/Data Resources/game/`: two arguments
+    `/Volumes/Steel Sky CD`, hands the shell
+    `cp -R '/Volumes/Steel Sky CD'/Data Resources/game/`: two arguments
     to `cp`, as written. A list is one quoted word for each item, so
     `RUN make ${const.flags}` passes each flag as an argument, and an empty
     list is no word at all. That's only for a `${…}` that's a word of its
@@ -240,7 +240,7 @@ taken out, and the command's trailing spaces are dropped.
     says how to write it;
   - **inside the shell's double quotes**, it's escaped for them (a `\`
     before each `"`, `$`, `` ` `` and `\`), so
-    `"${store.saves}/drift.ini"` is one argument, as written;
+    `"${store.saves}/scummvm.ini"` is one argument, as written;
   - **inside single quotes**, each `'` in it is written `'\''`, so it
     stays inside them.
 

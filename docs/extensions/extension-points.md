@@ -263,11 +263,11 @@ REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] \
 ```
 
 ```dockerfile
-ADD setup.exe "wine://C:\Program Files\Drift\setup.exe"   # the full form
-ADD setup.exe "C:\Program Files\Drift\setup.exe"          # the short form: the same path
+ADD putty.exe "wine://C:\Program Files\PuTTY\putty.exe"   # the full form
+ADD putty.exe "C:\Program Files\PuTTY\putty.exe"          # the short form: the same path
 ```
 
-Each is planned as `SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe`,
+Each is planned as `SharedSupport/wine-prefix/drive_c/Program Files/PuTTY/putty.exe`,
 and the plan shows the full form it came from.
 
 Only `C:` resolves: a prefix's other drives aren't in the tree. `Z:` is the
@@ -288,12 +288,12 @@ doesn't run a program at one: a `RUN`'s command is a
   wrappa's, and can't be registered; `http` and `https` are wrappa's too, and registrations of
   them stack on wrappa's ([Downloading](#downloading)).
 - **The full form is `<name>://` and the scheme's own path**, written as that
-  kind of path is: `wine://C:\Program Files\Drift`. Unlike a URL's, it's
+  kind of path is: `wine://C:\Program Files\PuTTY`. Unlike a URL's, it's
   never percent-encoded, and its separator is the scheme's own. A path with a
   space in it is quoted, as any word with a space is.
 - **`--short=<pattern>`** is a regular expression, matched from the start:
   a path matching it, written with no scheme, is that scheme's short form.
-  `C:\Program Files\Drift` is `wine://C:\Program Files\Drift`. A scheme with
+  `C:\Program Files\PuTTY` is `wine://C:\Program Files\PuTTY`. A scheme with
   no `--short` is only written in full.
 - **A scheme's name is global**, as a URL scheme is, not under the module's
   name: `USE wine` gives the importer `wine://`, not `wine::wine://`.
@@ -334,7 +334,7 @@ already seen is an error, naming the chain.
   regular expression can't capture each segment of a path to rejoin them, as
   a repeated group keeps only its last match, so the separator is given
   instead. It's not only Windows': a classic Mac OS path
-  (`Drift HD:Games:drift`) is `--separator=":"`.
+  (`Macintosh HD:Games:ScummVM`) is `--separator=":"`.
 - **`--to` decides where the scheme can be written.** One that gives a path
   with no scheme gives a path in the app, so the scheme is taken where a
   path in the app is; one that gives another scheme's path is taken where
@@ -371,13 +371,13 @@ REGISTER PATH-SCHEME ftp
   RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "${handler.url}"
 END
 
-ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
+ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
 ```
 
 - **A block handler downloads every path in its scheme**, given
   `${handler.action}` `download`, `${handler.path}` (the scheme's own path,
-  `files.example.com/drift/patch.zip`), `${handler.url}` (the path in full,
-  `ftp://files.example.com/drift/patch.zip`), and `${handler.destination}`,
+  `files.example.com/openttd/patch.zip`), `${handler.url}` (the path in full,
+  `ftp://files.example.com/openttd/patch.zip`), and `${handler.destination}`,
   a path in the step's temporary folder to write the file or folder to. Its
   statements are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
@@ -774,7 +774,7 @@ REGISTER TOOL shadows ./Handlers/
 ```
 
 ```text
-wrappa module wine audit ~/Applications/Drift.app
+wrappa module wine audit ~/Applications/Notepad++.app
 wrappa module ./modules/platform.wap --account=alice sign-out
 ```
 

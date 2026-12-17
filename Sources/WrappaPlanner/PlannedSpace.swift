@@ -81,6 +81,6 @@ extension Plan {
     let count = steps.flatMap(\.runnable).count
     return count == 0
       ? "needs no space for steps"
-      : "needs at least what \(count) step\(count == 1 ? "" : "s") write"
+      : "needs at least what \(count) step\(count == 1 ? " writes" : "s write")"
   }
 }

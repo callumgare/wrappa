@@ -133,16 +133,16 @@ var request = BuildRequest(file: fileURL)
 request.target = "game"                              // nil: the default build
 request.text = unsavedText                           // nil: the file as it is on disk
 request.inputs = [
-  "disc-1": .hostRelativePath(URL(filePath: "/Users/me/Library/Caches/Drift/disc-1")),
+  "disc-1": .hostRelativePath(URL(filePath: "/Users/me/Library/Caches/Beneath a Steel Sky/disc-1")),
   "edition": "cd",
   "updates": .value(["taffy-sort"]),
 ]
 request.access = .init(paths: [bundleURL], requests: ["https://example.com/patches/"])
-request.app = .init(id: "com.example.drift", icon: nil)
+request.app = .init(id: "com.example.beneath-a-steel-sky", icon: nil)
 request.signing = .adHoc                             // or .identity("Developer ID Application: …")
 request.cache = .all                                 // or .off
 request.lockWait = .seconds(30 * 60)
-request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing: .sameBundleID)
+request.destination = .init(URL(filePath: "/Applications/Beneath a Steel Sky.app"), replacing: .sameBundleID)
 ```
 
 - **`BuildRequest` is a value** (`Sendable`, `Codable`), every flag of
@@ -480,7 +480,7 @@ build had a destination, its `url` the destination's.
 ## Installing
 
 ```swift
-try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing: .sameBundleID)
+try await staged.install(at: URL(filePath: "/Applications/Beneath a Steel Sky.app"), replacing: .sameBundleID)
 ```
 
 - **The app is moved in under a hidden name, then swapped into place in one
@@ -495,8 +495,8 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
 - **A destination that's a symbolic link is refused** with
   `destination-taken`, whatever `replacing` allows: it's never followed,
   so an app is installed only where the person said. A destination given
-  with a trailing slash (`Drift.app/`) is read without it, so it names the
-  link, not what the link leads to.
+  with a trailing slash (`Beneath a Steel Sky.app/`) is read without it,
+  so it names the link, not what the link leads to.
 - **What may be replaced** is `replacing`'s: `.sameBundleID` replaces only
   an app with the same id (compared ignoring case, as LaunchServices
   compares bundle ids), refusing one with another id, naming both, as
@@ -589,10 +589,10 @@ so the part that must match is one implementation.
 import WrappaRuntime
 
 // by its key, retention, sharing and lock, which the program gives itself
-// (STORE saves --key=com.example.drift.saves --exclusive)
+// (STORE saves --key=com.example.beneath-a-steel-sky.saves --exclusive)
 let saves = try StoreLocation(
-  app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID,
-  lock: StoreLockKey(key: "com.example.drift.saves", sharedBy: .appBundleID))
+  app: bundleID, key: "com.example.beneath-a-steel-sky.saves", retention: .keep, sharedBy: .appBundleID,
+  lock: StoreLockKey(key: "com.example.beneath-a-steel-sky.saves", sharedBy: .appBundleID))
 // or by its name in the .wap file, looked up in the app's launch.json
 let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
 try saves.prepare()   // checks store.json, makes the folders and the link to the lock
@@ -673,7 +673,7 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 ```swift
 let stores = try await wrappa.stores.list()      // key, retention, its app or shared by key, size, locked
 try await wrappa.stores.remove(key: "com.example.platform.sign-in.alice", sharing: .shared)
-try await wrappa.stores.remove(key: "com.example.drift.saves", sharing: .app("com.example.drift"), retention: .keep)
+try await wrappa.stores.remove(key: "com.example.beneath-a-steel-sky.saves", sharing: .app("com.example.beneath-a-steel-sky"), retention: .keep)
 // sharing: .app(id), .allApps (every app in the index) or .shared; retention only when two stores share the key
 try await wrappa.layers.prune(.standard)          // how many it removed; never one a build is using
 try await wrappa.layers.removeAll()
@@ -692,7 +692,7 @@ let signOut = try await wrappa.modules.runTool("sign-out", of: .path(platformMod
                                                params: ["account": "alice"], arguments: [], options: [:])
 let tools = try await wrappa.modules.tools(of: .path(platformModuleURL))   // [ModuleTool], needing no params
 let audit = try await wrappa.modules.runTool("audit", of: .path(moduleURL, access: .init(paths: [toolsURL])),
-                                             commandLine: ["--verbose", "Drift.app"],
+                                             commandLine: ["--verbose", "Notepad++.app"],
                                              currentFolder: URL.currentDirectory())
 ```
 

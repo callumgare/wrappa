@@ -10,12 +10,12 @@ it, asking macOS to offer it there if it hasn't.
 USE rosetta
 
 STAGE game
-  ADD --checksum=sha256:… --unpack https://example.com/drift-x86_64.zip Resources/game/
+  ADD --checksum=sha256:… --unpack https://example.com/openttd-x86_64.zip Resources/game/
   ROSETTA::REQUIRE
   RUN Resources/game/make-index        # an x86_64 program, run at build
   LAUNCH
     ROSETTA::REQUIRE
-    RUN Resources/game/drift
+    RUN Resources/game/openttd
   END
 END
 ```

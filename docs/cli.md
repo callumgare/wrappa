@@ -77,8 +77,10 @@ problem's line:
 - every path is in the app, or one outside it the build may read
   ([isolation.md](isolation.md#paths-outside-the-app)); nothing is written
   outside the app. A `stage://<stage>/<path>` [source](glossary.md#source) is checked against the stage
-  it's added from. A path a [custom instruction](glossary.md#custom-instruction) writes, or one a `${…}` starts, is
-  checked when the build is planned, in the stage that has it;
+  it's added from. A path a [custom instruction](glossary.md#custom-instruction) writes, one a `${…}` starts, or
+  one with a scheme a module registers (`wine://…`), is checked when the
+  build is planned, in the stage that has it, so only in a stage the target
+  builds;
 - stage names follow Docker's rule, and a custom instruction's name the
   rule for instruction names, and isn't a core instruction's;
 - every value read (a `${…}` in a word, or a name in an [expression](glossary.md#expression))
@@ -348,7 +350,9 @@ that isn't signed, and the build has changed what it copied in (the
 - **With `--sign <identity>`** (or the [Swift API](swift-api.md)'s), it's signed with that
   identity and the hardened runtime, and with a secure timestamp
   (`--timestamp`, which asks Apple's server, so it needs the network), for
-  an app to share. Notarising it is left to whoever shares it.
+  an app to share. Notarising it is left to whoever shares it: until it's
+  notarised, another Mac's Gatekeeper refuses it as it does one signed ad
+  hoc.
 - **Either way, with the entitlements the `.wap` file's `APP`s add up to**
   (`APP --entitlement`), and none it doesn't name
   ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
@@ -487,7 +491,7 @@ wrappa store remove <key> (--app <id> | --all-apps | --shared) [--retention keep
 ```
 
 `list` shows the kept and cache stores on the Mac, each by its
-[store key](glossary.md#store-key) (`com.example.drift.saves`,
+[store key](glossary.md#store-key) (`com.example.beneath-a-steel-sky.saves`,
 `cafe.cals.wrappa.wine.prefix-data`, `com.example.platform.sign-in.alice`),
 with its retention, whether it's shared by an app (which) or by key, its
 size, and whether its lock is held. It finds the stores shared by an app
@@ -498,14 +502,14 @@ present:
 
 ```json
 { "format": "wrappa-stores/1",
-  "stores": [ { "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id",
-                "app": "com.example.drift", "size": 52428800, "path": "/Users/me/Library/Application Support/com.example.drift/stores/com.example.drift.saves",
-                "lock": { "held": true, "holder": { "pid": 4182, "kind": "app", "app": "com.example.drift", "since": "…" } } } ] }
+  "stores": [ { "key": "com.example.beneath-a-steel-sky.saves", "retention": "keep", "shared-by": "app-bundle-id",
+                "app": "com.example.beneath-a-steel-sky", "size": 52428800, "path": "/Users/me/Library/Application Support/com.example.beneath-a-steel-sky/stores/com.example.beneath-a-steel-sky.saves",
+                "lock": { "held": true, "holder": { "pid": 4182, "kind": "app", "app": "com.example.beneath-a-steel-sky", "since": "…" } } } ] }
 ```
 
 `--format plain`, the default, prints a line for each store: its key,
 retention, whose it is, size and lock
-(`com.example.drift.saves  keep  app com.example.drift  12 KB  free`).
+(`com.example.beneath-a-steel-sky.saves  keep  app com.example.beneath-a-steel-sky  12 KB  free`).
 
 `app` is `null` for a store shared by key; `size` is in bytes, the
 store's whole folder (`contents/` and `store.json`); `lock` is
@@ -567,8 +571,8 @@ build
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)):
 
 ```text
-wrappa module wine audit ~/Applications/Drift.app
-wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
+wrappa module wine audit ~/Applications/Notepad++.app
+wrappa module wine shadows ~/Applications/Notepad++.app --remove=4c13…
 wrappa module ./modules/platform.wap --account=alice sign-out
 ```
 

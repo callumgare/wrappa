@@ -183,7 +183,7 @@ A Wine prefix's links to stores, made in its attached image, are one.
 ```dockerfile
 LAUNCH
   START 'C:\Program Files (x86)\Steam\steam.exe' -silent AS steam
-  RUN wine 'C:\Program Files (x86)\Nancy Drew\Game.exe'
+  RUN wine 'C:\Program Files (x86)\Steam\steamapps\common\OpenTTD\openttd.exe'
   STOP steam
 END
 ```

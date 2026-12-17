@@ -1,5 +1,8 @@
 # Executable handlers
 
+[Tutorial: your first executable handler](first-handler.md) writes one
+step by step.
+
 A handler is what [`REGISTER`](extension-points.md#register) adds to an
 extension point: a block of [statements](../glossary.md#statement), or a
 program at a path. The program is an **executable handler**. It's for what
@@ -15,7 +18,7 @@ REGISTER PATH-SCHEME ftp tools/ftp
 
 STAGE game FROM install
   INSTALL-FONTS --fonts=["arial", "times"]
-  ADD --checksum=sha256:… --unpack ftp://files.example.com/drift/data.cab Resources/data/
+  ADD --checksum=sha256:… --unpack ftp://files.example.com/openttd/data.cab Resources/data/
 END
 ```
 
@@ -662,15 +665,16 @@ can't drift apart:
 import WrappaExtensionKit
 
 @main struct InstallFonts: WrappaInstruction {
-  @Option var fonts: [String]
+  static let keyword = "INSTALL-FONTS"
+  @Option(name: "fonts") var fonts: [String]
 
-  func body(_ step: StepContext) async throws {
+  func body(_ step: any StepContext) async throws {
     for font in fonts {
       let (url, hash) = try Catalogue.lookup(font)
       try await step.add(url, to: "SharedSupport/fonts/", checksum: hash, unpack: true)
     }
     let table = try await step.fsAccess("/Library/Fonts/fonts.table", checksum: tableHash)
-    try await step.work("rewrite font table") { try rewriteFontTable(in: step.tree, from: table) }
+    try await step.work("rewrite font table") { try rewriteFontTable(in: step.tree(), from: table) }
     try await step.run("fc-cache -f SharedSupport/fonts")
   }
 }
@@ -717,7 +721,9 @@ import WrappaExtensionKit
   from the tree) makes the two phases differ, and the build's check fails
   the step, naming the call.
 - **Options and arguments are declared as properties** (`@Option`,
-  `@Argument`), and checked when it's linted and planned. A property's
+  `@Argument`), each given its name as the `.wap` file writes it, and
+  checked when it's linted and planned. Its keyword is `static let
+  keyword`, upper case. A property's
   Swift type gives its kind: `String` is `text`, `Int` is `integer`,
   `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
   element's kind. With
@@ -777,8 +783,8 @@ written to then:
 @main struct SetResolution: WrappaInstruction {
   @Option var width: Int
   @Option var height: Int
-  @Option var file = "Resources/game/drift.ini"   // --file: the settings file
-  @Option var asDefault = false                   // --as-default
+  @Option var file = "Resources/game/scummvm.ini"   // --file: the settings file
+  @Option var asDefault = false                     // --as-default
 
   func body(_ step: StepContext) async throws {
     let values = ["Video.Width": "\(width)", "Video.Height": "\(height)"]
@@ -801,11 +807,11 @@ written to then:
 STORE settings
 REGISTER INSTRUCTION set-resolution tools/set-resolution
 
-SET-RESOLUTION --width=640 --height=480 --as-default   # built in: Resources/game/drift.ini
+SET-RESOLUTION --width=640 --height=480 --as-default   # built in: Resources/game/scummvm.ini
 
 LAUNCH
-  SET-RESOLUTION --width=1280 --height=960 --file="${store.settings}/drift.ini"   # each launch: the person's copy
-  RUN Resources/game/drift --config="${store.settings}/drift.ini"
+  SET-RESOLUTION --width=1280 --height=960 --file="${store.settings}/scummvm.ini"   # each launch: the person's copy
+  RUN Resources/game/scummvm --config="${store.settings}/scummvm.ini"
 END
 ```
 

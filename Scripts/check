@@ -60,6 +60,10 @@ print "== cli package: test"
 print "== api docs"
 Scripts/build-api-docs
 
+# docs/writing-docs.md § "Kept out of published pages" - what a published page never holds.
+print "== docs"
+Scripts/check-docs --quiet
+
 print "== swift format lint"
 swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests cli/Tools
 

@@ -10,7 +10,7 @@ and those its core modules add. How a module or `.wap` file adds one is
 ## Paths without a scheme
 
 - **A relative path is in the app**, from its `Contents/`
-  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level:
+  (`Resources/scummvm.icns`, `MacOS/tool`), and `..` is the app's top level:
   a [app-relative path](../glossary.md#app-relative-path).
 - **In a slot that reads from the Mac building it, a
   [host-relative path](../glossary.md#host-relative-path), a relative path
@@ -23,14 +23,14 @@ and those its core modules add. How a module or `.wap` file adds one is
   ([isolation.md](../isolation.md)).
 - **A relative path written in a module is in the module's folder, wherever
   it's used.** One in a module's `REGISTER` body (a custom instruction's
-  `ADD assets/nancy-drew.icns …`, a block handler's `bind` mount) is read
+  `ADD assets/scummvm.icns …`, a block handler's `bind` mount) is read
   from the module's folder when an importer's stage uses it, not from the
   importer's. The folder is that of the file whose line takes the path: a
   module's `CONST` holding a relative path, read in an importer's `ADD`,
   is in the importer's folder.
-- **An absolute path is the Mac's** (`/Volumes/Drift/setup.exe`). A build
-  reads one outside the app only when it's allowed, pinned by a checksum, or
-  inside an input's path, and never writes outside the app
+- **An absolute path is the Mac's** (`/Volumes/Installer/setup.exe`). A
+  build reads one outside the app only when it's allowed, pinned by a
+  checksum, or inside an input's path, and never writes outside the app
   ([isolation.md](../isolation.md)).
 
 ## Paths with a scheme
@@ -40,11 +40,11 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 
 - **Its full form is `<name>://` and the scheme's own path**, written as
   that kind of path is, never percent-encoded, with the scheme's own
-  separator: `wine://C:\Program Files\Drift`. A path with a space in it is
-  quoted, as any word with a space is.
+  separator: `wine://C:\Program Files\Notepad++`. A path with a space in
+  it is quoted, as any word with a space is.
 - **A scheme may have a short form**, a pattern a path with no scheme can
-  match (`C:\Program Files\Drift` for `wine://…`). Several schemes may claim
-  the same short form, and the newest that matches wins; the full form
+  match (`C:\Program Files\Notepad++` for `wine://…`). Several schemes may
+  claim the same short form, and the newest that matches wins; the full form
   always says which is meant
   ([extensions/extension-points.md § "Its name and forms"](../extensions/extension-points.md#its-name-and-forms)).
 - **A scheme's name is global**, as a URL scheme is, not under a module's
@@ -142,7 +142,7 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 [store](../glossary.md#store)'s folder, which nothing registers:
 
 ```dockerfile
-ADD store://defaults/drift.ini Resources/drift.ini        # a cache store's file
+ADD store://defaults/scummvm.ini Resources/scummvm.ini    # a cache store's file
 RUN --mount=type=store,source=store://sign-in/config,target=config ./sign-in.sh
 LAUNCH
   WINE::DRIVE a store://saves                              # a module's instruction, at launch

@@ -224,7 +224,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `words-after-end`
 
-Anything after `END` on its line but a comment.
+Anything except a comment after `END` on its line.
 
 <!-- expect: words-after-end -->
 ```dockerfile
@@ -246,7 +246,7 @@ END
 
 ## `unexpected-as`
 
-An `AS <name>` on a line whose instruction makes nothing to name.
+An `AS <name>` on a statement whose instruction makes nothing to name.
 
 <!-- expect: unexpected-as -->
 ```dockerfile
@@ -407,7 +407,7 @@ LAUNCH /usr/bin/true
 
 ## `words-after-closing`
 
-Anything but a comment after `ELSE`, or an `=`, `AS` or command on `ELSE IF` or `UNTIL`.
+Anything except a comment after `ELSE`, or an `=`, `AS` or command on `ELSE IF` or `UNTIL`.
 
 <!-- expect: words-after-closing -->
 ```dockerfile
@@ -506,7 +506,7 @@ LAUNCH /usr/bin/true
 
 ## `wrong-context`
 
-An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
+An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
 
 <!-- expect: wrong-context -->
 ```dockerfile
@@ -530,7 +530,7 @@ END
 
 ## `unexpected-assignment`
 
-An ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`).
+An ` = <expression>` on a statement whose instruction takes none (`APP --name=OpenTTD = 1`).
 
 <!-- expect: unexpected-assignment -->
 ```dockerfile
@@ -550,7 +550,7 @@ LAUNCH /usr/bin/true
 
 ## `missing-assignment`
 
-No ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`).
+No ` = <expression>` on a statement whose instruction needs one (`CONST`, `SET`).
 
 <!-- expect: missing-assignment -->
 ```dockerfile
@@ -570,7 +570,7 @@ LAUNCH /usr/bin/true
 
 ## `missing-watcher`
 
-A `SIGNAL` block with no `ON` line naming its watcher.
+A `SIGNAL` block with no `ON` statement naming its watcher.
 
 <!-- expect: missing-watcher -->
 ```dockerfile
@@ -2420,7 +2420,7 @@ LAUNCH /usr/bin/true
 
 ## `signal-data-outside-on`
 
-A trigger's data (`${signal.<name>.<field>}`) read anywhere but an `ON` listening to that signal ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
+A trigger's data (`${signal.<name>.<field>}`) read anywhere except an `ON` listening to that signal ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
 
 <!-- expect: signal-data-outside-on -->
 ```dockerfile
@@ -2840,7 +2840,7 @@ END
 
 ## `signature-unknown`
 
-A note from `fmt`, not a problem: a line whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([cli.md § "The style"](cli.md#the-style)).
+A note from `fmt`, not a problem: a statement whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([cli.md § "The style"](cli.md#the-style)).
 
 Reported by `wrappa fmt` for a statement of a code instruction whose program gave no signature, such as one that isn't there. It doesn't fail `fmt`, which writes the keyword in upper case and leaves the rest as it is:
 

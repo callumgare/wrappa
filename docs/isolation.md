@@ -21,10 +21,10 @@ security boundary.
 A path with no scheme is the Mac's ordinary file system
 ([wrapp/overview.md § "Syntax"](wrapp/overview.md#syntax)):
 
-- **A relative path is in the app**, from its `Contents/`: `Resources/drift.icns`,
-  `MacOS/tool`. A `RUN`'s command starts there too. `..` is the app's top
-  level, so `../extra` is in the app as well.
-- **An absolute path is the Mac's**: `/Volumes/Drift/setup.exe`.
+- **A relative path is in the app**, from its `Contents/`:
+  `Resources/scummvm.icns`, `MacOS/tool`. A `RUN`'s command starts there
+  too. `..` is the app's top level, so `../extra` is in the app as well.
+- **An absolute path is the Mac's**: `/Volumes/Installer/setup.exe`.
 - **Where a step reads a file of the Mac building it**, a relative path is in
   the `.wap` file's folder instead, as a Dockerfile's sources are in its build
   context: `ADD`'s local [source](glossary.md#source), a `bind` [mount](glossary.md#mount)'s
@@ -449,8 +449,8 @@ server makes of it can't be known; a host allowed alone still allows it.
 
 A URL of another scheme, such as a registered
 [path scheme](glossary.md#path-scheme)'s handler's `network-access` need
-(`ftp://files.example.com/drift/`), is resolved and compared the same way,
-its scheme kept as written; only an allowing URL of its own scheme allows
+(`ftp://files.example.com/openttd/`), is resolved and compared the same
+way, its scheme kept as written; only an allowing URL of its own scheme allows
 it, as a host allowed alone allows only `https` and `http`.
 
 ### When it's checked
@@ -505,7 +505,7 @@ it, as a host allowed alone allows only `https` and `http`.
   no build changes what they made. A build's own data is in cache and
   session stores ([wrapp/stores.md](wrapp/stores.md)).
 - **A build reads a store by its path only as a mount could**:
-  `ADD store://defaults/drift.ini …` reads a cache or session store, with
+  `ADD store://defaults/scummvm.ini …` reads a cache or session store, with
   its lock, and its fingerprint in the step's key
   ([wrapp/paths.md § "`store://`"](wrapp/paths.md#store)).
 

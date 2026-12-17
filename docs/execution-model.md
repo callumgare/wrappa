@@ -231,7 +231,7 @@ STAGE game
 END
 
 ADD stage://game/Resources/ Resources/
-CONST title = "Drift"
+CONST title = "OpenTTD"
 ```
 
 ### A module's top level

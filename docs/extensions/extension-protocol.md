@@ -411,7 +411,7 @@ found even where no plan reaches.
     "name": "INSTALL", "instruction": "FONTS::INSTALL",
     "options": [ { "name": "fnots", "value": "arial" } ],
     "arguments": [ { "unknown": "${input.disc}/Fonts" } ],
-    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift" } }
+    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/windows-game" } }
 ← { "type": "response", "id": "k1", "error": "FONTS::INSTALL takes no option --fnots; did you mean --fonts?" }
 ```
 
@@ -523,7 +523,7 @@ In a `LAUNCH` block, a command that reads a value only the launch knows
 is sent as a list of its parts, in order: text, and
 `{ "unknown": "<its source text>" }` for each such value, as in
 [the `lint` phase](#the-lint-phase)
-(`["Resources/game/drift --config=", { "unknown": "${store.settings}/drift.ini" }]`).
+(`["Resources/game/scummvm --config=", { "unknown": "${store.settings}/scummvm.ini" }]`).
 A `command` answer may be such a list too, keeping each unknown as it was
 given, and the launcher fills them in when it reaches the step. Every
 other command, a build's all included, is text, so a runner that reads
@@ -662,7 +662,7 @@ as what's alive there may differ from where it
       "returns": { "type": "array", "items": { "type": "object" } } } }
 
 → { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "shadows",
-    "options": [], "arguments": ["/Users/me/Applications/Drift.app"], "params": { … },
+    "options": [], "arguments": ["/Users/me/Applications/Notepad++.app"], "params": { … },
     "temp": "/private/var/folders/…/T/wrappa-tool-5d1e" }
 ← { "type": "response", "id": "t1", "value": [ { "image": "4c13…", "size": 81264640, "in-an-app": true } ] }
 ```
@@ -880,7 +880,7 @@ a code instruction's work
 
 ```json
 ← { "type": "request", "id": "a1", "action": "set-aside",
-    "path": "/Users/me/Library/Caches/wrappa/wine/com.example.drift/prefix/drive_c/users/wrappa/Documents" }
+    "path": "/Users/me/Library/Caches/wrappa/wine/com.example.notepad-plus-plus/prefix/drive_c/users/wrappa/Documents" }
 → { "type": "response", "id": "a1", "ok": true }
 ```
 
@@ -1267,7 +1267,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   data or a process was sent as `{ "unknown": "<its source text>" }`, as in
   [the `lint` phase](#the-lint-phase). Wherever the planned `input` holds
   one, the launcher replaces it with the value as it stands when the app
-  reaches the step, so the handler's work sees `"Resources/game/settings/drift.ini"`
+  reaches the step, so the handler's work sees `"Resources/game/settings/scummvm.ini"`
   where it planned with `{ "unknown": "${state.settings-file}" }`. Its
   statements, needs and calls were fixed when it was planned, and can't
   depend on it; an instruction statement or call holding an unknown fails
@@ -1346,7 +1346,7 @@ When the build is planned:
 ← { "type": "hello", "protocol": "wrappa-extension/1" }
 → { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
     "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
-    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift",
+    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/windows-game",
                  "platform": { "arch": "arm64" }, "states": {} } }
 ← { "type": "response", "id": "f1",
     "statements": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
@@ -1442,7 +1442,7 @@ REGISTER COMMAND-RUNNER --match=^wine\s tools/wine-runner
 
 ```dockerfile
 RUN wine "C:\setup.exe" /S
-RUN --uses=osascript wine --until-window "C:\Drift\drift.exe"
+RUN --uses=osascript wine --until-window "C:\Program Files\PuTTY\putty.exe"
 ```
 
 The first is rewritten. The runner reads the command its own way, keeping
@@ -1460,15 +1460,15 @@ is work of its own:
 
 ```json
 → { "type": "request", "id": "w2", "provider": "command-runner", "action": "resolve", "phase": "plan",
-    "command": "wine --until-window \"C:\\Drift\\drift.exe\"", "context": { … } }
+    "command": "wine --until-window \"C:\\Program Files\\PuTTY\\putty.exe\"", "context": { … } }
 ← { "type": "response", "id": "w2", "handle": true }
 
 → { "type": "request", "id": "w3", "provider": "command-runner", "action": "describe", "phase": "plan",
-    "command": "wine --until-window \"C:\\Drift\\drift.exe\"",
+    "command": "wine --until-window \"C:\\Program Files\\PuTTY\\putty.exe\"",
     "options": [ { "name": "uses", "value": "osascript" } ], "context": { … } }
 ← { "type": "response", "id": "w3",
-    "statements": [ { "execute": { "exe": "C:\\Drift\\drift.exe", "until": "window" },
-                 "label": "run drift.exe until its window opens",
+    "statements": [ { "execute": { "exe": "C:\\Program Files\\PuTTY\\putty.exe", "until": "window" },
+                 "label": "run putty.exe until its window opens",
                  "needs": { "fs-access": [ { "program": "osascript" } ] } } ] }
 ```
 
@@ -1476,19 +1476,19 @@ is work of its own:
 
 ```dockerfile
 REGISTER PATH-SCHEME ftp tools/ftp
-ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
+ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
 ```
 
 ```json
 → { "type": "request", "id": "p1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "ftp",
-    "path": "ftp://files.example.com/drift/patch.zip", "use": "source", "context": { … } }
-← { "type": "response", "id": "p1", "path": "ftp://files.example.com/drift/patch.zip",
-    "needs": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
+    "path": "ftp://files.example.com/openttd/patch.zip", "use": "source", "context": { … } }
+← { "type": "response", "id": "p1", "path": "ftp://files.example.com/openttd/patch.zip",
+    "needs": { "network-access": [ { "url": "ftp://files.example.com/openttd/" } ] } }
 
 → { "type": "request", "id": "p2", "provider": "path-scheme", "action": "download", "phase": "build", "name": "ftp",
-    "path": "ftp://files.example.com/drift/patch.zip",
+    "path": "ftp://files.example.com/openttd/patch.zip",
     "temp": "/private/var/folders/x7/…/step-4/tmp",
-    "granted": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
+    "granted": { "network-access": [ { "url": "ftp://files.example.com/openttd/" } ] } }
 ← { "type": "response", "id": "p2", "path": "/private/var/folders/x7/…/step-4/tmp/patch.zip" }
 ```
 
@@ -1528,8 +1528,8 @@ STORE settings
 REGISTER INSTRUCTION fit-resolution tools/fit-resolution
 
 LAUNCH
-  FIT-RESOLUTION --file="${store.settings}/drift.ini"
-  RUN Resources/game/drift --config="${store.settings}/drift.ini"
+  FIT-RESOLUTION --file="${store.settings}/scummvm.ini"
+  RUN Resources/game/scummvm --config="${store.settings}/scummvm.ini"
 END
 ```
 
@@ -1538,10 +1538,10 @@ When the app is built, it's planned for a launch:
 ```json
 → { "type": "request", "id": "p1", "provider": "instruction", "action": "describe", "phase": "plan",
     "name": "FIT-RESOLUTION", "instruction": "FIT-RESOLUTION",
-    "options": [ { "name": "file", "value": { "unknown": "${store.settings}/drift.ini" } } ],
+    "options": [ { "name": "file", "value": { "unknown": "${store.settings}/scummvm.ini" } } ],
     "arguments": [], "context": { "used-in": "launch", … } }
 ← { "type": "response", "id": "p1",
-    "statements": [ { "execute": { "file": { "unknown": "${store.settings}/drift.ini" } },
+    "statements": [ { "execute": { "file": { "unknown": "${store.settings}/scummvm.ini" } },
                  "label": "fit resolution" } ] }
 ```
 
@@ -1551,8 +1551,8 @@ Each time the app is opened, the launcher runs its step:
 → { "type": "hello", "protocols": ["wrappa-extension/1"] }
 ← { "type": "hello", "protocol": "wrappa-extension/1" }
 → { "type": "request", "id": "l1", "provider": "instruction", "action": "execute", "phase": "launch",
-    "name": "FIT-RESOLUTION", "input": { "file": "/Users/me/Library/Application Support/com.example.drift/stores/settings/contents/drift.ini" },
-    "tree": "/Applications/Drift.app/Contents",
+    "name": "FIT-RESOLUTION", "input": { "file": "/Users/me/Library/Application Support/com.example.scummvm/stores/settings/contents/scummvm.ini" },
+    "tree": "/Applications/ScummVM.app/Contents",
     "temp": "/private/var/folders/…/T/wrappa-launch-4f1c/l1",
     "granted": {} }
 ← { "type": "response", "id": "l1" }

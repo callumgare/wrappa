@@ -130,6 +130,11 @@ and any failure fails the pull request:
   article, cited the same way (`Sources/<Target>/<Target>.docc/<Article>.md
   § "<heading>"`); its citations of `docs/` are checked too. A doc's link to
   such an article is, on the site, a link to its page under `/api/`.
+- **The docs' prose**: `Scripts/check-docs`, part of `Scripts/check`, fails
+  on what a published page never holds ([writing-docs.md § "Kept out of
+  published pages"](writing-docs.md#kept-out-of-published-pages)), and
+  warns on a sentence over its layer's limit
+  ([writing-docs.md § "Sentences"](writing-docs.md#sentences)).
 - **The site's pages and links**: `Scripts/build-website` ends by checking
   that every published doc has its page, that the CLI reference, the API
   reference (every public product) and the search index are there, and that
@@ -170,7 +175,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
   may be set to another; without it, such a link is kept as its text), and
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
-- Everything else in `docs/` (plans) is contributor-only and not published.
+- Everything else in `docs/` (plans, and [writing-docs.md](writing-docs.md),
+  the rules for writing the docs) is contributor-only and not published.
   So is `examples/`, the gallery's apps: the Guide's gallery page quotes
   each app's `.wap` file, and a link to one of the apps' folders is made a
   link to it in the repository.
@@ -179,7 +185,9 @@ via `AGENTS.md`) and the website. To keep it in one place:
   than the Reference and links to it, and tests never cite it. Every other
   published page is Reference, the spec, in the third person, and what tests
   cite, except the notes in the Architecture topic (the goals and
-  principles, the implementation notes and this file).
+  principles, the implementation notes and this file) and the tutorial
+  that opens the Creating Modules & Extensions topic
+  (`docs/extensions/first-handler.md`), which teaches as the Guide does.
 - **The site is in six topics**, each with a sidebar of its own and a
   switcher between them (the `starlight-sidebar-topics` plugin), by whom a
   page is for:
@@ -192,7 +200,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
   - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
     per command, generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
-    `docs/extensions/`.
+    `docs/extensions/`, opening with the tutorial
+    `docs/extensions/first-handler.md`, then the Reference pages.
   - **Library API Reference**, for apps that embed wrappa's Swift library:
     `docs/swift-api.md` and the DocC reference.
   - **Architecture**, for people working on wrappa itself: the syntax

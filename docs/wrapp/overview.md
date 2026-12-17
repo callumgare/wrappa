@@ -45,20 +45,20 @@ when someone opens it is [app-runtime.md](../app-runtime.md); modules,
 ```dockerfile
 # The inputs the build is given, the stores the app keeps, and a fixed value
 INPUT game --kind=host-relative-path
-INPUT renderer --one-of=metal,opengl --default=metal
+INPUT renderer --one-of=surfacesdl,opengl --default=surfacesdl
 STORE saves
 CONST install-dir = "Resources/game"
 
 # The steps, at the top level: built when no stage is asked for
 ADD ${input.game} ${const.install-dir}/ # the download's files
 IF input.renderer == "opengl"           # a condition: an expression, written bare
-  EDIT ${const.install-dir}/drift.ini --ini=Video.Renderer=opengl
+  EDIT ${const.install-dir}/scummvm.ini --ini=scummvm.gfx_mode=opengl
 END
 LAUNCH
-  RUN ${const.install-dir}/drift --saves="${store.saves}"   # the person's saves, kept outside the app
+  RUN ${const.install-dir}/scummvm --config=${const.install-dir}/scummvm.ini --savepath="${store.saves}"   # the person's saves, kept outside the app
 END
-ADD assets/drift.icns Resources/drift.icns
-APP --name=Drift --icon=Resources/drift.icns
+ADD assets/scummvm.icns Resources/scummvm.icns
+APP --name=ScummVM --icon=Resources/scummvm.icns
 ```
 
 ## Terms

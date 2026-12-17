@@ -11,27 +11,27 @@ USE wine
 
 INPUT disc-1 --kind=host-relative-path
 INPUT disc-2 --kind=host-relative-path
-STORE saves --key=com.example.nancy-drew.saves
-STORE settings --key=com.example.nancy-drew.settings
+STORE saves --key=com.example.windows-game.saves
+STORE settings --key=com.example.windows-game.settings
 
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
-  ADD ${input.disc-2} "C:\nancy-drew-disc"
-  ADD ${input.disc-1} "C:\nancy-drew-disc"
-  WINE::DRIVE d "C:\nancy-drew-disc" --cdrom
+  ADD ${input.disc-2} "C:\game-disc"
+  ADD ${input.disc-1} "C:\game-disc"
+  WINE::DRIVE d "C:\game-disc" --cdrom
   RUN --mount=type=bind,source=assets/disc.iss,target="C:\setup.iss" \
       wine 'D:\setup.exe' /s /f1'C:\setup.iss'
   EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=native,builtin"
 
   ON BUILD END
-    RUN rm -rf "SharedSupport/wine-prefix/drive_c/Program Files (x86)/Nancy Drew/Setup Files"
+    RUN rm -rf "SharedSupport/wine-prefix/drive_c/Program Files (x86)/Game/Setup Files"
   END
 
   LAUNCH
     RUN --graphics=direct-draw --mouse=grab-early \
         --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" \
-        --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Her Interactive" \
-        wine 'C:\Program Files (x86)\Nancy Drew\Game.exe'
+        --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
+        wine 'C:\Program Files (x86)\Game\Game.exe'
   END
 END
 ```
@@ -521,12 +521,12 @@ a `RUN` given a signal that takes its process
     fails the plan. The keys are text, and aren't checked.
   - **`--clean-exit-log=<file>` and `--clean-exit-line=<text>`**, given
     together or the plan fails, are built: for a game whose exit status
-    means nothing (Her Interactive's later engine), a program that exits
-    with a status other than 0 has quit cleanly if `<file>`, a Windows
-    path resolved against the attached image, was written since the
-    program started and has a line holding `<text>`. The step then
-    succeeds, and the launch log says so, naming the log; otherwise the
-    status fails it as any `RUN`'s does.
+    means nothing (one whose engine exits with an error status even when it
+    quit cleanly), a program that exits with a status other than 0 has quit
+    cleanly if `<file>`, a Windows path resolved against the attached
+    image, was written since the program started and has a line holding
+    `<text>`. The step then succeeds, and the launch log says so, naming
+    the log; otherwise the status fails it as any `RUN`'s does.
   - **`--fullscreen-setting=<file>:<key>`** names where the game keeps its
     own fullscreen setting, so the person's last choice with the window's
     green button is written back into it once the game has quit. Only the
@@ -669,7 +669,7 @@ At launch, Wine's session is a started server too, or a `RUN`'s own:
 LAUNCH
   MOUNT type=wine::link,source=store://saves,target="C:\users\wrappa\Documents"
   START wineserver --foreground --persistent AS wine
-  RUN --graphics=direct-draw wine 'C:\Program Files (x86)\Nancy Drew\Game.exe'
+  RUN --graphics=direct-draw wine 'C:\Program Files (x86)\Game\Game.exe'
 END
 ```
 
@@ -691,8 +691,8 @@ END
 ([wrapp/paths.md](../wrapp/paths.md)):
 
 - **In a build, it resolves to the prefix in the tree** when planned:
-  `C:\Program Files\Drift` is
-  `SharedSupport/wine-prefix/drive_c/Program Files/Drift`, and another
+  `C:\Program Files\Notepad++` is
+  `SharedSupport/wine-prefix/drive_c/Program Files/Notepad++`, and another
   letter through the module's `drives` state, which `WINE::DRIVE` sets, so
   `D:\…` resolves from the line after it
   ([extensions/extension-protocol.md § "A path scheme that resolves from a state"](../extensions/extension-protocol.md#a-path-scheme-that-resolves-from-a-state)).
@@ -735,8 +735,8 @@ prefix, so an `EDIT` names none:
 
 ```dockerfile
 EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=native,builtin"
-EDIT --registry-remove="HKCU\Software\Drift\LastRun"
-EDIT --registry-remove="HKCU\Software\Drift\Cache\"
+EDIT --registry-remove="HKCU\Software\Notepad++\LastRun"
+EDIT --registry-remove="HKCU\Software\Notepad++\Cache\"
 EDIT --registry-import=assets/settings.reg
 ```
 
@@ -889,7 +889,7 @@ WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi f
 - **`WINE::BUILTIN-DIRECT3D`** sets the prefix-wide DLL overrides that put
   Wine's own `d3d8`, `d3d9`, `d3d10core`, `d3d11` and `dxgi` first, for a
   release that ships a DXVK of its own which can't make a device on a Mac
-  (Her Interactive's Steam releases).
+  (as some Steam releases do).
 - **Each download is pinned** by its checksum, through a `fetch` mount
   ([wrapp/instructions.md](../wrapp/instructions.md)).
 - **DXMT and DXVK draw into a Metal layer**, so with host mode the Wine
@@ -925,7 +925,7 @@ WINE::DRIVE <letter> <folder> [--cdrom] [--seed=<folder>] [--label=<text>] [--se
 ```dockerfile
 WINE::DRIVE d "C:\discs\disc-1" --cdrom           # in the prefix, packed into the image
 WINE::DRIVE d SharedSupport/discs/disc-1 --cdrom   # elsewhere in the app
-WINE::DRIVE d /Volumes/Drift --cdrom               # the Mac's: the author's lookout
+WINE::DRIVE d /Volumes/GAME --cdrom                # the Mac's: the author's lookout
 LAUNCH
   WINE::DRIVE a store://saves --seed="C:\webmaster-a"   # a kept store, for each launch
   RUN wine 'C:\Webmaster\wm.exe'
@@ -946,7 +946,7 @@ END
     remade at each launch as attaching the image is
     ([At launch](#at-launch)). So the drive follows the app wherever it's
     moved, and the app holds no link out of itself.
-  - **a path of the Mac's** (`/Volumes/Drift`) can't be reached by a
+  - **a path of the Mac's** (`/Volumes/GAME`) can't be reached by a
     relative link, so it's listed in the prefix's record
     ([Packing](#packing)), and its link made each time Wine's session
     opens, at build and at launch, and removed when it closes. Exactly:
@@ -1219,10 +1219,10 @@ and writes them back whole. The mount type `wine::registry` layers a
 store's `.reg` file over them, for the keys the layer owns:
 
 ```dockerfile
-RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Her Interactive" \
+RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
     wine 'C:\Game.exe'
 
-RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", owns: ["HKCU\Software\Her Interactive", {key: "HKLM\SYSTEM\MountedDevices", value: "\DosDevices\C:"}]} \
+RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", owns: ["HKCU\Software\Game", {key: "HKLM\SYSTEM\MountedDevices", value: "\DosDevices\C:"}]} \
     wine 'C:\Game.exe'
 ```
 
@@ -1255,8 +1255,8 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   - **a key owned** owns its subkeys and every value in them; a
     `{key, value}` owns that one value. A key under `<root>\Software\` has
     its 32-bit view under `<root>\Software\Wow6432Node\` (the view of
-    `HKLM\Software\Drift` is `HKLM\Software\Wow6432Node\Drift`); any other
-    key has none;
+    `HKLM\Software\Notepad++` is `HKLM\Software\Wow6432Node\Notepad++`);
+    any other key has none;
   - **composing writes only what the layer owns** from its file: a key or
     value in the file the layer doesn't own is left out, and the plan's
     or step's log says so. A deletion in the file deletes what it names;
@@ -1365,7 +1365,7 @@ The record is JSON:
 {"format": 1,
  "wine": {"version": "macfixes-11.23-build4", "has": ["msync", "plugin-hook", "app-embedded"]},
  "image": {"sha256": "4c13…"},
- "drives": [{"letter": "d", "path": "/Volumes/Drift", "cdrom": true, "label": "DRIFT", "serial": "1A2B3C4D"}]}
+ "drives": [{"letter": "d", "path": "/Volumes/GAME", "cdrom": true, "label": "GAME", "serial": "1A2B3C4D"}]}
 ```
 
 - **`format`** is the library's format version, 1 for now. A record of
@@ -1633,9 +1633,9 @@ Two [tools](../glossary.md#tool), run outside any build
 ([cli.md § "wrappa module"](../cli.md#wrappa-module)):
 
 ```text
-wrappa module wine audit ~/Applications/Drift.app
-wrappa module wine shadows ~/Applications/Drift.app
-wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
+wrappa module wine audit ~/Applications/Notepad++.app
+wrappa module wine shadows ~/Applications/Notepad++.app
+wrappa module wine shadows ~/Applications/Notepad++.app --remove=4c13…
 ```
 
 - **`audit <app>`** lists what the app's shadow changes from its image,
@@ -1723,8 +1723,8 @@ article
 ## What isn't the module's
 
 - **Answer files and AutoIt scripts**: an installer module's.
-- **A game's own rules and patches** (Nancy Drew's INI rules): a module
-  for those games.
+- **A game's own rules and patches** (the settings one game series keeps
+  in its INI files): a module for those games.
 - **Patches to Wine's own DLLs for one program**: that program's
   `.wap` file's, with a code instruction of its own after `WINE::INSTALL`.
 - **cnc-ddraw's settings** (`ddraw.ini`): core `EDIT --ini` with

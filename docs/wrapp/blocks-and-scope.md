@@ -244,7 +244,7 @@ way:
 
   ```dockerfile
   CONST version = "1.2"
-  ADD stage://build/drift MacOS/   # without a target, build runs here
+  ADD stage://build/openttd MacOS/   # without a target, build runs here
   CONST flags = "--fast"
 
   STAGE build
@@ -372,8 +372,8 @@ REGISTER INSTRUCTION add-icon
   APP --icon=Resources/${param.name}.icns
 END
 
-ADD-ICON assets/drift.icns
-ADD-ICON assets/drift-hd.icns --name=drift-hd
+ADD-ICON assets/openttd.icns
+ADD-ICON assets/openttd-hd.icns --name=openttd-hd
 ```
 
 - **A `${param.…}` or `${handler.…}` is the innermost block's.** In a

@@ -1,0 +1,98 @@
+#!/bin/zsh
+# Checks the published docs' prose (docs/documentation-tooling.md § "Keeping it current").
+#
+#   Scripts/check-docs [--quiet]
+#
+# Fails on what never belongs in a published page: a "(clarified …)" marker, a
+# comparison with Second Chance, a path in someone's own home folder, and the
+# fictional or commercial titles the examples don't use. Warns on a sentence
+# longer than its layer allows: 35 words in the Guide (docs/guide/), 50 in the
+# Reference (docs/writing-docs.md § "Sentences"). --quiet leaves the warnings out.
+# docs/historical-plans/ is frozen, and skipped.
+set -euo pipefail
+cd "${0:A:h}/.."
+
+quiet=false
+for argument in "$@"; do
+  case $argument in
+    --quiet) quiet=true ;;
+    *) print -u2 "error: unknown option $argument"; exit 1 ;;
+  esac
+done
+
+files=(docs/**/*.md(N))
+files=(${files:#docs/historical-plans/*})
+# This page names what's forbidden, to forbid it.
+files=(${files:#docs/writing-docs.md})
+
+# What fails: each an extended regular expression, matched against every line.
+forbidden=(
+  'clarified 20[0-9][0-9]'
+  'Second Chance'
+  '/Users/[A-Za-z0-9._-]+'
+  '~/(repos|src|code|Developer)/'
+  'Drift|Nancy Drew|Her Interactive'
+)
+failed=false
+for pattern in $forbidden; do
+  matches=$(grep -n -E -- "$pattern" $files /dev/null || true)
+  if [[ $pattern == '/Users/'* ]]; then
+    # A home folder a page may name: the placeholders examples use, and macOS's own.
+    matches=$(print -r -- "$matches" | awk '
+      NF {
+        line = $0; sub(/^[^:]+:[0-9]+:/, "", line)
+        bad = 0
+        while (match(line, /\/Users\/[A-Za-z0-9._<>-]+/)) {
+          home = substr(line, RSTART, RLENGTH)
+          if (home !~ /^\/Users\/(you|me|someone|Shared|<[^>]*>)$/) bad = 1
+          line = substr(line, RSTART + RLENGTH)
+        }
+        if (bad) print
+      }')
+  fi
+  if [[ -n $matches ]]; then
+    failed=true
+    print -u2 "error: published docs must not match /$pattern/:"
+    print -u2 -r -- "$matches"
+  fi
+done
+
+if ! $quiet; then
+  # Sentences over the layer's limit, outside code, tables, headings and comments.
+  awk '
+    FNR == 1 {
+      flush()
+      limit = (FILENAME ~ /^docs\/guide\//) ? 35 : 50
+      fence = 0
+    }
+    /^[ \t]*(```|~~~)/ { flush(); fence = !fence; next }
+    fence { next }
+    /^[ \t]*$/ || /^[ \t]*\|/ || /^#/ || /^[ \t]*<!--/ || /^[ \t]*<\/?(details|summary)/ {
+      flush(); next
+    }
+    /^[ \t]*([-*+]|[0-9]+\.)[ \t]/ { flush() }
+    {
+      if (text == "") start = FNR
+      text = text " " $0
+    }
+    END { flush() }
+    function flush(   n, i, s, words) {
+      if (text == "") return
+      gsub(/`[^`]*`/, "x", text)
+      gsub(/\]\([^)]*\)/, "]", text)
+      gsub(/<[^>]*>/, " ", text)
+      gsub(/(e\.g\.|i\.e\.|etc\.|vs\.)/, "x", text)
+      n = split(text, parts, /[.?!][)"*_]*[ \t]+/)
+      for (i = 1; i <= n; i++) {
+        words = split(parts[i], w, /[ \t]+/)
+        if (w[1] == "") words--
+        if (words > limit)
+          printf "warning: %s:%d: a sentence of %d words (at most %d)\n", FILENAME, start, words, limit
+      }
+      text = ""
+    }
+  ' $files
+fi
+
+if $failed; then exit 1; fi
+print "docs: no forbidden text in ${#files} pages"
