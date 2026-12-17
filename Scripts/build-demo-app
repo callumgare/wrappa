@@ -8,8 +8,8 @@
 #   - a "Developer ID Application" identity in the keychain: WRAPPA_SIGN_IDENTITY names it, or
 #     else it's the keychain's only one
 #   - notarytool's credentials, stored once as a keychain profile, named by
-#     WRAPPA_NOTARY_PROFILE (default wrappa-notary):
-#       xcrun notarytool store-credentials wrappa-notary --apple-id <id> --team-id <team>
+#     WRAPPA_NOTARY_PROFILE (default notary, the profile Second Chance's releases use too):
+#       xcrun notarytool store-credentials notary --apple-id <id> --team-id <team>
 #   - the network (the signature's timestamp, and notarising)
 #
 # A notarised copy is kept in .build/demo-app/ with a key of what made it (the demo's files,
@@ -32,7 +32,7 @@ if [[ -z $identity ]]; then
   fi
   identity=$ids[1]
 fi
-profile=${WRAPPA_NOTARY_PROFILE:-wrappa-notary}
+profile=${WRAPPA_NOTARY_PROFILE:-notary}
 
 work=$root/.build/demo-app
 out=$root/website/public/downloads/Demo.app.zip
