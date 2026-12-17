@@ -5,7 +5,7 @@ import WrappaPlanner
 
 // The statements a build reports besides its steps' own: those worked out while planning,
 // and a MOUNT, which the build runs but isn't a step
-// (docs/wrapp/states-and-signals.md § "The builder's events").
+// (docs/swift-api.md § "The builder's events").
 extension Builder {
   /// What the run order reaches between steps: a lasting trigger, reported there, and a
   /// watcher armed, in the tree of the stage it's in
@@ -22,7 +22,7 @@ extension Builder {
     for point in points {
       switch point {
       case .statement(let statement):
-        // docs/wrapp/states-and-signals.md § "The builder's events" - one worked out
+        // docs/swift-api.md § "The builder's events" - one worked out
         // while planning: its two events, one after the other; none in a stage the build
         // doesn't build at all.
         if let place { reported(statement, place: place) }
@@ -48,7 +48,7 @@ extension Builder {
 
   /// A statement worked out while planning, reported where the run order reaches it:
   /// started, then finished, its outcome `planned`
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   func reported(_ statement: PlannedStatement, place: StatementPlace) {
     let json = BuildEvent.Statement(
       keyword: statement.keyword, written: statement.written ?? statement.keyword, when: .planned,
@@ -67,7 +67,7 @@ extension Builder {
 
   /// Runs a node: a step, or a `MOUNT`, which isn't a step but is run, between its
   /// events, a `MOUNT`'s failure naming its line
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   func runNode(
     _ planned: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages, keys: (stage: Int, position: Int)
@@ -120,7 +120,7 @@ extension Builder {
   }
 
   /// A `MOUNT` a restored layer covers, which isn't run: its events, the outcome
-  /// `restored` (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// `restored` (docs/swift-api.md § "The builder's events").
   @discardableResult
   func restoredMount(
     _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages

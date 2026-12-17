@@ -5,7 +5,7 @@ import WrappaSyntax
 // Every statement the run order reaches is reported where it reaches it, and listed in the
 // plan where it was written; one worked out while planning travels as a point, as a
 // trigger does:
-// - docs/wrapp/states-and-signals.md § "The builder's events"
+// - docs/swift-api.md § "The builder's events"
 // - docs/building/planning.md § "Its schema"
 extension Planning {
   /// Notes a statement worked out while planning where the run order reaches it; its place

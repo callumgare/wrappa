@@ -120,7 +120,7 @@ private func fixture(_ path: String) -> URL {
     #expect(kinds.contains("installed"))
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "The builder's events" - triggers are in
+  /// @see docs/swift-api.md § "The builder's events" - triggers are in
   /// the one stream `wrappa build --progress json` prints, each with its signal and data.
   @Test func printsTriggersAmongTheEvents() throws {
     let out = FileManager.default.temporaryDirectory

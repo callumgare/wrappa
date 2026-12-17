@@ -203,7 +203,7 @@ there's nothing):
   `number` of the last step the build starts before it's reported (`0`
   before the first), as the builder's events count steps, a `TRIGGER`
   not being one
-  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)),
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)),
   and where the `TRIGGER` that makes it is written (in an `ON`'s body, the
   body's line). A signal whose triggers are known only as the
   build runs (a watcher's, a code instruction's) has `"triggers": null`;
@@ -301,7 +301,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   step, a `MOUNT`), and `planned` for one worked out while planning.
   **`number`** and **`position`** are a step's, as the builder's events
   count them
-  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)),
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)),
   `null` for a statement that isn't a step. A statement worked out while
   planning has `[]` for `options` and `arguments` and `null` for `body`
   (but a `TRIGGER`, which keeps its data as its options, and a

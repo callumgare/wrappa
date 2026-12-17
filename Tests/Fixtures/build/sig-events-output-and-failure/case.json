@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - output: a step or started process writes a line, its source a step or a process by its AS name, its stream and its line",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - statement-finished, stage-finished and build-finished with the outcome failed"
+    "docs/swift-api.md § \"The builder's events\" - output: a step or started process writes a line, its source a step or a process by its AS name, its stream and its line",
+    "docs/swift-api.md § \"The builder's events\" - statement-finished, stage-finished and build-finished with the outcome failed"
   ],
   "about": "Each line a step or a started process writes is an output event naming its source and stream; a step that fails is reported failed, as are its stage and the build, and the step after it never starts.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

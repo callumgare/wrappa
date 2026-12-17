@@ -41,7 +41,7 @@ struct StageLayout {
     var hintEnds: [SourceLocation?] = []
     // What the run order reaches before a node the builder doesn't run (a TRIGGER, a
     // LAYER-HINT, a code instruction's use): reached before the next one it does, or at
-    // the stage's end (docs/wrapp/states-and-signals.md § "The builder's events").
+    // the stage's end (docs/swift-api.md § "The builder's events").
     var carry: [PlannedPoint] = []
     func flatten(_ list: [PlannedStatement]) -> [PlannedStatement] {
       var flat: [PlannedStatement] = []
@@ -103,7 +103,7 @@ struct StageLayout {
 
   /// A node the builder doesn't run (a `TRIGGER`, a `LAYER-HINT`), as the statement it
   /// reports where it's reached, worked out while planning
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   static func reported(_ node: PlannedStatement) -> PlannedStatement {
     .planned(
       keyword: node.keyword, written: node.written ?? node.keyword, at: node.at, via: node.via)

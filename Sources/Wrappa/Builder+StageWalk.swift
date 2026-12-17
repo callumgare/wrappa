@@ -55,7 +55,7 @@ extension Builder {
       emit(
         .stageFinished, ["stage": stageName, "outcome": walk.restoredAll ? "restored" : "built"])
     } catch {
-      // docs/wrapp/states-and-signals.md § "The builder's events" - a stage that
+      // docs/swift-api.md § "The builder's events" - a stage that
       // started has its end, failed or cancelled, however it ends.
       emit(
         .stageFinished,
@@ -124,7 +124,7 @@ extension Builder {
       walk.offset += 1
       return
     }
-    // docs/wrapp/states-and-signals.md § "The builder's events" - the statements
+    // docs/swift-api.md § "The builder's events" - the statements
     // reached before a node are its stage's, reported before a stage it needs is built.
     if !planned.stagesNeeded.isEmpty {
       await reach(

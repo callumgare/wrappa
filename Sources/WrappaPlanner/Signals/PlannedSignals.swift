@@ -102,7 +102,7 @@ package enum PlannedPoint: Sendable, Hashable {
   case trigger(PlannedTrigger)
   case arm(PlannedArming)
   /// A statement worked out while planning, reported where the run order reaches it
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   case statement(PlannedStatement)
 
   /// The statement it is, if it's one.
@@ -148,7 +148,7 @@ package struct StepSignal: Sendable, Hashable {
   package var processParam: String?
   /// The signal's `PARAM`s, worked out while planning, each with what it was given, which
   /// are reported just before the step arming it starts, when it runs
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   package var params: [PlannedStatement] = []
 }
 
@@ -181,7 +181,7 @@ package indirect enum ListenerNode: Sendable, Hashable {
   /// reported with the branch taken.
   case branches([ListenerBranch], decision: IfDecision)
   /// A statement, reported as it runs.
-  /// docs/wrapp/states-and-signals.md § "The builder's events"
+  /// docs/swift-api.md § "The builder's events"
   case statement(PlannedStatement)
 }
 

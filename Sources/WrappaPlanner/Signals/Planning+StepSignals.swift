@@ -79,7 +79,7 @@ extension Planning {
 
   /// A signal's `PARAM`s as a step arming it gives them: its process, by the handle's
   /// name, or `null` for a `RUN`'s own; the rest their defaults
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   func armedParams(_ decl: SignalDecl, process: String?) -> [PlannedStatement] {
     decl.params.compactMap { param in
       guard let at = param.at else { return nil }

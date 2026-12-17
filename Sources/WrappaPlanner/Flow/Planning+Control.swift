@@ -37,7 +37,7 @@ extension Planning {
         break
       }
     }
-    // docs/wrapp/states-and-signals.md § "The builder's events" - what it decided,
+    // docs/swift-api.md § "The builder's events" - what it decided,
     // reported before its branch's statements.
     if decided {
       noteStatement(
@@ -225,7 +225,7 @@ extension Planning {
           location: expansion.uses[outer]))
       return
     }
-    // docs/wrapp/states-and-signals.md § "The builder's events" - its statement, before
+    // docs/swift-api.md § "The builder's events" - its statement, before
     // its body's; the node takes what the run order reached before it, and the builder
     // reaches the node itself after that. Where there's no tree its statement is noted.
     if !hasTree { noteStatement(node) }

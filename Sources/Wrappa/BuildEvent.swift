@@ -4,7 +4,7 @@ import WrappaPlanner
 
 /// One of the builder's events: a statement starting and finishing, a trigger, output,
 /// signing
-/// (docs/wrapp/states-and-signals.md § "The builder's events").
+/// (docs/swift-api.md § "The builder's events").
 public struct BuildEvent: Sendable {
   /// What happened.
   public var kind: Kind
@@ -66,7 +66,7 @@ public struct BuildEvent: Sendable {
 
   /// A statement, as events name it: `#5 [game 3/7] RUN ./install.sh`, or for one that
   /// isn't a step `#- [game -/7] APP --name=Game`
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   public struct Statement: Sendable, Hashable {
     /// When it takes effect: worked out while planning, or run by the build.
     public enum When: String, Sendable, Hashable {
@@ -173,7 +173,7 @@ public struct BuildEvent: Sendable {
 
 /// A step the builder is running: what its events and failures name it by. Its
 /// `statement` is the public form.
-/// docs/wrapp/states-and-signals.md § "The builder's events"
+/// docs/swift-api.md § "The builder's events"
 struct BuildStep: Sendable, Hashable {
   /// Its number among the build's steps, in the run order, from 1.
   var number: Int
@@ -229,7 +229,7 @@ struct BuildStep: Sendable, Hashable {
 }
 
 /// Where a statement worked out while planning is reported: its stage, and the stage's
-/// steps (docs/wrapp/states-and-signals.md § "The builder's events").
+/// steps (docs/swift-api.md § "The builder's events").
 struct StatementPlace: Sendable, Hashable {
   var stage: String?
   /// Nil for a top level with a target, which has no steps.

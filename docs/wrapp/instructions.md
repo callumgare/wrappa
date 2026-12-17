@@ -3117,7 +3117,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   another statement is `wrong-context`.
 - **It's reported where it's given its value**, as an `INPUT` is, with that
   value as its `result`
-  ([states-and-signals.md § "The builder's events"](states-and-signals.md#the-builders-events)):
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)):
   the built file's own as its top level starts; a custom instruction's at
   each use, after the use's own events; a module's at its first `USE`; a
   signal's where a step arms it; a command runner's first among its

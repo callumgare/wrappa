@@ -161,7 +161,7 @@ extension Planning {
                 location: condition.location))
           }
         }
-        // docs/wrapp/states-and-signals.md § "The builder's events" - an ON's body's
+        // docs/swift-api.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs, an IF with what it decided.
         let decision = IfDecision(
           statement: .planned(

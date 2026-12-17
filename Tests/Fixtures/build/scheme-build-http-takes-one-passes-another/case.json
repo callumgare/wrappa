@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Downloading\" - http and https are wrappa's own, and registrations of them stack on wrappa's: an executable handler may answer that a URL isn't its own, passing it to the next, down to wrappa's",
     "docs/wrapp/paths.md § \"`http` and `https`\" - a .wap file can register for them too: each able to pass a URL on to the next, down to wrappa's",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a step no handler takes part in has no handled-by"
+    "docs/swift-api.md § \"The builder's events\" - a step no handler takes part in has no handled-by"
   ],
   "about": "An http registration takes $SERVER/own/a.txt, which it writes itself, never reaching the server, and passes $SERVER/plain/b.txt on to wrappa's own, which fetches it.",
   "mac": {

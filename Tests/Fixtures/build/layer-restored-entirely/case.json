@@ -2,8 +2,8 @@
   "cites": [
     "docs/building/layers.md § \"Build layers\" - a build restores the deepest layer each stage has kept, and runs from the step after it",
     "docs/building/layers.md § \"Build layers\" - the build's end steps keep one layer, of the finished tree, kept with no end steps too, so a build restored entirely restores the finished tree",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a restored step is reported as any step is: its own statement-started and statement-finished, with the outcome restored",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - stage-finished: restored when every step came from a layer"
+    "docs/swift-api.md § \"The builder's events\" - a restored step is reported as any step is: its own statement-started and statement-finished, with the outcome restored",
+    "docs/swift-api.md § \"The builder's events\" - stage-finished: restored when every step came from a layer"
   ],
   "about": "Built twice against one cache, the second build runs no step: each is reported restored, in order, its stage too, nothing a step prints is reported, and the app holds the finished tree.",
   "mac": {"arch": "arm64", "macos": "15.4"},

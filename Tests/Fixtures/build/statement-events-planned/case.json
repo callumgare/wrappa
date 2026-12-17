@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a statement worked out while planning has its two events one after the other, its outcome planned, with decided and result",
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a statement is its keyword, written, when, number, position, stage, of, at, via and planned; number and position are null for one that isn't a step"
+    "docs/swift-api.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it",
+    "docs/swift-api.md § \"The builder's events\" - a statement worked out while planning has its two events one after the other, its outcome planned, with decided and result",
+    "docs/swift-api.md § \"The builder's events\" - a statement is its keyword, written, when, number, position, stage, of, at, via and planned; number and position are null for one that isn't a step"
   ],
   "about": "Each statement worked out while planning is reported where the run order reaches it, between the steps around it: what an IF decided, a FOR's rounds, what a value came to; a branch not taken has none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

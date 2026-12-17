@@ -117,7 +117,7 @@ extension Planning {
     // docs/wrapp/states-and-signals.md § "Its signals" - what the run order reached
     // before the stage starts is reported before it; but the statements reached before
     // it, which are the stage's that needs it, and stay there
-    // (docs/wrapp/states-and-signals.md § "The builder's events").
+    // (docs/swift-api.md § "The builder's events").
     let held = takePendingStatements()
     let before = signals.pending
     signals.pending = []

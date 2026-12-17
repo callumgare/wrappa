@@ -53,7 +53,7 @@ extension PlannedStatement {
 extension Plan {
   /// Each stage's steps' numbers, by the stage's place in `stages`, in the order the
   /// stage's steps run: as the builder numbers them, from the run order
-  /// (docs/wrapp/states-and-signals.md § "The builder's events" - `number`).
+  /// (docs/swift-api.md § "The builder's events" - `number`).
   var stepNumbers: [Int: [Int]] {
     var numbers: [Int: [Int]] = [:]
     for (offset, run) in runOrder.enumerated() {

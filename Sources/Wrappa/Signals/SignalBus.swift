@@ -95,7 +95,7 @@ actor SignalBus {
   }
 
   /// Reports a statement of an `ON`'s body as it runs
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   let reportStatement: (@Sendable (PlannedStatement) -> Void)?
 
   init(

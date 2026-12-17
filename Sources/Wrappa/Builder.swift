@@ -15,7 +15,7 @@ struct Builder {
   let onEvent: @Sendable (BuildEvent) -> Void
   /// Where the build is: the stage and steps of the step started last, where an `ON`'s
   /// body that runs as the build does reports its statements
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   let placeNow = Locked(StatementPlace(stage: nil, of: 0))
 
   /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
@@ -30,7 +30,7 @@ struct Builder {
     emit(
       .buildStarted,
       ["format": "wrappa-events/1", "target": plan.target.map(JSONValue.string) ?? .null])
-    // docs/wrapp/states-and-signals.md § "The builder's events" - the plan's warnings
+    // docs/swift-api.md § "The builder's events" - the plan's warnings
     // come right after build-started, before the first stage starts.
     for warning in plan.warnings {
       emit(

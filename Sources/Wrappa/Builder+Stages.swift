@@ -49,7 +49,7 @@ extension Builder {
       // docs/building/layers.md § "Build layers" - the build's end layer, of the finished
       // tree, restores the whole build.
       let whole = try built.lease(built.keys.endLayer, cache: request.cache)
-      // docs/wrapp/states-and-signals.md § "The builder's events" - with a target, the
+      // docs/swift-api.md § "The builder's events" - with a target, the
       // top level's statements come first, as it runs first.
       if let top = plan.topLevel {
         await reach(top, bus: bus, built: built, place: StatementPlace(stage: nil, of: nil))
@@ -77,7 +77,7 @@ extension Builder {
   }
 
   /// The build's signals: each named signal's trigger reported as the builder's event
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   func makeBus() -> SignalBus {
     let onEvent = self.onEvent
     let buildID = self.buildID
@@ -143,7 +143,7 @@ extension Builder {
     try Task.checkCancellation()
     placeNow.set(step.place)
     await reach(given.before, bus: bus, built: built, place: step.place)
-    // docs/wrapp/states-and-signals.md § "The builder's events" - a signal's PARAMs
+    // docs/swift-api.md § "The builder's events" - a signal's PARAMs
     // just before the step arming it starts, as it runs.
     for param in given.signals.flatMap(\.params) { reported(param, place: step.place) }
     try await checkSignals(bus)
@@ -175,7 +175,7 @@ extension Builder {
         "statement": step.json, "outcome": outcome, "decided": .null, "result": .null,
         "duration": .number(Date().timeIntervalSince(started)),
       ]
-      // docs/wrapp/states-and-signals.md § "The builder's events" - statement-finished
+      // docs/swift-api.md § "The builder's events" - statement-finished
       // names every registered handler that took part, those chosen as it ran included.
       let names = (planned.handledBy.map(\.by) + handledAsItRan.get()).reduce(into: [String]()) {
         if !$0.contains($1) { $0.append($1) }
@@ -226,7 +226,7 @@ extension Builder {
 
   /// A step's `statement-started`: the step, its line as planned, and the registered
   /// handlers that take
-  /// part in it, by name (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// part in it, by name (docs/swift-api.md § "The builder's events").
   func startedFields(_ planned: PlannedStatement, step: BuildStep) -> [String: JSONValue] {
     // Its line as planned, an unpacker decided when built in it.
     var step = step
@@ -241,13 +241,13 @@ extension Builder {
 
   /// A step a restored layer covers, reported as any step is: its own events, the outcome
   /// `restored`, and the lasting triggers before it replayed
-  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  /// (docs/swift-api.md § "The builder's events").
   func restoredStep(
     _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages
   )
     async -> [PlannedArming]
   {
-    // docs/wrapp/states-and-signals.md § "The builder's events" - the statements reached
+    // docs/swift-api.md § "The builder's events" - the statements reached
     // before it are its stage's, reported before a stage it needs, as when it runs.
     var planned = planned
     if !planned.stagesNeeded.isEmpty {

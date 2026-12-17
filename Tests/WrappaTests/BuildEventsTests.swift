@@ -90,7 +90,7 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 
   /// @see docs/swift-api.md § "Building" - `build.cancel()` is the only way to cancel a
   /// started build, which throws `CancellationError`
-  /// @see docs/wrapp/states-and-signals.md § "The builder's events" - stage-finished's
+  /// @see docs/swift-api.md § "The builder's events" - stage-finished's
   /// outcome is cancelled
   @Test func cancellingEndsTheBuild() async throws {
     let (wrappa, request, folder) = try building(

@@ -20,7 +20,7 @@ process, are the process's `stdout` and `stderr`, and so its `output`, as a
 
 - **While it works** (an execute step), each line it writes is one of the
   step's `output` events, its `stream` `stdout` or `stderr` as it wrote it
-  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)),
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)),
   and among the step's last lines a failure shows; at launch, it's the
   launch's log, as a `RUN`'s output is.
 

@@ -243,7 +243,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
   /// `TRIGGER` or a `MOUNT`, which aren't steps.
   /// docs/wrapp/instructions.md § "LAYER-HINT", § "MOUNT"
-  /// docs/wrapp/states-and-signals.md § "The builder's events"
+  /// docs/swift-api.md § "The builder's events"
   public var runnable: [PlannedStatement] { executed.filter(\.isStep) }
 
   /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place

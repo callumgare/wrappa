@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"The builder's events\" - statement-finished has handled-by too: every registered handler that took part, those chosen as the step ran (an archive inside another, or one a registered scheme downloads) included",
+    "docs/swift-api.md § \"The builder's events\" - statement-finished has handled-by too: every registered handler that took part, those chosen as the step ran (an archive inside another, or one a registered scheme downloads) included",
     "docs/extensions/extension-points.md § \"Which one is used\" - an archive inside another is read only as the step unpacks it, so the one chosen for it then is named in statement-finished, not statement-started"
   ],
   "about": "Two levels: wrappa's own takes Drift/inner.bin out of the tar.gz, then the registered unpacker matching its first bytes (PAK1) unpacks it, chosen only as the step runs: statement-started names no handler, and statement-finished names it.",

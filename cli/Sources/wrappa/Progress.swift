@@ -65,7 +65,7 @@ final class LineProgress: ProgressPrinter {
 }
 
 /// A statement as an event names it, from its `statement` object
-/// (docs/wrapp/states-and-signals.md § "The builder's events").
+/// (docs/swift-api.md § "The builder's events").
 struct StatementRef: Equatable {
   var keyword: String
   var written: String

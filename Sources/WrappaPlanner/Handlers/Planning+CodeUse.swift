@@ -85,7 +85,7 @@ extension Planning {
           continue
         }
         markProcess(&planned, process, values: values)
-        // docs/wrapp/states-and-signals.md § "The builder's events" - an execute step is
+        // docs/swift-api.md § "The builder's events" - an execute step is
         // named by its use's line.
         planned.written = writtenLine(node)
         if flow.inLaunch {

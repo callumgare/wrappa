@@ -163,7 +163,7 @@ names it, and it's stopped with that process
   finds it. Its `SIGKILL` can't be outrun by one starting another as it's
   sent: each is stopped first, then all are killed. One that still won't
   end (stuck in the kernel, which no signal ends) is reported as a
-  [warning](states-and-signals.md#the-builders-events) naming it, and
+  [warning](../swift-api.md#the-builders-events) naming it, and
   doesn't fail the step, as its command succeeded and nothing in the
   `.wap` file could have made it end.
 - **In a launch, finding it is best effort**, as a launch is unsandboxed: a program

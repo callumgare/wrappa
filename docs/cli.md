@@ -181,10 +181,13 @@ problem's line:
   share a name;
 - the file given, and each a `USE` imports, is a file, not a folder
   (`not-a-file`), as `plan` and `build` require too;
-- the target (the top level, without `--target`) has something to build, and
-  plans, for either kind of Mac, with the inputs `lint` is given,
-  and reaches a `LAUNCH` or has an `APP --executable`, never both, so a
-  problem only a plan shows fails the check, not a build. Without the inputs a target reads, it's checked but not planned.
+- the target (the top level, without `--target`) plans, for either kind of
+  Mac, with the inputs `lint` is given, and reaches a `LAUNCH` or has an
+  `APP --executable`, never both, so a problem only a plan shows fails the
+  check, not a build. Without the inputs a target reads, it's checked but not
+  planned. A file with no top-level steps, given no `--target`, is checked but
+  not planned either, as it may be a [module](glossary.md#module), which only a
+  `USE` builds; `plan` and `build` fail it (`nothing-to-build`).
 
 Warnings (a file given or imported whose name doesn't end in `.wap`, which
 `lint` alone warns about, as `plan` and `build` read any file; a name in upper case, an `INPUT`, `PARAM`, `CONST` or `STATE` nothing reads,
@@ -413,7 +416,7 @@ holds nothing but `quiet`'s line, so a script can take the app's path alone.
 | `tty` | A view redrawn in place: each statement running, with its time so far and the last lines it wrote, and a download's progress or a wait for a store's lock beneath it. A statement that ends leaves the view as a line with its outcome and time, and a warning is printed above the view as it comes. When the build ends, the view gives way to a line saying where the app was put and how long it took. |
 | `quiet` | Nothing as it builds but warnings; when it succeeds, the app's path on stdout, a line of its own. |
 | `none` | Nothing. |
-| `json` | The events and the signals' triggers with their data (not its states' changes), one JSON object a line, each with its `kind` ([wrapp/states-and-signals.md § "The builder's events"](wrapp/states-and-signals.md#the-builders-events)). |
+| `json` | The events and the signals' triggers with their data (not its states' changes), one JSON object a line, each with its `kind` ([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)). |
 
 A [statement](glossary.md#statement) is labelled, by `plain` and `tty`,
 as Docker labels a step: `#5 [game 3/7]`, its number among the build's
@@ -425,7 +428,7 @@ the step before's number (the build's last step) and position (its stage's
 last step), one dash before any, so its line lines up with theirs
 (`#12 [game 10/14] …`, then `#-- [game --/14] …`). Each shows the statement
 as written, not as planned
-([wrapp/states-and-signals.md § "The builder's events"](wrapp/states-and-signals.md#the-builders-events)):
+([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)):
 
 ```text
 #- [-/3] INPUT edition --default=standard  "standard"

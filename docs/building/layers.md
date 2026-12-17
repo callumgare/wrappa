@@ -166,7 +166,7 @@ A path scheme counts whether it downloads what the
   still in place at its end (the layer is then kept at the first point
   after where nothing is), and logs the reason, as a `warning` event at the
   `LAYER-HINT`
-  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)).
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
   and writes nothing beside them either (the hash cache, the

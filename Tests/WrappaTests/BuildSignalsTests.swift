@@ -260,7 +260,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "appeared").count == 1)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "The builder's events" - stage-finished:
+  /// @see docs/swift-api.md § "The builder's events" - stage-finished:
   /// failed
   @Test func aStageNeedingOneThatFailsHasItsEnd() async throws {
     let (events, error) = try await run(
