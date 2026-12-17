@@ -32,10 +32,14 @@ rm -rf $out
 mkdir -p $out/graphs
 
 print "== api docs: symbol graphs"
-written=$(swift package dump-symbol-graph --minimum-access-level public --skip-synthesized-members 2>&1 | tee $out/dump.log | sed -n 's/^Files written to //p')
-if [[ -z $written ]]; then
+# Its output is kept in a log, shown when it fails or writes nothing.
+dump_ok=true
+swift package dump-symbol-graph --minimum-access-level public --skip-synthesized-members \
+  >$out/dump.log 2>&1 || dump_ok=false
+written=$(sed -n 's/^Files written to //p' $out/dump.log)
+if ! $dump_ok || [[ -z $written ]]; then
   cat $out/dump.log >&2
-  print -u2 "error: swift package dump-symbol-graph wrote no symbol graphs"
+  print -u2 "error: swift package dump-symbol-graph failed, or wrote no symbol graphs: its output is above"
   exit 1
 fi
 
