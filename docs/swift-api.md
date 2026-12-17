@@ -12,7 +12,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | CLI | API |
 | --- | --- |
 | `wrappa lint` | `wrappa.lint(_:) async throws -> LintReport` |
-| `wrappa plan` | `wrappa.plan(_:) async throws -> Plan`; `plan.text` is the plain form, `plan.json()` the JSON |
+| `wrappa plan` | `wrappa.plan(_:) async throws -> Plan`; `plan.text` is the plain form, `plan.json` the JSON |
 | `wrappa build --out` | `wrappa.build(_:onEvent:)` with `request.destination`; or `startBuild(_:)`, then `StagedApp.install(at:replacing:)` |
 | `wrappa fmt` | `wrappa.format(_:file:access:) async throws -> FormatResult`: a file's text in, `result.text` formatted and `result.notes` the lines it couldn't place; a file that doesn't parse throws `.problems` |
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
@@ -23,6 +23,46 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 Every call that reads files, runs a [handler](glossary.md#handler) or waits
 is `async`, and none blocks the main actor. Reading a built app
 (`AppInfo(at:)`) is synchronous.
+
+## Quick start
+
+This builds Stay Awake, from the [examples gallery](guide/examples.md), from
+its folder. It checks the `.wap` file and prints its plan first. The build
+reads `stay-awake.sh`, which is outside the app, so `request.access` allows
+it, as `--allow-path` does. It's the Swift form of
+`wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh`.
+The `configuration` is optional ([Configuring](#configuring)).
+
+<!-- quick-start -->
+```swift
+import Foundation
+import Wrappa
+
+/// Builds the examples gallery's Stay Awake, an app made from one shell script.
+func buildStayAwake(
+  from folder: URL, to app: URL, configuration: Configuration = .init()
+) async throws {
+  let wrappa = try Wrappa(configuration: configuration)
+
+  var request = BuildRequest(file: folder.appending(path: "app.wap"))
+  request.access = .init(paths: [folder.appending(path: "stay-awake.sh")])
+  request.destination = .init(app)
+
+  // What's wrong with the file, as `wrappa lint` prints it.
+  let report = try await wrappa.lint(request)
+  for problem in report.problems + report.warnings { print(problem) }
+
+  // What a build would do, as `wrappa plan` prints it. A file with problems throws.
+  print(try await wrappa.plan(request).text)
+
+  // Build it, and install it at `app`.
+  try await wrappa.build(request) { event in print(event.kind) }
+  print("Built \(app.path)")
+
+  // Old layers are pruned in the background: a process waits for that before it exits.
+  await wrappa.layers.waitForPruning()
+}
+```
 
 ## Configuring
 

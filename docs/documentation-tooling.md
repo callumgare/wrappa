@@ -105,8 +105,11 @@ and any failure fails the pull request:
   must also lint clean. A block marked `<!-- expect: <check-id> -->` shows a
   mistake: it isn't parsed alone, and `lint` must report that check in it, so
   each example in [check-ids.md](check-ids.md) shows the mistake it names. A block marked `<!-- example: <path> -->` quotes a
-  file in the repository, and must equal it. DocC snippets are compiled with
-  the package. A synopsis (`REGISTER <extension point> [<options>]…`) isn't a
+  file in the repository, and must equal it. The Swift API's quick start, the
+  block marked `<!-- quick-start -->` in [swift-api.md](swift-api.md), is
+  `Tests/WrappaTests/QuickStart.swift`, which a test runs (`QuickStartTests`),
+  and must equal that whole file.
+  A synopsis (`REGISTER <extension point> [<options>]…`) isn't a
   `.wap` file, so it's fenced as `text`.
 - **The examples gallery is tested**: every app in `examples/` lints with no
   problem and no warning, and plans (`DocExampleTests`), given the
@@ -143,8 +146,9 @@ and any failure fails the pull request:
   public API.
 - **Few doc examples lint clean alone**: most are part of a `.wap` file (a
   line of `ON`, a stage that needs a module), so only whole ones are marked.
-- **There are no DocC snippets** (`Snippets/*.swift`) yet, nor man pages
-  from `generate-manual`, which are for releases.
+- **There are no DocC snippets** (`Snippets/*.swift`): `Scripts/build-api-docs`
+  builds symbol graphs without the DocC plugin, which extracts them. Nor are
+  there man pages from `generate-manual`, which are for releases.
 
 ## Single sources
 
