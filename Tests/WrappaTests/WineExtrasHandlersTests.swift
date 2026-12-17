@@ -68,10 +68,16 @@ import WrappaTestSupport
     ]
     process.currentDirectoryURL = folder
     process.environment = ["PATH": "/usr/bin:/bin", "WRAPPA_WINETRICKS_REQUESTS": requests.path]
+    // Neither output is inherited, so a stand-in left waiting can't hold the test run's own.
+    process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
     try process.run()
+    // It waits for an answer that won't come once the folder is gone.
+    defer { if process.isRunning { process.terminate() } }
     var asked: [String] = []
-    for _ in 0..<200 where asked.isEmpty {
+    // A new script's first run can wait while macOS checks it, a while on a busy Mac.
+    let deadline = ContinuousClock.now + .seconds(120)
+    while asked.isEmpty && ContinuousClock.now < deadline {
       let found = try FileManager.default.contentsOfDirectory(
         at: requests, includingPropertiesForKeys: nil
       ).first { $0.pathExtension == "request" }

@@ -258,7 +258,11 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     try process.run()
     defer { if process.isRunning { process.terminate() } }
 
-    try await waitUntil("the program started") { (try? app.recorded()) == ["started"] }
+    // A new copy of the launcher waits while macOS checks it on its first run, which can
+    // take a while on a busy Mac, so it has longer to start than to exit.
+    try await waitUntil("the program started", within: .seconds(120)) {
+      (try? app.recorded()) == ["started"]
+    }
     kill(process.processIdentifier, signal)
     try await waitUntil("the launcher exited") { !process.isRunning }
     #expect(process.terminationReason == .exit)
@@ -267,9 +271,11 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   }
 }
 
-/// Waits for `condition`, failing after ten seconds.
-func waitUntil(_ what: String, _ condition: () -> Bool) async throws {
-  let deadline = Date().addingTimeInterval(10)
+/// Waits for `condition`, failing after `limit` (ten seconds by default).
+func waitUntil(
+  _ what: String, within limit: Duration = .seconds(10), _ condition: () -> Bool
+) async throws {
+  let deadline = Date().addingTimeInterval(TimeInterval(limit.components.seconds))
   while !condition() {
     guard Date() < deadline else {
       Issue.record("timed out waiting until \(what)")
