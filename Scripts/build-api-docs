@@ -32,14 +32,19 @@ rm -rf $out
 mkdir -p $out/graphs
 
 print "== api docs: symbol graphs"
-# Its output is kept in a log, shown when it fails or writes nothing.
-dump_ok=true
+# Its output is kept in a log, shown when a public product's graph is missing. The dump is
+# judged by those graphs, not its status: before Swift 6.4 it also fails on the package's test
+# module (wrappaPackageTests) when the tests aren't built, after writing every other graph.
 swift package dump-symbol-graph --minimum-access-level public --skip-synthesized-members \
-  >$out/dump.log 2>&1 || dump_ok=false
+  >$out/dump.log 2>&1 || true
 written=$(sed -n 's/^Files written to //p' $out/dump.log)
-if ! $dump_ok || [[ -z $written ]]; then
+missing=()
+for product in $products; do
+  [[ -n $written && -f $written/$product.symbols.json ]] || missing+=($product)
+done
+if (( ${#missing} )); then
   cat $out/dump.log >&2
-  print -u2 "error: swift package dump-symbol-graph failed, or wrote no symbol graphs: its output is above"
+  print -u2 "error: swift package dump-symbol-graph wrote no symbol graph for ${(j:, :)missing}: its output is above"
   exit 1
 fi
 
