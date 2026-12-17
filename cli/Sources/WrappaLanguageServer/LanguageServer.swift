@@ -284,6 +284,12 @@ extension LanguageServer {
     fileURL(uri)?.lastPathComponent ?? URL(string: uri)?.lastPathComponent ?? uri
   }
 
+  /// A check id's section on the website's page of check ids, which the editor links the id
+  /// to (docs/language-support.md § "The language server").
+  static func checkPage(_ check: String) -> String {
+    "https://wrappa.cals.cafe/check-ids/#\(check)"
+  }
+
   /// A report's problems and warnings as diagnostics. One in another file (a module the
   /// document uses) is shown at the document's start, saying where it is.
   static func diagnostics(_ report: LintReport, in text: String, file: String) -> [JSONValue] {
@@ -297,7 +303,9 @@ extension LanguageServer {
       }
       return [
         "range": lines.range(of: location), "severity": .number(Double(severity)),
-        "code": .string(problem.check), "source": "wrappa", "message": .string(message),
+        "code": .string(problem.check),
+        "codeDescription": ["href": .string(checkPage(problem.check))],
+        "source": "wrappa", "message": .string(message),
       ]
     }
     return report.problems.map { diagnostic($0, severity: 1) }

@@ -235,3 +235,22 @@ struct StatementPlace: Sendable, Hashable {
   /// Nil for a top level with a target, which has no steps.
   var of: Int?
 }
+
+extension BuildEvent {
+  /// A `warning` event's fields: its message, the id of the check that found it (`null`
+  /// for one the build came across as it ran), and where in a `.wap` file, if anywhere
+  /// (docs/swift-api.md § "The builder's events").
+  static func warningFields(_ message: String, check: String? = nil, at location: SourceLocation?)
+    -> [String: JSONValue]
+  {
+    [
+      "message": .string(message), "check": check.map(JSONValue.string) ?? .null,
+      "at": location.map {
+        [
+          "file": .string($0.file), "line": .number(Double($0.line)),
+          "column": .number(Double($0.column)),
+        ]
+      } ?? .null,
+    ]
+  }
+}

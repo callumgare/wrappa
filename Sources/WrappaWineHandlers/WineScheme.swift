@@ -11,6 +11,17 @@ struct WineScheme: WrappaPathScheme {
     -> PathResolution
   {
     guard let resolved = try Self.inTree(path, states: context.states) else { return .notMine }
+    // docs/modules/wine.md § "Windows paths" - a path in the app, so taken only where a
+    // path in the app is: never read from as the Mac's, which a plain path would be read
+    // as there (docs/extensions/extension-protocol.md § "Resolving"). A drive at a path
+    // of the Mac's is the Mac's, and read from as ever.
+    if use == .source && !resolved.hasPrefix("/") {
+      throw CoreRefusal(
+        "wrong-kind",
+        "\(path) is a path in the app (\(resolved)), taken only where a path in the app is, "
+          + "not where something is read from: copy a file already in the prefix with RUN cp, "
+          + "or read one from another stage's prefix with stage://<stage>/\(resolved)")
+    }
     return .path(resolved)
   }
 

@@ -96,11 +96,7 @@ extension Builder {
         onEvent(
           BuildEvent(
             kind: .warning, build: buildID, time: Date(),
-            fields: [
-              "message": .string(message),
-              "at": at.map { ["file": .string($0.file), "line": .number(Double($0.line))] }
-                ?? .null,
-            ]))
+            fields: BuildEvent.warningFields(message, at: at)))
       },
       watching: BusWatching(
         helloLimit: host.limits.hello, unwatchLimit: host.limits.unwatch,

@@ -35,12 +35,7 @@ struct Builder {
     for warning in plan.warnings {
       emit(
         .warning,
-        [
-          "message": .string(warning.message),
-          "at": warning.location.map {
-            ["file": .string($0.file), "line": .number(Double($0.line))]
-          } ?? .null,
-        ])
+        BuildEvent.warningFields(warning.message, check: warning.check, at: warning.location))
     }
     do {
       let app = try await build()

@@ -60,3 +60,81 @@ private func lint(_ text: String) async throws -> [String] {
         == [3])
   }
 }
+
+/// `TRIGGER` of a signal whose watcher isn't `MANUAL TRIGGER`, wherever it's written.
+/// @see docs/cli.md § "What it checks" - checked in every stage and branch
+/// @see docs/check-ids.md § "`manual-trigger-only`"
+@Suite struct LintTriggerTests {
+  private let watched = """
+    SIGNAL installed
+      PARAM installer --kind=process
+      ON PROCESS installer --end
+    END
+    """
+
+  @Test func inAStageNotBuilt() async throws {
+    let text = """
+      \(watched)
+      STAGE other
+        RUN --monitor-process=installed /usr/bin/true
+        TRIGGER installed
+      END
+      RUN /usr/bin/true
+      LAUNCH /usr/bin/true
+      """
+    #expect(try await lint(text) == ["manual-trigger-only@7"])
+  }
+
+  @Test func inABranchNotTaken() async throws {
+    let text = """
+      INPUT online --kind=bool --default=false
+      \(watched)
+      RUN --monitor-process=installed /usr/bin/true
+      IF input.online
+        TRIGGER installed
+      END
+      LAUNCH /usr/bin/true
+      """
+    #expect(try await lint(text) == ["manual-trigger-only@8"])
+  }
+
+  /// Planned too, where it's reached: reported once.
+  @Test func reachedByThePlanIsReportedOnce() async throws {
+    let text = """
+      \(watched)
+      RUN --monitor-process=installed /usr/bin/true
+      TRIGGER installed
+      LAUNCH /usr/bin/true
+      """
+    #expect(try await lint(text) == ["manual-trigger-only@6"])
+  }
+
+  @Test func aManualSignalIsFine() async throws {
+    let text = """
+      SIGNAL installed ON MANUAL TRIGGER
+      STAGE other
+        TRIGGER installed
+      END
+      RUN /usr/bin/true
+      LAUNCH /usr/bin/true
+      """
+    #expect(try await lint(text) == [])
+  }
+
+  @Test func branchesDeclaringItBothWaysAreLeftToThePlan() async throws {
+    let text = """
+      INPUT online --kind=bool --default=false
+      IF input.online
+        SIGNAL installed ON MANUAL TRIGGER
+      ELSE
+        SIGNAL installed ON FILE /tmp/x --exists
+      END
+      STAGE other
+        TRIGGER installed
+      END
+      RUN /usr/bin/true
+      LAUNCH /usr/bin/true
+      """
+    #expect(try await lint(text).filter { $0.hasPrefix("manual") } == [])
+  }
+}

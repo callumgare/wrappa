@@ -36,7 +36,7 @@ extension Builder {
         onEvent(
           BuildEvent(
             kind: .warning, build: buildID, time: Date(),
-            fields: ["message": .string(message), "at": .null]))
+            fields: BuildEvent.warningFields(message, at: nil)))
       })
   }
 

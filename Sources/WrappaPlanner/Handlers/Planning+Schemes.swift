@@ -256,7 +256,7 @@ extension Planning {
     guard
       let answer = await ask(
         implementation, provider: .pathScheme, action: "resolve",
-        phase: scope.lint ? .lint : .plan, name: scheme,
+        phase: .plan, name: scheme,
         properties: [
           "path": .string(full), "use": .string(use.rawValue),
           "context": .object(resolveContext(registration)),

@@ -260,7 +260,7 @@ extension Planning {
         guard
           let answer = await ask(
             implementation, provider: .commandRunner, action: "resolve",
-            phase: scope.lint ? .lint : .plan, name: nil,
+            phase: .plan, name: nil,
             properties: [
               "command": current.sent, "context": .object(runnerContext(registration)),
             ], useName: "the command runner \(registration.by)", at: location)

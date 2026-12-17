@@ -9,6 +9,8 @@ struct WrappaCommand: ParsableCommand {
   static let configuration = CommandConfiguration(
     commandName: "wrappa",
     abstract: "Builds macOS apps from .wap files.",
+    // docs/cli.md § "The version" - wrappa's version and its builder's revision.
+    version: "wrappa \(Wrappa.version) (builder revision \(Wrappa.builderRevision))",
     subcommands: [
       Lint.self, Plan.self, Build.self, Fmt.self, Store.self, Clean.self, Hash.self, Module.self,
       Lsp.self,
@@ -81,8 +83,30 @@ func absolute(_ path: String) -> URL {
   URL(fileURLWithPath: path, relativeTo: URL.currentDirectory()).standardizedFileURL
 }
 
+/// A problem's line, ShellCheck-style: where it is, its level and its check's id, then its
+/// message (`app.wap:4:1: error[path-not-allowed]: …`); a problem with no place starts at
+/// its level, and one no check found has no id (docs/cli.md § "Check ids").
+func problemLine(
+  level: String, check: String?, message: String, file: String?, line: Int?, column: Int?
+) -> String {
+  var place = ""
+  if let file {
+    place = file + (line.map { ":\($0)" } ?? "") + (column.map { ":\($0)" } ?? "") + ": "
+  }
+  let id = check.map { $0.isEmpty ? "" : "[\($0)]" } ?? ""
+  return "\(place)\(level)\(id): \(message)"
+}
+
+/// A problem's line, as `problemLine` writes one.
+func problemLine(_ problem: Problem, level: String) -> String {
+  problemLine(
+    level: level, check: problem.check, message: problem.message, file: problem.location?.file,
+    line: problem.location?.line, column: problem.location?.column)
+}
+
 /// Runs a library call, printing a failure as the CLI does: `error:` and its reason, a
-/// problem naming its file and line, and exit code 1 (docs/cli.md § "The `wrappa` CLI").
+/// problem with its check's id and its file and line, and exit code 1 (docs/cli.md
+/// § "The `wrappa` CLI").
 func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
   do {
     return try await body()
@@ -91,8 +115,7 @@ func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
       FileHandle.standardError.write(Data("error: \(error.summary)\n".utf8))
     } else {
       for problem in error.problems {
-        let place = problem.location.map { "\($0.file):\($0.line):\($0.column): " } ?? ""
-        FileHandle.standardError.write(Data("\(place)error: \(problem.message)\n".utf8))
+        FileHandle.standardError.write(Data((problemLine(problem, level: "error") + "\n").utf8))
       }
     }
     for line in error.lastLines {
@@ -125,8 +148,7 @@ struct Lint: WrappaRunnable {
     for (problem, level) in report.problems.map({ ($0, "error") })
       + report.warnings.map({ ($0, "warning") })
     {
-      let place = problem.location.map { "\($0.file):\($0.line):\($0.column): " } ?? ""
-      FileHandle.standardError.write(Data("\(place)\(level): \(problem.message)\n".utf8))
+      FileHandle.standardError.write(Data((problemLine(problem, level: level) + "\n").utf8))
     }
     for use in report.unchecked {
       let place = "\(use.location.file):\(use.location.line):\(use.location.column): "

@@ -193,14 +193,14 @@ enum PlainProgress {
     }
   }
 
-  /// A warning as `lint` writes one: `app.wap:3: warning: …`.
+  /// A warning as `lint` writes one: `app.wap:3:1: warning[unused-input]: …`, without an
+  /// id for one no check found (docs/cli.md § "Check ids").
   static func warning(_ fields: [String: JSONValue]) -> String {
     let at = fields["at"]
-    let place =
-      at?["file"]?.stringValue.map { file in
-        "\(file)\(at?["line"]?.intValue.map { ":\($0)" } ?? ""): "
-      } ?? ""
-    return "\(place)warning: \(fields["message"]?.stringValue ?? "")"
+    return problemLine(
+      level: "warning", check: fields["check"]?.stringValue,
+      message: fields["message"]?.stringValue ?? "", file: at?["file"]?.stringValue,
+      line: at?["line"]?.intValue, column: at?["column"]?.intValue)
   }
 
   /// A step's outcome, with its time where it ran: `ran 3.2s`, `restored`.

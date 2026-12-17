@@ -222,7 +222,9 @@ problem's line:
   (one with none is always [armed](glossary.md#armed)). Every `--monitor-process`,
   `--ready-when`, `--fail-when` and `--done-when` names a signal whose parameters,
   if it has any, take a [process](glossary.md#process). `TRIGGER` names only a signal whose
-  [watcher](glossary.md#watcher) is `MANUAL TRIGGER`, and a `MANUAL TRIGGER` signal has no
+  [watcher](glossary.md#watcher) is `MANUAL TRIGGER`, checked in every stage and branch
+  where the file declares the signal itself, and where the plan reaches it for a signal
+  declared elsewhere (`manual-trigger-only`); a `MANUAL TRIGGER` signal has no
   `PARAM`s, as nothing would arm it. No signal with no parameters declared
   at the top level has a watcher that reads the [tree](glossary.md#tree) (a `FILE` path),
   whether or not a target is given. A [trigger](glossary.md#trigger)'s data is read only in an

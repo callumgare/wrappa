@@ -295,10 +295,7 @@ extension Builder {
       onEvent(
         BuildEvent(
           kind: .warning, build: buildID, time: Date(),
-          fields: [
-            "message": .string(message),
-            "at": ["file": .string(location.file), "line": .number(Double(location.line))],
-          ]))
+          fields: BuildEvent.warningFields(message, at: location)))
     }
   }
 }

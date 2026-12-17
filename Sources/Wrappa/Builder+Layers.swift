@@ -65,11 +65,7 @@ extension Builder {
         onEvent(
           BuildEvent(
             kind: .warning, build: buildID, time: Date(),
-            fields: [
-              "message": .string(message),
-              "at": at.map { ["file": .string($0.file), "line": .number(Double($0.line))] }
-                ?? .null,
-            ]))
+            fields: BuildEvent.warningFields(message, at: at)))
       })
   }
 
@@ -143,12 +139,7 @@ extension Builder {
     let message =
       "the LAYER-HINT isn't followed: something is still alive at its end (a process started "
       + "or a mount in place), so its layer is kept at the first point after where nothing is"
-    emit(
-      .warning,
-      [
-        "message": .string(message),
-        "at": ["file": .string(hint.file), "line": .number(Double(hint.line))],
-      ])
+    emit(.warning, BuildEvent.warningFields(message, at: hint))
     wrappa.log(.notice, "layers", "\(hint.file):\(hint.line): \(message)", build: buildID)
   }
 

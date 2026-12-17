@@ -261,15 +261,21 @@ extension Planning {
         ? ["started-by": "START", "as": asName.map(JSONValue.string) ?? .null]
         : ["started-by": "RUN"]
     }
+    // docs/extensions/extension-protocol.md § "The `lint` phase" - lint plans its target in
+    // the plan phase; a build's use whose options read an input lint wasn't given is
+    // asked in the lint phase instead, as what it reads isn't known (a build's command
+    // reading one is never asked about).
+    let phase: ProtocolPhase =
+      scope.lint && !flow.inLaunch && !values.unknowns.isEmpty ? .lint : .plan
     guard
       let answer = await ask(
         implementation, provider: .commandRunner, action: "describe",
-        phase: scope.lint ? .lint : .plan, name: nil, properties: properties, useName: useName,
+        phase: phase, name: nil, properties: properties, useName: useName,
         at: location)
     else { return nil }
     // docs/extensions/extension-protocol.md § "The `lint` phase" - in lint it answers a
     // check's answer, not steps: fine, or unchecked.
-    if scope.lint, answer["statements"]?.arrayValue == nil {
+    if phase == .lint, answer["statements"]?.arrayValue == nil {
       return PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: [])
     }
     guard case .array(let answered)? = answer["statements"] else {
