@@ -15,7 +15,8 @@ import Shape from '../Shape.astro';
 import Tabs from '../Tabs.astro';
 import Window from '../Window.astro';
 import { highlight } from '../highlight';
-import { layerShapes } from '../shapes';
+import { layerShapes, shapes } from '../shapes';
+import { layerPaths } from './stack';
 
 const folder = 'site-demo';
 const scriptName = `${folder}.sh`;
@@ -130,15 +131,21 @@ const lines = statements.map((statement, i) => {
 
   <div class="scene">
     <svg class="tile" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 0 H86 Q100 0 100 14 V86 Q100 100 86 100 H14 Q0 100 0 86 V14 Q0 0 14 0 Z"></path></svg>
-    <div class="stack" aria-hidden="true">
+    <svg class="stack" viewBox="0 0 240 240" aria-hidden="true">
       {
-        layerShapes.map((shape, i) => (
-          <div class="layer" style={`--i: ${i}`}>
-            <Shape name={shape} frame="icon" />
-          </div>
-        ))
+        layerShapes.map((shape, i) => {
+          const paths = layerPaths(shape, i);
+          return (
+            <g class="layer">
+              <path class="glass" d={paths.glass} />
+              <path class="edge" d={paths.edge} fill-rule="evenodd" />
+              <path class="tint" d={paths.tint} />
+              <path d={paths.shape} fill={shapes[shape].fill} />
+            </g>
+          );
+        })
       }
-    </div>
+    </svg>
   </div>
 
   <div class="app-icon" hidden>
@@ -533,7 +540,6 @@ const lines = statements.map((statement, i) => {
     z-index: 1;
     width: 240px;
     height: 240px;
-    perspective: 1800px;
   }
   /* The rounded square the stack sits in, so its glass stands out from the blob behind it. The tilted stack draws about 340px wide and 292px
      tall, centred 54px above its box's centre; the tile is centred on that, and scales with the stack about the stack's own centre. */
@@ -556,32 +562,30 @@ const lines = statements.map((statement, i) => {
     opacity: 0;
     transition: opacity 1.1s ease;
   }
+  /* The layers, tilted in 3D, are drawn as SVG paths worked out at build time (stack.ts); they overflow the stack's box */
   .stack {
-    position: relative;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    transform-style: preserve-3d;
-    transform: rotateX(57deg) rotateZ(-45deg) scale(var(--fit, 1));
+    overflow: visible;
+    transform: scale(var(--fit, 1));
     transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .layer {
-    position: absolute;
-    inset: 0;
-    background: var(--glass);
-    border: 1.5px solid var(--glass-line);
-    border-radius: 22.5%;
-    transform: translateZ(calc(var(--i) * 64px));
-    transition:
-      transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.7s ease,
-      background 0.8s,
-      border-color 0.8s;
+    transition: opacity 0.7s ease;
   }
-  .layer svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  .glass {
+    fill: var(--glass);
+  }
+  .edge {
+    fill: var(--glass-line);
+    transition: fill 0.8s;
+  }
+  .tint {
+    fill: var(--active);
+    opacity: 0;
+    transition: opacity 0.8s;
   }
   .layer.faded {
     opacity: 0;
@@ -589,30 +593,19 @@ const lines = statements.map((statement, i) => {
   }
   /* Hovering a line: its layer gets the line's highlight on its edge, and a tint under its shape; the ones after it dim as the lines after it do */
   .layer.focus {
-    border-color: var(--focus-edge);
-    transition:
-      transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.35s ease,
-      border-color 0.3s;
+    transition: opacity 0.35s ease;
   }
-  .layer::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--active);
-    opacity: 0;
-    transition: opacity 0.8s;
+  .layer.focus .edge {
+    fill: var(--focus-edge);
+    transition: fill 0.3s;
   }
-  .layer.focus::before {
+  .layer.focus .tint {
     opacity: 1;
     transition: opacity 0.3s;
   }
   .layer.ahead {
     opacity: 0.42;
-    transition:
-      transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.35s ease;
+    transition: opacity 0.35s ease;
   }
 
   /* The built app's icon. desktop.ts places its 90×94px box so the art's centre is up and to the right of the stack's centre by half the

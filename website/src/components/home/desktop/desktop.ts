@@ -16,7 +16,7 @@ class HomeDesktop extends HTMLElement {
   readonly app = this.windows.get('app');
   readonly terminal = new Terminal(this.#q('.output'));
   readonly scene = this.#q('.scene');
-  readonly stack = this.#q('.stack');
+  readonly stack = this.#q<SVGSVGElement>('.stack');
   readonly button = this.#q<HTMLButtonElement>('.build');
   readonly cursor = this.#q<SVGElement>('.cursor');
   readonly preview: Preview = new Preview(
@@ -62,7 +62,7 @@ class HomeDesktop extends HTMLElement {
     if (this.scene.style.getPropertyValue('--fit') === fit) return;
     this.stack.style.transition = 'none';
     this.scene.style.setProperty('--fit', fit);
-    void this.stack.offsetWidth;
+    this.stack.getBoundingClientRect();
     this.stack.style.transition = '';
   }
 

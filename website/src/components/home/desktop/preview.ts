@@ -11,7 +11,7 @@ import { reduceMotion } from './motion';
  */
 export class Preview {
   readonly lines: HTMLElement[];
-  readonly layers: HTMLElement[];
+  readonly layers: SVGGElement[];
   readonly #code: HTMLElement;
   readonly #clip: HTMLElement;
   /** The line previewed, or -1. */
@@ -30,7 +30,7 @@ export class Preview {
     readonly allowed: () => boolean,
   ) {
     this.lines = [...editor.querySelectorAll<HTMLElement>('.line[data-i]')];
-    this.layers = [...scene.querySelectorAll<HTMLElement>('.layer')];
+    this.layers = [...scene.querySelectorAll<SVGGElement>('.layer')];
     this.#code = this.lines[0].parentElement!;
     this.#clip = popover.querySelector('.clip')!;
 
@@ -54,7 +54,7 @@ export class Preview {
       if (this.built || !this.allowed()) return;
       let top = -1;
       for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
-        const layer = el.closest<HTMLElement>('.layer');
+        const layer = el.closest<SVGGElement>('.layer');
         if (layer) top = Math.max(top, this.layers.indexOf(layer));
       }
       this.show(top);
