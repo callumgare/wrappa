@@ -1,0 +1,51 @@
+---
+// Shapes and symbols the home page uses in many places, defined once: the generic app
+// icon's shapes, at their places in its 1024-point layout (each layer's offset included)
+// scaled to 100, the icon itself, and the glyphs of a window's buttons. The icon's
+// background is its automatic gradient, light or dark.
+---
+
+<svg width="0" height="0" aria-hidden="true">
+  <defs>
+    <radialGradient id="shape-circle-shade" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#7BE495"></stop><stop offset=".55" stop-color="#30C75A"></stop><stop offset="1" stop-color="#1A9440"></stop>
+    </radialGradient>
+    <linearGradient id="app-icon-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--icon-b)"></stop><stop offset="1" style="stop-color: var(--icon-a)"></stop>
+    </linearGradient>
+    <rect id="shape-square" x="608" y="422" width="294" height="294" rx="20" transform="scale(.09765625)"></rect>
+    <circle id="shape-circle" cx="412" cy="285" r="160" transform="scale(.09765625)"></circle>
+    <path
+      id="shape-triangle"
+      transform="scale(.09765625)"
+      d="M233.68 490.68L551.32 808.32C556.008 813.007 558.645 819.371 558.645 826C558.645 839.713 547.363 850.997 533.65 851H216C202.285 851 191 839.715 191 826V508.355C191 494.641 202.285 483.355 216 483.355C222.629 483.355 228.993 485.992 233.68 490.68Z"
+    ></path>
+    <symbol id="app-icon" viewBox="0 0 100 100">
+      <path d="M22 0 H78 Q100 0 100 22 V78 Q100 100 78 100 H22 Q0 100 0 78 V22 Q0 0 22 0 Z" fill="url(#app-icon-shade)"></path>
+      <use href="#shape-square" fill="#1F66E0"></use>
+      <use href="#shape-circle" fill="url(#shape-circle-shade)"></use>
+      <use href="#shape-triangle" fill="#E5452D"></use>
+    </symbol>
+    <symbol id="glyph-close" viewBox="0 0 12 12">
+      <path d="M3.75 3.75 L8.25 8.25 M8.25 3.75 L3.75 8.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="glyph-minimise" viewBox="0 0 12 12">
+      <path d="M3.1 6 H8.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="glyph-zoom" viewBox="0 0 12 12">
+      <path
+        transform="rotate(90 6 6)"
+        d="M3.3 5.5 V8.7 H6.5 Z M8.7 6.5 V3.3 H5.5 Z"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width=".5"
+        stroke-linejoin="round"></path>
+    </symbol>
+  </defs>
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+  }
+</style>

@@ -1,0 +1,174 @@
+---
+// The site's home page, the one page website/ holds by hand (docs/documentation-tooling.md
+// § "Building the site"): a hero with the demo's desktop, then a band per feature. It's a
+// Starlight page, for the site's header, search and theme, with no sidebar.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Defs from '../components/home/Defs.astro';
+import Desktop from '../components/home/desktop/Desktop.astro';
+import Caching from '../components/home/features/Caching.astro';
+import Extensions from '../components/home/features/Extensions.astro';
+import Modules from '../components/home/features/Modules.astro';
+import SelfContained from '../components/home/features/SelfContained.astro';
+import SwiftPackage from '../components/home/features/SwiftPackage.astro';
+import WindowsPrograms from '../components/home/features/WindowsPrograms.astro';
+import '../components/home/home.css';
+
+const actions = [
+  { href: '/guide/start/install/', label: 'Get started', primary: true },
+  { href: '/guide/start/first-app/', label: 'Build your first app' },
+  { href: '/guide/examples/', label: 'Examples' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'wrappa',
+    description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
+    template: 'splash',
+    tableOfContents: false,
+  }}>
+  <div class="home not-content">
+    <Defs />
+    <header class="headline">
+      <h1>Wrappa</h1>
+      <p>
+        Build macOS apps with a Dockerfile-like language called Wrapp. Turn a script, a classic game in an emulator, or a Windows program
+        (through Wine) into an app. Think of it as <a href="https://docs.docker.com/get-started/docker-overview/">Docker</a> crossed with <a
+          href="https://sveinbjorn.org/platypus">Platypus</a
+        >.
+      </p>
+      <div class="actions">
+        {actions.map((action) => <a class:list={['action', { primary: action.primary }]} href={action.href}>{action.label}</a>)}
+      </div>
+    </header>
+
+    <Desktop />
+
+    <div class="features">
+      <WindowsPrograms />
+      <SelfContained />
+      <Caching />
+      <Modules />
+      <Extensions />
+      <SwiftPackage />
+    </div>
+
+    <footer>
+      <nav aria-label="Footer">
+        <a href="/guide/start/install/">Get started</a>
+        <a href="/wrapp/overview/">Reference</a>
+        <a href="/cli/">CLI</a>
+        <a href="/swift-api/">Swift API</a>
+        <a href="https://github.com/callumgare/wrappa">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+</StarlightPage>
+
+<style is:global>
+  /* The page is its own headline: Starlight's title, and the line under it, aren't shown */
+  main > .content-panel:first-child {
+    display: none;
+  }
+  main > .content-panel + .content-panel {
+    border-top: 0;
+  }
+  /* The blurred shapes behind the glass leak past the page's sides, and would widen it */
+  .main-frame {
+    overflow-x: clip;
+  }
+  .home [hidden] {
+    display: none !important;
+  }
+</style>
+
+<style>
+  .home {
+    padding-bottom: 64px;
+  }
+  .headline {
+    display: grid;
+    gap: clamp(18px, 2.4vw, 26px);
+    justify-items: center;
+    padding-block: clamp(36px, 5vw, 56px) clamp(40px, 6vw, 64px);
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 5.6vw, 62px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .headline p {
+    max-width: 60ch;
+    margin: 0;
+    font-size: clamp(18px, 2vw, 21px);
+    font-weight: 500;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--fg) 85%, var(--bg));
+    text-wrap: pretty;
+  }
+  .headline p a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+  }
+  .headline p a:hover {
+    text-decoration-color: currentColor;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: clamp(6px, 1.2vw, 12px);
+  }
+  .action {
+    padding: 10px 18px;
+    background: var(--chip);
+    border: 1px solid var(--chip-line);
+    border-radius: 999px;
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .action.primary {
+    background: var(--btn);
+    border-color: var(--btn);
+    color: var(--btn-fg);
+  }
+  .action:focus-visible {
+    border-radius: 999px;
+  }
+
+  .features {
+    display: grid;
+    gap: clamp(48px, 7vw, 96px);
+    margin-top: clamp(64px, 9vw, 120px);
+  }
+
+  footer {
+    margin-top: clamp(64px, 9vw, 120px);
+    padding-top: 28px;
+    border-top: 1px solid var(--chip-line);
+  }
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  footer a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  footer a:hover {
+    color: var(--kw);
+  }
+</style>

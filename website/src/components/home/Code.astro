@@ -1,0 +1,28 @@
+---
+// A piece of code, coloured by highlight.ts. Trailing whitespace and the first newline are
+// dropped, so a template literal can start on the line after its backtick.
+import { highlight, type Lang, type Mark } from './highlight';
+
+interface Props {
+  code: string;
+  lang: Lang;
+  marks?: Mark[];
+  class?: string;
+}
+
+const { code, lang, marks, class: className } = Astro.props;
+const lines = await highlight(code.replace(/^\n/, '').trimEnd(), lang, marks);
+---
+
+<pre class:list={['code', className]}><Fragment set:html={lines.join('\n')} /></pre>
+
+<style>
+  .code {
+    margin: 0;
+    padding: 14px 18px;
+    overflow-x: auto;
+    font: 13.5px/1.8 var(--mono);
+    color: var(--code);
+    background: none;
+  }
+</style>

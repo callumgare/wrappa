@@ -1,0 +1,189 @@
+---
+// Packaging programs not made for macOS: the setup you'd otherwise do by hand, on a sticky
+// note over the bottom-right corner of the .wap file that replaces it, crossed out line by
+// line as it scrolls into view. The note can be dragged, or moved with the arrow keys, to
+// read the file under it.
+import Code from '../Code.astro';
+import Feature from '../Feature.astro';
+import Window from '../Window.astro';
+
+const chores = [
+  'Install Rosetta',
+  'Find a Wine build that works',
+  'Make a Wine prefix',
+  'Run the installer in it',
+  'Write a launch script',
+  'Wrap it all in an .app',
+];
+const wap = String.raw`
+USE wine
+
+STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  ADD --checksum=sha256:ce3267f5… \
+      https://github.com/…/npp.8.9.9.1.Installer.x64.exe \
+      "C:\setup\npp-installer.exe"
+  RUN wine 'C:\setup\npp-installer.exe' /S
+  APP --name=Notepad++ \
+      --default-id=com.example.notepad-plus-plus
+  LAUNCH
+    RUN wine 'C:\Program Files\Notepad++\notepad++.exe'
+  END
+END
+`;
+---
+
+<Feature title="Easily package non-macOS programs as an App" links={[{ href: '/modules/wine/', label: 'The wine module' }]}>
+  <p>
+    wrappa packages a program that wasn't made for macOS, together with what it needs to run, into an app that opens with a
+    double-click. Nothing else has to be installed on the Mac that opens it.
+  </p>
+  <p>
+    For a Windows program, the <code>wine</code> core module installs Wine, creates a Windows prefix and runs the program's installer,
+    each as a build step. A program that runs in an emulator, such as a DOS game in DOSBox Staging, is packaged with its emulator the
+    same way.
+  </p>
+  <div class="chores" slot="visual">
+    <sticky-note
+      class="note"
+      tabindex="0"
+      title="Drag to move"
+      aria-label="The setup you'd otherwise do by hand. Drag it, or use the arrow keys, to move it.">
+      <h3>Setup, by hand:</h3>
+      <ol>{chores.map((chore, i) => <li style={`--k: ${i}`}><span>{chore}</span></li>)}</ol>
+    </sticky-note>
+    <Window title="notepad-plus-plus/app.wap" aria-label="app.wap"><Code code={wap} lang="wrapp" /></Window>
+  </div>
+</Feature>
+
+<script>
+  import { revealOnScroll } from '../reveal';
+
+  // Dragged by the pointer anywhere across the page's width, or moved 20px at a time with the arrow keys
+  class StickyNote extends HTMLElement {
+    #x = 0;
+    #y = 0;
+
+    connectedCallback() {
+      revealOnScroll(this);
+      let drag: { x: number; y: number; limits: { min: number; max: number } } | null = null;
+      this.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        drag = { x: e.clientX - this.#x, y: e.clientY - this.#y, limits: this.#limits() };
+        this.setPointerCapture(e.pointerId);
+        this.classList.add('dragging');
+        e.preventDefault();
+      });
+      this.addEventListener('pointermove', (e) => {
+        if (drag) this.#move(clamp(e.clientX - drag.x, drag.limits), e.clientY - drag.y);
+      });
+      const end = () => {
+        drag = null;
+        this.classList.remove('dragging');
+      };
+      this.addEventListener('pointerup', end);
+      this.addEventListener('pointercancel', end);
+      this.addEventListener('keydown', (e) => {
+        const step = ({ ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] } as Record<string, number[]>)[e.key];
+        if (!step) return;
+        e.preventDefault();
+        this.#move(clamp(this.#x + step[0], this.#limits()), this.#y + step[1]);
+      });
+    }
+
+    #move(x: number, y: number) {
+      this.#x = x;
+      this.#y = y;
+      this.style.translate = `${x}px ${y}px`;
+    }
+
+    /** How far it may go sideways: until an edge meets the window's. */
+    #limits() {
+      const r = this.getBoundingClientRect();
+      return { min: this.#x - r.left, max: this.#x + (document.documentElement.clientWidth - r.right) };
+    }
+  }
+
+  const clamp = (x: number, { min, max }: { min: number; max: number }) => Math.min(Math.max(x, min), max);
+  customElements.define('sticky-note', StickyNote);
+</script>
+
+<style>
+  .chores {
+    position: relative;
+  }
+  .chores > :global(.win) {
+    position: relative;
+    z-index: 1;
+  }
+  .note {
+    position: absolute;
+    right: -12px;
+    bottom: -24px;
+    z-index: 2;
+    display: block;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 12px 24px 14px 16px;
+    background: var(--pop);
+    border-radius: 4px;
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.18),
+      0 1px 3px rgba(0, 0, 0, 0.1);
+    color: var(--fg);
+    font-family: var(--hand);
+    font-weight: 700;
+    transform: rotate(-2.5deg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow 0.2s;
+  }
+  .note.dragging {
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.12);
+    cursor: grabbing;
+  }
+  .note:focus-visible {
+    outline-offset: 3px;
+  }
+  h3 {
+    margin: 0 0 2px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  ol {
+    margin: 0;
+    padding-left: 1.4em;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  li span {
+    position: relative;
+  }
+  li span::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 54%;
+    height: 2.6px;
+    border-radius: 2px;
+    background: var(--ink-note);
+    transform: rotate(-1deg);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    li span::after {
+      transform: rotate(-1deg) scaleX(0);
+      transition: transform 0.3s ease calc(var(--k) * 0.25s + 0.3s);
+    }
+    .note.seen li span::after {
+      transform: rotate(-1deg) scaleX(1);
+    }
+  }
+</style>

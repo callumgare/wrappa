@@ -1,0 +1,74 @@
+---
+// Extensions: a card for each of wrappa's eight extension points, saying what it's good for,
+// with its keyword and an example (the wine module's, except the unpacker's).
+import Feature from '../Feature.astro';
+
+const points = [
+  { keyword: 'INSTRUCTION', good: 'Add instructions of your own, made of other statements or written in any language', example: 'WINE::PREFIX --create' },
+  { keyword: 'UNPACKER', good: 'Add support for other archive and compression formats to <code>ADD --unpack</code>', example: 'ADD --unpack data.tar.zst …' },
+  { keyword: 'PATH-SCHEME', good: 'Write paths another way, such as Windows paths in a Wine prefix', example: 'wine://C:\\Program Files\\…' },
+  { keyword: 'EDITOR', good: 'Let <code>EDIT</code> change other kinds of settings, such as the Windows registry', example: 'EDIT --registry=…' },
+  { keyword: 'COMMAND-RUNNER', good: "Change how a <code>RUN</code>'s command is run, such as running Windows programs through Wine", example: "RUN wine 'C:\\setup.exe'" },
+  { keyword: 'MOUNT-TYPE', good: 'Make something available to some steps only, such as a Wine drive', example: '--mount=type=wine::drive,…' },
+  { keyword: 'WATCHABLE', good: "Give watchers something new to watch, such as Wine's programs going idle", example: 'WINE::CPU-IDLE' },
+  { keyword: 'TOOL', good: 'Add commands a module offers outside any build', example: 'wrappa module wine audit' },
+];
+---
+
+<Feature title="Add new behaviour with extensions" links={[{ href: '/extensions/extension-points/', label: 'Extension points' }]}>
+  <p>
+    <code>REGISTER</code> adds a handler to one of wrappa's extension points, such as an unpacker for another archive format or a new
+    kind of path. A handler is either a block of Wrapp statements or a program in any language, which talks to wrappa over a JSON protocol.
+  </p>
+  <p>The wine module is written this way, and so are wrappa's own instructions.</p>
+  <ul class="points" slot="visual" aria-label="wrappa's extension points, each with what it's good for and an example">
+    {
+      points.map((point) => (
+        <li>
+          <span class="keyword">{point.keyword}</span>
+          <b set:html={point.good} />
+          <code class="example">{point.example}</code>
+        </li>
+      ))
+    }
+  </ul>
+</Feature>
+
+<style>
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--win);
+    border-radius: 12px;
+    box-shadow: var(--win-shadow-off);
+  }
+  b {
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+  b :global(code) {
+    font: 600 0.9em var(--mono);
+  }
+  .keyword {
+    font: 700 11px var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .example {
+    font: 12px var(--mono);
+    color: var(--kw);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+// Modules: app.wap behind, the module's file in front of it, down and to the right, covering
+// app.wap below the lines that use the module's names. The script sets how far up the
+// module's file goes, and draws hand-drawn arrows from each name the module defines to where
+// app.wap uses it.
+import Code from '../Code.astro';
+import Feature from '../Feature.astro';
+import Window from '../Window.astro';
+
+const app = String.raw`
+USE ./modules/scummvm.wap
+
+STAGE game FROM scummvm::engine
+  SCUMMVM::ADD-GAME \
+      --checksum=sha256:53209b94… \
+      --url=https://downloads.scummvm.org/…/bass-cd-1.2.zip
+  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
+      --path=Resources/games/bass-cd-1.2 --auto-detect
+END
+`;
+const module = String.raw`
+REGISTER INSTRUCTION add-game
+  PARAM url --option
+  PARAM checksum --option
+  ADD --checksum=${'${param.checksum}'} --unpack ${'${param.url}'} Resources/games/
+END
+
+STAGE engine
+  ADD --checksum=sha256:5614527f… --unpack=ScummVM.app \
+      https://downloads.scummvm.org/…/scummvm-2026.4.0-macosx.dmg \
+      Resources/ScummVM.app
+END
+`;
+// The names: the instruction, add-game, and the stage, engine
+const name = (link: string, role: 'def' | 'use') => ({ class: role, 'data-link': link });
+---
+
+<Feature title="Use modules to simplify setup" links={[{ href: '/modules/overview/', label: 'Modules' }]}>
+  <p>
+    A module is a <code>.wap</code> file that other <code>.wap</code> files import with <code>USE</code>. Its stages can be built from,
+    and its custom instructions used, under the module's name.
+  </p>
+  <module-arrows class="modules" slot="visual">
+    <Window title="app.wap" aria-label="app.wap" class="app">
+      <Code
+        code={app}
+        lang="wrapp"
+        marks={[
+          { text: 'scummvm::engine', attrs: name('stage', 'use') },
+          { text: 'SCUMMVM::ADD-GAME', attrs: name('instruction', 'use') },
+        ]}
+      />
+    </Window>
+    <Window title="modules/scummvm.wap" aria-label="modules/scummvm.wap" class="module">
+      <Code
+        code={module}
+        lang="wrapp"
+        marks={[
+          { text: 'add-game', attrs: name('instruction', 'def') },
+          { text: 'engine', after: 'STAGE ', attrs: name('stage', 'def') },
+        ]}
+      />
+    </Window>
+    <svg class="arrows" aria-hidden="true"></svg>
+  </module-arrows>
+</Feature>
+
+<script>
+  // The module defines add-game first and engine second, and app.wap uses them the other way round, so the arrows nest. engine's
+  // leaves the name's right end, curves through the gutter to the right of the files, and points back at its use. add-game's is short:
+  // from the name's top-left corner up to the bottom-right corner of its use, arriving from the right. Redrawn on resize.
+  class ModuleArrows extends HTMLElement {
+    connectedCallback() {
+      this.draw();
+      addEventListener('resize', () => this.draw());
+      document.fonts?.ready.then(() => this.draw());
+    }
+
+    draw() {
+      const front = this.querySelector<HTMLElement>('.module')!;
+      const back = this.querySelector<HTMLElement>('.app')!;
+      // The module's file goes up over app.wap until it's just below the last line that uses the module
+      const lastUse = back.querySelector('.use[data-link="instruction"]')!;
+      front.style.marginTop = '0px';
+      const cut = lastUse.getBoundingClientRect().bottom - back.getBoundingClientRect().top + 40;
+      front.style.marginTop = `${Math.min(0, cut - back.offsetHeight)}px`;
+
+      const box = this.getBoundingClientRect();
+      const gutter = box.width - 14;
+      let out = '';
+      for (const def of this.querySelectorAll<HTMLElement>('.def')) {
+        const use = this.querySelector(`.use[data-link="${def.dataset.link}"]`);
+        if (!use) continue;
+        const d = def.getBoundingClientRect();
+        const u = use.getBoundingClientRect();
+        if (def.dataset.link === 'instruction') {
+          const [sx, sy] = [d.left - box.left - 2, d.top - box.top - 2];
+          const [ex, ey] = [u.right - box.left + 4, u.bottom - box.top + 2];
+          // Nearly straight, with a slight bow; the head follows the line's direction where it arrives
+          const [c1x, c1y] = [sx - (sx - ex) * 0.25, sy - (sy - ey) * 0.42];
+          const [c2x, c2y] = [ex + (sx - ex) * 0.42, ey + (sy - ey) * 0.2];
+          const angle = Math.atan2(ey - c2y, ex - c2x);
+          const barb = (side: number) => `${ex - 10 * Math.cos(angle + side)} ${ey - 10 * Math.sin(angle + side)}`;
+          out +=
+            `<path class="ink" d="M${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${ex} ${ey}"/>` +
+            `<path class="ink" d="M${barb(-0.5)} L ${ex} ${ey} L ${barb(0.5)}"/>`;
+        } else {
+          const [x1, y1] = [d.right - box.left + 6, d.top - box.top + d.height / 2];
+          const [x2, y2] = [u.right - box.left + 8, u.top - box.top + u.height / 2];
+          out +=
+            `<path class="ink" d="M${x1} ${y1} C ${gutter} ${y1}, ${gutter} ${y2}, ${x2} ${y2}"/>` +
+            `<path class="ink" d="M${x2} ${y2} l 8 -5 M${x2} ${y2} l 8 5"/>`;
+        }
+      }
+      // Every arrow twice: first its outline, then itself on top
+      this.querySelector('.arrows')!.innerHTML = out.replace(/class="ink"/g, 'class="halo"') + out;
+    }
+  }
+  customElements.define('module-arrows', ModuleArrows);
+</script>
+
+<style>
+  .modules {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-right: 40px;
+  }
+  .modules > :global(.app) {
+    margin-right: 56px;
+  }
+  .modules > :global(.module) {
+    z-index: 1;
+    margin-left: 56px;
+    box-shadow: var(--win-shadow);
+  }
+  .modules :global(pre) {
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .modules :global(.def),
+  .modules :global(.use) {
+    padding: 0 2px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink-note) 13%, transparent);
+  }
+  .arrows {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* A crisp outline in the cards' own colour, drawn under each arrow, so the arrows stand clear of the code they cross */
+  .arrows :global(.halo) {
+    fill: none;
+    stroke: var(--win);
+    stroke-width: 6.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

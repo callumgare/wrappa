@@ -1,0 +1,162 @@
+---
+// Layer caching: two builds of Notepad++ as bars on a pane of frosted glass like the
+// hero's, each step a bar as wide as it takes, growing in as they scroll into view.
+import Feature from '../Feature.astro';
+
+type Segment = { label?: string; width: number; restored?: boolean };
+const builds: { title: string; summary: string; steps: Segment[] }[] = [
+  {
+    title: 'First build',
+    summary: '4 steps ran',
+    steps: [
+      { label: 'Install Wine', width: 34 },
+      { label: 'Create prefix', width: 20 },
+      { label: 'Download', width: 14 },
+      { label: 'Run installer', width: 26 },
+    ],
+  },
+  {
+    title: 'Second build after the download link is changed',
+    summary: '2 steps restored, 2 steps ran',
+    steps: [
+      { width: 1.6, restored: true },
+      { width: 1.6, restored: true },
+      { label: 'Download', width: 14 },
+      { label: 'Run installer', width: 26 },
+    ],
+  },
+];
+// Each bar grows in after the one before it, and restored bars side by side together
+let slot = -1;
+const delays = builds.map((build) =>
+  build.steps.map((step, i) => (step.restored && build.steps[i - 1]?.restored ? slot : ++slot)),
+);
+---
+
+<Feature title="Docker-like build caching" links={[{ href: '/building/layers/', label: 'How layers work' }]}>
+  <p>
+    Each step's result is kept as a layer, keyed by the step's text, the files it reads and the layer before it. On the next build,
+    wrappa restores the layers whose keys still match and runs the remaining steps.
+  </p>
+  <p>Downloads pinned by a checksum are cached as well.</p>
+  <div
+    class="frost"
+    slot="visual"
+    role="img"
+    aria-label="Notepad++ built twice. The first build runs all four steps. The second build, after the installer's URL changed, restores Wine and the prefix and runs only the download and the installer.">
+    <reveal-bars class="builds" aria-hidden="true">
+      {
+        builds.map((build, b) => (
+          <div>
+            <div class="build-title">
+              <span>{build.title}</span>
+              <span>{build.summary}</span>
+            </div>
+            <div class="track">
+              {build.steps.map((step, i) => (
+                <span class:list={['bar', step.restored ? 'restored' : 'ran']} style={`--w: ${step.width}%; --k: ${delays[b][i]}`}>
+                  {step.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="key"><span class="ran">ran</span><span class="restored">restored from a layer</span></div>
+    </reveal-bars>
+  </div>
+</Feature>
+
+<script>
+  import { revealOnScroll } from '../reveal';
+
+  customElements.define(
+    'reveal-bars',
+    class extends HTMLElement {
+      connectedCallback() {
+        revealOnScroll(this);
+      }
+    },
+  );
+</script>
+
+<style>
+  .frost {
+    padding: clamp(18px, 3vw, 32px);
+    background: var(--pane);
+    border: 1px solid var(--pane-line);
+    border-radius: 24px;
+    box-shadow: 0 30px 60px -30px rgba(20, 30, 60, 0.35);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    backdrop-filter: blur(26px) saturate(1.5);
+  }
+  .builds {
+    display: grid;
+    gap: 18px;
+  }
+  .build-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 5px;
+    font: 700 12.5px var(--font);
+    color: var(--muted);
+  }
+  .track {
+    display: flex;
+    gap: 3px;
+    height: 30px;
+  }
+  .bar {
+    flex: none;
+    width: var(--w);
+    overflow: hidden;
+    padding: 0 8px;
+    border-radius: 6px;
+    font: 700 12px/30px var(--font);
+    white-space: nowrap;
+    transform-origin: left;
+  }
+  /* A bar is never narrower than its label, so a label is never cut off */
+  .bar.ran {
+    min-width: max-content;
+    background: var(--btn);
+    color: var(--btn-fg);
+  }
+  .bar.restored {
+    padding: 0;
+    background: var(--st);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      transform: scaleX(0);
+      transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k) * 0.12s);
+    }
+    .builds.seen .bar {
+      transform: none;
+    }
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .key span::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 3px;
+    vertical-align: -1px;
+    background: var(--c);
+  }
+  .key .ran {
+    --c: var(--btn);
+  }
+  .key .restored {
+    --c: var(--st);
+  }
+</style>

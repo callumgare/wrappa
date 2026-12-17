@@ -158,7 +158,8 @@ someone else's `.wap` file never runs its programs
 
 The site's examples are coloured by the grammar as the site is built. An
 example in the docs is fenced as `dockerfile`, which the site colours as
-Wrapp (and GitHub, reading the docs in the repository, as a Dockerfile).
+Wrapp (and GitHub, reading the docs in the repository, as a Dockerfile). The
+home page's `.wap` files are coloured by the grammar too.
 
 ## GitHub
 

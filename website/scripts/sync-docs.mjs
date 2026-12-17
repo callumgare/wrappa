@@ -39,7 +39,7 @@ export const published = [
 ];
 
 /** What the site keeps in the content folder that isn't a copied doc. */
-const own = new Set(['index.md', 'cli-reference']);
+const own = new Set(['cli-reference']);
 
 const repoURL = process.env.WRAPPA_REPO_URL?.replace(/\/$/, '');
 

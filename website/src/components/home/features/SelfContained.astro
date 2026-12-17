@@ -1,0 +1,169 @@
+---
+// Self-contained apps: the app as a taped-up cardboard box, turned so its front, with the
+// app's icon and name, faces the viewer more than its side does, and tipped so a little of
+// its top shows.
+//
+// The faces are an SVG the script draws, projecting the box's corners with the same
+// perspective and turn as --view, so their edges are antialiased and their corners shared
+// exactly. (Faces as separate CSS 3D boxes are rasterised apart, and Firefox leaves a
+// preserve-3d scene's edges jagged.) The print is one CSS 3D box with --view, laid over the
+// front face, so the icon and name are in true perspective.
+import Feature from '../Feature.astro';
+---
+
+<Feature
+  title="Self-contained apps by default"
+  links={[
+    { href: '/isolation/', label: 'What a build can reach' },
+    { href: '/wrapp/stores/', label: 'Stores' },
+  ]}>
+  <p>
+    A built app holds everything it needs to run. Anything a build step uses from outside the app has to be declared: a download
+    pinned by its checksum, a file you allow, an input, or network access for a <code>RUN</code>.
+  </p>
+  <p>
+    Data an app keeps, such as its settings or saves, goes in a store. A store is a folder outside the app, declared in the <code
+      >.wap</code
+    > file, and it stays when the app is rebuilt or replaced.
+  </p>
+  <p>These limits are there to prevent accidental damage. They aren't a security boundary, and an app's launch isn't sandboxed.</p>
+  <div class="box" slot="visual" role="img" aria-label="The app drawn as a cardboard box, taped shut, with the app's icon and the name My App printed on its front.">
+    <cardboard-box class="cube" aria-hidden="true">
+      <div class="floor"></div>
+      <svg class="faces"></svg>
+      <div class="print">
+        <svg viewBox="0 0 100 100"><use href="#app-icon"></use></svg>
+        <span>My App</span>
+      </div>
+    </cardboard-box>
+  </div>
+</Feature>
+
+<script>
+  // The box's corners are projected as CSS projects the print (rotateY, then rotateX, then perspective(), about the box's centre), so
+  // the print sits exactly on the front face. Drawn top, then side, then front; each face's thin stroke in its own colour covers the
+  // seams between them. The flaps meet across the top's middle, left to right; clear tape covers the seam and runs down the side.
+  const PERSPECTIVE = 1100;
+  const TURN_Y = (-28 * Math.PI) / 180;
+  const TILT_X = (-18 * Math.PI) / 180;
+
+  class CardboardBox extends HTMLElement {
+    connectedCallback() {
+      this.draw();
+      addEventListener('resize', () => this.draw());
+    }
+
+    draw() {
+      const faces = this.querySelector('.faces')!;
+      // h is half its width and depth, v half its height
+      const s = this.offsetWidth;
+      const h = s / 2;
+      const v = this.offsetHeight / 2;
+      const tape = s * 0.12;
+      const tapeDown = s * 0.24;
+      const [cY, sY, cX, sX] = [Math.cos(TURN_Y), Math.sin(TURN_Y), Math.cos(TILT_X), Math.sin(TILT_X)];
+      const P = (x: number, y: number, z: number) => {
+        const x1 = x * cY + z * sY;
+        const z1 = -x * sY + z * cY;
+        const y2 = y * cX - z1 * sX;
+        const z2 = y * sX + z1 * cX;
+        const w = 1 - z2 / PERSPECTIVE;
+        return `${(x1 / w).toFixed(2)} ${(y2 / w).toFixed(2)}`;
+      };
+      const face = (points: string[], fill: string, stroke?: string) =>
+        `<path d="M${points.join(' L')} Z" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width=".6" stroke-linejoin="round"` : ''}/>`;
+      const gradient = (id: string, x2: number, y2: number, stops: [number, string][]) =>
+        `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([at, colour]) => `<stop offset="${at}" stop-color="${colour}"/>`).join('')}</linearGradient>`;
+      const clear: [number, string][] = [
+        [0, 'rgba(255,255,255,.16)'],
+        [0.45, 'rgba(255,255,255,.4)'],
+        [1, 'rgba(255,255,255,.12)'],
+      ];
+      // Down the side, the tape ends in a torn edge
+      const torn = [
+        [1, 0.92],
+        [0.6, 0.97],
+        [0.16, 0.91],
+        [-0.28, 0.98],
+        [-0.68, 0.92],
+        [-1, 0.96],
+      ];
+      faces.setAttribute('viewBox', `${-h} ${-v} ${s} ${2 * v}`);
+      faces.innerHTML =
+        '<defs>' +
+        gradient('box-front', 0, 1, [
+          [0, '#C8A074'],
+          [1, '#B48A5E'],
+        ]) +
+        gradient('box-side', 1, 0, [
+          [0, '#9A7349'],
+          [1, '#84603B'],
+        ]) +
+        gradient('box-top', 0, 1, [
+          [0, '#CDA97D'],
+          [1, '#D9B78C'],
+        ]) +
+        gradient('box-tape-top', 0, 1, clear) +
+        gradient('box-tape-side', 1, 0, clear) +
+        '</defs>' +
+        face([P(-h, -v, -h), P(h, -v, -h), P(h, -v, h), P(-h, -v, h)], 'url(#box-top)', '#D3B084') +
+        face([P(h, -v, h), P(h, -v, -h), P(h, v, -h), P(h, v, h)], 'url(#box-side)', '#8F6A42') +
+        face([P(-h, -v, h), P(h, -v, h), P(h, v, h), P(-h, v, h)], 'url(#box-front)', '#BE9569') +
+        `<path d="M${P(-h, -v, 0)} L${P(h, -v, 0)}" stroke="rgba(60,35,10,.35)" stroke-width="1"/>` +
+        face([P(-h, -v, -tape), P(h, -v, -tape), P(h, -v, tape), P(-h, -v, tape)], 'url(#box-tape-top)') +
+        face(
+          [P(h, -v, -tape), P(h, -v, tape), ...torn.map(([z, down]) => P(h, -v + tapeDown * down, tape * z))],
+          'url(#box-tape-side)',
+        );
+    }
+  }
+  customElements.define('cardboard-box', CardboardBox);
+</script>
+
+<style>
+  .box {
+    --s: clamp(150px, 30vw, 210px);
+    --view: perspective(1100px) rotateX(-18deg) rotateY(-28deg);
+    display: grid;
+    place-items: center;
+    height: calc(var(--s) * 1.55);
+  }
+  /* As wide and deep as --s, and a little shorter */
+  .cube {
+    position: relative;
+    display: block;
+    width: var(--s);
+    height: calc(var(--s) * 0.8);
+  }
+  .cube > * {
+    position: absolute;
+    inset: 0;
+  }
+  .faces {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .print {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: calc(var(--s) * 0.05);
+    transform: var(--view) translateZ(calc(var(--s) / 2));
+  }
+  .print svg {
+    width: calc(var(--s) * 0.42);
+    height: calc(var(--s) * 0.42);
+    opacity: 0.94;
+  }
+  .print span {
+    font: 700 calc(var(--s) * 0.095) var(--font);
+    letter-spacing: -0.01em;
+    color: rgba(40, 24, 8, 0.78);
+  }
+  /* Its shadow, on the floor under it: soft all over, so it needs no antialiased edge */
+  .floor {
+    background: radial-gradient(closest-side, rgba(10, 20, 40, 0.32), rgba(10, 20, 40, 0));
+    transform: var(--view) rotateX(90deg) translateZ(calc(var(--s) * -0.4)) scale(1.35, 1.7);
+  }
+</style>

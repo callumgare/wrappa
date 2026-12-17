@@ -1,0 +1,168 @@
+/* The home page's colours, fonts and the few classes its parts share. Light by default; dark
+   when Starlight's theme is (it sets data-theme on <html>). */
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/caveat';
+
+.home {
+  --bg: var(--sl-color-bg);
+  --fg: #1c2230;
+  --muted: #5a6275;
+  --blob-o: 0.7;
+  --pane: rgba(255, 255, 255, 0.5);
+  --pane-line: rgba(255, 255, 255, 0.9);
+  --win: #ffffff;
+  --win-bar: #f6f6f4;
+  --bar-sep: #d9d9d9;
+  --title: #494949;
+  --win-border: transparent;
+  --win-shadow: 0 0 0 1px rgba(0, 0, 0, 0.24), 0 18px 40px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.12);
+  --win-shadow-off: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 8px 22px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --bar-off: #ebeae9;
+  --title-off: #abaaa9;
+  --light-off: #d1d0cf;
+  --light-off-rim: #adacab;
+  --panel: #f6f6f4;
+  --code: #1c2230;
+  --gutter: #a0a8b8;
+  --kw: #1f63e0;
+  --op: #6b7385;
+  --st: #177a36;
+  --active: rgba(31, 99, 224, 0.09);
+  --glass: rgba(255, 255, 255, 0.28);
+  --glass-line: rgba(28, 34, 48, 0.38);
+  --icon-a: #e6e9ef;
+  --icon-b: #f7f8fb;
+  --btn: #1f63e0;
+  --btn-fg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.7);
+  --chip-line: #d4d9e3;
+  --dock: rgba(255, 255, 255, 0.16);
+  --dock-line: rgba(255, 255, 255, 0.4);
+  --dot: #1c2230;
+  --ink-note: #c92a22;
+  --pop: #ffffff;
+  --pop-line: rgba(0, 0, 0, 0.14);
+  --focus-edge: rgba(31, 99, 224, 0.6);
+  --label: #272727;
+  --sel-bg: rgba(0, 0, 0, 0.1);
+  --select: #0064e1;
+  /* Terminal's and the window buttons' colours, the same in both themes */
+  --term: #1b1d22;
+  --term-bar: #2a2c31;
+  --term-bar-off: #232427;
+  --term-sep: #0b0c0e;
+  --term-title: #b9bdc6;
+  --term-title-off: #6b6e75;
+  --term-fg: #d7dce6;
+  --term-dim: #8891a4;
+  --term-ok: #5fd38a;
+  --term-kw: #7fb0ff;
+  --light-r: #f2574d;
+  --light-r-rim: #d23e35;
+  --light-r-glyph: #7a1410;
+  --light-b: #3e8bff;
+  --light-b-rim: #1f6ae0;
+  --light-b-glyph: #0b3d91;
+  --light-g: #2dc653;
+  --light-g-rim: #1ba93c;
+  --light-g-glyph: #075f1a;
+
+  --font: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --hand: 'Caveat Variable', 'Bradley Hand', 'Segoe Print', cursive;
+
+  /* Its own stacking context, so the blurred shapes behind the glass (z-index -1) stay above the page's background */
+  position: relative;
+  isolation: isolate;
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:root[data-theme='dark'] .home {
+  --fg: #e8ebf2;
+  --muted: #9aa2b5;
+  --blob-o: 0.38;
+  --pane: rgba(30, 35, 46, 0.5);
+  --pane-line: rgba(255, 255, 255, 0.12);
+  --win: #1e1f23;
+  --win-bar: #2a2b2f;
+  --bar-sep: #0b0b0d;
+  --title: #d2d4da;
+  --win-border: rgba(255, 255, 255, 0.1);
+  --win-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), 0 18px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --win-shadow-off: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 8px 22px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.15);
+  --bar-off: #232326;
+  --title-off: #6b6e75;
+  --light-off: #4b4c50;
+  --light-off-rim: #3c3d41;
+  --panel: #26272b;
+  --code: #e6eaf2;
+  --gutter: #6b7385;
+  --kw: #7fb0ff;
+  --op: #9aa3b5;
+  --st: #5fd38a;
+  --active: rgba(110, 162, 255, 0.13);
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-line: rgba(236, 239, 245, 0.45);
+  --icon-a: #33363b;
+  --icon-b: #44474d;
+  --btn: #4a8dff;
+  --btn-fg: #0e1220;
+  --chip: rgba(255, 255, 255, 0.06);
+  --chip-line: #3a4150;
+  --dock: rgba(40, 44, 54, 0.18);
+  --dock-line: rgba(255, 255, 255, 0.08);
+  --dot: #e8ebf2;
+  --ink-note: #ff7a70;
+  --pop: #2a2b2f;
+  --pop-line: rgba(255, 255, 255, 0.14);
+  --focus-edge: rgba(110, 162, 255, 0.7);
+  --label: #e8e8e8;
+  --sel-bg: rgba(255, 255, 255, 0.14);
+}
+
+/* Code's colours (highlight.ts names the classes) */
+.home .kw {
+  color: var(--kw);
+  font-weight: 600;
+}
+.home .op {
+  color: var(--op);
+}
+.home .st {
+  color: var(--st);
+}
+.home .ex {
+  color: var(--op);
+}
+.home .cm {
+  color: var(--gutter);
+}
+
+/* Hand-written notes and arrows, in red ink */
+.home .hand {
+  padding: 0 0.2em;
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-note);
+  white-space: nowrap;
+}
+.home .ink {
+  fill: none;
+  stroke: var(--ink-note);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home :focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.home a:focus-visible {
+  border-radius: 4px;
+}

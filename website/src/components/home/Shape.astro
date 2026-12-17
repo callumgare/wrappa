@@ -1,0 +1,20 @@
+---
+// One of the generic app icon's shapes, framed alone (`frame="tight"`) or at its place in
+// the icon (`frame="icon"`). `flat` draws the circle without its shading.
+import type { HTMLAttributes } from 'astro/types';
+import { shapes, type ShapeName } from './shapes';
+
+interface Props extends HTMLAttributes<'svg'> {
+  name: ShapeName;
+  frame?: 'tight' | 'icon';
+  flat?: boolean;
+}
+
+const { name, frame = 'tight', flat = false, ...attrs } = Astro.props;
+const shape = shapes[name];
+const fill = flat && 'flat' in shape ? shape.flat : shape.fill;
+---
+
+<svg viewBox={frame === 'tight' ? shape.box : '0 0 100 100'} aria-hidden="true" {...attrs}>
+  <use href={`#${shape.id}`} fill={fill}></use>
+</svg>

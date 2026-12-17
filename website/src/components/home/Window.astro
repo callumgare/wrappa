@@ -1,0 +1,266 @@
+---
+// A macOS-style window: a title bar and whatever's in the slot. Its chrome is measured from
+// macOS screenshots at 1x: a 28px title bar, 12px corners, 12px buttons 8px apart with darker
+// rims, a fine dark outline and separator, and a shadow strongest below.
+//
+// - `controls`: the close, minimise and zoom buttons (`buttons`), greyed dots as on a window
+//   in the background (`dots`, for a window that's only a picture), or none (a dialog).
+// - `live`: it can be the front (key) window, with the class `key`; any other live window has
+//   a greyed title bar, title and buttons, the buttons regaining their colour on hover.
+// - `resizable`: zones on every edge and corner except the top-left, to drag (Desktop.astro).
+// - `terminal`: dark, like Terminal's.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  title: string;
+  controls?: 'buttons' | 'dots' | 'none';
+  live?: boolean;
+  resizable?: boolean;
+  terminal?: boolean;
+  as?: 'section' | 'figure' | 'div';
+}
+
+const {
+  title,
+  controls = 'dots',
+  live = false,
+  resizable = false,
+  terminal = false,
+  as: Tag = 'figure',
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const buttons = [
+  { action: 'close', label: 'Close', colour: 'red', glyph: 'glyph-close' },
+  { action: 'minimise', label: 'Minimise', colour: 'yellow', glyph: 'glyph-minimise' },
+  { action: 'zoom', label: 'Zoom', colour: 'green', glyph: 'glyph-zoom' },
+];
+const edges = resizable ? ['n', 's', 'e', 'w', 'ne', 'se', 'sw'] : [];
+---
+
+<Tag class:list={['win', className, { live, terminal }]} {...attrs}>
+  <div class="bar">
+    {
+      controls === 'buttons' && (
+        <span class="lights">
+          {buttons.map((b) => (
+            <button type="button" class={b.colour} data-action={b.action} aria-label={b.label}>
+              <svg aria-hidden="true">
+                <use href={`#${b.glyph}`} />
+              </svg>
+            </button>
+          ))}
+        </span>
+      )
+    }
+    {
+      controls === 'dots' && (
+        <span class="lights dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      )
+    }
+    <span class="title">{title}</span>
+  </div>
+  <slot />
+  {edges.map((edge) => <div class="resize" data-edge={edge} />)}
+</Tag>
+
+<style>
+  .win {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+    background: var(--win);
+    border-radius: 12px;
+    box-shadow: var(--win-shadow-off);
+    transition: box-shadow 0.06s;
+  }
+  /* The outline dark mode adds, over everything in the window */
+  .win::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--win-border);
+    pointer-events: none;
+  }
+  .win.key {
+    box-shadow: var(--win-shadow);
+  }
+  /* Zooming, and unzooming: the frame eases to its new place */
+  .win.tween {
+    transition:
+      box-shadow 0.06s,
+      left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      height 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .bar {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    background: var(--win-bar);
+    border-bottom: 1px solid var(--bar-sep);
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .live .bar {
+    touch-action: none;
+  }
+  .title {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--title);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .lights {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+  }
+  .lights > * {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: default;
+  }
+  .lights svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+  }
+  .lights:hover svg,
+  .lights button:focus-visible svg {
+    opacity: 1;
+  }
+  .lights button:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 1px;
+  }
+  .red {
+    background: var(--light-r);
+    box-shadow: inset 0 0 0 0.75px var(--light-r-rim);
+    color: var(--light-r-glyph);
+  }
+  .yellow {
+    background: var(--light-b);
+    box-shadow: inset 0 0 0 0.75px var(--light-b-rim);
+    color: var(--light-b-glyph);
+  }
+  .green {
+    background: var(--light-g);
+    box-shadow: inset 0 0 0 0.75px var(--light-g-rim);
+    color: var(--light-g-glyph);
+  }
+  .dots i,
+  .live:not(.key) .lights:not(:hover) button {
+    background: var(--light-off);
+    box-shadow: inset 0 0 0 0.75px var(--light-off-rim);
+  }
+  .live:not(.key) .bar {
+    background: var(--bar-off);
+  }
+  .live:not(.key) .title {
+    color: var(--title-off);
+  }
+
+  .terminal {
+    background: var(--term);
+  }
+  .terminal .bar {
+    background: var(--term-bar);
+    border-bottom-color: var(--term-sep);
+  }
+  .terminal .title {
+    color: var(--term-title);
+  }
+  .terminal.live:not(.key) .bar {
+    background: var(--term-bar-off);
+  }
+  .terminal.live:not(.key) .title {
+    color: var(--term-title-off);
+  }
+
+  .resize {
+    position: absolute;
+    z-index: 6;
+    touch-action: none;
+  }
+  [data-edge='n'] {
+    top: 0;
+    left: 76px;
+    right: 12px;
+    height: 4px;
+    cursor: ns-resize;
+  }
+  [data-edge='s'] {
+    bottom: 0;
+    left: 12px;
+    right: 12px;
+    height: 6px;
+    cursor: ns-resize;
+  }
+  [data-edge='e'] {
+    top: 12px;
+    right: 0;
+    bottom: 12px;
+    width: 6px;
+    cursor: ew-resize;
+  }
+  [data-edge='w'] {
+    top: 28px;
+    left: 0;
+    bottom: 12px;
+    width: 6px;
+    cursor: ew-resize;
+  }
+  [data-edge='ne'] {
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    cursor: nesw-resize;
+  }
+  [data-edge='se'] {
+    bottom: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+  }
+  [data-edge='sw'] {
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nesw-resize;
+  }
+</style>

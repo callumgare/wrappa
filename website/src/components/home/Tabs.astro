@@ -1,0 +1,108 @@
+---
+// Files as tabs, one shown at a time: a tab for each of `tabs`, and its panel holding the
+// slot of the same name. The first is selected; the arrow keys move between them. A
+// script can select one with the element's `select(index)`.
+interface Props {
+  label: string;
+  tabs: { id: string; label: string }[];
+  /** The class of each panel, as the panel is what scrolls. */
+  panelClass?: string;
+}
+
+const { label, tabs, panelClass } = Astro.props;
+const panels = await Promise.all(tabs.map((tab) => Astro.slots.render(tab.id)));
+---
+
+<tab-group>
+  <div class="tabs" role="tablist" aria-label={label}>
+    {
+      tabs.map((tab, i) => (
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id={`${tab.id}-tab`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-controls={tab.id}
+          tabindex={i === 0 ? undefined : -1}>
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map((tab, i) => (
+      <div class:list={['panel', panelClass]} role="tabpanel" id={tab.id} aria-labelledby={`${tab.id}-tab`} hidden={i > 0}>
+        <Fragment set:html={panels[i]} />
+      </div>
+    ))
+  }
+</tab-group>
+
+<script>
+  class TabGroup extends HTMLElement {
+    tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    connectedCallback() {
+      this.tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => this.select(i));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          const next = (i + (e.key === 'ArrowRight' ? 1 : this.tabs.length - 1)) % this.tabs.length;
+          this.select(next);
+          this.tabs[next].focus();
+        });
+      });
+    }
+
+    select(index: number) {
+      this.tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    }
+  }
+  customElements.define('tab-group', TabGroup);
+</script>
+
+<style>
+  tab-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .tabs {
+    flex: none;
+    display: flex;
+    background: var(--panel);
+    border-bottom: 1px solid var(--bar-sep);
+  }
+  .tab {
+    min-height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-right: 1px solid var(--bar-sep);
+    background: transparent;
+    color: var(--muted);
+    font: 600 12.5px var(--mono);
+    cursor: pointer;
+  }
+  .tab[aria-selected='true'] {
+    margin-bottom: -1px;
+    background: var(--win);
+    color: var(--fg);
+    box-shadow: inset 0 2px 0 var(--btn);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: -2px;
+  }
+  .panel {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+// The Swift library: the build the CLI runs, from Swift, and the package's dependency on it.
+import Code from '../Code.astro';
+import Feature from '../Feature.astro';
+import Tabs from '../Tabs.astro';
+import Window from '../Window.astro';
+
+const build = `
+import Wrappa
+
+let wrappa = try Wrappa(configuration: .init())
+let file = folder.appending(path: "app.wap")
+let script = folder.appending(path: "stay-awake.sh")
+
+var request = BuildRequest(file: file)
+request.access = .init(paths: [script])
+request.destination = .init(app)
+
+try await wrappa.build(request) { event in
+  print(event.kind)
+}
+`;
+const manifest = `
+dependencies: [
+  .package(
+    url: "https://github.com/callumgare/wrappa",
+    branch: "main"
+  )
+],
+targets: [
+  .executableTarget(
+    name: "Builder",
+    dependencies: [
+      .product(name: "Wrappa", package: "wrappa")
+    ]
+  )
+]
+`;
+---
+
+<Feature title="Also available as a Swift package" links={[{ href: '/swift-api/', label: 'The Swift API' }]}>
+  <p>
+    The <code>wrappa</code> command is a thin front end to a Swift library, and the library can be used on its own. A Mac app can add the
+    package as a dependency to check, plan and build apps, and receive each build event as it happens.
+  </p>
+  <Window slot="visual" title="Swift" aria-label="Using wrappa as a Swift package" class="swift">
+    <Tabs
+      label="Files"
+      tabs={[
+        { id: 'swift-build', label: 'Build.swift' },
+        { id: 'swift-package', label: 'Package.swift' },
+      ]}>
+      <Code slot="swift-build" code={build} lang="swift" />
+      <Code slot="swift-package" code={manifest} lang="swift" />
+    </Tabs>
+  </Window>
+</Feature>
+
+<style>
+  .swift :global(pre) {
+    min-height: 300px;
+    font-size: 13px;
+  }
+</style>

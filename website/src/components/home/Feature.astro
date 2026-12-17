@@ -1,0 +1,77 @@
+---
+// A band below the hero: its words (the default slot) beside its picture (the slot
+// `visual`), the sides alternating from band to band, and links to read more under the words.
+interface Props {
+  title: string;
+  links: { href: string; label: string }[];
+}
+
+const { title, links } = Astro.props;
+---
+
+<section class="feature">
+  <div class="words">
+    <h2>{title}</h2>
+    <slot />
+    <p class="links">{links.map((link) => <a href={link.href}>{link.label} →</a>)}</p>
+  </div>
+  <div class="visual"><slot name="visual" /></div>
+</section>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+  }
+  .feature:nth-child(even) .words {
+    order: 2;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 3.4vw, 40px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .words :global(p) {
+    max-width: 48ch;
+    margin: 0 0 14px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .words :global(code) {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    color: var(--fg);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .links a {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--kw);
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+  .visual {
+    position: relative;
+    min-width: 0;
+  }
+  @media (max-width: 820px) {
+    .feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feature:nth-child(even) .words {
+      order: 0;
+    }
+  }
+</style>

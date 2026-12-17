@@ -252,15 +252,19 @@ Node (22 or later) and Xcode's toolchain:
    ([Keeping it current](#keeping-it-current)).
 
 What steps 2 to 5 write is git-ignored. `website/` holds by hand only its
-configuration, its scripts, the home page
-(`website/src/content/docs/index.md`) and the home page's demo app
-(`website/demo/`).
+configuration, its scripts, the home page and the home page's demo app
+(`website/demo/`). The home page is an Astro page,
+`website/src/pages/index.astro`, made of the components in
+`website/src/components/home/`. It's a Starlight page with no sidebar, so it
+has the site's header, search and theme.
 
 ### The demo app
 
-The home page's editor shows a three-line `.wap` file and the script it adds;
-`website/demo/` holds the same two files, and the page offers the app they
-build as a download (`/downloads/Demo.app.zip`). `Scripts/build-demo-app`
+The home page's editor shows a three-line `.wap` file and the script it adds.
+They're `website/demo/`'s two files, read as the site is built, and the page
+offers the app they build as a download (`/downloads/Demo.app.zip`). A site
+built without the download (`--no-demo-app`) leaves the download out of the
+page. `Scripts/build-demo-app`
 builds it with the `wrappa` CLI just built, signs it with a Developer ID
 (`--sign`), has Apple notarise it (`notarytool`), staples the ticket to it and
 zips it with `ditto`, so it opens on another Mac without Gatekeeper's warning.
