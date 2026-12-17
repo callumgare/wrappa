@@ -23,6 +23,21 @@ struct PrefixForm: WrappaInstruction {
   @Option(name: "delete") var delete = false
 
   func body(_ step: any StepContext) async throws {
+    // docs/extensions/extension-protocol.md § "The `lint` phase" - a handler lets unknowns
+    // pass, checking only what it can: in the module's own block, each form is its
+    // param, so it's checked for each use of WINE::PREFIX, when planned, rather than
+    // noted as unchecked on every lint of a file that uses the module
+    // (docs/modules/wine.md § "The prefix" - which form).
+    let slots = [_create, _pack, _unpack, _delete]
+    if step.phase == .lint, slots.contains(where: \.box.isUnknown) {
+      let known = zip(Forms.names, slots).filter { !$0.1.box.isUnknown && $0.1.wrappedValue }
+      guard known.count <= 1 else {
+        throw step.refuse(
+          "WINE::PREFIX takes exactly one of --create, --pack, --unpack and --delete, but was "
+            + "given \(known.map { "--\($0.0)" }.joined(separator: " and "))")
+      }
+      return
+    }
     let given = zip(Forms.names, [create, pack, unpack, delete]).filter(\.1).map { "--\($0.0)" }
     guard given.count == 1 else {
       throw step.refuse(

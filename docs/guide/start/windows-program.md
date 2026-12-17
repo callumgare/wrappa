@@ -109,12 +109,7 @@ build with `--target`:
 wrappa lint app.wap --target putty
 ```
 
-```text
-wine:77:3: note: PREFIX-FORM isn't checked: its handler can't check it without planning
-```
-
-The note is about the wine module's own file, and `lint` still succeeds.
-Then ask for the plan:
+It prints nothing when it finds nothing wrong. Then ask for the plan:
 
 ```sh
 wrappa plan app.wap --target putty

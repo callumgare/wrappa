@@ -1,0 +1,7 @@
+USE wine
+APP --default-id=com.example.wine-lint-prefix-two-forms
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create --pack
+  LAUNCH /usr/bin/true
+END

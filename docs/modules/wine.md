@@ -281,6 +281,8 @@ state `prefix` says which it is: `none`, `created` or `packed`.
     link `wineboot` made under `drive_c/users/` is replaced by an empty
     folder of its name, so a program still finds `Documents`.
 - **Which form**: exactly one of the four is given, or the plan fails.
+  It's checked for each use, where it's planned, `lint`'s plan included,
+  so `lint` notes nothing unchecked in the module's own block.
   `--create` of a prefix that's already `created` or `packed`, `--pack` or
   `--delete` of one that isn't `created`, and `--unpack` of one that isn't
   `packed`, fail the plan (`prefix-not-created`); so does each form before
