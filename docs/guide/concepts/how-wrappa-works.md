@@ -78,8 +78,8 @@ download first, the small script you keep editing last
 A `.wap` file can split its build into named *stages*, as a Dockerfile can.
 A stage can start from another (`STAGE game FROM engine`), and copy files
 from another (`ADD stage://engine/…`). The statements outside any stage are
-the file's own build. [Stages and `FROM`](../../wrapp/instructions.md#stage)
-has the details.
+the file's own build. [Stages and `FROM`](stages-and-from.md)
+explains them.
 
 ## Launching: opening the app
 

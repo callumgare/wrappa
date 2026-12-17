@@ -1,0 +1,26 @@
+# OpenTTD, the open-source transport game, with OpenGFX, its free base graphics.
+APP --name=OpenTTD --default-id=com.example.openttd
+
+# OpenTTD's settings, saved games, autosaves and screenshots, kept outside the
+# app so a rebuild keeps them.
+STORE data --key=com.example.openttd.data
+
+# OpenTTD, a universal app, from its disk image.
+ADD --checksum=sha256:7ca8c0dddd7dc4f26d66a5170af4bf094ed36440cf5641db564356c807308614 \
+    --unpack=OpenTTD.app \
+    https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-macos-universal.dmg \
+    Resources/OpenTTD.app
+
+# OpenGFX. The zip holds one tar, which OpenTTD reads as it is.
+ADD --checksum=sha256:928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 \
+    --unpack=opengfx-7.1.tar \
+    https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
+    Resources/opengfx-7.1.tar
+
+# Given its config file with -c, OpenTTD keeps the rest beside it, and reads
+# base sets from the baseset folder there. The first launch copies OpenGFX in.
+LAUNCH
+  RUN mkdir -p "${store.data}/baseset"
+  RUN [ -e "${store.data}/baseset/opengfx-7.1.tar" ] || cp Resources/opengfx-7.1.tar "${store.data}/baseset/"
+  RUN Resources/OpenTTD.app/Contents/MacOS/openttd -c "${store.data}/openttd.cfg"
+END

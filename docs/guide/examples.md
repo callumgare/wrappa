@@ -98,3 +98,141 @@ END
 ```sh
 wrappa build app.wap --target putty --out PuTTY.app
 ```
+
+## A DOS game you own, in DOSBox Staging
+
+A DOS game from your own copy, run by DOSBox Staging. Your game folder is
+an [input](../wrapp/input.md), `game/` beside the `.wap` file unless you
+give another. The build makes DOSBox Staging's settings with
+[`EDIT --ini`](../wrapp/instructions.md#edit). At launch, a store is
+mounted over the game's drive, so what the game writes, such as its saved
+games, is kept outside the app.
+
+<!-- example: examples/dosbox-staging/app.wap -->
+```dockerfile
+# A DOS game you own, in DOSBox Staging.
+APP --name="DOS Game" --default-id=com.example.dos-game
+
+# The folder holding your copy of the game: game/ beside this file, unless
+# you give another with --input game=<folder>.
+INPUT game --kind=host-relative-path --default=game
+
+# What the game writes, such as its saved games, kept outside the app.
+STORE saves --key=com.example.dos-game.saves
+
+# DOSBox Staging, a universal app, from its disk image.
+ADD --checksum=sha256:a016f04c25b0c27cc3dfa4165cd7242feb36d647fc9b3e4990ca83257d1012ad \
+    --unpack="DOSBox Staging.app" \
+    https://github.com/dosbox-staging/dosbox-staging/releases/download/v0.83.1/dosbox-staging-macOS-v0.83.1.dmg \
+    "Resources/DOSBox Staging.app"
+
+# The game's files, copied into the app.
+ADD ${input.game} Resources/game/
+
+# DOSBox Staging's settings, made in the build.
+EDIT Resources/dosbox.conf --create --ini=sdl.fullscreen=true --ini=dosbox.memsize=16
+
+# Drive C: is the game in the app, with the store mounted over it as an
+# overlay: what the game changes or writes goes to the store.
+LAUNCH
+  RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" \
+      --noprimaryconf --conf Resources/dosbox.conf \
+      -c "mount c \"$(pwd)/Resources/game\"" \
+      -c "mount c \"${store.saves}\" -t overlay" \
+      -c "c:"
+END
+```
+
+```sh
+wrappa build app.wap --out "DOS Game.app" --allow-path game
+```
+
+Put your game's files in `game/` first, or give its folder with
+`--input game=<folder>` instead of `--allow-path game`. The app opens at
+DOSBox Staging's `C:\>` prompt, where you type the game's command to start
+it. The folder and its
+README are in [examples/dosbox-staging/](../../examples/dosbox-staging/).
+
+## OpenTTD with OpenGFX
+
+The open-source transport game, with OpenGFX, its free base graphics,
+both from OpenTTD's own CDN. OpenTTD's settings and saved games are kept in
+a [store](../wrapp/stores.md), and the first launch copies OpenGFX into it,
+where OpenTTD reads base graphics.
+
+<!-- example: examples/openttd/app.wap -->
+```dockerfile
+# OpenTTD, the open-source transport game, with OpenGFX, its free base graphics.
+APP --name=OpenTTD --default-id=com.example.openttd
+
+# OpenTTD's settings, saved games, autosaves and screenshots, kept outside the
+# app so a rebuild keeps them.
+STORE data --key=com.example.openttd.data
+
+# OpenTTD, a universal app, from its disk image.
+ADD --checksum=sha256:7ca8c0dddd7dc4f26d66a5170af4bf094ed36440cf5641db564356c807308614 \
+    --unpack=OpenTTD.app \
+    https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-macos-universal.dmg \
+    Resources/OpenTTD.app
+
+# OpenGFX. The zip holds one tar, which OpenTTD reads as it is.
+ADD --checksum=sha256:928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 \
+    --unpack=opengfx-7.1.tar \
+    https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
+    Resources/opengfx-7.1.tar
+
+# Given its config file with -c, OpenTTD keeps the rest beside it, and reads
+# base sets from the baseset folder there. The first launch copies OpenGFX in.
+LAUNCH
+  RUN mkdir -p "${store.data}/baseset"
+  RUN [ -e "${store.data}/baseset/opengfx-7.1.tar" ] || cp Resources/opengfx-7.1.tar "${store.data}/baseset/"
+  RUN Resources/OpenTTD.app/Contents/MacOS/openttd -c "${store.data}/openttd.cfg"
+END
+```
+
+```sh
+wrappa build app.wap --out OpenTTD.app
+```
+
+## Notepad++ from its installer
+
+The Windows text editor, installed by running its own installer silently
+at build time, through the [wine module](../modules/wine.md). Its settings
+folder is linked to a store, so a rebuild keeps them. How well it runs
+under wrappa's Wine builds isn't checked. For the steps, see
+[Install a Windows program from its installer or discs](how-to/windows-installer.md).
+
+<!-- example: examples/notepad-plus-plus/app.wap -->
+```dockerfile
+# Notepad++, the Windows text editor, installed by its own installer, as a Mac
+# app through the wine module. Its settings folder is kept in a store between
+# launches and rebuilds.
+USE wine
+
+STORE settings --key=com.example.notepad-plus-plus.settings
+
+STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+
+  # The installer, run silently (/S), as a build never stops to ask anything.
+  ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
+      https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
+      "C:\setup\npp-installer.exe"
+  RUN wine 'C:\setup\npp-installer.exe' /S
+
+  ON BUILD END
+    RUN rm -rf SharedSupport/wine-prefix/drive_c/setup
+  END
+
+  APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
+
+  LAUNCH
+    RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
+        wine 'C:\Program Files\Notepad++\notepad++.exe'
+  END
+END
+```
+
+```sh
+wrappa build app.wap --target notepad-plus-plus --out Notepad++.app
+```

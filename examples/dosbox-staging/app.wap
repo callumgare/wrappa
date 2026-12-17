@@ -1,0 +1,31 @@
+# A DOS game you own, in DOSBox Staging.
+APP --name="DOS Game" --default-id=com.example.dos-game
+
+# The folder holding your copy of the game: game/ beside this file, unless
+# you give another with --input game=<folder>.
+INPUT game --kind=host-relative-path --default=game
+
+# What the game writes, such as its saved games, kept outside the app.
+STORE saves --key=com.example.dos-game.saves
+
+# DOSBox Staging, a universal app, from its disk image.
+ADD --checksum=sha256:a016f04c25b0c27cc3dfa4165cd7242feb36d647fc9b3e4990ca83257d1012ad \
+    --unpack="DOSBox Staging.app" \
+    https://github.com/dosbox-staging/dosbox-staging/releases/download/v0.83.1/dosbox-staging-macOS-v0.83.1.dmg \
+    "Resources/DOSBox Staging.app"
+
+# The game's files, copied into the app.
+ADD ${input.game} Resources/game/
+
+# DOSBox Staging's settings, made in the build.
+EDIT Resources/dosbox.conf --create --ini=sdl.fullscreen=true --ini=dosbox.memsize=16
+
+# Drive C: is the game in the app, with the store mounted over it as an
+# overlay: what the game changes or writes goes to the store.
+LAUNCH
+  RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" \
+      --noprimaryconf --conf Resources/dosbox.conf \
+      -c "mount c \"$(pwd)/Resources/game\"" \
+      -c "mount c \"${store.saves}\" -t overlay" \
+      -c "c:"
+END
