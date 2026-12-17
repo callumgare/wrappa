@@ -34,9 +34,13 @@ public struct App: WrappaInstruction {
       }
       program = normalized
     }
-    // `wrappa` isn't an id: it would share the folders wrappa keeps stores shared by key in.
-    if defaultID == "wrappa" {
-      throw step.refuse("wrappa can't be an app's id")
+    // `wrappa` isn't an id, in any case: it would share the folders wrappa keeps stores
+    // shared by key in (docs/wrapp/instructions.md § "APP").
+    if let defaultID, defaultID.lowercased() == "wrappa" {
+      throw core.problem(
+        "reserved-app-id",
+        "APP --default-id=\(defaultID): `wrappa` can't be an app's id, as it would share the "
+          + "folders wrappa keeps stores shared by key in")
     }
     // An icon outside the app is read only if it's allowed, as an ADD's source is
     // (docs/wrapp/instructions.md § "APP").

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"APP\" - `wrappa` isn't an app's id, in any case: an APP giving it fails lint at the APP",
+    "docs/check-ids.md § \"`reserved-app-id`\""
+  ],
+  "about": "lint fails an APP --default-id of wrappa, in any case, at its APP. An id that only holds the word wrappa passes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

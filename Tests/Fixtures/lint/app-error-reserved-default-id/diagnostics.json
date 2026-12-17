@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "reserved-app-id", "at": {"line": 1}},
+  {"check": "reserved-app-id", "at": {"line": 2}}
+]}

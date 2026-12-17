@@ -1,0 +1,4 @@
+APP --default-id=com.example.stay-awake
+LAUNCH
+  RUN /usr/bin/true
+END

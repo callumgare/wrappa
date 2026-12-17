@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"APP\" - `wrappa` isn't an app's id, in any case: the caller giving it fails the plan",
+    "docs/check-ids.md § \"`reserved-app-id`\""
+  ],
+  "about": "The caller's app id Wrappa fails the plan with reserved-app-id, though APP gives an id of its own: the caller's would win.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "Wrappa", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

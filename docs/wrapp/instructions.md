@@ -425,9 +425,12 @@ APP --executable=MacOS/my-launcher \
   gives none.
   - **The caller's id always wins** (`wrappa build --app-id`).
   - **With neither, the build fails** rather than name an app by accident.
-  - **`wrappa` isn't one**, as it would share the folders wrappa keeps
-    stores shared by key in ([stores.md § "Where each lives"](stores.md#where-each-lives)).
-    It isn't a reverse-DNS bundle id anyway.
+  - **`wrappa` isn't one**, in any case (`Wrappa` too), whether it's given
+    by `--default-id` or by the caller, as it would share the folders wrappa
+    keeps stores shared by key in ([stores.md § "Where each lives"](stores.md#where-each-lives)).
+    It isn't a reverse-DNS bundle id anyway. An `APP` giving it fails `lint`
+    and the plan at the `APP`; the caller giving it fails the plan, so a
+    build fails before its first step.
 - **`--entitlement=<key>`** gives the app an entitlement, set to `true`,
   as many as needed: what the hardened runtime otherwise refuses, such as
   Wine's need to write code into memory
@@ -515,6 +518,7 @@ APP --executable=MacOS/my-launcher \
 | Check id | When |
 | --- | --- |
 | `no-app-id` | The app has no id: neither the caller's nor `--default-id`. |
+| `reserved-app-id` | The app's id is `wrappa`, the caller's or `--default-id`. |
 | `path-not-allowed` | An icon outside the app isn't allowed. |
 | `app-store-needs-executable` | `--store` is given on an `APP` with no `--executable`. |
 | `app-store-session` | `--store` names a session store. |

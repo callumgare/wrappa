@@ -1690,6 +1690,35 @@ $ wrappa build app.wap --out "Stay Awake.app"
 error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
 ```
 
+## `reserved-app-id`
+
+An app whose id is `wrappa`, in any case: it would share the folders wrappa keeps stores shared by key in ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
+
+Reported at the `APP` by `lint`, `plan` and `build` when `APP --default-id` gives it; and by `plan` and `build`, before the first step, when the caller's id (`--app-id`) does.
+
+<!-- expect: reserved-app-id -->
+```dockerfile
+APP --name="Stay Awake" --default-id=wrappa
+LAUNCH
+  RUN /usr/bin/caffeinate -d
+END
+```
+
+The fix: give the app a reverse-DNS id of its own.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH
+  RUN /usr/bin/caffeinate -d
+END
+```
+
+```sh
+$ wrappa build app.wap --app-id Wrappa --out "Stay Awake.app"
+error[reserved-app-id]: the build's app id `Wrappa` is refused: `wrappa` can't be an app's id, as it would share the folders wrappa keeps stores shared by key in
+```
+
 ## `no-launch`
 
 A target that reaches no `LAUNCH` and has no `APP --executable`.

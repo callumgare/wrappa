@@ -1,0 +1,6 @@
+APP --default-id=wrappa
+APP --default-id=WrAppa
+APP --default-id=com.example.wrappa
+LAUNCH
+  RUN /usr/bin/true
+END

@@ -332,6 +332,14 @@ struct Planning {
           message: "the app's executable is \(executable) (APP --executable), so nothing would "
             + "run its LAUNCH: give one or the other", location: launch.at))
     }
+    // docs/wrapp/instructions.md § "APP" - `wrappa` isn't an app's id, the caller's included.
+    if let id = request.appID, id.lowercased() == "wrappa" {
+      problems.append(
+        Problem(
+          check: "reserved-app-id",
+          message: "the build's app id `\(id)` is refused: `wrappa` can't be an app's id, as it "
+            + "would share the folders wrappa keeps stores shared by key in", location: nil))
+    }
     recordStoresRead()
     if !problems.isEmpty {
       throw PlanningFailed(problems: problems, warnings: Self.once(warnings))

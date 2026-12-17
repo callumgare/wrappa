@@ -79,6 +79,25 @@ private func appFolder(_ text: String) throws -> URL {
     #expect(!built.errorOutput.contains("#1"))
   }
 
+  /// @see docs/check-ids.md § "`reserved-app-id`"
+  /// @see docs/wrapp/instructions.md § "APP" - `wrappa` isn't an app's id, in any case,
+  /// the caller's included: a build fails before its first step.
+  @Test func theCallersIDWrappaIsRefusedBeforeTheFirstStep() throws {
+    let folder = try appFolder(
+      "APP --default-id=com.example.stay-awake\nRUN /usr/bin/true\nLAUNCH MacOS/x\n")
+    defer { removeFolder(folder) }
+    let built = try runWrappa(
+      ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--progress", "plain"],
+      in: folder)
+    #expect(built.status == 1)
+    #expect(
+      built.errorOutput.hasSuffix(
+        "error[reserved-app-id]: the build's app id `Wrappa` is refused: `wrappa` can't be an "
+          + "app's id, as it would share the folders wrappa keeps stores shared by key in\n"),
+      "\(built.errorOutput)")
+    #expect(!built.errorOutput.contains("#1"))
+  }
+
   /// A failure that isn't a problem in a `.wap` file has no id.
   @Test func aFailedStepHasNoID() throws {
     let folder = try appFolder(
