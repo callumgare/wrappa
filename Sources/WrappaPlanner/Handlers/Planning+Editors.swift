@@ -98,6 +98,29 @@ extension Planning {
     return chosen.first
   }
 
+  /// An `EDIT`'s target: as written, a path in the app normalized, or the editor's default
+  /// one. Nil when there's none or it isn't a path, which is reported.
+  private mutating func editorTarget(
+    _ written: JSONValue?, _ registration: Registration, at: SourceLocation
+  ) -> JSONValue? {
+    guard let written else {
+      if let defaultTarget = registration.defaultTarget { return .string(defaultTarget) }
+      problems.append(
+        Problem(
+          check: "wrong-argument-count",
+          message: "EDIT needs its target: the editor \(registration.by) has no default target",
+          location: at))
+      return nil
+    }
+    guard let text = written.stringValue, !text.contains("://") else { return written }
+    do {
+      return .string(try AppPath.normalize(text))
+    } catch {
+      problems.append(Problem(check: "wrong-kind", message: "\(error)", location: at))
+      return nil
+    }
+  }
+
   /// An `EDIT` of a registered editor's options: its target, or the editor's default one,
   /// shown as its argument; the editor asked `describe` and its steps planned, part of
   /// the step. Nil when that fails, which is reported; in lint, where lint's walk asked
@@ -113,27 +136,8 @@ extension Planning {
     else { return failed ? .some(nil) : nil }
     let registration = registrations[index]
     let at = bound.syntax.location
-    var target: JSONValue
-    if let written = planned.use.arguments.first {
-      target = written
-      if let text = written.stringValue, !text.contains("://") {
-        do {
-          target = .string(try AppPath.normalize(text))
-        } catch {
-          problems.append(Problem(check: "wrong-kind", message: "\(error)", location: at))
-          return .some(nil)
-        }
-      }
-    } else if let defaultTarget = registration.defaultTarget {
-      target = .string(defaultTarget)
-    } else {
-      problems.append(
-        Problem(
-          check: "wrong-argument-count",
-          message: "EDIT needs its target: the editor \(registration.by) has no default target",
-          location: at))
-      return .some(nil)
-    }
+    guard let target = editorTarget(planned.use.arguments.first, registration, at: at)
+    else { return .some(nil) }
     planned.use.arguments = [target]
     planned.arguments = [planned.arguments.first ?? at]
     // What follows each option's = is the editor's to read, as text, in the order written.
