@@ -253,6 +253,10 @@ generate() {
     fi
     print -r -- "    return names"
     print -r -- "  }"
+    print
+    print -r -- "  /// The core modules wrappa ships, without those only tests have: the names a message"
+    print -r -- "  /// lists (docs/check-ids.md § \"\`unknown-module\`\")."
+    print -r -- "  package static let shipped: Set<String> = [${(j:, :)${(@qqq)core_names}}]"
     print -r -- "}"
   } >$out/$names_file
 }

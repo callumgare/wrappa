@@ -71,7 +71,7 @@ A module is a file outside the app, so a build reads it only when you let
 it. Without that, `lint` stops at the `USE`:
 
 ```text
-app.wap:2:5: error: the module /Users/you/games/modules/scummvm.wap is outside the app, and nothing allows reading it: allow its folder (--allow-path), or pin it with --checksum
+app.wap:2:5: error[path-not-allowed]: the module /Users/you/games/modules/scummvm.wap is outside the app, and nothing allows reading it: allow its folder (--allow-path), or pin it with --checksum
 ```
 
 Either allow the module's folder when you lint, plan and build:

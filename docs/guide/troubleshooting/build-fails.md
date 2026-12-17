@@ -9,7 +9,7 @@ A problem in the `.wap` file is reported at its place, as
 `file:line:column: error:` and the reason:
 
 ```text
-app.wap:2:1: error: CMD isn't an instruction wrappa knows
+app.wap:2:1: error[unknown-instruction]: CMD isn't an instruction wrappa knows
 ```
 
 Every problem also has a *check id*, such as `unknown-instruction`. The CLI
@@ -33,7 +33,7 @@ find a problem that only running a step shows, such as a command that fails.
 ## "is outside the app, and nothing allows reading it"
 
 ```text
-app.wap:4:1: error: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:4:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 ```
 
 **A build reads only the files you allow, even the ones beside the `.wap`
@@ -111,7 +111,7 @@ ran. `wrappa plan` prints every step without running any.
 A `RUN` names a program the build can't find:
 
 ```text
-app.wap:2:1: error: stay-awake: stay-awake isn't on the search path (/usr/bin:/bin:…)
+app.wap:2:1: error[program-not-found]: stay-awake: stay-awake isn't on the search path (/usr/bin:/bin:…)
 ```
 
 Name a program in the app by its path from `Contents/`, as in
@@ -121,7 +121,7 @@ Name a program in the app by its path from `Contents/`, as in
 ## "is one of Apple's developer tools"
 
 ```text
-app.wap:1:1: error: git is one of Apple's developer tools, which needs Xcode's Command Line Tools, and this Mac has none
+app.wap:1:1: error[needs-command-line-tools]: git is one of Apple's developer tools, which needs Xcode's Command Line Tools, and this Mac has none
 ```
 
 On a Mac without Xcode or its Command Line Tools, `git` and `python3` in

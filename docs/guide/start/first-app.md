@@ -72,7 +72,7 @@ wrappa lint app.wap
 wrappa refuses:
 
 ```text
-app.wap:3:1: error: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:3:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 ```
 
 That's expected. A build reads only the files you allow, even ones beside the

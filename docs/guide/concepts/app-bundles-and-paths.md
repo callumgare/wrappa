@@ -100,7 +100,7 @@ ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a9083
 fails like this:
 
 ```text
-app.wap:2:61: error: wine://C:\Program Files\PuTTY\putty.exe: nothing registers the path scheme wine:// here; a path with a scheme is that scheme's, registered above it with REGISTER PATH-SCHEME
+app.wap:2:61: error[undeclared-name]: wine://C:\Program Files\PuTTY\putty.exe: nothing registers the path scheme wine:// here; a path with a scheme is that scheme's, registered above it with REGISTER PATH-SCHEME
 ```
 
 The fix is a `USE wine` above it, as the PuTTY example starts with

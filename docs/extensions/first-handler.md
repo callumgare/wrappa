@@ -150,7 +150,7 @@ wrappa lint app.wap
 wrappa refuses:
 
 ```text
-app.wap:2:35: error: the handler /Users/you/first-handler/awake/tools/write-script is outside the app, and nothing allows reading it: allow its folder (--allow-path), or pin it with --checksum
+app.wap:2:35: error[path-not-allowed]: the handler /Users/you/first-handler/awake/tools/write-script is outside the app, and nothing allows reading it: allow its folder (--allow-path), or pin it with --checksum
 app.wap:4:1: note: WRITE-SCRIPT isn't checked: its REGISTER failed
 ```
 
@@ -171,7 +171,7 @@ statement is `WRITE-SCRIPT MacOS/awake.sh`, and lint again. wrappa reports
 the refusal our `body` throws:
 
 ```text
-app.wap:4:1: error: the handler /Users/you/first-handler/awake/tools/write-script refused describe: WRITE-SCRIPT needs at least one line for the script
+app.wap:4:1: error[refused]: the handler /Users/you/first-handler/awake/tools/write-script refused describe: WRITE-SCRIPT needs at least one line for the script
 ```
 
 Some mistakes never reach `body`. Put the lines back, then give it an
@@ -179,7 +179,7 @@ option it doesn't declare: `WRITE-SCRIPT --mode=755 MacOS/awake.sh \`.
 wrappa refuses from what the program declared:
 
 ```text
-app.wap:4:14: error: WRITE-SCRIPT has no option --mode
+app.wap:4:14: error[unknown-option]: WRITE-SCRIPT has no option --mode
 ```
 
 Take `--mode=755` out again before going on.

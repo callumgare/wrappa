@@ -107,7 +107,7 @@ LAUNCH ${const.tool} ${const.flag}
 ```
 
 ```text
-app.wap:6:3: error: state.flag isn't declared here
+app.wap:6:3: error[undeclared-name]: state.flag isn't declared here
 ```
 
 `SET` changes only a state, so it looks for `state.flag` and finds none.

@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import WrappaCoreModules
 import WrappaExtensionKit
+import WrappaPlanner
 import WrappaRosetta
 import WrappaTestSupport
 import WrappaWine
@@ -133,6 +134,14 @@ import WrappaWine
       #expect(error.problems.map(\.check) == ["unknown-module"])
       #expect(error.problems.first?.message.contains("doesn't include") == true)
     }
+  }
+
+  /// A name of no core module lists those wrappa ships, never one only tests have.
+  /// @see docs/check-ids.md § "`unknown-module`"
+  @Test func aNameOfNoCoreModuleListsTheShippedOnes() {
+    let message = CoreModuleNames.notImported("rossetta", at: nil).message
+    #expect(message.contains("(wrappa's are rosetta, wine)"))
+    #expect(!message.contains("testcore"))
   }
 
   /// A core module brings those it uses, each once.

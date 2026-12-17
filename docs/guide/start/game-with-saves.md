@@ -48,7 +48,7 @@ wrappa lint app.wap
 wrappa refuses:
 
 ```text
-app.wap:3:1: error: https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
+app.wap:3:1: error[request-not-allowed]: https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
 ```
 
 A build reaches only the network you allow, just as it reads only the files

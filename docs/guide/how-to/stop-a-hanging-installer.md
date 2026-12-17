@@ -111,7 +111,7 @@ RUN --monitor-process=stuck wine 'C:\setup\npp-installer.exe' /S
 ```
 
 ```text
-app.wap:6:3: error: RUN --monitor-process=stuck: the flag gives stuck one process, and stuck takes none, being armed already
+app.wap:6:3: error[not-a-process-signal]: RUN --monitor-process=stuck: the flag gives stuck one process, and stuck takes none, being armed already
 ```
 
 `lint` reports it only once it plans the stage, so check a stage with

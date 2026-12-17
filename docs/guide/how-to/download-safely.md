@@ -35,7 +35,7 @@ The checksum also allows the build to request the URL. A URL with no
 checksum, and nothing else allowing it, fails `lint`:
 
 ```text
-app.wap:2:1: error: https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
+app.wap:2:1: error[request-not-allowed]: https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
 ```
 
 Allowing the URL with `--allow-net-req` works too. The file is then
@@ -73,7 +73,7 @@ A mirror's file is used only if it matches the checksum, so `--mirror`
 needs `--checksum`. Without one, `lint` fails:
 
 ```text
-app.wap:2:1: error: ADD --mirror needs --checksum: the checksum is what makes another URL safe
+app.wap:2:1: error[mirror-without-checksum]: ADD --mirror needs --checksum: the checksum is what makes another URL safe
 ```
 
 The step fails only when every URL has failed, and its error lists each URL
@@ -86,7 +86,7 @@ in `/`, it names no file, so give the destination a file name. A
 destination ending in `/` fails `lint` (`download-needs-a-name`):
 
 ```text
-app.wap:2:1: error: https://downloads.scummvm.org/frs/scummvm/2026.4.0/ names no file, so ADD's destination must: Resources/ ends in /
+app.wap:2:1: error[download-needs-a-name]: https://downloads.scummvm.org/frs/scummvm/2026.4.0/ names no file, so ADD's destination must: Resources/ ends in /
 ```
 
 ## Rebuilds download nothing

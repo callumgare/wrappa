@@ -65,7 +65,7 @@ from the launch, as above, and never from a build step. A build step that
 mounts one fails `lint`:
 
 ```text
-app.wap:3:1: error: saves is a kept store, which a build never reaches: what's kept is the person's, and a launch seeds it; a build's own data goes in a cache or session store
+app.wap:3:1: error[kept-store-in-build]: saves is a kept store, which a build never reaches: what's kept is the person's, and a launch seeds it; a build's own data goes in a cache or session store
 ```
 
 ## A complete example

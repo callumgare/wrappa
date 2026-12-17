@@ -1,0 +1,5 @@
+USE wine
+APP --default-id=com.example.wine-plan-windows-source
+
+ADD wine://C:\setup.exe Resources/setup.exe
+LAUNCH /usr/bin/true

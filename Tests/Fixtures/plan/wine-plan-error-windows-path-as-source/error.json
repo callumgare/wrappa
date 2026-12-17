@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"check": "wrong-kind", "at": {"file": "app.wap", "line": 4}}], "message-contains": ["a path in the app", "RUN cp"], "message-lacks": ["outside the app"]}

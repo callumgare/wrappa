@@ -11,4 +11,8 @@ package enum CoreModuleNames {
     #endif
     return names
   }
+
+  /// The core modules wrappa ships, without those only tests have: the names a message
+  /// lists (docs/check-ids.md § "`unknown-module`").
+  package static let shipped: Set<String> = ["rosetta", "wine"]
 }

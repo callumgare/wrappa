@@ -25,7 +25,7 @@ at its line. It changes nothing on your Mac. It checks names in every branch,
 so a misspelt name in a stage you aren't building still shows up.
 
 ```text
-app.wap:3:1: error: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:3:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 ```
 
 ## Planning: `wrappa plan`
@@ -99,7 +99,7 @@ If the launch fails, the app shows an error window and keeps a log
 A build that doesn't know the app's id stops before running anything:
 
 ```text
-error: the app has no id: give it one with APP --default-id, or the build's app id
+error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
 ```
 
 Every Mac app needs an id. Give it one in the `.wap` file with

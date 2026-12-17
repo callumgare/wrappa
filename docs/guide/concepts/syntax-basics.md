@@ -74,7 +74,7 @@ STATE foo={bar: 4}
 gives this error:
 
 ```text
-app.wap:1:7: error: `foo={bar:` is one word: an `=` needs a space on each side to give STATE a value, as in `STATE name = value`.
+app.wap:1:7: error[equals-without-spaces]: `foo={bar:` is one word: an `=` needs a space on each side to give STATE a value, as in `STATE name = value`.
 ```
 
 After `=`, and after `IF`, you write an expression without `${…}`:
@@ -88,7 +88,7 @@ one with braces needs the `$$`: `$${HOME}`. Outside a `RUN` command, a lone
 `$` is an error:
 
 ```text
-app.wap:2:7: error: A `$` here must start `${…}`, which reads a value, or be written `$$` for a `$` itself.
+app.wap:2:7: error[bad-dollar]: A `$` here must start `${…}`, which reads a value, or be written `$$` for a `$` itself.
 ```
 
 ## Names after `AS`

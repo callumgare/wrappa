@@ -16,7 +16,7 @@ extension CoreModuleNames {
     return Problem(
       check: "unknown-module",
       message: "there's no core module \(name) (wrappa's are "
-        + all.sorted().joined(separator: ", ") + "): a module's file is written ./\(name)",
+        + shipped.sorted().joined(separator: ", ") + "): a module's file is written ./\(name)",
       location: location)
   }
 }

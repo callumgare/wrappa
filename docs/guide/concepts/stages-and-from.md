@@ -99,7 +99,7 @@ A file whose statements are all inside stages has nothing to build by
 default. `wrappa plan app.wap` on the first example on this page says so:
 
 ```text
-error: the top level has no steps to build: give a --target, one of its stages
+error[nothing-to-build]: the top level has no steps to build: give a --target, one of its stages
 ```
 
 Give `--target bass`, or add top-level steps that copy from the stages, as

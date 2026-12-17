@@ -48,7 +48,7 @@ A launch's `ROSETTA::REQUIRE` needs a build's to come before it. Without
 one, `wrappa plan` fails:
 
 ```text
-app.wap:5:3: error: ROSETTA::REQUIRE in a launch needs the Rosetta helper in the app, and no ROSETTA::REQUIRE in the build comes before the launch to put it there: add one to the build, before the steps that run x86_64 code
+app.wap:5:3: error[rosetta-helper-missing]: ROSETTA::REQUIRE in a launch needs the Rosetta helper in the app, and no ROSETTA::REQUIRE in the build comes before the launch to put it there: add one to the build, before the steps that run x86_64 code
 ```
 
 ## What the person opening the app sees

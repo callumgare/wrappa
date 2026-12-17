@@ -97,7 +97,7 @@ END
 ```
 
 ```text
-app.wap:3:10: error: store.saves is read only in a LAUNCH block: a build step mounts a store instead (--mount=type=store,…)
+app.wap:3:10: error[wrong-context]: store.saves is read only in a LAUNCH block: a build step mounts a store instead (--mount=type=store,…)
 ```
 
 Read `${store.saves}` in a `LAUNCH` block, as

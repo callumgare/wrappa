@@ -39,14 +39,14 @@ given before the build starts, and wrappa never asks for one as it runs.
 If you leave the input out, `wrappa plan` says where it's needed:
 
 ```text
-app.wap:14:7: error: input.game is read here, but nothing gives it a value: give it with --input game=<value>, or give its INPUT a --default
+app.wap:14:7: error[missing-input]: input.game is read here, but nothing gives it a value: give it with --input game=<value>, or give its INPUT a --default
 ```
 
 A path that isn't there fails at the `INPUT`, and a misspelt name is
 caught too:
 
 ```text
-error: --input gmae is given, but the .wap file declares no INPUT gmae: it declares game
+error[undeclared-input]: --input gmae is given, but the .wap file declares no INPUT gmae: it declares game
 ```
 
 ## Allow files beside the `.wap` file
@@ -61,7 +61,7 @@ wrappa build app.wap --out "DOS Game.app" --allow-path dosbox.conf
 Without it, `ADD dosbox.conf …` fails before anything is built:
 
 ```text
-app.wap:17:1: error: /Users/you/dos-game/dosbox.conf is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:17:1: error[path-not-allowed]: /Users/you/dos-game/dosbox.conf is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 ```
 
 Like an input's path, a relative `--allow-path` is from the folder you run

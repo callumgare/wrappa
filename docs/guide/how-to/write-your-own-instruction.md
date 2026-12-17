@@ -51,7 +51,7 @@ ADD-GAME "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bas
 A parameter with no default must be given. Leaving one out fails `lint`:
 
 ```text
-app.wap:21:1: error: ADD-GAME needs --checksum
+app.wap:21:1: error[missing-option]: ADD-GAME needs --checksum
 ```
 
 ## 3. Return a handle, if callers need one

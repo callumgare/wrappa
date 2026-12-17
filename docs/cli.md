@@ -46,7 +46,7 @@ one: the script is outside the app, and nothing lets the build read it.
 
 ```text
 $ wrappa lint app.wap
-app.wap:4:1: error: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:4:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 $ wrappa lint app.wap --allow-path stay-awake.sh
 $
 ```

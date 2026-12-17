@@ -68,7 +68,7 @@ END
 If a `LAUNCH` block edits a file in the app instead (`EDIT Resources/scummvm.ini …`), `wrappa lint` refuses it:
 
 ```text
-app.wap:4:3: error: EDIT Resources/scummvm.ini: it's in the app, which is never written to once built: at launch, EDIT edits a file in one of the launch's stores (${store.<name>}/…), seeded from the app's by a step
+app.wap:4:3: error[launch-writes-app]: EDIT Resources/scummvm.ini: it's in the app, which is never written to once built: at launch, EDIT edits a file in one of the launch's stores (${store.<name>}/…), seeded from the app's by a step
 ```
 
 ## Change Windows registry settings

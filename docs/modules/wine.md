@@ -695,6 +695,15 @@ END
   letter through the module's `drives` state, which `WINE::DRIVE` sets, so
   `D:\…` resolves from the line after it
   ([extensions/extension-protocol.md § "A path scheme that resolves from a state"](../extensions/extension-protocol.md#a-path-scheme-that-resolves-from-a-state)).
+- **It's a path in the app, so it's taken only where one is**
+  ([extensions/extension-points.md § "Resolving"](../extensions/extension-points.md#resolving)).
+  Where something is read from (`ADD`'s source, a `bind` mount's
+  `source=`), a Windows path in the app fails the plan (`wrong-kind`), at
+  the top level as in a stage, rather than being read as a file of the
+  Mac's. A file already in the prefix is copied with `RUN cp`, and one in
+  another stage's prefix is read with `stage://<stage>/SharedSupport/wine-prefix/drive_c/…`.
+  A letter whose drive is a folder of the Mac's is read from as that
+  folder.
 - **In a `LAUNCH` block, only the module's own slots take one**, as a
   launch is planned at build but runs when the prefix is the attached
   image: the runner's command, `wine::link`'s `target=`, and `WINE::DRIVE`'s

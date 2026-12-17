@@ -130,7 +130,7 @@ END
 ```
 
 ```text
-app.wap:6:5: error: SET isn't taken in a build's ON body: it's taken in the top level, a stage, a REGISTER block, ON BUILD END's body, a LAUNCH block, a launch's ON body.
+app.wap:6:5: error[wrong-context]: SET isn't taken in a build's ON body: it's taken in the top level, a stage, a REGISTER block, ON BUILD END's body, a LAUNCH block, a launch's ON body.
 ```
 
 Trigger a signal there instead, and let whoever runs the build follow it.

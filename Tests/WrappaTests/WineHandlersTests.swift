@@ -45,17 +45,47 @@ import WrappaTestSupport
       ] as WrappaExtensionKit.JSONValue)
     let scheme = WineScheme()
     #expect(
-      try await scheme.resolve(#"D:\setup.exe"#, use: .source, context: context)
+      try await scheme.resolve(#"D:\setup.exe"#, use: .app, context: context)
         == .path("SharedSupport/discs/disc-1/setup.exe"))
     for path in [#"C:\notes.txt"#, #"E:\setup.exe"#] {
       do {
-        _ = try await scheme.resolve(path, use: .source, context: context)
+        _ = try await scheme.resolve(path, use: .app, context: context)
         Issue.record("\(path) resolved once the prefix was packed")
       } catch let refusal as CoreRefusal {
         #expect(refusal.check == "prefix-not-created")
         #expect(refusal.message.contains("the build's end"), "\(refusal.message)")
       }
     }
+  }
+
+  /// A Windows path where something is read from: one in the app is refused, never
+  /// answered as a plain path that wrappa would read in the `.wap` file's folder; one on a
+  /// drive at a folder of the Mac's is read from that folder.
+  /// @see docs/modules/wine.md § "Windows paths" - it's a path in the app, so taken only where one is
+  @Test func aWindowsPathInTheAppIsRefusedWhereSomethingIsReadFrom() async throws {
+    let context = RequestContext(
+      [
+        "states": [
+          "prefix": "created",
+          "drives": ["d": "SharedSupport/discs/disc-1", "e": "/Volumes/Installer"],
+        ]
+      ] as WrappaExtensionKit.JSONValue)
+    let scheme = WineScheme()
+    for path in [#"wine://C:\setup.exe"#, #"D:\setup.exe"#] {
+      do {
+        _ = try await scheme.resolve(path, use: .source, context: context)
+        Issue.record("\(path) resolved where something is read from")
+      } catch let refusal as CoreRefusal {
+        #expect(refusal.check == "wrong-kind")
+        #expect(refusal.message.contains("a path in the app"), "\(refusal.message)")
+      }
+    }
+    #expect(
+      try await scheme.resolve(#"E:\setup.exe"#, use: .source, context: context)
+        == .path("/Volumes/Installer/setup.exe"))
+    #expect(
+      try await scheme.resolve(#"wine://C:\setup.exe"#, use: .app, context: context)
+        == .path("SharedSupport/wine-prefix/drive_c/setup.exe"))
   }
 
   /// A stop given a pid that isn't a `wineserver` (it ended, and the pid was used again)

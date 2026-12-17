@@ -104,7 +104,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 ```
 
 ```text
-app.wap:2:1: error: https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
+app.wap:2:1: error[request-not-allowed]: https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input
 ```
 
 Allowing it with `--allow-net-req` works, but the file is then downloaded

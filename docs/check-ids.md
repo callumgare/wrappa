@@ -104,7 +104,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `wrong-kind`
 
-A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from, or a path in the app that leaves it. It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from (as the wine module's Windows paths are refused there too, [modules/wine.md § "Windows paths"](modules/wine.md#windows-paths)), or a path in the app that leaves it. It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
 <!-- expect: wrong-kind -->
 ```dockerfile
@@ -270,7 +270,7 @@ Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't th
 
 ```sh
 $ wrappa lint app.wap --allow-path .
-app.wap:1:5: error: the module /Users/someone/apps/putty/putty.wap isn't there
+app.wap:1:5: error[file-missing]: the module /Users/someone/apps/putty/putty.wap isn't there
 ```
 
 ## `not-a-file`
@@ -281,7 +281,7 @@ Reported for a folder given as the `.wap` file to `lint`, `plan` or `build`, and
 
 ```sh
 $ wrappa lint scummvm
-error: /Users/someone/apps/scummvm/ is a folder: give the path of a .wap file
+error[not-a-file]: /Users/someone/apps/scummvm/ is a folder: give the path of a .wap file
 ```
 
 ## `not-a-wap-file`
@@ -292,7 +292,7 @@ Reported by `lint` for the file it's given, and for a module a `USE` imports onc
 
 ```sh
 $ wrappa lint app.txt
-warning: app.txt doesn't end in .wap
+warning[not-a-wap-file]: app.txt doesn't end in .wap
 ```
 
 ## `refused`
@@ -897,7 +897,7 @@ LAUNCH MacOS/scummvm
 
 ```sh
 $ wrappa plan app.wap
-error: the top level has no steps to build: give a --target, one of its stages
+error[nothing-to-build]: the top level has no steps to build: give a --target, one of its stages
 ```
 
 ## `unknown-target`
@@ -915,12 +915,12 @@ END
 
 ```sh
 $ wrappa lint app.wap --target dosbox
-error: --target dosbox names no stage: there are scummvm
+error[unknown-target]: --target dosbox names no stage: there are scummvm
 ```
 
 ## `unknown-module`
 
-A `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>`.
+A `USE` of a bare name that isn't a core module this wrappa has, naming the core modules wrappa ships and saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>`.
 
 <!-- expect: unknown-module -->
 ```dockerfile
@@ -1560,7 +1560,7 @@ LAUNCH MacOS/dosbox
 
 ```sh
 $ wrappa plan app.wap
-app.wap:2:12: error: input.disc is read here, but nothing gives it a value: give it with --input disc=<value>, or give its INPUT a --default
+app.wap:2:12: error[missing-input]: input.disc is read here, but nothing gives it a value: give it with --input disc=<value>, or give its INPUT a --default
 ```
 
 ## `undeclared-input`
@@ -1577,7 +1577,7 @@ LAUNCH MacOS/dosbox
 
 ```sh
 $ wrappa lint app.wap --input full-screen=true
-error: --input full-screen is given, but the .wap file declares no INPUT full-screen: it declares fullscreen
+error[undeclared-input]: --input full-screen is given, but the .wap file declares no INPUT full-screen: it declares fullscreen
 ```
 
 ## `unread-input`
@@ -1597,7 +1597,7 @@ LAUNCH MacOS/dosbox
 
 ```sh
 $ wrappa lint app.wap --input fullscreen=true
-app.wap:1:1: warning: --input fullscreen is given, but the target never reads input.fullscreen
+app.wap:1:1: warning[unread-input]: --input fullscreen is given, but the target never reads input.fullscreen
 ```
 
 ## `unused-declaration`
@@ -1652,7 +1652,7 @@ Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given `--allow
 
 ```sh
 $ wrappa lint app.wap --allow-path='*'
-warning: any path outside the app may be read: paths aren't being checked
+warning[any-path-allowed]: any path outside the app may be read: paths aren't being checked
 ```
 
 ## `path-not-allowed`
@@ -1687,7 +1687,7 @@ LAUNCH MacOS/stay-awake
 
 ```sh
 $ wrappa build app.wap --out "Stay Awake.app"
-error: the app has no id: give it one with APP --default-id, or the build's app id
+error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
 ```
 
 ## `no-launch`
@@ -1775,7 +1775,7 @@ Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given `--allow
 
 ```sh
 $ wrappa lint app.wap --allow-net-req='*'
-warning: any request may be made: requests aren't being checked
+warning[any-request-allowed]: any request may be made: requests aren't being checked
 ```
 
 ## `mirror-without-checksum`

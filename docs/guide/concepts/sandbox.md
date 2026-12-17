@@ -91,7 +91,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 ```
 
 ```text
-app.wap:2:1: error: /Users/you/Downloads/bass-cd-1.2.zip is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:2:1: error[path-not-allowed]: /Users/you/Downloads/bass-cd-1.2.zip is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 ```
 
 The error lists the ways out. Allow the file when you build

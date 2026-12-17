@@ -152,7 +152,7 @@ become a folder in the prefix. At the build's end, the prefix is packed.
 To see a mistake, take out `WINE::PREFIX --create` and plan again:
 
 ```text
-app.wap:10:5: error: RUN wine 'C:\Program Files\PuTTY\putty.exe' runs in Wine's prefix, and the app has none: add WINE::PREFIX --create to its build
+app.wap:10:5: error[prefix-not-created]: RUN wine 'C:\Program Files\PuTTY\putty.exe' runs in Wine's prefix, and the app has none: add WINE::PREFIX --create to its build
 ```
 
 Put it back before you go on.

@@ -78,8 +78,8 @@ USE ./modules/scummvm.wap --games=Resources/other AS other
 ```
 
 ```text
-app.wap:2:1: error: modules/scummvm.wap has one instance in a build, but its USEs give it different values: --games="Resources/games" on app.wap:1, "Resources/other" here
-app.wap:2:1: warning: modules/scummvm.wap is imported as scummvm on line 1 too: one module under two names is one instance, its top level run once
+app.wap:2:1: error[module-values-differ]: modules/scummvm.wap has one instance in a build, but its USEs give it different values: --games="Resources/games" on app.wap:1, "Resources/other" here
+app.wap:2:1: warning[module-under-two-names]: modules/scummvm.wap is imported as scummvm on line 1 too: one module under two names is one instance, its top level run once
 ```
 
 A module's stores are found by their keys, never by the name it's imported
@@ -120,7 +120,7 @@ Inside the importer, a module's stage needs its prefix. `STAGE game FROM engine`
 looks for a stage of your own:
 
 ```text
-app.wap:6:17: error: no stage engine is declared here: a stage is a STAGE of this file, or of a module imported DIRECTLY
+app.wap:6:17: error[undeclared-name]: no stage engine is declared here: a stage is a STAGE of this file, or of a module imported DIRECTLY
 ```
 
 Write `FROM scummvm::engine`. A module made of several files can bring
