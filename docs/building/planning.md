@@ -351,7 +351,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
 - **A code instruction's use** names its implementation: a core module's
   as `"handler": {"core": "wine", "path": "./Handlers/", "revision": "…"}`
   (its module, the folder it registers its handlers at, and wrappa's
-  revision of that folder: clarified 2026-12-11), compiled into the
+  revision of that folder), compiled into the
   launcher, which checks the revision; a third party's as
   `"handler": {"program": "Resources/wrappa/handlers/<sha256>/…",
   "sha256": "…"}`, copied into the app once by its hash. The same naming is
@@ -380,8 +380,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests)).
     In a launch, the step that's the process a use given `--monitor-process`
     runs also has `"options"`: one `{"name": "monitor-process", "value":
-    {"value": <signal>}}` for each signal it arms with the process
-    (clarified 2026-12-11);
+    {"value": <signal>}}` for each signal it arms with the process;
   - **`unknowns`**, in a launch, pair each `{"unknown": "<source text>"}`
     its `input` holds with the value it stands for:
     `[{"unknown": "${store.settings}/drift.ini", "expression": <expression>}]`,
@@ -393,8 +392,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     kind is taken has `"path": true`: the launcher fails the step if the
     value has a path with a scheme in it, as one known only when reached
     isn't resolved
-    ([wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme);
-    clarified 2026-12-11).
+    ([wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme)).
 
   A use whose statements are all instruction statements is expanded: it
   has no node of its own, and its statements are where it was, each with
@@ -411,12 +409,11 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   value the `RUN` gave it as its `result`. A mount
   type's has `place` and `remove` in place of `statements`, on the `RUN` whose
   `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
-  none; clarified 2026-12-11), and `writes`, `replaces-target`, `name`
+  none), and `writes`, `replaces-target`, `name`
   (the type's, as registered), `as` (a `MOUNT`'s name), `target` (its
   `target` setting, when known when planned) and, in a launch,
   `target-reached` (that setting's expression, when it's known only when
-  reached, for the launcher to check it's outside the app; clarified
-  2026-12-11). An unpacker decided
+  reached, for the launcher to check it's outside the app). An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
   null` and `candidates` say which could. Its `key` is known all the same,
   as a step's key holds the unpackers that could unpack it, not which one
@@ -432,7 +429,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   whole) or a temporary folder; a `fetch` mount's has the mount's `url`
   too. A path in the step's temporary folder, known only when it runs, is
   written `/<step-temp>/…`. wrappa's own `https` and unpacking have no
-  entry. (Clarified 2026-12-10.)
+  entry.
 - **A `RUN` or `START` whose command a runner rewrote** keeps its node, its
   command as rewritten, with `"rewritten-by": ["python:3", …]`, the
   runners that rewrote it in order, named as `by` is. A field added within
@@ -476,7 +473,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   implementation, as a code instruction's>, "arguments": [ <value>, … ],
   "fields": <its signature's fields>, "context": <the context its `watch` is
   sent>}`, `name` as registered, its `fields` kept so the launcher checks
-  each trigger of a watcher written in place too; clarified 2026-12-11); and a `FIELD` node
+  each trigger of a watcher written in place too); and a `FIELD` node
   for each field, with `schema` and its default as `value`.
 - **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
@@ -517,7 +514,7 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
     text form names it (`"zstd:2"`), `"wrappa"` for wrappa's own, or `null`
     with its `candidates` when it's decided when built. With several
     `--unpack`s, it names the last level a registered unpacker unpacks, or
-    `"wrappa"` when none does (clarified 2026-12-10)
+    `"wrappa"` when none does
     ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)).
 
 **A value** in a build's steps is a JSON value, as everything there is known
@@ -553,8 +550,7 @@ with a scheme as written, through a list's items, a map's values and a
 record's fields, a `REGISTER KIND`'s too
 ([wrapp/types.md § "Text with a meaning"](../wrapp/types.md#text-with-a-meaning)).
 A value of another kind, or one known when planned (already in full), has
-no `folder`. It's a field added within `wrappa-plan/1` (clarified
-2026-12-11).
+no `folder`. It's a field added within `wrappa-plan/1`.
 
 **A value given a custom instruction's `PARAM`**, known only when reached,
 is `{"given": <expression>, "schema": <its kind>, "param": "<INSTRUCTION>
@@ -569,7 +565,7 @@ above; then it fills in the fields left out, as a kind's defaults do
 ([wrapp/types.md § "Text with a meaning"](../wrapp/types.md#text-with-a-meaning);
 [wrapp/blocks-and-scope.md § "Lexical scope"](../wrapp/blocks-and-scope.md#lexical-scope)).
 It's worked out each time the body reads it. It's an expression added
-within `wrappa-plan/1` (clarified 2026-12-11).
+within `wrappa-plan/1`.
 
 A launch's own `CONST` is filled in where it's read when its value is known
 when planned and it's declared at the launch's top; one declared in a block

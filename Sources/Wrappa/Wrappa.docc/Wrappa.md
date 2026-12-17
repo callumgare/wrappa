@@ -6,8 +6,8 @@ Check, plan and build `.wap` files into macOS apps.
 
 wrappa builds macOS `.app` bundles from `.wap` files, a language shaped like a
 Dockerfile. This module is the package's public API: what the `wrappa` CLI
-calls, and what an app that builds apps with wrappa (a *caller*, such as
-Second Chance) calls the same way. Every CLI command has its equivalent here.
+calls, and what an app that builds apps with wrappa (a *caller*) calls the
+same way. Every CLI command has its equivalent here.
 
 ```swift
 import Wrappa

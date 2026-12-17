@@ -58,7 +58,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 | `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
-| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request |
+| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request; `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)) |
 
 - **Swift Testing**, not XCTest.
 - **Formatting is `swift format`'s** (`.swift-format`); SwiftLint
@@ -116,6 +116,30 @@ written for someone reading the release.
   historical plan or handover quotes is found with
   `git log --grep <hash>`.
 
+### Releasing the VS Code extension
+
+The extension (`editors/vscode/`, ID `callumgare.wrapp`) is versioned apart
+from wrappa, by `version` in `editors/vscode/package.json`.
+
+1. Bump that version and commit.
+2. Tag the commit `wrapp-vscode-v<version>`. The tag must match the version,
+   or the workflow fails.
+3. Push the tag, then approve the run in the `marketplaces` environment.
+
+`publish-vscode-extension.yml` runs `Scripts/check-grammar`, builds with
+`Scripts/package-vscode-extension`, and publishes to the VS Code Marketplace
+(`vsce publish --oidc`) and Open VSX (`ovsx publish --trusted-publishing`).
+It then makes a GitHub release with the `.vsix`, never marked latest, which
+is for wrappa's own releases.
+
+- **No tokens are stored**: both registries use trusted publishing (OIDC).
+  Each has a policy naming the repository (`callumgare/wrappa`), the
+  workflow (`publish-vscode-extension.yml`) and the environment
+  (`marketplaces`): the Marketplace publisher's Trusted Publishing page, and
+  Open VSX's trusted publishers settings.
+- **The tag doesn't start with `v`**: `cog.toml`'s `tag_prefix` is `v`, so
+  a `vscode-v…` tag would be read as one of wrappa's versions.
+
 ## What we're building
 
 **The core product would be the wrappa swift library.** That library may be used by
@@ -134,7 +158,7 @@ doesn't occur).
 
 ## Goals and principles
 
-The goals, and the rules for design questions and deviations, are in
+The goals, and the rules for design questions, are in
 [docs/goals-and-principles.md](docs/goals-and-principles.md).
 
 **Goal: works on a standard macOS install.** wrappa and the apps it builds
@@ -155,8 +179,7 @@ Principles:
 
 | Doc | Read it when |
 | --- | --- |
-| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision or deviation: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
-| [docs/second-chance.md](docs/second-chance.md) | Comparing wrappa with Second Chance, or proposing or recording a deviation: why the first draft copies it, the rules for differing, the Wrapp language's deviations, Second Chance's updates, and which of its docs became which of ours |
+| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a `.wap` file may compute where: how a `.wap` file is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached), what may be computed when, the top level and the tree, following a build |
 | [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (statement, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
 | [docs/architecture-glossary.md](docs/architecture-glossary.md) | Using a term only wrappa's architecture docs need (node), or adding one: it extends docs/glossary.md, for the Architecture topic's pages and any other page using such a term |
@@ -177,18 +200,19 @@ Principles:
 | [docs/building/planning.md](docs/building/planning.md) | Touching the planner or `wrappa plan`'s output: what a plan holds, the disk space it estimates, the plan as JSON and its schema (`wrappa-plan/1`, what an app's `launch.json` holds) |
 | [docs/building/layers.md](docs/building/layers.md) | Touching the layer cache: keys, when layers are kept and restored, pruning |
 | [docs/building/caching.md](docs/building/caching.md) | Touching anything a build keeps between builds: the download cache, and where the layer cache and cache stores fit |
-| [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, what's done before the first step, the launch's processes (`WRAPPA_LAUNCH`, waiting for what a step started), the loading and error windows, quitting, exit statuses, the Dock, logs, another executable in the launcher's place (`APP --executable`), stores and locks, and its deviations from Second Chance |
+| [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, what's done before the first step, the launch's processes (`WRAPPA_LAUNCH`, waiting for what a step started), the loading and error windows, quitting, exit statuses, the Dock, logs, another executable in the launcher's place (`APP --executable`), stores and locks |
 | [docs/modules/overview.md](docs/modules/overview.md) | Touching `USE`, or anything that resolves a name across `.wap` files: importing a `.wap` file, module names and `::` namespacing, a module's params (`PARAM`, given on `USE`) and its one instance in a build, its stores, `DIRECTLY`, core modules |
-| [docs/modules/wine.md](docs/modules/wine.md) | Touching the wine core module or its libraries (`WineKit`, and `WineHostKit` for host mode): `WINE::INSTALL` and its stages, named by wine-mac-builds build id (`wine::macfixes-11.23-build4`), versions and their features (`has`), `WINE::PREFIX` (`--create`, `--pack`, `--unpack`, `--delete`), the Windows user `wrappa`, running programs (its command runner and options, sharing a server with `START wineserver`, shutting Wine down), `wine://` paths at build and launch, `EDIT --registry`, `WINE::WINETRICKS`, Direct3D 10 and 11 (`WINE::DXMT`, `WINE::DXVK`, `WINE::BUILTIN-DIRECT3D`), drives (`WINE::DRIVE`, the `wine::drive` mount, discs and their labels, the `app` link), `wine::link`, registry layers (`wine::registry`), the prefix in a disk image, its record (`wine-prefix.json`) and its shadows, its stores, a caller's own launcher (`APP --executable`), its signals, its tools (`wrappa module wine audit`, `shadows`), and its deviations from Second Chance's wine module |
+| [docs/modules/wine.md](docs/modules/wine.md) | Touching the wine core module or its libraries (`WineKit`, and `WineHostKit` for host mode): `WINE::INSTALL` and its stages, named by wine-mac-builds build id (`wine::macfixes-11.23-build4`), versions and their features (`has`), `WINE::PREFIX` (`--create`, `--pack`, `--unpack`, `--delete`), the Windows user `wrappa`, running programs (its command runner and options, sharing a server with `START wineserver`, shutting Wine down), `wine://` paths at build and launch, `EDIT --registry`, `WINE::WINETRICKS`, Direct3D 10 and 11 (`WINE::DXMT`, `WINE::DXVK`, `WINE::BUILTIN-DIRECT3D`), drives (`WINE::DRIVE`, the `wine::drive` mount, discs and their labels, the `app` link), `wine::link`, registry layers (`wine::registry`), the prefix in a disk image, its record (`wine-prefix.json`) and its shadows, its stores, a caller's own launcher (`APP --executable`), its signals, its tools (`wrappa module wine audit`, `shadows`) |
 | [docs/modules/rosetta.md](docs/modules/rosetta.md) | Touching the rosetta core module or anything that runs x86_64 code on Apple silicon: `ROSETTA::REQUIRE` at build and launch, the x86_64 helper app that has macOS offer Rosetta, and a caller's own launcher's part |
-| [docs/second-chance-modules.md](docs/second-chance-modules.md) | Picking up Second Chance's set-aside module features: engines, path types, module instructions and options, and what was found sandboxing Wine |
 | [docs/isolation.md](docs/isolation.md) | Touching anything that reads or writes outside the app, `RUN`'s sandbox, allowed paths, the network, or who shares a store: what a build and an app may reach, and why (a launch is unsandboxed, for now) |
 | [docs/cli.md](docs/cli.md) | Touching the `wrappa` CLI: every command (`wrappa module`, a module's tools, included), flag, output format and exit code, what `lint` checks and `fmt`'s style |
-| [docs/swift-api.md](docs/swift-api.md) | Touching the package's public API, or anything a caller (an app using wrappa, such as Second Chance) does: configuring, describing a build, checking and planning, building and its event stream, staging and installing, reading an app, errors and their codes, `WrappaRuntime` for a caller's own launcher, in-process handlers, the public products |
+| [docs/swift-api.md](docs/swift-api.md) | Touching the package's public API, or anything a caller (an app using wrappa) does: configuring, describing a build, checking and planning, building and its event stream, staging and installing, reading an app, errors and their codes, `WrappaRuntime` for a caller's own launcher, in-process handlers, the public products |
 | [docs/language-support.md](docs/language-support.md) | Touching Wrapp's highlighting, the TextMate grammar, the VS Code extension or `wrappa lsp`: what's highlighted (TextMate scope names and semantic tokens), the grammar's limits, the extension, the language server (what it checks when, syntax-only mode), the site's and GitHub's colouring, `tty`'s colours |
 | [docs/documentation-tooling.md](docs/documentation-tooling.md) | Touching the website, DocC catalogs or doc generators, or deciding where a piece of documentation belongs: which docs are published, the checks that keep docs current (doc examples parsed, spec–parser and `--help` agreement, DocC warnings and coverage), building the site and deploying it with `cf` |
 | [docs/implementation-notes.md](docs/implementation-notes.md) | Planning an implementation, or when an idea comes up about how something might be built: ideas not yet decided, such as the package's layers, code-backed instructions, core modules compiled in; what spikes found about macOS (containing a step's processes, a step's sandbox profile, hiding the developer tools in tests) |
 | [docs/historical-plans/](docs/historical-plans) | Wanting to know why something was built the way it was; frozen at implementation time |
+
+wrappa started as a copy of Second Chance's `.wap` file builder. That history (why, the deviations from it, and its set-aside module features) is kept out of `docs/`, in `.local/second-chance/` (git-ignored, so only in Callum's clone and git history).
 
 ### Linking terms
 

@@ -85,8 +85,7 @@ Every message is an object with a `type`.
   name holds an address that differs between programs, so it never
   matches and such a type is never answered for in-process. wrappa uses it only for
   in-process types, alongside `revision`, so a program that leaves it out
-  (one not built on the kit) is never answered for in-process (clarified
-  2026-12-11).
+  (one not built on the kit) is never answered for in-process.
 
   ```json
   ← { "type": "hello", "protocol": "wrappa-extension/1", "revision": "1.4.2",
@@ -118,7 +117,7 @@ Every message is an object with a `type`.
   and their requests have none. So one program can serve several
   registrations, telling them apart by `provider` and `name`: the wine
   module's `./Handlers/` is two tools, an editor and mount types, among
-  others (clarified 2026-12-11). A
+  others. A
   program asked for a name it doesn't serve answers with an `error`, and
   the registration fails where it's first asked.
 - **An action's properties sit beside them**, at the top level: `type`,
@@ -208,15 +207,15 @@ Every message is an object with a `type`.
     its own module's states, at their values where the launch starts, the
     build's end: only the module's own handlers set them, so they're known
     when planned
-    ([wrapp/states-and-signals.md § "Known when planning"](../wrapp/states-and-signals.md#known-when-planning);
-    clarified 2026-12-11: so a module's launch use reads what its build
-    use set, as `ROSETTA::REQUIRE` does); and a
+    ([wrapp/states-and-signals.md § "Known when planning"](../wrapp/states-and-signals.md#known-when-planning)),
+    so a module's launch use reads what its build use set, as
+    `ROSETTA::REQUIRE` does; and a
     command runner's `execute` in the `launch` phase, sent `context.alive`
     as it is when the request is sent, its processes only, for `belongs-to`
-    to name one by (clarified 2026-12-11); and an editor's or a mount
+    to name one by; and an editor's or a mount
     type's `execute` in the `launch` phase, sent it the same way, as each
     is told what's alive when its step runs: there, with the mounts of a
-    module's type in place too (clarified 2026-12-11). A mount's `target`
+    module's type in place too. A mount's `target`
     is its target as written in the app at build, and, for a module's type,
     its `target` setting, or `null` for a type with none.
     A runner uses it to allow what a step needs to reach a process it runs.
@@ -237,16 +236,15 @@ Every message is an object with a `type`.
   ([wrapp/states-and-signals.md § "States"](../wrapp/states-and-signals.md#states)).
   Where there's no tree, a use with an execute step is skipped, and its
   `sets` with it
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
-  clarified 2026-12-11).
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **`warnings`**, from an instruction's `describe` in `plan`, is a list of
   strings, each shown in the plan's `warnings` at the use's line as
-  `handler-warning`, failing nothing, as in [the `lint` phase](#the-lint-phase)
-  (clarified 2026-12-12: the wine module warns of DXMT and DXVK on a version
-  without `view-layer`). A skipped use's are dropped with its `sets`.
+  `handler-warning`, failing nothing, as in [the `lint` phase](#the-lint-phase).
+  The wine module, for one, warns of DXMT and DXVK on a version without
+  `view-layer`. A skipped use's are dropped with its `sets`.
   A command runner's `describe` may answer `warnings` too, shown at the
-  `RUN`'s or `START`'s line the same way (clarified 2026-12-12: the wine
-  module's runner warns of launch options whose helpers aren't built).
+  `RUN`'s or `START`'s line the same way. The wine module's runner, for
+  one, warns of launch options whose helpers aren't built.
 - **`returns`**, from an instruction's `describe` in `plan`, is the
   statement whose [handle](../glossary.md#handle) the use returns, by its
   position in `statements`, counting from 0: `"returns": 0`. It's given when,
@@ -402,7 +400,7 @@ program, the one place it's written, before any of its uses is checked:
 ### The `lint` phase
 
 `wrappa lint` sends `describe` (an instruction's, a command runner's, an
-editor's or a mount type's; clarified 2026-12-11) and
+editor's or a mount type's) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
 plan, and in `IF` branches a plan wouldn't take. When it has the inputs a
 target reads, it then plans it too, in the `plan` phase. So a mistake is
@@ -466,41 +464,39 @@ What wrappa does with the path depends on its scheme:
   `https://…`). A chain that comes back to a path it has already seen is an
   error, naming the chain (`handler-cycle`), and so is one that goes
   through more than 64 paths without ending, as a program answering a new
-  path each time would (clarified 2026-12-10).
+  path each time would.
 - **Its own**: it's the scheme's to download, so only for `source`. The
   response also gives the download's **`needs`** and **`calls`**, as an
   execute step's are, so `lint` and the plan see them. Its `network-access`
   need is allowed as any request wrappa makes is, even when the path read
   is pinned by a checksum: the checksum pins the file, not where the
-  handler goes for it (clarified 2026-12-10). Its `calls` are planned,
+  handler goes for it. Its `calls` are planned,
   compared and run as an execute step's are, part of the step that reads
   the path, and in its key; they're made only when the handler is sent
   `download`, so not when the file is taken from the download cache
-  instead (clarified 2026-12-10). So a `TRIGGER` among them (or among a
+  instead. So a `TRIGGER` among them (or among a
   block scheme's download statements), wherever it's nested (in a block
   command runner's statements for a `RUN` among them, too), or a call of a code
   instruction whose execute step declares `signals`, as its work may send
-  `trigger`, fails the plan (`refused`; clarified 2026-12-11): its signal
+  `trigger`, fails the plan (`refused`): its signal
   would be triggered by some builds and launches and not others, by what
   the download cache holds; they aren't recorded with the cached file and
   replayed, as the cache is shared by every build and app, keyed by the
-  file alone (clarified 2026-12-11). A `mounts` need fails the plan (`refused`): a
-  download is given no tree to mount into, only `temp` (clarified
-  2026-12-10). Nor are its calls given one, so whether the file came from
+  file alone. A `mounts` need fails the plan (`refused`): a
+  download is given no tree to mount into, only `temp`. Nor are its calls given one, so whether the file came from
   the download cache never changes the step's tree: in a build, each runs
   in a tree of its own, empty, which it must leave so. A call to an
   instruction that always writes the tree (`ADD`, `EDIT`, `APP`, `MOUNT`)
   fails the plan (`refused`); one that writes it anyway, as a `RUN` whose
   command does, fails the step. The handler's own process can't write the
   step's tree either, and a block's download statements run in a tree of
-  their own as its calls do (clarified 2026-12-11).
+  their own as its calls do.
 - **Its `download`** answers the **file or folder** it wrote in `temp`,
   which must be its own there, or the download fails: not a link, nor a
   file with another name (a hard link), at its top or inside a folder,
-  where a link is kept as a link, as `ADD` copies one (clarified
-  2026-12-10). wrappa moves it out of the handler's reach before checking
+  where a link is kept as a link, as `ADD` copies one. wrappa moves it out of the handler's reach before checking
   that, so nothing the handler left running can change it between the check
-  and wrappa taking it (clarified 2026-12-11). A file is then checked and kept as any download is; a
+  and wrappa taking it. A file is then checked and kept as any download is; a
   folder is checked by its folder checksum, as `ADD` checks one, and isn't
   kept in the download cache, which holds files, so it's downloaded again
   each time a step reads it
@@ -533,7 +529,7 @@ given, and the launcher fills them in when it reaches the step. Every
 other command, a build's all included, is text, so a runner that reads
 only text sees a list only for a launch's command that reads such a
 value, or, in [the `lint` phase](#the-lint-phase), one that reads what
-`lint` doesn't know (an input, a state) (clarified 2026-12-10). A runner's
+`lint` doesn't know (an input, a state). A runner's
 `--match` is matched against the command with each unknown as its source
 text.
 
@@ -544,8 +540,7 @@ seconds the step has left as the request is sent, so a runner that waits
 for what its command leaves running can wait no longer than that (the
 wine module's leftover wait;
 [modules/wine.md § "Running programs"](../modules/wine.md#running-programs)).
-A `RUN` with no `--timeout`, a `START` and a launch's steps send none
-(clarified 2026-12-12).
+A `RUN` with no `--timeout`, a `START` and a launch's steps send none.
 
 `lint` asks the runners registered above a command in its file, and at the
 top level of each module imported above it, newest first, as a plan would
@@ -621,11 +616,11 @@ mount of it is described, when it's linted and planned:
   `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
   its `place` and `remove` statements can't depend on it, but their input may
   carry it, filled in when the step runs ([At launch](#at-launch)).
-  (Clarified 2026-12-11.)
+
 - **wrappa checks each mount against the signature first**, as it does a
   code instruction's use: a setting the schema doesn't have, one of
   another kind, a required one left out. A mount that fails that check
-  isn't sent `describe` (clarified 2026-12-11).
+  isn't sent `describe`.
 - **`place`** and **`remove`** are statements, as a code instruction's are
   ([Statements](#statements)): `place`'s run where the mount is placed, before its
   step or at its `MOUNT`; `remove`'s where it's removed, after its step, at
@@ -635,12 +630,12 @@ mount of it is described, when it's linted and planned:
 - **`writes`** is every path in the tree its steps change, for wrappa to
   refuse two mounts that collide; at launch, `[]`, as a launch's mount
   writes outside the app. A path that leaves the app, or any path at
-  launch, fails the plan (`refused`; clarified 2026-12-11).
+  launch, fails the plan (`refused`).
 - **It's asked again only when its request changes**, as any asking action
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
-- **A `MOUNT`'s removal is described again where it's removed**
-  (clarified 2026-12-12), as what's alive there may differ from where it
+- **A `MOUNT`'s removal is described again where it's removed**,
+as what's alive there may differ from where it
   was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
   end. wrappa sends `describe` once more, with the same `settings`,
   `"part": "remove"`, and the `context` as it stands there: the states
@@ -676,8 +671,7 @@ mount of it is described, when it's linted and planned:
   instruction's do ([Signatures](#signatures)), and `returns`, the schema
   of the value it gives back. A path among its arguments or options is
   absolute, as the CLI makes every path it's given: one at any depth, an
-  item of a list or a field of an object, as its schema says (clarified
-  2026-12-11).
+  item of a list or a field of an object, as its schema says.
 - **`run`** is sent once, with what the person or caller gave, checked
   against the signature. Its `value` is checked against `returns`, and one
   that doesn't match is an error naming the tool.
@@ -727,7 +721,7 @@ then, each time a signal it's the watcher of is
   with an `error`, and fails the step that armed the signal, or, for one
   armed by its declaration, the build or launch.
 - **In a build, its needs are granted as an execute step's are**, as its
-  process starts (clarified 2026-12-11): its handler is checked against the
+  process starts: its handler is checked against the
   checksum it was planned with, each `fs-access` `path` with a `checksum`
   against it, and each `program` found as a `RUN`'s `--uses` is, allowed
   in its sandbox and its folder on its `PATH`. One that fails is never
@@ -736,7 +730,7 @@ then, each time a signal it's the watcher of is
 - **A signal given a process** (`START --ready-when`, `--monitor-process`)
   sends it as `process`, as a use run as a process is given it
   ([Processes](#processes)), its `pid` and, once known, its `path`.
-- **What `watch` is sent** (clarified 2026-12-11): `name`, the keyword as
+- **What `watch` is sent**: `name`, the keyword as
   registered, in upper case, without the importer's namespace
   (`PORT-OPEN`); `arguments`, the watcher's, worked out as the signal is
   armed (a `${param.…}` there, a `${state.…}` as it stands then), so
@@ -747,30 +741,28 @@ then, each time a signal it's the watcher of is
   before its `started`), and never sent later.
 - **Its standard output and error** while it watches go to the `handlers`
   log in a build, as while it's asked, and to the launch's log at launch,
-  as it's no step's (clarified 2026-12-11).
+  as it's no step's.
 - **`unwatch` ends it**: wrappa sends it, a request of its own, when the
   signal is disarmed (the process it was given ended, its first trigger for
   `--ready-when`, the end of its scope), to the process still handling the
   `watch`: the one request wrappa sends while another is unanswered
   ([Processes](#processes)), and always after its `watch`, never before
-  it's written, however soon the signal is disarmed (clarified 2026-12-11),
+  it's written, however soon the signal is disarmed,
   and never once the `watch` has been answered or has failed, as no
-  process is handling it then (clarified 2026-12-11). The handler stops looking, answers
+  process is handling it then. The handler stops looking, answers
   the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
   dropped: it's answered `{ "ok": true }`, so a handler waiting for its
-  answer goes on to answer the `unwatch`, but the signal isn't triggered
-  (clarified 2026-12-11). One that doesn't answer within its time (a minute) is ended as a
+  answer goes on to answer the `unwatch`, but the signal isn't triggered.
+One that doesn't answer within its time (a minute) is ended as a
   process wrappa stops is, with a warning in the log, failing nothing, as
-  the signal is disarmed already (clarified 2026-12-11). A signal is
+  the signal is disarmed already. A signal is
   disarmed, and `unwatch` sent, however what armed it ends, a failure
   included: a `trigger` with bad data fails the step that armed it, and
-  its `watch` is then sent `unwatch` as that step ends (clarified
-  2026-12-11).
+  its `watch` is then sent `unwatch` as that step ends.
 - **A `watch` that ends by itself**, with a response or an `error`, before
   `unwatch` fails what armed the signal: a watcher can't stop watching on
   its own, as a signal stays armed until what armed it ends.
-- **What a failed watch fails**, in a build and at launch alike (clarified
-  2026-12-11): a watch that fails (a `trigger` whose data doesn't fit, one
+- **What a failed watch fails**, in a build and at launch alike: a watch that fails (a `trigger` whose data doesn't fit, one
   that ends by itself, one that can't start) while the step that armed its
   signal is still running fails that step: it's ended, as its
   `--fail-when` would end it, and fails naming why, which at launch a
@@ -804,8 +796,7 @@ a code instruction's work
   step.
 - **It answers only once its own requests are answered.** One still
   waiting when it answers its `execute` (one whose response wrappa hadn't
-  begun to write when it read the answer, however soon it's answered after;
-  clarified 2026-12-10) fails the step, and is cancelled:
+  begun to write when it read the answer, however soon it's answered after) fails the step, and is cancelled:
   a call's instruction is stopped as an interrupted build stops a step, and
   ended before the step is, so nothing it asked for runs after its step. A
   step that's cancelled (`wrappa build` interrupted, a launch quit) cancels
@@ -831,13 +822,13 @@ a code instruction's work
   know. Sent by a step not marked `process`, or twice, it's answered with an
   `error`; an execute step marked `process` that answers without sending it
   fails.
-- **The pid must be a process its work started** (clarified 2026-12-11): in
+- **The pid must be a process its work started**: in
   a build, one in its work's sandbox; at launch, one of its step's
   ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
   wrappa signals it later, so any other is answered with an `error`, and
   the step fails at once, its work ended without waiting for its answer.
   wrappa never signals a process that has taken the pid since.
-- **Its exit status is its work's** (clarified 2026-12-11): the program
+- **Its exit status is its work's**: the program
   isn't wrappa's child, so a `PROCESS … --end` watching it gets `0` once
   the program has ended and its work has answered, `1` once the work has
   failed
@@ -869,21 +860,21 @@ a code instruction's work
   `process` is that process's position among `context.alive`'s processes,
   and must be one this handler runs, named with `AS` or not. At launch,
   `context.alive` is what was alive when the `execute` was sent, whatever
-  has ended since (clarified 2026-12-11).
+  has ended since.
 - **wrappa hands them over**: the `RUN`'s clean-up leaves them
   ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
   and they're stopped with that process. From then on they, and everything
   they start, before and after, belong to that process, at build and at
   launch alike: its `STOP`, the end of its stage, the build's end or the
-  launch's quit end all of it (clarified 2026-12-11). Programs handed to
+  launch's quit end all of it. Programs handed to
   two processes stay each one's: one's `STOP` never ends what was handed to
-  the other (clarified 2026-12-11).
+  the other.
 - **It's not declared**, as which programs start is the work's own to know.
   Naming a process the handler doesn't run, or one not alive, is answered
   with an `error`. So is a pid that isn't a program its command started (in
   a build, one in its work's sandbox; at launch, one of its step's), which
   also fails the step at once, its work ended, as wrappa would signal it
-  later (clarified 2026-12-11).
+  later.
 
 ### `set-aside`: moving a target's contents aside
 
@@ -899,7 +890,7 @@ a code instruction's work
 - **wrappa moves what's at the path aside**, beside it on the same volume,
   and puts it back once the mount's last `remove` step has run, whatever
   happened. It's answered once the path is free.
-- **At launch, a crash can't lose it** (clarified 2026-12-11). Before it's
+- **At launch, a crash can't lose it**. Before it's
   moved, wrappa records it in the `set-asides/` folder of the store it's
   in, beside the store's `contents/`
   ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)):
@@ -910,15 +901,13 @@ a code instruction's work
   puts back each one whose launch isn't still running (its session's
   `session.lock` isn't held): the record claimed, so no other launch acts
   on it at once
-  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives);
-  clarified 2026-12-11), whatever is at the path removed, what was set
+  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)), whatever is at the path removed, what was set
   aside renamed back, and the record cleared. A record naming a path
   outside the store's folder is left alone, and logged; one naming the
-  folder itself, which an older launch may have set aside, is put back
-  (clarified 2026-12-11). A build needs
+  folder itself, which an older launch may have set aside, is put back.
+A build needs
   none, as its tree is thrown away when it ends.
-- **Putting back never crosses onto another volume** (clarified
-  2026-12-11), at build, at launch and after a crash alike. What's at the
+- **Putting back never crosses onto another volume**, at build, at launch and after a crash alike. What's at the
   path is removed only if none of it is on another volume than the folder
   it's in: if it is a mount point, or holds one (a volume a crash left
   attached there), nothing is removed, what was set aside stays where it
@@ -929,10 +918,9 @@ a code instruction's work
   a path its `writes` names; at launch, a path outside the app that its
   needs reach, in a folder they let it write but never that folder
   itself (a store's `contents/`), whose sibling would be outside the
-  store's folder (clarified 2026-12-11). Anything else is answered with an `error`, and so is one
+  store's folder. Anything else is answered with an `error`, and so is one
   sent by a type whose signature doesn't have `replaces-target`, or by any
-  other step; either fails the step, whatever the handler answers after
-  (clarified 2026-12-11).
+  other step; either fails the step, whatever the handler answers after.
 
 ### `trigger`: a code instruction's signal
 
@@ -997,7 +985,7 @@ a code instruction's work
   script it runs that fetches its own files. A URL is an `http` or `https`
   one, or a registered scheme's; a file of the Mac's, or another stage's
   (`stage://…`), is only ever downloaded as declared, whatever checksum the
-  request carries (clarified 2026-12-10, as a handler's own checksum would
+  request carries (as a handler's own checksum would
   otherwise let it read any file):
 
   ```json
@@ -1016,12 +1004,10 @@ a code instruction's work
   - **A download that doesn't match its checksum is answered with an
     `error` that never holds the hash found**, declared or not, so a
     handler can't learn a file's hash by asking for it with a wrong one;
-    the step's failure, wrappa's own, still shows it (clarified
-    2026-12-10). Nor does anything else a handler is answered: a call
+    the step's failure, wrappa's own, still shows it. Nor does anything else a handler is answered: a call
     whose instruction failed a checksum (an `ADD --checksum`, or another
     code instruction's download) is answered an `error` without it, and
-    its `log` is its commands' lines, never wrappa's own text
-    (clarified 2026-12-10).
+    its `log` is its commands' lines, never wrappa's own text.
   - **The step's key doesn't cover it**, as it couldn't be known when the
     step was keyed. The step is cached on what it was planned with, as a
     `RUN` that downloads is cached on its text
@@ -1039,8 +1025,7 @@ a code instruction's work
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
 - **A declared download's `headers` are sent with it**, to its URL's own
   origin only; the request names the path alone, and an unlisted download
-  has none (clarified 2026-12-12;
-  [A download's headers](#a-downloads-headers)).
+  has none ([A download's headers](#a-downloads-headers)).
 - **A path of the Mac's is a download too**, read as an `ADD` reads it,
   in a build only. The handler asks for it as it declared it (`data/table.txt`,
   relative to the use's folder, or written in full, as `granted` has it), and
@@ -1069,8 +1054,8 @@ word.
 | Need | Is | Allowed when |
 | --- | --- | --- |
 | `fs-access` | Files of the Mac's, outside the app, to read and run. Either `{ "path", "checksum"? }`, a file or folder; or `{ "program" }`, a program by path or by name on the search path, for wrappa to find what it needs: the program, its interpreter, their installations and the libraries they load ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)) | A `path`: the [rules for a path outside the app](../isolation.md#paths-outside-the-app), an allowed path, inside an input's path, or pinned by its `checksum`. A `program`: always, as a `RUN`'s `--uses` is |
-| `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, or beneath an input's URL. A `checksum` doesn't allow it, as wrappa never sees what the handler fetches, so can't check it (clarified 2026-12-11) |
-| `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"?, "headers"? }`. `headers` is an object of header name to text, sent with each request wrappa makes for it (clarified 2026-12-12; [A download's headers](#a-downloads-headers)) | As for an `ADD` of the path. `headers` only on an `http` or `https` URL wrappa downloads itself |
+| `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, or beneath an input's URL. A `checksum` doesn't allow it, as wrappa never sees what the handler fetches, so can't check it |
+| `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"?, "headers"? }`. `headers` is an object of header name to text, sent with each request wrappa makes for it ([A download's headers](#a-downloads-headers)) | As for an `ADD` of the path. `headers` only on an `http` or `https` URL wrappa downloads itself |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
 | `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrapp/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrapp/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
@@ -1097,7 +1082,7 @@ word.
   in its store, or the plan fails (`refused`). A `bind` source or a
   download with a registered scheme (`tools://convert`) is resolved as an
   `ADD`'s source is, and the need records what it resolved to: a bind's
-  source as the path it resolved to (clarified 2026-12-10); a download its
+  source as the path it resolved to; a download its
   scheme makes as written, with the scheme's program in the step's
   `handled-by`. A bind source its scheme would download fails the plan
   (`wrong-kind`), as a mount needs it in place. One with a scheme no
@@ -1152,7 +1137,7 @@ word.
 
 ### A download's headers
 
-A `downloads` need may carry **`headers`** (clarified 2026-12-12), for a
+A `downloads` need may carry **`headers`**, for a
 server that answers an anonymous download only with one, such as a
 container registry's blob, which needs `Authorization: Bearer QQ==`:
 
@@ -1205,7 +1190,7 @@ pinning is out of its reach until it's built, but for the archive a
 checksum pins, a download in the step's temporary folder when built), and
 one only a checksum pins is given only once wrappa has checked it, while
 planning or before its step starts; one that doesn't match is left for its
-step, which fails it (clarified 2026-12-10).
+step, which fails it.
 
 ## Processes
 
@@ -1303,7 +1288,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   opening the app, so it's fetched once; one that isn't is fetched each
   time it's asked for. It's downloaded by its scheme's handler, sent
   `download` in the `launch` phase, or by wrappa's own for `https://`,
-  with its `headers`, as in a build (clarified 2026-12-12).
+  with its `headers`, as in a build.
 - **`tree` is the app's `Contents/`**, which the handler must not write to;
   it writes to a store through the store's folder, given in its input.
 - **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):
@@ -1325,8 +1310,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   `--to` itself, a chain in turn, an endless one an error. An answer that's
   the scheme's own fails the step, as a launch downloads only what its work
   declared
-  ([wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme);
-  clarified 2026-12-10).
+  ([wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme)).
 - **A path scheme's `download`** is sent in `launch` for a download a
   launch's work declared in a scheme the scheme's program resolved to its
   own when the build was planned. The app holds that program too, and the
@@ -1334,7 +1318,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   the launch's, checked and cached as any download is. The needs its
   `resolve` answered are granted as planned, as a build grants them: its
   declared calls are run, and its declared `downloads` fetched as a
-  launch's own (clarified 2026-12-11).
+  launch's own.
 - **A failed step fails the launch**: an `error` shows the error window with
   its text ([app-runtime.md § "The error window"](../app-runtime.md#the-error-window)),
   and the statements after it, the game included, don't run. It isn't a

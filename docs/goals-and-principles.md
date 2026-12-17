@@ -1,9 +1,8 @@
 # Goals and principles
 
 The goals say what wrappa must achieve; the principles are the rules for
-deciding its design questions: what a new feature looks like, and whether to
-make a deliberate deviation from the first draft
-([second-chance.md](second-chance.md)). If a proposal and a goal or principle
+deciding its design questions: what a new feature looks like, and how it
+should behave. If a proposal and a goal or principle
 disagree, either the proposal changes, or the goal or principle is changed here
 first. They apply to the [`.wap` file](glossary.md#wap-file) language
 ([wrapp/overview.md](wrapp/overview.md)), the [apps](glossary.md#app) wrappa builds

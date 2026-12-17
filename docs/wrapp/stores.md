@@ -259,8 +259,8 @@ A store's folder holds these:
   launch can put it back after a crash
   ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](../extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
   It's made when first needed, and is empty, or missing, while nothing is
-  set aside (clarified 2026-12-11).
-- **A record is claimed before it's acted on** (clarified 2026-12-11), as
+  set aside.
+- **A record is claimed before it's acted on**, as
   two launches of a store without `--exclusive` hold no lock and may
   recover it at once. A record is `<id>.json`; a launch recovering it
   renames it to `<id>.claimed-<pid>-<started>.json`, its own process id

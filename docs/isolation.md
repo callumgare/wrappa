@@ -333,10 +333,10 @@ The URLs it declares (`network-access`) are checked against
 [the rules for a request wrappa makes](#requests-wrappa-makes) when the build
 is planned, and again as its step is given them, so its network is turned on
 only for needs that were checked (an unpacker's steps a `describe` answers as
-the build runs are checked then; clarified 2026-12-10). Each must be
+the build runs are checked then). Each must be
 allowed, or beneath an input's URL: a checksum on one doesn't allow it, as
-wrappa never sees what the handler fetches itself, so can't check it
-(clarified 2026-12-11). So are the paths it declares it may have wrappa download
+wrappa never sees what the handler fetches itself, so can't check it.
+So are the paths it declares it may have wrappa download
 (`downloads`), which wrappa downloads for it on request. One that declares
 `unlisted-downloads` may also have wrappa download paths it couldn't list,
 each checked against the same rules when it's asked for, so its own process
@@ -361,26 +361,24 @@ but for programs it hands to a started process (`belongs-to`). The `stop`
 that ends a process it `START`ed runs in that `execute`'s sandbox too, with
 one more allowance: it may signal processes outside it, as the process it
 stops is in another sandbox, its `execute`'s, by then
-([extensions/extension-protocol.md § "Stopping a started process"](extensions/extension-protocol.md#stopping-a-started-process);
-clarified 2026-12-11). What the `stop` starts is still contained, as a
-step's programs are, and ended once it has answered (clarified
-2026-12-11). A pid a runner's work names in `started` or `belongs-to` must
+([extensions/extension-protocol.md § "Stopping a started process"](extensions/extension-protocol.md#stopping-a-started-process)). What the `stop` starts is still contained, as a
+step's programs are, and ended once it has answered. A pid a runner's work names in `started` or `belongs-to` must
 be a process in its own sandbox, as wrappa signals it later from outside
 any
 ([extensions/extension-protocol.md § "`started`: the process's program"](extensions/extension-protocol.md#started-the-processs-program)).
 
 A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
 not a sandbox. They declare what they need the same way, and wrappa's code
-holds them to it (clarified 2026-12-11):
+holds them to it:
 
 - **What they reach outside the tree, they reach through what wrappa
   gives them.** A path of the Mac's, a URL or a program their work asks
   for that its step didn't declare is refused, as a sandbox would refuse
   it; a download is wrappa's, as anyone's is. A store its `stores` need
   doesn't let it write is given to it to read only: asking to write it is
-  refused, as a sandbox would refuse the write (clarified 2026-12-11).
+  refused, as a sandbox would refuse the write.
   What their watching reaches is held to their watchable's `needs` the
-  same way (clarified 2026-12-11).
+  same way.
 - **The programs they start run under `sandbox-exec`**, with the profile
   their step's needs make, as a third party's whole process does, their
   output the step's. At launch, as any launch step's, they run
@@ -397,8 +395,7 @@ holds them to it (clarified 2026-12-11):
   Wine's server's rules are a folder, a socket and Mach names of its own;
   the window server's, which every Wine program at build gets as it may
   show a window, are every `mach-lookup`, and `iokit-open` and
-  `ipc-posix-shm` of the names a window needs (clarified 2026-12-11,
-  [modules/wine.md § "Wine and the window server"](modules/wine.md#wine-and-the-window-server)).
+  `ipc-posix-shm` of the names a window needs ([modules/wine.md § "Wine and the window server"](modules/wine.md#wine-and-the-window-server)).
 - **They can't be ended as a process can**: their work stops when it's
   cancelled, as wrappa's own code does.
 
@@ -454,8 +451,7 @@ A URL of another scheme, such as a registered
 [path scheme](glossary.md#path-scheme)'s handler's `network-access` need
 (`ftp://files.example.com/drift/`), is resolved and compared the same way,
 its scheme kept as written; only an allowing URL of its own scheme allows
-it, as a host allowed alone allows only `https` and `http` (clarified
-2026-12-10).
+it, as a host allowed alone allows only `https` and `http`.
 
 ### When it's checked
 
@@ -513,16 +509,9 @@ it, as a host allowed alone allows only `https` and `http` (clarified
   its lock, and its fingerprint in the step's key
   ([wrapp/paths.md § "`store://`"](wrapp/paths.md#store)).
 
-## Engines
-
-Second Chance's engines (Wine's drives, and what a sandbox adds to them) are
-set aside with its other module features
-([second-chance-modules.md § "Isolation in an engine"](second-chance-modules.md#isolation-in-an-engine)).
-
 ## At launch
 
-**A launch is unsandboxed in wrappa's first version**: a decision, not an
-oversight (Callum, 2026-11-21). A program the core starts runs as the
+**A launch is unsandboxed in wrappa's first version**, on purpose. A program the core starts runs as the
 person, starting in the app's `Contents/`
 ([app-runtime.md § "Launching"](app-runtime.md#launching)), and each step of
 a `LAUNCH` [block](glossary.md#block), an executable handler's included,
@@ -531,7 +520,7 @@ runs as the person too. It can reach whatever the person can.
 - **Why**: a game run through Wine reaches the window server, audio,
   controllers and often the network, and what a sandbox would have to allow
   for that hasn't been worked out
-  ([second-chance-modules.md § "Isolation in an engine"](second-chance-modules.md#isolation-in-an-engine)
+  ([implementation-notes.md § "Sandboxing Wine"](implementation-notes.md#sandboxing-wine)
   has what was found). A sandbox that refused something a program needs
   would fail in front of the person, not at build time.
 - **A later version may sandbox a launch's `RUN`s**, with rules like a
@@ -541,7 +530,7 @@ runs as the person too. It can reach whatever the person can.
 ## Tools
 
 **A module's [tool](glossary.md#tool) runs unsandboxed**, as a launch
-does (Callum, 2026-12-04): a person runs it on purpose, outside any
+does: a person runs it on purpose, outside any
 build, and it may read an app and its stores and change them (removing a
 person's old shadows). It takes a store's lock before it changes the
 store, as everything that uses one must
@@ -549,13 +538,3 @@ store, as everything that uses one must
 It reaches whatever the person can, so a tool is trusted as a module's
 code at launch is
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
-
-## Deviations from Second Chance
-
-| Deviation | Decided |
-| --- | --- |
-| A step's `PATH` holds the search path's folders covered by an allowed path, besides macOS's own, and a program a step names (a `RUN`'s first word or `--uses`, an executable handler's) is allowed with its interpreter, installation and libraries ([Programs a step uses](#programs-a-step-uses)). In Second Chance, a `RUN`'s `PATH` is macOS's folders alone. | Callum, 2026-11-14. |
-| A path with no scheme is the Mac's file system: a relative one is in the app from its `Contents/` (in the `.wap` file's folder where a step reads a file of the Mac's), and an absolute one is the Mac's. In Second Chance, `/` is the app's `Contents/` everywhere but a shell `RUN`'s command. | Callum, 2026-11-13. |
-| A request wrappa makes (an `ADD` of a URL, a `fetch` mount) is held to rules like a path outside the app's: allowed (`--allow-net-req`), pinned by a checksum, or at or beneath an input's URL. In Second Chance, every download is pinned by its hash, and nothing else is checked. | Callum, 2026-11-13. |
-| A `RUN` may reach the network when it says so, `--network=default`, as Docker's `RUN --network` does, and then all of it, as `sandbox-exec` can't restrict one by host. In Second Chance, a shell `RUN`'s sandbox always refuses the network. | Callum, 2026-11-13; `--network`, defaulting to `none`, 2026-11-15. |
-| A path outside the app is read when allowed, pinned by a checksum (so `ADD --checksum` takes a local path), or inside an input's path. Allowed paths may be anywhere on the Mac. In Second Chance, allowed paths are folders of the bundle's, and a path leaving the bundle's folder is refused. | Callum, 2026-11-13. |

@@ -34,11 +34,6 @@ Extending the language is specified in [`extensions/`](../extensions):
 [extension-protocol.md](../extensions/extension-protocol.md) cover
 handlers implemented by a program, executable handlers.
 
-Its first draft is Second Chance's language
-(`~/repos/second-chance/docs/wrappfile.md`,
-[second-chance.md](../second-chance.md)), and wrappa changes nothing of it
-except where [second-chance.md § "Wrapp
-deviations"](../second-chance.md#wrapp-deviations) records a decision to.
 How a build works a target out, and what it caches, is in
 [building/](../building/planning.md). Checking a `.wap` file and its style are
 `wrappa lint` and `wrappa fmt` ([cli.md](../cli.md)); what the built app does
@@ -46,10 +41,6 @@ when someone opens it is [app-runtime.md](../app-runtime.md); modules,
 `.wap` files imported by another, are
 [modules/overview.md](../modules/overview.md); the rules behind them all are
 [goals-and-principles.md](../goals-and-principles.md).
-
-Second Chance's module features (engines, path types, module instructions
-and options) are set aside for now
-([second-chance-modules.md](../second-chance-modules.md)).
 
 ```dockerfile
 # The inputs the build is given, the stores the app keeps, and a fixed value

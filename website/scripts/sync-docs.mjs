@@ -32,8 +32,6 @@ export const published = [
   'language-support.md',
   'goals-and-principles.md',
   'isolation.md',
-  'second-chance.md',
-  'second-chance-modules.md',
   'implementation-notes.md',
   'documentation-tooling.md',
 ];

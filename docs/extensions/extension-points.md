@@ -53,10 +53,6 @@ USE ./modules/zstd.wap
 ADD --checksum=sha256:… --unpack https://example.com/data.tar.zst Resources/data/
 ```
 
-Second Chance's path types (`wine:C:/…`), part of its set-aside module
-features ([second-chance-modules.md](../second-chance-modules.md)), come
-back here in a narrower form.
-
 ## REGISTER
 
 ```text
@@ -148,7 +144,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   it's read when the build fetches it, and the handler is chosen then. A
   file of the Mac's that only its checksum pins is read while planning
   (its first bytes, or by `match`) only once the checksum verifies; one
-  that doesn't is left to the build, which fails it (clarified 2026-12-11).
+  that doesn't is left to the build, which fails it.
 - **The plan shows which handler handles each step**, or, where that's
   decided while building, `decided when built` and the candidates, newest
   first (`zstd:2, wrappa`). The build's output
@@ -171,7 +167,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a
   request wrappa makes or pinned); anything else fails the step.
-  (Clarified 2026-12-10.)
+
 
 ## REGISTER INSTRUCTION
 
@@ -219,8 +215,7 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
   it, ignoring case: `.tar.zst`. The name is the one the source is written
-  with, even when that's a link to a file named otherwise (clarified
-  2026-12-11).
+  with, even when that's a link to a file named otherwise.
 - **`--magic=<hex>`** matches an archive whose first bytes are these:
   `28b52ffd`.
 - **A block needs at least one**, and matches an archive if any of them
@@ -238,8 +233,7 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
   folder, and the mount placed from there. Its unpacker is chosen while
   planning, by the archive's name, or by its first bytes when it's in the
   download cache; in v1, one only the build could read is unpacked by
-  wrappa's own (v1.x: chosen when built, as an `ADD`'s is). (Clarified
-  2026-12-10.)
+  wrappa's own (v1.x: chosen when built, as an `ADD`'s is).
 - **A block's statements are part of the step that unpacks**, not steps of their
   own: they share its temporary folder and what it's allowed to reach (an
   `ADD`'s source, a `fetch` mount's download), each `RUN` in them is held to
@@ -390,9 +384,7 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   and grants, and keep no layer. Unlike an unpacker's, they're given no
   tree, as no download is: they run in a tree of their own, empty, and a
   step that leaves something there fails the step, so whether the file came
-  from the download cache never changes the step's tree (clarified
-  2026-12-11;
-  [extension-protocol.md § "Resolving"](extension-protocol.md#resolving)).
+  from the download cache never changes the step's tree ([extension-protocol.md § "Resolving"](extension-protocol.md#resolving)).
 - **An executable handler downloads the paths it resolves to its own
   scheme**, saying when it resolves them what it will reach and call
   ([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).
@@ -402,23 +394,21 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   pinned, and unpacked if asked. It's named by its path's last segment, as
   a URL's download is (`patch.zip`). A folder is checked by its folder
   checksum, as `ADD` checks one, and never kept in the download cache,
-  which holds files: it's downloaded again each time (clarified
-  2026-12-10).
+  which holds files: it's downloaded again each time.
 - **A handler that fails to download, or writes a file that doesn't match
   the checksum, fails the download as a server would**: `download-failed`,
   with the scheme's path as the failure's `url` and the handler's error as
   its `reason` ([swift-api.md § "Failing"](../swift-api.md#failing)). A
   `--mirror` is tried after it, as for a URL, each mirror by the
-  registration that takes it. (Clarified 2026-12-10.)
+  registration that takes it.
 - **One no checksum pins is got only as its step runs**, by its handler, so
   its step's [layer](../glossary.md#layer) key isn't known before: no
   layer is restored for it or the steps after it in its stage, and none kept
-  (clarified 2026-12-10;
-  [building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
 - **A code instruction's declared download** in a scheme is downloaded by
   the scheme's program, at build or launch; one only a block scheme
   downloads is an error when planned (`wrong-kind`), as a block's statements
-  can't run as part of a handler's work (clarified 2026-12-10).
+  can't run as part of a handler's work.
 - **`http` and `https` are wrappa's own**, and registrations of them stack
   on wrappa's: the newest is asked first, as for unpackers, and an
   executable handler may answer that a URL isn't its own, passing it to the
@@ -472,7 +462,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   comes second; `EDIT`'s own and wrappa's editors' (`--create`, `--ini`,
   `--keys-must-exist`, `--plist`) are registered before anything. An
   `EDIT` of an option no editor in the stage takes, one registered below
-  it included, is `unknown-option` (clarified 2026-12-11).
+  it included, is `unknown-option`.
 - **What follows an option's `=` is the editor's to read**, in its own
   syntax, so a format whose names hold a `.` or `=` isn't held to
   `--ini`'s rules. An option may be given more than once; the editor gets
@@ -482,7 +472,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   there is the module's). Without it, an `EDIT` of its options must name a
   target, or the plan fails (`wrong-argument-count`, as for `--ini`). The
   plan shows a default target as the `EDIT`'s argument, as if it had been
-  written (clarified 2026-12-11).
+  written.
 - **In a `LAUNCH` block**, an `EDIT` of a registered editor keeps
   `EDIT`'s rules for a target it names: one known when planned fails the
   plan, and one known only when reached must be in one of the launch's
@@ -492,7 +482,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   path in the app as registered, which `launch-writes-app` doesn't apply
   to: the editor, told the use is in a launch, places the change outside
   the app where its module says (a Wine prefix in the image the launch
-  attached), or refuses the use (clarified 2026-12-11).
+  attached), or refuses the use.
 - **It's an executable handler**, asked for the statements that make the
   change as an unpacker is, given the target, its options, whether `--create` was
   given, and what's alive beside the step, so it can make the change
@@ -573,13 +563,12 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   **`${handler.rest}`**, what follows the match. Its statements take the
   `RUN`'s place, as a custom instruction's body does, each planned as if
   written there, under the `RUN`'s statement in the plan, and run in turn as part of the
-  `RUN`'s step, so they're kept and restored as one layer (clarified
-  2026-12-10). The `RUN`'s options apply to them: its mounts are in place
+  `RUN`'s step, so they're kept and restored as one layer. The `RUN`'s options apply to them: its mounts are in place
   for all of them, and its `--uses` and `--network` are added to each
   `RUN`'s and `START`'s own (a `--network` only where it gives none). What
   they reach is the `RUN`'s step's: a stage one adds or mounts from is
   built before it, and a store one reaches is reached by the step, as an
-  executable runner's statements' and their calls' are (clarified 2026-12-11).
+  executable runner's statements' and their calls' are.
   A block can't run a `START`'s command, or one run as a process, as only an
   executable handler says which program it started: it fails the plan
   (`not-one-process-step`).
@@ -592,7 +581,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   Its statements run as part of the `RUN`'s step, one layer, as a block's do,
   with the `RUN`'s mounts in place for all of them; what they may reach is
   what they say they need, not the `RUN`'s `--uses` or `--network`, which
-  it's given to read (clarified 2026-12-11).
+  it's given to read.
 - **A Windows program is an executable handler's to run.** A shell reads
   `\` in a command, so `RUN wine C:\setup.exe` reaches Wine as
   `C:setup.exe`; a runner for `wine` reads the command its own way and
@@ -681,7 +670,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   (`type=drive`). Registering `store`, `bind` or `fetch`, or a name the
   stage has already, is `declared-twice`; a `type=` naming no type
   registered where the mount is written is `wrong-kind`, as a type that's
-  no mount type is (clarified 2026-12-11).
+  no mount type is.
 - **Its settings are its own**, given by its handler's signature, a schema
   for each, as a code instruction's options are, so `lint` checks a
   mount's settings before anything runs. `type=` is wrappa's. Written as a
@@ -693,7 +682,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   says whether the store's contents are in the step's key, as on a `store`
   mount
   ([wrapp/stores.md](../wrapp/stores.md)).
-  (Clarified 2026-12-11.) A setting the signature doesn't have is
+ A setting the signature doesn't have is
   `unknown-option`, one of another kind `wrong-kind`, and a required one
   left out `missing-option`, each naming the type; a setting whose schema
   is a list is one even when given once. A signature declaring `type` or
@@ -719,7 +708,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   same path collide, which fails the plan: a type says where it writes,
   its `target=` or what it writes instead (a drive's link, and its entry
   in the registry).
-  (Clarified 2026-12-11.) Two mounts collide when both are in place at
+ Two mounts collide when both are in place at
   once (two `--mount`s of one `RUN`, a `MOUNT` in place beside a `RUN`'s
   `--mount` or another `MOUNT`) and a path one writes is the same as one
   the other writes, or inside it. What a type writes is its `writes`;
@@ -729,21 +718,20 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
 - **A setting named `target`, if a type has one, is its target**: at
   build, one that already exists fails the step, naming it, as any
   mount's does, unless the type replaces its target (below). wrappa knows
-  no other setting's meaning (clarified 2026-12-11).
+  no other setting's meaning.
 - **A type may replace its target**, saying so in its signature. Its
   target may then exist, unlike any other mount's: as the mount is placed,
   the handler asks wrappa to set the target aside, and wrappa puts it back
   when the mount is removed, whatever happens: at launch, a crash included,
   as what's set aside is recorded in its store first, and the next launch
   puts back what a launch that crashed left
-  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside);
-  clarified 2026-12-11). Putting back after a crash runs none of the
+  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)). Putting back after a crash runs none of the
   type's `remove` statements, as the handling that placed the mount ended with
   the crash: what is in place of the target is removed (never crossing
   onto another volume) and what was set aside renamed back, so anything
   those statements would have saved from the crashed launch (changes written
-  through the mount, copied back to where they're kept) is lost
-  (clarified 2026-12-11). It's the one exception to "a
+  through the mount, copied back to where they're kept) is lost.
+It's the one exception to "a
   mount never hides a file"
   ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)),
   for a type that replaces a folder (a link to a store in place of the
@@ -754,8 +742,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
 - **Where it can be used** is its handler's to say
   ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)),
   its signature's `used-in`: a mount of it anywhere else fails `lint` and
-  the plan (`wrong-context`), naming the chain that reached it (clarified
-  2026-12-11).
+  the plan (`wrong-context`), naming the chain that reached it.
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
   ([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
@@ -764,7 +751,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   one that resolves inside the app bundle when the launch reaches it, as
   an absolute path, fails its step before its place steps run. A target
   that isn't an absolute path (a `store://` path, or text the type reads
-  its own way) isn't checked (clarified 2026-12-11).
+  its own way) isn't checked.
 
 Not decided yet: a block form, with one body that places a mount and one
 that removes it.
@@ -795,7 +782,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
   module, not to a stage or a build: a module's, or a `.wap` file's own, as
   any file can be given to `wrappa module`. One registered anywhere else
   (a stage, a block) fails `lint`. Listing a module's tools needs none of its params; running one
-  is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, in any case (`audit` and `AUDIT` are one tool, and `wrappa module wine AUDIT` finds it; clarified 2026-12-11), but read only
+  is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, in any case (`audit` and `AUDIT` are one tool, and `wrappa module wine AUDIT` finds it), but read only
   after `wrappa module` and the module, so it can never clash with a
   command of wrappa's, or another module's tool.
 - **It has a signature**, asked of its handler as a code instruction's
@@ -860,7 +847,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   [schema language](../wrapp/types.md), so `lint` checks a watcher's
   arguments and every `${signal.<name>.<field>}` read of its data before
   anything runs.
-  (Clarified 2026-12-11.) A registered watcher takes arguments only, as its
+ A registered watcher takes arguments only, as its
   signature gives no options: an option on it other than `ON`'s own
   (`--when`, `--latest`) is `unknown-option`, too few or too many arguments
   `wrong-argument-count`, and one of another kind `wrong-kind`. Its data's
@@ -876,7 +863,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   reaches (its `SIGNAL`'s or `ON`'s line), as an execute step's are: a
   path the build may not read is `path-not-allowed`, a URL it may not
   request `request-not-allowed`. In a build, its `watch` runs in the
-  sandbox those needs make, and nothing else (clarified 2026-12-11).
+  sandbox those needs make, and nothing else.
 
 - **Its handler is a program**, asked for its signature, then to watch for
   as long as a signal it's the watcher of is armed, sending a trigger for

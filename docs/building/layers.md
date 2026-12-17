@@ -22,8 +22,7 @@ What a build makes that the next build would make the same is kept as a
     but a URL it didn't pin (in its needs, as a `RUN`'s request is in its
     command), and its mounts' sources. A download's `headers` are left out
     of its needs there, as they say how it's fetched, not what
-    (clarified 2026-12-12;
-    [extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers));
+    ([extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers));
   - for an execute step, each of its declared calls' own inputs, as the
     call written out as a step would have them: its sources (an `ADD`'s file,
     a call's unpinned download fetched while looking for the layer, which
@@ -40,21 +39,20 @@ What a build makes that the next build would make the same is kept as a
     steps are, planned. A command runner's steps (a block's, or those its
     program answered with, and their calls) are part of the step: each is
     in its key as a call is, what it reads beside the tree included, and
-    one that writes a session store means the step is never restored
-    (clarified 2026-12-11). A path scheme counts whether it downloads what the
-    step reads or only resolves its path (clarified 2026-12-10), and when
+    one that writes a session store means the step is never restored.
+A path scheme counts whether it downloads what the
+    step reads or only resolves its path, and when
     it resolves a path among a code instruction's options or arguments, in
-    the key of each of the use's execute steps (clarified 2026-12-11). An `ADD`
+    the key of each of the use's execute steps. An `ADD`
     that unpacks holds every registered unpacker that could unpack each
     level, newest first, rather than which one does: which follows from
     them and the archive, which the key holds already, so the key is the
     same whether it's chosen while planning or when built, and a layer kept
     by a build that chose it when built is restored by one that chose it
-    while planning (clarified 2026-12-10). A program among them is in the
+    while planning. A program among them is in the
     key with the context it's asked in, its folder written from the
     `.wap` file's folder (`.`, `modules/zstd`), in full only when it's
-    outside it, so the same project in another folder keeps its layers
-    (clarified 2026-12-11);
+    outside it, so the same project in another folder keeps its layers;
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
     kept one, [wrapp/stores.md](../wrapp/stores.md)):
@@ -174,7 +172,7 @@ looking for a layer to restore, below.
 | A file or folder pinned by a checksum | The checksum |
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
-| A download without one that a registered scheme's handler makes | Nothing before the step runs: it's got only then, so the step's key isn't known, and no layer is restored or kept for it or the steps after it in its stage (clarified 2026-12-10) |
+| A download without one that a registered scheme's handler makes | Nothing before the step runs: it's got only then, so the step's key isn't known, and no layer is restored or kept for it or the steps after it in its stage |
 | `stage://<stage>/<path>` | The key of that stage's last step |
 | `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
 | A session store an earlier step of the build wrote | A hash of what it holds, not a fingerprint |

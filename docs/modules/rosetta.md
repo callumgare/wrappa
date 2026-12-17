@@ -20,10 +20,6 @@ STAGE game
 END
 ```
 
-> **Status: built (M6c, 2026-12-11)**, but for what only a Mac without
-> Rosetta can show: macOS's prompt, declining it and installing
-> ([Not decided yet](#not-decided-yet)).
-
 The [wine module](wine.md) uses it, so a `.wap` file never writes it for
 Wine. One that runs some other x86_64 program writes it itself.
 
@@ -31,8 +27,8 @@ Wine. One that runs some other x86_64 program writes it itself.
 
 macOS offers to install Rosetta only when Launch Services opens an app
 whose code is all x86_64. An app with any native code is never offered it.
-Building every app that might need Rosetta as x86_64, as Second Chance
-does, makes each need Rosetta whether it runs x86_64 code or not, and runs
+Building every app that might need Rosetta as x86_64 would make each need
+Rosetta whether it runs x86_64 code or not, and runs
 its launcher translated.
 
 - **The app stays native**: its launcher is universal, as wrappa's release
@@ -68,11 +64,11 @@ usable in a build and a launch, doing different things in each.
   Rosetta the step fails, saying that
   `softwareupdate --install-rosetta --agree-to-license` installs it. Its
   step keeps a layer as any step does, so a build that restores it makes
-  no check, as a restored step runs nothing (clarified 2026-12-11).
+  no check, as a restored step runs nothing.
 - **In a launch**, on Apple silicon, it checks for Rosetta, as a build
   does. Without it:
   1. it opens the helper through Launch Services (its CoreServices call,
-     `LSOpenFromURLSpec`, so no AppKit is needed: clarified 2026-12-11),
+     `LSOpenFromURLSpec`, so no AppKit is needed),
      which shows macOS's own prompt to install Rosetta, asking for an
      administrator's password itself;
   2. the launch's log says it's waiting for Rosetta ("waiting for
@@ -82,8 +78,8 @@ usable in a build and a launch, doing different things in each.
   3. if opening the helper fails, it checks for Rosetta once more, as an
      open can fail after Rosetta got installed: there, the launch goes
      on; if it still isn't, the person counts as having declined, and the
-     launch fails, saying the app needs Rosetta and how to get it
-     (clarified 2026-12-11). Whether declining fails the open at all isn't
+     launch fails, saying the app needs Rosetta and how to get it.
+Whether declining fails the open at all isn't
      known yet ([Not decided yet](#not-decided-yet)): when it doesn't,
      the wait lasts until the person quits the app from its Dock menu,
      which ends it as it ends any launch.
@@ -91,7 +87,7 @@ usable in a build and a launch, doing different things in each.
   Used in a launch whose app has no helper (no `ROSETTA::REQUIRE` in its
   build), it fails the plan (`rosetta-helper-missing`). The build's use
   sets a state of the module's, which the launch's use reads when it's
-  planned (clarified 2026-12-11), so the helper counts as in the app once a
+  planned, so the helper counts as in the app once a
   build's use comes before the launch in the run order. Without Rosetta,
   an app whose helper is gone when it's opened (one taken out of it, or a use in a stage
   the app isn't built `FROM`) fails the launch, naming the helper's path.
@@ -104,15 +100,13 @@ usable in a build and a launch, doing different things in each.
   with Xcode's tools, and ships prebuilt in the module, compiled into
   wrappa: a small x86_64-only program that exits, and an `Info.plist`.
   Nothing on the Mac that builds an app compiles it
-  ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install);
-  clarified 2026-12-11).
+  ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install)).
 - **It's a background app** (`LSUIElement`), so opening it never shows a
-  Dock icon, and its program exits at once when it runs (clarified
-  2026-12-11).
+  Dock icon, and its program exits at once when it runs.
 - **It's signed with the rest of the app**, from the inside out, but with
   no entitlements: the app's are for the app's own programs, and the
   helper needs none
-  ([cli.md § "Signing"](../cli.md#signing); clarified 2026-12-11).
+  ([cli.md § "Signing"](../cli.md#signing)).
 - **It isn't a slice of a system program** such as `/usr/bin/true`, as
   that's Apple's to distribute.
 
@@ -123,12 +117,11 @@ An app with `APP --executable` has no launch of wrappa's
 so its own launcher does the launch half: it checks for Rosetta, and opens
 the helper the build put in the app. The module's library, `RosettaKit`,
 offers both, and the wait until Rosetta is there, which cancelling its
-task ends at once, as quitting ends a launch's (clarified 2026-12-11): plain Swift, with no
+task ends at once, as quitting ends a launch's: plain Swift, with no
 AppKit, depending on none of wrappa's other targets and named without
 "wrappa", as `WineKit` is. It's a product of its own, as is the module,
 `WrappaRosetta`, whose `Rosetta` a caller gives in `coreModules:`
-([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives);
-clarified 2026-12-11).
+([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
 
 ```swift
 import RosettaKit
@@ -140,7 +133,7 @@ if await !rosetta.isInstalled() {
 }
 ```
 
-Exactly (clarified 2026-12-12): `isInstalled()` is the check
+Exactly: `isInstalled()` is the check
 `ROSETTA::REQUIRE` makes (true on an Intel Mac), `openHelper(at:)` opens
 the helper the build put at `Contents/Helpers/Install Rosetta.app`
 (`RosettaInstaller.helperPath`), failing when it isn't there, and
@@ -149,14 +142,6 @@ caller once that it's waiting, so it can say so, as wrappa's launcher
 does in its log. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
 a caller's own launcher does this first
 ([wine.md § "A caller's own launcher"](wine.md#a-callers-own-launcher)).
-
-## Deviations from Second Chance
-
-| Deviation | Decided |
-| --- | --- |
-| An app is native, and asks for Rosetta only when it's about to run x86_64 code, by opening a tiny x86_64 helper app through Launch Services. In Second Chance, an app that uses Wine is built as x86_64, so opening it has macOS offer Rosetta, and its launcher runs translated. | Callum, 2026-11-15: an app that never runs Wine never needs Rosetta. |
-| Rosetta is a core module of its own (`USE rosetta`, `ROSETTA::REQUIRE`), which the wine module uses. In Second Chance, Rosetta is the wine module's concern. | Callum, 2026-11-15: any module running x86_64 code asks for it the same way. |
-| The check of the Mac that builds is made when the build reaches `ROSETTA::REQUIRE`, not when it's planned. | Callum, 2026-12-04: planning reads only listed facts of the Mac. |
 
 ## Not decided yet
 
@@ -175,5 +160,4 @@ a caller's own launcher does this first
     and the launch fails wrongly, while the person may still accept.
 
   A check in a VM decides which, and so whether a failed open should wait
-  as a successful one does (clarified 2026-12-11). Not yet checked: M6c
-  had no VM to check in.
+  as a successful one does. This hasn't been checked yet.

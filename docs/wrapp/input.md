@@ -88,8 +88,7 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
     It must exist when the build is planned. So must each one a list or
     object input holds (`--kind=list --of=host-relative-path`), and each in a
     field of a kind a `REGISTER KIND` declares
-    ([types.md § "REGISTER KIND"](types.md#register-kind); clarified
-    2026-12-11), each allowing
+    ([types.md § "REGISTER KIND"](types.md#register-kind)), each allowing
     what it names as one given alone does. A relative one given on the command line, or as text through the
     Swift API, is from the current directory ([cli.md](../cli.md)).
   - **`url`**: an `http` or `https` URL, or one in a registered scheme that

@@ -307,7 +307,7 @@ writing at once.
     the signature cache; each lint, plan, inspect or build runs in
     `handlers.operation { … }` with a `HandlerPool` of its own, closed as it
     ends, so no handler outlives the operation that started it, however
-    long the `Wrappa` lives (Second Chance keeps one). A closed pool starts
+    long the `Wrappa` lives. A closed pool starts
     no more, and one started while it closed is ended at once. The internal
     hooks (`handlerAsking`, `endHandlers`) share one pool, ended by
     `endHandlers` and, as a backstop, when the `Wrappa` is let go of. The
@@ -354,7 +354,7 @@ built, a launch when each app is.
 `Scripts/rebuild-core-modules`, whose Swift is checked in**, with a test
 that fails while it's stale, as the launcher, its revision and the
 builder's revision already are. A build-tool plugin in a package depended
-on by URL makes Xcode ask the person to trust it (Second Chance builds in
+on by URL makes Xcode ask the person to trust it (a caller may build in
 Xcode), and would run in every caller's build; a checked-in file is what
 wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
 
@@ -393,7 +393,7 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   The builder's revision (`Scripts/rebuild-revision`) hashes
   `Package.swift` and `Sources/` alone, not `Modules/`: a module's
   `.wap` file and revision reach it through the generated Swift under
-  `Sources/` (clarified 2026-12-11).
+  `Sources/`.
 - **Files a module's handlers carry** (*M6c*): `module.json`'s `embed`,
   `{"folder", "into", "type"}`, has the script write each file of the
   folder, by its path, its mode and its bytes (base64, as a string compiles
@@ -535,8 +535,8 @@ its hash).
 
 *Leaning. Callum and Claude, 2026-11-15.*
 
-- **`assets/GenericWrappIcon.icon` is the source**, Second Chance's generic
-  wrapp icon, an Icon Composer document. An app wrappa builds can't use it
+- **`assets/GenericWrappIcon.icon` is the source**, an Icon Composer
+  document. An app wrappa builds can't use it
   as it is: compiling one (`actool`) needs Xcode, which the Mac building an
   app needn't have
   ([goals-and-principles.md § "Works on a standard macOS install"](goals-and-principles.md#works-on-a-standard-macos-install)).
@@ -578,8 +578,7 @@ its hash).
 
 ## Attaching disk images
 
-*Agreed, from M3a. Claude, 2026-12-09* (Second Chance traced the hang in its
-`.local/notes/disc-mount-slowdown/report.md`). *Agreed as built, M3a and
+*Agreed, from M3a. Claude, 2026-12-09.* *Agreed as built, M3a and
 M6d, 2026-12-12*: as below, in `DiskImages`.
 
 - **`hdiutil attach`, never `diskutil image attach`**: a stuck `diskutil
@@ -592,13 +591,13 @@ M6d, 2026-12-12*: as below, in `DiskImages`.
   the detach has finished (the copy from the volume included): three
   attaches at once have made diskarbitration lose a disk, and a detach whose
   unmount stalls, with an attach in that window, has latched diskarbitration
-  for 120 s. Second Chance's lock covered only the attach, and didn't stop
-  that latch. The lock is opened without following a link and made
+  for 120 s. A lock that covered only the attach wouldn't stop that latch.
+  The lock is opened without following a link and made
   writable by everyone only by its owner; another image is waited for for
   30 minutes at most. *Agreed, the M6 plan's Q26, 2026-12-11*: the name
-  stays wrappa's; Second Chance takes it up when it moves onto `WineKit`,
-  and until then the two may attach at once, each serialised only against
-  itself (a known risk).
+  stays wrappa's. Another app that attaches images with a lock of its own
+  may attach at the same time, each serialised only against itself (a
+  known risk), until it moves onto `WineKit`.
 - **The code is the `DiskImages` target** (*agreed, the M6 plan's D5,
   2026-12-11*): `hdiutil`'s `attach`, `create`, `convert` and the escalating
   detach under the lock, named without wrappa and depending on no other
@@ -701,7 +700,7 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   `C:\windows\system32\…`, not by a path, and `ps` showed no environments,
   so a test's teardown finds its own by the files they map from its Wine
   folder (`lsof -d txt`), as well as by working folder
-  ([the shutdown notes](#one-place-that-second-chances-code-should-be-consulted-shutting-wine-down)).
+  ([the shutdown notes](#shutting-wine-down)).
 - **Wine leaves `/tmp/.wine-<uid>/server-<dev>-<ino>/`** (a lock file) per
   prefix, forever; a test removes its own.
 - **Unsandboxed, `wineboot` gives drive letters to the Mac's mounted
@@ -709,7 +708,7 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   `z:`. `hostname` gives the Mac's real name. Both are what `--create` and
   [packing](modules/wine.md#packing) remove, so tests can check them.
 - **The disk image works, quickly**, with `hdiutil` under the
-  [attach lock](#attaching-disk-images) (here Second Chance's, as another
+  [attach lock](#attaching-disk-images) (another app's, as another
   session was attaching): create sparse 5.8 s, attach 0.6-1.3 s (6.8 s
   with a new shadow), copy a 337 MB prefix in 1.7 s, detach 0.7-3 s,
   convert to ULFO 6.1 s (115 MB), `-nobrowse` with a mount point inside
@@ -778,17 +777,54 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   a running server is such a copy too, daemonized, named `wineserver`
   (M6d's review, 2026-12-11).
 
-## Not reading Second Chance's code
+### Checks on real Macs
 
-*Agreed. Callum, 2026-11-21* (moved here from AGENTS.md, where it was a
-repo rule).
+*Open; moved here from the wine module's spec.*
 
-wrappa is a fresh implementation, so **Second Chance's code should not copied unless there's a good reason**. It can and
-should be consulted to see if there's particular things in implements well or corner cases it handles that we should be
-aware of. But a critical eye should always be taken when reviewing it's code and we should always think about if there's
-a cleaner way we can architect things.
+To check on real Macs, any of which could change the design:
 
-### One place that Second Chance's code should be consulted: Shutting Wine down
+- **The image**: random reads on a large game, and attach time with a
+  shadow (under a second); that a `--sign` build with a nested `.dmg`
+  notarizes and staples; that a quarantined app's image attaches; that
+  files on the volume appear owned by the person; that Wine's writes
+  through links on the mounted image behave as on a folder; that a
+  translocated or read-only copy of the app works.
+- **Wine's own DLLs in each image**: whether the prefix can hold Wine's
+  small placeholder DLLs instead of `wineboot`'s copies, Wine loading its
+  own builtins from `SharedSupport/wine`; or else relative links to them
+  through the `app` link beside the mount point ([modules/wine.md § "Drives"](modules/wine.md#drives)).
+- **Disc labels**: that each Wine version reads `.windows-label` and
+  `.windows-serial` at a drive's root.
+- **Discs in the image or beside it**: whether a 650 MB disc copy is
+  better compressed into the image, or cloned in `SharedSupport/discs`.
+- **The Windows user**: that `wine-mac-builds`' builds, with CrossOver's
+  fixes, take the name from `USER`, as upstream does.
+- **`cabextract`**: that `wine-mac-builds`' x86_64 standalone build, run
+  under Rosetta, extracts every `.cab` the verbs we use ask for (decided
+  2026-12-12, in place of a stand-in on macOS's `tar`).
+
+Checked so far in a Screen Slots login, with one Wine build
+(`macfixes-11.23`, a local quick build):
+
+- **Attach time with a shadow**: 0.70 s with a new shadow, 0.45 s with
+  one kept, for a 112 MB image.
+- **Files on the volume** appear owned by the person: it's mounted
+  `noowners`.
+- **Wine's writes through links** on the mounted image reach the store,
+  as on a folder.
+- **A read-only copy of the app** (on a read-only volume) opens Wine and
+  ends cleanly.
+- **Disc labels**: `vol d:` shows the drive's `.windows-label` and
+  `.windows-serial`.
+- **The Windows user** is `wrappa`, from `USER`.
+
+Still open: notarizing with the nested image, and a quarantined or
+translocated copy (Gatekeeper refuses an ad hoc signed one before it
+runs); random reads on a large game; Wine's own DLLs; discs in the image
+or beside it; `cabextract`; and the labels and `USER` on the other
+versions.
+
+## Shutting Wine down
 
 *Agreed. Callum and Claude, 2026-11-15.*
 
@@ -806,20 +842,56 @@ a cleaner way we can architect things.
   only the server. (*M6d's review, 2026-12-11*: found by their executable
   being the app's own Wine instead, wherever they work, as one app has one
   prefix; [wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server).)
-- **A caller can name leftovers** (*agreed, Callum, 2026-12-09*, following
-  Second Chance): programs that outlive the one that matters and never
+- **A caller can name leftovers** (*agreed, Callum, 2026-12-09*): programs that outlive the one that matters and never
   end by themselves, such as Steam's overlay and web helper. `WineKit`
   takes their exe names, and a session counts as done once only system
   programs and named leftovers remain, then shuts down as above. The wine
   module names none ([modules/wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server)).
-- **Second Chance's is the one to copy, an exception to
-  [not reading its code](#not-reading-second-chances-code)**: getting it right took tuning (its periods, stretched on a heavily
+- **Getting it right takes tuning**: its periods, stretched on a heavily
   loaded Mac; the race between `wineserver -w` and the system-programs
-  check; leftovers from a killed session cleared before the next starts).
-  Read `Packages/Modules/wine/Sources/WineKit/WineServer.swift`
-  (`shutDown`, `waitUntilStoppedOrIdle`, `clearLeftovers`) and
-  `docs/historical-plans/2026-11-02-wine-hangs-under-load.md` there before
-  writing wrappa's.
+  check; leftovers from a killed session cleared before the next starts.
+
+## Sandboxing Wine
+
+*Idea, from a spike on 2026-11-13 with Wine 11.0.* Nothing in wrappa sandboxes
+Wine yet ([isolation.md § "At launch"](isolation.md#at-launch)). What was found:
+
+- **A prefix can show its program only its own world.** A prefix with a C:
+  drive and no other (Z: removed too), and its user folders not linked to the
+  person's, keeps a program from the Mac's files by accident. A Windows
+  program can still name a Mac path through Wine (`\\?\unix\`), so this only
+  guards against accidents.
+- **A sandbox can refuse what Wine's drives can't.** Wine runs under a
+  deny-by-default `sandbox-exec` profile once it may use local sockets
+  (`network-bind`, `network-inbound` and `network-outbound` for Unix
+  sockets, for `wineserver`) and `mach-register`, as well as `mach-lookup`,
+  `ipc-posix-shm`, `iokit-open` and `file-ioctl`.
+- **A write through `Z:` to the home folder was refused** ("Access denied"),
+  and a ping failed.
+- **Its one distributed notification is refused.**
+  `WineAppWillActivateNotification`, posted with its PID, prefix and config
+  folder, asks other Wine processes of the prefix to give up the front on
+  macOS 14 and later. A sandboxed process may post only a bare name, so it's
+  dropped: one program is unaffected, but Wine programs passing focus to each
+  other may not. `distributed-notification-post` can be allowed, but takes no
+  name filter: allowing it allows every notification, to any listener.
+- **Not tried**: a program with a window, audio, controllers, or the network.
+
+## The ui module
+
+*Idea, from the ui module's plan (`.local/plans/in-progress/2026-11-16-ui-module.md`).*
+Nothing of it is specified yet.
+
+- **UI controls when the app runs.** A control is a watchable, watched by
+  `ON` like any other (`ON UI::CLICK disc.continue`), and triggers nothing
+  itself; its value is a state. Choosing a value and the value changing
+  differ: `ON UI::SELECT …` triggers on every pick, the same item again
+  included (as AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>`
+  only when it differs.
+- **A third point at which a value is known**, besides when planned and
+  when reached: worked out again whenever what it reads changes, for a
+  window's contents
+  ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known)).
 
 ## Risks the spec review found
 
@@ -1447,7 +1519,7 @@ the launcher's Dock icon (no loading window since 2026-12-13)
   in the lock's file, an app and its process), with a way to bring that app
   forward or quit it, and to stop waiting.
 - **Open questions**: whether it's the launcher's or the caller's to show
-  (Second Chance has its own progress screen, and a caller's own launcher
+  (a caller may have its own progress screen, and a caller's own launcher
   waits through `WrappaRuntime`), so the runtime may only need to report the
   wait and its holder as an event; and how long to wait before showing it.
 

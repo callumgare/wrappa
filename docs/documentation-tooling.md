@@ -5,14 +5,13 @@ options and the decision. This covers the website's content, not contributor
 docs under `docs/` (though some of those are also published; see
 [Single sources](#single-sources)).
 
-> **Status: built (M7, 2026-12-12)**, but for what [Gaps](#gaps) lists.
-> Versions were checked on 2026-11-10. [Building the site](#building-the-site) says how
-> it's built and deployed.
+[Building the site](#building-the-site) says how it's built and deployed, and
+[Gaps](#gaps) what's still missing.
 
 ## What we need
 
 1. **API reference for the Swift package**, generated from the source, for
-   projects that integrate wrappa (Second Chance).
+   projects that integrate wrappa.
 2. **System- and component-level docs for the package**: how a build flows from
    parse to plan to layers to export, what each module is for, and how to
    integrate wrappa into an app. This text is written by hand, but it should
@@ -62,11 +61,11 @@ docs under `docs/` (though some of those are also published; see
 | Layer | Tool | Where its source lives |
 | --- | --- | --- |
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
-| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s), *Writing an engine* (if Second Chance's engines come back) | `Sources/<Target>/<Target>.docc/` |
+| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s) | `Sources/<Target>/<Target>.docc/` |
 | CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrapp reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
-| Hosting | **Cloudflare**, deployed with the `cf` CLI (`cf build`, `cf deploy`) to **`wrappa.cals.cafe`** (decided 2026-12-11, Callum) | `website/` |
+| Hosting | **Cloudflare**, deployed with the `cf` CLI (`cf build`, `cf deploy`) to **`wrappa.cals.cafe`** | `website/` |
 
 Why this split: the API reference and the article text that names symbols stay
 in DocC, where a renamed type breaks the build. Everything a `.wap` file author
@@ -97,8 +96,7 @@ and any failure fails the pull request:
   [wrapp/types.md](wrapp/types.md)), and each option a section's
   synopsis gives is one the parser takes. A similar test compares
   `--help` with [cli.md](cli.md), both ways (`CLIDocAgreementTests`, in the
-  `cli/` package). Second Chance's grammar test
-  (`WrappfileGrammarTests`) is the precedent.
+  `cli/` package).
 - **The dump-help JSON's shape** is kept as a snapshot
   (`cli/Tests/GenCLIDocsTests/dump-help-shape.json`), so an ArgumentParser
   update that changes it shows.
@@ -148,7 +146,6 @@ via `AGENTS.md`) and the website. To keep it in one place:
   `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/swift-api.md`, `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
-  `docs/second-chance.md`, `docs/second-chance-modules.md`,
   `docs/implementation-notes.md` and this file are published on the site.
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A link
@@ -225,7 +222,6 @@ and the 404 page, and `wrangler.config.ts` points its assets at `../dist`. It's
 a folder of its own because `cf`, run in `website/`, takes the Astro project
 for an app to serve and rewrites it with the Cloudflare adapter. The script
 deploys `cf build`'s output with `--prebuilt`, since a plain `cf deploy` (1.1.0)
-looks for an older format of that output than `cf build` writes (clarified
-2026-12-12, at the first deploy). `cf` reads its credentials from
+looks for an older format of that output than `cf build` writes (at the first deploy). `cf` reads its credentials from
 `CLOUDFLARE_API_TOKEN` or a profile (`cf auth login`). The copied docs, the CLI
 pages and `/api/` aren't committed, so `Scripts/build-website` comes first.

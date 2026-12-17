@@ -105,7 +105,7 @@ a folder that may be anywhere. `--kind=any-path` is its [kind](#kind)
 
 What a build makes: a macOS `.app` bundle, holding the target's
 [tree](#tree), the [launch](#launch), and the [launcher](#launcher) that
-carries it out (Second Chance calls one a *wrapp*)
+carries it out
 ([app-runtime.md](app-runtime.md)).
 
 ### App-relative path
@@ -777,7 +777,7 @@ Opening it requires Rosetta, attaches the prefix's disk image at launch,
 and makes its links; closing it shuts Wine down, splits the
 [registry layers](#registry-layer), removes the links and, at launch,
 detaches the image. Not a build's or launch's own [session](#session)
-(clarified 2026-12-12, the M6 plan's Q31)
+
 ([modules/wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server)).
 
 ### Word

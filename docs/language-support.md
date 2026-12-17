@@ -94,9 +94,12 @@ wrappa's extension for VS Code colours `.wap` files with the grammar and
 starts the language server, so a file is coloured exactly, and its problems
 shown, as you write it.
 
-- **Installing it.** It's a `.vsix` file, built from wrappa's repository by
-  `Scripts/package-vscode-extension`: in VS Code, *Extensions*, *…*,
-  *Install from VSIX…*.
+- **Installing it.** Its ID is `callumgare.wrapp`. Once it's published, it
+  installs from the VS Code Marketplace in VS Code, and from Open VSX in
+  VSCodium, Cursor and other editors. Each release's `.vsix` is also
+  attached to a GitHub release. To build the `.vsix` yourself, run
+  `Scripts/package-vscode-extension` in wrappa's repository, then in VS Code
+  choose *Extensions*, *…*, *Install from VSIX…*.
 - **Its files** are those ending `.wap`. A file of another name is Wrapp
   when you pick the language for it (*Change Language Mode*, *Wrapp*); its
   full check then warns that it doesn't end `.wap` (`not-a-wap-file`), as

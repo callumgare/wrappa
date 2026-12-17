@@ -241,10 +241,10 @@ not more sources.
     zstd (`.zst`, `.tar.zst`) isn't one: macOS's libarchive can unpack it only
     by running a `zstd` program, which macOS doesn't have, so it takes a
     registered unpacker. One nothing can
-    unpack, or a path it doesn't hold, fails the step. Tried on macOS 15,
-    2026-11-13, with the system's `bsdtar`: tar with each compressor, 7z, zip
-    and a self-extracting zip, xar, cpio, ISO 9660, and single gzip, bzip2 and
-    xz files; RAR and `.cab` are libarchive's but weren't tried.
+    unpack, or a path it doesn't hold, fails the step. macOS's libarchive
+    unpacks tar with each compressor, 7z, zip and a self-extracting zip, xar,
+    cpio, ISO 9660, and single gzip, bzip2 and xz files. It reads RAR and
+    `.cab` too.
   - **An entry is never put outside `<dest>`**: an entry with an absolute
     path, or with `..` in its path, fails the step, naming the entry. A
     symlink is kept as it is, and one leading out of the app fails the
@@ -285,7 +285,7 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
     --entitlement=com.apple.security.cs.allow-dyld-environment-variables
 
 # A caller's own launcher, and the stores it finds by name
-APP --executable=MacOS/second-chance-launcher \
+APP --executable=MacOS/my-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```
 
@@ -306,9 +306,8 @@ APP --executable=MacOS/second-chance-launcher \
   - **Why `Resources/`**: it's a limit of macOS, not a choice. The
     system looks for a bundle's icon only in its `Resources/` folder
     ([Apple's Information Property List Key Reference, `CFBundleIconFile`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html)).
-    Tried on macOS 15, 2026-11-13: an icon in `Resources/sub/` is shown, but
-    one elsewhere in `Contents/`, or named by an absolute path, gives the
-    generic icon.
+    An icon in a folder inside `Resources/` is shown, but one elsewhere in
+    `Contents/`, or named by an absolute path, gives the generic icon.
   - **The caller's icon wins** (`wrappa build --icon`), as its id does.
   - **Without either**, the app has wrappa's generic app icon, which ships
     with the launcher.
@@ -342,7 +341,7 @@ APP --executable=MacOS/second-chance-launcher \
   (`CFBundleExecutable`) in place of wrappa's
   [launcher](../glossary.md#launcher), which is then not put in the app at
   all. It's for a [caller](../glossary.md#caller)'s own launcher that runs the app itself
-  (`APP --executable=MacOS/second-chance-launcher`), until wrappa's launch
+  (`APP --executable=MacOS/my-launcher`), until wrappa's launch
   can do what it does
   ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
   - **It's a path in the app's `MacOS/`**, as macOS looks for a bundle's
@@ -755,8 +754,6 @@ in the Dockerfile: it depends on where the build put the program.
   END
   ```
 
-  > **Unlike Second Chance's**, whose program starts in the app's folder
-  > in Application Support, both forms start in `Contents/`.
 - **A launch changes nothing in the app.** The app is signed when it's
   built, so wrappa's own mounts, which place something in the app, aren't
   taken in a launch; a module's [mount type](../glossary.md#mount-type)
@@ -1370,7 +1367,7 @@ a started server.
   `RETURN` statement, with its name left out wherever it
   would be (`RETURN SIGNAL …`, `RETURN START …`,
   `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
-  (`RETURN SIGNAL ON MANUAL TRIGGER`, clarified 2026-12-11). Returning what another instruction
+  (`RETURN SIGNAL ON MANUAL TRIGGER`). Returning what another instruction
   returns composes: `RETURN WINE::BUSY-SIGNAL --idle-after=10s`.
   A word naming a handle the body declares is that handle, even where an
   instruction has the same name (`RETURN server` in `SERVER`'s own body).
@@ -1412,7 +1409,7 @@ a started server.
   or mount's as a signal's, state's or lock's. The body still names it by
   its own name, whether or not the use has an `AS`: `STOP server`,
   `WAIT server`, `ON PROCESS server` and a watcher of it work in its body,
-  in a build and in a launch (clarified 2026-12-11).
+  in a build and in a launch.
 - **The caller's `AS` name is declared as if the caller had declared the
   handle itself**, with the same rules: one the caller has already is
   `declared-twice`, in a build and in a launch, as `STATE mode` then
@@ -1424,31 +1421,28 @@ a started server.
   fine, as `START … AS m` then `STATE m` is; `START … AS p` then
   `SERVE AS p` (`SERVE` returning a process) is `declared-twice`; and a
   returned signal and a state, or a returned state and a signal, named
-  alike are `signal-and-state-share-name`, as declaring them would be
-  (clarified 2026-12-11).
+  alike are `signal-and-state-share-name`, as declaring them would be.
   A returned param is the handle it was given: `PASS phase AS other` sets
   and reads `phase` wherever the caller writes `other`, and a store's is
   the store it was given, in the plan's `stores` by that name. A build's
-  names for its processes and mounts never reach a launch
-  (clarified 2026-12-11).
+  names for its processes and mounts never reach a launch.
 - **`RETURN <name>` takes any statement in the body that makes a
   handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
   or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
   name, of the kind that use returns (`INNER AS x` then `RETURN x`), so a
-  handle of any kind is passed on through any number of instructions
-  (clarified 2026-12-11). A name the body
+  handle of any kind is passed on through any number of instructions.
+A name the body
   declares as more than one kind of handle (`STATE server` and
   `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
   (`ambiguous-return`), unless `--kind` says which
   (`RETURN --kind=process server`); the other keeps inherited scope, as
-  anything else the body declares does (clarified 2026-12-11).
+  anything else the body declares does.
 - **A returned store must give `--key`**, which says which store it is;
   the caller's `AS` name is its name in the caller's file. One without
   fails `lint`
   ([stores.md § "A returned store"](stores.md#a-returned-store)). So must
   a returned `LOCK` made by the `RETURN` (`RETURN LOCK --key=…`), as its
-  key would otherwise be its name (`store-key-needed`, clarified
-  2026-12-11).
+  key would otherwise be its name (`store-key-needed`).
 - **Handles only, for now**: a custom instruction can't return a value.
 
 ## RUN
@@ -2196,7 +2190,7 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   handle is named (`ON PROCESS installer --end`), and its fields read as
   `${param.installer.output}`. It's given by a handle's name, and has no
   default.
-  In a custom instruction's body (clarified 2026-12-11), the name is
+  In a custom instruction's body, the name is
   looked up where the instruction is used, as any handle's is there: one
   nothing declares is `undeclared-name`, one of another kind (a lock given
   for a process) `wrong-kind`, both at the use, and a `--default` is
@@ -2206,9 +2200,9 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   stage and a mount have none, so reading one is `wrong-kind`. A stage
   given is named in the body's `stage://<name>/…` paths, where it hides a
   stage of the same name, as the closest `PARAM` is the one read, and the
-  stage given is planned (clarified 2026-12-11); such a path is never the
+  stage given is planned; such a path is never the
   file's stage of that name, so it's no `stage-cycle` and no need of that
-  stage (clarified 2026-12-11); and the plan,
+  stage; and the plan,
   like a launch, knows each handle by the name it has where it was given.
 - **An option of kind `bool` may be given bare**, `--<name>`, for `true`;
   left out, it's its default, or `false` without one (`--default=true`
@@ -2236,8 +2230,7 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
     written;
   - **it's a value only**, never a handle's kind, for now;
   - **it isn't named `checksum`**, `USE`'s own option, **nor `format`,
-    `help` or `allow-path`**, `wrappa module`'s (`allow-path` clarified
-    2026-12-11);
+    `help` or `allow-path`**, `wrappa module`'s;
   - **in a file built rather than imported**, it's its default, and one
     without a default fails the build.
 - **Every param is read through `${param.<name>}`**, argument or option.

@@ -78,8 +78,8 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   unpacker's `match`, `describe` or `execute`), and as it's copied into the
   app for a launch ([In a launch](#in-a-launch)): one that isn't the file
   the build was planned with fails the step that would run it, or the
-  build, for the app's copy (`step-failed`), naming it (every process, not
-  only an execute step's: clarified 2026-12-10). Like every check in isolation,
+  build, for the app's copy (`step-failed`), naming it. This holds for every process, not
+  only an execute step's. Like every check in isolation,
   this guards against accidents: a file changed between its hash and its
   run isn't caught.
 - **A core module's** names the module's own folder of Swift,
@@ -88,13 +88,13 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
   Every handler the module registers is in that one folder, and the
   revision wrappa gives it covers the folder and what it compiles against
-  (the kit, the module's library) (clarified 2026-12-11).
+  (the kit, the module's library).
 - **One program can serve several registrations**, of one extension point
   or several: each request names the extension point it's for and the name
   it was registered under, if it has one
   ([extension-protocol.md § "Requests and responses"](extension-protocol.md#requests-and-responses)).
   The wine module's `./Handlers/` is its tools `audit` and `shadows`,
-  its editor and its mount types, among others (clarified 2026-12-11).
+  its editor and its mount types, among others.
   Registering it for one it doesn't serve fails when it's first asked.
 
 ## When it's asked
@@ -224,18 +224,17 @@ SharedSupport/fonts/`), in order.
   A use whose execute step is skipped, where there's no tree (a target's
   top level, a module's), sets nothing, as what it sets is what its step
   did
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
-  clarified 2026-12-11).
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **It names states as they're named where it was registered**, in what it's
   told and what it sets: a module's handler names its module's states by
   their short names (`drives`, not `wine::drives`), whatever the importer
   called the module, and a handler the `.wap` file registered names a
   module's as the `.wap` file does (`wine::drives`). So with the stores its
   statements need: a module's handler names its module's by their short names
-  (`store://gstreamer-build`), wherever it's used (clarified 2026-12-11),
+  (`store://gstreamer-build`), wherever it's used,
   and a store its module doesn't have by its name where it's used, as a
   store an importer's mount gives its type in a setting
-  (`source=store://saves`) is (clarified 2026-12-12). A module's handler may set
+  (`source=store://saves`) is. A module's handler may set
   its own module's states, even used in an importer's stage, as the module's
   instructions are how its states change; another's handler may only set
   the states it could `SET`
@@ -287,8 +286,7 @@ written out; an execute step asks the handler to do its work in the stage's tree
   folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
   An `http` or `https` one may be declared with `headers`, sent to its
   URL's own origin alone, for a server that answers only with one
-  (clarified 2026-12-12;
-  [extension-protocol.md § "A download's headers"](extension-protocol.md#a-downloads-headers)).
+  ([extension-protocol.md § "A download's headers"](extension-protocol.md#a-downloads-headers)).
   A step that only finds out what it needs as it goes declares
   `unlisted-downloads` instead, and then may ask for any path, each checked
   as it's asked for, and none of them covered by the step's key. A cached
@@ -376,7 +374,7 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   whether `--create` was given, and what's alive. It checks what follows
   each option's `=`, as a code instruction checks its options, and refuses
   what it can't read, in `lint` as in `plan`.
-- **What `describe` is sent** (clarified 2026-12-11): `target`, the path
+- **What `describe` is sent**: `target`, the path
   in the app as a plan writes one, from `Contents/` (a glob as written),
   once any path scheme has resolved it; in a launch, one known only when
   reached is `{ "unknown": "<its source text>" }`, which its execute
@@ -457,8 +455,7 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
   mounts, and the stores they reach) and the paths in the tree they write.
   A `MOUNT`'s removal is asked about again where it's removed, with what's
   alive there, so a type can refuse to be removed beside a process started
-  after it (clarified 2026-12-12;
-  [extension-protocol.md § "Mount types"](extension-protocol.md#mount-types)).
+  after it ([extension-protocol.md § "Mount types"](extension-protocol.md#mount-types)).
 - **Its execute steps' work is done as a code instruction's is**, in the sandbox
   its needs make at build, unsandboxed at launch.
 - **One that replaces its target** asks wrappa, as it's placed, to set
@@ -468,7 +465,7 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 - **The plan shows each mount's statements** under the step or `MOUNT` that
   places it, as an editor's are under its `EDIT`: a `MOUNT`'s remove statements
   too, which run at its `UNMOUNT` or wherever wrappa removes it, and
-  nothing under the `UNMOUNT` (clarified 2026-12-11).
+  nothing under the `UNMOUNT`.
 
 ## Tools
 
@@ -530,7 +527,7 @@ it only with `--network=default`
 | --- | --- | --- |
 | `fs-access` with a `path`: a file or folder of the Mac's | read and run it | The rules for a path outside the app: allowed, inside an input's path, or pinned by a checksum it gives, checked before the step. Its sandbox allows nothing else. |
 | `fs-access` with a `program`: a path, or a name on the search path | run it: wrappa finds and allows its interpreter, installation and libraries | Always, as a `RUN`'s `--uses` |
-| `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, or beneath an input's URL; a checksum on it doesn't allow it, as wrappa never sees what it fetches (clarified 2026-12-11). Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
+| `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, or beneath an input's URL; a checksum on it doesn't allow it, as wrappa never sees what it fetches. Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
 | `downloads`: a path in a scheme that downloads, an `http` or `https` one with `headers` if it needs them | have wrappa download it, on request | As for an `ADD` of the path |
 | `unlisted-downloads` | have wrappa download paths it couldn't list when planned, on request, in a build | Each as for an `ADD` of the path, checked when it's asked for |
 | A mount | have a store, a file or a download placed in its tree, in a build | As for a `RUN`'s `--mount` |
@@ -625,7 +622,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
   and a launcher whose revision of it isn't the plan's fails the step that
   would run it (`step-failed`), naming the module, the path and both
-  revisions (clarified 2026-12-11). Nothing beside it is copied:
+  revisions. Nothing beside it is copied:
   a script that reads its sibling files, or a program that loads its own
   libraries from beside it, finds them missing at launch, so a handler
   used in a launch is one self-contained file.
@@ -648,7 +645,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   in the `launch` phase; a `START`'s is started, ready and stopped as at
   build, its `stop` sent in the `launch` phase too, and what a `RUN`'s work
   hands a started process with `belongs-to` is left to that process, which
-  the `RUN` doesn't wait for (clarified 2026-12-11).
+  the `RUN` doesn't wait for.
 
 ## WrappaExtensionKit
 
@@ -684,7 +681,7 @@ import WrappaExtensionKit
   `step.call(_:options:arguments:)` for any instruction) and each need
   (`step.fsAccess(path, checksum:)`, `step.fsAccess(program:)`,
   `step.networkAccess(url, checksum:)`, `step.download(path, checksum:)`
-  and `step.download(path, checksum:, headers:)` (clarified 2026-12-12),
+  and `step.download(path, checksum:, headers:)`,
   `step.unlistedDownloads()`, `step.mount(…)`,
   `step.store(_:write:rebuildOnContentsChange:)`) is recorded, not made,
   and `step.work { … }` is skipped. What a need gives the work (the file
@@ -702,7 +699,7 @@ import WrappaExtensionKit
   ignored when it's linted, so a body shares its plan's code with its
   check, and refused when it's built or launched, before its work or in
   it, so a body that sets a state does so only when `step.phase` is
-  `.plan` (clarified 2026-12-11).
+  `.plan`.
 - **Its signals** are declared with `step.signal(_:fields:)`, recorded when
   it's planned, and triggered from its work with `trigger(_:)` on what that
   returns, at any point.

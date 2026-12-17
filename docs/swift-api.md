@@ -3,7 +3,7 @@
 The wrappa package is the product; the [CLI](cli.md) parses arguments, calls
 it and prints what it returns. This is the package's public API: what a
 [caller](glossary.md#caller), an app that builds [apps](glossary.md#app)
-with wrappa, such as Second Chance, can do, and how each call behaves. Every
+with wrappa, can do, and how each call behaves. Every
 CLI command and flag has its equivalent here. The reference for each type
 comes from its documentation comments
 ([documentation-tooling.md](documentation-tooling.md)); this page is the
@@ -50,8 +50,7 @@ let wrappa = try Wrappa(configuration: .init(
   type). A core module brings the core modules it uses: `Wine.self` brings
   `Rosetta`, as `wine` uses `rosetta`. A `.wap` file's `USE` of one the
   caller didn't give fails `unknown-module`, saying the program using
-  wrappa doesn't include it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules);
-  clarified 2026-12-11). The `wrappa` CLI gives them all.
+  wrappa doesn't include it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules)). The `wrappa` CLI gives them all.
 - **`caches: .standard`** is the places [building/caching.md](building/caching.md)
   names: the layer cache in the account's caches folder, the
   [download cache](building/caching.md#the-download-cache) shared by every
@@ -65,7 +64,7 @@ let wrappa = try Wrappa(configuration: .init(
   ([building/caching.md § "The download cache"](building/caching.md#the-download-cache));
   a file that doesn't match is passed over, with a warning, and the
   download cache and the network are tried as if it had none.
-  Second Chance's shipped downloads are one.
+  A caller that ships downloads with itself can give them this way.
 - **`searchPath`** is what a step's `PATH` is worked out from
   ([isolation.md § "The search path"](isolation.md#the-search-path)). A GUI
   app started by `launchd` has only macOS's folders on its own, so getting
@@ -349,8 +348,8 @@ launcher's revision and its launch's plan format. The entitlements are its
 signature's, read with `SecStaticCode`. Given something that isn't an app
 (no `Contents/Info.plist`), it throws `invalid-request`. A caller updating an app
 reads its own record from it (a file its `.wap` file added) and builds with
-the old app's `Contents/` as the `previous` input
-([second-chance.md § "Updates"](second-chance.md#updates)).
+the old app's `Contents/` as an input, which its `.wap` file starts a stage
+from (`STAGE update FROM ${input.previous}`).
 
 ## Failing
 
@@ -370,7 +369,7 @@ A failure is a `WrappaError`:
 | `destination-taken` | the destination holds an app `replacing` refuses, or is a symbolic link | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |
 | `caller-is-sandboxed` | a program would have to run in a sandbox inside the caller's | |
-| `tool-failed` | a module's tool failed, or gave back a value its `returns` doesn't take ([Modules' tools](#modules-tools); clarified 2026-12-11) | the tool, its error, its last lines |
+| `tool-failed` | a module's tool failed, or gave back a value its `returns` doesn't take ([Modules' tools](#modules-tools)) | the tool, its error, its last lines |
 | `invalid-request` | a call given something it can't take: a store key that breaks the rules, `remove` with a retention not needed or missing ([cli.md § "wrappa store"](cli.md#wrappa-store)), `AppInfo(at:)` given something that isn't an app, a `StagedApp` installed or discarded twice | |
 | `store-not-found` | `stores.remove` names a store that isn't there | |
 | `store-locked` | `stores.remove` finds a store's lock held: it's left alone, without waiting; its summary names the holder | |
@@ -435,7 +434,7 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   exactly: the order, the link to the lock's file, and the check that the
   link reached it. Making a store shared by app adds the app to the index
   of apps with stores ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
-- **Taking a lock for a moment** (clarified 2026-12-12):
+- **Taking a lock for a moment**:
   `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
   store that's there, to read or change what's in it without being its
   holder, as a tool does: the same open and check, the holder emptied
@@ -468,7 +467,7 @@ process, given their WrappaExtensionKit types (`inProcess:`):
   and wrappa answers a request in-process only with a type serving that
   request's provider and name whose revision is the program's and which
   the program's `hello` lists as serving that provider and name, by the
-  type's fully qualified Swift name (`serves`, clarified 2026-12-11). So
+  type's fully qualified Swift name (`serves`). So
   the program is always started, for its `hello`; a type with no revision,
   another one, or one the program doesn't list (as an unpacker, editor or
   command runner has no name to tell it by) is passed over, and the
@@ -524,7 +523,7 @@ none, as a core module's are part of wrappa. It's `wrappa module`'s
   is: params by name, arguments in order, options by name. Or
   `commandLine:`, the words after the tool's name parsed by its signature
   as `wrappa module` parses them, a relative path made absolute from
-  `currentFolder` (clarified 2026-12-11).
+  `currentFolder`.
 - **`tools(of:)`** gives each tool's name, its options' and arguments'
   schemas, its `returns`, and `help`, the usage `wrappa module <module>
   <tool> --help` prints. It finds them as `wrappa module` does, so it
@@ -533,7 +532,7 @@ none, as a core module's are part of wrappa. It's `wrappa module`'s
   `invalid-request`: a tool the module doesn't have, an unknown or
   missing param, an option or argument that isn't the tool's or isn't of
   its kind. A tool that fails, or gives back a value its `returns`
-  doesn't take, fails with `tool-failed` (clarified 2026-12-11).
+  doesn't take, fails with `tool-failed`.
 
 ## Highlighting
 
@@ -587,8 +586,7 @@ depending on none of wrappa's other targets and named without "wrappa"
   directly, opening a [Wine session](glossary.md#wine-session) through the same code the module's
   launch half runs, given the stores' folders, whose locks it holds
   through `WrappaRuntime`
-  ([modules/wine.md § "A caller's own launcher"](modules/wine.md#a-callers-own-launcher);
-  clarified 2026-12-12).
+  ([modules/wine.md § "A caller's own launcher"](modules/wine.md#a-callers-own-launcher)).
 - **`WineHostKit`** depends on `WineKit` and adds Wine's
   [host mode](glossary.md#host-mode), which shows a program's windows as
   the app's own, with AppKit. The wine module never links it; Second
@@ -596,12 +594,10 @@ depending on none of wrappa's other targets and named without "wrappa"
   Mac driver connects to, and its host, `WineWindowHost`, shows the
   windows; the protocol's header comes with it, as the C module
   `WineHostProtocol`, whose structs its messages carry
-  ([modules/wine.md § "The service"](modules/wine.md#the-service);
-  clarified 2026-12-12).
+  ([modules/wine.md § "The service"](modules/wine.md#the-service)).
 
 For Rosetta there's one, the same kind of library
-([modules/rosetta.md § "A caller's own launcher"](modules/rosetta.md#a-callers-own-launcher);
-clarified 2026-12-11):
+([modules/rosetta.md § "A caller's own launcher"](modules/rosetta.md#a-callers-own-launcher)):
 
 - **`RosettaKit`** checks whether this Mac can run x86_64 code, opens the
   rosetta module's helper through Launch Services to have macOS offer
@@ -609,7 +605,7 @@ clarified 2026-12-11):
 
 Each core module is a product named for it: **`WrappaRosetta`**, whose
 `Rosetta` is given in `coreModules:`, and **`WrappaWine`**, whose `Wine`
-brings `Rosetta` (clarified 2026-12-11).
+brings `Rosetta`.
 
 The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
@@ -617,17 +613,4 @@ product, so a caller adds nothing to its own build for it
 ([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).
 
 **It needs macOS 15 or later**, and so does every app it builds, as each
-carries its launcher. The same as Second Chance, so it can depend on
-wrappa without raising its own.
-
-## Deviations from Second Chance
-
-Each place this API differs from how Second Chance's app drives its builder,
-and the decision behind it.
-
-| Deviation | Decided |
-| --- | --- |
-| A caller gives every input before the build starts, and a build asks nothing while it runs: no questions, no input asked for when a step first reads it. In Second Chance, a build asks for disc 2 when a step first reads it, and `--on-failure=ask` asks whether to go on. | Callum, 2026-11-21: Second Chance copies each disc before asking for the next. |
-| There's no template app laid in: an app's executable is wrappa's launcher, or the program `APP --executable` names. In Second Chance, a template app (its launcher) is laid in last. | Callum, 2026-11-21. |
-| A caller follows a build's signals, checking their data's schemas in the plan; there are no vocabularies, and no order is promised. In Second Chance, `EMIT` strings are held to a vocabulary, phases never going back. | Callum, 2026-11-21. |
-| A build ends with the app staged, installed by the caller, or by the build when given a destination, which is checked before the first step. In Second Chance, the build asks for the save location and swaps the app in itself. | Callum, 2026-11-21. |
+carries its launcher.

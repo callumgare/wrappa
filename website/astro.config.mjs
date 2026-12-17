@@ -98,7 +98,6 @@ export default defineConfig({
                 'building/planning',
                 'implementation-notes',
                 'documentation-tooling',
-                { label: 'Second Chance', items: ['second-chance', 'second-chance-modules'] },
               ],
             },
           ],

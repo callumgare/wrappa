@@ -2,24 +2,23 @@
 
 `wrappa` is the command-line interface to the wrappa Swift package. It checks,
 plans, formats and builds [`.wap` files](glossary.md#wap-file)
-([wrapp/overview.md](wrapp/overview.md)). Its commands are Second Chance's builder tool's,
-`wrapp-builder` (`~/repos/second-chance/docs/dev-cli.md § "wrapp-builder"`),
-with `check` named `lint`, plus the [store](glossary.md#store) and [layer](glossary.md#layer) commands Second Chance's
-`sc` has. It parses arguments, calls the package and prints what comes back: the
-package is the product, and everything the CLI does can be done from Swift
+([wrapp/overview.md](wrapp/overview.md)), and manages what builds keep: the
+[stores](glossary.md#store) and the [layer](glossary.md#layer) cache. It parses
+arguments, calls the package and prints what comes back: the package is the
+product, and everything the CLI does can be done from Swift
 ([swift-api.md](swift-api.md), which maps each command and flag).
 
-| Command | Second Chance's | Does |
-| --- | --- | --- |
-| [`wrappa lint`](#wrappa-lint) | `wrapp-builder check` | Checks a `.wap` file, planning its [target](glossary.md#target), without building it |
-| [`wrappa plan`](#wrappa-plan) | `wrapp-builder plan` | Prints what building a [stage](glossary.md#stage) would run |
-| [`wrappa build`](#wrappa-build) | `wrapp-builder build` | Builds a stage into an [app](glossary.md#app) |
-| [`wrappa fmt`](#wrappa-fmt) | `wrapp-builder fmt` | Writes `.wap` files in the one style |
-| [`wrappa store`](#wrappa-store) | `sc store` | Lists and removes stores |
-| [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer, or prunes them |
-| [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
-| [`wrappa module`](#wrappa-module) | none | Runs a module's [tool](glossary.md#tool) |
-| [`wrappa lsp`](#wrappa-lsp) | none | A language server for code editors |
+| Command | Does |
+| --- | --- |
+| [`wrappa lint`](#wrappa-lint) | Checks a `.wap` file, planning its [target](glossary.md#target), without building it |
+| [`wrappa plan`](#wrappa-plan) | Prints what building a [stage](glossary.md#stage) would run |
+| [`wrappa build`](#wrappa-build) | Builds a stage into an [app](glossary.md#app) |
+| [`wrappa fmt`](#wrappa-fmt) | Writes `.wap` files in the one style |
+| [`wrappa store`](#wrappa-store) | Lists and removes stores |
+| [`wrappa clean layers`](#wrappa-clean-layers) | Removes every layer, or prunes them |
+| [`wrappa hash`](#wrappa-hash) | Prints a folder's or file's checksum, for `ADD --checksum` |
+| [`wrappa module`](#wrappa-module) | Runs a module's [tool](glossary.md#tool) |
+| [`wrappa lsp`](#wrappa-lsp) | A language server for code editors |
 
 A failure prints `error:` and its reason. A problem in a `.wap` file names its
 file and line. Every command exits with one of:
@@ -136,7 +135,7 @@ problem's line:
 - every `rebuild-on-contents-change=false` is on an `ADD` or a mount whose
   source is a store ([building/layers.md](building/layers.md));
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
-  path, a command a runner takes, an `EDIT` of a registered [editor](glossary.md#editor), a mount of a [mount type](glossary.md#mount-type)) is one it accepts, a mount's settings and a registered [watchable](glossary.md#watchable)'s watcher's arguments first checked against its signature (clarified 2026-12-11): `lint` asks each, in stages it
+  path, a command a runner takes, an `EDIT` of a registered [editor](glossary.md#editor), a mount of a [mount type](glossary.md#mount-type)) is one it accepts, a mount's settings and a registered [watchable](glossary.md#watchable)'s watcher's arguments first checked against its signature: `lint` asks each, in stages it
   can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a
   plan knows marked unknown. A use the [handler](glossary.md#handler) can't check without planning
   is listed as unchecked, and doesn't fail it
@@ -225,7 +224,7 @@ above are implemented:
 | Id | The problem |
 | --- | --- |
 | `unknown-instruction` | a keyword that isn't an instruction in scope |
-| `unknown-option` | an option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)); a mount's setting its mount type's signature doesn't have; an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable); clarified 2026-12-11) |
+| `unknown-option` | an option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)); a mount's setting its mount type's signature doesn't have; an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)) |
 | `missing-option` | an option the instruction needs, not given; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)) |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
@@ -243,7 +242,7 @@ above are implemented:
 | `refused` | a code instruction refused its use, with its own message; or an executable handler answered a request with an `error`, shown with the last lines it wrote ([extensions/extension-protocol.md § "Requests and responses"](extensions/extension-protocol.md#requests-and-responses)) |
 | `handler-failed` | an executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, a request not answered within its time limit, a message wrappa doesn't understand or at the wrong time, or exiting with a request unanswered, shown with the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)) |
 | `handler-unusable` | a registered handler wrappa can't run: not an executable file, a folder that's neither a program nor an artifact bundle (a Swift package's, which wrappa doesn't compile), or an artifact bundle without exactly one artifact, of type `executable`, with a variant for the Mac, or a pinned one with a symlink leading out of it ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)) |
-| `handler-warning` | a warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase); in `plan`, clarified 2026-12-12) |
+| `handler-warning` | a warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase); in `plan`) |
 | `not-one-process-step` | a code instruction's use run as a process (`--monitor-process`), or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process; or such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)) |
 | `unlisted-downloads-at-launch` | a code instruction's execute step in a launch that declared `unlisted-downloads`, which only a build may ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)) |
 | `signal-schemas-differ` | two uses of code instructions declaring one signal with different schemas ([wrapp/states-and-signals.md § "A code instruction's signals"](wrapp/states-and-signals.md#a-code-instructions-signals)) |
@@ -261,17 +260,17 @@ above are implemented:
 | `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)), or a `REGISTER PATH-SCHEME`'s or `REGISTER COMMAND-RUNNER`'s `--match` or `--short` that isn't one |
 | `bad-capture` | a `REGISTER PATH-SCHEME --to` or `REGISTER COMMAND-RUNNER --to` whose `$1` to `$9` names a group its `--match` doesn't have ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `reserved-name` | a `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "The `stage` and `store` schemes"](extensions/extension-points.md#the-stage-and-store-schemes)), or a custom instruction named `PARAM`, `RETURN` or a closing word (`END`, `ELSE`, `ELSE IF`, `UNTIL`) ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)) |
-| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type); clarified 2026-12-11), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([§ "wrappa module"](#wrappa-module); clarified 2026-12-11) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
+| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([§ "wrappa module"](#wrappa-module)) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
 | `scheme-no-match` | a path in a registered scheme its `--match` doesn't match, or that its program answers isn't its own, written in full, so no other scheme can take it ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `handler-cycle` | a chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)); or a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrapp/types.md § "Values"](wrapp/types.md#values)) |
-| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)); a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind), clarified 2026-12-11); or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as |
+| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)); a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind)); or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as |
 | `name-of-another-context` | a warning: a custom instruction named like an instruction of a context it isn't used in (a custom `TRY`, used in a stage), which that context's own instruction comes before ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)) |
 | `uppercase-name` | a warning: a stage's name written all in upper case, as an instruction is ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)) |
 | `stage-cycle` | a stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrapp/blocks-and-scope.md § "Inherited scope"](wrapp/blocks-and-scope.md#inherited-scope)) |
 | `nothing-to-build` | a file with no top-level steps built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)) |
 | `unknown-target` | a `--target` that names no stage, of the file or, through its name, of a module it imports |
-| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so (clarified 2026-12-11) ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>` |
+| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>` |
 | `module-cycle` | a module that imports itself, directly or through others, at the `USE` that closes the cycle |
 | `module-name-needed` | a module imported without `AS` whose file's name makes no module name (`app.wap`, `2d.wap`) ([modules/overview.md § "Its name"](modules/overview.md#its-name)) |
 | `input-in-module` | an `INPUT` in a module, which is given values as params instead |
@@ -288,7 +287,7 @@ above are implemented:
 | `declared-twice` | a name declared where it's declared already ([wrapp/blocks-and-scope.md § "Inherited scope"](wrapp/blocks-and-scope.md#inherited-scope)) |
 | `declared-in-branch-not-taken` | a value read that's declared only in an `IF` branch the build doesn't take, so has no value ([wrapp/blocks-and-scope.md § "In an `IF`"](wrapp/blocks-and-scope.md#in-an-if)) |
 | `recursive-instruction` | a custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain; or, for a cycle through a code instruction's steps, found as it's planned, at the use that closes it ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)) |
-| `not-written-out` | a `REGISTER INSTRUCTION <name> <path>` whose name or path is worked out from a value (`${…}`), not written out, as its signature is asked before the `.wap` file runs ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)); a `USE` whose module's path is, as a module is read before the `.wap` file runs ([modules/overview.md § "Importing"](modules/overview.md#importing); clarified 2026-12-11) |
+| `not-written-out` | a `REGISTER INSTRUCTION <name> <path>` whose name or path is worked out from a value (`${…}`), not written out, as its signature is asked before the `.wap` file runs ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)); a `USE` whose module's path is, as a module is read before the `.wap` file runs ([modules/overview.md § "Importing"](modules/overview.md#importing)) |
 | `return-not-last` | a `RETURN` that isn't the last statement of its body, or of a branch of a final `IF` ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)) |
 | `missing-return` | a final `IF` that returns a handle in some branches but not every one, or has no `ELSE`, so some path returns none |
 | `ambiguous-return` | a `RETURN <name>` whose body declares the name as more than one kind of handle (`STATE server` and `START … AS server`), with no `--kind` saying which ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)) |
@@ -352,12 +351,12 @@ above are implemented:
 | `mounts-collide` | two mounts in place at once of which one writes a path the other writes, or one inside it: a mount type's `writes`, wrappa's own mounts' targets, at the line placing the second ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)) |
 | `launch-writes-app` | an `EDIT` in a launch of a path in the app, which is never written to once built ([wrapp/instructions.md § "EDIT"](wrapp/instructions.md#edit)), or a mount in a launch whose type's `target` setting is a path in the app by its kind ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)) |
 | `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores, or of a `store://` path whose `..` leaves its store's folder |
-| `wine-not-installed` | a Wine step (a `RUN` or `START` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features); clarified 2026-12-11) |
-| `feature-missing` | a step that needs a Wine feature the version `WINE::INSTALL` laid in lacks, naming it: an `EDIT --registry` of a Mac driver's `ColorDepth` without `color-depth`, among others ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features); clarified 2026-12-11, and 2026-12-12) |
-| `prefix-not-created` | `WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, `--create` of one that is; a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed); or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Running programs"](modules/wine.md#running-programs), [§ "Windows paths"](modules/wine.md#windows-paths); clarified 2026-12-11, and 2026-12-12) |
-| `wine-alive` | `WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `START` ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Drives"](modules/wine.md#drives), [§ "Registry layers"](modules/wine.md#registry-layers); clarified 2026-12-11, and 2026-12-12) |
-| `rosetta-helper-missing` | a `ROSETTA::REQUIRE` in a launch whose app has no Rosetta helper, as no `ROSETTA::REQUIRE` in its build comes before it ([modules/rosetta.md § "ROSETTA::REQUIRE"](modules/rosetta.md#rosettarequire); clarified 2026-12-11) |
-| `signature-unknown` | a note from `fmt`, not a problem: a line whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([§ "The style"](#the-style); clarified 2026-12-12) |
+| `wine-not-installed` | a Wine step (a `RUN` or `START` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)) |
+| `feature-missing` | a step that needs a Wine feature the version `WINE::INSTALL` laid in lacks, naming it: an `EDIT --registry` of a Mac driver's `ColorDepth` without `color-depth`, among others ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)) |
+| `prefix-not-created` | `WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, `--create` of one that is; a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed); or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Running programs"](modules/wine.md#running-programs), [§ "Windows paths"](modules/wine.md#windows-paths)) |
+| `wine-alive` | `WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `START` ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Drives"](modules/wine.md#drives), [§ "Registry layers"](modules/wine.md#registry-layers)) |
+| `rosetta-helper-missing` | a `ROSETTA::REQUIRE` in a launch whose app has no Rosetta helper, as no `ROSETTA::REQUIRE` in its build comes before it ([modules/rosetta.md § "ROSETTA::REQUIRE"](modules/rosetta.md#rosettarequire)) |
+| `signature-unknown` | a note from `fmt`, not a problem: a line whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([§ "The style"](#the-style)) |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan
@@ -489,7 +488,7 @@ that isn't signed, and the build has changed what it copied in (the
   [rosetta module](modules/rosetta.md)'s helper (one whose bundle
   identifier starts `cafe.cals.wrappa.`), is signed with none, and what's
   in it too, as it's no part of what the `.wap` file asked for; with
-  `--sign`, still with the hardened runtime (clarified 2026-12-11).
+  `--sign`, still with the hardened runtime.
 - **A symlink that leads out of the app fails the build**, as signing
   would refuse it at the end (a Wine prefix's `dosdevices/z:`, pointing at
   `/`, is one). It's checked wherever a layer could be kept: after a step
@@ -505,8 +504,7 @@ that isn't signed, and the build has changed what it copied in (the
 - **Finder information and resource forks are removed first**
   (`com.apple.FinderInfo` and `com.apple.ResourceFork`, on any file or
   folder in the app), as codesign refuses them in a bundle it seals: a disk
-  image `hdiutil` makes, such as a Wine prefix's, has Finder information
-  (clarified 2026-12-12).
+  image `hdiutil` makes, such as a Wine prefix's, has Finder information.
 - **Everything executable in it is signed, from the inside out**: each
   program and library in the tree, each executable handler copied in
   ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),
@@ -708,7 +706,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
   (`wine`), any other by its path (with `./`, `../` or `/`). A bare name
   that isn't a core module this wrappa has fails as `USE` fails,
   `unknown-module`, saying a file is written `./…` when it looks like one
-  (`m.wap`) (clarified 2026-12-11). A module's
+  (`m.wap`). A module's
   file named here is read as the `.wap` file given to `wrappa lint` is, and
   a handler it registers as `USE` reads one, allowed or pinned by its
   `--checksum`. Its top level is run, without a tree, to find its tools.
@@ -734,7 +732,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
     `--fonts=["arial"]` a list). One of a path's format
     (`host-relative-path`, `any-path`) is made absolute from the current
     directory, as every path on the command line is, and so is one in a
-    list or an object (clarified 2026-12-11).
+    list or an object.
 - **It prints the value the tool returns**, as text, or as JSON with
   `--format json`. As text, a string is printed as it is, and any other
   value as JSON indented by two spaces. A tool that fails exits 1,
@@ -762,23 +760,3 @@ and formats it, and runs until the editor tells it to exit.
 
 It exits 0 when the editor sends `exit` after `shutdown`, and 1 when its
 input ends, or `exit` comes, without one.
-
-## Deviations from Second Chance
-
-| Deviation | Decided |
-| --- | --- |
-| The command is `wrappa`, and `check` is named `lint`. | Callum, at the start: `wrappa lint`, `wrappa fmt` and `wrappa build`. |
-| Commands take a `.wap` file, not a bundle folder, and have no `--edition`: a `.wap` file is given by its path, never a folder, except to `fmt`, which takes many files. | Callum, 2026-11-13: wrappa knows only `.wap` files. |
-| `wrappa plan` takes `--format json`, printing the plan in the form the app's launch is recorded in. | Callum, 2026-11-14. |
-| A relative path on the command line is from the current directory, `--allow-path`'s included. | Callum, 2026-11-14. |
-| `wrappa build` takes `--icon`, over the `.wap` file's. | Callum, 2026-11-14. |
-| `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
-| The app is signed with the entitlements its `.wap` file names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the build where a layer could be kept, so a link a process makes and removes while it runs (a Wine session's drive links) passes, as a mount's does. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. Links a process removes, Callum, 2026-12-04, from the wine module's plan. |
-| An ad hoc build leaves a file already signed ad hoc, with the entitlements it would be given, as it is, rather than signing it again, so it keeps sharing its blocks with its clones in other apps. In Second Chance, only the app's own bundle is signed (`codesign --force --sign -`), and the files inside are left as they were. | Callum, 2026-11-22, from the wine module's plan: Wine's prepared programs and libraries are about 320 MB of each app. |
-| `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
-| `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. It takes `--allow-path`, as `lint` does, for the module's handlers. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. `--allow-path`: the M5 run, 2026-12-10, pending Callum's look. |
-| `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
-| `wrappa lsp` is new: a language server for code editors. `wrappa build --progress tty` colours each statement as written. | Callum, 2026-12-13, from the syntax highlighting plan. |
-| `wrappa build` prints its progress on stderr as `docker build --progress` does (`auto`, `plain`, `tty`, `quiet`, `none`, `json`), live in a terminal by default, where `wrapp-builder build` printed nothing unless given `--events plain\|json`. | Callum, 2026-12-13: a plain build showed nothing, its warnings included. |
-| Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
-| `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

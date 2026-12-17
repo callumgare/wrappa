@@ -77,7 +77,7 @@ link to). The names say what each is
 relative to.
 
 Where a value is given, and so which folder a relative path in it is in,
-is the line that writes it (clarified 2026-12-11):
+is the line that writes it:
 
 - **A value written on a line is given there**, in that `.wap` file's
   folder: a `CONST`'s, `STATE`'s or `SET`'s value, a `TRIGGER`'s fields, a
@@ -91,8 +91,7 @@ is the line that writes it (clarified 2026-12-11):
   the `.wap` file whose line gives it with its expression, a path of the
   building Mac's as for a value known when planned, and the launcher
   resolves the value's paths through its kind as the planner would
-  ([building/planning.md § "Its schema"](../building/planning.md#its-schema);
-  clarified 2026-12-11).
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
 - **A `--default` is given where it's declared**, in the declaring file's
   folder: an `INPUT`'s, a `PARAM`'s (a module's or an instruction's, in the
   module's folder), a `FIELD`'s, a `REGISTER KIND` field's (so a field of a
@@ -167,7 +166,7 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
   so an option reading a value known only when reached
   (`--one-of=${platform.arch}` in a launch) is an error
-  (`known-when-reached`) (clarified 2026-12-11).
+  (`known-when-reached`).
 
 ### Booleans given bare
 
@@ -220,7 +219,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
 | `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
 | `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
-| `--kind=wine::session`, with `null` as its value or default | `{"anyOf": [{"$ref": "#/$defs/wine::session"}, {"type": "null"}]}` | a kind a `REGISTER KIND` declares, or `null`: as a `$ref` has no `type` to add `"null"` to, `anyOf` is taken in this one form, a `$ref` (with any keywords beside it) and `{"type": "null"}`, beside nothing but a `default` (clarified 2026-12-11) |
+| `--kind=wine::session`, with `null` as its value or default | `{"anyOf": [{"$ref": "#/$defs/wine::session"}, {"type": "null"}]}` | a kind a `REGISTER KIND` declares, or `null`: as a `$ref` has no `type` to add `"null"` to, `anyOf` is taken in this one form, a `$ref` (with any keywords beside it) and `{"type": "null"}`, beside nothing but a `default` |
 
 - **Each keyword taken means what JSON Schema 2020-12 says it means**, so a
   schema an ordinary validator checks gets the same answer from wrappa,
@@ -228,7 +227,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
   ([Kinds](#kinds)). So a keyword beside a `$ref` applies as well as the
   kind it names: `--kind=session --one-of=[{prefix: "a"}]` is
   `{"$ref": "#/$defs/session", "enum": [{"prefix": "a"}]}`, which refuses
-  `{prefix: "zzz"}` (clarified 2026-12-11).
+  `{prefix: "zzz"}`.
 - **A module's kinds are under the schema's `$defs`**, by their full names,
   and a slot of one is a `$ref` into them (`"#/$defs/wine::session"`), a
   reference within the document, so a validator never tries to fetch one. A
@@ -239,15 +238,15 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
     `#/$defs/<name>`, naming one of the `$defs` at its own root, and one
     written any other way, naming nothing there, or `$defs` below the root,
     is a keyword wrappa doesn't support. A handler's signature may use them
-    too, its kinds named as it likes (clarified 2026-12-11). A schema wrappa
+    too, its kinds named as it likes. A schema wrappa
     puts together from kinds, such as a signal's data's from its `FIELD`s,
     gathers the `$defs` they bring at its root, as does one the kit puts
-    together for a handler (clarified 2026-12-11).
+    together for a handler.
   - **A full name is the kind's name as the schema's own slot names it**:
     `session` for the `.wap` file's own kind, `wine::session` for a module's
     named from its importer, and a kind that one's fields name in turn under
     the same prefix (`wine::drive`, which the module writes
-    `--kind=drive`) (clarified 2026-12-11).
+    `--kind=drive`).
 - **The subset is strict**: a keyword wrappa doesn't support is an error,
   naming it, never ignored. (JSON Schema's validators ignore keywords they
   don't know, which would let a schema written for a later wrappa be half
@@ -286,7 +285,7 @@ A `STATE` or `CONST` needn't say its kind:
   declared `--kind=text = "none"` can't later be `SET` to `null`. In the
   JSON form, its `type` is a list: `["string", "null"]`; for a kind a
   `REGISTER KIND` declares, `anyOf` its `$ref` and `{"type": "null"}`
-  ([The JSON form](#the-json-form), clarified 2026-12-11).
+  ([The JSON form](#the-json-form)).
 - **A `STATE` with neither a value nor `--kind` is an error**, as there's
   nothing to take its kind from: `STATE answer`.
 
@@ -381,22 +380,21 @@ END
   default**, filled in wherever the value is checked against the kind (when
   planned, or by the launcher when it's reached), so
   `${param.session.drives}` reads `["C:"]` for a session given only its
-  `prefix` (clarified 2026-12-11). That includes a trigger's data: a
+  `prefix`. That includes a trigger's data: a
   `FIELD` of the kind, given by a `TRIGGER` or found by a watcher, has its
-  defaults filled in, in a build and in a launch (clarified 2026-12-11).
+  defaults filled in, in a build and in a launch.
 - **A path in one of its fields is resolved where the value is given**, as
   any text with a meaning is ([Text with a meaning](#text-with-a-meaning)),
   in its lists' items and its fields' own records too: a session given by
   an importer, `{prefix: "assets/p"}`, has its `host-relative-path` in the
-  importer's folder, not the module's (clarified 2026-12-11).
+  importer's folder, not the module's.
 - **It's used as a kind by its name**: `--kind=session` in the module, and
   `--kind=wine::session` where it's imported, as anything a module defines
   is named ([modules/overview.md](../modules/overview.md)). It's declared,
   with inherited scope, once its block ends, so a `FIELD` can't name its own
   kind, and a kind is declared once where it's seen (`declared-twice`). Its
   name follows an instruction's rule, and is never one of wrappa's own kinds
-  (`text`, `process`, …), which `--kind=<name>` names first (`bad-name`)
-  (clarified 2026-12-11).
+  (`text`, `process`, …), which `--kind=<name>` names first (`bad-name`).
 - **A `FIELD` takes the same `--kind` and options as a `PARAM`**, and is
   written only in a `REGISTER KIND` block, a `SIGNAL` block, or another
   body whose [context](../glossary.md#context) takes one. A field with no

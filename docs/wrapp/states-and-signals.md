@@ -302,16 +302,16 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   own.
 
 ```dockerfile
-SIGNAL second-chance-phase
+SIGNAL install-phase
   ON MANUAL TRIGGER
   FIELD name --kind=text
 END
 
 STAGE game FROM wine::macfixes-11.23-build4
-  TRIGGER second-chance-phase --name=installing-game
+  TRIGGER install-phase --name=installing-game
   ADD ${input.disc-1} ${const.install-dir}/
   RUN ./setup.sh
-  TRIGGER second-chance-phase --name=patching
+  TRIGGER install-phase --name=patching
 END
 ```
 
@@ -821,13 +821,6 @@ an unnamed signal with no parameters, armed from its line
 
 Left out for now, and possible later:
 
-- **UI controls** when the app runs, which come with the ui module, not
-  specified yet. Its plan's shape: a control is a watchable, watched by
-  `ON` like any other (`ON UI::CLICK disc.continue`), and triggers nothing
-  itself; its value is a state. Choosing a value and the value changing
-  differ: `ON UI::SELECT …` triggers on every pick, the same item again
-  included (as AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>`
-  only when it differs.
 - **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
   with several `ON`s (`--any`, `--all`), and which fields a combination
   has. A signal has one watcher for now.

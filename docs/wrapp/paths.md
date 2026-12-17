@@ -55,7 +55,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   ([extensions/extension-points.md § "Resolving"](../extensions/extension-points.md#resolving)).
 - **A scheme no registration names fails the plan** (`undeclared-name`),
   wherever its path is written: `foo://x` is never read as a relative path
-  named `foo:`. (Clarified 2026-12-10.)
+  named `foo:`.
 
 ### Where a path can have a scheme
 
@@ -68,11 +68,9 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   options and arguments of a path's kind, resolved before its handler is
   asked: a `app-relative-path` as a path in the app, a
   `host-relative-path` as where something is read from, an `any-path` as
-  either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning);
-  clarified 2026-12-11), in a list's items, a map's values and a record's
+  either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning)), in a list's items, a map's values and a record's
   fields of those kinds too, through a `$ref` to a kind
-  ([types.md § "REGISTER KIND"](types.md#register-kind), clarified
-  2026-12-11).
+  ([types.md § "REGISTER KIND"](types.md#register-kind)).
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
@@ -90,13 +88,13 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   a store named only by a value never becomes the launch's
   ([`store://`](#store)). In v1, that's `EDIT`'s file, the slot of a
   `LAUNCH` block that takes a path in the app and reads one known when
-  reached (clarified 2026-12-10). Any other path known only when reached
+  reached. Any other path known only when reached
   (a watcher's, read from a state) isn't resolved: one with a scheme fails
-  the step, as it's never read as a relative path (clarified 2026-12-11).
+  the step, as it's never read as a relative path.
   So does a code instruction's option or argument of a path's kind known
   only when a launch reaches it, any path with a scheme in it failing the
   step before its handler is sent `execute`, `https://` too, as a launch
-  downloads only what was declared when planned (clarified 2026-12-11).
+  downloads only what was declared when planned.
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)

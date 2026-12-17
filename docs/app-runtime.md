@@ -1,10 +1,8 @@
 # The app at runtime
 
-What an [app](glossary.md#app) wrappa built does when someone opens it. It is what a Second
-Chance wrapp does (`~/repos/second-chance/docs/wrapp-launch.md`), for the [launch](glossary.md#launch)
-the core starts, and wrappa changes nothing of it except where
-[Deviations from Second Chance](#deviations-from-second-chance) records a
-decision to. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
+What an [app](glossary.md#app) wrappa built does when someone opens it: how its
+[launch](glossary.md#launch) runs, where the person's files are kept, and what they see
+when something fails. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
 `STORE`) are specified in
 [wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch), [§ "APP"](wrapp/instructions.md#app) and
 [§ "Stores"](wrapp/stores.md).
@@ -12,10 +10,9 @@ decision to. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#
 A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
 `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
 start programs of their own and run
-[code instructions](glossary.md#code-instruction). What Second Chance's
-engines add at runtime (a Wine desktop, Steam, a save warning) is set aside
-([second-chance-modules.md](second-chance-modules.md)); a
-[module](glossary.md#module) may do such things again with wrappa's own tools.
+[code instructions](glossary.md#code-instruction). A
+[module](glossary.md#module) can add more at runtime, such as a save warning,
+with these same tools.
 
 ## The person's files
 
@@ -140,8 +137,7 @@ Before it starts the program, or a block's first step, the launcher:
 - **Puts back what a crashed launch set aside** in those stores: what a
   mount type's `set-aside` moved, recorded in the store's `set-asides/`,
   whose launch isn't still running
-  ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside);
-  clarified 2026-12-11).
+  ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
 - **Checks the programs the launch is sure to use**, for a block: each
   program a `RUN` or `START` uses (its first word and its `--uses`, as its
   statement's `programs` record them), and, for a script, the interpreter its
@@ -250,7 +246,7 @@ window is shown is a quit, and shows none.
 The launcher stays in the Dock beside the program, from the moment the app
 is opened, with Quit in its Dock menu. Clicked there, or chosen in ⌘-Tab, it brings forward the newest process of
 the launch with a window on screen; with none, the error window, if one is
-showing; otherwise nothing. Exactly (clarified 2026-12-12): a window counts
+showing; otherwise nothing. Exactly: a window counts
 once it's an ordinary window (not a menu, a panel or the Dock's) on screen,
 owned by one of the launch's processes (its own, or that of a process it
 started, however far down: Wine's windows are a grandchild's, which may have
@@ -290,7 +286,7 @@ then `null` ([building/planning.md](building/planning.md)): those the
 build uses, and those the `.wap` file names with `APP --store`.
 
 ```dockerfile
-APP --executable=MacOS/second-chance-launcher \
+APP --executable=MacOS/my-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```
 
@@ -326,8 +322,8 @@ The package's `WrappaRuntime` product does these as the builder does,
 for a program written in Swift to link
 ([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)).
 Everything else (its windows, its log, starting a program, a save warning,
-cleaning up) is its own. It's how Second Chance's launcher runs a wrappa
-app, for what wrappa's launch can't do yet.
+cleaning up) is its own. An app that embeds wrappa uses this for what
+wrappa's launch can't do yet.
 
 ## Stores and locks
 
@@ -357,17 +353,3 @@ crediting wrappa or including its licence, whatever the app's own licence.
 wrappa itself, its library or its CLI, shared or changed, is under the
 licence's terms. What a build puts in an app from elsewhere, such as Wine and
 the programs a `.wap` file downloads, comes under its own licence.
-
-## Deviations from Second Chance
-
-Each place an app wrappa built differs from a Second Chance wrapp, and the
-decision behind it. Nothing else may differ.
-
-| Deviation | Decided |
-| --- | --- |
-| Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
-| A launch mounts nothing into the app, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)), or through a module's [mount type](glossary.md#mount-type) whose target is outside the app (a Wine prefix's attached image). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15; a module's mount types at launch, Callum, 2026-11-22. |
-| A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
-| An app can have another executable in place of wrappa's launcher (`APP --executable`), which then does everything at launch, holding stores' locks as wrappa's builds do ([Another executable](#another-executable)). In Second Chance, the app's executable is always its own launcher. | Callum, 2026-11-21: so Second Chance can move to wrappa keeping its own launcher (the save warning, starting Wine after it) until wrappa's launch can do what it does. |
-| The launcher shows no loading window, and nothing waits for the program's first window: a launch shows nothing of its own while it starts but its Dock icon, and the [error window](#the-error-window) is shown for a failure, whenever it comes, and never for a launch that succeeded without opening a window. In Second Chance, a loading window stays up until the game's window appears, and a launch that ends before then shows the error window. | Callum, 2026-12-13: a window while launching becomes something an app opts into, through the ui module, rather than the core's. Until then, a script that only shows a dialog, or opens something else, is a launch that worked. |
-| What is Second Chance's own is left out: its reports, its update check, its puppet control, its moving of files from older bundle ids (`former-bundle-ids`). Folders named after Second Chance are named after wrappa (`~/Library/Logs/wrappa/`). | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |

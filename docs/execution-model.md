@@ -82,9 +82,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
 
 Every value is known at one of two points. When a value is known isn't a
 phase: it's a property of the value, which decides the phase that works it
-out. (A third, a value worked out again whenever what it reads changes, is
-for a window's contents, and comes with the ui module, which isn't
-specified yet.)
+out.
 
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
@@ -180,7 +178,7 @@ target is given.
   `UNMOUNT`. Where there's no tree, they're skipped. So is a
   [code instruction](glossary.md#code-instruction)'s use with an execute
   step, which sets no state either: its `sets` say what its step did, and
-  it doesn't run (clarified 2026-12-11). One whose steps are all
+  it doesn't run. One whose steps are all
   instruction steps is expanded, each skipped or taken as written there.
 - **Everything else takes effect, in the run order**: declarations, `SET`,
   `IF`, `USE`, `REGISTER`. An `ON` is allowed, and listens; its body is held
@@ -244,7 +242,7 @@ CONST title = "Drift"
   plan: a module has one instance in a build. Its
   declarations and `SET`s take effect; its steps never run, so a code
   instruction's use with an execute step sets nothing there, as at a
-  target's top level (clarified 2026-12-11)
+  target's top level
   ([modules/overview.md](modules/overview.md)).
 - **Its `APP`s and `LAUNCH`es are its own default build's**, and never the
   importer's.
