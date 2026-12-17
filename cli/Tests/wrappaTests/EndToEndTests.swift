@@ -47,8 +47,7 @@ private func fixture(_ path: String) -> URL {
     let ran = try runWrappa(
       ["plan", "app.wap", "--allow-path", "."], in: fixture("plan/error-unknown-option"))
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.hasPrefix("app.wap:2:"))
-    #expect(ran.errorOutput.contains("error: "))
+    #expect(ran.errorOutput.hasPrefix("app.wap:2:5: error[unknown-option]: "), "\(ran.errorOutput)")
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - `lint` finding an error exits 1.
@@ -57,7 +56,7 @@ private func fixture(_ path: String) -> URL {
       ["lint", "app.wap", "--allow-path", "."], in: fixture("lint/error-unexpected-as"))
     #expect(ran.status == 1)
     #expect(ran.errorOutput.hasPrefix("app.wap:2:"), "\(ran.errorOutput)")
-    #expect(ran.errorOutput.contains(": error: "))
+    #expect(ran.errorOutput.contains(": error[unexpected-as]: "))
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - warnings alone exit 0.
@@ -66,7 +65,7 @@ private func fixture(_ path: String) -> URL {
       ["lint", "app.wap", "--allow-path", "."], in: fixture("lint/warn-backslash-ending-a-word"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.errorOutput.hasPrefix("app.wap:2:"), "\(ran.errorOutput)")
-    #expect(ran.errorOutput.contains(": warning: "))
+    #expect(ran.errorOutput.contains(": warning[backslash-ends-word]: "))
   }
 
   /// @see docs/cli.md § "wrappa build"
@@ -167,7 +166,9 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output.isEmpty)
     let lines = ran.errorOutput.split(separator: "\n").map(String.init)
-    #expect(lines.contains("app.wap:2: warning: nothing reads input.edition"), "\(lines)")
+    #expect(
+      lines.contains("app.wap:2:1: warning[unused-declaration]: nothing reads input.edition"),
+      "\(lines)")
     #expect(lines.contains("#1 [1/1] RUN /usr/bin/true"), "\(lines)")
     #expect(lines.contains { $0.hasPrefix("#1 ran ") }, "\(lines)")
     #expect(lines.contains("installed \(app)"), "\(lines)")
@@ -180,7 +181,8 @@ private func fixture(_ path: String) -> URL {
     let (ran, app) = try buildWarning("quiet")
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output == app + "\n")
-    #expect(ran.errorOutput == "app.wap:2: warning: nothing reads input.edition\n")
+    #expect(
+      ran.errorOutput == "app.wap:2:1: warning[unused-declaration]: nothing reads input.edition\n")
   }
 
   /// @see docs/cli.md § "Progress" - `none` prints nothing.
@@ -200,7 +202,7 @@ private func fixture(_ path: String) -> URL {
       ],
       in: fixture("plan/error-unknown-option"))
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.contains("error: "))
+    #expect(ran.errorOutput.contains("error[unknown-option]: "), "\(ran.errorOutput)")
   }
 
   /// @see docs/cli.md § "wrappa clean layers"

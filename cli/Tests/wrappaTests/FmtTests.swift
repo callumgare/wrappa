@@ -87,7 +87,7 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
     try folder.write("b.wap", unformatted)
     let ran = try runWrappa(["fmt", "."], in: folder.url)
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.hasPrefix("a.wap:1:1: error: "), "\(ran.errorOutput)")
+    #expect(ran.errorOutput.hasPrefix("a.wap:1:1: error[unclosed-body]: "), "\(ran.errorOutput)")
     #expect(try folder.read("a.wap") == "STAGE a\n")
     #expect(try folder.read("b.wap") == formatted)
   }
