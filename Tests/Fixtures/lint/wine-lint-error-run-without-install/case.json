@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - its code instructions and command runners are asked in the plan phase, with the states as they stand: a Wine RUN or START with no WINE::INSTALL before it (wine-not-installed)",
+    "docs/modules/wine.md § \"Versions and their features\" - a Wine step with no WINE::INSTALL before it fails the plan"
+  ],
+  "about": "lint fails a Wine RUN and START in the target with no WINE::INSTALL before them, as plan does.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

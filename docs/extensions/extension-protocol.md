@@ -402,9 +402,14 @@ program, the one place it's written, before any of its uses is checked:
 `wrappa lint` sends `describe` (an instruction's, a command runner's, an
 editor's or a mount type's) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
-plan, and in `IF` branches a plan wouldn't take. When it has the inputs a
-target reads, it then plans it too, in the `plan` phase. So a mistake is
-found even where no plan reaches.
+plan, and in `IF` branches a plan wouldn't take. It then plans the
+target too, as `wrappa plan` does, asking each instruction and command
+runner in the `plan` phase, with the states as they stand there, and each
+path scheme in the `lint` phase. A build's `RUN` or `START` given an option
+read from an input `lint` isn't given is asked in the `lint` phase instead,
+as that value isn't known. So a mistake is found even where no plan
+reaches, and one only the states show is found where the target reaches
+it.
 
 ```json
 → { "type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint",

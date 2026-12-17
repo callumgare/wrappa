@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-lint-no-prefix
+
+STAGE base FROM wine::macfixes-11.23-build4
+END
+
+STAGE game FROM base
+  RUN wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
+END

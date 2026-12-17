@@ -1,0 +1,8 @@
+USE wine
+INPUT installer --kind=host-relative-path
+
+STAGE game FROM wine::macfixes-11.23-build4
+  ADD ${input.installer} Resources/setup.exe
+  RUN wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
+END

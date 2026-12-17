@@ -273,6 +273,14 @@ problem's line:
   ([The top level](wrapp/blocks-and-scope.md#the-top-level)), given no
   `--target`, is checked but not planned either, as it may be a [module](glossary.md#module), which only a
   `USE` builds; `plan` and `build` fail it (`nothing-to-build`).
+  Where it plans, its code instructions and command runners are asked in
+  the `plan` phase, with the states as they stand where each use is, so
+  what a handler checks against them fails the check as it fails a plan: a
+  Wine `RUN` or `START` with no `WINE::INSTALL` before it in the target's
+  stages (`wine-not-installed`), or with the prefix not created
+  (`prefix-not-created`). A build's `RUN` or `START` whose options read an
+  input `lint` isn't given is asked in the `lint` phase instead
+  ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase)).
 
 Warnings are shown as well, and they don't stop a build. A warning is
 given for:

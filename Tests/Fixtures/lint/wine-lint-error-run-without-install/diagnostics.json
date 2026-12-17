@@ -1,0 +1,1 @@
+{"errors": [{"check": "wine-not-installed", "at": {"line": 5}}, {"check": "wine-not-installed", "at": {"line": 6}}]}
