@@ -75,7 +75,10 @@ reads goes on a site built for reading, with search. Anything enumerable
 ## Keeping it current
 
 `Scripts/check` (what CI runs) runs all of these but the site's own check,
-and any failure fails the pull request:
+and any failure fails the pull request. Locally, always run it as
+`Scripts/check --record-signals`, which also records every `SIGKILL` and
+`SIGTERM` sent while the tests run, with its sender, to track down a handler
+now and then killed before it answers `hello`:
 
 - **DocC builds with `--warnings-as-errors`**, so a broken ``` ``Symbol`` ``` link in an
   article, or a parameter documented under the wrong name, fails

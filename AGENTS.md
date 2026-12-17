@@ -15,8 +15,8 @@ first; the code implements them.
 ## Working on wrappa
 
 ```sh
-Scripts/check            # build and test both packages, then lint: what CI runs
-Scripts/check --clean    # the same, then remove both .build folders (disk space)
+Scripts/check --record-signals # build and test both packages, then lint: what CI runs. Locally, ALWAYS with --record-signals
+Scripts/check --record-signals --clean # the same, then remove both .build folders (disk space)
 Scripts/format           # format every Swift file in place, then write the core modules' Swift and the builder's revision
 Scripts/rebuild-core-modules # write the core modules' generated Swift, and the list of their names, after a module's files or handlers change
 Scripts/rebuild-revision # write the builder's revision (layer keys hold it) after Sources/ changes
@@ -68,6 +68,16 @@ Command Line Tools alone); wrappa's users need neither.
   (`.swiftlint.yml`, `brew install swiftlint`) owns the rules beyond it,
   with the overlapping ones turned off. Both run in `--strict` mode in
   `Scripts/check`.
+- **Locally, always run `Scripts/check --record-signals`**, never bare
+  `Scripts/check` (CI runs it bare). Now and then, under load, a handler is
+  killed (`SIGKILL`) before it answers `hello`, and nothing else can name
+  what killed it: the option records every `SIGKILL` and `SIGTERM` sent on
+  the Mac while the tests run, with its sender (`eslogger`, as root through
+  `sudo`; it needs `jq` and `gtimeout`, `brew install jq coreutils`), keeps
+  them in `.build/signals/`, and ends by showing what was sent to each
+  handler that exited before `hello`. If such a failure shows up, keep its
+  record and report it: it's the evidence the hunt is waiting for (a
+  handler's failure names its pid and when it ended, to look it up by).
 - **A warning is an error**: `Scripts/check`, and so CI, builds and tests
   both packages with `-Xswiftc -warnings-as-errors` (and the root package,
   which has C targets, with `-Xcc -Werror` too), so a change leaves no
