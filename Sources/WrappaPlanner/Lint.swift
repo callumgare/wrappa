@@ -24,8 +24,8 @@ public struct LintReport: Sendable {
 extension Planner {
   /// Checks a `.wap` file: parses and binds all of it, every stage and branch, and then,
   /// when that found no error, plans its target, so a problem only a plan shows fails
-  /// the check (docs/cli.md § "What it checks"). A file with no top-level steps, given
-  /// no target, isn't planned: it may be a module, which only a `USE` builds.
+  /// the check (docs/cli.md § "What it checks"). A file whose top level builds nothing,
+  /// given no target, isn't planned: it may be a module, which only a `USE` builds.
   package static func lint(_ request: PlanningRequest) async -> LintReport {
     let text: String
     switch request.readFile() {
@@ -42,12 +42,12 @@ extension Planner {
     var report = LintReport(
       problems: planning.problems, warnings: planning.warnings,
       unchecked: planning.program.files.flatMap(\.bound.unchecked))
-    // docs/cli.md § "What it checks" - a file with no top-level steps, given no
+    // docs/cli.md § "What it checks" - a file whose top level builds nothing, given no
     // --target, is checked but not planned, as a module is.
-    let buildsSomething =
+    let planned =
       request.target != nil
-      || planning.program.files.first.map { Planning.hasSteps($0.bound.nodes) } ?? false
-    if report.problems.isEmpty && buildsSomething {
+      || planning.program.files.first.map { Planning.buildsSomething($0.bound.nodes) } ?? false
+    if report.problems.isEmpty && planned {
       do {
         let plan = try await planning.plan()
         report.warnings = plan.warnings

@@ -1,0 +1,13 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": null,
+      "from": null,
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

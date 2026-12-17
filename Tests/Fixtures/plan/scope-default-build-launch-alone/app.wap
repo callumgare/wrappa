@@ -1,0 +1,2 @@
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d

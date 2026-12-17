@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a file with no stage whose top level has a LAUNCH and no step builds an app that runs a program already on the Mac"
+  ],
+  "about": "A top level of APP and LAUNCH alone, with no step, is built without a target, from an empty tree, as a Dockerfile of FROM and CMD is.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

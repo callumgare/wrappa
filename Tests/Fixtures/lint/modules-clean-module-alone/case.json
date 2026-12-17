@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"What it checks\" - a file with no top-level steps, given no --target, is checked but not planned, as a module is"
+    "docs/cli.md § \"What it checks\" - a file whose top level builds nothing, given no --target, is checked but not planned, as a module is"
   ],
   "about": "A module linted on its own, which has no top-level steps as nothing USEs it, passes: what only a build needs isn't looked for.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

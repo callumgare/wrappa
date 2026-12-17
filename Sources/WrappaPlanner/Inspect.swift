@@ -63,7 +63,8 @@ extension Planner {
     if !base.problems.isEmpty {
       throw PlanningFailed(problems: base.problems, warnings: base.warnings)
     }
-    var targets: [String?] = Planning.hasSteps(base.program.files[0].bound.nodes) ? [nil] : []
+    var targets: [String?] =
+      Planning.buildsSomething(base.program.files[0].bound.nodes) ? [nil] : []
     targets += base.graph.order.filter { $0.file == 0 }.map { base.graph.stages[$0]!.display }
     var inputs = base.declaredInputs()
     var signals: [Inspection.Signal] = []

@@ -13,19 +13,30 @@ extension Planning {
     }
   }
 
-  /// Whether the top level has a step, in any branch, or something that may be one: a
-  /// custom or module instruction's use.
-  static func hasSteps(_ nodes: [BoundStatement]) -> Bool {
+  /// Whether a file's top level builds something without a target: a step, in any branch,
+  /// or something that may be one, a custom or module instruction's use; or, in a file with
+  /// no stage, a `LAUNCH` (docs/wrapp/blocks-and-scope.md § "The top level" - a file with
+  /// no stage whose top level has a LAUNCH and no step builds an app that runs a program
+  /// already on the Mac).
+  static func buildsSomething(_ nodes: [BoundStatement]) -> Bool {
+    let staged = nodes.contains { node in
+      if case .keyword(let keyword) = node.meaning { return keyword.name == "STAGE" }
+      return false
+    }
+    return hasSteps(nodes, orLaunch: !staged)
+  }
+
+  private static func hasSteps(_ nodes: [BoundStatement], orLaunch: Bool) -> Bool {
     nodes.contains { node in
       switch node.meaning {
       // An unknown keyword's been reported, and may have been meant as a step.
       case .custom, .unchecked, .unknown: return true
       case .keyword(let keyword):
-        if keyword.name == "STAGE" || keyword.words[0] == "REGISTER" || keyword.name == "LAUNCH" {
-          return false
-        }
+        if keyword.name == "LAUNCH" { return orLaunch }
         if treeKeywords.contains(keyword.name) { return true }
-        return hasSteps(node.body ?? []) || node.branches.contains { hasSteps($0) }
+        if keyword.name == "STAGE" || keyword.words[0] == "REGISTER" { return false }
+        return hasSteps(node.body ?? [], orLaunch: orLaunch)
+          || node.branches.contains { hasSteps($0, orLaunch: orLaunch) }
       }
     }
   }

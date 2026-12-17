@@ -305,9 +305,9 @@ extension Planning {
                   + graph.order.map { graph.stages[$0]!.display }.joined(separator: ", ")),
             location: nil))
       }
-    } else if !Self.hasSteps(program.files[0].bound.nodes) {
-      // docs/wrapp/blocks-and-scope.md § "The top level" - a file with no top-level
-      // steps can't be built without a target.
+    } else if !Self.buildsSomething(program.files[0].bound.nodes) {
+      // docs/wrapp/blocks-and-scope.md § "The top level" - a file whose top level has no
+      // step can't be built without a --target, unless it has no stage and a LAUNCH.
       problems.append(
         Problem(
           check: "nothing-to-build",

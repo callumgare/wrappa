@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a file with no top-level steps can't be built without a --target",
+    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a file with no top-level steps can't be built without a --target, unless it has no stage and a LAUNCH",
     "docs/cli.md § \"What it checks\" - the target (the top level, without --target) has something to build"
   ],
-  "about": "A file whose top level has no steps, built without a target, fails rather than building its last stage as Docker would.",
+  "about": "A file with stages whose top level has no steps, built without a target, fails rather than building its last stage as Docker would.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }
