@@ -1,9 +1,20 @@
 {
   "cites": [
-    "docs/extensions/extension-points.md § \"REGISTER\" - a path the build may not read fails the REGISTER's line; its uses aren't reported again: they're listed as unchecked, as a handler that can't be asked leaves them"
+    "docs/extensions/extension-points.md § \"REGISTER\" - a path the build may not read fails the REGISTER's line; its uses aren't reported again: they're listed as unchecked, as a handler that can't be asked leaves them",
+    "docs/isolation.md § \"Allowed paths\" - each is a folder or a file"
   ],
-  "about": "A REGISTER INSTRUCTION of a program the build may not read is path-not-allowed at its line; its use is listed unchecked, not reported, and the program is never asked.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
-  "rules": {"bin/patcher": "rules.json"}
+  "about": "A REGISTER INSTRUCTION of a program the build may not read is path-not-allowed at its line; its use is listed unchecked, not reported, and the program is never asked. Its message says the program, or its folder, may be allowed.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  },
+  "rules": {
+    "bin/patcher": "rules.json"
+  }
 }

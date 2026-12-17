@@ -126,8 +126,8 @@ extension HandlerImplementation {
     if checksum == nil && !access.allows(full) {
       throw HandlerFailure(
         "path-not-allowed",
-        "the handler \(shown) is outside the app, and nothing allows reading it: allow its "
-          + "folder (--allow-path), or pin it with --checksum")
+        "the handler \(shown) is outside the app, and nothing allows reading it: allow it or "
+          + "its folder (--allow-path), or pin it with --checksum")
     }
     var isFolder: ObjCBool = false
     guard FileManager.default.fileExists(atPath: shown, isDirectory: &isFolder) else {

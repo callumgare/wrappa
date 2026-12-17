@@ -150,7 +150,7 @@ wrappa lint app.wap
 wrappa refuses:
 
 ```text
-app.wap:2:35: error[path-not-allowed]: the handler /Users/you/first-handler/awake/tools/write-script is outside the app, and nothing allows reading it: allow its folder (--allow-path), or pin it with --checksum
+app.wap:2:35: error[path-not-allowed]: the handler /Users/you/first-handler/awake/tools/write-script is outside the app, and nothing allows reading it: allow it or its folder (--allow-path), or pin it with --checksum
 app.wap:4:1: note: WRITE-SCRIPT isn't checked: its REGISTER failed
 ```
 

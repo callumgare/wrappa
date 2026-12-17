@@ -1,1 +1,1 @@
-{"errors": [{"check": "path-not-allowed", "at": {"file": "app.wap", "line": 1}}], "unchecked": [{"keyword": "PATCH", "at": {"file": "app.wap", "line": 3}}]}
+{"errors": [{"check": "path-not-allowed", "message": {"$matches": "allow it or its folder \\(--allow-path\\), or pin it with --checksum"}, "at": {"file": "app.wap", "line": 1}}], "unchecked": [{"keyword": "PATCH", "at": {"file": "app.wap", "line": 3}}]}
