@@ -125,7 +125,7 @@ export class Preview {
       body.classList.remove('out');
       for (const o of old) {
         o.classList.add('out');
-        setTimeout(() => o.remove(), 300);
+        setTimeout(() => o.remove(), 150);
       }
     } else {
       this.#clip.replaceChildren(body);
