@@ -1009,7 +1009,7 @@ const lines = statements.map((statement, i) => {
     left: 16px;
     rotate: -45deg;
   }
-  /* Each line's words sit in a body of their own; moving between lines crossfades them while the popover's height follows */
+  /* The line's words, in a body of their own, are clipped to the popover while its height follows them */
   .clip {
     position: absolute;
     inset: 0;
@@ -1021,11 +1021,6 @@ const lines = statements.map((statement, i) => {
     left: 13px;
     right: 13px;
     top: 10px;
-    transition: opacity 0.12s ease;
-  }
-  .clip :global(.body.out) {
-    opacity: 0;
-    pointer-events: none;
   }
   .signature {
     margin-bottom: 7px;
