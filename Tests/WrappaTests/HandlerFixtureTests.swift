@@ -236,13 +236,9 @@ struct HandlerAskCase {
       let destination = copy.appending(path: path)
       try manager.createDirectory(
         at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-      // A hard link where it can be, not a copy: a new copy's first run waits for macOS
-      // to check it, which can take longer than a case's one-second time limit.
-      do {
-        try manager.linkItem(at: try testHandlerProgram(), to: destination)
-      } catch {
-        try manager.copyItem(at: try testHandlerProgram(), to: destination)
-      }
+      // Not a copy: a new copy's first run waits for macOS to check it, which can take
+      // longer than a case's one-second time limit.
+      try placeExecutable(try testHandlerProgram(), at: destination)
       try manager.copyItem(
         at: copy.appending(path: transcript),
         to: URL(fileURLWithPath: destination.path(percentEncoded: false) + ".replay.jsonl"))

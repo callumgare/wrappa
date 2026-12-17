@@ -189,6 +189,20 @@ public func testHelper() throws -> URL {
     program: "wrappa-test-helper", status: -1, errorOutput: "not built beside the tests")
 }
 
+/// Puts a built executable at `target` as a hard link to it, or a copy where a link can't
+/// be made (another volume). A program's first run from a new file waits while macOS
+/// checks it, a second or more for the launcher, under load far longer; a link is the
+/// file already checked, so a test that runs the launcher from an app of its own doesn't
+/// pay for that check each time. Only for a file nothing changes in place: a write to the
+/// link is a write to the build's own.
+public func placeExecutable(_ source: URL, at target: URL) throws {
+  do {
+    try FileManager.default.linkItem(at: source, to: target)
+  } catch {
+    try FileManager.default.copyItem(at: source, to: target)
+  }
+}
+
 /// The processes whose arguments hold `--tag=<tag>`, as the test helper is given: what a
 /// test checks it left nothing of. Any found are killed, so no test leaves one running.
 public func killTagged(_ tag: String) throws -> [String] {

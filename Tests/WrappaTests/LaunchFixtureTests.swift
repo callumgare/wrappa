@@ -176,8 +176,8 @@ struct LaunchFixtureRun {
     if manager.fileExists(atPath: launcher.path(percentEncoded: false)) {
       try manager.removeItem(at: launcher)
     }
-    try manager.copyItem(
-      at: try builtProductsFolder().appending(path: "wrappa-launcher"), to: launcher)
+    try placeExecutable(
+      try builtProductsFolder().appending(path: "wrappa-launcher"), at: launcher)
     return app
   }
 

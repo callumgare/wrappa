@@ -33,10 +33,10 @@ struct FakeApp {
       at: contents.appending(path: "Resources/wrappa"), withIntermediateDirectories: true)
     try manager.createDirectory(
       at: folder.appending(path: "home"), withIntermediateDirectories: true)
-    try manager.copyItem(
-      at: bundled
+    try placeExecutable(
+      bundled
         ? try bundledLauncher() : try builtProductsFolder().appending(path: "wrappa-launcher"),
-      to: launcher)
+      at: launcher)
     try Data(launchJSON.utf8).write(
       to: contents.appending(path: "Resources/wrappa/launch.json"))
   }
@@ -258,8 +258,8 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     try process.run()
     defer { if process.isRunning { process.terminate() } }
 
-    // A new copy of the launcher waits while macOS checks it on its first run, which can
-    // take a while on a busy Mac, so it has longer to start than to exit.
+    // The launcher's first run after a build waits while macOS checks it, which can take a
+    // while on a busy Mac, so it has longer to start than to exit.
     try await waitUntil("the program started", within: .seconds(120)) {
       (try? app.recorded()) == ["started"]
     }

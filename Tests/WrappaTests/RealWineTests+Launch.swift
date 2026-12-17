@@ -61,8 +61,8 @@ extension RealWineTests {
     try FileManager.default.copyItem(at: app, to: copy)
     let launcher = copy.appending(path: "Contents/MacOS/wrappa-launcher")
     try FileManager.default.removeItem(at: launcher)
-    try FileManager.default.copyItem(
-      at: try builtProductsFolder().appending(path: "wrappa-launcher"), to: launcher)
+    try placeExecutable(
+      try builtProductsFolder().appending(path: "wrappa-launcher"), at: launcher)
     return copy
   }
 

@@ -20,8 +20,8 @@ extension BuildFixtureTests {
     try manager.copyItem(at: contents.deletingLastPathComponent(), to: copy)
     let launcher = copy.appending(path: "Contents/MacOS/wrappa-launcher")
     try manager.removeItem(at: launcher)
-    try manager.copyItem(
-      at: try builtProductsFolder().appending(path: "wrappa-launcher"), to: launcher)
+    try placeExecutable(
+      try builtProductsFolder().appending(path: "wrappa-launcher"), at: launcher)
     let result = try runProgram(
       launcher.path(percentEncoded: false), ["--headless"],
       environment: [
