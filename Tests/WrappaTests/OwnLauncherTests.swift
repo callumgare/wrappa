@@ -125,8 +125,7 @@ import WrappaTestSupport
     let server = try wineserver(["--foreground"], programs)
     for _ in 0..<200 {
       let check = try wineserver(["-k0"], programs)
-      check.waitUntilExit()
-      if check.terminationStatus == 0 { return server }
+      if await waitForExit(check, timeout: .seconds(60)) == 0 { return server }
       try await Task.sleep(for: .milliseconds(50))
     }
     server.terminate()

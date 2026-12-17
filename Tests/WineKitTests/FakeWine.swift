@@ -91,30 +91,36 @@ final class FakeWine {
     return text.flatMap { pid_t($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
   }
 
-  /// Whether a server is running: starting one runs the daemon and waits until it's on
-  /// its own; stopping one kills it.
-  var serverRunning: Bool {
-    get { serverPID != nil }
-    set {
-      if newValue {
-        guard serverPID == nil else { return }
-        let ready = bin.appending(path: "running")
-        let first = try? startProgram(
-          "wineserver", folder: URL(fileURLWithPath: "/"),
-          ["--ready=\(ready.path)", "daemonize", "sleep", "600s"])
-        if let first { _ = waitForEnd(first) }
-        let deadline = Date().addingTimeInterval(10)
-        while serverPID == nil && Date() < deadline { usleep(20_000) }
-      } else if let pid = serverPID {
-        Self.stopServer(pid, flag: bin.appending(path: "running"))
-      }
+  /// Whether a server is running.
+  var serverRunning: Bool { serverPID != nil }
+
+  /// Starts a server: runs the daemon, and waits until it's on its own.
+  func startServer() async {
+    guard serverPID == nil else { return }
+    let ready = bin.appending(path: "running")
+    let first = try? startProgram(
+      "wineserver", folder: URL(fileURLWithPath: "/"),
+      ["--ready=\(ready.path)", "daemonize", "sleep", "600s"])
+    if let first { _ = await waitForEnd(first) }
+    // Only a backstop: a loaded Mac can take seconds to start it.
+    let deadline = ContinuousClock.now + .seconds(60)
+    while serverPID == nil && ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(20))
     }
   }
 
+  /// Stops the running server, if there is one.
+  func stopServer() async {
+    if let pid = serverPID { await Self.stopServer(pid, flag: bin.appending(path: "running")) }
+  }
+
   /// Kills a server and waits until it's gone, then marks it stopped.
-  static func stopServer(_ pid: pid_t, flag: URL) {
+  static func stopServer(_ pid: pid_t, flag: URL) async {
     kill(pid, SIGKILL)
-    while kill(pid, 0) == 0 { usleep(20_000) }
+    let deadline = ContinuousClock.now + .seconds(60)
+    while kill(pid, 0) == 0 && ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(20))
+    }
     try? FileManager.default.removeItem(at: flag)
   }
 
@@ -181,12 +187,12 @@ final class FakeWine {
     return true
   }
 
-  /// Waits a while for a program to end.
-  func waitForEnd(_ pid: pid_t, seconds: TimeInterval = 5) -> Bool {
-    let deadline = Date().addingTimeInterval(seconds)
-    while Date() < deadline {
+  /// Waits for a program to end; the deadline is only a backstop.
+  func waitForEnd(_ pid: pid_t, seconds: Double = 60) async -> Bool {
+    let deadline = ContinuousClock.now + .seconds(seconds)
+    while ContinuousClock.now < deadline {
       if hasEnded(pid) { return true }
-      usleep(20_000)
+      try? await Task.sleep(for: .milliseconds(20))
     }
     return hasEnded(pid)
   }

@@ -37,8 +37,8 @@ import WrappaTestSupport
   /// target in this package its handler target depends on, directly or not, is among the
   /// folders `revision-sources` names, so the list can't fall behind Package.swift.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
-  @Test func aCoreModulesRevisionCoversWhatItsHandlersAreCompiledFrom() throws {
-    let package = try DescribedPackage.root()
+  @Test func aCoreModulesRevisionCoversWhatItsHandlersAreCompiledFrom() async throws {
+    let package = try await DescribedPackage.root.value
     let manifests = try Self.manifests()
     #expect(manifests.contains { $0.name == "testcore" })
     for manifest in manifests {
@@ -60,8 +60,8 @@ import WrappaTestSupport
   /// The launcher's revision covers everything it's built from: `Scripts/rebuild-launcher`
   /// lists exactly the folders of the launcher's target and every target it depends on,
   /// a core module's handlers and their library among them.
-  @Test func theLaunchersRevisionCoversWhatItsBuiltFrom() throws {
-    let package = try DescribedPackage.root()
+  @Test func theLaunchersRevisionCoversWhatItsBuiltFrom() async throws {
+    let package = try await DescribedPackage.root.value
     let script = try String(
       contentsOf: Repo.root.appending(path: "Scripts/rebuild-launcher"), encoding: .utf8)
     let list = try #require(

@@ -21,7 +21,7 @@ import WrappaTestSupport
       """)
     defer { FixtureTree.remove(folder) }
     try Data(repeating: 65, count: 1000).write(to: folder.appending(path: "here.txt"))
-    let made = try runProgram(
+    let made = try await runProgram(
       "/usr/bin/tar", ["-cf", "bundle.tar", "here.txt"], currentDirectory: folder)
     #expect(made.status == 0, "\(made.errorOutput)")
     var allowed = request

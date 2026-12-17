@@ -52,9 +52,9 @@ import Testing
   @Test func findsARunningServerByTheProcessList() async throws {
     let wine = try FakeWine()
     #expect(try await !wine.server().isRunning())
-    wine.serverRunning = true
+    await wine.startServer()
     #expect(try await wine.server().isRunning())
-    wine.serverRunning = false
+    await wine.stopServer()
     #expect(try await !wine.server().isRunning())
     #expect(wine.calls.isEmpty)
   }
@@ -74,13 +74,13 @@ import Testing
 
   @Test func aServerThatEndsByItselfIsLeftToEnd() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let game = try wine.startProgram("game.exe")
     let running = wine.bin.appending(path: "running")
     let server = try #require(wine.serverPID)
     Task {
       try? await Task.sleep(for: .milliseconds(300))
-      FakeWine.stopServer(server, flag: running)
+      await FakeWine.stopServer(server, flag: running)
     }
     let report = try await wine.server(
       periods: WineServer.Periods(grace: 10, stop: 1, poll: 0.05)
@@ -89,12 +89,12 @@ import Testing
     #expect(wine.calls == ["-w"])
     // A program the server's end left behind is killed last.
     #expect(report.killed == ["game.exe"])
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
   }
 
   @Test func onlySystemProgramsLeftGoesStraightOnToKill() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let services = try wine.startProgram(#"C:\windows\system32\services.exe"#)
     let started = Date()
     let report = try await wine.server(
@@ -106,12 +106,12 @@ import Testing
     #expect(wine.calls.filter { $0 != "-w" } == ["-k"])
     // Wine's programs still in the prefix are killed last.
     #expect(report.killed == ["services.exe"])
-    #expect(wine.waitForEnd(services))
+    #expect(await wine.waitForEnd(services))
   }
 
   @Test func aNamedLeftoverCountsAsDone() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let helper = try wine.startProgram("steamwebhelper.exe")
     let report = try await wine.server(
       leftovers: ["steamwebhelper.exe"],
@@ -119,36 +119,36 @@ import Testing
     ).shutDown()
     #expect(report.ending == .killed)
     #expect(wine.calls.filter { $0 != "-w" } == ["-k"])
-    #expect(wine.waitForEnd(helper))
+    #expect(await wine.waitForEnd(helper))
   }
 
   @Test func aRunningProgramIsWaitedForThenKilled() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     wine.ignoresK = true
     let game = try wine.startProgram("game.exe")
     let report = try await wine.server().shutDown()
     #expect(report.ending == .killed9)
     #expect(wine.calls.filter { $0 != "-w" } == ["-k", "-k9"])
     #expect(report.killed == ["game.exe"])
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
   }
 
   @Test func aProgramThatEndsInTheGracePeriodIsntKilled() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let game = try wine.startProgram("game.exe", ["sleep", "0.3s"])
     let report = try await wine.server(
       periods: WineServer.Periods(grace: 5, stop: 1, poll: 0.05)
     ).shutDown()
     #expect(report.ending == .killed)
     #expect(report.killed.isEmpty)
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
   }
 
   @Test func waitsThreeTimesAsLongOnAHeavilyLoadedMac() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     try wine.startProgram("game.exe")
     let started = Date()
     let report = try await wine.server(
@@ -160,33 +160,33 @@ import Testing
 
   @Test func clearsLeftoversOnlyWithNoServerRunning() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let kept = try wine.startProgram("game.exe")
     #expect(try await wine.server().clearLeftovers().isEmpty)
     #expect(!wine.hasEnded(kept))
-    wine.serverRunning = false
+    await wine.stopServer()
     #expect(try await wine.server().clearLeftovers() == ["game.exe"])
-    #expect(wine.waitForEnd(kept))
+    #expect(await wine.waitForEnd(kept))
   }
 
   @Test func clearsAKilledSessionsServerAndPrograms() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     let game = try wine.startProgram("game.exe")
     #expect(try await wine.server().clearKilledSession() == ["game.exe"])
     #expect(wine.calls == ["-k", "-w"])
     #expect(!wine.serverRunning)
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
   }
 
   @Test func aRunBesideAStartedServerWaitsForOnlySystemPrograms() async throws {
     let wine = try FakeWine()
-    wine.serverRunning = true
+    await wine.startServer()
     try wine.startProgram("services.exe")
     let game = try wine.startProgram("setup.exe", ["sleep", "0.3s"])
     let done = await wine.server().waitForPrograms(until: Date().addingTimeInterval(10))
     #expect(done)
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
     let longer = try wine.startProgram("setup.exe")
     #expect(await !wine.server().waitForPrograms(until: Date().addingTimeInterval(0.3)))
     kill(longer, SIGKILL)

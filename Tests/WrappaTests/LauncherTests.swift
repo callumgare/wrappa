@@ -70,8 +70,8 @@ struct FakeApp {
   }
 
   /// Runs the launcher to its end.
-  func run() throws -> ProgramResult {
-    try runProgram(launcher.path(percentEncoded: false), arguments, environment: environment)
+  func run() async throws -> ProgramResult {
+    try await runProgram(launcher.path(percentEncoded: false), arguments, environment: environment)
   }
 
   /// The error window's message, if it was shown.
@@ -115,14 +115,14 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
 ///
 /// @see docs/app-runtime.md § "Launching"
 @Suite struct LauncherTests {
-  @Test func itStartsTheProgramInContentsWithItsArguments() throws {
+  @Test func itStartsTheProgramInContentsWithItsArguments() async throws {
     let app = try FakeApp(
       launchJSON: launchJSON(
         path: "MacOS/tool",
         arguments: #"[{"value": "hello there"}, {"value": 3}, {"value": 1.5}, {"value": true}]"#))
     defer { app.remove() }
     try app.writeTool(recordingTool)
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 0, "\(result.errorOutput)")
     let contents = try #require(realpath(app.contents.path(percentEncoded: false), nil))
     defer { free(contents) }
@@ -131,21 +131,21 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   }
 
   /// The launcher exits with the program's status: the M1 plan's decision.
-  @Test func itExitsWithTheProgramsStatus() throws {
+  @Test func itExitsWithTheProgramsStatus() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool"))
     defer { app.remove() }
     try app.writeTool("exit 7")
-    #expect(try app.run().status == 7)
+    #expect(try await app.run().status == 7)
   }
 
-  @Test func aProgramKilledByASignalItWasntSentIsAFailure() throws {
+  @Test func aProgramKilledByASignalItWasntSentIsAFailure() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool"))
     defer { app.remove() }
     try app.writeTool("kill -KILL $$")
-    #expect(try app.run().status == 128 + SIGKILL)
+    #expect(try await app.run().status == 128 + SIGKILL)
   }
 
-  @Test func anAbsolutePathOnThisMacIsStarted() throws {
+  @Test func anAbsolutePathOnThisMacIsStarted() async throws {
     let app = try FakeApp(launchJSON: "{}")
     defer { app.remove() }
     let outside = app.folder.appending(path: "outside-tool")
@@ -153,34 +153,34 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     try Data(
       launchJSON(path: outside.path(percentEncoded: false), arguments: #"[{"value": "x"}]"#).utf8
     ).write(to: app.contents.appending(path: "Resources/wrappa/launch.json"))
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 0, "\(result.errorOutput)")
     #expect(try app.recorded().last == "x")
   }
 
-  @Test func aProgramThatIsntThereFailsTheLaunchNamingIt() throws {
+  @Test func aProgramThatIsntThereFailsTheLaunchNamingIt() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/nowhere"))
     defer { app.remove() }
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 1)
     #expect(app.errorShown()?.contains("MacOS/nowhere") == true)
   }
 
-  @Test func anAbsolutePathNotOnThisMacFailsTheLaunchNamingIt() throws {
+  @Test func anAbsolutePathNotOnThisMacFailsTheLaunchNamingIt() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "/nonexistent/wrappa/tool"))
     defer { app.remove() }
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 1)
     #expect(app.errorShown()?.contains("/nonexistent/wrappa/tool") == true)
   }
 
   /// @see docs/building/planning.md § "Its schema" - the launcher refuses a launch of a
   /// major it doesn't know, naming it.
-  @Test func aFormatOfAnUnknownMajorIsRefusedNamingIt() throws {
+  @Test func aFormatOfAnUnknownMajorIsRefusedNamingIt() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool", format: "wrappa-plan/2"))
     defer { app.remove() }
     try app.writeTool(recordingTool)
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 1)
     #expect(app.errorShown()?.contains("wrappa-plan/2") == true)
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
@@ -188,48 +188,48 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
 
   /// @see docs/app-runtime.md § "When a launch ends" - a block whose steps all ran: 0
   /// @see docs/app-runtime.md § "The error window" - an alert shown when a launch fails
-  @Test func aLaunchOfNoStepsEndsWithZero() throws {
+  @Test func aLaunchOfNoStepsEndsWithZero() async throws {
     let app = try FakeApp(
       launchJSON:
         #"{"format": "wrappa-plan/1", "launch": {"statements": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 0)
     #expect(app.errorShown() == nil)
   }
 
-  @Test func anAppWithNoLaunchFails() throws {
+  @Test func anAppWithNoLaunchFails() async throws {
     let app = try FakeApp(
       launchJSON: #"{"format": "wrappa-plan/1", "launch": null, "stores": [], "app": {}}"#)
     defer { app.remove() }
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 1)
     #expect(app.errorShown()?.contains("records no launch") == true)
   }
 
   /// @see docs/building/planning.md § "Its schema" - one program's arguments that read
   /// `${platform.…}` are expressions, worked out on the Mac the app is opened on
-  @Test func anExpressionArgumentIsWorkedOutOnThisMac() throws {
+  @Test func anExpressionArgumentIsWorkedOutOnThisMac() async throws {
     let app = try FakeApp(
       launchJSON: launchJSON(
         path: "MacOS/tool",
         arguments: #"[{"expression": {"text": ["v", {"read": "platform.macos"}]}}]"#))
     defer { app.remove() }
     try app.writeTool(recordingTool)
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 0, "\(result.errorOutput)")
     let version = ProcessInfo.processInfo.operatingSystemVersion
     #expect(try app.recorded().last == "v\(version.majorVersion).\(version.minorVersion)")
   }
 
   /// A one-program launch reads nothing else when it's opened.
-  @Test func anArgumentReadingWhatALaunchDoesntHaveFailsTheLaunch() throws {
+  @Test func anArgumentReadingWhatALaunchDoesntHaveFailsTheLaunch() async throws {
     let app = try FakeApp(
       launchJSON: launchJSON(
         path: "MacOS/tool", arguments: #"[{"expression": {"read": "state.mode"}}]"#))
     defer { app.remove() }
     try app.writeTool(recordingTool)
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 1)
     #expect(app.errorShown()?.contains("state.mode") == true)
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))

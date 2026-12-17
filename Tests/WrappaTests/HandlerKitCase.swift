@@ -41,10 +41,10 @@ struct HandlerKitCase {
         ? try builtProductsFolder().appending(path: "wrappa-\(module)-handler")
         : try testHandlerProgram()
       let handler = try HandlerDriver(program: program.path(percentEncoded: false))
-      let difference = try handler.play(exchange)
+      let difference = try await handler.play(exchange)
       #expect(difference == nil, "as a program: \(difference!)\n\(handler.standardError)")
       if case .string(let status)? = info["exit-status"] {
-        #expect(handler.waitForExit() == status, "\(handler.standardError)")
+        #expect(await handler.waitForExit() == status, "\(handler.standardError)")
       }
     }
     if transports.contains("in-process") {

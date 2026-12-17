@@ -26,7 +26,7 @@ import WrappaTestSupport
     #"{"stderr": "answered"}"#,
   ]
 
-  @Test func replaysATranscriptCapturingIds() throws {
+  @Test func replaysATranscriptCapturingIds() async throws {
     let folder = try temporaryFolder("replay")
     defer { try? FileManager.default.removeItem(at: folder) }
     let handler = try HandlerDriver(
@@ -36,23 +36,23 @@ import WrappaTestSupport
       ])
     try handler.send(
       try JSONValue(text: #"{"type": "hello", "protocols": ["wrappa-extension/1"]}"#))
-    let hello = try JSONValue(text: try #require(try handler.receiveLine()))
+    let hello = try JSONValue(text: try #require(try await handler.receiveLine()))
     #expect(hello == (try JSONValue(text: #"{"type": "hello", "protocol": "wrappa-extension/1"}"#)))
     try handler.send(
       try JSONValue(text: #"{"type": "request", "id": "x7", "action": "signature"}"#))
-    let response = try JSONValue(text: try #require(try handler.receiveLine()))
+    let response = try JSONValue(text: try #require(try await handler.receiveLine()))
     #expect(
       JSONSubset.difference(
         expected: try JSONValue(text: #"{"type": "response", "id": "x7"}"#), actual: response)
         == nil)
     handler.closeChannel()
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(handler.standardError.contains("replay: done\n"))
     #expect(handler.standardError.contains("answered\n"))
     #expect(!handler.standardError.contains("mismatch"))
   }
 
-  @Test func answersAMismatchWithAnError() throws {
+  @Test func answersAMismatchWithAnError() async throws {
     let folder = try temporaryFolder("replay")
     defer { try? FileManager.default.removeItem(at: folder) }
     let handler = try HandlerDriver(
@@ -60,7 +60,7 @@ import WrappaTestSupport
       arguments: [
         "replay", try Self.transcript(Self.exchange, in: folder).path(percentEncoded: false),
       ])
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(
@@ -69,12 +69,12 @@ import WrappaTestSupport
         text: #"{"←": {"type": "response", "id": "x8", "error": {"$matches": "^replay: "}}}"#),
     ])
     #expect(played == nil)
-    #expect(handler.waitForExit() == "3")
+    #expect(await handler.waitForExit() == "3")
     #expect(handler.standardError.contains("replay: mismatch at line 3: $.name"))
     #expect(!handler.standardError.contains("replay: done"))
   }
 
-  @Test func playsATranscriptBesideItself() throws {
+  @Test func playsATranscriptBesideItself() async throws {
     let folder = try temporaryFolder("replay")
     defer { try? FileManager.default.removeItem(at: folder) }
     let copy = folder.appending(path: "bin/handler")
@@ -85,17 +85,17 @@ import WrappaTestSupport
       .write(
         to: folder.appending(path: "bin/handler.replay.jsonl"), atomically: true, encoding: .utf8)
     let handler = try HandlerDriver(program: copy.path(percentEncoded: false))
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil)
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(handler.standardError.contains("replay: done"))
   }
 
-  @Test func endsQuietlyWhereATranscriptAllowsTheEnd() throws {
+  @Test func endsQuietlyWhereATranscriptAllowsTheEnd() async throws {
     let folder = try temporaryFolder("replay")
     defer { try? FileManager.default.removeItem(at: folder) }
     let lines = [
@@ -106,11 +106,11 @@ import WrappaTestSupport
       program: try Self.handlerProgram(),
       arguments: ["replay", try Self.transcript(lines, in: folder).path(percentEncoded: false)])
     #expect(
-      try handler.play([
+      try await handler.play([
         try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
         try JSONValue(text: #"{"←": {"type": "hello"}}"#), try JSONValue(text: #"{"→end": true}"#),
       ]) == nil)
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(handler.standardError.contains("replay: done"))
   }
 
@@ -136,7 +136,7 @@ import WrappaTestSupport
 
   /// Every `/bin/sh` handler in `handlers/` is one a stock Mac's shell runs: started, it
   /// answers `hello`, and exits once its end of descriptor 3 is closed.
-  @Test func everyScriptHandlerAnswersHello() throws {
+  @Test func everyScriptHandlerAnswersHello() async throws {
     let scripts = try Self.fixtureFiles { _ in true }.filter { file in
       guard let text = try? String(contentsOf: file, encoding: .utf8) else { return false }
       return text.hasPrefix("#!/bin/sh\n") || text.hasPrefix("#!/usr/bin/env sh\n")
@@ -144,14 +144,14 @@ import WrappaTestSupport
     #expect(scripts.count > 10)
     for script in scripts {
       let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-      let played = try handler.play(
+      let played = try await handler.play(
         [
           try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
           try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
           try JSONValue(text: #"{"→end": true}"#),
         ], timeout: .seconds(60))
       #expect(played == nil, "\(script.path): \(played ?? "")")
-      #expect(handler.waitForExit() != nil, "\(script.path) didn't exit once closed")
+      #expect(await handler.waitForExit() != nil, "\(script.path) didn't exit once closed")
     }
   }
 

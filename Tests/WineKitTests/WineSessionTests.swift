@@ -234,7 +234,7 @@ private struct IjiSession {
 
   /// @see docs/modules/wine.md § "Sharing a Wine server" - the image is detached once
   /// nothing else of Wine's needs it
-  @Test func closingRefusesWhileWineRuns() throws {
+  @Test func closingRefusesWhileWineRuns() async throws {
     let wine = try FakeWine()
     let imaging = FolderImaging()
     let source = try wine.root.folder("source")
@@ -252,7 +252,7 @@ private struct IjiSession {
     #expect(error?.description.contains("game.exe") == true)
     #expect(imaging.isAttached(at: mount))
     kill(game, SIGKILL)
-    #expect(wine.waitForEnd(game))
+    #expect(await wine.waitForEnd(game))
     #expect(try session.close(prefix: mount, imaging: imaging, wine: processes))
     #expect(!imaging.isAttached(at: mount))
   }

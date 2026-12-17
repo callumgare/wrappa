@@ -118,7 +118,7 @@ import WrappaTestSupport
       .appending(path: "wrappa-launch-processes-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer {
-      _ = try? killTagged(tag)
+      killTagged(tag)
       try? FileManager.default.removeItem(at: folder)
     }
     let ready = folder.appending(path: "ready")
@@ -186,7 +186,7 @@ import WrappaTestSupport
   @Test(.timeLimit(.minutes(1)))
   func aProgramsChildIsFound() async throws {
     let tag = "launch-child-\(UUID().uuidString)"
-    defer { _ = try? killTagged(tag) }
+    defer { killTagged(tag) }
     let launch = LaunchProcesses(launch: UUID().uuidString, responsible: nil)
     let program = try start(launch, marker: false, ["--tag=\(tag)", "child", "sleep", "60s"])
     let found = try await members(of: launch, roots: [program.pid], settlingOn: 2)
@@ -201,7 +201,7 @@ import WrappaTestSupport
   @Test(.timeLimit(.minutes(1)))
   func aChildThatLeftTheSessionIsFoundByItsParent() async throws {
     let tag = "launch-session-child-\(UUID().uuidString)"
-    defer { _ = try? killTagged(tag) }
+    defer { killTagged(tag) }
     let launch = LaunchProcesses(launch: UUID().uuidString, responsible: nil)
     let program = try start(
       launch, marker: false, ["--tag=\(tag)", "session-child", "sleep", "60s"])
@@ -210,7 +210,7 @@ import WrappaTestSupport
     let child = try #require(found.first { $0 != program.pid })
     #expect(getsid(child) != program.pid)
     #expect(launch.isMember(child, step: 1, roots: [program.pid]))
-    _ = try killTagged(tag)
+    killTagged(tag)
     _ = await program.exit()
   }
 
@@ -226,7 +226,7 @@ import WrappaTestSupport
       .appending(path: "wrappa-launch-cleared-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer {
-      _ = try? killTagged(tag)
+      killTagged(tag)
       try? FileManager.default.removeItem(at: folder)
     }
     let ready = folder.appending(path: "ready")
@@ -244,9 +244,7 @@ import WrappaTestSupport
     {
       try await Task.sleep(for: .milliseconds(20))
     }
-    let daemon = try #require(
-      try runProgram("/usr/bin/pgrep", ["-f", "--", "--tag=\(tag)"]).output
-        .split(separator: "\n").compactMap { pid_t($0) }.first)
+    let daemon = try #require(tagged(tag).first)
     let exited: Set<pid_t> = [program.pid]
     #expect(!launch.members(roots: [program.pid], exited: exited).contains(daemon))
     #expect(!launch.isMember(daemon, roots: [program.pid], exited: exited))

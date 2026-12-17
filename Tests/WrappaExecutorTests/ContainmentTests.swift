@@ -39,7 +39,7 @@ import WrappaTestSupport
   func aDaemonThatLeftItsSessionIsFoundAndStopped() async throws {
     let tag = "containment-daemon-\(UUID().uuidString)"
     defer {
-      _ = try? killTagged(tag)
+      killTagged(tag)
       try? FileManager.default.removeItem(at: root)
     }
     let started = Date()
@@ -47,7 +47,7 @@ import WrappaTestSupport
     #expect(status == 0)
     // It was waited for (the grace), then stopped.
     #expect(Date().timeIntervalSince(started) >= Container.grace - 1)
-    #expect(try killTagged(tag).isEmpty)
+    #expect(killTagged(tag).isEmpty)
   }
 
   /// Cancelling while what a command left is given its grace stops it at once.
@@ -55,7 +55,7 @@ import WrappaTestSupport
   func cancellingDuringTheGraceStopsWhatsLeftAtOnce() async throws {
     let tag = "containment-cancel-\(UUID().uuidString)"
     defer {
-      _ = try? killTagged(tag)
+      killTagged(tag)
       try? FileManager.default.removeItem(at: root)
     }
     let ready = tree.appending(path: "daemon.ready")
@@ -69,7 +69,7 @@ import WrappaTestSupport
     running.cancel()
     _ = await running.result
     #expect(Date().timeIntervalSince(cancelled) < 5)
-    #expect(try killTagged(tag).isEmpty)
+    #expect(killTagged(tag).isEmpty)
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -87,13 +87,13 @@ import WrappaTestSupport
   func aTimeoutEndsTheCommandAndFails() async throws {
     let tag = "containment-timeout-\(UUID().uuidString)"
     defer {
-      _ = try? killTagged(tag)
+      killTagged(tag)
       try? FileManager.default.removeItem(at: root)
     }
     await #expect(throws: TimedOut.self) {
       _ = try await run("./helper --tag=\(tag) sleep 60s", timeout: 0.5)
     }
-    #expect(try killTagged(tag).isEmpty)
+    #expect(killTagged(tag).isEmpty)
   }
 
   /// docs/wrapp/instructions.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
@@ -102,7 +102,7 @@ import WrappaTestSupport
   func stopKillsWhatIgnoresSIGTERMAfterOneGrace() async throws {
     let marker = "61.\(Int.random(in: 100_000...999_999))"
     defer {
-      _ = try? runProgram("/usr/bin/pkill", ["-9", "-f", "sleep \(marker)"])
+      killProcesses { $0 == ["/bin/sleep", marker] }
       try? FileManager.default.removeItem(at: root)
     }
     let session = BuildSession(
@@ -130,8 +130,7 @@ import WrappaTestSupport
     // One grace, not two (one for the process, then another for its sandbox), with room
     // for a loaded Mac to finish the kill.
     #expect(took < Container.grace * 2 - 2)
-    let left = try runProgram("/usr/bin/pgrep", ["-f", "sleep \(marker)"])
-    #expect(left.output.isEmpty)
+    #expect(processes { $0 == ["/bin/sleep", marker] }.isEmpty)
   }
 
   /// Nothing outside the step is taken for its: not wrappa's own process, nor another

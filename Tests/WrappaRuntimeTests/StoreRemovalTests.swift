@@ -21,12 +21,12 @@ import WrappaTestSupport
   }
 
   /// @see docs/wrapp/stores.md § "Where each lives" - a store whose lock is held is left alone
-  @Test func aStoreWhoseLockIsHeldIsLeftAlone() throws {
+  @Test func aStoreWhoseLockIsHeldIsLeftAlone() async throws {
     let temporary = try TemporaryRoots()
     let location = try temporary.location(
       key: "sign-in", sharedBy: .key, lock: StoreLockKey(key: "sign-in", sharedBy: .key))
     try location.make()
-    let held = try HeldLock(try #require(location.lockFile), app: "com.example.game2")
+    let held = try await HeldLock(try #require(location.lockFile), app: "com.example.game2")
     defer { held.stop() }
     let error = try #require(throws: StoreError.self) { try location.remove() }
     #expect(error.kind == .locked)

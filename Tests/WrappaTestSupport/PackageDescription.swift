@@ -10,13 +10,16 @@ public struct DescribedPackage: Sendable {
   /// Each target's source folder, from the package's root.
   public var paths: [String: String]
 
+  /// The root package, described once for every test in the process that asks.
+  public static let root = Task { try await describeRoot() }
+
   /// Describes the root package. It's run with a scratch folder of its own, as the
   /// package's `.build` lock is held by `swift test` while the tests run.
-  public static func root() throws -> DescribedPackage {
+  private static func describeRoot() async throws -> DescribedPackage {
     let scratch = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-describe-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: scratch) }
-    let result = try runProgram(
+    let result = try await runProgram(
       "/usr/bin/env",
       [
         "swift", "package", "--package-path", Repo.root.path(percentEncoded: false),

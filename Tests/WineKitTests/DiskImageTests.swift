@@ -79,7 +79,7 @@ struct DiskImageTests {
   let imaging = HDIUtilImaging()
 
   /// @see docs/modules/wine.md § "Packing"
-  @Test func packsAttachesThroughAShadowAndDetaches() throws {
+  @Test func packsAttachesThroughAShadowAndDetaches() async throws {
     let root = try TemporaryFolder("winekit-dmg")
     let sharedSupport = try root.folder("Contents/SharedSupport")
     let prefix = try root.folder("Contents/SharedSupport/wine-prefix")
@@ -122,7 +122,7 @@ struct DiskImageTests {
     #expect(imaging.detach(mount))
     #expect(!imaging.isAttached(at: mount))
     busy.terminate()
-    busy.waitUntilExit()
+    _ = await waitForExit(busy, timeout: .seconds(60))
 
     // Unpacking copies it out read-only, with no shadow.
     try image.unpack(

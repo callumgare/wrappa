@@ -7,7 +7,7 @@ import WrappaTestSupport
 
 /// @see docs/cli.md § "Signing" - Finder information and resource forks are removed first
 @Suite struct SigningDetritusTests {
-  @Test func finderInformationOnAFileInTheAppIsRemovedAndTheAppSigns() throws {
+  @Test func finderInformationOnAFileInTheAppIsRemovedAndTheAppSigns() async throws {
     let folder = try temporaryFolder("detritus")
     defer { FixtureTree.remove(folder) }
     let app = folder.appending(path: "Built.app")
@@ -36,7 +36,7 @@ import WrappaTestSupport
     try Signing.sign(app: app, entitlements: [], signing: .adHoc, executable: "MacOS/tool")
 
     #expect(getxattr(image.path, "com.apple.FinderInfo", nil, 0, 0, 0) == -1)
-    let verified = try runProgram(
+    let verified = try await runProgram(
       "/usr/bin/codesign", ["--verify", "--strict", app.path(percentEncoded: false)])
     #expect(verified.status == 0, "\(verified.errorOutput)")
   }

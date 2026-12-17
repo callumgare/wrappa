@@ -108,7 +108,7 @@ import WrappaTestSupport
   }
 
   /// @see docs/wrapp/stores.md § "Where each lives" - one a launch couldn't remove is removed by the app's next launch, which removes each session folder whose session.lock no one holds before it makes its own
-  @Test func itSweepsSessionsWhoseLockIsFreeAndLeavesHeldOnes() throws {
+  @Test func itSweepsSessionsWhoseLockIsFreeAndLeavesHeldOnes() async throws {
     let temporary = try TemporaryRoots()
     let manager = FileManager.default
     let abandoned = sessions(temporary).appending(path: UUID().uuidString)
@@ -121,7 +121,7 @@ import WrappaTestSupport
         contents: nil)
     }
     // Another launch, still running, holds its session's lock in another process.
-    let holder = try HeldLock(
+    let holder = try await HeldLock(
       running.appending(path: "session.lock"), app: "com.example.drift")
     defer { holder.stop() }
     let session = try LaunchSessionFolder(app: "com.example.drift", roots: temporary.roots)

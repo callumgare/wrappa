@@ -31,13 +31,13 @@ extension RealWineTests {
     let place = home.appending(path: "Library/Caches/wrappa/wine/\(id)")
     let stores = home.appending(path: "Library/Application Support/\(id)/stores")
     for launch in 1...2 {
-      let result = try Self.openHeadless(copy, home: home, work: work)
+      let result = try await Self.openHeadless(copy, home: home, work: work)
       #expect(result.status == 0, "launch \(launch): \(result.errorOutput)")
       #expect(
         !FileManager.default.fileExists(
           atPath: place.appending(path: ".prefix.folder-imaging.json").path),
         "launch \(launch) left the image attached")
-      #expect(try Self.wineProcesses(under: work).isEmpty)
+      #expect(try await Self.wineProcesses(under: work).isEmpty)
     }
     let saved = try String(
       contentsOf: stores.appending(path: "\(id).saves/contents/Game/save.txt"), encoding: .utf8)
@@ -68,11 +68,11 @@ extension RealWineTests {
 
   /// Opens the app headless with a home of the test's, its Wine given the null driver and
   /// folder images.
-  static func openHeadless(_ app: URL, home: URL, work: URL) throws -> ProgramResult {
+  static func openHeadless(_ app: URL, home: URL, work: URL) async throws -> ProgramResult {
     let temporary = work.appending(path: "run-tmp", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
-    return try runProgram(
+    return try await runProgram(
       app.appending(path: "Contents/MacOS/wrappa-launcher").path(percentEncoded: false),
       ["--headless"],
       environment: [

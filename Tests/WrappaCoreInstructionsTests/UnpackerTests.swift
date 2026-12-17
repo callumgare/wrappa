@@ -22,8 +22,8 @@ import WrappaTestSupport
   }
 
   /// Runs a shell command in the source folder, to make an archive with macOS's tools.
-  func make(_ command: String) throws {
-    let result = try runProgram(
+  func make(_ command: String) async throws {
+    let result = try await runProgram(
       "/bin/sh", ["-c", command], currentDirectory: source,
       environment: ["PATH": "/usr/bin:/bin:/usr/sbin"])
     try #require(result.status == 0, "\(command): \(result.errorOutput)")
@@ -44,27 +44,28 @@ import WrappaTestSupport
     }
   }
 
-  @Test func unpacksATarIntoTheFolder() throws {
+  @Test func unpacksATarIntoTheFolder() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make("bsdtar -cf game.tar Drift")
+    try await make("bsdtar -cf game.tar Drift")
     let out = try unpackAll("game.tar")
     #expect(
       try String(contentsOf: out.appending(path: "Drift/readme.txt"), encoding: .utf8) == "hi\n")
   }
 
   /// An entry with an absolute path fails, naming it, and nothing is written there.
-  @Test func refusesAnAbsoluteEntry() throws {
+  @Test func refusesAnAbsoluteEntry() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let outside = root.appending(path: "escaped.txt").path(percentEncoded: false)
-    try make("bsdtar -cPf game.tar -s ',^Drift/readme.txt$,\(outside),' Drift/readme.txt")
+    try await make("bsdtar -cPf game.tar -s ',^Drift/readme.txt$,\(outside),' Drift/readme.txt")
     let message = refusal { _ = try unpackAll("game.tar") }
     #expect(message?.contains(outside) == true, "\(message ?? "unpacked")")
     #expect(!FileManager.default.fileExists(atPath: outside))
   }
 
-  @Test func refusesAnEntryWithDotDot() throws {
+  @Test func refusesAnEntryWithDotDot() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make("bsdtar -cf game.tar -s ',^Drift/readme.txt$,Drift/../../up.txt,' Drift/readme.txt")
+    try await make(
+      "bsdtar -cf game.tar -s ',^Drift/readme.txt$,Drift/../../up.txt,' Drift/readme.txt")
     let message = refusal { _ = try unpackAll("game.tar") }
     #expect(message?.contains("Drift/../../up.txt") == true, "\(message ?? "unpacked")")
     #expect(!FileManager.default.fileExists(atPath: root.appending(path: "up.txt").path))
@@ -72,11 +73,11 @@ import WrappaTestSupport
 
   /// A link is kept, but nothing is written through it, as libarchive's
   /// `SECURE_SYMLINKS` would refuse.
-  @Test func writesNothingThroughALink() throws {
+  @Test func writesNothingThroughALink() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let outside = root.appending(path: "outside", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
-    try make(
+    try await make(
       "ln -s \(outside.path(percentEncoded: false)) link && mkdir -p staged/link && "
         + "printf x > staged/link/planted.txt && bsdtar -cf game.tar link -C staged link/planted.txt"
     )
@@ -87,11 +88,11 @@ import WrappaTestSupport
 
   /// A hard link to an earlier entry that's a symlink links the symlink, never the file
   /// it leads to, so a file outside <dest> is never linked in.
-  @Test func aHardLinkNeverFollowsASymlinkOut() throws {
+  @Test func aHardLinkNeverFollowsASymlinkOut() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let outside = root.appending(path: "outside.txt")
     try "secret\n".write(to: outside, atomically: true, encoding: .utf8)
-    try make(
+    try await make(
       "ln -s \(outside.path(percentEncoded: false)) evil && ln -P evil copy && "
         + "bsdtar -cf game.tar evil copy")
     let message = refusal { _ = try unpackAll("game.tar") }
@@ -99,9 +100,9 @@ import WrappaTestSupport
   }
 
   /// A hard link naming no file (`.`) fails cleanly.
-  @Test func aHardLinkNamingNoFileFails() throws {
+  @Test func aHardLinkNamingNoFileFails() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make(
+    try await make(
       "ln Drift/readme.txt Drift/copy.txt && "
         + "bsdtar -cf game.tar -s ',^Drift/readme.txt$,.,' Drift/readme.txt Drift/copy.txt")
     let message = refusal { _ = try unpackAll("game.tar") }
@@ -115,9 +116,9 @@ import WrappaTestSupport
   }
 
   /// A hard link between two files is unpacked as one, and either name can be taken out.
-  @Test func unpacksAndTakesOutAHardLink() throws {
+  @Test func unpacksAndTakesOutAHardLink() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make("ln Drift/readme.txt Drift/copy.txt && bsdtar -cf game.tar Drift")
+    try await make("ln Drift/readme.txt Drift/copy.txt && bsdtar -cf game.tar Drift")
     let out = try unpackAll("game.tar")
     for name in ["readme.txt", "copy.txt"] {
       #expect(
@@ -129,9 +130,9 @@ import WrappaTestSupport
     }
   }
 
-  @Test func keepsALinkAsItIs() throws {
+  @Test func keepsALinkAsItIs() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make("ln -s readme.txt Drift/latest.txt && bsdtar -cf game.tar Drift")
+    try await make("ln -s readme.txt Drift/latest.txt && bsdtar -cf game.tar Drift")
     let out = try unpackAll("game.tar")
     #expect(
       try FileManager.default.destinationOfSymbolicLink(
@@ -141,10 +142,10 @@ import WrappaTestSupport
 
   /// A single compressed file unpacks to that one file, named without its extension.
   @Test(arguments: ["gzip", "bzip2"])
-  func aSingleCompressedFile(compressor: String) throws {
+  func aSingleCompressedFile(compressor: String) async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let suffix = compressor == "gzip" ? "gz" : "bz2"
-    try make("cp Drift/readme.txt readme.txt && \(compressor) readme.txt")
+    try await make("cp Drift/readme.txt readme.txt && \(compressor) readme.txt")
     let out = try unpackAll("readme.txt.\(suffix)")
     #expect(try String(contentsOf: out.appending(path: "readme.txt"), encoding: .utf8) == "hi\n")
   }
@@ -164,9 +165,9 @@ import WrappaTestSupport
     #expect(message?.contains("libarchive: ") == true, "\(message ?? "unpacked")")
   }
 
-  @Test func takesOneFileOut() throws {
+  @Test func takesOneFileOut() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    try make("zip -q -r game.zip Drift")
+    try await make("zip -q -r game.zip Drift")
     let file = try Unpacker.extract(
       "Drift/readme.txt", from: source.appending(path: "game.zip"),
       into: root.appending(path: "one"), temporary: root)

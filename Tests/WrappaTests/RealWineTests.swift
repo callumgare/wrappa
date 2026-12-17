@@ -107,8 +107,8 @@ struct RealWineTests {
   }
 
   /// Wine processes still running from a folder: none should be, once a build is done.
-  static func wineProcesses(under folder: URL) throws -> [String] {
-    let result = try runProgram("/bin/ps", ["-axo", "pid=,command="])
+  static func wineProcesses(under folder: URL) async throws -> [String] {
+    let result = try await runProgram("/bin/ps", ["-axo", "pid=,command="])
     let path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
     return result.output.split(separator: "\n").map(String.init).filter {
       $0.contains(path) && $0.contains("/wine")
@@ -187,7 +187,7 @@ struct RealWineTests {
     if host.count >= 6 { #expect(!system.lowercased().contains(host.lowercased())) }
     // A program's output is read back, as the step's.
     #expect(lines.contains { $0.contains("wrappa-echo-read-back") }, "\(lines.suffix(20))")
-    #expect(try Self.wineProcesses(under: work).isEmpty)
+    #expect(try await Self.wineProcesses(under: work).isEmpty)
   }
 
   /// @see docs/modules/wine.md § "The prefix" - --delete removes the prefix
@@ -207,6 +207,6 @@ struct RealWineTests {
     #expect(!FileManager.default.fileExists(atPath: shared.appending(path: "wine-prefix").path))
     #expect(
       !FileManager.default.fileExists(atPath: shared.appending(path: "wine-prefix.json").path))
-    #expect(try Self.wineProcesses(under: work).isEmpty)
+    #expect(try await Self.wineProcesses(under: work).isEmpty)
   }
 }

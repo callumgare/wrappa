@@ -7,14 +7,15 @@ public struct ProgramResult: Sendable {
   public var errorOutput: String
 }
 
-/// Runs a program to its end, reading its output.
+/// Runs a program to its end, reading its output. It waits without holding one of the
+/// cooperative pool's threads, which every test, and the builder's own timers, share.
 ///
 /// For tests only: it may run developer tools (`otool`, `swift`), which wrappa itself
 /// never may (docs/goals-and-principles.md).
 public func runProgram(
   _ executable: String, _ arguments: [String], currentDirectory: URL? = nil,
   environment: [String: String]? = nil
-) throws -> ProgramResult {
+) async throws -> ProgramResult {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-run-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -37,9 +38,9 @@ public func runProgram(
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  guard let status = waitForExit(process, timeout: .seconds(600)) else {
+  guard let status = await waitForExit(process, timeout: .seconds(600)) else {
     kill(process.processIdentifier, SIGKILL)
-    _ = waitForExit(process, timeout: .seconds(10))
+    _ = await waitForExit(process, timeout: .seconds(10))
     throw ProgramFailed(
       program: executable, status: -1, errorOutput: "still running after 10 minutes, killed")
   }
@@ -49,30 +50,17 @@ public func runProgram(
     errorOutput: String(decoding: try Data(contentsOf: errorFile), as: UTF8.self))
 }
 
-/// Waits for a started process to end, for at most `timeout`. Tests use this rather than
-/// `Process.waitUntilExit()`, which has blocked for ever in an async test after its
-/// process was killed and reaped, where no time limit could end it; this one fails the
-/// test instead.
+/// Waits for a started process to end, for at most `timeout`, without holding one of the
+/// cooperative pool's threads: a test that blocked one (as `Process.waitUntilExit()`
+/// does) starved the other tests running meanwhile, and the builder's own timers, of the
+/// few there are. Tests use this rather than `waitUntilExit()`, which has also blocked
+/// for ever after its process was killed and reaped, where no time limit could end it;
+/// this one fails the test instead.
 ///
 /// - Returns: its termination status (its exit code, or the signal that ended it), `-1`
 ///   when it ended without Foundation seeing its status, or nil when it's still running
 ///   at the deadline.
-public func waitForExit(_ process: Process, timeout: Duration = .seconds(60)) -> Int32? {
-  let clock = ContinuousClock()
-  let deadline = clock.now + timeout
-  let started = clock.now
-  while clock.now < deadline {
-    if let status = exitStatus(of: process, lookedForSince: started) { return status }
-    usleep(5_000)
-  }
-  return nil
-}
-
-/// ``waitForExit(_:timeout:)`` for an async test whose process runs for a while (a
-/// launcher run to its end): it waits without holding one of the cooperative pool's
-/// threads, so the other tests running meanwhile (their timers, and the builder's own)
-/// aren't starved of them, as they were with many launches each blocking a thread.
-public func awaitExit(_ process: Process, timeout: Duration = .seconds(60)) async -> Int32? {
+public func waitForExit(_ process: Process, timeout: Duration = .seconds(60)) async -> Int32? {
   await awaitTermination(process, timeout: timeout)?.status
 }
 
@@ -89,7 +77,7 @@ public enum Termination: Equatable, Sendable {
   }
 }
 
-/// ``awaitExit(_:timeout:)``, saying whether the process exited or a signal ended it. Read
+/// ``waitForExit(_:timeout:)``, saying whether the process exited or a signal ended it. Read
 /// this rather than `Process`'s own fields: when the exit is reaped here (below),
 /// Foundation's own watcher later finds nothing to reap and records an "uncaught signal"
 /// with status 0, though the process exited.
@@ -104,13 +92,6 @@ public func awaitTermination(_ process: Process, timeout: Duration = .seconds(60
     try? await Task.sleep(for: .milliseconds(5))
   }
   return nil
-}
-
-/// How a process ended, or nil while it's running.
-private func exitStatus(of process: Process, lookedForSince started: ContinuousClock.Instant)
-  -> Int32?
-{
-  termination(of: process, lookedForSince: started)?.status
 }
 
 /// How a process ended, or nil while it's running.
@@ -143,8 +124,8 @@ private func foundations(_ process: Process) -> Termination {
 
 /// The libraries a binary links, as `otool -L` lists them, for checking that a binary
 /// wrappa puts in an app links only macOS's own (`/System`, `/usr/lib`).
-public func linkedLibraries(of binary: URL) throws -> [String] {
-  let result = try runProgram("/usr/bin/otool", ["-L", binary.path(percentEncoded: false)])
+public func linkedLibraries(of binary: URL) async throws -> [String] {
+  let result = try await runProgram("/usr/bin/otool", ["-L", binary.path(percentEncoded: false)])
   guard result.status == 0 else {
     throw ProgramFailed(program: "otool", status: result.status, errorOutput: result.errorOutput)
   }
@@ -203,12 +184,70 @@ public func placeExecutable(_ source: URL, at target: URL) throws {
   }
 }
 
-/// The processes whose arguments hold `--tag=<tag>`, as the test helper is given: what a
-/// test checks it left nothing of. Any found are killed, so no test leaves one running.
-public func killTagged(_ tag: String) throws -> [String] {
-  let found = try runProgram("/usr/bin/pgrep", ["-f", "--", "--tag=\(tag)"])
-  let pids = found.output.split(separator: "\n").map(String.init)
-  for pid in pids { _ = try? runProgram("/bin/kill", ["-9", pid]) }
+/// The processes, other than this one, whose arguments `matches` accepts (the program's
+/// name first), read in-process from the kernel: no `pgrep` is run, so it's quick enough
+/// for a `defer`, and an argument is matched whole, never as a pattern.
+public func processes(where matches: ([String]) -> Bool) -> [pid_t] {
+  let count = proc_listallpids(nil, 0)
+  guard count > 0 else { return [] }
+  // Room for processes started since it was counted.
+  var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+  let found = pids.withUnsafeMutableBytes {
+    proc_listallpids($0.baseAddress, Int32($0.count))
+  }
+  guard found > 0 else { return [] }
+  let me = getpid()
+  return pids.prefix(Int(found)).filter { pid in
+    pid > 0 && pid != me && (arguments(of: pid).map(matches) ?? false)
+  }
+}
+
+/// A process's arguments, its program's name first, or nil when they can't be read (it's
+/// gone, or another user's).
+private func arguments(of pid: pid_t) -> [String]? {
+  var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+  var size = 0
+  guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
+    return nil
+  }
+  var buffer = [UInt8](repeating: 0, count: size)
+  guard sysctl(&name, 3, &buffer, &size, nil, 0) == 0 else { return nil }
+  // argc, the executable's path, NULs padding it, then argc NUL-ended arguments.
+  let argc = buffer.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) }
+  var index = MemoryLayout<Int32>.size
+  while index < size && buffer[index] != 0 { index += 1 }
+  while index < size && buffer[index] == 0 { index += 1 }
+  var result: [String] = []
+  while result.count < argc && index < size {
+    let end = buffer[index..<size].firstIndex(of: 0) ?? size
+    result.append(String(decoding: buffer[index..<end], as: UTF8.self))
+    index = end + 1
+  }
+  return result
+}
+
+/// The processes with the argument `--tag=<tag>`, as the test helper is given one.
+public func tagged(_ tag: String) -> [pid_t] {
+  processes { $0.contains("--tag=\(tag)") }
+}
+
+/// Kills the processes with the argument `--tag=<tag>`: what a test checks it left
+/// nothing of, so no test leaves one running.
+///
+/// - Returns: those it found.
+@discardableResult public func killTagged(_ tag: String) -> [pid_t] {
+  kill(tagged(tag))
+}
+
+/// Kills the processes whose arguments `matches` accepts.
+///
+/// - Returns: those it found.
+@discardableResult public func killProcesses(where matches: ([String]) -> Bool) -> [pid_t] {
+  kill(processes(where: matches))
+}
+
+private func kill(_ pids: [pid_t]) -> [pid_t] {
+  for pid in pids { kill(pid, SIGKILL) }
   return pids
 }
 
@@ -217,8 +256,8 @@ public func killTagged(_ tag: String) throws -> [String] {
 /// the tool's own rpath. Run, the tool exits 42. Compiled with `xcrun clang`, a developer
 /// tool tests may use.
 public enum LinkedLibraries {
-  public static func make(in root: URL) throws {
-    let made = try runProgram(
+  public static func make(in root: URL) async throws {
+    let made = try await runProgram(
       "/bin/sh",
       [
         "-c",

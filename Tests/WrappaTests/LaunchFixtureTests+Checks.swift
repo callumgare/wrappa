@@ -149,13 +149,13 @@ extension LaunchFixtureRun {
     let after = info["after"]
     if case .array(let tags)? = after?["running"] {
       for case .string(let tag) in tags {
-        let pids = (try? killTagged(tag)) ?? []
+        let pids = killTagged(tag)
         #expect(!pids.isEmpty, "no process tagged \(tag) is running: it was ended")
       }
     }
     if case .array(let tags)? = after?["not-running"] {
       for case .string(let tag) in tags {
-        let pids = (try? killTagged(tag)) ?? []
+        let pids = killTagged(tag)
         #expect(pids.isEmpty, "a process tagged \(tag) was still running: \(pids)")
       }
     }

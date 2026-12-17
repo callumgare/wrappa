@@ -49,7 +49,7 @@ import WrappaTestSupport
   @Test func aLibraryReachedThroughALinkLoads() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     do {
-      try LinkedLibraries.make(in: root)
+      try await LinkedLibraries.make(in: root)
     } catch {
       try Test.cancel("can't compile here: \(error)")
     }

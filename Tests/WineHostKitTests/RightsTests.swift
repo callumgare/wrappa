@@ -65,7 +65,7 @@ import WineHostProtocol
     #expect(host.disconnections.isEmpty)
     // The complex one's send-once right was destroyed, not kept.
     #expect(await driver.ask("sorights") == "0")
-    driver.finish()
+    await driver.finish()
     #expect(await host.until { host.disconnections.count == 1 })
     #expect(!connection.isConnected)
   }
@@ -127,7 +127,7 @@ import WineHostProtocol
     service.stop()
     #expect(await host.until { host.disconnections.count == 2 })
     #expect(host.connections.allSatisfy { !$0.isConnected })
-    first.finish()
-    second.finish()
+    await first.finish()
+    await second.finish()
   }
 }

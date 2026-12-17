@@ -23,11 +23,11 @@ import WrappaTestSupport
       arguments: ["rules", file.path(percentEncoded: false)])
   }
 
-  @Test func answersEachRequestByTheFirstRuleItMatches() throws {
+  @Test func answersEachRequestByTheFirstRuleItMatches() async throws {
     let folder = try temporaryFolder("rules")
     defer { try? FileManager.default.removeItem(at: folder) }
     let handler = try Self.started(in: folder)
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
       try JSONValue(
@@ -42,7 +42,7 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil, "\(handler.standardError)")
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     let lines = handler.standardError.split(separator: "\n").map(String.init)
     #expect(
       lines == [
@@ -51,11 +51,11 @@ import WrappaTestSupport
       ])
   }
 
-  @Test func refusesARequestNoRuleMatches() throws {
+  @Test func refusesARequestNoRuleMatches() async throws {
     let folder = try temporaryFolder("rules")
     defer { try? FileManager.default.removeItem(at: folder) }
     let handler = try Self.started(in: folder)
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(
@@ -67,14 +67,14 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil)
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(handler.standardError.contains("rules: wrappa-test-handler no rule for "))
   }
 
   /// A rules script (`#!` and the test handler, then its rules) answers by its rules,
   /// and a rule's `do` sends its own requests, checks their answers, and runs scripts
   /// given the request's tree, input and what an answer carried.
-  @Test func aRulesScriptDoesARulesWork() throws {
+  @Test func aRulesScriptDoesARulesWork() async throws {
     let folder = try temporaryFolder("rules-script")
     defer { try? FileManager.default.removeItem(at: folder) }
     let tree = folder.appending(path: "tree")
@@ -91,7 +91,7 @@ import WrappaTestSupport
     let script = folder.appending(path: "bin/fonts")
     try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
     let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
       try JSONValue(
@@ -110,7 +110,7 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(
       (try? String(contentsOf: tree.appending(path: "out"), encoding: .utf8)) == "x.ini /t/a.zip")
     #expect(handler.standardError.contains("rules: fonts rule 1\n"))
@@ -120,7 +120,7 @@ import WrappaTestSupport
   /// A rule's answer is filled in from the request's own text properties
   /// (`${REQUEST_<NAME>}`) and its work's `as`, and its scripts are given the request's
   /// as `REQUEST_<NAME>`; any other `${…}` is left as written.
-  @Test func anAnswerIsFilledInFromTheRequest() throws {
+  @Test func anAnswerIsFilledInFromTheRequest() async throws {
     let folder = try temporaryFolder("rules-script")
     defer { try? FileManager.default.removeItem(at: folder) }
     let temp = folder.appending(path: "temp")
@@ -136,7 +136,7 @@ import WrappaTestSupport
     let handler = try HandlerDriver(program: script.path(percentEncoded: false))
     var tempPath = temp.path(percentEncoded: false)
     if tempPath.hasSuffix("/") { tempPath.removeLast() }
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(
@@ -150,7 +150,7 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect(
       (try? String(contentsOf: temp.appending(path: "got.txt"), encoding: .utf8))
         == "ftp://a/b.zip")
@@ -158,7 +158,7 @@ import WrappaTestSupport
 
   /// A rule's work that gets an answer it didn't expect answers its request with an
   /// `error` saying why.
-  @Test func aRulesWorkFailsOnAnAnswerNotExpected() throws {
+  @Test func aRulesWorkFailsOnAnAnswerNotExpected() async throws {
     let folder = try temporaryFolder("rules-script")
     defer { try? FileManager.default.removeItem(at: folder) }
     let rules = folder.appending(path: "rules.json")
@@ -170,7 +170,7 @@ import WrappaTestSupport
     let script = folder.appending(path: "fonts")
     try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
     let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(text: #"{"→": {"type": "request", "id": "e1", "action": "execute"}}"#),
@@ -183,13 +183,13 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
   }
 
   /// A script's output, kept with `as`, fills a later request's `{"$number": "${NAME}"}`
   /// as a number, and a request's whole-number property is a script's `REQUEST_<NAME>`:
   /// what a process step's `started` and a `stop` need.
-  @Test func aScriptsOutputFillsANumberAndARequestsNumberIsAVariable() throws {
+  @Test func aScriptsOutputFillsANumberAndARequestsNumberIsAVariable() async throws {
     let folder = try temporaryFolder("rules-script")
     defer { try? FileManager.default.removeItem(at: folder) }
     let temp = folder.appending(path: "temp")
@@ -210,7 +210,7 @@ import WrappaTestSupport
     let script = folder.appending(path: "wine")
     try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
     let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-    let played = try handler.play([
+    let played = try await handler.play([
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(text: #"{"→": {"type": "request", "id": "e1", "action": "execute"}}"#),
@@ -225,7 +225,7 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→end": true}"#),
     ])
     #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
-    #expect(handler.waitForExit() == "0")
+    #expect(await handler.waitForExit() == "0")
     #expect((try? String(contentsOf: temp.appending(path: "pid.txt"), encoding: .utf8)) == "77")
   }
 
@@ -272,13 +272,13 @@ import WrappaTestSupport
 
   /// Every `/bin/sh` handler in a `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case is one a stock Mac's
   /// shell runs: started, it answers `hello`, and exits once its end is closed.
-  @Test func everyScriptHandlerAnswersHello() throws {
+  @Test func everyScriptHandlerAnswersHello() async throws {
     var scripts: [URL] = []
     for area in ["plan", "lint", "fmt", "build", "launch"] {
       let folder = Repo.fixtures.appending(path: area)
       let enumerator = FileManager.default.enumerator(
         at: folder, includingPropertiesForKeys: [.isRegularFileKey])
-      for case let file as URL in enumerator ?? .init() {
+      for case let file as URL in enumerator?.allObjects ?? [] {
         guard let text = try? String(contentsOf: file, encoding: .utf8),
           text.hasPrefix("#!/bin/sh\n"), text.contains("<&3")
         else { continue }
@@ -288,14 +288,14 @@ import WrappaTestSupport
     #expect(scripts.count >= 3)
     for script in scripts {
       let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-      let played = try handler.play(
+      let played = try await handler.play(
         [
           try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
           try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
           try JSONValue(text: #"{"→end": true}"#),
         ], timeout: .seconds(60))
       #expect(played == nil, "\(script.path): \(played ?? "")")
-      #expect(handler.waitForExit() != nil, "\(script.path) didn't exit once closed")
+      #expect(await handler.waitForExit() != nil, "\(script.path) didn't exit once closed")
     }
   }
 }

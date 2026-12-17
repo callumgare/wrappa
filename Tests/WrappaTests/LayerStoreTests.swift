@@ -165,7 +165,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
 
   /// A layer half made is cleared once the process making it has gone, never while it
   /// runs, however long its copy takes; one half removed is cleared at once.
-  @Test func leftoversAreClearedOnlyOnceTheirMakerIsGone() throws {
+  @Test func leftoversAreClearedOnlyOnceTheirMakerIsGone() async throws {
     let (store, folder) = try store("leftovers")
     defer { FixtureTree.remove(folder) }
     let manager = FileManager.default
@@ -173,7 +173,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     let child = Process()
     child.executableURL = URL(fileURLWithPath: "/usr/bin/true")
     try child.run()
-    #expect(waitForExit(child, timeout: .seconds(30)) != nil)
+    #expect(await waitForExit(child, timeout: .seconds(30)) != nil)
     let gone = child.processIdentifier
     let old = Date(timeIntervalSinceNow: -7200)
     for name in [".tmp-\(getpid())-live", ".tmp-\(gone)-dead", ".trash-x", ".tmp-legacy"] {

@@ -111,7 +111,9 @@ public final class HandlerDriver: @unchecked Sendable {
   }
 
   /// The next line the handler sent, nil at its end, or an error when none comes in time.
-  public func receiveLine(timeout: Duration = .seconds(300)) throws -> String? {
+  /// It waits between looks at the socket without holding one of the cooperative pool's
+  /// threads, which every test, and the builder's own timers, share.
+  public func receiveLine(timeout: Duration = .seconds(300)) async throws -> String? {
     let deadline = ContinuousClock.now + timeout
     while true {
       if let newline = buffer.firstIndex(of: UInt8(ascii: "\n")) {
@@ -119,17 +121,18 @@ public final class HandlerDriver: @unchecked Sendable {
         buffer.removeSubrange(...newline)
         return line
       }
-      let left = deadline - ContinuousClock.now
-      guard left > .zero else {
+      guard ContinuousClock.now < deadline else {
         throw HandlerDriverError.failed("no line from the handler in \(timeout)")
       }
       var poller = pollfd(fd: socket, events: Int16(POLLIN), revents: 0)
-      let milliseconds = Int32(min(left.components.seconds * 1000 + 1, 60_000))
-      let ready = poll(&poller, 1, milliseconds)
+      let ready = poll(&poller, 1, 0)
       if ready < 0 && errno != EINTR {
         throw HandlerDriverError.failed("poll: \(errnoText())")
       }
-      guard ready > 0 else { continue }
+      guard ready > 0 else {
+        try await Task.sleep(for: .milliseconds(5))
+        continue
+      }
       var chunk = [UInt8](repeating: 0, count: 65536)
       let count = read(socket, &chunk, chunk.count)
       if count < 0 {
@@ -150,7 +153,7 @@ public final class HandlerDriver: @unchecked Sendable {
 
   /// Waits for the handler to exit: its exit status, `"signal <n>"` for a signal, or nil
   /// if it hasn't by the deadline.
-  public func waitForExit(timeout: Duration = .seconds(120)) -> String? {
+  public func waitForExit(timeout: Duration = .seconds(120)) async -> String? {
     let deadline = ContinuousClock.now + timeout
     while ContinuousClock.now < deadline {
       var status: Int32 = 0
@@ -166,7 +169,7 @@ public final class HandlerDriver: @unchecked Sendable {
       }
       // A process exiting can't be waited for any other way without a thread; this polls
       // its status, not a fixed sleep for something to happen.
-      usleep(5000)
+      try? await Task.sleep(for: .milliseconds(5))
     }
     return nil
   }
@@ -184,7 +187,9 @@ public final class HandlerDriver: @unchecked Sendable {
   /// `←` lines received and matched as a subset, `{"$capture": "<k>"}` and
   /// `{"$ref": "<k>"}` carrying a value from one to another). Returns the first
   /// difference, or nil.
-  public func play(_ exchange: [JSONValue], timeout: Duration = .seconds(300)) throws -> String? {
+  public func play(_ exchange: [JSONValue], timeout: Duration = .seconds(300)) async throws
+    -> String?
+  {
     var captures: [String: JSONValue] = [:]
     for (index, line) in exchange.enumerated() {
       if case .object(let object) = line, let message = object["→"] {
@@ -192,7 +197,7 @@ public final class HandlerDriver: @unchecked Sendable {
       } else if case .object(let object) = line, case .string(let raw)? = object["→raw"] {
         try sendRaw(raw)
       } else if case .object(let object) = line, let pattern = object["←"] {
-        guard let text = try receiveLine(timeout: timeout) else {
+        guard let text = try await receiveLine(timeout: timeout) else {
           return "line \(index + 1): the handler ended; expected \(pattern)"
         }
         guard let message = try? JSONValue(text: text) else {

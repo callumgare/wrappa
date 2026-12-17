@@ -288,9 +288,9 @@ import WrappaTestSupport
 
   /// docs/isolation.md § "How one is resolved" - the libraries it loads, read from its load
   /// commands, `@rpath` and `@loader_path` followed.
-  @Test func librariesAreFoundThroughRpath() throws {
+  @Test func librariesAreFoundThroughRpath() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    let made = try runProgram(
+    let made = try await runProgram(
       "/bin/sh",
       [
         "-c",
@@ -313,10 +313,10 @@ import WrappaTestSupport
   /// docs/isolation.md § "How one is resolved" - a library loaded through a link (Homebrew's
   /// `opt/`) has the link allowed; `@rpath` is looked up in the rpaths of what loaded it,
   /// up to the executable's, as dyld does.
-  @Test func librariesThroughLinksAndTheirLoadersRpaths() throws {
+  @Test func librariesThroughLinksAndTheirLoadersRpaths() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     do {
-      try LinkedLibraries.make(in: root)
+      try await LinkedLibraries.make(in: root)
     } catch {
       try Test.cancel("can't compile here: \(error)")
     }

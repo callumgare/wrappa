@@ -130,7 +130,7 @@ struct LaunchFixtureRun {
 
   func cleanUp() {
     server?.stop()
-    _ = try? killTagged(".*\(runID)")
+    killProcesses { $0.contains { $0.hasPrefix("--tag=") && $0.contains(runID) } }
     killLeftovers(of: work)
     FixtureTree.remove(work)
   }

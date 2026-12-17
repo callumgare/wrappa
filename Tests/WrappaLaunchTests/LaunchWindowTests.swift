@@ -113,10 +113,7 @@ struct WindowedLaunch {
     other.executableURL = URL(fileURLWithPath: "/bin/sleep")
     other.arguments = ["30"]
     try other.run()
-    defer {
-      other.terminate()
-      _ = waitForExit(other, timeout: .seconds(10))
-    }
+    defer { other.terminate() }
     let running = Task { await launch.session.run() }
     _ = try await launch.program()
     launch.windows.show([
@@ -139,10 +136,7 @@ struct WindowedLaunch {
     other.executableURL = URL(fileURLWithPath: "/bin/sleep")
     other.arguments = ["30"]
     try other.run()
-    defer {
-      other.terminate()
-      _ = waitForExit(other, timeout: .seconds(10))
-    }
+    defer { other.terminate() }
     await launch.session.forStep(99).2.add(other.processIdentifier)
     let running = Task { await launch.session.run() }
     _ = try await launch.program()
@@ -182,7 +176,7 @@ struct WindowedLaunch {
     let deadline = Date().addingTimeInterval(60)
     var newer: pid_t?
     while newer == nil, Date() < deadline {
-      let children = try runProgram("/usr/bin/pgrep", ["-P", String(program)]).output
+      let children = try await runProgram("/usr/bin/pgrep", ["-P", String(program)]).output
         .split(separator: "\n").compactMap { pid_t($0) }
       if children.count == 1 { newer = children[0] }
       if newer == nil { try await Task.sleep(for: .milliseconds(20)) }

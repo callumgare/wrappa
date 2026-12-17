@@ -165,8 +165,9 @@ func readPart(_ name: String, quoted: String = "none") -> String {
   }
 
   /// With no `PATH`, the step's `/bin/sh` looks on its own default folders.
-  @Test func withNoPATHABareNameIsLookedForAsTheShellDoes() throws {
-    let shell = try runProgram("/usr/bin/env", ["-i", "/bin/sh", "-c", "printf %s \"$PATH\""])
+  @Test func withNoPATHABareNameIsLookedForAsTheShellDoes() async throws {
+    let shell = try await runProgram(
+      "/usr/bin/env", ["-i", "/bin/sh", "-c", "printf %s \"$PATH\""])
     #expect(shell.output == LaunchPrograms.shellDefaultPath)
     let finder = LaunchPrograms(contents: URL(fileURLWithPath: "/nonexistent"), environment: [:])
     try finder.check(WrittenProgram("sh"))

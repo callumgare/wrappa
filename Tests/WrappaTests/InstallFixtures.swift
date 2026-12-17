@@ -128,13 +128,21 @@ final class InstallCase: @unchecked Sendable {
   }
 
   /// Kills the helpers started, and waits for each to end.
-  func stopRunning() {
+  func stopRunning() async {
+    let stopping = running
+    killRunning()
+    for process in stopping {
+      _ = await waitForExit(process, timeout: .seconds(10))
+    }
+  }
+
+  /// Kills the helpers started, without waiting: a case's cleanup.
+  func killRunning() {
     for process in running where process.isRunning {
       kill(process.processIdentifier, SIGKILL)
-      _ = waitForExit(process, timeout: .seconds(10))
     }
     running = []
-    _ = try? killTagged(tag)
+    killTagged(tag)
   }
 
   /// `after`'s, or a `check`'s, `listing` and `contents`.
@@ -224,7 +232,7 @@ final class InstallCase: @unchecked Sendable {
     } else if case .string(let path)? = operation["start-running"] {
       try await startRunning(at: place(path))
     } else if operation["stop-running"] != nil {
-      stopRunning()
+      await stopRunning()
     } else if operation["new-wrappa"] != nil {
       _ = try fixtureWrappa(fixture, caches: caches)
       // What it found abandoned is removed in the background.
@@ -254,11 +262,13 @@ final class InstallCase: @unchecked Sendable {
   }
 
   /// Each signature `signatures` names, as `codesign --display` reads it.
-  static func signaturesJSON(_ app: URL, paths: [String]) throws -> WrappaTestSupport.JSONValue {
+  static func signaturesJSON(_ app: URL, paths: [String]) async throws
+    -> WrappaTestSupport.JSONValue
+  {
     var found: [String: WrappaTestSupport.JSONValue] = [:]
     for path in paths {
       let file = path == "." ? app : app.appending(path: "Contents/\(path)")
-      let shown = try runProgram(
+      let shown = try await runProgram(
         "/usr/bin/codesign", ["--display", "--verbose=4", file.path(percentEncoded: false)])
       guard shown.status == 0 else {
         found[path] = .string("not signed: \(shown.errorOutput)")
@@ -269,7 +279,7 @@ final class InstallCase: @unchecked Sendable {
         String($0.dropFirst("Identifier=".count))
       }
       let flags = lines.first { $0.hasPrefix("CodeDirectory ") } ?? ""
-      let entitled = try runProgram(
+      let entitled = try await runProgram(
         "/usr/bin/codesign",
         ["--display", "--entitlements", "-", "--xml", file.path(percentEncoded: false)])
       var keys: [String] = []

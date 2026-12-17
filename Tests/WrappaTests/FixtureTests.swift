@@ -174,7 +174,7 @@ extension WrappaTestSupport.JSONValue {
     let work = try temporaryFolder("build")
     defer { FixtureTree.remove(work) }
     let install = InstallCase(prepared: prepared, work: work)
-    defer { install.stopRunning() }
+    defer { install.killRunning() }
     let caches = work.appending(path: "caches")
     try prepared.seedDownloadCache(caches: caches)
     try install.prepare()
@@ -197,12 +197,12 @@ extension WrappaTestSupport.JSONValue {
       if let app = try await install.runStaged(
         wrappa, request, caches: caches, events: events, expectsError: expectsError)
       {
-        try checkApp(app, fixture: fixture, install: install, work: work)
+        try await checkApp(app, fixture: fixture, install: install, work: work)
       }
-      install.stopRunning()
+      await install.stopRunning()
       await BackgroundRemoval.waitForAll()
       install.check(install.info["after"], when: "after")
-      try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
+      try await prepared.checkAfter(caches: caches, placeholders: install.placeholders)
       return
     }
     let app = install.destination
@@ -215,7 +215,7 @@ extension WrappaTestSupport.JSONValue {
       }
       #expect(!expectsError, "built, but the case expects it to fail")
       if !expectsError {
-        try checkApp(app, fixture: fixture, install: install, work: work)
+        try await checkApp(app, fixture: fixture, install: install, work: work)
       }
     } catch {
       if fixture.name == "unpack-dmg", "\(error)".contains("couldn't be attached") {
@@ -226,21 +226,21 @@ extension WrappaTestSupport.JSONValue {
         try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
-    install.stopRunning()
+    await install.stopRunning()
     await wrappa.endHandlers()
     if handlers.any { try handlers.check() }
     // What's removed in the background (abandoned staging, a dropped StagedApp) is gone
     // before what's left is checked.
     await BackgroundRemoval.waitForAll()
     install.check(install.info["after"], when: "after")
-    try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
+    try await prepared.checkAfter(caches: caches, placeholders: install.placeholders)
   }
 
   /// The app as `app.json`, `expected-files/` and `expected-plists/` describe it.
-  func checkApp(_ app: URL, fixture: FixtureCase, install: InstallCase, work: URL) throws {
+  func checkApp(_ app: URL, fixture: FixtureCase, install: InstallCase, work: URL) async throws {
     let described = fixture.file("app.json")
     if FileManager.default.fileExists(atPath: described.path(percentEncoded: false)) {
-      try check(
+      try await check(
         app,
         against: WrappaTestSupport.JSONValue(data: Data(contentsOf: described))
           .replacing(install.placeholders), work: work)
@@ -267,15 +267,15 @@ extension WrappaTestSupport.JSONValue {
 
   /// The built app as `app.json` describes it: `files` (each with its `mode`),
   /// `info-plist`, `launch-json`, and `run`, which runs the app's launcher directly.
-  func check(_ app: URL, against expected: WrappaTestSupport.JSONValue, work: URL) throws {
+  func check(_ app: URL, against expected: WrappaTestSupport.JSONValue, work: URL) async throws {
     let contents = app.appending(path: "Contents")
-    let actual = try describe(app, expected: expected, work: work)
+    let actual = try await describe(app, expected: expected, work: work)
     let difference = JSONSubset.difference(expected: expected, actual: actual)
     #expect(difference == nil, "\(difference!)\napp: \(actual)")
     _ = contents
   }
 
-  func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) throws
+  func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) async throws
     -> WrappaTestSupport.JSONValue
   {
     let contents = app.appending(path: "Contents")
@@ -317,7 +317,7 @@ extension WrappaTestSupport.JSONValue {
       }
       if expectedObject["codesign-verify"] != nil {
         // The app as macOS checks it, nested code included.
-        let result = try runProgram(
+        let result = try await runProgram(
           "/usr/bin/codesign",
           ["--verify", "--deep", "--strict", app.path(percentEncoded: false)])
         description["codesign-verify"] = .string(
@@ -330,11 +330,11 @@ extension WrappaTestSupport.JSONValue {
         description["app-info"] = InstallCase.appInfoJSON(app)
       }
       if case .object(let signatures)? = expectedObject["signatures"] {
-        description["signatures"] = try InstallCase.signaturesJSON(
+        description["signatures"] = try await InstallCase.signaturesJSON(
           app, paths: signatures.keys.sorted())
       }
       if case .object(let run)? = expectedObject["run"] {
-        description["run"] = try runApp(contents, run: run, work: work)
+        description["run"] = try await runApp(contents, run: run, work: work)
       }
     }
     return .object(description)

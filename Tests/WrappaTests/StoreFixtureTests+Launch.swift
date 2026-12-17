@@ -20,7 +20,7 @@ extension StoreFixtureTests {
     let run = try StoreFixtureRun(
       fixture: launch.fixture, work: launch.work, tag: "\(original.name)-\(launch.runID)")
     try run.makeBefore()
-    let holders = try run.startHolders()
+    let holders = try await run.startHolders()
     defer {
       for holder in holders { holder.stop() }
     }

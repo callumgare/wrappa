@@ -13,7 +13,7 @@ import WrappaTestSupport
   }
 
   /// @see docs/wrapp/stores.md § "How a lock is held" - taken, write the holder into it
-  @Test func takingALockWritesTheHolderAndReleasingLetsAnotherTakeIt() throws {
+  @Test func takingALockWritesTheHolderAndReleasingLetsAnotherTakeIt() async throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
     try location.prepare()
@@ -38,7 +38,7 @@ import WrappaTestSupport
     #expect(seen == holder)
     lock.release()
     lock.release()
-    #expect(stateOnceFree(location) == LockState(held: false, holder: nil))
+    #expect(await stateOnceFree(location) == LockState(held: false, holder: nil))
     guard case .taken(let again) = try StoreLock.tryTake(for: location, holder: .app("x")) else {
       Issue.record("not taken after release")
       return
@@ -57,11 +57,11 @@ import WrappaTestSupport
   }
 
   /// @see docs/wrapp/stores.md § "How a lock is held" - refused, read the holder
-  @Test func aLockHeldByAnotherProcessIsRefusedNamingItsHolder() throws {
+  @Test func aLockHeldByAnotherProcessIsRefusedNamingItsHolder() async throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
     try location.prepare()
-    let held = try HeldLock(try #require(location.lockFile), app: "com.example.game2")
+    let held = try await HeldLock(try #require(location.lockFile), app: "com.example.game2")
     defer { held.stop() }
     guard case .refused(let holder) = try StoreLock.tryTake(for: location, holder: .build("x"))
     else {
@@ -79,7 +79,8 @@ import WrappaTestSupport
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
     try location.prepare()
-    let held = try HeldLock(try #require(location.lockFile), app: "com.example.game2", for: "1s")
+    let held = try await HeldLock(
+      try #require(location.lockFile), app: "com.example.game2", for: "1s")
     defer { held.stop() }
     let waited = Mutex<[LockHolder?]>([])
     let lock = try await StoreLock.take(
@@ -98,7 +99,7 @@ import WrappaTestSupport
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
     try location.prepare()
-    let held = try HeldLock(try #require(location.lockFile), app: "com.example.game2")
+    let held = try await HeldLock(try #require(location.lockFile), app: "com.example.game2")
     defer { held.stop() }
     let start = ContinuousClock.now
     let error = try await #require(throws: LockTimedOut.self) {

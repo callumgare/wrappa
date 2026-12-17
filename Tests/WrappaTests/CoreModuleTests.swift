@@ -16,9 +16,9 @@ import WrappaWine
   /// compiles them into written again, which would leave a plan naming one revision and
   /// the launcher serving another.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
-  @Test func theGeneratedSwiftIsCurrent() throws {
+  @Test func theGeneratedSwiftIsCurrent() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-core-modules")
-    let result = try runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
+    let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
     #expect(
       result.status == 0, "\(result.errorOutput): run Scripts/rebuild-core-modules")
   }
@@ -38,7 +38,7 @@ import WrappaWine
   /// too: `--check` fails on it, and writing removes it. Run on a copy of what the script
   /// reads and writes.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
-  @Test func theCheckFailsOnAGeneratedFileNoModuleWrites() throws {
+  @Test func theCheckFailsOnAGeneratedFileNoModuleWrites() async throws {
     let copy = try temporaryFolder("core-modules-script")
     defer { FixtureTree.remove(copy) }
     let manager = FileManager.default
@@ -53,7 +53,7 @@ import WrappaWine
       try manager.copyItem(at: source, to: target)
     }
     let script = copy.appending(path: "Scripts/rebuild-core-modules").path(percentEncoded: false)
-    #expect(try runProgram("/bin/zsh", [script, "--check"]).status == 0)
+    #expect(try await runProgram("/bin/zsh", [script, "--check"]).status == 0)
 
     let gone = [
       "Sources/Wrappa/CoreModules/Gone.swift", "Sources/WrappaRenamed/Renamed.swift",
@@ -65,15 +65,15 @@ import WrappaWine
       try "// Written by Scripts/rebuild-core-modules from Modules/renamed. Don't edit.\n"
         .write(to: file, atomically: true, encoding: .utf8)
     }
-    let checked = try runProgram("/bin/zsh", [script, "--check"])
+    let checked = try await runProgram("/bin/zsh", [script, "--check"])
     #expect(checked.status != 0)
     for path in gone { #expect(checked.errorOutput.contains(path), "\(checked.errorOutput)") }
 
-    #expect(try runProgram("/bin/zsh", [script]).status == 0)
+    #expect(try await runProgram("/bin/zsh", [script]).status == 0)
     for path in gone {
       #expect(!manager.fileExists(atPath: copy.appending(path: path).path(percentEncoded: false)))
     }
-    #expect(try runProgram("/bin/zsh", [script, "--check"]).status == 0)
+    #expect(try await runProgram("/bin/zsh", [script, "--check"]).status == 0)
   }
 
   /// Every core module the program has lints clean, imported by its name alone: each in the

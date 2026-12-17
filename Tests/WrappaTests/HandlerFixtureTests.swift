@@ -115,7 +115,7 @@ struct HandlerAskCase {
     try checkLog(
       log.json, fixture: fixture, placeholders: placeholders, replay: info["replay"] != nil)
     // requests.json, and after's absent paths.
-    try prepared.checkAfter(caches: caches, placeholders: placeholders)
+    try await prepared.checkAfter(caches: caches, placeholders: placeholders)
     #expect(leftovers(of: copy).isEmpty, "processes left running from \(copy.path)")
   }
 
@@ -292,11 +292,8 @@ struct HandlerRegistration: Sendable {
 
 /// The processes running from a folder (its path in their arguments).
 func leftovers(of folder: URL) -> [Int32] {
-  guard
-    let result = try? runProgram(
-      "/usr/bin/pgrep", ["-f", folder.resolvingSymlinksInPath().path(percentEncoded: false)])
-  else { return [] }
-  return result.output.split(separator: "\n").compactMap { Int32($0) }
+  let path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+  return processes { $0.contains { $0.contains(path) } }
 }
 
 func killLeftovers(of folder: URL) {

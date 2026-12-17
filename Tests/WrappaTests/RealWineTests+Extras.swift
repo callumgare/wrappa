@@ -38,7 +38,7 @@ extension RealWineTests {
     #expect(wide?.lowercased().contains("6771") == true, "\(wide ?? "no Wide")")
     #expect(wide?.lowercased().contains("4eac") == true, "\(wide ?? "no Wide")")
     #expect(wide?.lowercased().contains("e9") == true, "\(wide ?? "no Wide")")
-    #expect(try Self.wineProcesses(under: work).isEmpty)
+    #expect(try await Self.wineProcesses(under: work).isEmpty)
   }
 
   /// What a Windows program writes in a linked folder is the store's, and the prefix
@@ -64,6 +64,6 @@ extension RealWineTests {
     #expect(
       !FileManager.default.fileExists(
         atPath: packed.appending(path: "drive_c/users/wrappa/Saves/save.txt").path))
-    #expect(try Self.wineProcesses(under: work).isEmpty)
+    #expect(try await Self.wineProcesses(under: work).isEmpty)
   }
 }

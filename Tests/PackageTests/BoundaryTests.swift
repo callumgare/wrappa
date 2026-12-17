@@ -4,12 +4,11 @@ import WrappaTestSupport
 
 /// The package's targets are split by who needs them.
 @Suite(.serialized) struct BoundaryTests {
-  static let package = Result { try DescribedPackage.root() }
 
   /// @see docs/implementation-notes.md § "The package's layers" - the launcher links
   /// `WrappaExecutor` and core modules' instruction code only.
-  @Test func theLauncherCarriesNoParserOrPlanner() throws {
-    let package = try Self.package.get()
+  @Test func theLauncherCarriesNoParserOrPlanner() async throws {
+    let package = try await DescribedPackage.root.value
     let closure = package.closure(of: "wrappa-launcher")
     #expect(
       closure == [
@@ -29,15 +28,15 @@ import WrappaTestSupport
 
   /// What the planner and the launcher both compute needs neither the parser nor the
   /// planner: it carries its own place in a `.wap` file.
-  @Test func theValuesNeedOnlyTheExtensionKit() throws {
-    let package = try Self.package.get()
+  @Test func theValuesNeedOnlyTheExtensionKit() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "WrappaValues") == ["WrappaValues", "WrappaExtensionKit"])
   }
 
   /// AppKit stays in the launcher's own target: the launch's logic, what runs steps and the
   /// values beside them never import it, so they're tested without windows.
-  @Test func onlyTheLauncherTargetMayUseAppKit() throws {
-    let package = try Self.package.get()
+  @Test func onlyTheLauncherTargetMayUseAppKit() async throws {
+    let package = try await DescribedPackage.root.value
     for target in [
       "WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime", "WrappaCoreModules",
       "RosettaKit", "WrappaRosettaHandlers", "WrappaRosetta", "WineKit", "DiskImages",
@@ -58,15 +57,15 @@ import WrappaTestSupport
   /// `CWrappaSystem` declares macOS's own C libraries and depends on nothing; the
   /// launcher may link it, as everything it links is in `/usr/lib` (the launcher's
   /// linked libraries are checked in LauncherResourceTests).
-  @Test func theSystemDeclarationsStandAlone() throws {
-    let package = try Self.package.get()
+  @Test func theSystemDeclarationsStandAlone() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "CWrappaSystem") == ["CWrappaSystem"])
     #expect(package.closure(of: "wrappa-launcher").contains("CWrappaSystem"))
   }
 
   /// @see docs/swift-api.md § "WrappaRuntime"
-  @Test func theRuntimeNeedsNoPlannerAndNoAppKit() throws {
-    let package = try Self.package.get()
+  @Test func theRuntimeNeedsNoPlannerAndNoAppKit() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "WrappaRuntime") == ["WrappaRuntime"])
     let folder = Repo.root.appending(path: try #require(package.paths["WrappaRuntime"]))
     for file in try swiftFiles(in: folder) {
@@ -79,8 +78,8 @@ import WrappaTestSupport
   }
 
   /// @see docs/swift-api.md § "Where it lives" - the public products.
-  @Test func onlyThePublicTargetsAreProducts() throws {
-    let package = try Self.package.get()
+  @Test func onlyThePublicTargetsAreProducts() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.productMemberships["WrappaTestSupport"] == [])
     #expect(package.productMemberships["WrappaRuntime"]?.contains("WrappaRuntime") == true)
     #expect(package.productMemberships["Wrappa"]?.contains("Wrappa") == true)
@@ -97,8 +96,8 @@ import WrappaTestSupport
   }
 
   /// @see docs/modules/wine.md § "The libraries" - plain Swift, with no AppKit, depending on none of wrappa's targets and named without "wrappa"
-  @Test func wineKitStandsAlone() throws {
-    let package = try Self.package.get()
+  @Test func wineKitStandsAlone() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "WineKit") == ["WineKit", "DiskImages"])
     #expect(package.closure(of: "DiskImages") == ["DiskImages"])
     for target in ["WineKit", "DiskImages"] {
@@ -107,8 +106,8 @@ import WrappaTestSupport
   }
 
   /// @see docs/modules/wine.md § "The libraries" - `WineHostKit` depends on `WineKit`, and adds Wine's host mode
-  @Test func wineHostKitStandsOnWineKitAlone() throws {
-    let package = try Self.package.get()
+  @Test func wineHostKitStandsOnWineKitAlone() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(
       Set(package.closure(of: "WineHostKit"))
         == ["WineHostKit", "WineHostProtocol", "WineKit", "DiskImages"])
@@ -136,8 +135,8 @@ import WrappaTestSupport
   }
 
   /// @see docs/modules/rosetta.md § "A caller's own launcher" - plain Swift, with no AppKit, depending on none of wrappa's other targets and named without "wrappa"
-  @Test func rosettaKitStandsAlone() throws {
-    let package = try Self.package.get()
+  @Test func rosettaKitStandsAlone() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "RosettaKit") == ["RosettaKit"])
     #expect(!"RosettaKit".lowercased().contains("wrappa"))
   }
@@ -146,8 +145,8 @@ import WrappaTestSupport
   /// of where wrappa keeps a store: the caller gives each store's folder, its lock held.
   /// @see docs/modules/wine.md § "At launch" - The library is given the store's folder with its lock held, and takes no lock of its own
   @Test(arguments: ["WineKit", "RosettaKit", "DiskImages"])
-  func aKitImportsNothingOfWrappasAndNoAppKit(_ target: String) throws {
-    let package = try Self.package.get()
+  func aKitImportsNothingOfWrappasAndNoAppKit(_ target: String) async throws {
+    let package = try await DescribedPackage.root.value
     let folder = Repo.root.appending(path: try #require(package.paths[target]))
     for file in try swiftFiles(in: folder) {
       let text = try String(contentsOf: file, encoding: .utf8)
@@ -185,8 +184,8 @@ import WrappaTestSupport
 
   /// The test handler and its kit types are the tests' alone: in no library, only the
   /// test executables' own implicit products, which `swift test` builds beside the tests.
-  @Test func theTestHandlerIsNeverAProduct() throws {
-    let package = try Self.package.get()
+  @Test func theTestHandlerIsNeverAProduct() async throws {
+    let package = try await DescribedPackage.root.value
     let testExecutables: Set = [
       "wrappa-test-handler", "wrappa-test-helper", "wrappa-testcore-handler",
       "wrappa-rosetta-handler", "wine-host-test-driver",
@@ -206,8 +205,8 @@ import WrappaTestSupport
   /// program would: the wine module's tools take a store's lock through `WrappaRuntime`, as
   /// a caller's own tools would.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
-  @Test func theCoreModulesTableNeedsOnlyTheirHandlers() throws {
-    let package = try Self.package.get()
+  @Test func theCoreModulesTableNeedsOnlyTheirHandlers() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
@@ -250,8 +249,8 @@ import WrappaTestSupport
 
   /// @see docs/swift-api.md § "Where it lives" - the kit depends on none of wrappa's other
   /// targets, and on Foundation alone
-  @Test func theExtensionKitStandsAlone() throws {
-    let package = try Self.package.get()
+  @Test func theExtensionKitStandsAlone() async throws {
+    let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "WrappaExtensionKit") == ["WrappaExtensionKit"])
     let folder = Repo.root.appending(path: try #require(package.paths["WrappaExtensionKit"]))
     for file in try swiftFiles(in: folder) {
@@ -267,8 +266,8 @@ import WrappaTestSupport
   /// caller has, never wrappa's own launch: it imports nothing of `WrappaLaunch`, and names
   /// none of its types.
   /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - through `WineKit`
-  @Test func theOwnLauncherTestUsesNothingOfWrappaLaunch() throws {
-    let package = try Self.package.get()
+  @Test func theOwnLauncherTestUsesNothingOfWrappaLaunch() async throws {
+    let package = try await DescribedPackage.root.value
     let test = Repo.root.appending(path: "Tests/WrappaTests/OwnLauncherTests.swift")
     let text = try String(contentsOf: test, encoding: .utf8)
     #expect(!importedModules(in: text).contains("WrappaLaunch"), "it imports WrappaLaunch")

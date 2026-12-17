@@ -14,9 +14,9 @@ import WrappaTestSupport
 
   /// Catches the helper's sources changed without it being built again.
   /// @see docs/modules/rosetta.md § "The helper" - it's built by a script when wrappa is, and ships prebuilt in the module
-  @Test func theHelperIsCurrent() throws {
+  @Test func theHelperIsCurrent() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-rosetta-helper")
-    let result = try runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
+    let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
     #expect(result.status == 0, "\(result.errorOutput)")
   }
 

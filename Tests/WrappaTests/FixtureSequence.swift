@@ -100,7 +100,7 @@ struct FixtureSequence {
       }
     }
     if handlers.any { try handlers.check() }
-    try prepared.checkAfter(caches: caches)
+    try await prepared.checkAfter(caches: caches)
   }
 
   /// `before`'s `layers`, `copy`, `write` and `touch`, in that order.
@@ -210,7 +210,7 @@ struct FixtureSequence {
         expectedError == nil, "build \(number) built, but the case expects it to fail\n\(log())")
       if expectedError == nil {
         if let described = try read(checks.appending(path: "app.json"), placeholders) {
-          try tests.check(app, against: described, work: work)
+          try await tests.check(app, against: described, work: work)
         }
         try tests.checkFiles(app, in: checks)
       }

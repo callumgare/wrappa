@@ -80,7 +80,7 @@ final class PreparedFixture: @unchecked Sendable {
       if hasScript {
         // Disk images are made with hdiutil, which can hang where the disk image service
         // is stuck, so the script has a deadline.
-        let made = try runWithDeadline(
+        let made = try await runWithDeadline(
           "/bin/sh", ["make-archives.sh"], in: copy, seconds: 120,
           environment: [
             "PATH": "/usr/bin:/bin:/usr/sbin", "HOME": work.path(percentEncoded: false),
@@ -205,17 +205,11 @@ final class PreparedFixture: @unchecked Sendable {
   }
 
   func cleanUp() {
+    // Not waited for: nothing after needs them gone, and a case may hand wrappa one's pid
+    // as its own program's, when wrappa, in this process, the helper's parent, reaps it,
+    // so Foundation never hears of its exit.
     for process in outside where process.isRunning {
       process.terminate()
-      // Not `waitUntilExit()`: a case may hand wrappa this pid as its own program's, and
-      // wrappa, in this process, the helper's parent, then reaps it, so Foundation never
-      // hears of its exit and the wait never ends. Its end is looked for instead, a while.
-      let pid = process.processIdentifier
-      let deadline = Date().addingTimeInterval(10)
-      var status: Int32 = 0
-      while process.isRunning, Date() < deadline, waitpid(pid, &status, WNOHANG) == 0 {
-        usleep(10_000)
-      }
     }
     server?.stop()
     if let copy { FixtureTree.remove(copy) }
@@ -245,7 +239,7 @@ final class PreparedFixture: @unchecked Sendable {
   /// download cache as `download-cache.json` says, and `after`'s `absent` paths,
   /// `no-image-attached` and `not-running` tags (each `--tag=<tag>` of the test helper's,
   /// any found killed, so no test leaves a process behind).
-  func checkAfter(caches: URL, placeholders: [String: String] = [:]) throws {
+  func checkAfter(caches: URL, placeholders: [String: String] = [:]) async throws {
     let manager = FileManager.default
     let info = self.info.replacing(placeholders)
     if let server,
@@ -278,19 +272,18 @@ final class PreparedFixture: @unchecked Sendable {
     // outside wrappa, which nothing wrappa does may end).
     if case .array(let tags)? = info["after"]?["running"] {
       for case .string(let tag) in tags {
-        let found = try runProgram("/usr/bin/pgrep", ["-f", "--", "--tag=\(tag)"])
-        #expect(!found.output.isEmpty, "no process tagged \(tag) is running: it was ended")
+        #expect(!tagged(tag).isEmpty, "no process tagged \(tag) is running: it was ended")
       }
     }
     if case .array(let tags)? = info["after"]?["not-running"] {
       for case .string(let tag) in tags {
-        let pids = try killTagged(tag)
+        let pids = killTagged(tag)
         #expect(pids.isEmpty, "a process tagged \(tag) was still running: \(pids)")
       }
     }
     if case .string(let image)? = info["after"]?["no-image-attached"] {
       let path = fixture.file(image).path(percentEncoded: false)
-      let attached = try runWithDeadline("/usr/bin/hdiutil", ["info"], in: nil, seconds: 60)
+      let attached = try await runWithDeadline("/usr/bin/hdiutil", ["info"], in: nil, seconds: 60)
       #expect(!attached.output.contains(path), "\(image) is still attached")
     }
   }
@@ -315,7 +308,7 @@ struct DeadlineResult {
 func runWithDeadline(
   _ executable: String, _ arguments: [String], in folder: URL?, seconds: Double,
   environment: [String: String]? = nil
-) throws -> DeadlineResult {
+) async throws -> DeadlineResult {
   let logs = try temporaryFolder("run")
   defer { try? FileManager.default.removeItem(at: logs) }
   let out = logs.appending(path: "out")
@@ -331,20 +324,17 @@ func runWithDeadline(
   process.standardError = try FileHandle(forWritingTo: err)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  let deadline = Date().addingTimeInterval(seconds)
   var timedOut = false
-  while process.isRunning {
-    if Date() > deadline {
-      timedOut = true
-      process.terminate()
-      usleep(500_000)
-      if process.isRunning { kill(process.processIdentifier, SIGKILL) }
-      break
+  var status = await waitForExit(process, timeout: .seconds(seconds))
+  if status == nil {
+    timedOut = true
+    process.terminate()
+    status = await waitForExit(process, timeout: .milliseconds(500))
+    if status == nil {
+      kill(process.processIdentifier, SIGKILL)
+      status = await waitForExit(process, timeout: .seconds(10))
     }
-    usleep(20_000)
   }
-  let status = waitForExit(process, timeout: .seconds(10))
-  if status == nil { kill(process.processIdentifier, SIGKILL) }
   return DeadlineResult(
     status: status ?? -1,
     output: String(decoding: (try? Data(contentsOf: out)) ?? Data(), as: UTF8.self),

@@ -7,7 +7,7 @@ extension BuildFixtureTests {
   /// reads the marker its program wrote there. It's a copy of the app, given the
   /// debug-built launcher, as the `launch/` cases run it
   /// (docs/implementation-notes.md § "Running the launcher headless").
-  func runApp(_ contents: URL, run: [String: WrappaTestSupport.JSONValue], work: URL) throws
+  func runApp(_ contents: URL, run: [String: WrappaTestSupport.JSONValue], work: URL) async throws
     -> WrappaTestSupport.JSONValue
   {
     let home = work.appending(path: "home", directoryHint: .isDirectory)
@@ -22,7 +22,7 @@ extension BuildFixtureTests {
     try manager.removeItem(at: launcher)
     try placeExecutable(
       try builtProductsFolder().appending(path: "wrappa-launcher"), at: launcher)
-    let result = try runProgram(
+    let result = try await runProgram(
       launcher.path(percentEncoded: false), ["--headless"],
       environment: [
         "HOME": home.path(percentEncoded: false), "TMPDIR": temporary.path(percentEncoded: false),

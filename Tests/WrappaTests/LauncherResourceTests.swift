@@ -33,9 +33,9 @@ func bundledLauncher() throws -> URL {
 /// @see docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
 @Suite struct LauncherResourceTests {
   /// Catches the launcher's sources changed without a rebuild.
-  @Test func theSourcesHashToTheRecordedRevision() throws {
+  @Test func theSourcesHashToTheRecordedRevision() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-launcher")
-    let result = try runProgram(
+    let result = try await runProgram(
       "/bin/zsh", [script.path(percentEncoded: false), "--hash"])
     #expect(result.status == 0, "\(result.errorOutput)")
     let hash = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -50,18 +50,19 @@ func bundledLauncher() throws -> URL {
     #expect(try LauncherResource.revision(of: launcher) == LauncherResource.expectedRevision)
   }
 
-  @Test func theBundledLauncherIsUniversal() throws {
+  @Test func theBundledLauncherIsUniversal() async throws {
     let launcher = try bundledLauncher()
     // lipo is a developer tool: fine in a test, never in wrappa itself.
-    let result = try runProgram("/usr/bin/lipo", ["-archs", launcher.path(percentEncoded: false)])
+    let result = try await runProgram(
+      "/usr/bin/lipo", ["-archs", launcher.path(percentEncoded: false)])
     #expect(result.status == 0, "\(result.errorOutput)")
     let architectures = Set(result.output.split(whereSeparator: \.isWhitespace).map(String.init))
     #expect(architectures == ["arm64", "x86_64"])
   }
 
   /// @see docs/goals-and-principles.md § "Works on a standard macOS install"
-  @Test func theBundledLauncherLinksOnlyMacOSsOwnLibraries() throws {
-    let libraries = try linkedLibraries(of: bundledLauncher())
+  @Test func theBundledLauncherLinksOnlyMacOSsOwnLibraries() async throws {
+    let libraries = try await linkedLibraries(of: bundledLauncher())
     #expect(!libraries.isEmpty)
     for library in libraries {
       #expect(
@@ -73,11 +74,11 @@ func bundledLauncher() throws -> URL {
   /// The launcher the product ships runs a launch, as the debug-built one the other
   /// tests run does: a smoke test, so a stale or broken bundled binary can't hide behind
   /// the debug one.
-  @Test func theBundledLauncherRunsALaunchHeadless() throws {
+  @Test func theBundledLauncherRunsALaunchHeadless() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool"), bundled: true)
     defer { app.remove() }
     try app.writeTool(#"echo ran > "$RECORD"; exit 3"#)
-    let result = try app.run()
+    let result = try await app.run()
     #expect(result.status == 3, "\(result.errorOutput)")
     #expect(try app.recorded() == ["ran"])
     #expect(app.errorShown()?.contains("status 3") == true)
@@ -116,8 +117,8 @@ func bundledLauncher() throws -> URL {
 
 /// The generic app icon, compiled from assets/GenericWrappIcon.icon by
 /// Scripts/rebuild-icon, is current with its source.
-@Test func theCompiledIconIsCurrent() throws {
-  let result = try runProgram(
+@Test func theCompiledIconIsCurrent() async throws {
+  let result = try await runProgram(
     Repo.root.appending(path: "Scripts/rebuild-icon").path(percentEncoded: false), ["--check"])
   #expect(result.status == 0, "\(result.errorOutput)")
 }

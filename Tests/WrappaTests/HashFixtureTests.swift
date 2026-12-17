@@ -57,7 +57,7 @@ import WrappaTestSupport
   @Test(
     .enabled(if: nixHash != nil, "nix-hash isn't installed"),
     arguments: try FixtureCase.all(in: "hash"))
-  func nixHashAgrees(fixture: FixtureCase) throws {
+  func nixHashAgrees(fixture: FixtureCase) async throws {
     let root = try Self.makeTree(fixture)
     defer { FixtureTree.remove(root.deletingLastPathComponent()) }
     let path = try #require(
@@ -70,7 +70,7 @@ import WrappaTestSupport
       isFolder.boolValue
       ? ["--type", "sha256", target.path(percentEncoded: false)]
       : ["--type", "sha256", "--flat", target.path(percentEncoded: false)]
-    let result = try runProgram(nixHash!, arguments)
+    let result = try await runProgram(nixHash!, arguments)
     #expect("sha256:" + result.output == (try fixture.text("expected.txt")))
   }
 }

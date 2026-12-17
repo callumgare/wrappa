@@ -101,9 +101,8 @@ private func makeApp(at app: URL, id: String) throws {
     process.arguments = ["--tag=\(tag)", "sleep", "300"]
     try process.run()
     defer {
-      kill(process.processIdentifier, SIGKILL)
-      _ = waitForExit(process, timeout: .seconds(10))
-      _ = try? killTagged(tag)
+      if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+      killTagged(tag)
     }
     var found: [WrappaError.RunningProcess] = []
     // Only a backstop: a loaded Mac can take seconds to start it.
@@ -145,9 +144,8 @@ private func makeApp(at app: URL, id: String) throws {
     process.arguments = [try testHelper().path(percentEncoded: false), tag]
     try process.run()
     defer {
-      kill(process.processIdentifier, SIGKILL)
-      _ = waitForExit(process, timeout: .seconds(10))
-      _ = try? killTagged(tag)
+      if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+      killTagged(tag)
     }
     var found: [WrappaError.RunningProcess] = []
     // Only a backstop: a loaded Mac can take seconds to start it.
@@ -177,7 +175,7 @@ private func makeApp(at app: URL, id: String) throws {
     try FileManager.default.setAttributes(
       [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
     let tag = "installing-shell-start-\(UUID().uuidString)"
-    defer { _ = try? killTagged(tag) }
+    defer { killTagged(tag) }
     let expected = "Drift.app/Contents/MacOS/launch"
     // The moment is a few milliseconds after the script starts: each start is looked at
     // as closely as it can be for a while, a few times over.
@@ -195,7 +193,7 @@ private func makeApp(at app: URL, id: String) throws {
         if found { seen = true } else if seen { missed += 1 }
       }
       kill(pid, SIGKILL)
-      _ = await awaitExit(process, timeout: .seconds(10))
+      _ = await waitForExit(process, timeout: .seconds(10))
       #expect(seen)
       #expect(missed == 0, "the running script was missed \(missed) times once found")
     }
@@ -241,7 +239,7 @@ private func makeApp(at app: URL, id: String) throws {
 /// docs/cli.md § "Signing" - one already signed ad hoc with exactly the entitlements it
 /// would be given is left as it is, read from its own signature.
 @Suite struct MachOSignatureTests {
-  @Test func readsAnAdHocSignaturesEntitlements() throws {
+  @Test func readsAnAdHocSignaturesEntitlements() async throws {
     let folder = try temporaryFolder("macho")
     defer { FixtureTree.remove(folder) }
     let tool = folder.appending(path: "tool")
@@ -252,7 +250,7 @@ private func makeApp(at app: URL, id: String) throws {
     try PropertyListSerialization.data(
       fromPropertyList: ["com.apple.security.cs.allow-jit": true], format: .xml, options: 0
     ).write(to: entitlements)
-    let signed = try runProgram(
+    let signed = try await runProgram(
       "/usr/bin/codesign",
       [
         "--force", "--sign", "-", "--entitlements", entitlements.path(percentEncoded: false),
@@ -260,7 +258,7 @@ private func makeApp(at app: URL, id: String) throws {
       ])
     #expect(signed.status == 0, "\(signed.errorOutput)")
     #expect(MachOSignature.adHocEntitlements(of: tool) == ["com.apple.security.cs.allow-jit"])
-    let plain = try runProgram(
+    let plain = try await runProgram(
       "/usr/bin/codesign", ["--force", "--sign", "-", tool.path(percentEncoded: false)])
     #expect(plain.status == 0, "\(plain.errorOutput)")
     #expect(MachOSignature.adHocEntitlements(of: tool) == [])

@@ -91,7 +91,7 @@ import WrappaTestSupport
         try await Task.sleep(for: .milliseconds(25))
       }
     }
-    let status = await awaitExit(process)
+    let status = await waitForExit(process)
     let here = folder.resolvingSymlinksInPath().path
     #expect(asked.count == 3)
     #expect(asked.first == "download")

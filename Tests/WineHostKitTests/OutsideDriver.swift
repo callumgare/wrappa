@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 import WineHostProtocol
 import WrappaTestSupport
 
@@ -34,7 +35,8 @@ final class OutsideDriver: @unchecked Sendable {
     try process.run()
   }
 
-  deinit { finish() }
+  /// Its input closed, which ends it: one the test didn't finish isn't waited for.
+  deinit { try? input.fileHandleForWriting.close() }
 
   private func take(_ data: Data) {
     lock.withLock {
@@ -63,10 +65,12 @@ final class OutsideDriver: @unchecked Sendable {
   }
 
   /// Ends it, as a Wine process exiting does: its input closed, then waited for.
-  func finish() {
+  func finish() async {
     guard process.isRunning else { return }
     try? input.fileHandleForWriting.close()
-    process.waitUntilExit()
+    if await waitForExit(process, timeout: .seconds(60)) == nil {
+      Issue.record("the driver didn't exit once its input was closed")
+    }
   }
 }
 

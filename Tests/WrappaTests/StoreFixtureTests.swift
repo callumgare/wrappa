@@ -23,11 +23,15 @@ import WrappaTestSupport
     defer { FixtureTree.remove(work) }
     let run = try StoreFixtureRun(fixture: fixture, work: work)
     try run.makeBefore()
-    let holders = try run.startHolders()
+    let holders = try await run.startHolders()
     defer {
+      // Our own holders are killed without a wait, so they may still be there: anything
+      // else tagged is a hold-lock that outlived the test.
+      let ours = Set(holders.map(\.process.processIdentifier))
       for holder in holders { holder.stop() }
-      let left = (try? killTagged(fixture.name)) ?? []
-      #expect(left.isEmpty, "a hold-lock tagged \(fixture.name) was still running: \(left)")
+      let left = tagged(run.tag).filter { !ours.contains($0) }
+      for pid in left { kill(pid, SIGKILL) }
+      #expect(left.isEmpty, "a hold-lock tagged \(run.tag) was still running: \(left)")
     }
     let start = ContinuousClock.now
     if case .object(let command)? = run.info["command"],
@@ -110,7 +114,7 @@ struct StoreFixtureRun {
   }
 
   /// `before.json`'s `hold-locks`, each held by the test helper once it's said `held`.
-  func startHolders() throws -> [FixtureLockHolder] {
+  func startHolders() async throws -> [FixtureLockHolder] {
     guard case .array(let holds)? = try expected("before.json")?["hold-locks"] else { return [] }
     var holders: [FixtureLockHolder] = []
     do {
@@ -137,7 +141,8 @@ struct StoreFixtureRun {
           }
         }
         holders.append(
-          try FixtureLockHolder(helper: placeholders["$HELPER"]!, arguments: arguments, work: work)
+          try await FixtureLockHolder(
+            helper: placeholders["$HELPER"]!, arguments: arguments, work: work)
         )
       }
     } catch {
@@ -283,7 +288,7 @@ struct StoreFixtureRun {
       }
       #expect(expectedError == nil, "built, but the case expects it to fail")
       if expectedError == nil, let described = try expected("app.json") {
-        try BuildFixtureTests().check(app, against: described, work: work)
+        try await BuildFixtureTests().check(app, against: described, work: work)
       }
     } catch {
       #expect(expectedError != nil, "failed: \(error)")
@@ -316,8 +321,9 @@ struct StoreFixtureRun {
 /// The test helper's `hold-lock`, started and waited for until it says `held`.
 final class FixtureLockHolder: @unchecked Sendable {
   let process = Process()
+  private var stopped = false
 
-  init(helper: String, arguments: [String], work: URL) throws {
+  init(helper: String, arguments: [String], work: URL) async throws {
     let output = work.appending(path: "hold-lock-\(UUID().uuidString)")
     FileManager.default.createFile(atPath: output.path(percentEncoded: false), contents: nil)
     process.executableURL = URL(fileURLWithPath: helper)
@@ -331,20 +337,19 @@ final class FixtureLockHolder: @unchecked Sendable {
       if (try? String(contentsOf: output, encoding: .utf8))?.hasPrefix("held\n") == true {
         return
       }
-      usleep(10_000)
+      try await Task.sleep(for: .milliseconds(10))
     }
     stop()
     Issue.record("hold-lock never said held: \(arguments)")
     throw CancellationError()
   }
 
-  /// Kills the helper and waits for it, for at most 10 seconds: one still there fails the
-  /// test rather than hanging it.
+  /// Kills the helper, once: its lock is freed as it ends, and Foundation reaps it. Never
+  /// a second time, when its process id may already name another process.
   func stop() {
+    guard !stopped else { return }
+    stopped = true
     if process.isRunning { kill(process.processIdentifier, SIGKILL) }
-    if waitForExit(process, timeout: .seconds(10)) == nil {
-      Issue.record("hold-lock \(process.processIdentifier) didn't end when killed")
-    }
   }
 }
 

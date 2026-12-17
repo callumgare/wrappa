@@ -54,11 +54,11 @@ func linkText(_ url: URL) -> String? {
 /// can outlast its file's close by a few milliseconds while another thread starts a
 /// process (the child has the open file until its exec closes it), and other tests start
 /// processes alongside.
-func stateOnceFree(_ location: StoreLocation) -> LockState? {
+func stateOnceFree(_ location: StoreLocation) async -> LockState? {
   let deadline = ContinuousClock.now + .seconds(10)
   var state = StoreLock.state(of: location)
   while state?.held == true, ContinuousClock.now < deadline {
-    usleep(5_000)
+    try? await Task.sleep(for: .milliseconds(5))
     state = StoreLock.state(of: location)
   }
   return state
@@ -67,8 +67,9 @@ func stateOnceFree(_ location: StoreLocation) -> LockState? {
 /// `wrappa-test-helper hold-lock`, holding a lock in another process until it's stopped.
 final class HeldLock {
   let process = Process()
+  private var stopped = false
 
-  init(_ file: URL, kind: String = "app", app: String, for duration: String? = nil) throws {
+  init(_ file: URL, kind: String = "app", app: String, for duration: String? = nil) async throws {
     let output = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-hold-\(UUID().uuidString)")
     FileManager.default.createFile(atPath: output.path(percentEncoded: false), contents: nil)
@@ -86,20 +87,19 @@ final class HeldLock {
       if (try? String(contentsOf: output, encoding: .utf8))?.hasPrefix("held\n") == true {
         return
       }
-      usleep(10_000)
+      try await Task.sleep(for: .milliseconds(10))
     }
     stop()
     throw HelperFailed()
   }
 
-  /// Kills the helper and waits for it, for at most 10 seconds: one still there fails the
-  /// test rather than hanging it.
+  /// Kills the helper, once: its lock is freed as it ends, and Foundation reaps it. Never
+  /// a second time, when its process id may already name another process.
   func stop() {
+    guard !stopped else { return }
+    stopped = true
     if process.isRunning {
       kill(process.processIdentifier, SIGKILL)
-    }
-    if waitForExit(process, timeout: .seconds(10)) == nil {
-      Issue.record("wrappa-test-helper \(process.processIdentifier) didn't end when killed")
     }
   }
 

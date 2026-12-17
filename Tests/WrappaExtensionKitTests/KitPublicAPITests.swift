@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaTestSupport
 
 /// A handler written outside the package compiles against the kit's public interface
 /// alone: a file type-checked by `swiftc` against the built `WrappaExtensionKit` module,
@@ -140,7 +141,7 @@ import Testing
     throw CancellationError()
   }
 
-  @Test func aHandlerOutsideThePackageCompilesAgainstTheKitAlone() throws {
+  @Test func aHandlerOutsideThePackageCompilesAgainstTheKitAlone() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "kit-public-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -159,8 +160,8 @@ import Testing
     process.standardOutput = handle
     process.standardError = handle
     try process.run()
-    process.waitUntilExit()
+    let status = await waitForExit(process, timeout: .seconds(600))
     let said = String(decoding: try Data(contentsOf: output), as: UTF8.self)
-    #expect(process.terminationStatus == 0, "\(said)")
+    #expect(status == 0, "\(said)")
   }
 }
