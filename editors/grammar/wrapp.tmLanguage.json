@@ -521,7 +521,7 @@
           "name": "punctuation.section.interpolation.begin.wrapp"
         }
       },
-      "end": "\\}",
+      "end": "\\}|$",
       "endCaptures": {
         "0": {
           "name": "punctuation.section.interpolation.end.wrapp"
@@ -698,8 +698,14 @@
           "include": "#shell-variable"
         },
         {
-          "match": "(?:^|(?<=[ \\t]))#.*$",
-          "name": "comment.line.number-sign.shell"
+          "begin": "(?:^|(?<=[ \\t]))#",
+          "end": "$",
+          "name": "comment.line.number-sign.shell",
+          "patterns": [
+            {
+              "include": "#raw-wrapp"
+            }
+          ]
         },
         {
           "match": "&&|\\|\\||;;|[|;&]",

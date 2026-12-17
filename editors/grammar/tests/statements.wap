@@ -57,3 +57,8 @@ END "a" # done
 # <--- keyword.control.wrapp
 #   ^^^ string.quoted.double.wrapp
 #       ^^^^^^ comment.line.number-sign.wrapp
+
+# A `${` left open ends with its line.
+APP --name=${const.name
+LAUNCH /usr/bin/true
+# <------ keyword.other.instruction.wrapp

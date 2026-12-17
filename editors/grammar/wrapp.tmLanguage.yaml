@@ -237,11 +237,12 @@ repository:
         name: invalid.illegal.wrapp
 
   # docs/wrapp/value-expressions.md: a value read into a word, an expression inside.
+  # Left open, it ends with its line, as wrappa reads it (an error, unclosed-bracket).
   interpolation:
     begin: '\$\{'
     beginCaptures:
       '0': { name: punctuation.section.interpolation.begin.wrapp }
-    end: '\}'
+    end: '\}|$'
     endCaptures:
       '0': { name: punctuation.section.interpolation.end.wrapp }
     patterns:
@@ -325,8 +326,11 @@ repository:
           - include: '#subshell'
       - include: '#subshell'
       - include: '#shell-variable'
-      - match: '(?:^|(?<=[ \t]))#.*$'
+      # A shell comment, where wrappa still puts a `${…}`'s value.
+      - begin: '(?:^|(?<=[ \t]))#'
+        end: '$'
         name: comment.line.number-sign.shell
+        patterns: [{ include: '#raw-wrapp' }]
       - match: '&&|\|\||;;|[|;&]'
         name: keyword.operator.list.shell
       - match: '[0-9]*(?:>>|<<|[<>])&?'

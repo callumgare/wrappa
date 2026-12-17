@@ -24,3 +24,9 @@ RUN \
 START server --port 80 AS srv
 #                      ^^ keyword.other.as.wrapp
 #                         ^^^ entity.name.variable.wrapp
+
+# A value in a shell comment is still put in.
+RUN echo hi   # for ${const.v}
+#             ^ comment.line.number-sign.shell
+#                   ^^ punctuation.section.interpolation.begin.wrapp
+#                           ^ variable.other.wrapp
