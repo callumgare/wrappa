@@ -45,7 +45,7 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       }
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
-      let context = Recording.context(input)
+      let context = Recording.context(input, sent: request.properties["context"])
       let work = try Recording.work(request, context: context, peer: peer)
       var run = Self.run(input.objectValue ?? [:], context: context)
       run.timeLeft = request.properties["time-left"]?.numberValue

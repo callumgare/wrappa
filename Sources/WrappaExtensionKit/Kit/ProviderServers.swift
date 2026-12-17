@@ -50,13 +50,18 @@ enum Recording {
         + (places.isEmpty ? "nothing" : places.joined(separator: " or a ")))
   }
 
-  /// The context a step's `execute` input carries: where it's used and its folder.
-  static func context(_ input: JSONValue) -> RequestContext {
+  /// The context a step's `execute` input carries: where it's used and its folder, and
+  /// what's alive as the request was `sent`, if it says.
+  static func context(_ input: JSONValue, sent: JSONValue? = nil) -> RequestContext {
     var json: [String: JSONValue] = [:]
     if let usedIn = input["used-in"] { json["used-in"] = usedIn }
     if let folder = input["folder"] { json["folder"] = folder }
     // What a core module's body carried from when it was planned.
     if let carried = input["carried"] { json["carried"] = carried }
+    // docs/extensions/extension-protocol.md § "The actions" - a command runner's, an
+    // editor's or a mount type's `execute` in the `launch` phase is sent `context.alive`
+    // as it is when the request is sent.
+    if let alive = sent?["alive"] { json["alive"] = alive }
     return RequestContext(.object(json))
   }
 
@@ -131,7 +136,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
       return try await describe(request, peer: peer)
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
-      let context = Recording.context(input)
+      let context = Recording.context(input, sent: request.properties["context"])
       let mount = try Self.mount(input["settings"], unknowns: false)
       let work = try Recording.work(request, context: context, peer: peer)
       if input["part"]?.stringValue == "remove" {
@@ -232,7 +237,7 @@ struct EditorServer<Editor: WrappaEditor> {
       ) { ["statements": .array(recorder.steps(input: .object(input)))] }
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
-      let context = Recording.context(input)
+      let context = Recording.context(input, sent: request.properties["context"])
       let work = try Recording.work(request, context: context, peer: peer)
       try await Editor().body(work, editing: Self.edit(input.objectValue ?? [:], context: context))
       return [:]
@@ -278,7 +283,7 @@ struct UnpackerServer<Unpacker: WrappaUnpacker> {
       ) { ["statements": .array(recorder.steps(input: .object(input)))] }
     case "execute":
       let input = request.properties["input"] ?? [:]
-      let context = Recording.context(input)
+      let context = Recording.context(input, sent: request.properties["context"])
       let work = try Recording.work(request, context: context, peer: peer)
       try await Unpacker().body(
         work, unpacking: Self.unpacking(input.objectValue ?? [:], context: context))

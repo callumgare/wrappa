@@ -9,7 +9,7 @@
     },
     "$CASE_DIR/../Out/Built.app/Contents/SharedSupport/wine-calls.log": {
       "contents": {
-        "$matches": "(?s)^(?!.*wine wineboot\n.*wine wineboot\n).*wineserver --foreground --persistent\n.*wine cmd /c echo hello\n.*wineserver -k\n"
+        "$matches": "(?s)^(?!.*wine wineboot\n).*wineserver --foreground --persistent\n.*wine cmd /c echo hello\n.*wineserver -k\n"
       }
     },
     "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/.prefix.folder-imaging.json": {

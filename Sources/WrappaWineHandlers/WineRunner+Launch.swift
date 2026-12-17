@@ -75,7 +75,9 @@ extension WineRunner {
     let holder = "\(isStart ? "start" : "run") \(UUID().uuidString)"
     let session = try await WineLaunch.hold(holder, step)
     let (wine, programs) = try await WineAtBuild.atLaunch(step, session: session)
-    let server = run.context.json["carried"]?["server"]?.intValue
+    // docs/modules/wine.md § "Sharing a Wine server" - a launch's alive is known only when
+    // reached, so the server is found in what's alive as the work is sent, never carried.
+    let server = Self.startedServer(run.context.json)
     do {
       let options = isStart ? WineLaunchOptions() : try launchOptions(run.options, step)
       let command = try WineCommand.read(text, in: wine.installation)
