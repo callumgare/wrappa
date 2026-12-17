@@ -237,17 +237,38 @@ Node (22 or later) and Xcode's toolchain:
    dependency is added to the package), merges them (`docc merge`) and
    writes them for static hosting under `/api/`
    (`/api/documentation/<module>/`).
-5. `astro build`, with Starlight's search index (Pagefind). Examples are
+5. `Scripts/build-demo-app` builds the home page's demo app
+   ([The demo app](#the-demo-app)) into
+   `website/public/downloads/Demo.app.zip`.
+6. `astro build`, with Starlight's search index (Pagefind). Examples are
    coloured by Wrapp's TextMate grammar
    (`editors/grammar/wrapp.tmLanguage.json`), which the site's Expressive
    Code is given as a language, with `dockerfile`, the docs' fence, an alias
    of it.
-6. `website/scripts/check-links.mjs` checks the result
+7. `website/scripts/check-links.mjs` checks the result
    ([Keeping it current](#keeping-it-current)).
 
-What steps 2 to 4 write is git-ignored. `website/` holds by hand only its
-configuration, its scripts and the home page
-(`website/src/content/docs/index.md`).
+What steps 2 to 5 write is git-ignored. `website/` holds by hand only its
+configuration, its scripts, the home page
+(`website/src/content/docs/index.md`) and the home page's demo app
+(`website/demo/`).
+
+### The demo app
+
+The home page's editor shows a three-line `.wap` file and the script it adds;
+`website/demo/` holds the same two files, and the page offers the app they
+build as a download (`/downloads/Demo.app.zip`). `Scripts/build-demo-app`
+builds it with the `wrappa` CLI just built, signs it with a Developer ID
+(`--sign`), has Apple notarise it (`notarytool`), staples the ticket to it and
+zips it with `ditto`, so it opens on another Mac without Gatekeeper's warning.
+
+It needs a `Developer ID Application` identity in the keychain (named by
+`WRAPPA_SIGN_IDENTITY`, or else the keychain's only one), `notarytool`'s
+credentials stored once as a keychain profile (named by
+`WRAPPA_NOTARY_PROFILE`, by default `wrappa-notary`), and the network.
+Notarising takes minutes, so the notarised zip is kept in `.build/demo-app/`
+and reused while the demo's files, the launcher, the builder's revision and
+the identity are unchanged.
 
 ### Deploying
 

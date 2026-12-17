@@ -1,0 +1,3 @@
+ADD site-demo.sh Resources/site-demo.sh
+LAUNCH Resources/site-demo.sh
+APP --name=Demo --default-id=com.example.demo

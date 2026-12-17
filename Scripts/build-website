@@ -4,7 +4,8 @@
 # `wrappa --experimental-dump-help`, the Swift API reference built with DocC under /api/,
 # then the Astro Starlight build, with its search index, and a check of every page and
 # internal link. Needs Node (22 or later) and Xcode's toolchain; Scripts/check needs
-# neither Node nor this.
+# neither Node nor this. It also builds the home page's demo app, signed with a Developer ID
+# and notarised (Scripts/build-demo-app, which says what that needs).
 #
 #   Scripts/build-website
 set -euo pipefail
@@ -47,6 +48,9 @@ $bin/gen-cli-docs .build/dump-help.json $reference --guide /cli/
 
 print "== website: the Swift API reference"
 Scripts/build-api-docs --site website/public/api
+
+print "== website: the demo app"
+Scripts/build-demo-app $bin/wrappa
 
 print "== website: the site"
 rm -rf website/dist

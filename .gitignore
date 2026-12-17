@@ -12,6 +12,7 @@ website/node_modules/
 website/dist/
 website/.astro/
 website/public/api/
+website/public/downloads/
 website/src/content/docs/*
 !website/src/content/docs/index.md
 website/deploy/node_modules/

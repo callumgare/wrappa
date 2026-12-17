@@ -1,0 +1,74 @@
+#!/bin/zsh
+# Builds the home page's demo app (website/demo/: the .wap file and script the page's editor
+# shows) into website/public/downloads/Demo.app.zip, signed with a Developer ID, notarised and
+# stapled, so it opens on another Mac without Gatekeeper's warning
+# (docs/documentation-tooling.md § "The demo app"). Scripts/build-website runs it.
+#
+# Needs, besides the wrappa CLI it's given:
+#   - a "Developer ID Application" identity in the keychain: WRAPPA_SIGN_IDENTITY names it, or
+#     else it's the keychain's only one
+#   - notarytool's credentials, stored once as a keychain profile, named by
+#     WRAPPA_NOTARY_PROFILE (default wrappa-notary):
+#       xcrun notarytool store-credentials wrappa-notary --apple-id <id> --team-id <team>
+#   - the network (the signature's timestamp, and notarising)
+#
+# A notarised copy is kept in .build/demo-app/ with a key of what made it (the demo's files,
+# the launcher, the builder's revision, the identity), and reused while that's unchanged, as
+# notarising takes minutes.
+#
+#   Scripts/build-demo-app <wrappa>
+set -euo pipefail
+wrappa=${1:A}
+cd "${0:A:h}/.."
+root=$PWD
+
+identity=${WRAPPA_SIGN_IDENTITY:-}
+if [[ -z $identity ]]; then
+  ids=(${(f)"$(security find-identity -v -p codesigning \
+    | sed -n 's/^ *[0-9]*) [0-9A-F]* "\(Developer ID Application: .*\)"$/\1/p')"})
+  if (( ${#ids} != 1 )); then
+    print -u2 "error: the demo app needs one Developer ID Application identity; found ${#ids}: name it with WRAPPA_SIGN_IDENTITY"
+    exit 1
+  fi
+  identity=$ids[1]
+fi
+profile=${WRAPPA_NOTARY_PROFILE:-wrappa-notary}
+
+work=$root/.build/demo-app
+out=$root/website/public/downloads/Demo.app.zip
+mkdir -p $work ${out:h}
+
+key=$( {
+  print -r -- $identity
+  cat website/demo/app.wap website/demo/site-demo.sh Sources/Wrappa/Resources/wrappa-launcher \
+    Sources/Wrappa/BuilderRevision.swift
+} | shasum -a 256 | cut -d' ' -f1)
+if [[ -f $work/Demo.app.zip && $(cat $work/key 2>/dev/null) == $key ]]; then
+  print "demo app unchanged: reusing its notarised copy"
+  cp $work/Demo.app.zip $out
+  exit 0
+fi
+
+rm -rf $work/Demo.app $work/submit.zip $work/Demo.app.zip $work/key
+print "building Demo.app, signed by $identity"
+(cd website/demo && $wrappa build app.wap --out $work/Demo.app --allow-path site-demo.sh \
+  --sign $identity --cache off --progress quiet >/dev/null)
+
+print "notarising (this takes a few minutes)"
+ditto -c -k --keepParent $work/Demo.app $work/submit.zip
+xcrun notarytool submit $work/submit.zip --keychain-profile $profile --wait \
+  --output-format json >$work/notary.json
+notary_status=$(plutil -extract status raw $work/notary.json)
+if [[ $notary_status != Accepted ]]; then
+  id=$(plutil -extract id raw $work/notary.json)
+  print -u2 "error: notarising Demo.app ended $notary_status; its log:"
+  xcrun notarytool log $id --keychain-profile $profile >&2
+  exit 1
+fi
+
+xcrun stapler staple -q $work/Demo.app
+spctl --assess --type execute $work/Demo.app
+ditto -c -k --sequesterRsrc --keepParent $work/Demo.app $work/Demo.app.zip
+print -r -- $key >$work/key
+cp $work/Demo.app.zip $out
+print "demo app: website/public/downloads/Demo.app.zip"
