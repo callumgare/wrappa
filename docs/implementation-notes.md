@@ -632,8 +632,9 @@ M6d, 2026-12-12*: as below, in `DiskImages`.
   mentions the agreement. (Not yet tried on such an image.)
 - **Tests that make or attach real images are opt-in**
   (`WRAPPA_TEST_DISK_IMAGES=1`; *agreed, the M6 plan's Q27, 2026-12-11*),
-  run in each part's done pass, as a stuck attach wedges every later
-  attach on the Mac; `WineKit`'s folder stand-in
+  run in each part's done pass, and by CI on each push to `main`, on a
+  fresh runner of its own (`Scripts/check --part disk-images`), as a stuck
+  attach wedges every later attach on the Mac; `WineKit`'s folder stand-in
   ([Testing Wine](#testing-wine)) covers the logic by default. They run
   `hdiutil` with a deadline, `-nobrowse`, mount points inside the test's
   own folder, under the attach lock, and detach everything they attached.

@@ -17,6 +17,7 @@ first; the code implements them.
 ```sh
 Scripts/check --record-signals # build and test both packages, then lint: what CI runs. Locally, ALWAYS with --record-signals
 Scripts/check --record-signals --clean # the same, then remove both .build folders (disk space)
+Scripts/check --record-signals --part root-unit # one part, as a CI job runs it: root-unit, root-build-fixtures, root-launch-fixtures, cli, lint (disk-images only when named)
 Scripts/format           # format every Swift file in place, then write the core modules' Swift and the builder's revision
 Scripts/rebuild-core-modules # write the core modules' generated Swift, and the list of their names, after a module's files or handlers change
 Scripts/rebuild-revision # write the builder's revision (layer keys hold it) after Sources/ changes
@@ -61,7 +62,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 | `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
-| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request; `deploy-website.yml` builds the website on macOS and deploys it to wrappa.cals.cafe from Linux once `check.yml` passes on `main`, with the `website` environment's secrets ([docs/documentation-tooling.md](docs/documentation-tooling.md#deploying)); `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)) |
+| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, a job for each part (`--part`) so they run at once, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request, and the real disk images' tests (`--part disk-images`) on each push to `main`; `deploy-website.yml` builds the website on macOS and deploys it to wrappa.cals.cafe from Linux once `check.yml` passes on `main`, with the `website` environment's secrets ([docs/documentation-tooling.md](docs/documentation-tooling.md#deploying)); `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)) |
 
 - **Swift Testing**, not XCTest.
 - **Formatting is `swift format`'s** (`.swift-format`); SwiftLint

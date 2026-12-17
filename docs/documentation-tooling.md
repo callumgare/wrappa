@@ -75,7 +75,10 @@ reads goes on a site built for reading, with search. Anything enumerable
 ## Keeping it current
 
 `Scripts/check` (what CI runs) runs all of these but the site's own check,
-and any failure fails the pull request. Locally, always run it as
+and any failure fails the pull request. CI runs it as a job for each of its
+parts (`--part`: the root package's unit tests, its build fixtures, its
+launch, store and handler fixtures, the CLI's tests, and the docs and lint),
+so they run at once; plain `Scripts/check` runs every part. Locally, always run it as
 `Scripts/check --record-signals`, which also records every `SIGKILL` and
 `SIGTERM` sent while the tests run, with its sender, to track down a handler
 now and then killed before it answers `hello`:

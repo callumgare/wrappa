@@ -1,5 +1,6 @@
-# Runs Scripts/check, what a change must pass (AGENTS.md § "Working on wrappa"), and
-# Scripts/check-grammar, on every push to main and every pull request.
+# Runs Scripts/check, what a change must pass (AGENTS.md § "Working on wrappa"), a job
+# for each of its parts, and Scripts/check-grammar, on every push to main and every pull
+# request.
 name: check
 
 on:
@@ -13,9 +14,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Scripts/check's parts, a job each, so they run at once; each builds for itself, as
+  # moving a build between jobs takes about as long as making it.
   check:
+    name: check (${{ matrix.part }})
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [root-unit, root-build-fixtures, root-launch-fixtures, cli, lint]
     steps:
       - uses: actions/checkout@v4
       # Development uses Xcode's toolchain: Swift Testing has failed under the Command
@@ -24,9 +32,24 @@ jobs:
         with:
           xcode-version: latest-stable
       - name: swiftlint
+        if: matrix.part == 'lint'
         run: command -v swiftlint || brew install swiftlint
-      - name: Scripts/check
-        run: Scripts/check --per-target
+      - name: Scripts/check --part ${{ matrix.part }}
+        run: Scripts/check --part ${{ matrix.part }} --per-target
+  # Real disk images through hdiutil (docs/implementation-notes.md § "Attaching disk
+  # images"): opt-in, as a stuck attach wedges every later one on the Mac, so only on main,
+  # on a fresh runner of its own.
+  disk-images:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Scripts/check --part disk-images
+        run: Scripts/check --part disk-images
   # Wrapp's TextMate grammar and the VS Code extension (docs/documentation-tooling.md
   # § "Keeping it current"): Node alone, so Scripts/check stays free of it.
   grammar:

@@ -2,7 +2,19 @@
 # Builds and tests both packages, then lints. What CI runs. Exits non-zero on the
 # first failure.
 #
-#   Scripts/check [--clean] [--per-target] [--record-signals]
+#   Scripts/check [--part <part>]… [--clean] [--per-target] [--record-signals]
+#
+# --part runs only that part (given again, those parts), as each of CI's jobs does; with
+# none, every part, in this order:
+#   root-unit             the root package's test targets, but for WrappaTests' fixtures
+#   root-build-fixtures   WrappaTests' BuildFixtureTests
+#   root-launch-fixtures  WrappaTests' LaunchFixtureTests, StoreFixtureTests and
+#                         HandlerFixtureTests
+#   cli                   the CLI package's tests
+#   lint                  the API docs, the docs' checks, swift format and swiftlint
+# and, only when named, disk-images: WineKit's tests of real disk images through hdiutil
+# (WRAPPA_TEST_DISK_IMAGES=1), which can wedge the Mac's attaches, so CI gives them a
+# fresh runner of their own.
 #
 # --record-signals records every SIGKILL and SIGTERM sent on the Mac while the tests run,
 # with who sent it (eslogger, as root through sudo), and at the end shows what was sent to
@@ -17,17 +29,30 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
+allParts=(root-unit root-build-fixtures root-launch-fixtures cli lint)
+optionalParts=(disk-images)
+parts=()
 clean=false
 perTarget=false
 recordSignals=false
-for argument in "$@"; do
-  case $argument in
+while (( $# )); do
+  case $1 in
+    --part)
+      if (( $# < 2 )) || (( ! ${${allParts}[(Ie)$2]} && ! ${optionalParts[(Ie)$2]} )); then
+        print -u2 "error: --part takes one of: $allParts $optionalParts"
+        exit 1
+      fi
+      parts+=($2)
+      shift ;;
     --clean) clean=true ;;
     --per-target) perTarget=true ;;
     --record-signals) recordSignals=true ;;
-    *) print -u2 "error: unknown option $argument"; exit 1 ;;
+    *) print -u2 "error: unknown option $1"; exit 1 ;;
   esac
+  shift
 done
+(( ${#parts} )) || parts=($allParts)
+runs() { (( ${parts[(Ie)$1]} )) }
 
 # Development uses Xcode's toolchain: Swift Testing has failed under the Command
 # Line Tools alone. wrappa's users need neither.
@@ -110,7 +135,7 @@ stopRecordingSignals() {
     fi
   done
 }
-if $recordSignals; then
+if $recordSignals && (( ${#${parts:#lint}} )); then
   trap stopRecordingSignals EXIT
   trap 'stopRecordingSignals; exit 130' INT TERM
   startRecordingSignals
@@ -123,41 +148,75 @@ fi
 testOutput=(cat)
 [[ -z $testLog ]] || testOutput=(tee -a $testLog)
 
-print "== root package: test"
-if $perTarget; then
+# WrappaTests' fixture suites, the slowest, each part's own; root-unit runs the rest.
+buildFixtures='BuildFixtureTests'
+launchFixtures='LaunchFixtureTests|StoreFixtureTests|HandlerFixtureTests'
+fixtureSuites="^WrappaTests\\.($buildFixtures|$launchFixtures)/"
+
+if runs root-unit || runs root-build-fixtures || runs root-launch-fixtures \
+  || runs disk-images; then
   swift build --build-tests $strict
-  for target in Tests/*Tests(/:t); do
-    print "== root package: test $target"
-    swift test $strict --skip-build --filter "^$target\\." 2>&1 | $testOutput
-  done
-else
-  swift test $strict 2>&1 | $testOutput
+fi
+if runs root-unit; then
+  if $perTarget; then
+    for target in Tests/*Tests(/:t); do
+      print "== root package: test $target"
+      swift test $strict --skip-build --filter "^$target\\." --skip $fixtureSuites 2>&1 \
+        | $testOutput
+    done
+  else
+    print "== root package: test"
+    swift test $strict --skip-build --skip $fixtureSuites 2>&1 | $testOutput
+  fi
+fi
+if runs root-build-fixtures; then
+  print "== root package: test $buildFixtures"
+  swift test $strict --skip-build --filter "^WrappaTests\\.($buildFixtures)/" 2>&1 \
+    | $testOutput
+fi
+if runs root-launch-fixtures; then
+  print "== root package: test $launchFixtures"
+  swift test $strict --skip-build --filter "^WrappaTests\\.($launchFixtures)/" 2>&1 \
+    | $testOutput
 fi
 
-print "== cli package: test"
-(cd cli && swift test $strictCLI 2>&1) | $testOutput
+if runs disk-images; then
+  # docs/implementation-notes.md § "Attaching disk images" - opt-in.
+  print "== root package: real disk images"
+  WRAPPA_TEST_DISK_IMAGES=1 swift test $strict --skip-build \
+    --filter '^WineKitTests\.DiskImageTests/' 2>&1 | $testOutput
+fi
+
+if runs cli; then
+  print "== cli package: test"
+  (cd cli && swift test $strictCLI 2>&1) | $testOutput
+fi
 stopRecordingSignals
 
-# docs/documentation-tooling.md § "Keeping it current" - DocC with --warnings-as-errors, and
-# each product's documentation coverage against its threshold.
-print "== api docs"
-Scripts/build-api-docs
+if runs lint; then
+  # docs/documentation-tooling.md § "Keeping it current" - DocC with --warnings-as-errors,
+  # and each product's documentation coverage against its threshold.
+  print "== api docs"
+  Scripts/build-api-docs
 
-# docs/writing-docs.md § "Kept out of published pages" - what a published page never holds.
-print "== docs"
-Scripts/check-docs --quiet
+  # docs/writing-docs.md § "Kept out of published pages" - what a published page never
+  # holds.
+  print "== docs"
+  Scripts/check-docs --quiet
 
-print "== swift format lint"
-swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests cli/Tools
+  print "== swift format lint"
+  swift format lint --strict --recursive --parallel Package.swift Sources Tests \
+    cli/Package.swift cli/Sources cli/Tests cli/Tools
 
-print "== swiftlint"
-if ! command -v swiftlint >/dev/null; then
-  print -u2 "error: swiftlint isn't installed: brew install swiftlint"
-  exit 1
+  print "== swiftlint"
+  if ! command -v swiftlint >/dev/null; then
+    print -u2 "error: swiftlint isn't installed: brew install swiftlint"
+    exit 1
+  fi
+  swiftlint lint --strict --quiet
 fi
-swiftlint lint --strict --quiet
 
 if $clean; then
   rm -rf .build cli/.build
 fi
-print "== all checks passed"
+print "== all checks passed: ${parts}"
