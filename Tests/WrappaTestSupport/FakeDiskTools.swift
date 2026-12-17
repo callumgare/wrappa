@@ -78,6 +78,10 @@ public final class FakeDiskTools {
 
   public var hdiutil: String { folder.appending(path: "hdiutil").path(percentEncoded: false) }
   public var diskutil: String { folder.appending(path: "diskutil").path(percentEncoded: false) }
+  /// An attach lock of their own, so a test never waits on a real image's attach.
+  public var attachLock: String {
+    folder.appending(path: "attach.lock").path(percentEncoded: false)
+  }
 
   var devicesFile: URL { folder.appending(path: "devices") }
 

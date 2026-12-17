@@ -57,7 +57,7 @@ public struct HDIUtilImaging: DiskImaging {
     defer { try? FileManager.default.removeItem(at: scratch) }
     try? FileManager.default.removeItem(at: image)
     do {
-      try DiskImages.withAttachLock {
+      try DiskImages.withAttachLock(at: tools.attachLock) {
         try DiskImages.make(
           [
             "create", "-quiet", "-srcfolder", folder.path(percentEncoded: false), "-fs", "APFS",
@@ -91,7 +91,7 @@ public struct HDIUtilImaging: DiskImaging {
     }
     options += ["-mountpoint", mountPoint.path(percentEncoded: false)]
     do {
-      _ = try DiskImages.withAttachLock {
+      _ = try DiskImages.withAttachLock(at: tools.attachLock) {
         try DiskImages.attach(image, options: options, tools: tools)
       }
     } catch let failure as DiskImages.Failure {
@@ -120,7 +120,7 @@ public struct HDIUtilImaging: DiskImaging {
       // An APFS image lists two whole devices, the image's and the container synthesized
       // on it: detaching the image's takes the container with it, so each is detached
       // only while it's still attached.
-      return try DiskImages.withAttachLock {
+      return try DiskImages.withAttachLock(at: tools.attachLock) {
         for device in devices where try DiskImages.isAttached(device: device, tools: tools) {
           DiskImages.detach(device, tools: tools)
         }

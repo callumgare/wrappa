@@ -20,7 +20,8 @@ import WrappaTestSupport
     root = try TemporaryFolder("winekit-detach")
     fake = try FakeDiskTools(in: root.url.appending(path: "tools", directoryHint: .isDirectory))
     imaging = HDIUtilImaging(
-      tools: DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil))
+      tools: DiskImages.Tools(
+        hdiutil: fake.hdiutil, diskutil: fake.diskutil, attachLock: fake.attachLock))
     mount = root.url.appending(path: "wine/com.example.drift/prefix", directoryHint: .isDirectory)
     image = root.url.appending(path: "Drift.app/Contents/SharedSupport/wine-prefix.dmg")
   }

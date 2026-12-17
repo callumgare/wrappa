@@ -76,7 +76,8 @@ import WrappaTestSupport
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)
-    let tools = DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil)
+    let tools = DiskImages.Tools(
+      hdiutil: fake.hdiutil, diskutil: fake.diskutil, attachLock: fake.attachLock)
     try fake.attach(
       device: "/dev/disk7", image: URL(fileURLWithPath: "/private/tmp/game.dmg"),
       mountPoint: URL(fileURLWithPath: "/private/tmp/game"))
@@ -104,7 +105,8 @@ import WrappaTestSupport
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)
-    let tools = DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil)
+    let tools = DiskImages.Tools(
+      hdiutil: fake.hdiutil, diskutil: fake.diskutil, attachLock: fake.attachLock)
     let mount = URL(fileURLWithPath: "/private/tmp/game")
     try fake.attach(
       device: "/dev/disk7", image: URL(fileURLWithPath: "/private/tmp/game.dmg"),

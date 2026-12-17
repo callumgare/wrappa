@@ -21,14 +21,20 @@ package enum DiskImages {
   /// finished (docs/implementation-notes.md § "Attaching disk images").
   package static let attachLock = "/tmp/wrappa-disk-image-attach.lock"
 
-  /// The programs used: macOS's own, or stand-ins a test gives.
+  /// The programs used, and the attach lock taken: macOS's own and the Mac's, or stand-ins
+  /// and a lock of its own a test gives, so a test never waits on a real image's attach.
   package struct Tools: Sendable, Equatable {
     package var hdiutil: String
     package var diskutil: String
+    package var attachLock: String
 
-    package init(hdiutil: String = "/usr/bin/hdiutil", diskutil: String = "/usr/sbin/diskutil") {
+    package init(
+      hdiutil: String = "/usr/bin/hdiutil", diskutil: String = "/usr/sbin/diskutil",
+      attachLock: String = DiskImages.attachLock
+    ) {
       self.hdiutil = hdiutil
       self.diskutil = diskutil
+      self.attachLock = attachLock
     }
 
     package static let system = Tools()
@@ -60,7 +66,9 @@ package enum DiskImages {
   /// Runs `body` holding the attach lock: one image at a time on the Mac, across
   /// processes, as several attaches at once can make diskarbitration lose a disk, and a
   /// detach whose unmount stalls, with an attach in that window, can latch it.
-  package static func withAttachLock<T>(_ body: () throws -> T) throws -> T {
+  package static func withAttachLock<T>(
+    at attachLock: String = attachLock, _ body: () throws -> T
+  ) throws -> T {
     // Never through a link: one planted at the lock's path mustn't have a file elsewhere
     // made or its mode changed.
     var descriptor = open(attachLock, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o666)
