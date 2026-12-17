@@ -1,0 +1,9 @@
+{
+  "errors": [
+    {
+      "check": "unknown-module",
+      "message": {"$matches": "there's no core module rossetta"},
+      "at": {"file": "app.wap", "line": 1}
+    }
+  ]
+}

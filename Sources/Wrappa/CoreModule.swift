@@ -44,17 +44,6 @@ public struct CoreModuleSource: Sendable {
     CoreModuleText(name: name, fileText: fileText, handlers: handlerSet)
   }
 
-  /// Why a core module can't be used: the program using wrappa doesn't include it
-  /// (docs/modules/overview.md § "Core modules").
-  package static func notIncluded(_ name: String) -> Problem {
-    let file = name.contains("/") || name.lowercased().hasSuffix(".wap")
-    return Problem(
-      check: "unknown-module",
-      message: "\(name) is a core module's name, and the program using wrappa doesn't include "
-        + "a core module \(name)" + (file ? ": a module's file is written ./\(name)" : ""),
-      location: nil)
-  }
-
   /// The modules given and every one they bring, each once, by name, in lower case.
   package static func included(_ modules: [any CoreModule.Type]) -> [String: CoreModuleSource] {
     var found: [String: CoreModuleSource] = [:]

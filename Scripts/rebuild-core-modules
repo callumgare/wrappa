@@ -27,6 +27,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 table_file=Sources/WrappaCoreModules/CoreModuleTable.swift
+names_file=Sources/WrappaPlanner/Modules/CoreModuleNames.swift
 
 # A folder list's hash: each file's path and contents, sorted by path. Dotfiles are left
 # out (.DS_Store), and $skip, a file this script writes from what's hashed already.
@@ -127,8 +128,8 @@ embed() {
 # Writes the generated files into a folder: the table and each module's type.
 generate() {
   local out=$1 folder name type handlers revision sources debug file uses use hashes embedded into used
-  local -a table_imports table_sets
-  mkdir -p $out/${table_file:h}
+  local -a table_imports table_sets core_names debug_names
+  mkdir -p $out/${table_file:h} $out/${names_file:h}
   for folder in Modules/*(N/) Tests/CoreModules/*(N/); do
     name=${folder:t}
     type=$(type_name $name)
@@ -156,6 +157,7 @@ generate() {
     uses=(${(f)"$(uses_of $file)"})
     debug=false
     [[ $folder == Tests/* ]] && debug=true
+    if $debug; then debug_names+=($name); else core_names+=($name); fi
     $debug && (( ${#uses} > 0 )) && fail "$folder: a module only tests have uses no other"
     local handler_module=${handlers:t}
     local set="CoreHandlerSet(
@@ -235,6 +237,24 @@ generate() {
     print -r -- "  }"
     print -r -- "}"
   } >$out/$table_file
+  {
+    print -r -- "// Written by Scripts/rebuild-core-modules. Don't edit."
+    print
+    print -r -- "/// Every core module's name this wrappa has, whether or not the program using wrappa"
+    print -r -- "/// includes it: a \`USE\` of any other bare name is of no core module"
+    print -r -- "/// (docs/modules/overview.md § \"Importing\")."
+    print -r -- "package enum CoreModuleNames {"
+    print -r -- "  package static var all: Set<String> {"
+    print -r -- "    var names: Set<String> = [${(j:, :)${(@qqq)core_names}}]"
+    if (( ${#debug_names} > 0 )); then
+      print -r -- "    #if DEBUG"
+      print -r -- "      names.formUnion([${(j:, :)${(@qqq)debug_names}}])"
+      print -r -- "    #endif"
+    fi
+    print -r -- "    return names"
+    print -r -- "  }"
+    print -r -- "}"
+  } >$out/$names_file
 }
 
 # The files it writes, as paths from the repository's root.

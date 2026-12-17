@@ -148,11 +148,10 @@ public struct Modules: Sendable {
     let (file, access): (URL, BuildRequest.Access)
     switch module {
     case .core(let name):
-      // docs/modules/overview.md § "Core modules" - one the program using wrappa doesn't
-      // include fails, saying so, as a USE of it does (and, for what looks like a file, how
-      // a file is written).
+      // docs/cli.md § "wrappa module" - a bare name that isn't a core module this wrappa
+      // has fails as USE fails; one the program using wrappa doesn't include, saying so.
       guard let source = wrappa.configuration.includedCoreModules[name.lowercased()] else {
-        throw WrappaError.problems([CoreModuleSource.notIncluded(name)])
+        throw WrappaError.problems([CoreModuleNames.notImported(name, at: nil)])
       }
       (file, access) = (source.text.url, .init())
     case .path(let url, let given):

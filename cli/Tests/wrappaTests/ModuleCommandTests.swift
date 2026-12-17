@@ -219,7 +219,7 @@ import Testing
     let ran = try runWrappa(["module", "steam", "audit", "--format", "json"], in: nil)
     #expect(ran.status == 1)
     #expect(
-      ran.errorOutput.contains("doesn't include a core module steam"), "\(ran.errorOutput)")
+      ran.errorOutput.contains("there's no core module steam"), "\(ran.errorOutput)")
   }
 
   /// The CLI ships every core module: a `.wap` file using rosetta lints clean.

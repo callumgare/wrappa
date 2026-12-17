@@ -1,0 +1,4 @@
+USE rossetta
+APP --default-id=com.example.no-such-core-module
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

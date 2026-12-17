@@ -239,14 +239,7 @@ struct Program {
       return nil
     }
     guard let module = cores[name.lowercased()] else {
-      let file = name.contains("/") || name.lowercased().hasSuffix(".wap")
-      problems.append(
-        Problem(
-          check: "unknown-module",
-          message: "\(name) is a core module's name, and the program using wrappa doesn't "
-            + "include a core module \(name)"
-            + (file ? ": a module's file is written ./\(name)" : ""),
-          location: word.location))
+      problems.append(CoreModuleNames.notImported(name, at: word.location))
       return nil
     }
     let url = module.url

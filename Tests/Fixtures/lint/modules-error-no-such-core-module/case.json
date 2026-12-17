@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing\" - anything else is a core module's name; so is USE modules/wine.wap, which fails, as there's no core module of that name"
+  ],
+  "about": "A misspelt core module's name fails unknown-module saying there's no core module of that name, not that the program using wrappa doesn't include it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}
