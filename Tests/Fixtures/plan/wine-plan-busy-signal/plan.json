@@ -1,1 +1,4 @@
-{"stages": [{}, {"name": "game"}]}
+{
+  "stages": [{}, {"name": "game"}],
+  "signals": [{"name": "installer-busy", "schema": {"properties": {}, "required": [], "type": "object"}}]
+}

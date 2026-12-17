@@ -1,3 +1,4 @@
 #!/bin/sh
 mkdir -p Resources
 echo a > Resources/a.txt
+echo tool-a ran

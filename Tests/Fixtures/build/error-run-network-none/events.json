@@ -1,0 +1,13 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "output",
+        "stream": "stderr",
+        "line": {
+          "$matches": "^curl: \\(7\\) Failed to connect to 127\\.0\\.0\\.1 "
+        }
+      }
+    ]
+  }
+]

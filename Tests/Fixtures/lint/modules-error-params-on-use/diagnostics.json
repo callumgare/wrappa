@@ -1,5 +1,33 @@
-{"errors": [
-  {"check": "missing-option", "at": {"file": "app.wap", "line": 1}},
-  {"check": "unknown-option", "at": {"file": "app.wap", "line": 2}},
-  {"check": "module-values-differ", "at": {"file": "app.wap", "line": 4}}
-]}
+{
+  "errors": [
+    {
+      "check": "missing-option",
+      "at": {
+        "file": "app.wap",
+        "line": 1
+      }
+    },
+    {
+      "check": "unknown-option",
+      "at": {
+        "file": "app.wap",
+        "line": 2
+      }
+    },
+    {
+      "check": "module-values-differ",
+      "at": {
+        "file": "app.wap",
+        "line": 4
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "module-under-two-names",
+      "at": {
+        "line": 4
+      }
+    }
+  ]
+}

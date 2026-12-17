@@ -247,13 +247,43 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
           .start()
       }
     }
-    // Let the second open the file and wait on it, then remove the file while it's held.
-    try await Task.sleep(for: .milliseconds(200))
+    // Once the second has opened the file (two descriptors on it, the first's and its
+    // own) and waits on it, remove the file while it's held.
+    var info = stat()
+    #expect(stat(path, &info) == 0)
+    let inode = info.st_ino
+    try await waitUntil("the second lock has opened the file") {
+      Self.descriptors(on: inode) >= 2
+    }
     unlink(path)
     first.release()
     let second = try #require(try await waiting.value)
     // Held on the file at the path: a third can't take it.
     #expect(try store.lock("k", exclusive: true, wait: false) == nil)
     second.release()
+  }
+
+  /// How many of this process's descriptors are open on the file with `inode`.
+  static func descriptors(on inode: UInt64) -> Int {
+    let me = getpid()
+    let size = proc_pidinfo(me, PROC_PIDLISTFDS, 0, nil, 0)
+    guard size > 0 else { return 0 }
+    var fds = [proc_fdinfo](
+      repeating: proc_fdinfo(), count: Int(size) / MemoryLayout<proc_fdinfo>.stride + 16)
+    let filled = fds.withUnsafeMutableBytes {
+      proc_pidinfo(me, PROC_PIDLISTFDS, 0, $0.baseAddress, Int32($0.count))
+    }
+    var count = 0
+    for fd in fds.prefix(Int(filled) / MemoryLayout<proc_fdinfo>.stride)
+    where fd.proc_fdtype == UInt32(PROX_FDTYPE_VNODE) {
+      var vnode = vnode_fdinfowithpath()
+      let wanted = Int32(MemoryLayout<vnode_fdinfowithpath>.size)
+      if proc_pidfdinfo(me, fd.proc_fd, PROC_PIDFDVNODEPATHINFO, &vnode, wanted) == wanted,
+        vnode.pvip.vip_vi.vi_stat.vst_ino == inode
+      {
+        count += 1
+      }
+    }
+    return count
   }
 }

@@ -17,9 +17,8 @@ import WrappaTestSupport
     var found: [Manifest] = []
     for parent in ["Modules", "Tests/CoreModules"] {
       let folder = Repo.root.appending(path: parent)
-      let names =
-        (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)))
-        ?? []
+      let names = try FileManager.default.contentsOfDirectory(
+        atPath: folder.path(percentEncoded: false))
       for name in names.sorted() where !name.hasPrefix(".") {
         let data = try Data(contentsOf: folder.appending(path: "\(name)/module.json"))
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -78,7 +77,9 @@ import WrappaTestSupport
   /// `Wrappa<Name>Handlers`, under `Sources/`.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
   @Test func aShippedModulesHandlersAreItsNamedTarget() throws {
-    for manifest in try Self.manifests() where manifest.folder.hasPrefix("Modules/") {
+    let shipped = try Self.manifests().filter { $0.folder.hasPrefix("Modules/") }
+    #expect(shipped.contains { $0.name == "wine" })
+    for manifest in shipped {
       let type = manifest.name.split(separator: "-").map {
         $0.prefix(1).uppercased() + $0.dropFirst()
       }

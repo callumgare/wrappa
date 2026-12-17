@@ -1,0 +1,18 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "output",
+        "stream": "stdout",
+        "line": "tool-a ran"
+      },
+      {
+        "kind": "output",
+        "stream": "stderr",
+        "line": {
+          "$matches": "tool-b: command not found$"
+        }
+      }
+    ]
+  }
+]

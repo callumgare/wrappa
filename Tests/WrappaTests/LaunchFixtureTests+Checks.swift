@@ -28,22 +28,26 @@ extension LaunchFixtureRun {
       ).replacing(placeholders)
       try compare(expected, result: result, logLines: logLines, context: context)
     }
-    checkAfter()
+    let ended = checkAfter()
     checkRealHome(bundleID(app))
-    checkHandlersAndDownloads(expectedFiles: try? fixture.expectedJSON("result.json"))
+    checkHandlersAndDownloads(
+      expectedFiles: try? fixture.expectedJSON("result.json"), ended: ended)
   }
 
   /// For a case with handlers, no process is left from the case's folder or its app (any
   /// found is killed); the server got the requests `requests.json` lists; and a download the
   /// case expects in its own download cache (`$WORK/shared-downloads/<hex>`) never
   /// reached the Mac's real one.
-  func checkHandlersAndDownloads(expectedFiles: WrappaTestSupport.JSONValue?) {
+  /// `ended`, the processes `after` killed, aren't leftovers: a `SIGKILL` isn't waited for.
+  func checkHandlersAndDownloads(
+    expectedFiles: WrappaTestSupport.JSONValue?, ended: Set<pid_t> = []
+  ) {
     // Only a case with handlers: another may leave what its own `after` checks and the
     // runner ends (a helper holding a lock).
     let registers =
       (try? fixture.text("app.wap"))?.lowercased().contains("register ") ?? false
     if info["rules-script"] != nil || registers {
-      let left = leftovers(of: work)
+      let left = leftovers(of: work).filter { !ended.contains($0) }
       killLeftovers(of: work)
       #expect(left.isEmpty, "processes left running from \(work.path): \(left)")
     }
@@ -145,17 +149,22 @@ extension LaunchFixtureRun {
 
   /// `after`'s `running` tags (each must be running: one nothing the launch does may end,
   /// killed once it's checked), `not-running` tags (any found killed) and `absent` paths.
-  func checkAfter() {
+  ///
+  /// - Returns: the processes it killed, which may not have ended yet.
+  @discardableResult func checkAfter() -> Set<pid_t> {
+    var killed: Set<pid_t> = []
     let after = info["after"]
     if case .array(let tags)? = after?["running"] {
       for case .string(let tag) in tags {
         let pids = killTagged(tag)
+        killed.formUnion(pids)
         #expect(!pids.isEmpty, "no process tagged \(tag) is running: it was ended")
       }
     }
     if case .array(let tags)? = after?["not-running"] {
       for case .string(let tag) in tags {
         let pids = killTagged(tag)
+        killed.formUnion(pids)
         #expect(pids.isEmpty, "a process tagged \(tag) was still running: \(pids)")
       }
     }
@@ -164,6 +173,7 @@ extension LaunchFixtureRun {
         #expect(!FileManager.default.fileExists(atPath: path), "\(path) is there")
       }
     }
+    return killed
   }
 
   /// Nothing reached the real home: the launcher took `HOME` from its environment.

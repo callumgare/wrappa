@@ -210,7 +210,12 @@ import WrappaTestSupport
     #expect(started == true)
     work.cancel()
     let outcome = await finishing(within: .seconds(30)) { try await work.value }
-    #expect(outcome != nil)
+    // Ended, and by the cancelling: not done as if nothing happened.
+    guard case .failure(let error)? = outcome else {
+      Issue.record("the step's work wasn't cancelled: \(String(describing: outcome))")
+      return
+    }
+    #expect(error is CancellationError, "\(error)")
     #expect(marks.all == ["call 0 started", "call 0 cancelled"])
   }
 

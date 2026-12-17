@@ -4,5 +4,8 @@
     "at": {
       "line": 3
     }
-  }
+  },
+  "message-contains": [
+    "exited (status 4) with its execute request unanswered"
+  ]
 }

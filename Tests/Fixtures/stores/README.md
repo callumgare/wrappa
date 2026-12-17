@@ -10,7 +10,10 @@ temporary folder; `$CASE_DIR` and `$HELPER` are as elsewhere.
 A case's `case.json` has either a `request`, as `build/`'s (plus
 `"lock-wait": "<duration>"`, `BuildRequest.lockWait`), and the case builds
 the app into a temporary folder; or a `command`, `{"store": [<args>…]}`,
-which runs `wrappa store <args>…` against the same roots.
+which does what `wrappa store <args>…` does, against the same roots, through
+the library calls the CLI makes: `list --format json` or `remove`. Its
+`exit` is 0 when the call succeeded and 1 when it failed; the CLI's own
+command line and exit codes are tested in `cli/`.
 
 Before the command:
 

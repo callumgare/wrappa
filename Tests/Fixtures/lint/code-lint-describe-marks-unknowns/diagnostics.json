@@ -1,1 +1,20 @@
-{"errors": [], "unchecked": [{"keyword": "PATCH", "at": {"file": "app.wap", "line": 6}}]}
+{
+  "errors": [],
+  "unchecked": [
+    {
+      "keyword": "PATCH",
+      "at": {
+        "file": "app.wap",
+        "line": 6
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 4
+      }
+    }
+  ]
+}

@@ -1,1 +1,11 @@
-{"code": "step-failed"}
+{
+  "code": "step-failed",
+  "statement": {
+    "at": {
+      "line": 5
+    }
+  },
+  "message-contains": [
+    "leads out of the app, through a link"
+  ]
+}

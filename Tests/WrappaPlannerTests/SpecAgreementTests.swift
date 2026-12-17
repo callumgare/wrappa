@@ -33,6 +33,23 @@ import WrappaTestSupport
     Set(keyword.forms.flatMap(\.slots).filter { $0.role == .option }.map(\.name))
   }
 
+  /// Whether `text` writes `--<option>` as a whole option: `--key` isn't `--key-file`.
+  static func mentions(_ text: String, _ option: String) -> Bool {
+    var rest = text[...]
+    while let found = rest.range(of: "--\(option)") {
+      let next = rest[found.upperBound...].first
+      if !(next.map { $0.isLetter || $0.isNumber || $0 == "-" } ?? false) { return true }
+      rest = rest[found.upperBound...]
+    }
+    return false
+  }
+
+  @Test func mentionsAWholeOptionOnly() {
+    #expect(Self.mentions("RUN --key-file=a", "key") == false)
+    #expect(Self.mentions("RUN --key-file=a --key=b", "key"))
+    #expect(Self.mentions("`--key`", "key"))
+  }
+
   @Test func everyOptionTheParserTakesIsDocumented() throws {
     let types = try String(
       contentsOf: Repo.docs.appending(path: "wrapp/types.md"), encoding: .utf8)
@@ -40,7 +57,7 @@ import WrappaTestSupport
       for option in Self.options(keyword).sorted() {
         let documented =
           Self.kindCompanions.contains(option)
-          ? types.contains("--\(option)") : section.text.contains("--\(option)")
+          ? Self.mentions(types, option) : Self.mentions(section.text, option)
         #expect(documented, "\(keyword.name)'s --\(option) isn't in § \"\(section.heading)\"")
       }
     }

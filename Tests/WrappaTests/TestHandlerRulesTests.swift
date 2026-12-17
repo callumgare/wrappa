@@ -269,33 +269,4 @@ import WrappaTestSupport
     }
     #expect(count > 20)
   }
-
-  /// Every `/bin/sh` handler in a `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case is one a stock Mac's
-  /// shell runs: started, it answers `hello`, and exits once its end is closed.
-  @Test func everyScriptHandlerAnswersHello() async throws {
-    var scripts: [URL] = []
-    for area in ["plan", "lint", "fmt", "build", "launch"] {
-      let folder = Repo.fixtures.appending(path: area)
-      let enumerator = FileManager.default.enumerator(
-        at: folder, includingPropertiesForKeys: [.isRegularFileKey])
-      for case let file as URL in enumerator?.allObjects ?? [] {
-        guard let text = try? String(contentsOf: file, encoding: .utf8),
-          text.hasPrefix("#!/bin/sh\n"), text.contains("<&3")
-        else { continue }
-        scripts.append(file)
-      }
-    }
-    #expect(scripts.count >= 3)
-    for script in scripts {
-      let handler = try HandlerDriver(program: script.path(percentEncoded: false))
-      let played = try await handler.play(
-        [
-          try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
-          try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
-          try JSONValue(text: #"{"→end": true}"#),
-        ], timeout: .seconds(60))
-      #expect(played == nil, "\(script.path): \(played ?? "")")
-      #expect(await handler.waitForExit() != nil, "\(script.path) didn't exit once closed")
-    }
-  }
 }

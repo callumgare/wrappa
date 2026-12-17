@@ -9,13 +9,20 @@ import Testing
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent().appending(path: "Tests/Fixtures/hash", directoryHint: .isDirectory)
 
+  /// Every case; a folder that can't be read fails, rather than giving no cases.
   static var cases: [String] {
-    ((try? FileManager.default.contentsOfDirectory(atPath: fixtures.path(percentEncoded: false)))
-      ?? []).sorted()
+    get throws {
+      try FileManager.default.contentsOfDirectory(atPath: fixtures.path(percentEncoded: false))
+        .filter { !$0.hasPrefix(".") }.sorted()
+    }
+  }
+
+  @Test func theCasesAreFound() throws {
+    #expect(try Self.cases.count > 10)
   }
 
   /// @see docs/cli.md § "wrappa hash"
-  @Test(arguments: cases)
+  @Test(arguments: try cases)
   func printsTheChecksum(name: String) async throws {
     let folder = Self.fixtures.appending(path: name)
     let root = FileManager.default.temporaryDirectory

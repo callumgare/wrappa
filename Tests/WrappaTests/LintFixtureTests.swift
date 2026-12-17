@@ -26,8 +26,16 @@ import WrappaTestSupport
       "warnings": .array(report.warnings.map(Self.diagnostic)),
       "unchecked": .array(report.unchecked.map(Self.diagnostic)),
     ])
-    let difference = JSONSubset.difference(
-      expected: try fixture.expectedJSON("diagnostics.json"), actual: actual)
+    // A list left out is empty: a clean case gives no warning, and each case lists what
+    // lint couldn't check (Tests/Fixtures/README.md, under "`lint/`").
+    guard case .object(var expected) = try fixture.expectedJSON("diagnostics.json") else {
+      Issue.record("diagnostics.json isn't an object")
+      return
+    }
+    for key in ["errors", "warnings", "unchecked"] where expected[key] == nil {
+      expected[key] = .array([])
+    }
+    let difference = JSONSubset.difference(expected: .object(expected), actual: actual)
     #expect(difference == nil, "\(difference!)\nlint: \(actual)")
     if handlers.any { try handlers.check() }
   }

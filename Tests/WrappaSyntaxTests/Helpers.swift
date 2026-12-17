@@ -48,12 +48,19 @@ func parse(_ text: String) -> SyntaxTree {
   Parser.parse(text, file: "app.wap", signatures: TestSignatures())
 }
 
-/// The only node of a one-line file, which must parse without problems.
-func node(_ text: String) -> Node {
+/// The only node of a one-line file, which must parse without problems. Required, not
+/// indexed: a parser that gives no node fails the test, not the whole test process.
+func node(_ text: String) throws -> Node {
   let tree = parse(text)
   #expect(tree.problems == [])
   #expect(tree.nodes.count == 1)
-  return tree.nodes[0]
+  return try #require(tree.nodes.first)
+}
+
+extension Array {
+  /// The element at `index`, or nil past the end: for `try #require`, so a parser that
+  /// gives too few nodes fails the test rather than trapping.
+  subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
 /// The problems' checks, in order.

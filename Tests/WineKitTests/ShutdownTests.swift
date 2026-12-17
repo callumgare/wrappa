@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Testing
+import WrappaTestSupport
 
 @testable import WineKit
 
@@ -192,10 +193,16 @@ import Testing
     kill(longer, SIGKILL)
   }
 
-  @Test func sumsTheCPUTimeOfWinesPrograms() throws {
+  @Test func sumsTheCPUTimeOfWinesPrograms() async throws {
     let wine = try FakeWine()
-    try wine.startProgram("game.exe")
-    #expect(WineProcesses(wine.installation).cpuTime() >= 0)
-    #expect(WineProcesses.cpuTime(of: getpid()) ?? 0 > 0)
+    let game = try wine.startProgram("game.exe")
+    let processes = WineProcesses(wine.installation)
+    // Found once it runs as Wine's: it has used some CPU time starting.
+    try await waitUntil("the game is one of Wine's processes") {
+      processes.cpuTimes()[game] != nil
+    }
+    let own = try #require(WineProcesses.cpuTime(of: game))
+    #expect(own > 0)
+    #expect(processes.cpuTime() >= own)
   }
 }

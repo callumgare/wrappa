@@ -1,1 +1,12 @@
-{"code": "step-failed"}
+{
+  "code": "step-failed",
+  "statement": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "WAIT failed",
+    "exited with status 1"
+  ]
+}

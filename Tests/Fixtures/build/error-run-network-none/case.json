@@ -3,7 +3,20 @@
     "docs/wrapp/instructions.md § \"RUN\"",
     "docs/isolation.md § \"RUN's sandbox\""
   ],
-  "about": "Without --network=default, a RUN may not reach the network, so a request fails the step.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+  "about": "Without --network=default, a RUN may not reach the network, even the local test server: the server gets no request, and curl's failure fails the step.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "server": {
+    "routes": {}
+  }
 }

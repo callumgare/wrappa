@@ -248,8 +248,8 @@ gives it.
   - **the folder of each program the step uses**, and of its interpreter,
     where the search path has it, so the shell finds the program: the
     folder it was found in (`/opt/homebrew/bin`), not its real one. Only
-    that program is allowed: another in its folder is still refused, as
-    "Operation not permitted".
+    that program is allowed: another in its folder is still refused, hidden
+    from the step, so the shell reports it not found.
 - **An `xcrun` stub's program goes just before the stub**: the developer
   folder's `usr/bin/` (or its toolchain's) is put just before the folder
   the stub was found in, so the shell runs the developer folder's program,
@@ -300,7 +300,8 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
   entitlements are fixed when a program is signed, not given a profile for
   each step
   ([implementation-notes.md § "Risks the spec review found"](implementation-notes.md#risks-the-spec-review-found)).
-- **A denial looks like the program failing**: "Operation not permitted".
+- **A denial looks like the program failing**: "Operation not permitted", or,
+  for a program the step doesn't use, the shell not finding it.
 
 ## Executable handlers' sandbox
 

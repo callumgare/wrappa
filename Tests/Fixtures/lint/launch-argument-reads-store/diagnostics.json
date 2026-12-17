@@ -1,5 +1,30 @@
-{"errors": [
-  {"check": "known-when-reached", "at": {"line": 4}},
-  {"check": "known-when-reached", "at": {"line": 5}},
-  {"check": "known-when-reached", "at": {"line": 6}}
-]}
+{
+  "errors": [
+    {
+      "check": "known-when-reached",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "known-when-reached",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "known-when-reached",
+      "at": {
+        "line": 6
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "store-no-key",
+      "at": {
+        "line": 2
+      }
+    }
+  ]
+}

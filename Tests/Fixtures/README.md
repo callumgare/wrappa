@@ -17,6 +17,9 @@ Each case has a `case.json`:
 - `cites` lists the requirements the case tests. It's empty only for a case
   testing something the docs don't state.
 - `mac` gives the Mac a case is planned for, so the case passes on any Mac.
+- Any other key is one its area's runner reads, as below; `FixtureFormatTests`
+  lists them by area and fails a case with another, so a misspelt key can't
+  turn a check off unseen. A runner that learns a key adds it there.
 
 An expected JSON file states only what its case is about, and is compared as a
 subset of the output (`JSONSubset`): other keys are ignored, arrays match by
@@ -47,7 +50,8 @@ An `app.wap` and what it reads, and a `case.json` with a `request` as
   compared by its format (XML or binary, as the expected file is) and its
   typed contents: an integer never equals a real, nor a boolean `1`.
 - `error.json`: instead, the build must fail with this error, as a subset
-  (`{"code": "step-failed"}`). `"message-contains": ["…"]` lists texts its
+  (`{"code": "step-failed"}`). A `step-failed` one also has
+  `message-contains`, as any failing step would meet the code alone (`FixtureFormatTests` checks). `"message-contains": ["…"]` lists texts its
   message, or one of its problems', must hold: what the spec says a failure
   names; `"message-lacks"`, texts none of them may hold. `plan/`'s `error.json` takes it too. A `download-failed` error has
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
@@ -953,9 +957,9 @@ and `diagnostics.json`, what `wrappa lint` reports:
 ```
 
 Compared as a subset, so arrays are exact: every error is listed, in line
-order, as the report orders them. `warnings` left out isn't compared, nor is
-`unchecked`, the uses lint couldn't check (`LintReport.unchecked`), each
-`{"keyword", "reason", "at"}`. A case whose `.wap` file registers a handler is
+order, as the report orders them. A list left out is empty: `errors`,
+`warnings`, and `unchecked`, the uses lint couldn't check
+(`LintReport.unchecked`), each `{"keyword", "reason", "at"}`. A case whose `.wap` file registers a handler is
 under "Handlers in a `.wap` file", above.
 
 ## `fmt/`

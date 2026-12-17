@@ -134,14 +134,24 @@ import WrappaTestSupport
     #expect(count > 0)
   }
 
-  /// Every `/bin/sh` handler in `handlers/` is one a stock Mac's shell runs: started, it
+  /// Every `/bin/sh` handler in a fixture case (`handlers/`, or a `plan/`, `lint/`,
+  /// `fmt/`, `build/` or `launch/` case's) is one a stock Mac's shell runs: started, it
   /// answers `hello`, and exits once its end of descriptor 3 is closed.
-  @Test func everyScriptHandlerAnswersHello() async throws {
-    let scripts = try Self.fixtureFiles { _ in true }.filter { file in
-      guard let text = try? String(contentsOf: file, encoding: .utf8) else { return false }
-      return text.hasPrefix("#!/bin/sh\n") || text.hasPrefix("#!/usr/bin/env sh\n")
+  @Test(arguments: ["handlers", "plan", "lint", "fmt", "build", "launch"])
+  func everyScriptHandlerAnswersHello(area: String) async throws {
+    let enumerator = FileManager.default.enumerator(
+      at: Repo.fixtures.appending(path: area), includingPropertiesForKeys: [.isRegularFileKey])
+    let scripts = (enumerator?.compactMap { $0 as? URL } ?? []).filter { file in
+      guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+        let text = try? String(contentsOf: file, encoding: .utf8)
+      else { return false }
+      // Outside `handlers/`, a script that speaks the protocol (another may be a RUN's).
+      return (text.hasPrefix("#!/bin/sh\n") || text.hasPrefix("#!/usr/bin/env sh\n"))
+        && (area == "handlers" || text.contains("<&3"))
     }
-    #expect(scripts.count > 10)
+    // `fmt/` and `launch/` have none yet; one added there is checked too.
+    let fewest = ["handlers": 10, "plan": 1, "lint": 1, "build": 1][area] ?? 0
+    #expect(scripts.count >= fewest)
     for script in scripts {
       let handler = try HandlerDriver(program: script.path(percentEncoded: false))
       let played = try await handler.play(

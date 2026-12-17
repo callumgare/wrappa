@@ -1,6 +1,60 @@
-{"errors": [
-  {"check": "wrong-kind", "at": {"line": 1}},
-  {"check": "wrong-kind", "at": {"line": 2}},
-  {"check": "wrong-kind", "at": {"line": 3}},
-  {"check": "wrong-kind", "at": {"line": 4}}
-]}
+{
+  "errors": [
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 1
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 2
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 4
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 1
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 2
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 5
+      }
+    }
+  ]
+}

@@ -1,10 +1,102 @@
-{"errors": [
-  {"check": "wrong-kind", "at": {"line": 1}},
-  {"check": "wrong-kind", "at": {"line": 2}},
-  {"check": "wrong-kind", "at": {"line": 3}},
-  {"check": "wrong-kind", "at": {"line": 4}},
-  {"check": "wrong-kind", "at": {"line": 5}},
-  {"check": "wrong-kind", "at": {"line": 6}},
-  {"check": "wrong-kind", "at": {"line": 7}},
-  {"check": "wrong-kind", "at": {"line": 8}}
-]}
+{
+  "errors": [
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 1
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 2
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 6
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 7
+      }
+    },
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 8
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 1
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 2
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 6
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 7
+      }
+    },
+    {
+      "check": "unused-declaration",
+      "at": {
+        "line": 8
+      }
+    }
+  ]
+}

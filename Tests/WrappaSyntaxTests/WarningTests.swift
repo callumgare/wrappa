@@ -6,7 +6,7 @@ import WrappaSyntax
 /// @see docs/cli.md § "What it checks"
 @Suite struct WarningTests {
   /// @see docs/wrapp/syntax.md § "Words and quoting"
-  @Test func aBackslashEndingAWordWarns() {
+  @Test func aBackslashEndingAWordWarns() throws {
     let tree = parse(#"ADD setup.exe C:\Games\Drift\"#)
     #expect(tree.problems == [])
     #expect(tree.warnings.map(\.check) == ["backslash-ends-word"])
@@ -16,7 +16,7 @@ import WrappaSyntax
   }
 
   /// @see docs/wrapp/syntax.md § "A raw command"
-  @Test func aLowerCaseAsEndingARawCommandWarns() {
+  @Test func aLowerCaseAsEndingARawCommandWarns() throws {
     let tree = parse("START say Save as draft")
     #expect(tree.nodes.first?.asName?.text == "draft")
     #expect(tree.warnings.map(\.check) == ["lowercase-as"])
@@ -28,7 +28,7 @@ import WrappaSyntax
 
 /// @see docs/wrapp/blocks-and-scope.md § "Plain blocks"
 @Suite struct ClosingLineTests {
-  @Test func elseIfAfterATryClosesNothing() {
+  @Test func elseIfAfterATryClosesNothing() throws {
     let tree = parse("TRY\n  ADD a\nELSE IF x\n  ADD b\nEND")
     #expect(tree.problems.map(\.check) == ["unexpected-end"])
     #expect(tree.problems.first?.location == location(3, 1))
@@ -36,7 +36,7 @@ import WrappaSyntax
     #expect(tree.nodes.first?.branches == [])
   }
 
-  @Test func elseClosesATrysBranch() {
+  @Test func elseClosesATrysBranch() throws {
     let tree = parse("TRY\n  ADD a\nELSE\n  ADD b\nEND")
     #expect(tree.problems == [])
     #expect(tree.nodes.first?.branches.map(\.keyword) == ["ELSE"])
@@ -44,10 +44,10 @@ import WrappaSyntax
 }
 
 /// @see docs/wrapp/syntax.md § "After `=`" - a FOR's list is an expression
-@Test func aForsNameAndInComeBeforeItsList() {
+@Test func aForsNameAndInComeBeforeItsList() throws {
   let tree = parse("FOR size IN [640, 800]\nEND")
   #expect(tree.problems == [])
-  let node = tree.nodes[0]
+  let node = try #require(tree.nodes[safe: 0])
   #expect(words(node) == ["size", "IN"])
   #expect(node.expression?.text == "[640, 800]")
 }

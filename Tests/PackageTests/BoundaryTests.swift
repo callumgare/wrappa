@@ -33,16 +33,18 @@ import WrappaTestSupport
     #expect(package.closure(of: "WrappaValues") == ["WrappaValues", "WrappaExtensionKit"])
   }
 
-  /// AppKit stays in the launcher's own target: the launch's logic, what runs steps and the
-  /// values beside them never import it, so they're tested without windows.
+  /// AppKit stays in the launcher's own target and `WineHostKit`: the launch's logic, what
+  /// runs steps and the values beside them never import it, so they're tested without
+  /// windows. Every other target in `Sources/` is checked, so a new one is too.
   @Test func onlyTheLauncherTargetMayUseAppKit() async throws {
     let package = try await DescribedPackage.root.value
-    for target in [
-      "WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime", "WrappaCoreModules",
-      "RosettaKit", "WrappaRosettaHandlers", "WrappaRosetta", "WineKit", "DiskImages",
-    ] {
-      let folder = Repo.root.appending(path: try #require(package.paths[target]))
-      for file in try swiftFiles(in: folder) {
+    let checked = package.paths.filter { name, path in
+      path.hasPrefix("Sources/") && !["wrappa-launcher", "WineHostKit"].contains(name)
+    }
+    #expect(checked.count > 10, "\(checked.keys.sorted())")
+    for (target, path) in checked.sorted(by: { $0.key < $1.key }) {
+      // A C target has no Swift.
+      for file in try swiftFiles(in: Repo.root.appending(path: path), allowingNone: true) {
         let modules = importedModules(in: try String(contentsOf: file, encoding: .utf8))
         // Cocoa and SwiftUI bring AppKit with them.
         for framework in ["AppKit", "Cocoa", "SwiftUI"] {
@@ -309,10 +311,15 @@ func importedModules(in source: String) -> [String] {
   return modules
 }
 
-func swiftFiles(in folder: URL) throws -> [URL] {
+func swiftFiles(in folder: URL, allowingNone: Bool = false) throws -> [URL] {
   guard
     let enumerator = FileManager.default.enumerator(
       at: folder, includingPropertiesForKeys: nil)
-  else { return [] }
-  return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+  else { throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: folder.path]) }
+  let files = enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+  // A check over no files would pass whatever they held.
+  if files.isEmpty && !allowingNone {
+    throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: folder.path])
+  }
+  return files
 }

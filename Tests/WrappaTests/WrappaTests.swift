@@ -3,8 +3,6 @@ import Testing
 
 @testable import Wrappa
 
-@Test func targetBuilds() {}
-
 /// @see docs/wrapp/value-expressions.md § "The Mac" - platform.arch is the Mac's own
 /// architecture, not the process's
 @Test func theMacABuildReadsIsTheKernelsNotTheBuildsArchitecture() {

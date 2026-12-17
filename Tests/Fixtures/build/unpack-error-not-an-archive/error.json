@@ -1,3 +1,12 @@
 {
-  "code": "step-failed"
+  "code": "step-failed",
+  "statement": {
+    "at": {
+      "line": 2
+    }
+  },
+  "message-contains": [
+    "notes.txt isn't an archive",
+    "nothing can unpack it"
+  ]
 }

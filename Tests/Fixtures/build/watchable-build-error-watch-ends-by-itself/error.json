@@ -1,1 +1,12 @@
-{"code": "step-failed", "statement": {"keyword": "RUN", "at": {"line": 8}}}
+{
+  "code": "step-failed",
+  "statement": {
+    "keyword": "RUN",
+    "at": {
+      "line": 8
+    }
+  },
+  "message-contains": [
+    "its watch ended by itself, before its signal was disarmed"
+  ]
+}

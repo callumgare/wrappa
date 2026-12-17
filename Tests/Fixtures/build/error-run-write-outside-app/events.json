@@ -1,0 +1,11 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "output",
+        "stream": "stderr",
+        "line": "touch: /Users/Shared/wrappa-fixture-run-escape: Operation not permitted"
+      }
+    ]
+  }
+]

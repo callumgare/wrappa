@@ -30,9 +30,10 @@ import WrappaTestSupport
     defer { try? FileManager.default.removeItem(at: root) }
     let asides = SetAsides()
     let path = contents.path(percentEncoded: false) + asked
-    await #expect(throws: (any Error).self) {
+    let error = await #expect(throws: ExecuteFailed.self) {
       try await Builder.setAside(path, of: handling, asides, in: contents)
     }
+    #expect(error?.description.contains("its last part is ., .. or empty") == true)
     // Nothing was moved: Resources and its saves are where they were.
     #expect(
       FileManager.default.fileExists(

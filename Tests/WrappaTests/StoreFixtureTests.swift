@@ -156,45 +156,30 @@ struct StoreFixtureRun {
   /// makes it at its first `lock-waiting` event, so the wait is seen whatever the load.
   var releaseFile: URL { work.appending(path: "release-on-lock-waiting") }
 
-  /// `wrappa store <arguments>`, through the library calls the CLI makes, parsed as the
-  /// CLI parses them: its exit code (0, 1 a failure, 2 a wrong command line) and output.
+  /// `wrappa store <arguments>` as the library calls the CLI makes: `list --format json`
+  /// (the CLI prints `Stores.json` as it is) or `remove`, and whether it succeeded (0) or
+  /// failed (1), with what it printed. The CLI's own command line and exit codes are
+  /// cli/'s tests' (`CommandTests`), not these cases'.
   func storeCommand(_ arguments: [String]) async -> (Int32, String) {
     var configuration = Configuration(caches: .isolated(at: work.appending(path: "caches")))
     configuration.roots = roots
     guard let wrappa = try? Wrappa(configuration: configuration) else {
       return (1, "error: no Wrappa")
     }
-    let usage: (Int32, String) = (2, "error: the command line is wrong: \(arguments)")
-    let rest = Array(arguments.dropFirst())
-    switch arguments.first {
-    case "list":
-      var format = "plain"
-      if rest.count == 2, rest[0] == "--format", ["plain", "json"].contains(rest[1]) {
-        format = rest[1]
-      } else if !rest.isEmpty {
-        return usage
+    do {
+      if arguments == ["list", "--format", "json"] {
+        return (0, Stores.json(try await wrappa.stores.list()).jsonText + "\n")
       }
-      do {
-        let stores = try await wrappa.stores.list()
-        guard format == "json" else {
-          return (0, stores.map { "\($0.key) \($0.retention.rawValue)" }.joined(separator: "\n"))
-        }
-        return (0, Stores.json(stores).jsonText + "\n")
-      } catch {
-        return (1, "error: \(error)\n")
+      guard arguments.first == "remove",
+        let (key, whose, retention) = Self.removal(Array(arguments.dropFirst()))
+      else {
+        Issue.record("a store case's command is list --format json or remove: \(arguments)")
+        return (2, "")
       }
-    case "remove":
-      guard let (key, whose, retention) = Self.removal(rest) else { return usage }
-      do {
-        try await wrappa.stores.remove(key: key, sharing: whose, retention: retention)
-        return (0, "")
-      } catch let error as WrappaError where error.code == .invalidRequest {
-        return (2, "error: \(error.summary)\n")
-      } catch {
-        return (1, "error: \(error)\n")
-      }
-    default:
-      return usage
+      try await wrappa.stores.remove(key: key, sharing: whose, retention: retention)
+      return (0, "")
+    } catch {
+      return (1, "error: \(error)\n")
     }
   }
 
