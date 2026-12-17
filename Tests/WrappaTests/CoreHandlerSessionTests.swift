@@ -8,7 +8,7 @@ import WrappaTestSupport
 
 /// A core module's handlers served in-process, by `CoreHandlerSession`, as the builder,
 /// the launcher and `wrappa module` serve them.
-@Suite struct CoreHandlerSessionTests {
+@Suite(.timeLimit(.minutes(2))) struct CoreHandlerSessionTests {
   /// A core handler that never answers in time fails at its limit, as a program does,
   /// though its work ignores being cancelled: the caller doesn't wait for it.
   /// @see docs/extensions/extension-protocol.md § "Processes" - an asking action has a time limit
@@ -41,16 +41,23 @@ import WrappaTestSupport
     let watchID = Locked<String?>(nil)
     let assigned = OneShot()
     let watch = Task {
-      try? await session.send(
-        provider: .watchable, action: "watch", phase: .build, name: "STALLS",
-        properties: [
-          "arguments": [],
-          "context": ["used-in": "build", "folder": .string(folder.path(percentEncoded: false))],
-        ],
-        assigned: { id in
-          watchID.set(id)
-          assigned.fire()
-        })
+      do {
+        _ = try await session.send(
+          provider: .watchable, action: "watch", phase: .build, name: "STALLS",
+          properties: [
+            "arguments": [],
+            "context": ["used-in": "build", "folder": .string(folder.path(percentEncoded: false))],
+          ],
+          assigned: { id in
+            watchID.set(id)
+            assigned.fire()
+          })
+      } catch {
+        // A watch that fails before it's assigned isn't waited for; one ended as the test
+        // ends is cancelled.
+        if !Task.isCancelled { Issue.record("the watch failed: \(error)") }
+        assigned.fire()
+      }
     }
     defer { watch.cancel() }
     await assigned.wait()

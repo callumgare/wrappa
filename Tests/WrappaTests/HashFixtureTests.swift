@@ -24,7 +24,7 @@ import WrappaTestSupport
     return nil
   }
 
-  @Test(arguments: try FixtureCase.all(in: "hash"))
+  @Test(.timeLimit(.minutes(5)), arguments: try FixtureCase.all(in: "hash"))
   func hashesAsTheSpecSays(fixture: FixtureCase) async throws {
     let root = try Self.makeTree(fixture)
     defer { FixtureTree.remove(root.deletingLastPathComponent()) }
@@ -37,7 +37,7 @@ import WrappaTestSupport
   /// Each vector is a NAR written out byte by byte here, as the format page gives it, so
   /// the checksum is the NAR's and not only what the fixtures happen to say.
   /// @see docs/wrapp/instructions.md § "ADD" - the folder checksum is Nix's NAR hash.
-  @Test(arguments: try FixtureCase.all(in: "hash"))
+  @Test(.timeLimit(.minutes(5)), arguments: try FixtureCase.all(in: "hash"))
   func eachFolderIsItsNARHashed(fixture: FixtureCase) throws {
     let root = try Self.makeTree(fixture)
     defer { FixtureTree.remove(root.deletingLastPathComponent()) }

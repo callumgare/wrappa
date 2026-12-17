@@ -114,14 +114,13 @@ import WineHostProtocol
     driver.send(WMH_KIND_WINDOW_FRAME, UInt32(7))
     driver.send(999, UInt64(1))
     driver.send(WMH_KIND_WINDOW_DESTROY, wmh_window_ref(window: 7, reserved: 0))
-    #expect(await host.until { !host.messages.isEmpty })
-    try await Task.sleep(for: .milliseconds(50))
-    #expect(host.messages.count == 1)
-    guard case .windowDestroy(let destroyed) = host.messages.first else {
-      Issue.record("\(host.messages)")
-      return
+    // A connection's messages arrive in order: once this one has, the others have too.
+    driver.send(WMH_KIND_WINDOW_DESTROY, wmh_window_ref(window: 8, reserved: 0))
+    #expect(await host.until { host.messages.count >= 2 })
+    let destroyed: [UInt32] = host.messages.compactMap {
+      if case .windowDestroy(let destroyed) = $0 { destroyed.window } else { nil }
     }
-    #expect(destroyed.window == 7)
+    #expect(host.messages.count == 2 && destroyed == [7, 8], "\(host.messages)")
   }
 
   /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - answers a call nobody handles as unsupported

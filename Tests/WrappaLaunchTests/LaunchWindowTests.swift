@@ -51,12 +51,11 @@ struct WindowedLaunch {
     throw LaunchFailure("the program didn't start")
   }
 
-  /// Waits until the Dock would find a window of the launch, owned by `owner`, or a while
-  /// has passed.
+  /// Waits until the Dock would find a window of the launch, owned by `owner`; the test
+  /// fails if it never would.
   func waitForWindow(of owner: pid_t) async throws {
-    let deadline = Date().addingTimeInterval(60)
-    while await session.newestWindowOwner() != owner, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(10))
+    try await waitUntil("the window of \(owner) was found") {
+      await session.newestWindowOwner() == owner
     }
   }
 }
@@ -67,12 +66,23 @@ struct WindowedLaunch {
   /// @see docs/app-runtime.md § "Launching" - a launch that fails gets the error window
   @Test(.timeLimit(.minutes(1)))
   func aFailureAfterAWindowAppearedShowsTheErrorWindow() async throws {
-    let launch = try WindowedLaunch("/bin/sh", ["-c", "sleep 1; exit 3"])
+    // The program fails once the test has seen its window (a minute at most), however
+    // long a loaded Mac takes.
+    let seen = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-window-seen-\(UUID().uuidString)").path(percentEncoded: false)
+    defer { try? FileManager.default.removeItem(atPath: seen) }
+    let launch = try WindowedLaunch(
+      "/bin/sh",
+      [
+        "-c",
+        "i=0; until [ -e '\(seen)' ] || [ $i -gt 1200 ]; do i=$((i+1)); sleep 0.05; done; exit 3",
+      ])
     defer { launch.app.remove() }
     let running = Task { await launch.session.run() }
     let program = try await launch.program()
     launch.windows.show([ScreenWindow(owner: program)])
     try await launch.waitForWindow(of: program)
+    FileManager.default.createFile(atPath: seen, contents: nil)
     let outcome = await running.value
     #expect(outcome.exitStatus == 3)
     #expect(launch.kinds == ["error-shown", "finished"])

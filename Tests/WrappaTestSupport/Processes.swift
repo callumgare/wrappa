@@ -78,9 +78,8 @@ public enum Termination: Equatable, Sendable {
 }
 
 /// ``waitForExit(_:timeout:)``, saying whether the process exited or a signal ended it. Read
-/// this rather than `Process`'s own fields: when the exit is reaped here (below),
-/// Foundation's own watcher later finds nothing to reap and records an "uncaught signal"
-/// with status 0, though the process exited.
+/// this rather than `Process`'s own fields, which say nothing of an exit Foundation
+/// missed (read here, below).
 public func awaitTermination(_ process: Process, timeout: Duration = .seconds(60)) async
   -> Termination?
 {
@@ -100,17 +99,17 @@ private func termination(of process: Process, lookedForSince started: Continuous
 {
   if !process.isRunning { return foundations(process) }
   // Foundation learns of an exit from a dispatch source. If it hasn't after a second,
-  // the kernel is asked: an exit Foundation missed is reaped here, and one it reaped
-  // without saying so is gone (ECHILD).
+  // the kernel is asked: an exit Foundation missed is read here, never reaped
+  // (`WNOWAIT`), so its pid isn't freed for another process while Foundation, which owns
+  // it, may still signal it; one Foundation reaped without saying so is gone (ECHILD).
   guard ContinuousClock.now - started > .seconds(1) else { return nil }
   let pid = process.processIdentifier
-  var status: Int32 = 0
-  let reaped = waitpid(pid, &status, WNOHANG)
-  if reaped == pid {
-    let signal = status & 0x7f
-    return signal == 0 ? .exit((status >> 8) & 0xff) : .signal(signal)
+  var info = siginfo_t()
+  if waitid(P_PID, id_t(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0 {
+    guard info.si_pid == pid else { return nil }
+    return info.si_code == CLD_EXITED ? .exit(info.si_status) : .signal(info.si_status)
   }
-  if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
+  if errno == ECHILD && kill(pid, 0) != 0 {
     return process.isRunning ? .exit(-1) : foundations(process)
   }
   return nil

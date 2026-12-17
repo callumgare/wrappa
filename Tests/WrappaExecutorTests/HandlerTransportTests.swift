@@ -110,12 +110,14 @@ import WrappaTestSupport
 
       """#)
     let grandchildFile = folder.appending(path: "grandchild")
+    var identity: ProcessIdentity?
     defer {
-      Script.killRecorded(grandchildFile)
+      identity?.signal(SIGKILL)
       try? FileManager.default.removeItem(at: folder)
     }
     let process = try await Script.start(script)
     let grandchild = try #require(await Self.recordedPid(grandchildFile))
+    identity = ProcessIdentity(grandchild)
     let status = await finishing(within: .seconds(60)) {
       await process.end(grace: .seconds(5))
     }
@@ -136,12 +138,14 @@ import WrappaTestSupport
 
       """#)
     let grandchildFile = folder.appending(path: "grandchild")
+    var identity: ProcessIdentity?
     defer {
-      Script.killRecorded(grandchildFile)
+      identity?.signal(SIGKILL)
       try? FileManager.default.removeItem(at: folder)
     }
     let process = try await Script.start(script)
     let grandchild = try #require(await Self.recordedPid(grandchildFile))
+    identity = ProcessIdentity(grandchild)
     let status = await finishing(within: .seconds(60)) {
       await process.end(grace: .seconds(1))
     }

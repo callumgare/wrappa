@@ -270,7 +270,7 @@ private func squeezed(_ expression: Expression) -> String {
 
 /// docs/cli.md § "The style" - this never changes what anything reads.
 @Suite struct FormatterMeaningTests {
-  @Test(arguments: try FixtureCase.all(in: "fmt"))
+  @Test(.timeLimit(.minutes(1)), arguments: try FixtureCase.all(in: "fmt"))
   func formattingChangesNothingTheParserReads(fixture: FixtureCase) throws {
     let input = try fixture.text("input.wap")
     let output = try Formatter.format(input, file: "app.wap").text

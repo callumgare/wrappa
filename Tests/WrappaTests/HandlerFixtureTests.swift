@@ -16,7 +16,7 @@ import WrappaTestcoreHandlers
 /// and concludes (`"do": "ask"`, a watch: `"watch"`), and what the kit answers (`"kit"`),
 /// testcore's handlers too, as a program and as a core module's are served (`"core"`).
 @Suite struct HandlerFixtureTests {
-  @Test(arguments: try readyFixtures(in: "handlers"))
+  @Test(.timeLimit(.minutes(10)), arguments: try readyFixtures(in: "handlers"))
   func handlersAsTheSpecSays(fixture original: FixtureCase) async throws {
     let info = try WrappaTestSupport.JSONValue(
       data: Data(contentsOf: original.file("case.json")))

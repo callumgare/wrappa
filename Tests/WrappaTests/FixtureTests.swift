@@ -112,7 +112,7 @@ extension WrappaTestSupport.JSONValue {
 /// Spec-first cases for planning: a `.wap` file's plan, as JSON, or the problems that stop
 /// it (Tests/Fixtures/plan; each case cites its requirement).
 @Suite struct PlanFixtureTests {
-  @Test(arguments: try readyFixtures(in: "plan"))
+  @Test(.timeLimit(.minutes(5)), arguments: try readyFixtures(in: "plan"))
   func plansAsTheSpecSays(fixture original: FixtureCase) async throws {
     let prepared = try await prepared(original)
     defer { prepared.cleanUp() }
@@ -162,7 +162,7 @@ extension WrappaTestSupport.JSONValue {
 /// what's there, is the case's `destination` or `staged` (Tests/Fixtures/README.md, under
 /// "Installing").
 @Suite struct BuildFixtureTests {
-  @Test(arguments: try readyFixtures(in: "build"))
+  @Test(.timeLimit(.minutes(10)), arguments: try readyFixtures(in: "build"))
   func buildsAsTheSpecSays(fixture original: FixtureCase) async throws {
     let prepared = try await prepared(original)
     defer { prepared.cleanUp() }

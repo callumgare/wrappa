@@ -58,7 +58,7 @@ import WrappaTestSupport
     var request: Request?
   }
 
-  @Test(arguments: try cases.get())
+  @Test(.timeLimit(.minutes(5)), arguments: try cases.get())
   func runs(_ fixture: FixtureCase) throws {
     let work = FileManager.default.temporaryDirectory
       .appending(path: "wine-fixture-\(UUID().uuidString)", directoryHint: .isDirectory)

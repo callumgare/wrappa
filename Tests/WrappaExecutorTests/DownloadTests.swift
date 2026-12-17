@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 import Testing
 import WrappaCoreInstructions
 import WrappaExtensionKit
@@ -159,22 +160,26 @@ func checksum(of text: String) -> Checksum {
     #expect(DownloadCache.standard(shared: real, accountCaches: account).roots.first == real)
   }
 
-  /// A second build that needs the same file waits for the first's lock.
-  @Test func aHashsLockIsWaitedFor() async throws {
+  /// A second build that needs the same file waits for the first's lock, and takes it
+  /// once it's let go. That a held lock isn't taken is `aLockIsWaitedForUntilADeadline`'s,
+  /// which no load can fake.
+  @Test(.timeLimit(.minutes(1)))
+  func aHashsLockIsWaitedFor() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let sum = checksum(of: "drift\n")
     let cache = cache()
-    let downloads = cache.writableRoot(for: sum)!
+    let downloads = try #require(cache.writableRoot(for: sum))
     var first: HeldLock? = try await cache.lock(sum, in: downloads)
-    let waited = Task { () -> Date in
+    let released = Mutex(false)
+    let waited = Task {
       _ = try await cache.lock(sum, in: downloads)
-      return Date()
+      return released.withLock { $0 }
     }
     try await Task.sleep(for: .milliseconds(300))
-    let released = Date()
+    released.withLock { $0 = true }
     first = nil
     _ = first
-    #expect(try await waited.value >= released)
+    #expect(try await waited.value, "the second lock was taken while the first was held")
   }
 }
 

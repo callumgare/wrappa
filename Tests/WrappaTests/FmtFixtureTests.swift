@@ -7,13 +7,13 @@ import WrappaTestSupport
 /// Spec-first cases for `wrappa fmt`: a `.wap` file as written, and as fmt writes it
 /// (Tests/Fixtures/fmt; each case cites its requirement).
 @Suite struct FmtFixtureTests {
-  @Test(arguments: try readyFixtures(in: "fmt"))
+  @Test(.timeLimit(.minutes(1)), arguments: try readyFixtures(in: "fmt"))
   func formatsAsTheSpecSays(fixture original: FixtureCase) async throws {
     try await Self.formatted(original, file: "input.wap", expecting: "notes.json")
   }
 
   /// docs/cli.md § "The style" - a formatted file is left as it is.
-  @Test(arguments: try readyFixtures(in: "fmt"))
+  @Test(.timeLimit(.minutes(1)), arguments: try readyFixtures(in: "fmt"))
   func leavesAFormattedFileAlone(fixture original: FixtureCase) async throws {
     try await Self.formatted(original, file: "expected.wap", expecting: "notes.json")
   }

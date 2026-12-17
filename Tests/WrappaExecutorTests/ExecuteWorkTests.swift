@@ -33,7 +33,17 @@ import WrappaTestSupport
     _ body: String, calls: Int, signals: [String: WrappaExtensionKit.JSONValue] = [:],
     runCall: @escaping ExecuteResponder.CallRunner
   ) async throws -> (folder: URL, outcome: Result<Void, any Error>?) {
+    try await run(body, calls: calls, signals: signals, runCallIn: { _ in runCall })
+  }
+
+  /// Runs a handler script's `execute`, each call run by what `runCallIn` gives for the
+  /// test's folder, the handler's.
+  static func run(
+    _ body: String, calls: Int, signals: [String: WrappaExtensionKit.JSONValue] = [:],
+    runCallIn: (URL) -> ExecuteResponder.CallRunner
+  ) async throws -> (folder: URL, outcome: Result<Void, any Error>?) {
     let (folder, script) = try HandlerProcessTests.handler(body)
+    let runCall = runCallIn(folder)
     let temp = folder.appending(path: "temp", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
     let responder = ExecuteResponder(
@@ -54,16 +64,37 @@ import WrappaTestSupport
     return (folder, outcome)
   }
 
-  /// A call that waits until it's cancelled, marking both.
-  static func waitingCall(_ marks: CallMarks) -> ExecuteResponder.CallRunner {
+  /// A call that waits until it's cancelled, marking both; with `folder`, it makes
+  /// `started` there once it has, for a handler to wait for.
+  static func waitingCall(_ marks: CallMarks, folder: URL? = nil) -> ExecuteResponder.CallRunner {
     { index in
       marks.add("call \(index) started")
+      if let folder {
+        FileManager.default.createFile(
+          atPath: folder.appending(path: "started").path(percentEncoded: false), contents: nil)
+      }
       do {
         try await Task.sleep(for: .seconds(30))
         marks.add("call \(index) finished")
       } catch {
         marks.add("call \(index) cancelled")
       }
+      return ["ok": true]
+    }
+  }
+
+  /// A call that lasts until the handler has read the answer to the request it made while
+  /// this one waited (it writes the first answer it reads to `marks`), marking its start
+  /// and end: so that request is made while this one waits, however slow a loaded Mac is.
+  static func callLastingUntilAnswered(_ marks: CallMarks, folder: URL)
+    -> ExecuteResponder.CallRunner
+  {
+    { index in
+      marks.add("call \(index) started")
+      _ = await waitUntil(.seconds(60)) {
+        HandlerProcessTests.marks(in: folder).isEmpty ? nil : true
+      }
+      marks.add("call \(index) finished")
       return ["ok": true]
     }
   }
@@ -91,13 +122,7 @@ import WrappaTestSupport
       printf '{"type":"response","id":"%s"}\n' "$id" >&3
       while read -r line <&3; do :; done
 
-      """#, calls: 2
-    ) { index in
-      marks.add("call \(index) started")
-      try? await Task.sleep(for: .milliseconds(500))
-      marks.add("call \(index) finished")
-      return ["ok": true]
-    }
+      """#, calls: 2, runCallIn: { Self.callLastingUntilAnswered(marks, folder: $0) })
     defer { try? FileManager.default.removeItem(at: folder) }
     let answered = HandlerProcessTests.marks(in: folder)
     #expect(answered.contains(#""id":"c2""#) && answered.contains("one request at a time"))
@@ -115,11 +140,11 @@ import WrappaTestSupport
       read -r execute <&3
       rest=${execute#*\"id\"}; rest=${rest#*\"}; id=${rest%%\"*}
       printf '\#(Self.callLine)\n' c1 >&3
-      /bin/sleep 0.3
+      i=0; until [ -e "${0%/*}/started" ] || [ $i -gt 1200 ]; do i=$((i+1)); /bin/sleep 0.05; done
       printf '{"type":"response","id":"%s"}\n' "$id" >&3
       while read -r line <&3; do :; done
 
-      """#, calls: 1, runCall: Self.waitingCall(marks))
+      """#, calls: 1, runCallIn: { Self.waitingCall(marks, folder: $0) })
     defer { try? FileManager.default.removeItem(at: folder) }
     #expect(outcome != nil)
     // Ended before the step was: nothing of the call runs after it.
@@ -206,13 +231,8 @@ import WrappaTestSupport
       printf '{"type":"response","id":"%s"}\n' "$id" >&3
       while read -r line <&3; do :; done
 
-      """#, calls: 1, signals: ["progress": ["type": "object"]]
-    ) { index in
-      marks.add("call \(index) started")
-      try? await Task.sleep(for: .milliseconds(500))
-      marks.add("call \(index) finished")
-      return ["ok": true]
-    }
+      """#, calls: 1, signals: ["progress": ["type": "object"]],
+      runCallIn: { Self.callLastingUntilAnswered(marks, folder: $0) })
     defer { try? FileManager.default.removeItem(at: folder) }
     let answered = HandlerProcessTests.marks(in: folder)
     #expect(answered.contains(#""id":"t1""#) && !answered.contains("error"))

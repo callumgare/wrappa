@@ -7,7 +7,7 @@ import WrappaTestSupport
 /// Spec-first cases for `wrappa lint`: the errors and warnings a `.wap` file gives, by
 /// check id and line (Tests/Fixtures/lint; each case cites its requirement).
 @Suite struct LintFixtureTests {
-  @Test(arguments: try readyFixtures(in: "lint"))
+  @Test(.timeLimit(.minutes(5)), arguments: try readyFixtures(in: "lint"))
   func lintsAsTheSpecSays(fixture original: FixtureCase) async throws {
     let prepared = try await prepared(original)
     defer { prepared.cleanUp() }

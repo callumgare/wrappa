@@ -34,13 +34,13 @@ import WrappaTestSupport
     (try? String(contentsOf: folder.appending(path: "marks"), encoding: .utf8)) ?? ""
   }
 
-  /// Kills a process whose pid a handler wrote to a file, once the test is done with it.
-  static func killRecorded(_ file: URL) {
-    if let text = try? String(contentsOf: file, encoding: .utf8),
+  /// The process whose pid a handler wrote to a file, while it's alive: one killed
+  /// through it once the test is done is never another process given the pid since.
+  static func recorded(_ file: URL) -> ProcessIdentity? {
+    guard let text = try? String(contentsOf: file, encoding: .utf8),
       let pid = Int32(text.trimmingCharacters(in: .whitespacesAndNewlines))
-    {
-      kill(pid, SIGKILL)
-    }
+    else { return nil }
+    return ProcessIdentity(pid)
   }
 
   // M5a: a handler process started unsandboxed, as the launcher starts one, its output
@@ -89,13 +89,15 @@ import WrappaTestSupport
       exit 0
 
       """#)
+    var grandchild: ProcessIdentity?
     defer {
-      Self.killRecorded(folder.appending(path: "grandchild"))
+      grandchild?.signal(SIGKILL)
       try? FileManager.default.removeItem(at: folder)
     }
     let process = try await Self.start(script)
     let started = ContinuousClock.now
     let status = await process.ended
+    grandchild = Self.recorded(folder.appending(path: "grandchild"))
     // The grandchild sleeps for a minute with descriptor 3 open: waiting for end-of-file
     // would take that long.
     #expect(ContinuousClock.now - started < .seconds(20))

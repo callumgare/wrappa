@@ -1,7 +1,7 @@
 REGISTER COMMAND-RUNNER --match=^install\s
-  RUN sleep 0.8
-  RUN sleep 0.8 && mkdir -p Resources && echo done > Resources/done.txt
+  RUN sleep 2
+  RUN sleep 2 && mkdir -p Resources && echo done > Resources/done.txt
 END
 APP --default-id=com.example.runner-build-block-timeout
-RUN --timeout=1s install setup.iss
+RUN --timeout=3s install setup.iss
 LAUNCH /usr/bin/true
