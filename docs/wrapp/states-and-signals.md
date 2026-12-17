@@ -1,5 +1,27 @@
 # States and signals
 
+States and signals let a `.wap` file report its progress, and react to what
+happens while it runs: a progress bar for a long installer, or a build that
+fails at once when an installer is stuck, in place of waiting forever.
+
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+
+STAGE game
+  SIGNAL stuck ON STALLED "Resources/games" --for=10m   # nothing written for ten minutes
+  RUN --monitor-process=copying --fail-when=stuck ./install-data.sh
+END
+```
+
+A caller following the build sees each `copying` trigger, with its `done` and
+`total`, and the build fails if `Resources/games` stops growing for ten
+minutes.
+
 A `.wap` file has two kinds of thing that change while it runs, kept apart:
 
 - **A [state](../glossary.md#state)** is a value that's always there and can
@@ -242,7 +264,7 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   and a statement worked out while planning among them is `planned` as
   ever. A stage the build doesn't build at all, as nothing still to run
   reads it ([building/layers.md](../building/layers.md)), has no events.
-- **A `lock`** is `{"key": "com.example.drift.saves", "shared-by":
+- **A `lock`** is `{"key": "com.example.beneath-a-steel-sky.saves", "shared-by":
   "app-bundle-id", "stores": ["saves"]}`: the lock's key and sharing, which
   say which lock it is ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)),
   with the names of the stores in this build that use it.
@@ -386,6 +408,17 @@ A `SIGNAL` block's watcher may also be `MANUAL TRIGGER`: it triggers only
 when a [`TRIGGER`](instructions.md) names the signal
 ([Declaring a signal](#declaring-a-signal)).
 
+**Good to know**
+
+- **A build's `ON` may only trigger signals**, so nothing a build makes
+  depends on when a signal triggers.
+- Triggers queue, and each is handled by every `ON` listening to it, in the
+  order they're written, before the next.
+- wrappa looks at each watcher once a second, and never misses a `LOG` line.
+
+<details>
+<summary>Full rules: writing ON, processes, queues, limits and how watchers are read</summary>
+
 - **`ON` is always followed by a keyword naming its watchable**, so the
   forms never overlap. A handle (a signal, a state, a process) is written by
   its name, and a value is read with `${…}`.
@@ -426,6 +459,8 @@ starts with a UTF-16 byte order mark is read as UTF-16, as a Windows program
 may write its log; any other as UTF-8. A watcher that can tell sooner may
 trigger sooner: `PROCESS <process> --end` for a process wrappa started may
 trigger as it ends.
+
+</details>
 
 ### Declaring a signal
 
@@ -600,9 +635,9 @@ making progress, by whatever its signals say progress is.
 
 ```dockerfile
 SIGNAL log-line ON LOG "drive_c/setup.log" MATCHES "."
-SIGNAL growing ON GROWS "drive_c/Program Files/Drift"
+SIGNAL growing ON GROWS "drive_c/Program Files/PuTTY"
 SIGNAL stuck ON QUIET log-line growing --for=10m
-RUN --fail-when=stuck wine 'D:\setup.exe'
+RUN --fail-when=stuck wine 'D:\putty-installer.exe'
 ```
 
 - **Each trigger of one of its signals restarts the count.**
@@ -819,7 +854,7 @@ an unnamed signal with no parameters, armed from its line
 
 ## Not decided yet
 
-Left out for now, and possible later:
+> **Not yet supported:** each of these is left out for now, and possible later.
 
 - **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
   with several `ON`s (`--any`, `--all`), and which fields a combination

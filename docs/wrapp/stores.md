@@ -1,23 +1,60 @@
 # Stores
 
-A **[store](../glossary.md#store)** is a named folder kept outside any app,
-which a launch reads by its path and build steps mount, a kept one never:
-a game's saves, a cache a build keeps, a sign-in several apps share. The builder never looks
-inside one. A `.wap` file declares its own, at the top level, in a stage or in
-a `REGISTER` block, or names one a custom instruction returns
-([A returned store](#a-returned-store)), and what's below the declaration can
+A **[store](../glossary.md#store)** is a named folder kept outside the app,
+so what's in it survives a rebuild: a game's saves, a cache a build keeps, a
+sign-in several apps share. A launch reads a store by its path, and build
+steps mount one, except a kept store, which a build never reaches. The
+builder never looks inside one.
+
+```dockerfile
+# Beneath a Steel Sky: the person's saved games, kept outside the app.
+STORE saves --key=com.example.beneath-a-steel-sky.saves
+
+LAUNCH
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
+      --savepath=${store.saves} --auto-detect
+END
+```
+
+```dockerfile
+# modules/platform.wap, a game platform's module: one sign-in for every game using the same account
+PARAM account --default=default
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
+```
+
+**Which retention do I want?**
+
+| For | Retention | Lasts | A build can reach it |
+| --- | --- | --- | --- |
+| What the person makes: saves, settings | `keep`, the default | Until someone removes it | No, only a launch |
+| What a build or launch can make again: downloads, shader caches | `cache` | Until macOS needs the space | Yes |
+| Scratch space for one build or launch | `session` | Until that build or launch ends | Yes |
+
+**Good to know**
+
+- **A build never reaches a kept store.** A kept store holds what the person
+  made, so nothing of theirs gets into an app built on their Mac. A build's
+  own data goes in a `cache` or `session` store.
+- Give every store a `--key`. Without one, the key is the store's name, so
+  renaming the store leaves its data behind in the old folder.
+- `${store.<name>}` is read only in a `LAUNCH` block. A build step mounts a
+  store instead (`RUN --mount=type=store,source=<store>,target=<path>`).
+- Apps share a store only when a `.wap` file says `--shared-by=key`, with a
+  key it chose.
+
+> **Coming from Docker?** A store is like a named volume: data kept apart
+> from the image, which survives a rebuild. A `cache` store mounted in a
+> `RUN` does the job of `RUN --mount=type=cache`.
+
+A `.wap` file declares its own stores, at the top level, in a stage or in a
+`REGISTER` block, or names one a custom instruction returns
+([A returned store](#a-returned-store)). What's below the declaration can
 mount it, by its name, as any [handle](../glossary.md#handle) is named
 ([STORE](instructions.md#store), [LOCK](instructions.md#lock),
 [Scope](blocks-and-scope.md#scope)).
 
-```dockerfile
-# drift.wap
-STORE saves --key=com.example.drift.saves
-
-# modules/platform.wap, a game platform's module
-PARAM account --default=default
-STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
-```
+<details>
+<summary>Full rules: sharing, store keys, names and two declarations</summary>
 
 - **Who shares one is said by `--shared-by`**: `app-bundle-id`, the
   default, one store for each app id, so every build and copy of an app has
@@ -59,13 +96,12 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
   same way (the same lock), and fail the plan, naming both, if they don't.
   `lint` warns about two from different files unless both give `--key`,
   which shows the sharing is meant, at the second.
-- **A lock is held by a build while a step uses the store**, or while a
-  `MOUNT` of it is in place, for the build's
-  token, so another step of the same build shares it and another build or app
-  waits. One that finds it taken says so (one of the builder's events, saying
-  something else is using it), waits, and fails after the lock wait (30
-  minutes, or `wrappa build --lock-wait`, or the [Swift API](../swift-api.md)'s equivalent,
-  [cli.md § "wrappa build"](../cli.md#wrappa-build)), naming who held it.
+
+</details>
+
+<details>
+<summary>Full rules: what a build may reach, mounting, store paths and snapshots</summary>
+
 - **A build never reaches a kept store** (`--retention=keep`, the
   default): no step mounts one, seeds one, or reads a snapshot of one, and
   a mount of one fails the plan, and `lint`. A kept store holds what the
@@ -99,6 +135,19 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
 - **`snapshot`**, a word on its own among the mount's settings
   (`--mount=type=store,source=downloads,target=downloads/,snapshot`), leaves a clone of what the store holds at the target
   instead, so what the step changes there is thrown away.
+
+</details>
+
+<details>
+<summary>Full rules: locks in a build, layer keys, the recorded declaration and session stores</summary>
+
+- **A lock is held by a build while a step uses the store**, or while a
+  `MOUNT` of it is in place, for the build's
+  token, so another step of the same build shares it and another build or app
+  waits. One that finds it taken says so (one of the builder's events, saying
+  something else is using it), waits, and fails after the lock wait (30
+  minutes, or `wrappa build --lock-wait`, or the [Swift API](../swift-api.md)'s equivalent,
+  [cli.md § "wrappa build"](../cli.md#wrappa-build)), naming who held it.
 - **A step that reaches a store has the store's identity in its key, and a
   fingerprint of what it holds**, so a layer made from another store, or
   from other contents, isn't restored ([building/layers.md](../building/layers.md)):
@@ -128,6 +177,27 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
 - **A build's session stores are removed when it ends**, and a launch's
   when it ends, however it ends ([Where each lives](#where-each-lives)).
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `kept-store-in-build` | A build step reaching a kept store: a mount of one, its `store://` path, or a handler's need. |
+| `store-key-needed` | A store or `LOCK` shared by key with no `--key`. |
+| `bad-store-key` | A key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`. |
+| `session-shared-by-key` | A session store shared by key. |
+| `store-declared-differently` | Two declarations of one store with different locks. |
+| `lock-shared-differently` | A store shared by key whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id`. |
+| `rebuild-without-store` | `rebuild-on-contents-change=false` where the source isn't in a store. |
+| `step-failed` | A store whose recorded declaration (`store.json`) differs from the build's. |
+| `store-no-key` | A warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`. |
+| `store-key-no-dot` | A warning: a key shared by key with no `.` in it. |
+| `store-in-two-files` | A warning: one store declared in two files, unless both give `--key`. |
+
+</details>
+
 ## A returned store
 
 A custom instruction can return a store, which the caller names with `AS`
@@ -140,8 +210,8 @@ REGISTER INSTRUCTION download-cache
   RETURN STORE --retention=cache --key=${param.key}
 END
 
-# drift.wap, using it
-WINE::DOWNLOAD-CACHE --key=com.example.drift.downloads AS downloads
+# putty.wap, using it
+WINE::DOWNLOAD-CACHE --key=com.example.putty.downloads AS downloads
 RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
 ```
 
@@ -163,11 +233,22 @@ source (`source=store://saves`, a Wine prefix's link to the person's
 saves). Otherwise a launch reaches a store through its folder:
 
 ```dockerfile
-STORE saves --key=com.example.drift.saves
+STORE saves --key=com.example.beneath-a-steel-sky.saves
 LAUNCH
-  RUN Resources/game/drift --saves="${store.saves}"
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --savepath="${store.saves}" \
+      --path=Resources/bass-cd-1.2 --auto-detect
 END
 ```
+
+**Good to know**
+
+- **Only the stores a launch reads are the launch's**: the launcher makes,
+  checks and locks those before the first step, and no others. A cache store
+  only the build uses never holds up opening the app.
+- A launch seeds a store itself, with a step that copies from the app.
+
+<details>
+<summary>Full rules: making, checking and locking a launch's stores</summary>
 
 - **`${store.<name>}` is the store's folder** (its `contents/`), an absolute
   path on the Mac the app is opened on ([Where each lives](#where-each-lives)). It's read
@@ -202,6 +283,8 @@ END
   would be on the Mac that built the app, which needn't be the one it's
   opened on.
 
+</details>
+
 ## Where each lives
 
 The builder and the app work out where a store is the same way, so they
@@ -219,6 +302,9 @@ only one shared by key is in wrappa's:
 `<session>` is the build's or launch's own. A build belongs to wrappa, so its
 session stores are in wrappa's folder; a launch is the app running, so its
 are in the app's.
+
+<details>
+<summary>Full rules: a launch's session folder</summary>
 
 **A launch's [session](../glossary.md#session)** is named by a new UUID
 each time the app is opened. Its folder, `$TMPDIR/<app id>/sessions/<session>/`,
@@ -238,6 +324,8 @@ runs.
   isn't there: a launch's own folder appears under its name only once its
   lock is held.
 
+</details>
+
 A store's folder holds these:
 
 ```text
@@ -247,6 +335,9 @@ A store's folder holds these:
   store.json    its recorded declaration
   set-asides/   what a launch's mount set aside in contents/ and hasn't put back yet
 ```
+
+<details>
+<summary>Full rules: store.json, set-asides, and the folders around a store</summary>
 
 - **`store.json`** records the declaration, so a program that has only
   the store (a caller's own launcher) can check and lock it:
@@ -293,6 +384,8 @@ A store's folder holds these:
   may protect. An entry for an app that's gone is harmless: its folder is
   missing.
 
+</details>
+
 `wrappa store list` shows the kept and cache stores on the Mac, with their
 sizes and whether one's lock is held; `wrappa store remove <key>` removes
 one, with `--app <id>`, `--all-apps` or `--shared` saying whose. A store whose
@@ -307,6 +400,20 @@ caller's own launcher that runs the app instead
 ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)) all hold the same one, and any of them
 can implement it. This is the whole of it; something that holds a lock any
 other way can corrupt a store another is using.
+
+**Good to know**
+
+- **Every program that takes a store's lock must follow the steps below
+  exactly**: open `<store>/lock`, check it's the real file, then `flock` it.
+- A lock is named by a key, as a store is, so stores with one key and
+  sharing are locked together.
+- A held lock is waited for: up to 30 minutes in a build (`--lock-wait`), and
+  without end in a launch.
+- Locks work on a local disk only. A home folder on a network volume isn't
+  supported.
+
+<details>
+<summary>Full rules: lock files, links, taking, holding and releasing a lock</summary>
 
 - **A lock is named by a key**, as a store is, and belongs to no one store:
   every store and `LOCK` with the same key, shared the same way, uses the
@@ -409,3 +516,5 @@ other way can corrupt a store another is using.
   knowing.
 - **On a local disk only**: `flock` isn't reliable on a network volume, so a
   home folder on one isn't supported.
+
+</details>

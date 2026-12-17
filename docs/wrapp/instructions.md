@@ -17,7 +17,7 @@
 | [`ON`](#on) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
 | [`REGISTER`](#register) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner, a mount type or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
 | [`REPEAT`](#repeat) (`UNTIL`) | block | Runs its body until a condition holds, at launch. |
-| [`RETURN`](#return) | control | The handle a custom instruction gives the line that uses it. |
+| [`RETURN`](#return) | control | The handle a custom instruction gives the statement that uses it. |
 | [`RUN`](#run) | step | Runs a shell command, sandboxed. |
 | [`SET`](#set) | change | A new value for a `STATE`. |
 | [`SIGNAL`](#signal) | declaration, or block | Names a signal: its watcher, its parameters and its data. |
@@ -33,35 +33,55 @@
 | [`WAIT`](#wait) | declaration | Waits for a started process to end by itself. |
 | [`WHILE`](#while) | block | Runs its body while a condition holds, at launch. |
 
-A [step](../glossary.md#step) that fails fails the build. A build never asks
-anything: what it needs is given before it starts.
+What the "Is" column means:
+
+- **step**: changes the [tree](../glossary.md#tree), and its result can be
+  kept as a layer ([step](../glossary.md#step)).
+- **record**: written into the plan and the app, and runs nothing
+  ([record](../glossary.md#record)).
+- **declaration**: names something the statements after it use, such as a
+  value, a store, or a process or mount that lasts until it's ended.
+- **block**: holds a body of statements ([block](../glossary.md#block)).
+- **control**: decides where a body goes next. **change**: gives a `STATE` a
+  new value. **event**: triggers a signal. **import**: brings in a module.
+
+> **How to read this page.** Each section starts with what the instruction
+> does, its synopsis and a few examples, then its options and what's good to
+> know. The precise rules and the errors it can give are in the collapsed
+> parts after them.
+
+A step that fails fails the build. A build never asks anything: what it
+needs is given before it starts.
 
 Besides these, a `.wap` file can use the instructions it defines with
 [`REGISTER INSTRUCTION`](#register-instruction), its modules', and [code instructions](../extensions/executable-handlers.md).
 
 **A `.wap` file is made of [statements](../glossary.md#statement)**, each a
-use of an instruction, and which instructions a statement may use depends on
-its [context](../glossary.md#context), the kind of body it's in. A stage, a
-handler, a launch and the top level take the instructions listed here; a
-[signature](../glossary.md#signature) takes [`PARAM`](#param); a kind or a
-signal takes [`FIELD`](#field), and a `SIGNAL`'s body its
-[watcher](../glossary.md#watcher)'s `ON` too
-([Instructions of other contexts](#instructions-of-other-contexts)). Each
-instruction's signature lists the contexts it may be used in, and one used in
-another fails the plan, and `lint` ([Blocks and scope](blocks-and-scope.md)).
+use of an instruction. Which instructions a statement may use depends on
+its [context](../glossary.md#context), the kind of body it's in:
 
-**How a line is written** (its words, quoting, options, `=` and `AS`) is in
-[syntax.md](syntax.md); what kinds of value there are, and `--kind`, in
-[types.md](types.md); and when each value is known, in
+- A stage, a handler, a launch and the top level take the instructions
+  listed here.
+- A [signature](../glossary.md#signature) takes [`PARAM`](#param).
+- A kind or a signal takes [`FIELD`](#field), and a `SIGNAL`'s body its
+  [watcher](../glossary.md#watcher)'s `ON` too
+  ([Instructions of other contexts](#instructions-of-other-contexts)).
+
+Each instruction's signature lists the contexts it may be used in. One used
+in another context fails the plan, and `lint`
+([Blocks and scope](blocks-and-scope.md)).
+
+**How a statement is written** (its words, quoting, options, `=` and `AS`) is
+in [syntax.md](syntax.md). What kinds of value there are, and `--kind`, are
+in [types.md](types.md), and when each value is known is in
 [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).
 An input is read as `${input.<name>}` inside a word, and as `input.<name>`
 where a whole expression is expected (after `=`, or as a condition).
 
-**What runs a process or changes the [tree](../glossary.md#tree) needs one**:
-the steps (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
-`UNMOUNT`. Where there's none, at the top level when a target is given, or
-in a module's top level, they're skipped; everything else takes effect, in
-the run order
+**What runs a process or changes the tree needs one**: the steps (`ADD`,
+`RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`. Where
+there's no tree, they're skipped: at the top level when a target is given,
+and in a module's top level. Everything else takes effect, in the run order
 ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 
 A block instruction (`IF`, `REGISTER`, `LAUNCH` and `SIGNAL` in their block
@@ -72,34 +92,62 @@ its `UNTIL <condition>` instead.
 
 ## ADD
 
+Puts a file or folder in the app: from beside the `.wap` file, from another
+stage, from the Mac or an input, or from a download, which it can unpack.
+
 ```dockerfile
 ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]]… [--accept-license] [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
 ```
 
 ```dockerfile
-ADD assets/drift.icns Resources/drift.icns
-ADD ${input.disc-1} Resources/game/
-ADD stage://prefix/SharedSupport/wine SharedSupport/wine
-ADD --checksum=sha256:0d3f… /Volumes/Drift/Data Resources/game/data/
-ADD --checksum=sha256:4c13… --unpack=Drift/data.zip --unpack \
-    https://example.com/drift.zip Resources/game/
-ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/
-ADD --checksum=sha256:b71e… --mirror=https://mirror.example.org/drift-patch.zip \
-    https://example.com/drift-patch.zip Resources/game/
+ADD stay-awake.sh MacOS/stay-awake.sh                 # a file beside the .wap file
+ADD ${input.installer} Resources/installer.exe        # a file given as an input
+ADD stage://prefix/SharedSupport/wine SharedSupport/wine  # a folder from another stage
+ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/  # a program, made runnable
+ADD --checksum=sha256:5614… --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app                             # one folder from a disk image
+ADD --checksum=sha256:4c13… --unpack=opengfx-7.1.tar --unpack \
+    https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
+    Resources/baseset/                                # a tar inside a zip, both unpacked
+ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zip --unpack \
+    "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
+    Resources/                                        # a second place to get the same file
 ```
 
-Puts a file or folder in the tree: one of the `.wap` file's folder, another
-stage's, the Mac's or an input's, or a download. **One source and one
-destination**, the destination in the app. A download's
-[mirrors](../glossary.md#mirror) are other places to get the same source,
-not more sources.
+| Option | Does |
+| --- | --- |
+| `--checksum=sha256:<hash>` | Pins the source: the step fails if it differs. `wrappa hash <path>` prints one. |
+| `--mirror=<url>` | Another URL for the same pinned download, tried when the ones before it fail. |
+| `--unpack[=<path in archive>]` | Unpacks an archive into `<dest>`, or takes one file out of it. |
+| `--accept-license` | Accepts the licence agreement a disk image asks for when it's attached. |
+| `--chmod=<mode>` | Sets the mode of what's added, in octal (`755`). |
+| `--rebuild-on-contents-change=false` | For a source in a store: the step isn't run again when only the store's contents change. |
 
-> **Unlike Docker's `ADD`, it never unpacks on its own.** Docker's unpacks a
-> local tar archive whether or not you meant it to, which is why Docker
-> recommends `COPY` for plain files. wrappa's unpacks only with `--unpack`,
-> so it's safe for plain files too, and there's no `COPY`. Where a
-> Dockerfile writes `COPY --from=<stage> <path>`, a `.wap` file names the
-> stage's file as a path: `ADD stage://<stage>/<path>`.
+**Good to know**
+
+- A `<dest>` ending in `/` is a folder, and the file keeps its name inside it.
+- **A download is `644`**, so a downloaded program needs `--chmod=755` to run.
+- A download without `--checksum` is fetched again every time the step runs,
+  and never kept in the download cache.
+- A file from the Mac is read only when it's allowed: pinned by a checksum,
+  inside an input, or given with `--allow-path`
+  ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
+- Nothing is unpacked unless the step asks, with `--unpack`.
+
+> **Coming from Docker?** Docker's `ADD` unpacks a local tar archive whether
+> or not you meant it to, which is why Docker recommends `COPY` for plain
+> files. wrappa's unpacks only with `--unpack`, so it's safe for plain files
+> too, and there's no `COPY`. Where a Dockerfile writes
+> `COPY --from=<stage> <path>`, a `.wap` file names the stage's file as a
+> path: `ADD stage://<stage>/<path>`.
+
+<details>
+<summary>Full rules: sources, destinations, checksums, mirrors and unpacking</summary>
+
+**One source and one destination**, the destination in the app. A
+download's [mirrors](../glossary.md#mirror) are other places to get the same
+source, not more sources.
 
 - **`<src>` says what's added**:
   - **A URL** (`https://…`) is downloaded, a pinned one found in the
@@ -123,8 +171,8 @@ not more sources.
 - **Where it goes follows `<dest>`, as for Docker's `COPY`**: a file is put
   at `<dest>`, or, when `<dest>` ends in `/`, into that folder under its own
   name. A download's name is the last segment of its URL's path,
-  percent-decoded (`https://example.com/dl/drift%20v2.zip` is
-  `drift v2.zip`); one whose path ends in `/` has none, so its `<dest>` must
+  percent-decoded (`https://example.com/dl/bass%20cd%201.2.zip` is
+  `bass cd 1.2.zip`); one whose path ends in `/` has none, so its `<dest>` must
   name the file, and one ending in `/` too fails the plan
   (`download-needs-a-name`). It's always the main URL's, never a mirror's, so `<dest>`
   means the same whichever URL gave the file. A missing folder is made.
@@ -177,24 +225,6 @@ not more sources.
   - **The plan lists the mirrors**, in order
     ([building/planning.md](../building/planning.md)). They're not in the
     step's layer key, as the checksum already is.
-- **The folder checksum** is Nix's NAR hash, borrowed rather
-  than invented: hashing a folder needs one fixed way to write it out as
-  bytes, and NAR is a published one
-  ([Nix Archive (NAR) format](https://nix.dev/manual/nix/latest/protocols/nix-archive)).
-  `wrappa hash <path>` prints it ([cli.md § "wrappa hash"](../cli.md#wrappa-hash)),
-  as does `nix-hash --type sha256 <path>` where Nix is installed.
-  - **What it covers**: each file's name and contents and whether it's
-    executable (a file in the folder: a file given as the source is hashed
-    as its bytes alone), each symlink's target, and each folder's entries, empty
-    folders included, sorted by name.
-  - **What it leaves out**: every other permission, owners, timestamps,
-    extended attributes, resource forks and ACLs. A change to only those
-    still matches.
-  - **Names are compared as bytes**, as they're stored: two names that
-    differ only in Unicode normalisation are two names.
-  - **Why not another**: SWHID (ISO/IEC 18670) is Git's tree hash, SHA-1 in
-    its published version and blind to empty folders; Go's `h1:` hash leaves
-    out the executable bit and symlinks, which an app depends on.
 - **`--chmod=<mode>`** sets the mode of what's added, in octal (`755`,
   `0644`), as Docker's `ADD --chmod` does, written as text so a leading
   `0` is kept: of each file and folder, an
@@ -212,10 +242,10 @@ not more sources.
     packed unless another `--unpack` follows, so unpacking several levels
     takes an `--unpack` for each.
   - **Each further `--unpack` unpacks what the one before it gave**, in order.
-    So every `--unpack` but the last names one file, which the next unpacks
+    So every `--unpack` except the last names one file, which the next unpacks
     (a bare one before another is an error when it's planned, `wrong-kind`):
-    in the last example, `Drift/data.zip` is taken out of the download, then
-    all of it is unpacked into `Resources/game/`.
+    in the OpenTTD graphics example above, `opengfx-7.1.tar` is taken out of
+    the download, then all of it is unpacked into `Resources/baseset/`.
   - **Each archive is unpacked by the newest unpacker that matches it**:
     one the `.wap` file or a module registered
     ([extensions/extension-points.md § "REGISTER UNPACKER"](../extensions/extension-points.md#register-unpacker)),
@@ -269,16 +299,65 @@ not more sources.
   already, and the rest is a copy or an unpack, quick to do again
   ([The layer cache](../building/layers.md)).
 
+</details>
+
+<details>
+<summary>How a folder is hashed: the folder checksum (NAR)</summary>
+
+**The folder checksum** is Nix's NAR hash, borrowed rather than invented:
+hashing a folder needs one fixed way to write it out as bytes, and NAR is a
+published one
+([Nix Archive (NAR) format](https://nix.dev/manual/nix/latest/protocols/nix-archive)).
+`wrappa hash <path>` prints it ([cli.md § "wrappa hash"](../cli.md#wrappa-hash)),
+as does `nix-hash --type sha256 <path>` where Nix is installed.
+
+- **What it covers**: each file's name and contents and whether it's
+  executable (a file in the folder: a file given as the source is hashed
+  as its bytes alone), each symlink's target, and each folder's entries, empty
+  folders included, sorted by name.
+- **What it leaves out**: every other permission, owners, timestamps,
+  extended attributes, resource forks and ACLs. A change to only those
+  still matches.
+- **Names are compared as bytes**, as they're stored: two names that
+  differ only in Unicode normalisation are two names.
+- **Why not another**: SWHID (ISO/IEC 18670) is Git's tree hash, SHA-1 in
+  its published version and blind to empty folders; Go's `h1:` hash leaves
+  out the executable bit and symlinks, which an app depends on.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `download-needs-a-name` | A URL whose path ends in `/` is added to a `<dest>` that ends in `/` too. |
+| `mirror-without-checksum` | `--mirror` is given without `--checksum`. |
+| `mirror-not-a-download` | `--mirror` is given and the source isn't a download. |
+| `accept-license-without-unpack` | `--accept-license` is given without `--unpack`. |
+| `rebuild-without-store` | `--rebuild-on-contents-change=false` is given and the source isn't in a store. |
+| `wrong-kind` | A `--chmod` mode is above `0777`, or a bare `--unpack` comes before another. |
+| `unpack-not-a-file` | `--unpack` is given and the source is a folder. |
+| `path-not-allowed` | A source outside the app the build may not read. |
+| `request-not-allowed` | A URL no checksum pins and nothing allows. |
+
+</details>
+
 ## APP
+
+Says what the app is: its bundle id, its name, its icon and its
+entitlements. It runs nothing: the build writes its values into the app's
+`Info.plist` after the last step.
 
 ```dockerfile
 APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]… [--executable=<path> [--store=<store>]…]
 ```
 
 ```dockerfile
-APP --icon=Resources/drift.icns                  # already in the app
-APP --icon=/Users/me/icons/drift.icns \
-    --icon-checksum=sha256:7be0…                  # copied in from the Mac
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+APP --icon=Resources/scummvm.icns                # an icon already in the app
+APP --icon=/Users/me/icons/putty.icns \
+    --icon-checksum=sha256:7be0…                  # an icon copied in from the Mac
 
 # Part of the wine module's WINE::INSTALL
 APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
@@ -289,9 +368,32 @@ APP --executable=MacOS/my-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```
 
+| Option | Does |
+| --- | --- |
+| `--default-id=<id>` | The app's bundle id, when whoever runs the build gives none. |
+| `--name=<name>` | The app's name. |
+| `--icon=<path>` | The app's icon, an `.icns`. |
+| `--icon-checksum=sha256:<hash>` | Pins the icon, as `ADD --checksum` pins a file. |
+| `--entitlement=<key>` | Gives the app an entitlement, set to `true`. |
+| `--executable=<path>` | A program in `MacOS/` that runs in place of wrappa's launcher. |
+| `--store=<store>` | With `--executable`: a store that program can find by its name. |
+
+**Good to know**
+
+- **An app needs an id**: the caller's (`wrappa build --app-id`), or
+  `--default-id`. With neither, the build fails.
+- Each `APP` changes only what it gives, so several can build up one app.
+  Entitlements add up; for every other value, the last one wins.
+- An icon outside the app's `Resources/` is copied into it, as macOS looks
+  for a bundle's icon only there.
+- Without an icon, the app has wrappa's generic app icon.
+
+<details>
+<summary>Full rules: the icon, the id, entitlements, another executable, and Info.plist</summary>
+
 - **`--icon=<path>`** is the app's icon, an `.icns`. The build sets it as the
   app's icon: `CFBundleIconFile` in `Info.plist`, its path from
-  `Resources/` (`drift.icns`, `icons/drift.icns`). Its path is an
+  `Resources/` (`scummvm.icns`, `icons/scummvm.icns`). Its path is an
   [any path](../glossary.md#any-path): relative, in the app from its
   `Contents/`; absolute, the Mac's; a scheme's (`stage://…`); or an
   input's (`--icon=${input.icon}`).
@@ -376,8 +478,8 @@ APP --executable=MacOS/my-launcher \
 - **For each other value, the last `APP` a stage reaches wins** (`--icon` and
   `--icon-checksum` together, as one, and `--executable` and its `--store`s
   together, as one), inherited
-  through `FROM`. So `APP --name=Drift --icon=a.icns` then `APP --icon=b.icns`
-  keeps the name `Drift` and the icon `b.icns`.
+  through `FROM`. So `APP --name=PuTTY --icon=a.icns` then `APP --icon=b.icns`
+  keeps the name `PuTTY` and the icon `b.icns`.
 - **At the top level, with `--target`, its `APP`s are run and kept, not
   applied**: they're combined the same way, and every stage starts from
   them, its own `APP`s winning over them. A module's top-level `APP`s are its
@@ -403,38 +505,79 @@ APP --executable=MacOS/my-launcher \
     an XML one XML. One in the old OpenStep format, which can be read but
     not written, is written as XML.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `no-app-id` | The app has no id: neither the caller's nor `--default-id`. |
+| `path-not-allowed` | An icon outside the app isn't allowed. |
+| `step-failed`, when built | The icon doesn't match `--icon-checksum`. |
+| `app-store-needs-executable` | `--store` is given on an `APP` with no `--executable`. |
+| `app-store-session` | `--store` names a session store. |
+| `undeclared-name` | `--store` names no store declared above. |
+| `launch-and-executable` | A target reaches a `LAUNCH` and has an `APP --executable`. |
+| `no-launch` | A target reaches no `LAUNCH` and has no `APP --executable`. |
+
+</details>
+
 ## BREAK
+
+Leaves the loop around it, [`FOR`](#for), [`REPEAT`](#repeat) or
+[`WHILE`](#while), going on from the statement after the loop's end.
 
 ```dockerfile
 BREAK
 ```
 
-Leaves the loop around it, [`FOR`](#for), [`REPEAT`](#repeat) or
-[`WHILE`](#while), going on from the line after the loop's end.
+```dockerfile
+LAUNCH
+  WHILE true
+    TRY
+      RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect
+      BREAK                        # it quit cleanly, so stop starting it again
+    ELSE
+      RUN sleep 1                  # it crashed: wait, then start it again
+    END
+  END
+END
+```
 
 - **At launch only**, in any of the three: in a build, a loop always runs
   its whole list
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **In a [`TRY`](#try), it leaves the loop around the `TRY`**, not only the
   `TRY`.
-- **Outside a loop it's an error**, as there's nothing for it to leave
-  (`wrong-context`, [cli.md § "Check ids"](../cli.md#check-ids)).
+- **Outside a loop it's an error**, as there's nothing for it to leave.
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | `BREAK` is outside a loop. |
+
+</details>
 
 ## CONST
+
+A fixed value, read as `${const.<name>}` in a word, or `const.<name>` in an
+expression. It can't be set, or declared again by a stage that already has
+it ([Values](value-expressions.md),
+[Inherited scope](blocks-and-scope.md#inherited-scope)).
 
 ```dockerfile
 CONST <name> [--kind=<kind>…] = <expression>
 ```
 
 ```dockerfile
-CONST game-dir = "Resources/game"
+CONST games = "Resources/games"
 CONST sizes = [640, 800, 1024]
+CONST no-icon --kind=text = null        # null has no kind of its own
+RUN mkdir -p ${const.games}
 ```
-
-A fixed value, read as `${const.<name>}` in a word, or `const.<name>` in an
-expression. It can't be set, or declared
-again by a stage that already has it ([Values](value-expressions.md),
-[Inherited scope](blocks-and-scope.md#inherited-scope)).
 
 - **Its value is an expression after `=`**, a JSON value or one worked out
   from others ([syntax.md](syntax.md)). Its options come before the `=`.
@@ -445,7 +588,22 @@ again by a stage that already has it ([Values](value-expressions.md),
 - **A [`FOR`](#for)'s name is read as a `CONST`** too, ending at the `FOR`'s
   `END`.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `kind-needed` | Its value's kind can't be told (`null`, `[]`, mixed items) and there's no `--kind`. |
+| `wrong-kind` | Its value isn't of its `--kind`. |
+| `declared-twice` | The name is declared already where it's declared. |
+
+</details>
+
 ## EDIT
+
+Changes settings in a file: keys in an `.ini` file or a property list, or
+what a module's editor edits, such as Windows' registry with the wine
+module.
 
 ```dockerfile
 EDIT <file, folder or glob> --ini=<section>.<key>=<value>… [--keys-must-exist] [--create]
@@ -454,18 +612,36 @@ EDIT [<target>] --<editor option>=<value>… [--create]
 ```
 
 ```dockerfile
-EDIT Resources/game/drift.ini --ini=Video.Width=1280 --ini=Video.Height=960
-EDIT Resources/game/drift.ini --ini=.language=en      # a key above every section
-EDIT Resources/game/ --ini=Video.Fullscreen=0         # every .ini directly in the folder
+EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true --ini=cpu.cycles=max
+EDIT Resources/scummvm.ini --ini=scummvm.language=en  # the [scummvm] section's language key
+EDIT Resources/configs/ --ini=sdl.fullscreen=false    # every .ini directly in the folder
 EDIT "C:\Iji\*.ini" --ini=Options.Fullscreen=0        # with the wine module, each match
-EDIT Info.plist --plist=LSMinimumSystemVersion=13.0 --plist=NSHighResolutionCapable:bool=true
+EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapable:bool=true
 ```
 
-**What `EDIT` changes is decided by its options**, each an editor's
-([extensions/extension-points.md § "REGISTER EDITOR"](../extensions/extension-points.md#register-editor)).
-`--ini` and `--plist` are wrappa's own, below; a module can register more,
-as the wine module does for Windows' registry
-(`EDIT --registry="HKCU\Software\…\DllOverrides\comdlg32=native,builtin"`).
+| Option | Does |
+| --- | --- |
+| `--ini=<section>.<key>=<value>` | Sets a key in an `.ini` file's section, adding the key or section if it's missing. |
+| `--keys-must-exist` | With `--ini`: fails the step when a key isn't in the file already. |
+| `--plist=<key>[:<type>]=<value>` | Sets a top-level key of a property list; `<type>` is `bool`, `int`, `real` or `string`. |
+| `--create` | Makes the file if it isn't there. |
+
+**Good to know**
+
+- **What `EDIT` changes is decided by its options**, each an editor's
+  ([extensions/extension-points.md § "REGISTER EDITOR"](../extensions/extension-points.md#register-editor)).
+  `--ini` and `--plist` are wrappa's own; a module can register more, as
+  the wine module does for Windows' registry
+  (`EDIT --registry="HKCU\Software\…\DllOverrides\comdlg32=native,builtin"`).
+- Everything the step doesn't change in an `.ini` file is kept as it was:
+  comments, blank lines, order, line endings and encoding.
+- A property list is rewritten, so an XML file's comments and layout
+  aren't kept.
+- In a `LAUNCH` block, it edits only files in the launch's stores, as the
+  app is never written to once built.
+
+<details>
+<summary>Full rules: editors, targets, <code>--ini</code>, <code>--plist</code>, <code>--create</code> and launches</summary>
 
 - **An `EDIT` uses one editor**: options of two (`--ini` and `--plist`) are
   an error, as is an option no editor in the stage takes.
@@ -477,15 +653,16 @@ as the wine module does for Windows' registry
 
 - **`--ini=<section>.<key>=<value>`** changes each setting of an `.ini` in
   its section, or adds it at the section's end, adding the section at the
-  file's end if it has none.
+  file's end if it has none. How the file is read, and how an untidy one is
+  edited, is below ("The `.ini` dialect").
   - **Its target is a file, a folder or a glob**:
     - **A file** is edited as it is, whatever its name.
     - **A folder** means every `*.ini` directly in it, not in its
       subfolders, the extension matched ignoring case (`.INI`), and a name
-      starting with `.` (an AppleDouble `._drift.ini`) left out, as a glob
+      starting with `.` (an AppleDouble `._dosbox.ini`) left out, as a glob
       leaves it.
     - **A glob** uses `*` and `?` in the last part of the path only
-      (`Resources/game/*.cfg`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
+      (`Resources/configs/*.conf`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
       target does ([modules/wine.md § "Links"](../modules/wine.md#links)).
       Each matches as a shell's does: `*` any run of characters, `?` any
       one, case as written, a name starting with `.` only by a pattern
@@ -499,50 +676,6 @@ as the wine module does for Windows' registry
     rest, `=`s and `.`s included. So a section's name can't hold a `.`, and a
     key's can't hold a `=`. An empty section (`--ini=.language=en`) is the
     keys above the first section.
-  - **The dialect is the common one**: a section is a line starting
-    (after any spaces) with `[` and holding a `]`, its name what's between
-    them, ending at the first `]`, and anything after it ignored
-    (`[Video] ; display` is `Video`); a setting is a line `<key>=<value>`, spaces around the `=` and at either end
-    ignored, and a line starting with `;` or `#` a comment. Sections and keys
-    are matched ignoring case, as Windows reads an `.ini`, so
-    `--ini=video.width=1280` changes `Width` in `[Video]`; a setting it adds
-    is written as the option gives it. Everything the step doesn't change
-    is kept as it was, comments, blank lines and order included; a setting it
-    changes keeps its line, written `<key>=<value>`, the key as the file
-    had it and the line's indent kept. A setting holding a line break (as
-    a `${…}` can give it) fails the step.
-  - **The file keeps its form**: its line endings (`\r\n`, `\n` or `\r`,
-    as an old Mac file has, the file's first line ending deciding for the
-    lines it adds, each line keeping its own), and its encoding, UTF-8, or UTF-16
-    with a byte-order mark, little- or big-endian, its mark kept (a UTF-8
-    byte-order mark is kept too). Lines it adds follow them, a file whose
-    last line has no line ending getting one before them. A new file
-    (`--create`) is UTF-8 with `\n`.
-  - **Text it can't edit fails the step**: a file with a UTF-32 byte-order
-    mark, a UTF-16 one of an odd number of bytes, or one holding NUL bytes
-    with no UTF-16 mark ("isn't text wrappa can edit: UTF-16 without a
-    byte-order mark?").
-  - **A file in another encoding is edited byte for byte**: one with no
-    UTF-16 byte-order mark that isn't valid UTF-8 (Windows-1252, and so
-    on). It's read and written as bytes, and its line endings are kept as
-    any file's are, as is a UTF-8 byte-order mark it starts with.
-    - **Sections and keys are matched ignoring ASCII case** only, as
-      nothing says what its other bytes mean.
-    - **A value that isn't ASCII fails the step** for such a file, as the
-      bytes to write it in can't be known.
-  - **A file need not be tidy**:
-    - **A section or key that appears more than once** has every match
-      changed.
-    - **A setting that's missing** is added at the end of the last section
-      that matches, after its last setting (before any blank lines and
-      comments that end the section), or straight after its `[<name>]` line
-      when it has none; above every section, with none there, it's added
-      after the lines there, before any blank lines ending them. A section
-      added at the file's end has no blank line before it.
-    - **A line with no `=` in a section** is kept as it is, and never
-      matches a key.
-    - **Quotes are part of a value**: `Name="Drift"` has the value
-      `"Drift"`, quotes included, and a value given is written as it is.
   - **`--keys-must-exist`**: each setting must already be in the file, or the
     step fails naming those that aren't. It's `--ini`'s alone: with
     `--plist` it's an error.
@@ -568,13 +701,13 @@ as the wine module does for Windows' registry
   - **A real that can't be stored fails the step**: one too large or too
     small for a double (`1e400`, `1e-400`).
 
-  Not decided yet: setting a nested key, or a value of a type other than
-  these four.
+  > **Not yet supported:** setting a nested key, or a value of a type other
+  > than these four.
 - **`--create`** makes the file if it isn't there, and any folders above
   it in the app: an empty `.ini`, or an XML property list holding an empty
   dictionary. Without it, the file must exist. It takes a file only: with
   an `--ini` folder or glob there's no one file to make, so it's an error,
-  found when the build is planned for a glob, which the line shows, and
+  found when the build is planned for a glob, which the statement shows, and
   failing the step for a folder, which only the tree does.
 - **A read-only file is edited all the same**, made writable for the
   write and its mode put back, as a `RUN` as root could edit it.
@@ -583,11 +716,11 @@ as the wine module does for Windows' registry
   ([The block form](#the-block-form)):
 
   ```dockerfile
-  STORE saves --key=com.example.drift.saves
+  STORE settings --key=com.example.dosbox.settings
   LAUNCH
-    RUN [ -e "${store.saves}/drift.ini" ] || cp Resources/game/default.ini "${store.saves}/drift.ini"
-    EDIT ${store.saves}/drift.ini --ini=Video.Fullscreen=1
-    RUN Resources/game/drift --config="${store.saves}/drift.ini"
+    RUN [ -e "${store.settings}/dosbox.conf" ] || cp Resources/dosbox.conf "${store.settings}/dosbox.conf"
+    EDIT ${store.settings}/dosbox.conf --ini=sdl.fullscreen=true
+    RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" --conf "${store.settings}/dosbox.conf"
   END
   ```
 
@@ -595,8 +728,8 @@ as the wine module does for Windows' registry
     (`launch-writes-app`), or an absolute path on the Mac
     (`launch-edit-outside-stores`), as neither can be in a store, whose
     folder is known only when the app is opened.
-  - **A target known when reached** (`${store.saves}/drift.ini`,
-    `store://saves/drift.ini`) must be inside the folder (`contents/`) of
+  - **A target known when reached** (`${store.settings}/dosbox.conf`,
+    `store://settings/dosbox.conf`) must be inside the folder (`contents/`) of
     one of the launch's stores when it's reached, a folder's or a glob's
     matches included, or the step fails, naming it. That's so of one in the
     app, known only when reached (`Resources/${platform.arch}.ini`), too: it
@@ -615,7 +748,75 @@ as the wine module does for Windows' registry
   - **An editor's default target** (a module's, when the `EDIT` names
     none) is the editor's to place, as its module says.
 
+</details>
+
+<details>
+<summary>The <code>.ini</code> dialect: sections, encodings and untidy files</summary>
+
+- **The dialect is the common one**: a section is a line starting
+  (after any spaces) with `[` and holding a `]`, its name what's between
+  them, ending at the first `]`, and anything after it ignored
+  (`[Video] ; display` is `Video`); a setting is a line `<key>=<value>`, spaces around the `=` and at either end
+  ignored, and a line starting with `;` or `#` a comment. Sections and keys
+  are matched ignoring case, as Windows reads an `.ini`, so
+  `--ini=video.width=1280` changes `Width` in `[Video]`; a setting it adds
+  is written as the option gives it. Everything the step doesn't change
+  is kept as it was, comments, blank lines and order included; a setting it
+  changes keeps its line, written `<key>=<value>`, the key as the file
+  had it and the line's indent kept. A setting holding a line break (as
+  a `${…}` can give it) fails the step.
+- **The file keeps its form**: its line endings (`\r\n`, `\n` or `\r`,
+  as an old Mac file has, the file's first line ending deciding for the
+  lines it adds, each line keeping its own), and its encoding, UTF-8, or UTF-16
+  with a byte-order mark, little- or big-endian, its mark kept (a UTF-8
+  byte-order mark is kept too). Lines it adds follow them, a file whose
+  last line has no line ending getting one before them. A new file
+  (`--create`) is UTF-8 with `\n`.
+- **Text it can't edit fails the step**: a file with a UTF-32 byte-order
+  mark, a UTF-16 one of an odd number of bytes, or one holding NUL bytes
+  with no UTF-16 mark ("isn't text wrappa can edit: UTF-16 without a
+  byte-order mark?").
+- **A file in another encoding is edited byte for byte**: one with no
+  UTF-16 byte-order mark that isn't valid UTF-8 (Windows-1252, and so
+  on). It's read and written as bytes, and its line endings are kept as
+  any file's are, as is a UTF-8 byte-order mark it starts with.
+  - **Sections and keys are matched ignoring ASCII case** only, as
+    nothing says what its other bytes mean.
+  - **A value that isn't ASCII fails the step** for such a file, as the
+    bytes to write it in can't be known.
+- **A file need not be tidy**:
+  - **A section or key that appears more than once** has every match
+    changed.
+  - **A setting that's missing** is added at the end of the last section
+    that matches, after its last setting (before any blank lines and
+    comments that end the section), or straight after its `[<name>]` line
+    when it has none; above every section, with none there, it's added
+    after the lines there, before any blank lines ending them. A section
+    added at the file's end has no blank line before it.
+  - **A line with no `=` in a section** is kept as it is, and never
+    matches a key.
+  - **Quotes are part of a value**: `Name="PuTTY"` has the value
+    `"PuTTY"`, quotes included, and a value given is written as it is.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `two-editors` | Options of two editors are given (`--ini` and `--plist`). |
+| `unknown-option` | An option no editor in the stage takes. |
+| `create-with-glob` | `--create` is given with an `--ini` glob, so there's no one file to make. |
+| `launch-writes-app` | In a launch, the target is a path in the app. |
+| `launch-edit-outside-stores` | In a launch, the target is an absolute path on the Mac, or a `store://` path whose `..` leaves its store. |
+
+</details>
+
 ## FOR
+
+Runs its body once for each item of `<list>`, in order, with the item read
+as `${const.<name>}`.
 
 ```dockerfile
 FOR <name> IN <list>
@@ -625,12 +826,9 @@ END
 
 ```dockerfile
 FOR patch IN input.patches
-  ADD patches/${const.patch}.diff Resources/game/patches/
+  ADD patches/${const.patch}.diff Resources/game/patches/   # one ADD per patch given
 END
 ```
-
-Runs its body once for each item of `<list>`, in order, with the item read
-as `${const.<name>}`.
 
 - **`<list>` is an expression**, written bare, as a condition is
   ([syntax.md](syntax.md)).
@@ -645,7 +843,21 @@ as `${const.<name>}`.
   [`SET`](#set) a state, which changes one rather than declaring it.
 - **At launch, [`BREAK`](#break) leaves it** before its list's end.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-kind` | `<list>` isn't a list. |
+| `declared-twice` | Its name is one an outer `CONST` already has. |
+| `wrong-context` | Its body declares something. |
+
+</details>
+
 ## IF
+
+Runs a branch only when its condition holds: in a build, steps for some
+builds only; in a launch, decided when the app reaches it.
 
 ```dockerfile
 IF <condition>
@@ -687,15 +899,32 @@ END
 - **As the last statement of a custom instruction's body**, each branch ends with
   a [`RETURN`](#return).
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-kind` | A condition isn't `true` or `false`. |
+| `bad-expression` | A condition doesn't parse, such as `=` where `==` was meant. |
+| `declared-in-branch-not-taken` | A value is read that's declared only in a branch the build doesn't take. |
+
+</details>
+
 ## INPUT
+
+Declares an input, a value from outside read as `${input.<name>}` below it
+([Inputs](input.md)). It has inherited scope. A custom instruction's
+parameters are `PARAM`s, not inputs ([PARAM](#param)).
 
 ```dockerfile
 INPUT <name> [--kind=<kind>…] [--default=<value>]
 ```
 
-Declares an input, a value from outside read as `${input.<name>}` below it
-([Inputs](input.md)). It has inherited scope. A custom instruction's
-parameters are `PARAM`s, not inputs ([PARAM](#param)).
+```dockerfile
+INPUT installer --kind=host-relative-path    # wrappa build … --input installer=~/Downloads/putty.msi
+INPUT fullscreen --kind=bool --default=false
+ADD ${input.installer} Resources/installer.msi
+```
 
 - **`--kind`** says what its value is, in the schema language, `text` by
   default ([types.md](types.md)). Only an input whose kind names somewhere
@@ -703,7 +932,22 @@ parameters are `PARAM`s, not inputs ([PARAM](#param)).
   ([input.md § "Its value"](input.md#its-value)).
 - **`--default=<value>`** is its value when nothing gives it one.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `missing-input` | The target reads it, and neither `--input` nor `--default` gives it a value. |
+| `undeclared-input` | An `--input` names no `INPUT` the file declares. |
+| `input-in-module` | An `INPUT` in a module, which is given params instead. |
+| `wrong-kind` | The value given isn't of its `--kind`. |
+
+</details>
+
 ## LAUNCH
+
+Says what the app does when someone opens it: start one program, or, as a
+block, run steps.
 
 ```dockerfile
 LAUNCH <program> [<argument>…]
@@ -715,21 +959,51 @@ LAUNCH
 END
 ```
 
-How the app starts its program is decided by the build, as Docker keeps `CMD`
-in the Dockerfile: it depends on where the build put the program.
+```dockerfile
+LAUNCH MacOS/stay-awake.sh                       # a program in the app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/games/bass --auto-detect
+LAUNCH /usr/bin/open -e Resources/readme.txt     # a program of the Mac's
+
+STORE saves
+LAUNCH                                           # the block form: steps, with a store
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
+      --savepath=${store.saves} --auto-detect
+END
+```
+
+**Good to know**
+
+- **The program is a path in the app** (`MacOS/…`, `Resources/…`) or an
+  absolute path on the Mac, and it starts in the app's `Contents/`.
+- A launch never writes to the app, which is signed when it's built.
+  A program keeps its data in a [store](stores.md), whose folder a
+  `LAUNCH` block's `RUN` passes it as `${store.<name>}`.
+- The last `LAUNCH` a stage reaches wins, and a target must reach one, or
+  have an `APP --executable` instead.
+- A `LAUNCH <program>` takes no stores, and sets environment only through
+  `/usr/bin/env`. A program that needs a store's folder is started by the
+  block form.
+
+> **Coming from Docker?** It does the job of `CMD` and `ENTRYPOINT`: what
+> runs when the app is opened. As Docker
+> keeps `CMD` in the Dockerfile, how the app starts its program is decided
+> by the build, as it depends on where the build put the program.
+
+<details>
+<summary>Full rules: arguments, the program, stores, which one wins, and launch.json</summary>
 
 - **Its arguments are text**, as a program's are: a word with no `${…}` is
   its text (`3` is the text `3`), a value read alone that's a number or a
   boolean is written as JSON writes it, a list is one argument for each
   item, and an object is an error.
-- **What it reads is known when planned**, but for `${platform.…}` in an
+- **What it reads is known when planned**, except for `${platform.…}` in an
   argument, worked out on the Mac the app is opened on. A state, in its
   program or its arguments, is read at its value at the build's end. Its
   program's path reading anything known only when reached
-  (`LAUNCH Resources/${platform.arch}/drift`) fails the plan
+  (`LAUNCH Resources/${platform.arch}/dosbox`) fails the plan
   (`known-when-reached`), as a launch that works its program out is a block
   ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)),
-  and so does an argument reading anything known only when reached but
+  and so does an argument reading anything known only when reached except
   `${platform.…}`, `${store.…}` among them, as it takes no stores (below).
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
   absolute path, a program of the [host](../glossary.md#host)'s**
@@ -739,7 +1013,7 @@ in the Dockerfile: it depends on where the build put the program.
   Mac that opens an app may not be the one that built it. Everything after
   it is its arguments. It starts
   in the app's `Contents/`, as a `LAUNCH` block's `RUN` does. It takes no
-  environment and no stores of its own, but through `/usr/bin/env` as above,
+  environment and no stores of its own, except through `/usr/bin/env` as above,
   which sets variables before starting the program: a program that needs a
   store's folder, or that
   writes to the folder it starts in, is started by a `LAUNCH` block's `RUN`,
@@ -750,7 +1024,7 @@ in the Dockerfile: it depends on where the build put the program.
   ```dockerfile
   STORE data
   LAUNCH
-    RUN cd ${store.data} && exec "$$OLDPWD/Resources/game/drift"   # writes ./saves/ in the store
+    RUN cd ${store.data} && exec "$$OLDPWD/Resources/game/start.sh"   # writes ./saves/ in the store
   END
   ```
 
@@ -763,7 +1037,7 @@ in the Dockerfile: it depends on where the build put the program.
   ([Stores](stores.md#at-launch)).
 - **The last `LAUNCH` a stage reaches wins**, counting what it inherits
   through `FROM`, after `IF`s are decided; a stage with none has its
-  parent's. Each one reached is checked at its line, those a later one
+  parent's. Each one reached is checked at its statement, those a later one
   replaces too. The target must reach one, or have an
   `APP --executable` instead ([APP](#app)), which planning checks,
   and a build fails when a program in the app it runs isn't there once
@@ -783,22 +1057,41 @@ in the Dockerfile: it depends on where the build put the program.
   in the error window and the log, and the launcher exits with 1
   ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
 
+</details>
+
 ### The block form
 
 Written as a block, `LAUNCH` runs steps when the app is opened, in place of
 one program:
 
 ```dockerfile
-STORE saves
+STORE settings
 
 LAUNCH
-  RUN [ -e "${store.saves}/drift.ini" ] || cp Resources/game/default.ini "${store.saves}/drift.ini"
-  RUN Resources/game/drift --config="${store.saves}/drift.ini" --saves="${store.saves}"
+  RUN [ -e "${store.settings}/dosbox.conf" ] || cp Resources/dosbox.conf "${store.settings}/dosbox.conf"
+  RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" --conf "${store.settings}/dosbox.conf"
 END
 ```
 
 The first `RUN` starts the person's settings from the default the build put
 in the app, the first time only.
+
+**Good to know**
+
+- **It takes only what can run when the app is opened**: steps such as
+  `RUN`, `START`, `STOP`, `WAIT` and `EDIT` of a file in a store, `IF`,
+  `TRY` and loops, its own `CONST`, `STATE` and `SIGNAL`, and mounts and
+  code instructions usable at launch. `ADD`, `APP`, `STORE`, `LOCK`,
+  `INPUT` and `USE` aren't taken.
+- Its steps run in order, and a step that fails fails the launch, unless
+  it's in a [`TRY`](#try).
+- A `RUN` in it ends when its command and everything the command started
+  have ended.
+- It's planned when the app is built, and runs unsandboxed, as the person
+  who opened the app.
+
+<details>
+<summary>Full rules: the launch context, planning, the build's end, steps, mounts and quitting</summary>
 
 - **Its body is the launch context**, the instructions whose signatures take
   it: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
@@ -834,7 +1127,7 @@ in the app, the first time only.
   program for the Mac it runs on.
 - **It runs after the whole build, so it starts from the build's end**, as if
   it were written there: with everything the target has at its end, each
-  state at its value there, not at the `LAUNCH` line. What it declares is the
+  state at its value there, not at the `LAUNCH` statement. What it declares is the
   launch's own, read below it in the launch; the build never sees it. A
   process the build started can't be named in it: it was stopped by its
   stage's end
@@ -895,13 +1188,23 @@ in the app, the first time only.
   person, as the program does
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 
-## LAYER-HINT
+</details>
 
-```dockerfile
-LAYER-HINT
-  <steps>
-END
-```
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `no-launch` | A target reaches no `LAUNCH` and has no `APP --executable`. |
+| `launch-and-executable` | A target reaches a `LAUNCH` and has an `APP --executable`. |
+| `known-when-reached` | A `LAUNCH <program>`'s program, or an argument, reads a value known only when reached (except `${platform.…}` in an argument). |
+| `wrong-context` | A `LAUNCH` block reaches an instruction the launch context doesn't take. |
+| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types (`store`, `bind`, `fetch`). |
+| `launch-writes-app` | A launch edits a path in the app. |
+
+</details>
+
+## LAYER-HINT
 
 Where a layer is worth keeping: once, after its last step, and none inside it.
 It's a hint: where layers are kept is wrappa's to decide, and changes
@@ -911,11 +1214,25 @@ that are better cached together, such as one that removes what an earlier
 one made, so the file is never in a layer, as a Dockerfile would chain them
 with `&&` in one `RUN`.
 
-## LOCK
+```dockerfile
+LAYER-HINT
+  <steps>
+END
+```
 
 ```dockerfile
-LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]
+LAYER-HINT
+  ADD --checksum=sha256:9a1f… --unpack https://example.com/sdk.tar.xz Resources/sdk/
+  RUN Resources/sdk/install.sh Resources/engine
+  RUN rm -rf Resources/sdk            # the SDK is never kept in a layer
+END
 ```
+
+> **Coming from Docker?** Where a Dockerfile chains commands with `&&` in
+> one `RUN` to keep a file out of every layer, a `.wap` file writes them as
+> separate steps in a `LAYER-HINT`.
+
+## LOCK
 
 A lock that every store naming it with `--exclusive=<name>` shares, so they're
 used one user at a time together. It's shared as a store is, and named by a
@@ -929,16 +1246,46 @@ store shared by `key` can't name one shared by `app-bundle-id`: it fails
 the plan, and `lint`, as every app's declaration shares the store's one
 link to its lock.
 
+```dockerfile
+LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]
+```
+
+```dockerfile
+LOCK prefix                                 # one user at a time, for both stores
+STORE prefix-data --exclusive=prefix
+STORE settings --exclusive=prefix
+```
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `store-key-needed` | It's shared by `key` with no `--key`. |
+| `lock-shared-differently` | A store shared by `key` names it, and it's shared by `app-bundle-id`. |
+
+</details>
+
 ## MOUNT
+
+Places a mount in the tree until its [`UNMOUNT`](#unmount), reachable by what
+runs while it's in place, as a `RUN`'s `--mount` is for its step
+([processes-and-mounts.md](processes-and-mounts.md)).
 
 ```dockerfile
 MOUNT type=<type>,<settings> [AS <name>]
 MOUNT = <object> [AS <name>]
 ```
 
-Places a mount in the tree until its [`UNMOUNT`](#unmount), reachable by what
-runs while it's in place, as a `RUN`'s `--mount` is for its step
-([processes-and-mounts.md](processes-and-mounts.md)).
+```dockerfile
+MOUNT type=bind,source=installer,target=installer AS installer   # a folder beside the .wap file
+RUN installer/setup.sh --prefix=Resources/engine
+RUN installer/setup.sh --verify Resources/engine
+UNMOUNT installer                     # gone before the build's end, so never in the app
+```
+
+With the wine module, a mount and a server can each end at a statement of
+their own:
 
 ```dockerfile
 USE wine      # its command runner runs `wine C:\…`
@@ -969,7 +1316,27 @@ STOP wineserver
   outside the app ([The block form](#the-block-form)). It lasts until its
   `UNMOUNT` or the launch's end.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `step-failed`, when built | Its target exists already, when the build reaches it. |
+| `rebuild-without-store` | `rebuild-on-contents-change=false` is given and its source isn't a store. |
+| `kept-store-in-build` | A build mounts a kept store. |
+| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
+| `mounts-collide` | Two mounts in place at once write the same path, or one inside the other. |
+| `alive-at-stage-end` | A warning: a named mount is still in place at its stage's end. |
+
+</details>
+
 ## ON
+
+Runs its body each time what it names is
+[triggered](../glossary.md#trigger)
+([states-and-signals.md § "Signals"](states-and-signals.md#signals)): a
+signal, a state changing, a condition becoming true, or something a watcher
+watches for, such as a line in a log.
 
 ```dockerfile
 ON SIGNAL <signal> [--when=<condition>] [--latest]
@@ -993,9 +1360,6 @@ ON BUILD END
 END
 ```
 
-Runs its body each time what it names is
-[triggered](../glossary.md#trigger)
-([states-and-signals.md § "Signals"](states-and-signals.md#signals)):
 
 | `ON` … | Is triggered when |
 | --- | --- |
@@ -1019,28 +1383,40 @@ ON SIGNAL installed
   TRIGGER phase --name=installed
 END
 
-RUN --monitor-process=installed wine setup.exe
+RUN --monitor-process=installed wine setup.exe      # with the wine module
 ```
 
-- **It only listens**: it hears its signal's triggers from its line on,
+**Good to know**
+
+- **In a build, its body may only hold `TRIGGER`s**, and `IF`s around
+  them, so nothing a step reads depends on when a trigger comes.
+  `ON BUILD END` is the exception: its body holds steps.
+- In a `LAUNCH` block, its body may hold anything the launch may run,
+  except another `ON`.
+- It only listens: it never arms its signal.
+
+<details>
+<summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
+
+- **It only listens**: it hears its signal's triggers from its statement on,
   whenever the signal is [armed](../glossary.md#armed), and never arms it.
   What arms a signal is in [`SIGNAL`](#signal)
   ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
 - **An `ON` with its watcher written in place** is an unnamed signal with
-  no parameters, armed from its line. Its data can't be read.
+  no parameters, armed from its statement. Its data can't be read.
 - **Its signal, state or watcher is written by its name**, bare, as any
   handle is; a value is read with `${…}` ([syntax.md](syntax.md)). A
   `PARAM` of a handle's kind is written by its name too:
   `ON PROCESS installer --end` ([PARAM](#param)).
 - **In a build, in a stage or at the top level, its body may only hold
-  [`TRIGGER`](#trigger)s, and `IF`s around them**, but for
+  [`TRIGGER`](#trigger)s, and `IF`s around them**, except for
   [`ON BUILD END`](#on-build-end)'s, as nothing a step reads
   may depend on when a trigger comes
   ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)).
-  It listens from its line to the end of its stage, in the
+  It listens from its statement to the end of its stage, in the
   [run order](../glossary.md#run-order), and hears whatever happens in that
   time, in any stage. At the top level, with a target given, it listens from
-  its line to the end of the whole build. This is how a build reports its progress, and how a
+  its statement to the end of the whole build. This is how a build reports its progress, and how a
   `.wap` file publishes a state it wants followed:
 
   ```dockerfile
@@ -1059,16 +1435,16 @@ RUN --monitor-process=installed wine setup.exe
 
 - **An `ON STATE CHANGE`'s body is handed no data**: it reads the state as
   `${state.<name>}`, its value where the body is reached, not the one
-  before. In a build, its body runs at the `SET`, before the next line, so it
+  before. In a build, its body runs at the `SET`, before the next statement, so it
   reads the value that `SET` gave.
 - **In a build, an `ON CONDITION` triggers at the `SET` that makes its
-  condition true**, before the next line, as an `ON STATE CHANGE` does at
+  condition true**, before the next statement, as an `ON STATE CHANGE` does at
   its `SET`. Both follow the run order, so what their bodies trigger is
   replayed from a restored layer
   ([execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)).
 - **Its body never holds an `ON`**, in a build or a launch
   ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
-- **In a `LAUNCH` block, its body may hold anything the launch may run** but an `ON`,
+- **In a `LAUNCH` block, its body may hold anything the launch may run** except an `ON`,
   and it listens until the launch ends. Its body runs beside the launch's
   steps, a `SET` in it taking effect at once, and a step that fails in it
   fails the launch unless it's in a `TRY`
@@ -1092,7 +1468,14 @@ RUN --monitor-process=installed wine setup.exe
 - **`ON BUILD END` isn't a trigger**, but steps run at the end of the
   build ([below](#on-build-end)).
 
+</details>
+
 ### `ON BUILD END`
+
+Steps run once the [target](../glossary.md#target)'s last step has run, on
+the finished tree, before the app is signed: clean-up that has to come
+last, and what packs up what earlier steps made, such as a Wine prefix
+packed into a disk image.
 
 ```dockerfile
 REGISTER INSTRUCTION make-prefix
@@ -1112,10 +1495,15 @@ END
 # the build's end: the game's clean-up, then the prefix packed
 ```
 
-Steps run once the [target](../glossary.md#target)'s last step has run, on
-the finished tree, before the app is signed: clean-up that has to come
-last, and what packs up what earlier steps made, such as a Wine prefix
-packed into a disk image.
+**Good to know**
+
+- **They run last-registered first**, as Swift's and Go's `defer` do.
+- Only the target's chain of stages counts: a stage that's only copied from
+  runs none of its own.
+- A build that fails runs none.
+
+<details>
+<summary>Full rules: where it's written, order, what it holds, and its layer</summary>
 
 - **It's written wherever a step can be**, a `REGISTER INSTRUCTION` block
   included, so an instruction registers what must come last for it, and
@@ -1136,7 +1524,7 @@ packed into a disk image.
   and before `APP`'s values are written into `Info.plist` and the app is
   signed. A process an end step starts is stopped, and a mount removed,
   when its body ends. A build that fails runs none.
-- **Its body holds what a stage's does but a declaration**: steps, `SET`,
+- **Its body holds what a stage's does except a declaration**: steps, `SET`,
   processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
   `APP`, `LAUNCH`, an `ON`, or a declaration
   ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
@@ -1160,7 +1548,31 @@ packed into a disk image.
   ([extensions/extension-points.md § "REGISTER WATCHABLE"](../extensions/extension-points.md#register-watchable)).
   In a `LAUNCH` block, it fails the plan, and `lint`.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
+| `signal-data-outside-on` | A trigger's data is read outside an `ON` listening to that signal. |
+| `top-level-watcher-reads-tree` | A top-level `ON` with its watcher written in place reads the tree. |
+| `wrong-kind` | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
+
+</details>
+
 ## REGISTER
+
+Registers a handler for an extension point: a custom instruction
+(`INSTRUCTION`), a way to unpack archives (`UNPACKER`), a kind of path
+(`PATH-SCHEME`), a kind of change `EDIT` makes (`EDITOR`), or a way to run
+a command (`COMMAND-RUNNER`), a kind of mount (`MOUNT-TYPE`), a module's
+command-line tool (`TOOL`), or a kind of thing `ON` can watch
+(`WATCHABLE`). The handler is the block's body or, on one
+line, a program at `<path>`. It has inherited scope
+([extensions/extension-points.md](../extensions/extension-points.md)).
+[`REGISTER KIND`](#register-kind) registers no handler: it declares a kind.
 
 ```text
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
@@ -1170,16 +1582,10 @@ REGISTER <extension point> [<options>]…
 END
 ```
 
-Registers a handler for an extension point: a custom instruction
-(`INSTRUCTION`), a way to unpack archives (`UNPACKER`), a kind of path
-(`PATH-SCHEME`), a kind of change `EDIT` makes (`EDITOR`), or a way to run
-a command (`COMMAND-RUNNER`), or a kind of thing `ON` can watch
-(`WATCHABLE`). The handler is the block's body or, on one
-line, a program at `<path>`. It has inherited scope
-([extensions/extension-points.md](../extensions/extension-points.md)).
-[`REGISTER KIND`](#register-kind) registers no handler: it declares a kind.
-
 ### REGISTER INSTRUCTION
+
+Defines a custom instruction, used like any other: a name for steps a
+`.wap` file repeats.
 
 ```dockerfile
 REGISTER INSTRUCTION <name>
@@ -1191,7 +1597,7 @@ END
 REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 ```
 
-Defines a custom instruction. The block form, which this section describes,
+The block form, which this section describes,
 is made of the statements in its body. The second form's implementation
 is a program at `<path>`, an executable handler, which can do its own work
 and call instructions: a **code instruction** ([extensions/executable-handlers.md](../extensions/executable-handlers.md)).
@@ -1202,14 +1608,35 @@ path (the program, which each `LAUNCH` names), and a custom instruction for step
 ```dockerfile
 # What the app has whichever stage it's built from
 REGISTER INSTRUCTION pre-install-setup
-  ADD assets/drift.icns Resources/drift.icns
-  APP --name=Drift --icon=Resources/drift.icns
+  ADD assets/putty.icns Resources/putty.icns
+  APP --name=PuTTY --icon=Resources/putty.icns
 END
 
 STAGE download
   PRE-INSTALL-SETUP
 END
+
+# With parameters, given as options where it's used
+REGISTER INSTRUCTION add-game
+  PARAM url --option
+  PARAM checksum --option
+  ADD --checksum=${param.checksum} --unpack ${param.url} Resources/games/
+END
+
+ADD-GAME --checksum=sha256:5320… \
+    --url="https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"
 ```
+
+**Good to know**
+
+- **It's defined in lower case and used in upper case**, by convention, as
+  any instruction is: `add-game` is used as `ADD-GAME`.
+- It's planned where it's used, as if its body were written there.
+- It reads the names declared where it's defined, not where it's used. A
+  value of the stage using it reaches it only as a parameter.
+
+<details>
+<summary>Full rules: its name, its signature, scope, and where it can be used</summary>
 
 - **`<name>` is an instruction's name**: an ASCII letter followed by ASCII
   letters, digits and `-`, as the core's are (`LAYER-HINT`), and case-insensitive, as every
@@ -1262,7 +1689,24 @@ END
   ([modules/overview.md](../modules/overview.md#its-namespace)).
 - **One whose body uses itself**, directly or through others, is an error.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `reserved-name` | Its name is `PARAM`, `RETURN` or a closing word. |
+| `declared-twice` | Its name is one the stage has already. |
+| `bad-name` | Its name breaks the rule for an instruction's name. |
+| `name-of-another-context` | A warning: it's named like an instruction of a context it isn't used in. |
+| `recursive-instruction` | Its body uses itself, directly or through others. |
+
+</details>
+
 ### REGISTER KIND
+
+Declares a kind of its own, a record made of [`FIELD`](#field)s.
 
 ```dockerfile
 REGISTER KIND <name>
@@ -1271,15 +1715,16 @@ END
 ```
 
 ```dockerfile
-# Part of the wine module
+# A module's kind, for a Wine session it hands its callers
 REGISTER KIND session
   FIELD prefix --kind=app-relative-path
   FIELD drives --kind=list --of=text --default=["C:"]
 END
+
+STATE current --kind=session = {prefix: "SharedSupport/prefix"}   # drives takes its default
 ```
 
-Declares a kind of its own, a record made of [`FIELD`](#field)s, which a
-`PARAM`, `FIELD`, `STATE` or `RETURN` can then name in its `--kind`
+A `PARAM`, `FIELD`, `STATE` or `RETURN` can then name the kind in its `--kind`
 (`--kind=session`, or `--kind=wine::session` from the module's importer).
 A value of it is an object with those fields, each of its own kind.
 
@@ -1290,7 +1735,23 @@ A value of it is an object with those fields, each of its own kind.
 - **It has inherited scope**, as any declaration.
 - **What a kind may say, and its JSON form**, are in [types.md](types.md).
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | Anything but a `FIELD` in its body. |
+| `wrong-kind` | A `FIELD` of a handle's kind, or a `--default` not of its field's kind. |
+| `unknown-kind` | A `FIELD`'s `--kind` naming no kind. |
+| `bad-name` | A name that breaks the rule for names. |
+| `declared-twice` | A kind already declared where it can be named. |
+
+</details>
+
 ## REPEAT
+
+Runs its body, then again until `<condition>` holds, checked after each
+pass, so the body runs at least once.
 
 ```dockerfile
 REPEAT
@@ -1305,15 +1766,12 @@ LAUNCH
   REPEAT
     SET attempt = state.attempt + 1
     TRY
-      RUN Resources/game/drift
+      RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
       SET launched = true
     END
-  UNTIL state.launched OR state.attempt >= 3
+  UNTIL state.launched OR state.attempt >= 3     # up to three tries
 END
 ```
-
-Runs its body, then again until `<condition>` holds, checked after each
-pass, so the body runs at least once.
 
 - **`UNTIL <condition>` is its closing line**, in place of `END`, a
   condition as [`IF`](#if) takes one.
@@ -1325,7 +1783,22 @@ pass, so the body runs at least once.
   [`FOR`](#for).
 - **[`BREAK`](#break) leaves it** before its condition holds.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | It's used in a build, or its body declares something. |
+| `wrong-kind` | Its condition isn't `true` or `false`. |
+| `missing-until` | It's closed by `END`, not `UNTIL <condition>`. |
+
+</details>
+
 ## RETURN
+
+The handle a custom instruction gives the statement that uses it, which
+names it with `AS`. It's how something to reuse is defined: a module's
+"busy" signal, a started server.
 
 ```dockerfile
 RETURN [--kind=<kind>] <handle>
@@ -1358,9 +1831,17 @@ WINE::BUSY-SIGNAL AS patcher-busy
 SERVER AS api
 ```
 
-The handle a custom instruction gives the line that uses it, which names it
-with `AS`. It's how something to reuse is defined: a module's "busy" signal,
-a started server.
+**Good to know**
+
+- **It's the last statement of the body**, or of each branch of a final
+  `IF`, never an early exit.
+- What the instruction returns is worked out from its `RETURN` without
+  running anything, so `lint` and editors know it.
+- It returns handles only: a signal, a state, a process, a store, a lock
+  or a mount, not a value.
+
+<details>
+<summary>Full rules: its two forms, kinds, names and scope, and returned stores</summary>
 
 - **It has two forms**: `RETURN <handle>`, one the body made and named; or
   `RETURN <a use that makes one>`, an instruction's use that's part of the
@@ -1384,7 +1865,7 @@ a started server.
 - **`RETURN --kind=<kind>` may state it as well**, as `PARAM`'s and
   `FIELD`'s `--kind` may: if what's returned differs, it's an error at the
   `RETURN`, in the module, rather than at a use in someone else's
-  `.wap` file. It's worth writing where the kind isn't on the line
+  `.wap` file. It's worth writing where the kind isn't in the statement
   (`RETURN --kind=process server`,
   `RETURN --kind=signal WINE::BUSY-SIGNAL …`). `RETURN`'s own options come
   before the use it returns, which has options of its own.
@@ -1431,8 +1912,7 @@ a started server.
   or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
   name, of the kind that use returns (`INNER AS x` then `RETURN x`), so a
   handle of any kind is passed on through any number of instructions.
-A name the body
-  declares as more than one kind of handle (`STATE server` and
+  A name the body declares as more than one kind of handle (`STATE server` and
   `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
   (`ambiguous-return`), unless `--kind` says which
   (`RETURN --kind=process server`); the other keeps inherited scope, as
@@ -1445,23 +1925,80 @@ A name the body
   key would otherwise be its name (`store-key-needed`).
 - **Handles only, for now**: a custom instruction can't return a value.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `return-not-last` | It isn't the last statement of its body, or of a branch of a final `IF`. |
+| `missing-return` | A final `IF` returns in some branches but not every one, or has no `ELSE`. |
+| `ambiguous-return` | `RETURN <name>` names a handle the body declares as two kinds, with no `--kind`. |
+| `wrong-kind` | What it returns isn't its `--kind`, or its branches return different kinds. |
+| `declared-twice` | The caller's `AS` name is declared already. |
+| `signal-and-state-share-name` | The caller's `AS` name makes a signal and a state share a name. |
+| `store-key-needed` | A returned store, or a `LOCK` the `RETURN` makes, has no `--key`. |
+
+</details>
+
 ## RUN
+
+Runs a shell command, sandboxed, as a Dockerfile's `RUN` does: what it
+changes in the app is kept, and a step that exits non-zero fails the build.
 
 ```dockerfile
 RUN [--network=none|default] [--uses=<program>]… [--mount=…]… [--monitor-process=<signal>]… [--fail-when=<signal>]… [--done-when=<signal>]… [--timeout=<duration>] [--<runner option>[=<value>]]… <command>
 ```
 
 ```dockerfile
-RUN --mount=type=fetch,url=https://example.com/drift-data.zip,sha256=4c13…,target=drift-data.zip \
-    unzip -q drift-data.zip -d Resources/game && rm -rf Resources/game/__MACOSX
+RUN chmod +x MacOS/stay-awake.sh
+RUN mkdir -p Resources/games && cp -R Resources/bass-cd-1.2 Resources/games/bass
+RUN --network=default ./fetch-translations.sh          # a command that needs the network
+RUN --mount=type=fetch,url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip,sha256=4c13…,target=opengfx.zip \
+    unzip -q opengfx.zip -x '__MACOSX/*' -d Resources/baseset
+RUN --fail-when=stuck --timeout=2h wine setup.exe      # with the wine module, and a SIGNAL stuck
 ```
+
+| Option | Does |
+| --- | --- |
+| `--network=none\|default` | Whether the command may reach the network: `none`, the default, or all of it. |
+| `--uses=<program>` | Allows a program the command runs, other than its first word. |
+| `--mount=…` | Puts a store, a file of the Mac's, a download or a module's mount in the app for the step. |
+| `--monitor-process=<signal>` | Arms a signal with the step's process for as long as it runs. |
+| `--fail-when=<signal>` | Ends the process and fails the step when the signal is triggered. |
+| `--done-when=<signal>` | Ends the process and lets the step succeed when the signal is triggered. |
+| `--timeout=<duration>` | Ends the process and fails the step after that long (`30m`). |
+| `--<runner option>` | An option of the command runner that runs the command, such as the wine module's. |
+
+**Good to know**
+
+- **A `RUN` has no network unless it's given `--network=default`.** A
+  download is better made by `ADD --checksum` or a `fetch` mount, which
+  wrappa caches.
+- It starts in the app's `Contents/`, so a relative path is in the app.
+- It reads the app, macOS's own files and what the build may read, and
+  writes only the app, its mounts and a temporary folder.
+- Its environment is only `PATH`, `HOME`, `TMPDIR` and `LANG`, nothing of
+  yours. A command sets more with `env` or `export`.
+- A `$` starts a `.wap` file's value, so a shell variable in braces is
+  written `$${HOME}`. `$HOME` works as it is.
+- A layer is kept after it, unless a process is alive or a mount in place,
+  keyed on its command as planned, not on what it downloaded.
+
+> **Coming from Docker?** It's the shell form, `/bin/sh -c "<command>"`.
+> Unlike Docker's, `--network=none` is the default, so what a build reaches
+> is written in the `.wap` file, and Docker's `host` isn't taken.
+
+<details>
+<summary>Full rules: the shell, the sandbox, programs, environment, processes and ending early</summary>
 
 **`RUN` runs its command with a shell**, as a Dockerfile's shell-form
 `RUN` does: `/bin/sh -c "<command>"`. The command is everything after
 `RUN`'s options, handed to the shell as written once `${…}` values are
 read in, each quoted so the shell gets exactly the value, and continued lines
 joined, so the shell does the word splitting, quoting, pipes and `&&`. A `#`
-in the line is the shell's: a comment is only a line of its own, as in a
+in the command is the shell's: a comment is only a line of its own, as in a
 Dockerfile ([syntax.md § "A raw command"](syntax.md#a-raw-command)). It's raw: the line grammar reads
 no further into it ([syntax.md](syntax.md)).
 
@@ -1482,9 +2019,7 @@ no further into it ([syntax.md](syntax.md)).
   A download the step needs is better pinned, with a `fetch` mount or an
   `ADD`, which wrappa makes and needs no `--network`.
 
-  > **Unlike Docker's, `none` is the default**, so what a build reaches is
-  > written in the `.wap` file. Docker's `host` isn't taken: a `RUN` never
-  > shares more of the Mac than `default` gives.
+  A `RUN` never shares more of the Mac than `default` gives.
 - **A command runner may rewrite its command, or run it itself**, when
   one is registered that takes it
   ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](../extensions/extension-points.md#register-command-runner)).
@@ -1555,16 +2090,27 @@ no further into it ([syntax.md](syntax.md)).
 
   ```dockerfile
   STAGE install
-    SIGNAL stuck ON STALLED "drive_c/Program Files/Drift" --for=10m
+    SIGNAL stuck ON STALLED "drive_c/Program Files/PuTTY" --for=10m
     RUN --fail-when=stuck --timeout=2h wine setup.exe
   END
   ```
+
+- **A layer is kept after it**, unless a process is alive or a mount in place
+  ([processes-and-mounts.md § "Layers"](processes-and-mounts.md#layers)),
+  keyed on its command as planned
+  ([The layer cache](../building/layers.md)). Like Docker's, a `RUN` that
+  downloads is cached on its text, not on what it downloaded.
+
+</details>
+
+<details>
+<summary>Mounts: <code>--mount</code>'s types and settings</summary>
 
 - **`--mount=…`**, as many as needed, puts something in the tree for the
   step: a [`MOUNT`](#mount) before it and an [`UNMOUNT`](#unmount) after it,
   written in one.
   - **It's placed before the shell starts and removed after**, whatever
-    happens, so the command reaches it at its `target` (`drift-data.zip`
+    happens, so the command reaches it at its `target` (`opengfx.zip`
     above). A process started beside the step can reach a `bind` or `fetch`
     mount while it's in place, as it can a `MOUNT`'s, and lint warns of a
     `RUN --mount` while one is alive.
@@ -1624,7 +2170,7 @@ no further into it ([syntax.md](syntax.md)).
     [`ADD --mirror`](#add)'s are; as the mount always has its `sha256=`,
     it needs nothing more.
 
-  > **Unlike Docker's `RUN --mount`**: the target is a path in the app,
+  > **Coming from Docker?** Unlike Docker's `RUN --mount`: the target is a path in the app,
   > relative, and mustn't exist, where Docker's is an absolute path that a
   > mount may cover; `bind` is a writable clone, so what the step changes
   > there is thrown away rather than written to the source, and needs no
@@ -1633,27 +2179,56 @@ no further into it ([syntax.md](syntax.md)).
   > own; Docker's `secret`, `ssh` and `tmpfs` aren't taken. Docker reads
   > `--mount` as CSV, so a quoted field may hold a comma; wrappa's quotes
   > only join a word, so a mount that needs one is written as an object.
-- **A layer is kept after it**, unless a process is alive or a mount in place
-  ([processes-and-mounts.md § "Layers"](processes-and-mounts.md#layers)),
-  keyed on its command as planned
-  ([The layer cache](../building/layers.md)). Like Docker's, a `RUN` that
-  downloads is cached on its text, not on what it downloaded.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `unknown-option` | An option neither `RUN` nor the command runner that runs its command takes. |
+| `not-a-process-signal` | A `--monitor-process`, `--fail-when` or `--done-when` signal's parameters don't take the step's process. |
+| `step-failed`, when built | The command exits non-zero or times out, or a mount's target exists already. |
+| `rebuild-without-store` | `rebuild-on-contents-change=false` is on a mount whose source isn't a store. |
+| `kept-store-in-build` | A build's step mounts a kept store. |
+| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
+| `run-mount-while-alive` | A warning: a `RUN --mount` while a process is alive. |
+| `value-not-quotable` | A list inside the shell's quotes, or an object, is read into the command. |
+| `program-not-found` | The command's first word, a `--uses` or a script's interpreter isn't found. |
+| `developer-tool-by-path` | One of Apple's `xcrun` stubs is named by its path (`/usr/bin/git`). |
+| `mounts-collide` | Two mounts in place at once write the same path, or one inside the other. |
+
+</details>
 
 ## SET
+
+Gives a [`STATE`](#state) a new value, from the next statement in the run
+order, in whichever stage, or for the rest of a launch. A state has one value
+along the run order, as a variable in a script does
+([states-and-signals.md § "States"](states-and-signals.md#states)).
 
 ```dockerfile
 SET <name> = <expression>
 ```
 
 ```dockerfile
-SET mode = "b"
-SET attempt = state.attempt + 1
+STATE mode = "a"
+SET mode = "b"                       # every step after this one reads "b"
+
+STATE attempt = 0
+SET attempt = state.attempt + 1      # an expression, worked out when planned
 ```
 
-A new value for a `STATE`, from the next line in the run order, in whichever
-stage, or for the rest of a launch. A state has one value along the run
-order, as a variable in a script does
-([states-and-signals.md § "States"](states-and-signals.md#states)).
+**Good to know**
+
+- **A caller isn't told of a `SET`.** A caller follows a build's signals, not
+  its states. To have one followed, trigger a signal from an
+  [`ON STATE CHANGE`](#on).
+- Only a launch's `ON` can `SET`; a build's `ON` can't.
+
+<details>
+<summary>Full rules: its value, callers, ON and modules</summary>
 
 - **Its value is an expression after `=`**, which must match the state's
   kind, an error naming both otherwise ([types.md](types.md)). In a build,
@@ -1668,7 +2243,28 @@ order, as a variable in a script does
   `SET` ([ON](#on)).
 - **A module's state can't be set** by its importer.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `missing-assignment` | No `= <expression>`. |
+| `undeclared-name` | The name isn't a state declared above. |
+| `wrong-kind` | The value doesn't match the state's kind. |
+| `known-when-reached` | In a build, a value known only when reached, such as a started process's `${process.…}`. |
+| `wrong-context` | A `SET` in a build's `ON` body. |
+
+</details>
+
 ## SIGNAL
+
+Names a signal: a [watchable](../glossary.md#watchable) written with its
+arguments, which is its watcher. [`ON SIGNAL`](#on)s listen to it by its
+name and read its data as `${signal.<name>.<field>}`. Its parameters are what
+it's given when it's armed
+([states-and-signals.md § "Declaring a signal"](states-and-signals.md#declaring-a-signal)).
 
 ```dockerfile
 SIGNAL <name> ON <watcher>
@@ -1680,20 +2276,34 @@ SIGNAL <name>
 END
 ```
 
-Names a signal: a [watchable](../glossary.md#watchable) written with its
-arguments, its watcher, which [`ON SIGNAL`](#on)s listen to by its name and
-whose data they read as `${signal.<name>.<field>}`, and the parameters it's
-given when it's armed
-([states-and-signals.md § "Declaring a signal"](states-and-signals.md#declaring-a-signal)).
-
 ```dockerfile
+STAGE game
+  # One statement: no parameters, so it's armed from here to the stage's end.
+  SIGNAL stuck ON STALLED "Resources/games" --for=10m   # the folder's size hasn't changed in ten minutes
+END
+
+# A block: armed by whatever runs an installer, such as RUN --monitor-process=copying.
 SIGNAL copying
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
-  FIELD done --kind=number
+  FIELD done --kind=number                 # each trigger's data: ${signal.copying.done}
   FIELD total --kind=number
 END
+
+# Triggered only by TRIGGER statements.
+SIGNAL progress ON MANUAL TRIGGER
 ```
+
+**Good to know**
+
+- **A signal with no `PARAM`s is armed from its declaration; one with `PARAM`s
+  is unarmed until something arms it**, such as `RUN --monitor-process` or
+  `START --ready-when`.
+- A top-level signal with no parameters can't watch the tree (a `FILE` path,
+  say), as the top level has no tree. Declare it in a stage.
+
+<details>
+<summary>Full rules: the block, arming, fields and scope</summary>
 
 - **On one line**, for a signal with no parameters and no fields. A `SIGNAL`
   with nothing after its name starts a block.
@@ -1730,16 +2340,28 @@ END
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
   One with parameters watches the tree of the stage that arms it.
 - **It has inherited scope**, and a signal and a state are never named alike.
-- **What's known when planned is substituted at its line, a `${param.…}`
+- **What's known when planned is substituted at its statement, a `${param.…}`
   where it's armed, and a `${state.…}` as it's watched.**
 
-## STAGE
+</details>
 
-```dockerfile
-STAGE <name> [FROM <stage or path>]
-  …
-END
-```
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `missing-watcher` | A block with no `ON` statement. |
+| `wrong-context` | A block holding anything but its `PARAM`s, one `ON` and its `FIELD`s. |
+| `manual-trigger-with-params` | A `MANUAL TRIGGER` signal with `PARAM`s. |
+| `armed-twice` | Armed where it's armed already. |
+| `not-a-process-signal` | Given to `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` when its parameters don't take the one process those give. |
+| `top-level-watcher-reads-tree` | A top-level signal with no parameters whose watcher reads the tree. |
+| `signal-and-state-share-name` | A signal and a state named alike. |
+| `declared-twice` | A signal already declared where it can be named. |
+
+</details>
+
+## STAGE
 
 A stage: a tree that can be built on, copied from or built as the target,
 made by the statements in its body. It's a scope block, written only at the
@@ -1748,15 +2370,46 @@ declared in it is passed on to the stages built `FROM` it
 ([Inherited scope](blocks-and-scope.md#inherited-scope)).
 
 ```dockerfile
-STAGE prefix
-  ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-11.0.tar.xz SharedSupport/
-END
-
-STAGE game FROM prefix
-  ADD ${input.disc} Resources/game/
-  LAUNCH Resources/game/drift
+STAGE <name> [FROM <stage or path>]
+  …
 END
 ```
+
+```dockerfile
+STAGE scummvm                              # starts from an empty tree
+  ADD --checksum=sha256:5614… --unpack=ScummVM.app \
+      https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+      Resources/ScummVM.app
+END
+
+STAGE game FROM scummvm                    # starts from scummvm's tree; build it with --target=game
+  ADD --checksum=sha256:5320… --unpack \
+      "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
+      Resources/
+  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect
+END
+
+STAGE update FROM ./last-build/Contents    # starts from a folder on the Mac, which must be allowed
+  ADD stay-awake.sh MacOS/stay-awake.sh
+END
+```
+
+**Good to know**
+
+- **A stage is built only when it's needed**: as the target (`--target`), or
+  because a stage being built is built on or copies from it.
+- With `--target`, the top level runs first, so its declarations and `SET`s are
+  in place before any stage. With no `--target`, the top level is itself the
+  one thing built.
+- A `FROM` with a `/` in it is a folder on the Mac; any other is a stage's name.
+
+> **Coming from Docker?** A `STAGE … END` block is a build stage, like a
+> Dockerfile's `FROM … AS <name>`, with its statements inside the block.
+> `FROM <stage>` builds on another stage. `ADD stage://<stage>/<path>` copies
+> from one, as `COPY --from` does.
+
+<details>
+<summary>Full rules: names, FROM a stage or a path, and when a stage is built</summary>
 
 - **`<name>`** is required, and follows the rule for stage names
   ([syntax.md](syntax.md)). A stage can be named anywhere in the file,
@@ -1774,7 +2427,7 @@ END
     one starts from the top level's records with that stage's over them, as
     `APP`s combine: its own values win, entitlements add up, and its
     launch, if it has one, wins.
-  - **A path** names a folder of the Mac's (`FROM /Volumes/Drift/Contents`),
+  - **A path** names a folder of the Mac's (`FROM /Volumes/PuTTY/Contents`),
     and starts the stage with a clone of everything in it as its tree,
     recording nothing and declaring nothing: the stage starts from the top
     level's declarations, and with a target its records, as one without
@@ -1795,7 +2448,7 @@ END
     `STAGE update FROM ${input.previous}` starts from the folder an input
     gives, which the input's path allows. A value naming a stage is an
     error: a stage passes on what it declares and registers, and which
-    instructions a stage has, so how its lines read, mustn't depend on a
+    instructions a stage has, so how its statements read, mustn't depend on a
     value ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **A stage is built only when it's needed**: when it's the target
   (`--target`), or another stage being built is built on or copies from it.
@@ -1806,25 +2459,66 @@ END
   ([The top level](blocks-and-scope.md#the-top-level),
   [execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `bad-name` | A name that breaks the rule for stage names. |
+| `uppercase-name` | A warning: a name written all in upper case, as an instruction is. |
+| `wrong-context` | A `STAGE` inside another block. |
+| `stage-cycle` | A stage that builds on or copies from itself, directly or through others. |
+| `path-not-allowed` | `FROM` a folder the build may not read. |
+| `unknown-target` | A `--target` naming no stage. |
+| `nothing-to-build` | A file with no top-level steps built without a `--target`. |
+
+</details>
+
 ## START
+
+Starts a process that runs beside the statements after it, until its
+[`STOP`](#stop) or [`WAIT`](#wait)
+([processes-and-mounts.md](processes-and-mounts.md)).
 
 ```dockerfile
 START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<signal>]… [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
 ```
 
-Starts a process that runs beside the lines after it, until its
-[`STOP`](#stop) or [`WAIT`](#wait)
-([processes-and-mounts.md](processes-and-mounts.md)).
-
 ```dockerfile
-USE wine      # its command runner runs `wine C:\…`
+START caffeinate -i AS awake        # keeps the Mac awake…
+RUN ./install-data.sh               # …while this long step runs
+STOP awake
+
+USE wine                            # its command runner runs `wine C:\…`
 START wineserver --foreground --persistent AS wineserver
-RUN wine C:\setup\setup.exe /s
+RUN wine C:\setup\setup.exe /s      # both installers share one Wine server
 RUN wine C:\setup\patch.exe /s
 STOP wineserver
 ```
 
-- **It starts the process and moves on once it's ready**, so the next line
+| Option | Does |
+| --- | --- |
+| `--ready-when=<signal>` | Moves on when the signal is next triggered, instead of once the process has started. |
+| `--fail-when=<signal>` | Ends the process and fails the build, or the launch, when the signal is triggered. Can be given more than once. |
+| `--monitor-process=<signal>` | Arms a signal with the process while it runs. Can be given more than once. |
+| `--network`, `--uses`, a runner's options | As a [`RUN`](#run)'s. |
+
+**Good to know**
+
+- **Without `AS <name>`, the process can't be stopped or waited for.** It lasts
+  until its stage's end.
+- The command ends at the statement's last unquoted `AS <name>`, in any case:
+  `START say Save as draft` runs `say Save` as a process named `draft`. Quote
+  the word to keep it (`"as"`).
+- A `START` isn't a step and keeps no layer, though what the process writes
+  lands in the tree.
+
+<details>
+<summary>Full rules: readiness, failing, naming and layers</summary>
+
+- **It starts the process and moves on once it's ready**, so the next statement
   runs beside it. The process is run as a `RUN`'s command is: with a shell,
   its sandbox and environment built from its own options and the mounts in
   place as it starts, a command runner asked about it ([RUN](#run)).
@@ -1842,7 +2536,7 @@ STOP wineserver
 - **`AS <name>` names it**, a handle with inherited scope, written bare
   where a process is named (`STOP wineserver`) and read as
   `${process.<name>.…}`: its program and its output as files. It's never a
-  mount's name. The command ends at the line's last unquoted `AS <name>`,
+  mount's name. The command ends at the statement's last unquoted `AS <name>`,
   and `AS` is case-insensitive, so `START say Save as draft` runs `say Save`
   as a process named `draft`; `START say Save "as" draft` keeps the word.
   `fmt` writes it `AS`, and `lint` warns of a lower-case `as` ending a
@@ -1857,7 +2551,29 @@ STOP wineserver
 - **A process is started once**: a name that's started again, in a target,
   fails the plan.
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `started-twice` | A name a process was started with already, in the stage or in what it inherits. |
+| `lowercase-as` | A warning: a lower-case `as` ending the command. |
+| `not-a-process-signal` | A signal whose parameters don't take the one process the option gives. |
+| `armed-twice` | A signal armed where it's armed already. |
+| `unknown-option` | An option neither `START` nor the command runner takes. |
+| `program-not-found` | The command's program, or a `--uses`, isn't found. |
+| `alive-at-stage-end` | A warning: a named process still alive at its stage's end. |
+
+</details>
+
 ## STATE
+
+A value that can change, read as `${state.<name>}` in a word, or
+`state.<name>` in an expression, and changed by
+[`SET`](#set) ([states-and-signals.md § "States"](states-and-signals.md#states)).
+`STATE` makes one state, a handle, as `SIGNAL` makes one signal.
 
 ```dockerfile
 STATE <name> [--kind=<kind>…] [= <expression>]
@@ -1870,11 +2586,18 @@ STATE answer --kind=text = null                  # text or null: null says nothi
 STATE window = {width: 800, height: 600}         # an object with exactly those fields
 ```
 
-A value that can change, read as `${state.<name>}` in a word, or
-`state.<name>` in an expression, and changed by
-[`SET`](#set) ([states-and-signals.md § "States"](states-and-signals.md#states)).
-`STATE` makes one state, a handle, as `SIGNAL` makes one signal. Reading one
-before anything has set it is an error ([Values](value-expressions.md)).
+**Good to know**
+
+- **With no `--kind`, a state takes its value's kind; with one, the value must
+  match it.** An object's kind is exactly its fields, so
+  `SET window = {widht: 900, …}` is an error.
+- Reading a state before anything has set it is an error
+  ([Values](value-expressions.md)).
+- A state has one value along the run order, in whichever stage reads it.
+  A caller following a build doesn't see it.
+
+<details>
+<summary>Full rules: kinds, null, the run order and scope</summary>
 
 - **Its value is an expression after `=`**, and its options come before the
   `=` ([syntax.md](syntax.md)). **With no `--kind`, it takes its value's
@@ -1906,14 +2629,38 @@ before anything has set it is an error ([Values](value-expressions.md)).
 - **A caller doesn't follow it**, but a signal an `ON STATE CHANGE` triggers
   ([SET](#set)).
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `kind-needed` | Neither a value nor `--kind`, or a value whose kind can't be told (`null`, an empty list, items of differing kinds) with no `--kind`. |
+| `wrong-kind` | A value that doesn't match its `--kind`. |
+| `unknown-kind` | A `--kind` naming no kind. |
+| `equals-without-spaces` | An `=` with no space around it (`STATE foo={bar: 4}`). |
+| `declared-twice` | A state the stage already has. |
+| `signal-and-state-share-name` | A state and a signal named alike. |
+| `state-not-set` | A state read before anything has set it. |
+| `unused-declaration` | A warning: a state nothing in the file reads. |
+
+</details>
+
 ## STOP
+
+Stops a process [`START`](#start)ed with `AS <name>`, and waits until it has
+ended and the `ON`s watching it are done.
 
 ```dockerfile
 STOP <name>
 ```
 
-Stops a process [`START`](#start)ed with `AS <name>`, and waits until it has
-ended and the `ON`s watching it are done.
+```dockerfile
+START caffeinate -i AS awake
+RUN ./install-data.sh
+STOP awake                          # ends caffeinate; how it exits never fails the build
+```
 
 - **It stops it as its command runner says**, or with `SIGTERM`, then
   `SIGKILL` of what it started ten seconds later.
@@ -1925,13 +2672,53 @@ ended and the `ON`s watching it are done.
   started, or already stopped or waited for) fails the plan; in a `LAUNCH`
   block, it does nothing.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `not-alive` | In a build, a process not alive there: never started, or already stopped or waited for. |
+
+</details>
+
 ## STORE
+
+Declares a store, a folder outside the app that outlives a rebuild. A launch
+reaches it by its folder, `${store.<name>}`, and steps below it can mount it,
+unless it's kept ([Stores](stores.md)).
 
 ```dockerfile
 STORE <name> [--retention=keep|cache|session] [--shared-by=app-bundle-id|key] [--key=<key>] [--exclusive[=<lock>]]
 ```
 
-Declares a store, which a launch reaches by its folder, `${store.<name>}`, and steps below it can mount, unless it's kept ([Stores](stores.md)).
+```dockerfile
+STORE saves --key=com.example.beneath-a-steel-sky.saves       # kept until someone removes it
+STORE downloads --retention=cache --key=com.example.bass.downloads  # may be cleared when space is needed
+STORE scratch --retention=session                             # removed when the build or launch ends
+STORE account --shared-by=key --key=com.example.platform.account  # one for every app declaring this key
+STORE profile --key=com.example.bass.profile --exclusive      # one user at a time
+```
+
+| Option | Does |
+| --- | --- |
+| `--retention=keep\|cache\|session` | How long it lasts, and so where it is. `keep` is the default. |
+| `--shared-by=app-bundle-id\|key` | Which apps share it: one per app id (the default), or one per key. |
+| `--key=<key>` | Its [store key](../glossary.md#store-key), which names its folder and its lock. |
+| `--exclusive[=<lock>]` | One user at a time, with its own lock or a named `LOCK`. |
+
+**Good to know**
+
+- **A kept store (`--retention=keep`, the default) is never reached by a
+  build, only by a launch.** A build uses a `cache` or `session` store.
+- Give a `--key`. Without one, the key is the store's name, so renaming the
+  store would leave its data behind, and `lint` warns.
+
+> **Coming from Docker?** A store is like a named volume: data kept apart from
+> the image, which survives a rebuild. A `cache` store mounted in a `RUN` does
+> the job of `RUN --mount=type=cache`.
+
+<details>
+<summary>Full rules: retention, sharing, keys and locks</summary>
 
 - **`--retention` says how long it lasts, and so where it is**: `keep` (the
   default) until someone removes it, in Application Support, and never
@@ -1957,7 +2744,28 @@ Declares a store, which a launch reaches by its folder, `${store.<name>}`, and s
   names a `LOCK`, which every store naming it shares
   ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `store-key-needed` | Shared by `key` with no `--key`. |
+| `bad-store-key` | A key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`. |
+| `session-shared-by-key` | A session store shared by `key`. |
+| `lock-shared-differently` | Shared by `key`, with an `--exclusive=<lock>` naming a `LOCK` shared by `app-bundle-id`. |
+| `store-declared-differently` | Two declarations of one store with different locks. |
+| `kept-store-in-build` | A build step reaching a kept store. |
+| `store-no-key` | A warning: shared by `app-bundle-id`, other than a session store, with no `--key`. |
+| `store-key-no-dot` | A warning: shared by `key`, with no `.` in the key. |
+| `store-in-two-files` | A warning: one store declared in two files, unless both give `--key`. |
+
+</details>
+
 ## TRIGGER
+
+Triggers a signal by hand, handing its `ON`s its data.
 
 ```dockerfile
 TRIGGER <signal> [--<field>=<value>]…
@@ -1969,12 +2777,21 @@ SIGNAL phase
   FIELD name --kind=text
 END
 
-TRIGGER phase --name=installing
-RUN wine setup.exe
-TRIGGER phase --name=patching
+TRIGGER phase --name=unpacking     # a caller following the build sees "unpacking"
+RUN ./unpack-data.sh
+TRIGGER phase --name=configuring
+RUN ./configure.sh
 ```
 
-Triggers a signal by hand, handing its `ON`s its data.
+**Good to know**
+
+- **A caller follows it**: `wrappa build --progress` and the
+  [Swift API](../swift-api.md) report each trigger and its data. That makes
+  `TRIGGER` the way a `.wap` file reports its progress.
+- Only a signal whose watcher is `ON MANUAL TRIGGER` can be triggered this way.
+
+<details>
+<summary>Full rules: its data, where it's written, callers and layers</summary>
 
 - **The signal's watcher must be `ON MANUAL TRIGGER`**: `TRIGGER` given any
   other signal is an error ([SIGNAL](#signal)).
@@ -1991,7 +2808,24 @@ Triggers a signal by hand, handing its `ON`s its data.
   steps follows the run order, so it's replayed when a layer after it is
   restored ([The layer cache](../building/layers.md)).
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `manual-trigger-only` | A signal whose watcher isn't `MANUAL TRIGGER`. |
+| `missing-option` | A field with no `--default` left out. |
+| `unknown-option` | An option that's no field of the signal. |
+| `wrong-kind` | A field given a value of another kind. |
+
+</details>
+
 ## TRY
+
+Runs its body. If a step in it fails, the rest of the body is skipped and its
+`ELSE` runs, in place of the launch failing.
 
 ```dockerfile
 TRY
@@ -2004,16 +2838,25 @@ END
 ```dockerfile
 LAUNCH
   TRY
-    RUN test -e "${store.saves}/drift.ini"
+    RUN test -e "${store.saves}/scummvm.ini"     # fails on the first launch…
   ELSE
-    RUN cp Resources/game/default.ini "${store.saves}/drift.ini"
+    RUN cp Resources/scummvm.ini "${store.saves}/scummvm.ini"   # …so a default is copied in
   END
-  RUN Resources/game/drift --config="${store.saves}/drift.ini"
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --config="${store.saves}/scummvm.ini" \
+      --path=Resources/bass-cd-1.2 --auto-detect
 END
 ```
 
-Runs its body; if a step in it fails, the rest of the body is skipped and
-its `ELSE` runs, in place of the launch failing.
+**Good to know**
+
+- **`TRY` is for a launch only.** In a build, `RUN --fail-when` or
+  `--done-when` ends a step early instead.
+- `ELSE` reads what failed as `${error.step}`, `${error.exit-code}` and
+  `${error.message}`.
+- The person quitting the app isn't a failure, and never runs an `ELSE`.
+
+<details>
+<summary>Full rules: ELSE, the failure it reads, and declarations</summary>
 
 - **At launch only**: in a build, a failure steering what runs next would be
   the build feeding planning
@@ -2021,7 +2864,7 @@ its `ELSE` runs, in place of the launch failing.
   A build ends a step early with `RUN --fail-when` or `--done-when`
   ([RUN](#run)).
 - **`ELSE` reads the failure as `${error.<field>}`**, readable only there:
-  `step` (the line that failed, `app.wap:12`), `exit-code` (a command's
+  `step` (the statement that failed, `app.wap:12`), `exit-code` (a command's
   exit status, or `null` for a failure that isn't a command's) and `message`
   (wrappa's description)
   ([value-expressions.md § "The failure a `TRY` reads"](value-expressions.md#the-failure-a-try-reads)).
@@ -2034,34 +2877,80 @@ its `ELSE` runs, in place of the launch failing.
   `ELSE`.
 - **[`BREAK`](#break) in a `TRY` leaves the loop around it.**
 
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | A `TRY` in a build. |
+| `unexpected-end` | An `ELSE IF` after a `TRY`, which closes nothing. |
+
+</details>
+
 ## UNMOUNT
+
+Removes a [`MOUNT`](#mount)'s mount from the tree, waiting for nothing.
 
 ```dockerfile
 UNMOUNT <name>
 ```
 
-Removes a [`MOUNT`](#mount)'s mount from the tree, waiting for nothing. It
-can be in an `IF`, and one of a mount not in place fails the plan. What's
+```dockerfile
+MOUNT type=bind,source=installer,target=installer AS installer   # a folder beside the .wap file
+RUN installer/install.sh
+UNMOUNT installer                   # the installer is gone from the tree
+```
+
+It can be in an `IF`, and one of a mount not in place fails the plan. What's
 still mounted at its stage's end is removed then
 ([processes-and-mounts.md § "What ends them"](processes-and-mounts.md#what-ends-them)).
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `not-alive` | A mount not in place there: never mounted, or already removed. |
+
+</details>
+
 ## USE
 
-```dockerfile
-USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
-USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
-```
-
 Imports a module: another `.wap` file, whose stages, instructions, signals, stores,
-locks and values are this file's from the next line on, named after the
+locks and values are this file's from the next statement on, named after the
 module (`wine::macfixes-11.23-build4`), or as this file's own with `DIRECTLY`. The module's
 file is read only if it's allowed, pinned by `--checksum`, or inside an
 input's path ([modules/overview.md](../modules/overview.md)). Its path
 starts with `./`, `../` or `/` (`USE ./modules/wine.wap`); a bare
 name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing"](../modules/overview.md#importing)).
 
+```dockerfile
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
+```
+
+```dockerfile
+USE wine                                      # a core module: WINE::INSTALL, wine::… stages
+USE ./modules/scummvm.wap                     # a file in the modules folder: SCUMMVM::ADD-GAME
+USE ./modules/platform.wap --account=${input.account} AS platform   # given a param, named platform::…
+USE ./engine.wap DIRECTLY                     # its names are this file's own, with no prefix
+```
+
+**Good to know**
+
+- **A module has one instance in a build.** Two `USE`s of it giving different
+  values are an error.
+- A module's top level runs once, the first time the build reaches a `USE` of
+  it. Its steps never run.
+- A `USE` is never inside an `IF`, a loop or a `TRY`.
+
+<details>
+<summary>Full rules: where it's written, params, one instance, and its top level</summary>
+
 - **It's never written inside an `IF`, a `FOR`, a `REPEAT`, a `WHILE` or a
-  `TRY`**, as a `REGISTER` isn't, so the instructions a line can name never
+  `TRY`**, as a `REGISTER` isn't, so the instructions a statement can name never
   depend on a value
   ([blocks-and-scope.md § "Scope blocks"](blocks-and-scope.md#scope-blocks)).
 - **`--<param>=<value>` gives the module's params**, the `PARAM`s at its top
@@ -2072,7 +2961,7 @@ name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing
   `lint` ([modules/overview.md § "Its params"](../modules/overview.md#its-params)).
 - **A module has one instance in a build**, so it's imported with one set
   of values: two `USE`s of it with different values fail the plan, whatever
-  names they import it under, naming both lines and the values that
+  names they import it under, naming both statements and the values that
   differ, and `lint` when the values are written out. Two with the same
   values are the same module, under each name. "It" is the module's file,
   by its resolved path, or a core module by its name.
@@ -2084,16 +2973,46 @@ name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing
   module that a file and one of its imports both use (an app and the wine
   module both using `rosetta`) is ordinary, and isn't warned about.
 
-## WAIT
+</details>
 
-```dockerfile
-WAIT <name>
-```
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | A `USE` inside an `IF`, a loop or a `TRY`. |
+| `unknown-module` | A bare name that isn't a core module this wrappa has. |
+| `file-missing` | The module's file isn't there. |
+| `not-a-file` | The path is a folder. |
+| `path-not-allowed` | A file the build may not read, with no `--checksum` and outside every input's path. |
+| `checksum-mismatch` | The file doesn't match its `--checksum`. |
+| `module-name-needed` | No `AS`, and the file's name makes no module name (`app.wap`). |
+| `module-cycle` | A module that imports itself, directly or through others. |
+| `module-values-differ` | Two `USE`s of one module giving it different values. |
+| `unknown-option`, `missing-option` | A param the module doesn't declare, or one with no default left out. |
+| `input-in-module` | The module declares an `INPUT`. |
+| `not-a-wap-file` | A warning: the file's name doesn't end in `.wap`. |
+| `module-under-two-names` | A warning: one module imported under two names. |
+| `module-top-level-step` | A warning: the module has a step at its top level, which never runs. |
+
+</details>
+
+## WAIT
 
 Waits for a process [`START`](#start)ed with `AS <name>` to end by itself,
 and fails as it does: a non-zero exit fails the build here. It's how a
 process's own end is part of the build. After a `WAIT` or a `STOP`, the
 process has ended, and a second of either fails the plan.
+
+```dockerfile
+WAIT <name>
+```
+
+```dockerfile
+START ./build-index.sh AS indexer   # runs beside the steps below…
+RUN ./copy-artwork.sh
+WAIT indexer                        # …and must exit 0 before the build goes on
+```
 
 - **It waits for what the process started too**, and for the `ON`s
   watching it, as `STOP` does.
@@ -2102,7 +3021,19 @@ process has ended, and a second of either fails the plan.
   one does. One that has ended by itself before the `WAIT` is alive until
   then: the `WAIT` returns at once, and fails with its status.
 
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `not-alive` | In a build, a process not alive there: never started, or already stopped or waited for. |
+
+</details>
+
 ## WHILE
+
+Runs its body while `<condition>` holds, checked before each pass, so the
+body may not run at all.
 
 ```dockerfile
 WHILE <condition>
@@ -2110,14 +3041,36 @@ WHILE <condition>
 END
 ```
 
-Runs its body while `<condition>` holds, checked before each pass, so the
-body may not run at all.
+```dockerfile
+LAUNCH
+  STATE tries = 0
+  WHILE state.tries < 3
+    SET tries = state.tries + 1
+    TRY
+      RUN Resources/check-disc.sh
+      BREAK                         # the disc is in: stop asking
+    ELSE
+      RUN osascript -e 'display dialog "Insert the game disc."'
+    END
+  END
+END
+```
 
 - **`<condition>` is a condition as [`IF`](#if) takes one.**
 - **At launch only**, as [`REPEAT`](#repeat) is.
 - **Its body may not declare anything**, an error, as a declaration there
   would be made again on each pass, as in a [`FOR`](#for).
 - **[`BREAK`](#break) leaves it** while its condition still holds.
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | A `WHILE` in a build, or a declaration in its body. |
+| `wrong-kind` | A condition that isn't `true` or `false`. |
+
+</details>
 
 ## Instructions of other contexts
 
@@ -2154,8 +3107,8 @@ REGISTER INSTRUCTION add-icon
   APP --icon=Resources/${param.name}.icns
 END
 
-ADD-ICON assets/drift.icns
-ADD-ICON assets/drift-hd.icns --name=drift-hd
+ADD-ICON assets/putty.icns                       # Resources/app.icns
+ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
 ```
 
 - **It's written only at the start of a signature**, before every other
@@ -2173,11 +3126,11 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.
 - **With `--option`, it's an option**, given as `--<name>=<value>` anywhere
-  on the line. A command runner's are all options, given on the `RUN` or
+  in the statement. A command runner's are all options, given on the `RUN` or
   `START` whose command it handles, as its command is its only argument
   ([extensions/extension-points.md § "Its options"](../extensions/extension-points.md#its-options)).
 - **`--default=<value>`** is its value when it isn't given. One with no
-  default must be given, or planning fails, but for an option of kind
+  default must be given, or planning fails, except for an option of kind
   `bool`, which is `false` when it isn't and has no default. Only the last arguments may have
   defaults, so which word is which argument is never in doubt.
 - **`--kind=<kind>`** is what it must be, in the schema language, checked
@@ -2237,8 +3190,25 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
 - **Giving an argument too many, or an option it doesn't declare**, is an
   error.
 
-Not decided yet: a last argument that takes every word left (`--many`); and
-how a signal's `--option` is given, which for now always takes its default.
+> **Not yet supported:** a last argument that takes every word left
+> (`--many`); and a way to give a signal's `--option`, which always takes its
+> default.
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | A `PARAM` after another statement, or outside a signature's start. |
+| `declared-twice` | Two `PARAM`s of one name. |
+| `wrong-argument-count` | A use giving an argument too many. |
+| `unknown-option` | A use giving an option it doesn't declare. |
+| `missing-option` | A use leaving out a param with no default. |
+| `wrong-kind` | A value of another kind, a handle of another kind, or a `--default` on a handle's kind. |
+| `undeclared-name` | A handle's name that nothing declares where the instruction is used. |
+| `reserved-option` | A command runner's option named as one of `RUN`'s or `START`'s own. |
+
+</details>
 
 ### FIELD
 
@@ -2257,3 +3227,15 @@ language ([types.md](types.md)).
   `${signal.<name>.<field>}`: a `MANUAL TRIGGER` signal's, given by each
   [`TRIGGER`](#trigger) as an option, or the kind of what a watcher finds
   (a regex group, text unless its `FIELD` says otherwise).
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | A `FIELD` outside a `REGISTER KIND` or `SIGNAL` block. |
+| `wrong-kind` | A `FIELD` of a handle's kind in a `REGISTER KIND`, or a `--default` not of its kind. |
+| `unknown-kind` | A `--kind` naming no kind. |
+| `unknown-field` | A `${signal.<name>.<field>}` of a field the signal doesn't have. |
+
+</details>

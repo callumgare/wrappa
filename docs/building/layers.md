@@ -3,6 +3,39 @@
 What a build makes that the next build would make the same is kept as a
 *[layer](../glossary.md#layer)*, in `~/Library/Caches/wrappa/layers/<key>/`: a [tree](../glossary.md#tree) as it was after a
 [step](../glossary.md#step), with its key, when it was made and last used, and its size.
+The next build restores the layer instead of running those steps again.
+
+```dockerfile
+# Beneath a Steel Sky, ordered so that what changes least comes first.
+LAYER-HINT                                         # one layer after both downloads
+  ADD --checksum=sha256:5614… --unpack=ScummVM.app \
+      https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+      Resources/ScummVM.app                        # changes when ScummVM is updated
+  ADD --checksum=sha256:5320… --unpack \
+      "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
+      Resources/                                   # never changes
+END
+ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing it runs only this step again
+```
+
+**Good to know**
+
+- **A change to a step runs that step again, and every step after it, but
+  never one before it.** Put what changes least first.
+- `wrappa build --cache off` builds without restoring or keeping layers.
+  `wrappa clean layers` empties the cache ([cli.md](../cli.md#wrappa-clean-layers)).
+- An `ADD` of a URL with no `--checksum` is downloaded on every build, to see
+  whether it changed. With a checksum, its key is known without a download.
+- Layers unused for 30 days, then the least recently used beyond 40 GB, are
+  removed after each build.
+
+> **Coming from Docker?** Docker keeps a layer for every instruction. wrappa
+> decides where to keep layers itself, so commands needn't be chained with `&&`
+> to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
+> says several steps are worth one layer.
+
+<details>
+<summary>Full rules: what's in a step's key</summary>
 
 - **Every step has a key**, a hash of its parent's (the step before it, or for
   a [stage](../glossary.md#stage)'s first, the last of the stage it's built from; for one built
@@ -92,6 +125,12 @@ A path scheme counts whether it downloads what the
     depends on each of them.
 
   So a change anywhere changes every key after it, and none before.
+
+</details>
+
+<details>
+<summary>Full rules: restoring, keeping, the cache policy, misses and pruning</summary>
+
 - **A build restores the deepest layer each stage has kept**, reports the
   [triggers](../glossary.md#trigger) that follow the [run order](../glossary.md#run-order) (a `TRIGGER` between steps, a [state](../glossary.md#state)
   changing, an `ON CONDITION`'s condition becoming true) of the steps it covers again, in order, from the [plan](../glossary.md#plan) being
@@ -155,6 +194,8 @@ A path scheme counts whether it downloads what the
   `wrappa clean layers --prune` prunes now
   ([cli.md § "wrappa clean layers"](../cli.md#wrappa-clean-layers)).
 
+</details>
+
 ## What a source adds to a key
 
 A step's key holds what it reads from outside the tree, by its kind of
@@ -177,6 +218,9 @@ looking for a layer to restore, below.
 | `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
 | A session store an earlier step of the build wrote | A hash of what it holds, not a fingerprint |
 | An input's [value](../glossary.md#value) that isn't a path | The value |
+
+<details>
+<summary>Full rules: fingerprints, hashes, and keys found while building</summary>
 
 - **A fingerprint is quick to read and changes when the contents do**: for a
   file, its size, mode and modification time; for a folder, each entry
@@ -203,11 +247,17 @@ looking for a layer to restore, below.
   holds then is only known then. Fingerprinting a store doesn't take its
   lock ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 
+</details>
+
 ## An allowed path's hash
 
 A `RUN` or `START` may read anything an allowed path allows, so its key holds
 a hash of what each one holds, whether or not its command names it. It's
-wrappa's own hash, not the [folder checksum](../wrapp/instructions.md#add):
+wrappa's own hash, not the [folder checksum](../wrapp/instructions.md#add).
+What wrappa builds, its caches and every input's path are left out of it.
+
+<details>
+<summary>Full rules: what's in the hash, and what's left out</summary>
 
 - **Each entry beneath it is in it on its own**, by its path and kind: a
   file by its hash and whether its owner may run it, a link by its target,
@@ -235,6 +285,8 @@ wrappa's own hash, not the [folder checksum](../wrapp/instructions.md#add):
     `--allow-path ~/Games --input disc=~/Games/Disc` doesn't hash the disc.
 - **A plan's keys are the build's**: nothing left out depends on where the
   build puts its app.
+
+</details>
 
 ## A script's interpreter
 
