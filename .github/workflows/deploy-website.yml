@@ -137,15 +137,20 @@ jobs:
       - name: Delete the signing keychain
         if: always() && env.WRAPPA_NOTARY_KEYCHAIN != ''
         run: security delete-keychain "$WRAPPA_NOTARY_KEYCHAIN"
-      # The site as built, every file of it, for the deploy job; a re-run of that job alone
-      # deploys it again without building or notarising.
+      # The site as built, for the deploy job; a re-run of that job alone deploys it again
+      # without building or notarising. In one tarball: an artifact's file names may not hold
+      # `:`, which DocC's do (`declined(_:).json`).
+      - name: Pack website/dist/
+        if: steps.current.outputs.current == 'true'
+        # Without macOS's metadata, which would unpack as `._` files beside the site's.
+        run: COPYFILE_DISABLE=1 tar --no-mac-metadata -czf "$RUNNER_TEMP/website-dist.tar.gz" -C website dist
       - uses: actions/upload-artifact@v4
         if: steps.current.outputs.current == 'true'
         with:
           name: website-dist
-          path: website/dist/
-          include-hidden-files: true
+          path: ${{ runner.temp }}/website-dist.tar.gz
           if-no-files-found: error
+          compression-level: 0
           retention-days: 7
 
   deploy:
@@ -186,7 +191,10 @@ jobs:
         if: steps.current.outputs.current == 'true'
         with:
           name: website-dist
-          path: website/dist/
+          path: ${{ runner.temp }}
+      - name: Unpack website/dist/
+        if: steps.current.outputs.current == 'true'
+        run: tar -xzf "$RUNNER_TEMP/website-dist.tar.gz" -C website
       - name: Scripts/deploy-website
         if: steps.current.outputs.current == 'true'
         env:
