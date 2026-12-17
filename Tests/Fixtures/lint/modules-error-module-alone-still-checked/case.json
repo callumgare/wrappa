@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - a file with no top-level steps, given no --target, is checked but not planned, as a module is"
+  ],
+  "about": "A file with no top-level steps is still checked, every stage included, when lint doesn't plan it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

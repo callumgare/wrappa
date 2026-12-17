@@ -1,0 +1,10 @@
+PARAM greeting --kind=text --default="hello"
+CONST message = "${param.greeting}, world"
+
+REGISTER INSTRUCTION GREET
+  RUN echo ${const.message}
+END
+
+STAGE tools
+  RUN echo tools
+END

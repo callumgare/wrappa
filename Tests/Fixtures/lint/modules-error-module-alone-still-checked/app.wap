@@ -1,0 +1,3 @@
+STAGE tools
+  RUN echo ${const.missing}
+END
