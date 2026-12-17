@@ -87,8 +87,9 @@ export class Windows {
   place(win: HTMLElement, frame: { left: number; top: number; width: number; height: number }) {
     win.style.left = `${frame.left}px`;
     win.style.top = `${frame.top}px`;
-    win.style.width = `${Math.max(MIN_WIDTH, frame.width)}px`;
-    win.style.height = `${Math.max(MIN_HEIGHT, frame.height)}px`;
+    // Its size as given: a window smaller than resizing allows (the dialog) keeps its own
+    win.style.width = `${frame.width}px`;
+    win.style.height = `${frame.height}px`;
     win.dataset.pinned = '1';
     delete win.dataset.zoom;
   }

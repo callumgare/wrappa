@@ -65,6 +65,13 @@ const actions = [
   </div>
 </StarlightPage>
 
+<script>
+  // The header's line shows once the page has scrolled (the global style below)
+  const mark = () => document.documentElement.toggleAttribute('data-scrolled', scrollY > 0);
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+</script>
+
 <style is:global>
   /* The page is its own headline: Starlight's title, and the line under it, aren't shown */
   main > .content-panel:first-child {
@@ -73,8 +80,11 @@ const actions = [
   main > .content-panel + .content-panel {
     border-top: 0;
   }
-  /* Nor is the line under the header: the headline stands on the page as it does */
+  /* Nor is the line under the header until the page scrolls: the headline stands on the page as it does */
   .page > .header {
+    transition: border-bottom-color 0.15s;
+  }
+  html:not([data-scrolled]) .page > .header {
     border-bottom-color: transparent;
   }
   /* The blurred shapes behind the glass leak past the page's sides, and would widen it */
