@@ -148,6 +148,23 @@ import WrappaTestSupport
     #expect(container.members().isEmpty)
   }
 
+  /// Nor once its marker is gone, as when the step ends while a late `SIGKILL` looks for
+  /// what's left: a missing marker reads as denied to every process, and the control
+  /// beside it as allowed, so an unchecked match would be every process on the Mac.
+  @Test func nothingIsAMemberOnceTheMarkerIsGone() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let container = try Container(folder: root.appending(path: "c"))
+    defer { container.remove() }
+    let sleeper = Process()
+    sleeper.executableURL = URL(fileURLWithPath: "/bin/sleep")
+    sleeper.arguments = ["30"]
+    try sleeper.run()
+    defer { sleeper.terminate() }
+    try FileManager.default.removeItem(at: container.marker)
+    #expect(container.member(sleeper.processIdentifier) == nil)
+    #expect(container.member(getppid()) == nil)
+  }
+
   @Test func theMarkerIsDeniedLastAndTheControlAllowed() throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let container = try Container(folder: root.appending(path: "c"))

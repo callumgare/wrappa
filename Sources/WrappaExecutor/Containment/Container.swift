@@ -221,9 +221,18 @@ package final class Container: Sendable {
     try? FileManager.default.removeItem(at: folder)
   }
 
+  /// Whether `pid` is denied the marker and allowed the control, with both still there
+  /// once checked. The folder is removed as its step ends, maybe while a late `SIGKILL`
+  /// is looking for members, and once the marker is gone every process reads as denied
+  /// it, unsandboxed ones too: a match is trusted only if the marker outlived it. Its
+  /// folder's name is its own, so a marker once gone never comes back.
   private static func isMember(_ pid: pid_t, marker: String, control: String) -> Bool {
-    wrappa_sandbox_check_path(pid, "file-read-data", marker) == 1
-      && wrappa_sandbox_check_path(pid, "file-read-data", control) == 0
+    guard
+      wrappa_sandbox_check_path(pid, "file-read-data", marker) == 1
+        && wrappa_sandbox_check_path(pid, "file-read-data", control) == 0
+    else { return false }
+    let manager = FileManager.default
+    return manager.fileExists(atPath: marker) && manager.fileExists(atPath: control)
   }
 
   private static func allProcesses() -> [pid_t] {
