@@ -7,9 +7,13 @@ import Testing
 /// another, and a cycle ends it.
 /// @see docs/wrapp/instructions.md § "RETURN" - the instruction it uses, worked out
 /// first, as nothing recurses
-@Suite struct ReturnedKindWorkTests {
-  /// How long a lint or plan below may take: far more than it needs, so load never fails it.
-  static let bound: Duration = .seconds(10)
+@Suite(.timeLimit(.minutes(10))) struct ReturnedKindWorkTests {
+  /// How long a lint or plan below may take. Alone it's under a second, but in the whole
+  /// suite it waits its turn behind other tests (57 s has been seen), so the bound only
+  /// tells linear from exponential: a use worked out again for each branch is about 2^30
+  /// times the work, far past it. The time limit ends that case rather than leaving the
+  /// run hanging.
+  static let bound: Duration = .seconds(300)
 
   @Test func aSelfUseInBothBranchesIsRecursiveQuickly() async throws {
     let flow = try FlowCase(

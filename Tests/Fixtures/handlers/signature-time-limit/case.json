@@ -3,7 +3,7 @@
     "docs/extensions/extension-protocol.md § \"Processes\"",
     "docs/implementation-notes.md § \"Code instructions\""
   ],
-  "about": "A handler that never answers signature is ended once its time limit passes (shortened to a second), and the ask fails naming the handler and the action.",
+  "about": "A handler that never answers signature is ended once its time limit passes (shortened to 5 seconds, long enough for the handler to read the request under load), and the ask fails naming the handler and the action.",
   "do": "ask",
   "mac": {
     "arch": "arm64",
@@ -30,5 +30,5 @@
       }
     }
   ],
-  "handler-time-limit": 1
+  "handler-time-limit": 5
 }

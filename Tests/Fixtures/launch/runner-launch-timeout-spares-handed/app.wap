@@ -4,7 +4,7 @@ RUN /usr/bin/true
 LAUNCH
   START wine server AS wineserver
   TRY
-    RUN --timeout=1s wine setup.exe
+    RUN --timeout=5s wine setup.exe
   ELSE
     RUN kill -0 "$(cat "$HOME/child.ready")" && echo alive > "$HOME/else-alive.txt"
   END
