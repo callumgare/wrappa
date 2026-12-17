@@ -19,7 +19,7 @@ Before the command:
   symlink, written as given) or `{"folder": true}`.
 - **`before.json`** `"hold-locks"`: for each
   `{"file", "kind", "app", "for"?, "until"?}`, the runner starts
-  `$HELPER --tag=<case name> hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]`
+  `$HELPER --tag=<case name>-<run id> hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]`
   and waits for its first stdout line, `held`. The helper opens `<file>`
   (following links), takes `flock(LOCK_EX)`, writes the holder
   `{"pid": <its own pid>, "kind", "app", "since": <now, ISO 8601>}` over the
@@ -54,7 +54,9 @@ After the command, while the hold-locks still hold:
 - **`output.json`**: the command's stdout, parsed as JSON, as a subset.
 - **`result.json`**: `{"exit": <code>, "output-contains": ["…"]?, "within": "<duration>"?}`:
   its exit status, texts its stdout and stderr together must hold, and how
-  long it may take at most.
+  long it may take at most. A `within` that shows a command didn't wait is
+  far longer than a loaded Mac needs, and far shorter than any wait (a held
+  lock's is 30 minutes), so load never fails it.
 
 ## Opening the app
 

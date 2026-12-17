@@ -4,6 +4,7 @@ import Testing
 import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaRuntime
+import WrappaTestSupport
 
 @testable import WrappaExecutor
 
@@ -136,12 +137,9 @@ import WrappaRuntime
     #expect(StoreLock.state(of: location)?.held == true)
     try await context(4, "server").stopProcess("server")
     // A flock can outlast its file's close for a few milliseconds while another thread
-    // starts a process, so it's given a moment.
-    var held = StoreLock.state(of: location)?.held
-    for _ in 0..<200 where held == true {
-      try await Task.sleep(for: .milliseconds(5))
-      held = StoreLock.state(of: location)?.held
+    // starts a process, so it's waited for.
+    try await waitUntil("the store's lock was let go") {
+      StoreLock.state(of: location)?.held == false
     }
-    #expect(held == false)
   }
 }

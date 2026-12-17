@@ -56,14 +56,14 @@ struct StoreFixtureRun {
   let placeholders: [String: String]
   /// `case.json`, placeholders replaced.
   let info: WrappaTestSupport.JSONValue
-  /// What the hold-locks are tagged with, so they're found and killed: the case's name,
-  /// and for a case that opens its app the run's id too.
+  /// What the hold-locks are tagged with, so they're found and killed: the case's name
+  /// and a run's id, so two runs at once (two checkouts) never kill each other's.
   let tag: String
 
   init(fixture: FixtureCase, work: URL, tag: String? = nil) throws {
     self.fixture = fixture
     self.work = work
-    self.tag = tag ?? fixture.name
+    self.tag = tag ?? "\(fixture.name)-\(UUID().uuidString)"
     roots = Roots(
       home: work.appending(path: "home"), sharedDownloads: work.appending(path: "shared-downloads"),
       temporary: work.appending(path: "tmp"))

@@ -118,7 +118,8 @@ struct SessionApp {
     defer { app.remove() }
     let session = LaunchSession(app.settings, ui: app.ui)
     let running = Task { await session.run() }
-    try await Task.sleep(for: .milliseconds(300))
+    // Once the program has started, however long a loaded Mac takes to start it.
+    try await waitUntil("the program started") { await !session.started.isEmpty }
     await session.quit(signal: SIGTERM)
     let outcome = await running.value
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
@@ -138,10 +139,7 @@ struct SessionApp {
     let session = LaunchSession(app.settings, ui: app.ui)
     let running = Task { await session.run() }
     // Once the log is open, as soon as the launch has started.
-    let deadline = Date().addingTimeInterval(60)
-    while await session.logFile == nil, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(5))
-    }
+    try await waitUntil("the log was opened") { await session.logFile != nil }
     await session.quit(signal: SIGTERM)
     let outcome = await running.value
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))

@@ -118,11 +118,14 @@ final class InstallCase: @unchecked Sendable {
     process.standardError = FileHandle.nullDevice
     try process.run()
     running.append(process)
-    // Until it's running from there, proc_pidpath can't find it.
-    let deadline = Date().addingTimeInterval(10)
-    while Installing.processes(inside: path.deletingLastPathComponent()).isEmpty,
-      Date() < deadline
-    {
+    // Until it's running from there, proc_pidpath can't find it. The deadline is only a
+    // backstop: a case that carried on without it would test nothing.
+    let deadline = ContinuousClock.now + .seconds(60)
+    while Installing.processes(inside: path.deletingLastPathComponent()).isEmpty {
+      guard ContinuousClock.now < deadline else {
+        Issue.record("the helper never ran from \(path.path(percentEncoded: false))")
+        throw CancellationError()
+      }
       try await Task.sleep(for: .milliseconds(20))
     }
   }

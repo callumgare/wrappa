@@ -132,19 +132,11 @@ import WrappaTestSupport
       environment: [LaunchProcesses.variable: launch.marker(step: 1), "PATH": "/usr/bin:/bin"],
       workingDirectory: folder, output: STDERR_FILENO)
     #expect(await program.exit() == 0)
-    let deadline = Date().addingTimeInterval(10)
-    while !FileManager.default.fileExists(atPath: ready.path(percentEncoded: false)),
-      Date() < deadline
-    {
-      try await Task.sleep(for: .milliseconds(20))
-    }
+    try await waitUntil("the daemon was ready") { fileExists(ready) }
     // The middle fork may not be gone yet as the daemon gets ready: what's found settles
     // on the daemon alone.
-    var found = launch.members(step: 1)
-    while found.count > 1, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(20))
-      found = launch.members(step: 1)
-    }
+    try await waitUntil("only the daemon was found") { launch.members(step: 1).count == 1 }
+    let found = launch.members(step: 1)
     #expect(found.count == 1)
     #expect(launch.members(step: 2).isEmpty)
     LaunchProcesses.signal(found, SIGKILL)
@@ -169,17 +161,14 @@ import WrappaTestSupport
       output: STDERR_FILENO)
   }
 
-  /// What's found once it settles on `count` processes, or at the deadline.
+  /// What's found once it settles on `count` processes; the test fails if it never does.
   func members(
     of launch: LaunchProcesses, roots: [pid_t], settlingOn count: Int
   ) async throws -> [pid_t] {
-    let deadline = Date().addingTimeInterval(10)
-    var found = launch.members(step: 1, roots: roots)
-    while found.count != count, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(20))
-      found = launch.members(step: 1, roots: roots)
+    try await waitUntil("\(count) processes were found") {
+      launch.members(step: 1, roots: roots).count == count
     }
-    return found
+    return launch.members(step: 1, roots: roots)
   }
 
   /// A program's ordinary child stays in its session.
@@ -238,12 +227,7 @@ import WrappaTestSupport
         "clear-env", "sleep", "60s",
       ])
     #expect(await program.exit() == 0)
-    let deadline = Date().addingTimeInterval(10)
-    while !FileManager.default.fileExists(atPath: ready.path(percentEncoded: false)),
-      Date() < deadline
-    {
-      try await Task.sleep(for: .milliseconds(20))
-    }
+    try await waitUntil("the daemon was ready") { fileExists(ready) }
     let daemon = try #require(tagged(tag).first)
     let exited: Set<pid_t> = [program.pid]
     #expect(!launch.members(roots: [program.pid], exited: exited).contains(daemon))

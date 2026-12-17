@@ -48,8 +48,10 @@ final class OutsideDriver: @unchecked Sendable {
     }
   }
 
-  /// The next line it printed, waiting up to `limit` without blocking the main actor.
-  func line(within limit: Duration = .seconds(10)) async -> String? {
+  /// The next line it printed, waiting up to `limit` without blocking the main actor. The
+  /// limit is only a backstop: the driver is freshly built, and macOS's first-run check of
+  /// it can take many seconds on a loaded Mac.
+  func line(within limit: Duration = .seconds(60)) async -> String? {
     let deadline = ContinuousClock.now + limit
     while ContinuousClock.now < deadline {
       if let line = lock.withLock({ lines.isEmpty ? nil : lines.removeFirst() }) { return line }

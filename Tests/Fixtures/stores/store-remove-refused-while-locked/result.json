@@ -1,1 +1,1 @@
-{"exit": 1, "output-contains": ["com.example.game2"], "within": "5s"}
+{"exit": 1, "output-contains": ["com.example.game2"], "within": "60s"}

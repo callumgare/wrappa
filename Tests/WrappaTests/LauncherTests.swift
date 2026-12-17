@@ -270,17 +270,3 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     #expect(try app.recorded() == ["started", "ended"])
   }
 }
-
-/// Waits for `condition`, failing after `limit` (ten seconds by default).
-func waitUntil(
-  _ what: String, within limit: Duration = .seconds(10), _ condition: () -> Bool
-) async throws {
-  let deadline = Date().addingTimeInterval(TimeInterval(limit.components.seconds))
-  while !condition() {
-    guard Date() < deadline else {
-      Issue.record("timed out waiting until \(what)")
-      throw CancellationError()
-    }
-    try await Task.sleep(for: .milliseconds(20))
-  }
-}

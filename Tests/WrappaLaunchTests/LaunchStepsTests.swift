@@ -92,7 +92,8 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     defer { app.remove() }
     let session = LaunchSession(app.settings, ui: app.ui)
     let running = Task { await session.run() }
-    try await Task.sleep(for: .milliseconds(200))
+    // Once the loop has gone round, however long a loaded Mac takes to get there.
+    try await waitUntil("the loop went round") { await session.states["n"] != .number(0) }
     await session.quit(signal: SIGTERM)
     let outcome = await running.value
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))

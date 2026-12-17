@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Testing
+import WrappaTestSupport
 
 @_spi(Testing) @testable import WineKit
 
@@ -75,12 +76,9 @@ import Testing
     let lines = await Self.all(stream)
     #expect(lines.count == 2000)
     #expect(lines.last == "line 2000")
-    var removed = false
-    for _ in 0..<100 where !removed {
-      removed = !FileManager.default.fileExists(atPath: file.path(percentEncoded: false))
-      if !removed { try await Task.sleep(for: .milliseconds(20)) }
+    try await waitUntil("the file is removed once the run and its reading are done") {
+      !fileExists(file)
     }
-    #expect(removed, "the file is removed once the run and its reading are done")
   }
 
   /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - its own variables over it

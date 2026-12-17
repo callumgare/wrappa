@@ -6,23 +6,14 @@ import WrappaTestSupport
 
 /// An unpinned handler changed between planning and the step that runs it, or the copy
 /// a launch uses: the build fails rather than run, or put in the app, what wasn't
-/// planned. Each build's first use triggers a signal and waits, and the test changes the
-/// handler when it hears it.
+/// planned. Each build's first step waits until the test, told it's started, has changed
+/// the handler.
 @Suite struct HandlerChangedTests {
   static let rules = """
-    [{"when": {"action": "signature", "name": "WORK"},
-      "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
-     {"when": {"action": "signature", "name": "LATER"},
+    [{"when": {"action": "signature", "name": "LATER"},
       "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build", "launch"]}}},
-     {"when": {"action": "describe", "phase": "plan", "name": "WORK"},
-      "answer": {"statements": [{"execute": {}, "label": "work", "needs": {}, "calls": []}],
-                 "signals": {"working": {"type": "object", "properties": {}}}}},
      {"when": {"action": "describe", "phase": "plan", "name": "LATER"},
       "answer": {"statements": [{"execute": {}, "label": "later", "needs": {}, "calls": []}]}},
-     {"when": {"action": "execute", "phase": "build", "name": "WORK"},
-      "do": [{"request": {"action": "trigger", "signal": "working", "data": {}}, "expect": {"ok": true}},
-             {"sh": "sleep 2"}],
-      "answer": {}},
      {"when": {"action": "execute", "phase": "build", "name": "LATER"}, "answer": {}},
      {"when": {"provider": "watchable", "action": "signature", "name": "PORT-OPEN"},
       "answer": {"signature": {"arguments": {"type": "array", "maxItems": 0}, "fields": {"type": "object", "properties": {}}, "needs": {}}}},
@@ -31,8 +22,9 @@ import WrappaTestSupport
      {"when": {"provider": "watchable", "action": "unwatch"}, "answer": {}}]
     """
 
-  /// Builds a `.wap` file whose `WORK` uses `bin/work`, appending a line to `changed` (a
-  /// handler of the case's) once `WORK` triggers `working`, and gives the build's error.
+  /// Builds a `.wap` file, appending a line to `changed` (a handler of the case's) once its
+  /// first step, `RUN UNTIL-EDITED`, has started, that step waiting until it has, and gives
+  /// the build's error.
   static func build(_ wapFile: String, changing changed: String, in name: String)
     async throws -> WrappaError?
   {
@@ -45,25 +37,36 @@ import WrappaTestSupport
       to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")
     try Self.rules.write(to: rules, atomically: true, encoding: .utf8)
-    for handler in ["bin/work", "bin/later", "bin/watch"] {
+    for handler in ["bin/later", "bin/watch"] {
       try HandlerUses.writeRulesScript(
         at: folder.appending(path: handler), rules: rules, placeholders: [:])
     }
+    // The first step, `RUN UNTIL-EDITED`, waits until the handler's been changed (for at
+    // most a minute), rather than for a fixed time the change might miss on a loaded Mac.
+    let edited = folder.appending(path: "edited")
     var configuration = Configuration(
       caches: .isolated(at: folder.appending(path: "caches")),
       resourceFolder: try builtProductsFolder())
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(testHelloTimeLimit)
+    try String(contentsOf: folder.appending(path: "app.wap"), encoding: .utf8)
+      .replacingOccurrences(
+        of: "UNTIL-EDITED",
+        with: "i=0; until [ -e '\(edited.path(percentEncoded: false))' ]; do i=$((i+1)); "
+          + "if [ $i -gt 1200 ]; then exit 1; fi; sleep 0.05; done"
+      )
+      .write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))
     let build = wrappa.startBuild(request)
-    for try await event in build.events where event.kind == .trigger {
-      if event.signal == "working" {
+    for try await event in build.events where event.kind == .statementStarted {
+      if event.statement?.isStep == true, !fileExists(edited) {
         let handle = try FileHandle(forWritingTo: folder.appending(path: changed))
         try handle.seekToEnd()
         try handle.write(contentsOf: Data("\n".utf8))
         try handle.close()
+        FileManager.default.createFile(atPath: edited.path(percentEncoded: false), contents: nil)
       }
     }
     do {
@@ -79,15 +82,14 @@ import WrappaTestSupport
   @Test func aHandlerChangedSincePlanningFailsItsStep() async throws {
     let error = try await Self.build(
       """
-      REGISTER INSTRUCTION work bin/work
       REGISTER INSTRUCTION later bin/later
       APP --default-id=com.example.handler-changed
-      WORK
+      RUN UNTIL-EDITED
       LATER
       LAUNCH /usr/bin/true
       """, changing: "bin/later", in: "handler-changed")
-    #expect(error?.code == .stepFailed)
-    #expect(error?.statement?.at.line == 5)
+    #expect(error?.code == .stepFailed, "\(String(describing: error))")
+    #expect(error?.statement?.at.line == 4)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }
@@ -97,10 +99,9 @@ import WrappaTestSupport
   @Test func aLaunchHandlerChangedSincePlanningFailsTheBuild() async throws {
     let error = try await Self.build(
       """
-      REGISTER INSTRUCTION work bin/work
       REGISTER INSTRUCTION later bin/later
       APP --default-id=com.example.handler-changed-launch
-      WORK
+      RUN UNTIL-EDITED
       LAUNCH
         LATER
       END
@@ -116,10 +117,9 @@ import WrappaTestSupport
   @Test func aWatchableChangedSincePlanningFailsTheStepArmingIt() async throws {
     let error = try await Self.build(
       """
-      REGISTER INSTRUCTION work bin/work
       REGISTER WATCHABLE port-open bin/watch
       APP --default-id=com.example.handler-changed-watch
-      WORK
+      RUN UNTIL-EDITED
       SIGNAL up
         PARAM server --kind=process
         ON PORT-OPEN
@@ -128,7 +128,7 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """, changing: "bin/watch", in: "handler-changed-watch")
     #expect(error?.code == .stepFailed)
-    #expect(error?.statement?.at.line == 9)
+    #expect(error?.statement?.at.line == 8)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }

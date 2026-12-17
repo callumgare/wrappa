@@ -150,7 +150,8 @@ import WrappaTestSupport
   }
 }
 
-/// Removes a store, trying again for up to a second while its lock is held.
+/// Removes a store, trying again while its lock is held, for up to a backstop as long as a
+/// loaded Mac may need.
 func removeRetrying(_ location: StoreLocation) async throws {
   let start = ContinuousClock.now
   while true {
@@ -158,7 +159,7 @@ func removeRetrying(_ location: StoreLocation) async throws {
       try location.remove()
       return
     } catch let error as StoreError where error.kind == .locked {
-      if ContinuousClock.now - start > .seconds(1) { throw error }
+      if ContinuousClock.now - start > .seconds(60) { throw error }
       try await Task.sleep(for: .milliseconds(5))
     }
   }

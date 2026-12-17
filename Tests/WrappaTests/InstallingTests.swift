@@ -185,12 +185,22 @@ private func makeApp(at app: URL, id: String) throws {
       process.arguments = [try testHelper().path(percentEncoded: false), tag]
       try process.run()
       let pid = process.processIdentifier
-      var seen = false
-      var missed = 0
-      let until = Date().addingTimeInterval(0.3)
-      while Date() < until {
-        let found = Installing.scriptArgument(of: pid)?.hasSuffix(expected) == true
-        if found { seen = true } else if seen { missed += 1 }
+      // Looked at in a tight loop, on a thread of its own rather than the cooperative
+      // pool's: until it's first seen (a loaded Mac may take a while to start it), then
+      // for 0.3 s more, when a miss is the bug.
+      let (seen, missed) = await withCheckedContinuation { continuation in
+        DispatchQueue.global().async {
+          let found = { Installing.scriptArgument(of: pid)?.hasSuffix(expected) == true }
+          let backstop = Date().addingTimeInterval(60)
+          var seen = false
+          while !seen && Date() < backstop { seen = found() }
+          var missed = 0
+          let until = Date().addingTimeInterval(0.3)
+          while seen && Date() < until {
+            if !found() { missed += 1 }
+          }
+          continuation.resume(returning: (seen, missed))
+        }
       }
       kill(pid, SIGKILL)
       _ = await waitForExit(process, timeout: .seconds(10))

@@ -5,17 +5,35 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// A build's events, and how it ended: its app, or the error it failed with.
-private func run(
-  _ text: String, configure: (inout BuildRequest, URL) throws -> Void = { _, _ in },
+/// Builds `text`, giving its events and the error it failed with, if it did. With
+/// `untilSeen`, its `UNTIL-SEEN` is a shell command that waits until the test has seen that
+/// signal trigger (a file it makes then), for at most a minute: a step lasts until a
+/// watcher has done its part, however slow a loaded Mac makes it, rather than for a fixed
+/// time.
+func buildWatching(
+  _ text: String, untilSeen signal: String? = nil,
+  configure: (inout BuildRequest, URL) throws -> Void = { _, _ in },
   onEvent: @escaping @Sendable (BuildEvent, URL) -> Void = { _, _ in }
 ) async throws -> (events: [BuildEvent], error: WrappaError?) {
   var (wrappa, request, folder) = try building(text)
   defer { try? FileManager.default.removeItem(at: folder) }
+  let seen = folder.appending(path: "seen")
+  if signal != nil {
+    let wait =
+      "i=0; until [ -e '\(seen.path(percentEncoded: false))' ]; do i=$((i+1)); "
+      + "if [ $i -gt 1200 ]; then exit 1; fi; sleep 0.05; done"
+    try String(contentsOf: request.file, encoding: .utf8)
+      .replacingOccurrences(of: "UNTIL-SEEN", with: wait)
+      .write(to: request.file, atomically: true, encoding: .utf8)
+    request.access.paths.append(folder)
+  }
   try configure(&request, folder)
   let build = wrappa.startBuild(request)
   var events: [BuildEvent] = []
   for try await event in build.events {
+    if let signal, event.kind == .trigger, event.signal == signal {
+      FileManager.default.createFile(atPath: seen.path(percentEncoded: false), contents: nil)
+    }
     onEvent(event, folder)
     events.append(event)
   }
@@ -27,7 +45,7 @@ private func run(
   }
 }
 
-private func triggers(_ events: [BuildEvent], of signal: String) -> [BuildEvent] {
+func triggers(_ events: [BuildEvent], of signal: String) -> [BuildEvent] {
   events.filter { $0.kind == .trigger && $0.signal == signal }
 }
 
@@ -49,7 +67,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// @see docs/wrapp/states-and-signals.md § "Signals" - triggers without end, from
   /// one trigger as the build runs, fail the build, naming the signals
   @Test func anOnTriggeringWhatItHearsFailsTheBuild() async throws {
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL again ON MANUAL TRIGGER
@@ -79,15 +97,16 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// with no parameters is armed for the whole build
   @Test func aTopLevelWatcherIsArmedWithATarget() async throws {
     let written = Flag()
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL said ON LOG "LOGFILE" CONTAINS "hello"
       STAGE game
-        RUN sleep 3
+        RUN UNTIL-SEEN
       END
       LAUNCH /usr/bin/true
       """,
+      untilSeen: "said",
       configure: { request, folder in
         let log = folder.appending(path: "said.log")
         try Data().write(to: log)
@@ -113,7 +132,10 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// signal as --ready-when does, with the process, and a signal with parameters is
   /// disarmed when what armed it ends
   @Test func aStartsFailWhenEndsWithItsProcess() async throws {
-    let (_, error) = try await run(
+    // `seen` watches the same line, armed by the process that writes it: the build moves
+    // on only once it's triggered, then gives `broken` as long again, so `broken` had
+    // every chance to trigger, had it still been armed, however slow a loaded Mac is.
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
@@ -121,18 +143,25 @@ private func helper(_ request: inout BuildRequest) throws -> String {
         PARAM p --kind=process
         ON LOG "Resources/log" CONTAINS "bad"
       END
+      SIGNAL seen
+        PARAM p --kind=process
+        ON LOG "Resources/log" CONTAINS "bad"
+      END
       START --fail-when=broken /usr/bin/true AS quick
       WAIT quick
-      RUN echo bad >> Resources/log && sleep 1
+      START --ready-when=seen echo bad >> Resources/log && sleep 120 AS control
+      RUN sleep 0.5
+      STOP control
       LAUNCH /usr/bin/true
       """)
-    #expect(error == nil)
+    #expect(error == nil, "\(String(describing: error))")
+    #expect(triggers(events, of: "seen").count == 1)
   }
 
   /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with
   /// parameters may be armed again later, with other arguments
   @Test func aSignalArmedByTwoStartsInTurnFailsTheLater() async throws {
-    let (_, error) = try await run(
+    let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
@@ -142,8 +171,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       END
       START --fail-when=broken /usr/bin/true AS first
       WAIT first
-      START --fail-when=broken sleep 30 AS second
-      RUN echo bad >> Resources/log && sleep 2
+      START --fail-when=broken sleep 120 AS second
+      RUN echo bad >> Resources/log && sleep 120
       STOP second
       LAUNCH /usr/bin/true
       """)
@@ -158,7 +187,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
   /// exits, wrappa reads each watcher a last time
   @Test func aStartsFailWhenFailsTheBuildWithNoStepRunning() async throws {
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       ADD --chmod=755 HELPER MacOS/helper
@@ -190,7 +219,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// exits, wrappa reads each watcher a last time, so the output written just before it
   /// exited isn't missed
   @Test func aRunsFailWhenFoundInItsLastReadFailsIt() async throws {
-    let (_, error) = try await run(
+    let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL bad
@@ -208,7 +237,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - RUN
   /// --done-when lets the step succeed
   @Test func aRunsDoneWhenFoundInItsLastReadLetsItSucceed() async throws {
-    let (_, error) = try await run(
+    let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL finished
@@ -224,7 +253,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// @see docs/wrapp/instructions.md § "START" - --ready-when moves on when the signal
   /// is next triggered; given a signal with parameters, it arms it with the process
   @Test func aReadyLineWrittenAsItExitsIsHeard() async throws {
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL up
@@ -243,18 +272,19 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// parameters is one signal: every stage that can see it hears the same triggers, and
   /// isn't given a copy
   @Test func aFileSignalTriggersOnceThroughFrom() async throws {
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       LAUNCH /usr/bin/true
       STAGE base
         SIGNAL appeared ON FILE "Resources/flag"
-        RUN mkdir Resources && touch Resources/flag && sleep 0.6
+        RUN mkdir Resources && touch Resources/flag && UNTIL-SEEN
       END
       STAGE main FROM base
         RUN sleep 0.6
       END
       """,
+      untilSeen: "appeared",
       configure: { request, _ in request.target = "main" })
     #expect(error == nil)
     #expect(triggers(events, of: "appeared").count == 1)
@@ -263,7 +293,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   /// @see docs/swift-api.md § "The builder's events" - stage-finished:
   /// failed
   @Test func aStageNeedingOneThatFailsHasItsEnd() async throws {
-    let (events, error) = try await run(
+    let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       STAGE helper
@@ -281,88 +311,6 @@ private func helper(_ request: inout BuildRequest) throws -> String {
   }
 }
 
-/// A watcher's data checked against its signal's, as a `TRIGGER`'s is when planned.
-/// @see docs/wrapp/states-and-signals.md § "Declaring a signal" - a regex group is
-/// text, converted by its FIELD, or an error naming the line when it isn't one
-@Suite struct TriggerDataTests {
-  struct Case: Sendable, CustomTestStringConvertible {
-    var field: String
-    var line: String
-    var regex = #"n=(?<n>\S*)"#
-    var fails: [String]
-
-    var testDescription: String { "\(field) given \(line)" }
-  }
-
-  static let cases: [Case] = [
-    Case(field: "--kind=number", line: "n=5", fails: []),
-    Case(field: "--kind=number", line: "n=abc", fails: [#""abc""#, "app.wap:4"]),
-    Case(field: "--kind=number", line: "n=nan", fails: [#""nan""#]),
-    Case(field: "--kind=number", line: "n=1e999", fails: [#""1e999""#]),
-    Case(field: "--kind=integer", line: "n=1.5", fails: ["integer"]),
-    Case(field: "--kind=bool", line: "n=yes", fails: ["true or false"]),
-    Case(field: "--kind=text --one-of=a,b", line: "n=c", fails: ["one of"]),
-    Case(
-      field: "--kind=number", line: "n=x", regex: #"n=(?<n>\d+)?x"#,
-      fails: ["expected a field n"]),
-  ]
-
-  @Test(arguments: cases)
-  func aWatchersDataIsCheckedAgainstItsFields(_ given: Case) async throws {
-    let (events, error) = try await run(
-      """
-      APP --default-id=com.example.events
-      SIGNAL found
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" MATCHES "\(given.regex)"
-        FIELD n \(given.field)
-      END
-      RUN --monitor-process=found echo "\(given.line)"
-      LAUNCH /usr/bin/true
-      """)
-    if given.fails.isEmpty {
-      #expect(error == nil)
-      #expect(triggers(events, of: "found").count == 1)
-      return
-    }
-    let failure = try #require(error)
-    for text in given.fails { #expect(failure.summary.contains(text), "\(failure.summary)") }
-    #expect(triggers(events, of: "found").isEmpty)
-  }
-
-  /// @see docs/wrapp/instructions.md § "TRIGGER" - its data is checked against its
-  /// FIELDs' kinds
-  @Test func anOnsTriggerIsCheckedAgainstItsFields() async throws {
-    let (events, error) = try await run(
-      """
-      APP --default-id=com.example.events
-      SIGNAL found
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" MATCHES "(?<word>\\S+)"
-      END
-      SIGNAL progress
-        ON MANUAL TRIGGER
-        FIELD percent --kind=number
-      END
-      ON SIGNAL found
-        TRIGGER progress --percent=${signal.found.word}
-      END
-      RUN --monitor-process=found echo abc
-      LAUNCH /usr/bin/true
-      """)
-    let failure = try #require(error)
-    #expect(failure.summary.contains("app.wap:10"), "\(failure.summary)")
-    #expect(failure.summary.contains("percent"), "\(failure.summary)")
-    #expect(triggers(events, of: "progress").isEmpty)
-  }
-
-  /// A value that isn't one (a number JSON can't hold) never turns all that holds it, an
-  /// event, into `null`.
-  @Test func aNumberJSONCantHoldIsWrittenAsNull() {
-    #expect(JSONValue.object(["a": .number(.nan), "b": 1]).jsonText == #"{"a":null,"b":1}"#)
-  }
-}
-
 /// A flag set once, from any thread.
 private final class Flag: @unchecked Sendable {
   private let lock = NSLock()
@@ -370,31 +318,4 @@ private final class Flag: @unchecked Sendable {
 
   func set() { lock.withLock { value = true } }
   var isSet: Bool { lock.withLock { value } }
-}
-
-/// @see docs/building/planning.md § "Its schema" - a trigger's `at`, with `via`, the custom
-/// instructions it was expanded from
-@Suite struct PlannedTriggerTests {
-  @Test func aTriggerInACustomInstructionSaysWhereItWasExpandedFrom() async throws {
-    let flow = try FlowCase(
-      """
-      APP --default-id=com.example.events
-      SIGNAL phase
-        ON MANUAL TRIGGER
-        FIELD name --kind=text
-      END
-      REGISTER INSTRUCTION announce
-        TRIGGER phase --name=announced
-        RUN /usr/bin/true
-      END
-      ANNOUNCE
-      LAUNCH /usr/bin/true
-      """)
-    defer { try? FileManager.default.removeItem(at: flow.folder) }
-    let plan = try #require(try await flow.plan().plan)
-    let trigger = try #require(plan.signals.first { $0.name == "phase" }?.triggers?.first)
-    let run = try #require(plan.steps.first { $0.keyword == "RUN" })
-    #expect(!run.via.isEmpty)
-    #expect(trigger.via == run.via)
-  }
 }
