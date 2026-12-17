@@ -78,6 +78,8 @@ Command Line Tools alone); wrappa's users need neither.
   handler that exited before `hello`. If such a failure shows up, keep its
   record and report it: it's the evidence the hunt is waiting for (a
   handler's failure names its pid and when it ended, to look it up by).
+  What's known so far, and what to do with a catch, is in
+  `.local/plans/in-progress/2026-12-17-handler-sigkill-before-hello.md`.
 - **A warning is an error**: `Scripts/check`, and so CI, builds and tests
   both packages with `-Xswiftc -warnings-as-errors` (and the root package,
   which has C targets, with `-Xcc -Werror` too), so a change leaves no
