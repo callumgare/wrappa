@@ -125,6 +125,11 @@ let wrappa = try Wrappa(configuration: .init(
 - **`init` throws** only for a configuration that can't work, such as a
   cache folder that can't be written. It also removes [staging](#staging)
   left by a build that crashed.
+- **`Wrappa.version`** is wrappa's version (`0.0.0-dev` until its first
+  release), which every plan records, and **`Wrappa.builderRevision`** the
+  builder's revision, a hash of the package's sources that every layer key
+  holds ([building/layers.md](building/layers.md)). `wrappa --version`
+  prints both ([cli.md § "The version"](cli.md#the-version)).
 
 ## Describing a build
 

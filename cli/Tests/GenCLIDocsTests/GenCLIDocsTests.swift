@@ -200,7 +200,11 @@ func dumpHelp() throws -> Data {
   }
 
   static func longOptions(_ command: DumpHelp.Command) -> [String] {
-    (command.arguments ?? []).filter { $0.kind != .positional && !$0.isHelp && $0.shown }
+    // ArgumentParser's `--version`, which it gives every command, is documented once, in
+    // § "The version".
+    (command.arguments ?? []).filter {
+      $0.kind != .positional && !$0.isHelp && !$0.isVersion && $0.shown
+    }
       .compactMap { $0.names?.first { $0.kind == .long }?.name }
   }
 

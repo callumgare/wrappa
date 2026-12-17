@@ -44,6 +44,11 @@ struct DumpHelp: Decodable {
     var shown: Bool { shouldDisplay ?? true }
     /// Whether it's ArgumentParser's own `--help`.
     var isHelp: Bool { names?.contains { $0.kind == .long && $0.name == "help" } ?? false }
+    /// Whether it's ArgumentParser's own `--version`, which it gives every command, though
+    /// it's the root's (docs/cli.md § "The version").
+    var isVersion: Bool {
+      names?.contains { $0.kind == .long && $0.name == "version" } ?? false
+    }
   }
 
   struct Name: Decodable, Equatable {

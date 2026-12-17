@@ -35,7 +35,7 @@ struct Pages {
       lines += [Self.escaped(discussion), ""]
     }
     lines += ["## Usage", "", "```text", usage(command), "```", ""]
-    let arguments = (command.arguments ?? []).filter { $0.shown && !$0.isHelp }
+    let arguments = (command.arguments ?? []).filter { Self.listed($0, of: command) }
     let positionals = arguments.filter { $0.kind == .positional }
     let options = arguments.filter { $0.kind != .positional }
     if !positionals.isEmpty {
@@ -63,10 +63,16 @@ struct Pages {
     return lines.joined(separator: "\n")
   }
 
+  /// Whether a command's page lists an argument: one shown, not ArgumentParser's `--help`,
+  /// and its `--version` only on the root's page.
+  static func listed(_ argument: DumpHelp.Argument, of command: DumpHelp.Command) -> Bool {
+    argument.shown && !argument.isHelp && (!argument.isVersion || command.path.count == 1)
+  }
+
   /// The command's synopsis: `wrappa store list [--format <format>]`.
   func usage(_ command: DumpHelp.Command) -> String {
     var words = command.path
-    for argument in (command.arguments ?? []) where argument.shown && !argument.isHelp {
+    for argument in (command.arguments ?? []) where Self.listed(argument, of: command) {
       var word = Self.synopsis(argument)
       if argument.isRepeating { word += " …" }
       if argument.isOptional { word = "[\(word)]" }

@@ -36,6 +36,28 @@ command's is, not the `.wap` file's folder or the app. The CLI makes each
 absolute before calling the package.
 
 ## A typical workflow
+## The version
+
+```text
+wrappa --version
+```
+
+Prints wrappa's version and its builder's revision, on one line, and exits 0:
+
+```text
+$ wrappa --version
+wrappa 0.0.0-dev (builder revision bf8cb2632f97617f)
+```
+
+- **The version** is the release's (`0.1.0`), or `0.0.0-dev` for one built
+  from source. It's `Wrappa.version` ([swift-api.md § "Configuring"](swift-api.md#configuring)),
+  and every plan records it.
+- **The builder's revision** is a hash of the package's sources, which every
+  layer key holds, so two builds of wrappa with the same version but other
+  sources (a source build after a change) restore none of each other's
+  layers ([building/layers.md](building/layers.md)).
+  It's `Wrappa.builderRevision`.
+
 
 A `.wap` file is checked, planned, built and opened, in that order. These
 commands are run in the folder of the examples gallery's Stay Awake
