@@ -3,7 +3,7 @@
   "displayName": "Wrapp",
   "description": "Wrapp, the language of wrappa's .wap files: colours, problems as you write and formatting, from wrappa's language server.",
   "version": "0.1.0",
-  "publisher": "wrappa",
+  "publisher": "callumgare",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "icon": "images/icon.png",
