@@ -239,7 +239,8 @@ Node (22 or later) and Xcode's toolchain:
    (`/api/documentation/<module>/`).
 5. `Scripts/build-demo-app` builds the home page's demo app
    ([The demo app](#the-demo-app)) into
-   `website/public/downloads/Demo.app.zip`.
+   `website/public/downloads/Demo.app.zip`. `--no-demo-app` leaves it out,
+   for a build with no Developer ID, and the site then has no download.
 6. `astro build`, with Starlight's search index (Pagefind). Examples are
    coloured by Wrapp's TextMate grammar
    (`editors/grammar/wrapp.tmLanguage.json`), which the site's Expressive
@@ -268,7 +269,10 @@ credentials stored once as a keychain profile (named by
 `WRAPPA_NOTARY_PROFILE`, by default `notary`), and the network. Both are in the login keychain,
 which opens only in the person's logged-in session: run from elsewhere (over SSH, or an
 agent's shell), the script runs itself again there as a launchd job (in the
-`gui/<uid>` domain), shows its output and ends with its status.
+`gui/<uid>` domain), shows its output and ends with its status. The profile is
+looked up in the keychain search list, or in the keychain file
+`WRAPPA_NOTARY_KEYCHAIN` names, and a script given that file needs neither the
+login keychain nor the session.
 Notarising takes minutes, so the notarised zip is kept in `.build/demo-app/`
 and reused while the demo's files, the launcher, the builder's revision and
 the identity are unchanged.
@@ -283,6 +287,33 @@ Scripts/build-website                  # builds website/dist/
 Scripts/deploy-website --dry-run       # cf build, then checks without uploading
 Scripts/deploy-website                 # cf build, then uploads
 ```
+
+The site deploys from CI. `.github/workflows/deploy-website.yml` runs both
+scripts on a macOS runner, with Xcode and Node 22, for each push to `main`
+once `check.yml` has passed for that commit. It can also be run by hand on
+`main`. Deploys run one at a time, and a run whose commit is no longer
+`main`'s newest skips the deploy and leaves it to the newer commit's run.
+The run caches npm's downloads and `.build/demo-app/`, so the demo app is
+notarised again only when what made it changes.
+
+The workflow's secrets are those of the GitHub environment `website`, which
+only `main` may deploy from:
+
+| Name | Kind | Holds |
+| --- | --- | --- |
+| `DEVELOPER_ID_P12` | Secret | The `Developer ID Application` certificate and its private key, as a `.p12` file in base64 |
+| `DEVELOPER_ID_P12_PASSWORD` | Secret | The `.p12` file's password |
+| `NOTARY_API_KEY` | Secret | An App Store Connect team API key with the Developer role, its `.p8` file in base64, with which `notarytool` notarises |
+| `NOTARY_API_KEY_ID` | Secret | That key's ID |
+| `NOTARY_API_ISSUER` | Secret | Its issuer ID |
+| `CLOUDFLARE_API_TOKEN` | Secret | A token with Workers Scripts Edit on the account, and Workers Routes Edit and Zone Read on the zone `cals.cafe` |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable | The Cloudflare account's ID, so the token needn't list the account's memberships |
+
+The run imports the certificate into a keychain of its own and stores
+`notarytool`'s profile there (`WRAPPA_NOTARY_KEYCHAIN`), then deletes that
+keychain when it ends. A run without every one of them fails before it builds
+anything, rather than deploy a site without the demo app's download. A fork
+never runs the workflow.
 
 `website/deploy/` holds the deploy's own `cf` and `wrangler` (pinned, with a
 lockfile) and its config: `cloudflare.config.ts` names the Worker, its domain

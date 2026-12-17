@@ -10,6 +10,8 @@
 #   - notarytool's credentials, stored once as a keychain profile, named by
 #     WRAPPA_NOTARY_PROFILE (default notary, the profile Second Chance's releases use too):
 #       xcrun notarytool store-credentials notary --apple-id <id> --team-id <team>
+#     in the keychain search list, or in the keychain file WRAPPA_NOTARY_KEYCHAIN names (as CI
+#     keeps it, with the identity: .github/workflows/deploy-website.yml)
 #   - the network (the signature's timestamp, and notarising)
 #   - someone logged in at the Mac, for the login keychain both are in (run from elsewhere, it
 #     runs itself in their session: see below)
@@ -27,8 +29,9 @@ root=$PWD
 # The identity's private key and notarytool's credentials are in the login keychain, which
 # opens only in the person's logged-in session. Run from elsewhere (over SSH, or an agent's
 # shell), the script runs itself again as a launchd job in that session (the gui/<uid>
-# domain), showing its output here and ending with its status.
-if [[ -z ${WRAPPA_IN_GUI_SESSION:-} ]] \
+# domain), showing its output here and ending with its status. Not when WRAPPA_NOTARY_KEYCHAIN
+# names a keychain of its own, as CI's, which holds both.
+if [[ -z ${WRAPPA_IN_GUI_SESSION:-} && -z ${WRAPPA_NOTARY_KEYCHAIN:-} ]] \
   && ! security show-keychain-info ~/Library/Keychains/login.keychain-db >/dev/null 2>&1; then
   domain=gui/$UID
   if ! launchctl print $domain >/dev/null 2>&1; then
@@ -55,7 +58,7 @@ if [[ -z ${WRAPPA_IN_GUI_SESSION:-} ]] \
   plutil -insert EnvironmentVariables -dictionary $plist
   plutil -insert EnvironmentVariables.PATH -string $PATH $plist
   plutil -insert EnvironmentVariables.WRAPPA_IN_GUI_SESSION -string 1 $plist
-  for name in WRAPPA_SIGN_IDENTITY WRAPPA_NOTARY_PROFILE; do
+  for name in WRAPPA_SIGN_IDENTITY WRAPPA_NOTARY_PROFILE WRAPPA_NOTARY_KEYCHAIN; do
     [[ -n ${(P)name:-} ]] && plutil -insert EnvironmentVariables.$name -string ${(P)name} $plist
   done
   tail -f $job/log &
@@ -81,6 +84,8 @@ if [[ -z $identity ]]; then
   identity=$ids[1]
 fi
 profile=${WRAPPA_NOTARY_PROFILE:-notary}
+notary=(--keychain-profile $profile)
+[[ -n ${WRAPPA_NOTARY_KEYCHAIN:-} ]] && notary+=(--keychain $WRAPPA_NOTARY_KEYCHAIN)
 
 work=$root/.build/demo-app
 out=$root/website/public/downloads/Demo.app.zip
@@ -104,13 +109,13 @@ print "building Demo.app, signed by $identity"
 
 print "notarising (this takes a few minutes)"
 ditto -c -k --keepParent $work/Demo.app $work/submit.zip
-xcrun notarytool submit $work/submit.zip --keychain-profile $profile --wait \
+xcrun notarytool submit $work/submit.zip $notary --wait \
   --output-format json >$work/notary.json
 notary_status=$(plutil -extract status raw $work/notary.json)
 if [[ $notary_status != Accepted ]]; then
   id=$(plutil -extract id raw $work/notary.json)
   print -u2 "error: notarising Demo.app ended $notary_status; its log:"
-  xcrun notarytool log $id --keychain-profile $profile >&2
+  xcrun notarytool log $id $notary >&2
   exit 1
 fi
 

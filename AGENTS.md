@@ -26,9 +26,9 @@ Scripts/rebuild-rosetta-helper # rebuild the rosetta module's helper app after M
 Scripts/check-launcher-gui --in-slot  # the launcher's windows, by hand: only in a Screen Slots login
 Scripts/build-api-docs   # the Swift API reference with DocC: warnings as errors, coverage thresholds (Scripts/check runs it)
 Scripts/check-docs       # the docs' forbidden text (fails) and long sentences (warns)
-Scripts/build-website    # the whole website into website/dist/ (needs Node), then checks its pages and links
+Scripts/build-website    # the whole website into website/dist/ (needs Node), then checks its pages and links (--no-demo-app without a Developer ID)
 Scripts/build-demo-app <wrappa> # the home page's demo app, signed with a Developer ID and notarised (build-website runs it)
-Scripts/deploy-website   # website/dist/ to wrappa.cals.cafe with cf (--dry-run to check first)
+Scripts/deploy-website   # website/dist/ to wrappa.cals.cafe with cf (--dry-run to check first); CI deploys main
 Scripts/rebuild-grammar  # write the grammar's JSON from its YAML, and wrappa's highlighting spans it's checked against
 Scripts/check-grammar    # the grammar's checks and the VS Code extension's build (needs Node; a CI job of its own)
 Scripts/package-vscode-extension # the VS Code extension's .vsix into editors/vscode/dist/
@@ -61,7 +61,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 | `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
-| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request; `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)) |
+| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request; `deploy-website.yml` builds the website and deploys it to wrappa.cals.cafe once `check.yml` passes on `main`, with the `website` environment's secrets ([docs/documentation-tooling.md](docs/documentation-tooling.md#deploying)); `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)) |
 
 - **Swift Testing**, not XCTest.
 - **Formatting is `swift format`'s** (`.swift-format`); SwiftLint
