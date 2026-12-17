@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "1faa6b1642e88dea",
+    name: "wine", fileText: fileText, revision: "1f5f6278ebd7a9ba",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -35,6 +35,9 @@ public enum Wine: CoreModule {
     STATE drives --kind=object = {}
     # Each drive at a path of the Mac's, by its letter, as the prefix's record lists it.
     STATE mac-drives --kind=object = {}
+    # Each change a build's EDIT --registry made to the prefix, and where, which a launch's
+    # wine::registry mount that owns it warns of (§ "Registry layers").
+    STATE registry-edits --kind=list --of=object = []
 
     # docs/modules/wine.md § "Its stores"
     STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
