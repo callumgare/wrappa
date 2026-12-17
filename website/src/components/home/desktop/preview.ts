@@ -113,12 +113,10 @@ export class Preview {
     const body = document.createElement('div');
     body.className = 'body';
     body.append(this.lines[index].querySelector('template')!.content.cloneNode(true));
-    // Appearing or disappearing, the whole popover fades. Moving between lines, it stays, moves to the new line and grows or shrinks to
-    // fit, and its words change at once.
-    const wasOpen = popover.matches(':popover-open');
-    popover.classList.toggle('fresh', !wasOpen);
+    // Appearing or disappearing, the whole popover fades. Moving between lines, it moves to the new line, and its words and size
+    // change at once.
     this.#clip.replaceChildren(body);
-    if (!wasOpen) popover.showPopover();
+    if (!popover.matches(':popover-open')) popover.showPopover();
     // Sized to the words (10px above, 11px below, and the border), an even number of pixels so centring it leaves its 1px outline crisp
     let height = body.offsetHeight + 10 + 11 + 2;
     height += height % 2;

@@ -948,7 +948,6 @@ const lines = statements.map((statement, i) => {
     opacity: 0;
     transition:
       opacity 0.2s,
-      height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
       display 0.2s allow-discrete,
       overlay 0.2s allow-discrete;
   }
@@ -968,12 +967,6 @@ const lines = statements.map((statement, i) => {
       opacity: 0;
     }
   }
-  .line-help.fresh {
-    transition:
-      opacity 0.2s,
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
-  }
   /* The arrow covers the popover's border where they meet, and carries the border on its own two outer edges. desktop.ts sets its top in whole pixels. */
   .line-help::before {
     content: '';
@@ -988,10 +981,6 @@ const lines = statements.map((statement, i) => {
     border-bottom: 1px solid var(--pop-line);
     clip-path: polygon(0 0, 0 100%, 100% 100%);
     rotate: 45deg;
-    transition: top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .line-help.fresh::before {
-    transition: none;
   }
   .line-help.flip::before {
     left: auto;
@@ -1009,7 +998,7 @@ const lines = statements.map((statement, i) => {
     left: 16px;
     rotate: -45deg;
   }
-  /* The line's words, in a body of their own, are clipped to the popover while its height follows them */
+  /* The line's words, in a body of their own, clipped to the popover's rounded corners */
   .clip {
     position: absolute;
     inset: 0;
