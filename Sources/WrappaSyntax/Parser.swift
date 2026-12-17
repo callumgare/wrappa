@@ -185,7 +185,12 @@ struct ParseState {
           + "\(inner.closedBy).", at: inner.node.location)
       attach(inner.node)
     }
-    if header.assignment != nil || header.asName != nil || header.raw != nil {
+    // docs/check-ids.md § "`words-after-closing`".
+    let extra = header.assignment != nil || header.asName != nil || header.raw != nil
+    if closing.rest == .words && (extra || !header.items.isEmpty) {
+      report(
+        "words-after-closing", "`\(header.keyword)` takes nothing after it.", at: header.location)
+    } else if extra {
       report(
         "words-after-closing", "`\(header.keyword)` takes no ` = `, `AS` or command after it.",
         at: header.location)

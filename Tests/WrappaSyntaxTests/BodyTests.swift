@@ -104,6 +104,13 @@ import WrappaSyntax
     #expect(tree.nodes.count == 2)
   }
 
+  /// @see docs/check-ids.md § "`words-after-closing`" - anything but a comment after ELSE
+  @Test func elseTakesNothingAfterIt() {
+    let tree = parse("IF a\nELSE LAUNCH /usr/bin/false\nEND\nTRY\nELSE # a comment\nEND")
+    #expect(tree.problems.map(\.check) == ["words-after-closing"])
+    #expect(tree.problems[0].location == location(2, 1))
+  }
+
   @Test func aRepeatIsClosedOnlyByUntil() {
     let tree = parse("REPEAT\n  ADD a\nEND\nADD b")
     #expect(tree.problems.map(\.check) == ["missing-until"])
