@@ -13,8 +13,14 @@ extension Planning {
   /// reported only when none of them is `MANUAL TRIGGER`. A signal from elsewhere (a
   /// stage built `FROM`, where a handler is used) is left to the plan.
   mutating func lintTriggers() {
-    for file in program.files {
-      lintTriggers(file.bound.nodes, visible: [:], depth: 0)
+    // On a deep stack, as it walks blocks nested as deep as binding reads.
+    let start = self
+    self = DeepStack.run {
+      var planning = start
+      for file in planning.program.files {
+        planning.lintTriggers(file.bound.nodes, visible: [:], depth: 0)
+      }
+      return planning
     }
   }
 
