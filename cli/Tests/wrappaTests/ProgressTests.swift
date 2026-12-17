@@ -97,6 +97,22 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
       plain(.warning, ["message": "a lock", "at": .null]) == "warning: a lock")
   }
 
+  /// @see docs/cli.md § "Check ids" - `lint`, `plan` and `build` print problems so, `build`'s
+  /// warnings among its progress included
+  @Test func aWarningACheckFoundCarriesItsID() {
+    let fields: [String: JSONValue] = [
+      "message": "--input fullscreen is given, but the target never reads input.fullscreen",
+      "check": "unread-input", "at": ["file": "app.wap", "line": 1, "column": 1],
+    ]
+    #expect(
+      plain(.warning, fields)
+        == "app.wap:1:1: warning[unread-input]: --input fullscreen is given, but the target "
+        + "never reads input.fullscreen")
+    // One the build came across as it ran has no id.
+    #expect(
+      plain(.warning, ["message": "a lock", "check": .null, "at": .null]) == "warning: a lock")
+  }
+
   @Test func aTriggerIsPrintedWithItsData() {
     let fields: [String: JSONValue] = [
       "signal": "phase", "data": ["name": "installing"], "replayed": false,

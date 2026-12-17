@@ -21,7 +21,8 @@ product, and everything the CLI does can be done from Swift
 | [`wrappa lsp`](#wrappa-lsp) | A language server for code editors |
 
 A failure prints `error:` and its reason. A problem in a `.wap` file names its
-file and line. Every command exits with one of:
+file and line, and every problem its [check id](#check-ids)
+(`app.wap:4:1: error[path-not-allowed]: …`). Every command exits with one of:
 
 | Code | Means |
 | --- | --- |
@@ -35,7 +36,6 @@ A relative path given on the command line (the `.wap` file, `--out`,
 command's is, not the `.wap` file's folder or the app. The CLI makes each
 absolute before calling the package.
 
-## A typical workflow
 ## The version
 
 ```text
@@ -58,6 +58,7 @@ wrappa 0.0.0-dev (builder revision bf8cb2632f97617f)
   layers ([building/layers.md](building/layers.md)).
   It's `Wrappa.builderRevision`.
 
+## A typical workflow
 
 A `.wap` file is checked, planned, built and opened, in that order. These
 commands are run in the folder of the examples gallery's Stay Awake
@@ -65,6 +66,8 @@ commands are run in the folder of the examples gallery's Stay Awake
 
 `wrappa lint` prints nothing when the file has no problems. Here it finds
 one: the script is outside the app, and nothing lets the build read it.
+`path-not-allowed` is the check that found it
+([check-ids.md](check-ids.md#path-not-allowed)).
 
 ```text
 $ wrappa lint app.wap
@@ -313,8 +316,24 @@ test to match on rather than its message, which may change. An id is
 kebab-case, as `WrappaError`'s codes are
 ([swift-api.md § "Failing"](swift-api.md#failing)), and is stable once a
 release has it. Planning reports problems with the same ids, as a plan
-fails for the same reasons `lint` does. The CLI prints a problem's message,
-not its id; the language server shows the id beside it
+fails for the same reasons `lint` does.
+
+The CLI prints each problem with its id in brackets after its level, as
+ShellCheck does: where it is, if anywhere, then `error[<id>]:` or
+`warning[<id>]:`, then its message.
+
+```text
+app.wap:4:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:1:1: warning[unread-input]: --input fullscreen is given, but the target never reads input.fullscreen
+error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
+```
+
+`lint`, `plan` and `build` print problems so, `build`'s warnings among its
+progress included. A failure that isn't a problem in a `.wap` file has no
+id: a step that failed (`error: #1 [1/1] RUN failed: exited with status 1`),
+or a warning the build came across as it ran, such as a `LAYER-HINT` not
+followed. The language server shows the id beside the problem, linked to
+its section on the website
 ([language-support.md § "The language server"](language-support.md#the-language-server)).
 Each id is explained in
 [check-ids.md](check-ids.md), with an example of its mistake and its fix
@@ -370,7 +389,7 @@ holds nothing but `quiet`'s line, so a script can take the app's path alone.
 | `--progress` | Prints |
 | --- | --- |
 | `auto` (the default) | `tty` when stderr is a terminal and `TERM` isn't `dumb`; `plain` otherwise, as in a CI log or a file. |
-| `plain` | Each of the build's [events](glossary.md#event) a line, as it happens, the steps' output included: a step starts as Docker names one (`#5 [game 3/7] RUN ./install.sh`), each line it writes follows as `#5 \| <the line>`, and it ends as `#5 ran 3.2s` (or `restored`, `failed`, `cancelled`). A statement worked out while planning is one line, with what it decided or came to (`#- [game -/7] IF ${input.edition} == "standard"  taken`). A warning is written as `lint` writes one (`app.wap:3: warning: …`). Its signals' triggers are printed too, with their data. |
+| `plain` | Each of the build's [events](glossary.md#event) a line, as it happens, the steps' output included: a step starts as Docker names one (`#5 [game 3/7] RUN ./install.sh`), each line it writes follows as `#5 \| <the line>`, and it ends as `#5 ran 3.2s` (or `restored`, `failed`, `cancelled`). A statement worked out while planning is one line, with what it decided or came to (`#- [game -/7] IF ${input.edition} == "standard"  taken`). A warning is written as `lint` writes one (`app.wap:3:1: warning[unread-input]: …`). Its signals' triggers are printed too, with their data. |
 | `tty` | A view redrawn in place: each statement running, with its time so far and the last lines it wrote, and a download's progress or a wait for a store's lock beneath it. A statement that ends leaves the view as a line with its outcome and time, and a warning is printed above the view as it comes. When the build ends, the view gives way to a line saying where the app was put and how long it took. |
 | `quiet` | Nothing as it builds but warnings; when it succeeds, the app's path on stdout, a line of its own. |
 | `none` | Nothing. |

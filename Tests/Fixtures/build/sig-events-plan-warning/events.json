@@ -1,7 +1,7 @@
 [
   {"$inOrder": [
     {"kind": "build-started"},
-    {"kind": "warning", "at": {"file": "app.wap", "line": 2}},
+    {"kind": "warning", "check": "unread-input", "at": {"file": "app.wap", "line": 2, "column": 1}},
     {"kind": "stage-started"},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]}

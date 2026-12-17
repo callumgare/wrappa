@@ -316,7 +316,7 @@ build's `events`.
 | `download-progress` | a download goes on, at most once a second for each | `url`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
 | `output` | a statement or started process writes a line | `source` (`{"statement": <statement>}`, or `{"process": <its AS name, or null>}`), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `source`, `count` |
-| `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `at` (where in a `.wap` file, if anywhere) |
+| `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `check` (the id of the check that found it, [check-ids.md](check-ids.md); `null` for one the build came across as it ran, such as a hint not followed), `at` (where in a `.wap` file, if anywhere: `file`, `line` and `column`) |
 | `signing-started`, `signing-finished` | the app is signed | `identity` (`ad hoc`, or the identity's name) |
 | `installed` | a build given a destination put the app there | `path`, `replaced` (`true` when an app was there) |
 

@@ -1,0 +1,92 @@
+import Foundation
+import Testing
+
+@testable import WrappaCLI
+
+/// A folder with an `app.wap` of the text given, removed by the caller.
+private func appFolder(_ text: String) throws -> URL {
+  let folder = FileManager.default.temporaryDirectory
+    .appending(path: "wrappa-check-ids-\(UUID().uuidString)", directoryHint: .isDirectory)
+  try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+  try text.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
+  return folder
+}
+
+/// @see docs/cli.md § "Check ids" - the CLI prints each problem with its id in brackets after
+/// its level, as ShellCheck does
+@Suite struct CheckIDOutputTests {
+  @Test func aProblemsLineHasItsPlaceLevelAndID() {
+    #expect(
+      problemLine(
+        level: "error", check: "path-not-allowed", message: "outside the app", file: "app.wap",
+        line: 4, column: 1) == "app.wap:4:1: error[path-not-allowed]: outside the app")
+    #expect(
+      problemLine(
+        level: "error", check: "no-app-id", message: "the app has no id", file: nil, line: nil,
+        column: nil) == "error[no-app-id]: the app has no id")
+    #expect(
+      problemLine(
+        level: "warning", check: nil, message: "careful", file: "app.wap", line: 4, column: nil)
+        == "app.wap:4: warning: careful")
+  }
+
+  @Test func lintPrintsAnErrorsID() throws {
+    let folder = try appFolder("CMD x\n")
+    defer { removeFolder(folder) }
+    let ran = try runWrappa(["lint", "app.wap"], in: folder)
+    #expect(ran.status == 1)
+    #expect(
+      ran.errorOutput == "app.wap:1:1: error[unknown-instruction]: CMD isn't an instruction "
+        + "wrappa knows\n")
+  }
+
+  @Test func lintPrintsAWarningsID() throws {
+    let folder = try appFolder("STAGE GAME\n  LAUNCH /usr/bin/true\nEND\n")
+    defer { removeFolder(folder) }
+    let ran = try runWrappa(["lint", "app.wap", "--target", "GAME"], in: folder)
+    #expect(ran.status == 0)
+    #expect(ran.errorOutput.contains("app.wap:1:7: warning[uppercase-name]: "))
+  }
+
+  @Test func planPrintsAProblemsID() throws {
+    let folder = try appFolder("CMD x\n")
+    defer { removeFolder(folder) }
+    let ran = try runWrappa(["plan", "app.wap"], in: folder)
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.hasPrefix("app.wap:1:1: error[unknown-instruction]: "))
+  }
+
+  /// @see docs/check-ids.md § "`no-app-id`"
+  /// @see docs/wrapp/instructions.md § "APP" - with neither, the build fails
+  @Test func noAppIDIsReportedByBuildAloneWithItsID() throws {
+    let folder = try appFolder("RUN mkdir -p Resources\nLAUNCH MacOS/stay-awake\n")
+    defer { removeFolder(folder) }
+    // lint and plan don't report it: a plan shows its id as null, and the build fails on it.
+    #expect(try runWrappa(["lint", "app.wap"], in: folder).status == 0)
+    let plan = try runWrappa(["plan", "app.wap", "--format", "json"], in: folder)
+    #expect(plan.status == 0)
+    let json = try JSONSerialization.jsonObject(with: Data(plan.output.utf8)) as? [String: Any]
+    let app = json?["app"] as? [String: Any]
+    #expect(app?["id"] is NSNull)
+    let built = try runWrappa(
+      ["build", "app.wap", "--out", "Stay Awake.app", "--progress", "plain"], in: folder)
+    #expect(built.status == 1)
+    #expect(
+      built.errorOutput.hasSuffix(
+        "error[no-app-id]: the app has no id: give it one with APP --default-id, or the "
+          + "build's app id\n"))
+    // Before the first step.
+    #expect(!built.errorOutput.contains("#1"))
+  }
+
+  /// A failure that isn't a problem in a `.wap` file has no id.
+  @Test func aFailedStepHasNoID() throws {
+    let folder = try appFolder(
+      "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")
+    defer { removeFolder(folder) }
+    let ran = try runWrappa(
+      ["build", "app.wap", "--out", "Fails.app", "--progress", "quiet"], in: folder)
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput == "error: #1 [1/1] RUN failed: exited with status 1\n")
+  }
+}

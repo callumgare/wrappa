@@ -96,6 +96,16 @@ private final class Session: Sendable {
     written.withLock { $0.last { $0["id"]?.intValue == id } }
   }
 
+  /// The last diagnostics published, as each one's link to its check's section.
+  var lastLinks: [String] {
+    let last = written.withLock {
+      $0.last { $0["method"]?.stringValue == "textDocument/publishDiagnostics" }
+    }
+    return last?["params"]?["diagnostics"]?.arrayValue?.compactMap {
+      $0["codeDescription"]?["href"]?.stringValue
+    } ?? []
+  }
+
   /// The last diagnostics published, as each one's code.
   var lastCodes: [String] {
     let last = written.withLock {
@@ -211,6 +221,15 @@ private final class Session: Sendable {
     await session.initialize()
     await session.open("app.wap", "NOT-AN-INSTRUCTION x\n")
     #expect(session.lastCodes == ["unknown-instruction"])
+  }
+
+  /// @see docs/language-support.md § "The language server" - its check's id, which links to
+  /// the id's section of the website's check ids page
+  @Test func aProblemsIDLinksToItsSection() async throws {
+    let session = try Session(fullCheck: false)
+    await session.initialize()
+    await session.open("app.wap", "ADD \"open\n")
+    #expect(session.lastLinks == ["https://wrappa.cals.cafe/check-ids/#unclosed-quote"])
   }
 
   @Test func aChangeShowsTheSyntaxsUntilTheNextSave() async throws {

@@ -6,15 +6,15 @@ cause and the fix.
 ## Read the error
 
 A problem in the `.wap` file is reported at its place, as
-`file:line:column: error:` and the reason:
+`file:line:column: error[<check id>]:` and the reason:
 
 ```text
 app.wap:2:1: error[unknown-instruction]: CMD isn't an instruction wrappa knows
 ```
 
-Every problem also has a *check id*, such as `unknown-instruction`. The CLI
-prints only the message, and the [VS Code extension](../../language-support.md)
-shows the id too ([the CLI's check ids](../../cli.md#check-ids)).
+The word in brackets, `unknown-instruction`, is the problem's *check id*.
+The [VS Code extension](../../language-support.md) shows it too, as a link
+([the CLI's check ids](../../cli.md#check-ids)).
 [Check ids](../../check-ids.md) shows each id's mistake, then the fix.
 
 ## Run `wrappa lint` first

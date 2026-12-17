@@ -149,7 +149,7 @@ there's nothing):
   "build-end": { "statements": [ <statement>, … ] },
   "space": { "volumes": [ { "volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
   "launch": { "statements": [ <statement>, … ] },
-  "warnings": [ { "message": "…", "at": <at> } ]
+  "warnings": [ { "check": "unread-input", "message": "…", "at": <at> } ]
 }
 ```
 

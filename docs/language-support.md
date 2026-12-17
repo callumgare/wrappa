@@ -136,7 +136,11 @@ client can use it ([cli.md § "wrappa lsp"](cli.md#wrappa-lsp)). It gives:
   isn't formatted; its problems are already shown.
 
 A problem is shown from where it's reported to the end of the word there,
-with its check's id (`unknown-instruction`).
+with its check's id (`unknown-instruction`), which links to the id's
+section of the website's check ids page
+(`https://wrappa.cals.cafe/check-ids/#unknown-instruction`,
+[check-ids.md](check-ids.md)): the diagnostic's `code` and its
+`codeDescription`.
 
 A module's `.wap` file opened alone is checked as `wrappa lint` checks it,
 as the file given, not as a file that uses it would.
