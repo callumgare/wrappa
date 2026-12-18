@@ -70,6 +70,11 @@ strictCLI=(-Xswiftc -warnings-as-errors)
 # cooperative pool of one thread a core, so each crawls and any wall-clock limit (a test's
 # time limit, a handler's hello, a RUN's --timeout) expires. A few tests a core finish
 # sooner and keep within them (3 cores: 160 s and none over, against 270 s and several).
+# Measured again on 2026-12-18, once tests no longer blocked the pool: on 10 cores, widths
+# 8, 16 and 32 took 78, 69 and 63 s for the build fixtures, with no failures; with 8 of
+# the 10 cores kept busy (as near as this Mac gets to CI's 3), 16 against 8 saved 5-8 s
+# on the fixture parts and cost 6 s on the unit tests. So the width stays: each CI part's
+# time is mostly its build (160-190 s), not its tests.
 cores=$(sysctl -n hw.ncpu)
 export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-$((2 * cores + 2))}
 print "tests at once: at most $SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH"
