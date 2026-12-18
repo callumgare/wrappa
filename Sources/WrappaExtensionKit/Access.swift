@@ -36,7 +36,7 @@ package struct Access: Sendable, Hashable {
   /// `/private/var`. (`URL.resolvingSymlinksInPath()` takes `/private` back off.) A path
   /// that isn't there has its longest existing parent resolved.
   package static func realPath(_ url: URL) -> URL {
-    var path = url.standardizedFileURL.path(percentEncoded: false)
+    var path = HostPath.normalized(url.absoluteURL.path(percentEncoded: false))
     var missing: [String] = []
     while path != "/" {
       if let resolved = realpath(path, nil) {
@@ -48,7 +48,12 @@ package struct Access: Sendable, Hashable {
       missing.append((path as NSString).lastPathComponent)
       path = (path as NSString).deletingLastPathComponent
     }
-    return url.standardizedFileURL
+    return HostPath.normalized(url)
+  }
+
+  /// The real path's text, with no trailing `/`, as a plan writes it.
+  package static func realPathText(_ url: URL) -> String {
+    HostPath.normalized(realPath(url).path(percentEncoded: false))
   }
 
   private static func isWithin(_ path: [String], _ folder: [String]) -> Bool {
@@ -61,14 +66,32 @@ package struct Access: Sendable, Hashable {
 package enum HostPath {
   /// A host-relative path written in full: absolute, `.` and `..` taken out.
   package static func full(_ path: String, folder: URL) -> String {
-    let url =
+    let full =
       path.hasPrefix("/")
-      ? URL(fileURLWithPath: path) : folder.appending(path: path)
-    var full = url.standardizedFileURL.path(percentEncoded: false)
-    if full.count > 1 && full.hasSuffix("/") && !path.hasSuffix("/") {
-      full.removeLast()
+      ? path : folder.absoluteURL.path(percentEncoded: false) + "/" + path
+    let normalized = Self.normalized(full)
+    return path.hasSuffix("/") && normalized != "/" ? normalized + "/" : normalized
+  }
+
+  /// An absolute path with `.` and `..` taken out by its text alone, no link followed and
+  /// no trailing `/`. Unlike `standardizedFileURL`, it keeps `/private`, which Foundation
+  /// takes off a path under `/private/tmp`, `/private/var` or `/private/etc` that's also
+  /// there without it, so a real path stays real.
+  package static func normalized(_ path: String) -> String {
+    var parts: [Substring] = []
+    for part in path.split(separator: "/") {
+      switch part {
+      case ".": continue
+      case "..": if !parts.isEmpty { parts.removeLast() }
+      default: parts.append(part)
+      }
     }
-    return full
+    return "/" + parts.joined(separator: "/")
+  }
+
+  /// A file URL's path normalized, as `normalized(_:)` a path's.
+  package static func normalized(_ url: URL) -> URL {
+    URL(fileURLWithPath: normalized(url.absoluteURL.path(percentEncoded: false)))
   }
 }
 

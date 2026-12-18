@@ -92,14 +92,23 @@ public struct FixtureCase: Sendable, CustomTestStringConvertible {
     try String(contentsOf: file(name), encoding: .utf8)
   }
 
-  /// The placeholders an expected file may use: `$CASE_DIR`, the case's folder, and
-  /// `$HOME`, the case's `mac.home`.
+  /// The placeholders an expected file may use: `$CASE_DIR`, the case's folder as its real
+  /// path, links followed as wrappa follows a path it's given (a copy under `$TMPDIR` is in
+  /// `/private/var/folders`), and `$HOME`, the case's `mac.home`.
   public var placeholders: [String: String] {
-    var placeholders = ["$CASE_DIR": folder.path(percentEncoded: false).trimmingSuffix("/")]
+    var placeholders = ["$CASE_DIR": realFolder]
     if let home = info.mac?.home {
       placeholders["$HOME"] = home
     }
     return placeholders
+  }
+
+  /// The case's folder with every link followed, and no trailing `/`.
+  public var realFolder: String {
+    let path = folder.path(percentEncoded: false)
+    guard let real = realpath(path, nil) else { return path.trimmingSuffix("/") }
+    defer { free(real) }
+    return String(cString: real)
   }
 
   /// A JSON file in the case's folder, its placeholders replaced.

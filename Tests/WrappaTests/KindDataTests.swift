@@ -130,9 +130,10 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
     let source = plan.steps.first { $0.keyword == "ADD" }?.arguments.first?.stringValue
-    let expected = flow.folder.appending(path: "assets/a.txt").path(percentEncoded: false)
-    #expect(
-      source.map { URL(fileURLWithPath: $0).standardized.path } == expected, "\(source ?? "")")
+    // docs/wrapp/paths.md § "Paths given to wrappa" - links followed: the test's folder is
+    // under `/var/folders`, a link to `/private/var/folders`.
+    let expected = Access.realPathText(flow.folder.appending(path: "assets/a.txt"))
+    #expect(source == expected, "\(source ?? "")")
   }
 }
 

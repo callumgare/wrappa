@@ -279,8 +279,8 @@ extension Planning {
   /// A folder as a layer key holds it: from the `.wap` file's folder (`.` for that one), or
   /// in full when it's outside it (docs/building/layers.md § "Build layers").
   static func keyedFolder(_ folder: URL, root wapFile: URL) -> String {
-    let inside = folder.standardizedFileURL.pathComponents
-    let top = wapFile.deletingLastPathComponent().standardizedFileURL.pathComponents
+    let inside = HostPath.normalized(folder).pathComponents
+    let top = HostPath.normalized(wapFile.deletingLastPathComponent()).pathComponents
     guard inside.starts(with: top) else { return folderText(folder) }
     let rest = inside.dropFirst(top.count)
     return rest.isEmpty ? "." : rest.joined(separator: "/")

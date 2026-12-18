@@ -234,7 +234,7 @@ public final class Wrappa: Sendable {
     // wrappa's caches and every input's path (fingerprinted on its own). Apps wrappa
     // built and those being staged are left out wherever they are
     // (SourceHashing.isLeftOut), so a plan, with no destination, has the build's keys.
-    let folder = request.file.standardizedFileURL.deletingLastPathComponent()
+    let folder = Access.realPath(request.file).deletingLastPathComponent()
     var leavingOut: Set<String> = [
       real(request.file), real(configuration.cachesFolder),
       real(configuration.roots.sharedDownloads),
@@ -262,13 +262,15 @@ public final class Wrappa: Sendable {
     throws -> PlanningRequest
   {
     var planning = PlanningRequest(
-      file: request.file.standardizedFileURL, target: request.target,
+      // docs/wrapp/paths.md § "Paths given to wrappa" - each with every link followed, so a
+      // plan is the same however its folder is reached.
+      file: Access.realPath(request.file), target: request.target,
       access: Access(
-        paths: request.access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
+        paths: request.access.paths.map { Access.realPathText($0) }
           + (request.access.anyPath ? ["*"] : []),
         requests: request.access.requests),
       appID: request.app.id,
-      icon: request.app.icon?.standardizedFileURL.path(percentEncoded: false),
+      icon: request.app.icon.map { Access.realPathText($0) },
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
       wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
       searchPath: configuration.searchPath.folders)
@@ -302,7 +304,7 @@ extension BuildRequest.InputValue {
     case .text(let text): .text(text)
     case .value(let value): .value(value)
     case .hostRelativePath(let url):
-      .hostRelativePath(url.standardizedFileURL.path(percentEncoded: false))
+      .hostRelativePath(Access.realPathText(url))
     case .url(let url): .url(url.absoluteString)
     }
   }

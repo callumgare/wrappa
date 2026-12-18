@@ -273,7 +273,7 @@ extension Wrappa {
     path: String, checksum: String?, folder: URL, access: BuildRequest.Access
   ) async throws -> HandlerImplementation {
     let planning = Access(
-      paths: access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
+      paths: access.paths.map { Access.realPathText($0) }
         + (access.anyPath ? ["*"] : []),
       requests: access.requests)
     do {

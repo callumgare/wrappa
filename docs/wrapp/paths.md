@@ -33,6 +33,20 @@ and those its core modules add. How a module or `.wap` file adds one is
   checksum, or inside an input's path, and never writes outside the app
   ([isolation.md](../isolation.md)).
 
+## Paths given to wrappa
+
+A path wrappa is given, not written in a `.wap` file, has every symbolic link
+followed as it's given: the `.wap` file's own, each allowed path
+(`--allow-path`), `--icon`'s, and an input's path
+([input.md](input.md)). So a plan is the same however its folder is reached:
+from `/tmp/game` or `/private/tmp/game`, or through a link to a project
+folder, it holds the real path.
+
+A path written in a `.wap` file is made absolute and has `.` and `..` taken
+out, a relative one from the `.wap` file's real folder, and is kept otherwise
+as written: a link in it is followed only when the path is checked
+([isolation.md § "How a path is resolved"](../isolation.md#how-a-path-is-resolved)).
+
 ## Paths with a scheme
 
 A path with a scheme is the scheme's, a way to address something as a URL

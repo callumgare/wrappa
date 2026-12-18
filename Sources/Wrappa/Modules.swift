@@ -274,7 +274,7 @@ struct ToolCommandLine {
     case .text(let text): json = schema.takesText ? .string(text) : Kinds.read(text, as: schema)
     case .value(let given): json = given
     case .hostRelativePath(let url):
-      json = .string(url.standardizedFileURL.path(percentEncoded: false))
+      json = .string(Access.realPathText(url))
     case .url(let url): json = .string(url.absoluteString)
     }
     if let problem = schema.problem(with: json) { throw refuse(problem) }

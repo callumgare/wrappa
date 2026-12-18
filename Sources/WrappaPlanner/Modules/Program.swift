@@ -288,8 +288,8 @@ struct Program {
   /// A module's path as `at.file` writes it: from the built `.wap` file's folder, or in full
   /// when it's outside it.
   private func displayName(of url: URL) -> String {
-    let folder = root.standardizedFileURL.path(percentEncoded: false)
-    let path = url.standardizedFileURL.path(percentEncoded: false)
+    let folder = HostPath.normalized(root).path(percentEncoded: false)
+    let path = HostPath.normalized(url).path(percentEncoded: false)
     let base = folder.hasSuffix("/") ? folder : folder + "/"
     return path.hasPrefix(base) ? String(path.dropFirst(base.count)) : path
   }

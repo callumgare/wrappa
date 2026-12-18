@@ -88,7 +88,7 @@ func withAStep(_ text: String) -> String {
     let disc = test.folder.appending(path: "disc")
     test.request.inputs["disc"] = .hostRelativePath(disc)
     let plan = try #require(try await test.plan().plan)
-    let path = disc.standardizedFileURL.path(percentEncoded: false)
+    let path = Access.realPathText(disc)  // docs/wrapp/paths.md § "Paths given to wrappa"
     #expect(plan.inputs == ["disc": .string(path)])
     #expect(plan.inputAccess.paths == [path])
   }
@@ -278,13 +278,14 @@ func withAStep(_ text: String) -> String {
         + "ADD ${input.discs[1]}/setup.txt Resources/\nLAUNCH /usr/bin/true",
       files: ["one/setup.txt", "two/setup.txt"])
     defer { test.remove() }
-    let one = test.folder.appending(path: "one").standardizedFileURL.path(percentEncoded: false)
-    let two = test.folder.appending(path: "x/../two").standardizedFileURL.path(
-      percentEncoded: false)
+    let one = test.folder.appending(path: "one").path(percentEncoded: false)
+    let two = test.folder.appending(path: "x/../two").path(percentEncoded: false)
     test.request.inputs["discs"] = .value([.string(one), .string(two)])
     let plan = try #require(try await test.plan().plan)
-    #expect(plan.inputs == ["discs": [.string(one), .string(two)]])
-    #expect(plan.inputAccess.paths == [one, two])
+    // docs/wrapp/paths.md § "Paths given to wrappa" - links followed (`/private/var/…`)
+    let real = [one, two].map { Access.realPathText(URL(fileURLWithPath: $0)) }
+    #expect(plan.inputs == ["discs": [.string(real[0]), .string(real[1])]])
+    #expect(plan.inputAccess.paths == real)
     test.request.inputs["discs"] = .value([.string(one), .string(one + "-not")])
     #expect(try await test.plan().problems == ["file-missing@1"])
   }

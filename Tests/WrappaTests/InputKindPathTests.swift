@@ -36,7 +36,9 @@ import WrappaExtensionKit
     flow.request.inputs["i"] = .value(["disc": .string(Self.relative(disc))])
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let full = disc.standardizedFileURL.path(percentEncoded: false)
+    // docs/wrapp/paths.md § "Paths given to wrappa" - its links followed: the flow's folder
+    // is under `/var/folders`, a link to `/private/var/folders`.
+    let full = Access.realPathText(disc)
     let inputs = plan.json["inputs"]
     #expect(inputs?["i"]?["disc"]?.stringValue == full, "\(String(describing: inputs))")
     #expect(plan.inputAccess.paths.contains(full), "\(plan.inputAccess.paths)")

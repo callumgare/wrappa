@@ -25,7 +25,9 @@ import WrappaExtensionKit
       launcherRevision: "test", wrappaRevision: "test", inputs: ["disc": .text("disc")],
       currentDirectory: here.path(percentEncoded: false))
     let plan = try await Planner.plan(request)
-    let disc = here.path(percentEncoded: false) + "disc"
+    // docs/wrapp/paths.md § "Paths given to wrappa" - links followed: the test's folder is
+    // under `/var/folders`, a link to `/private/var/folders`.
+    let disc = Access.realPathText(here.appending(path: "disc"))
     #expect(plan.inputs == ["disc": .string(disc)])
   }
 }

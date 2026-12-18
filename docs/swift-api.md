@@ -164,7 +164,8 @@ request.destination = .init(URL(filePath: "/Applications/Beneath a Steel Sky.app
   (`all`, `off`), `lock-wait` in seconds, `output-events`, and
   `destination` (`url`, `replacing`: `same-bundle-id`, `anything` or
   `never`); a URL is its text. Only `file` is needed; what's left out
-  is the default.
+  is the default. Its paths are read with every link followed
+  ([wrapp/paths.md § "Paths given to wrappa"](wrapp/paths.md#paths-given-to-wrappa)).
 - **An input's value** ([wrapp/input.md](wrapp/input.md)) is one of:
   - **`.text(String)`**, which a string literal makes, read by the input's
     [kind](glossary.md#kind) exactly as `--input` reads text, so a relative

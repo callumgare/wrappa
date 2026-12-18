@@ -146,7 +146,11 @@ extension Planning {
   /// given on the command line. It must be there, and may then be read, with everything
   /// beneath it (docs/wrapp/input.md § "What it allows").
   private mutating func hostPath(_ text: String, at location: SourceLocation) -> Evaluated {
-    let path = HostPath.full(text, folder: URL(fileURLWithPath: request.currentDirectory))
+    // docs/wrapp/paths.md § "Paths given to wrappa" - every link followed.
+    let path = Access.realPathText(
+      URL(
+        fileURLWithPath: HostPath.full(text, folder: URL(fileURLWithPath: request.currentDirectory))
+      ))
     guard FileManager.default.fileExists(atPath: path) else {
       problems.append(
         Problem(

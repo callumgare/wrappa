@@ -87,7 +87,7 @@ extension Planning {
     }
     let path: String
     if program.hasPrefix("/") {
-      path = URL(fileURLWithPath: program).standardizedFileURL.path(percentEncoded: false)
+      path = HostPath.normalized(program)
     } else {
       do {
         path = try AppPath.normalize(program)
