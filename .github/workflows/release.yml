@@ -47,14 +47,23 @@ jobs:
         with:
           fetch-depth: 0 # every tag and commit, for the version and the notes
 
+      # A version commit this workflow pushed starts no check.yml run (a push with the job's
+      # token starts no workflow), so for one that changes only the version, its parent's
+      # check counts.
       - name: check.yml passed for this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" \
+          sha=$GITHUB_SHA
+          version_files='Sources/Wrappa/BuilderRevision.swift Sources/Wrappa/Wrappa.swift'
+          while [[ $(git log -1 --format=%s "$sha") == 'chore(version): v'* \
+            && $(git diff --name-only "$sha^" "$sha" | LC_ALL=C sort | xargs) == "$version_files" ]]; do
+            sha=$(git rev-parse "$sha^")
+          done
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$sha&event=push&status=success" \
             --jq '.total_count')
           if [ "$passed" = 0 ]; then
-            echo "::error::check.yml hasn't passed for $GITHUB_SHA on main: wait for it, or fix it, and run again"
+            echo "::error::check.yml hasn't passed for $sha on main: wait for it, or fix it, and run again"
             exit 1
           fi
 
