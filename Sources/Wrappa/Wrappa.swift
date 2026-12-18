@@ -16,7 +16,7 @@ import WrappaValues
 /// See docs/swift-api.md.
 public final class Wrappa: Sendable {
   /// wrappa's version, recorded in each plan it makes.
-  public static let version = "0.1.0-rc.1"
+  public static let version = "0.1.0"
   /// The builder's revision: a hash of the package's sources, which every layer key holds,
   /// so a build restores only layers a builder of the same revision kept
   /// (docs/building/layers.md § "Build layers").
