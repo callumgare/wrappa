@@ -1,0 +1,25 @@
+#!/bin/zsh
+# Writes wrappa's version, `Wrappa.version` in Sources/Wrappa/Wrappa.swift, then the
+# builder's revision, which hashes that file (Scripts/rebuild-revision). The release
+# workflow runs it for the version commit it tags (docs/releasing.md); it's
+# MAJOR.MINOR.PATCH, with an optional pre-release (`0.1.0-rc.1`).
+#
+#   Scripts/set-version <version>
+set -euo pipefail
+cd "${0:A:h}/.."
+
+version=${1:-}
+if [[ ! $version =~ '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[a-z]+\.[0-9]+)?$' ]]; then
+  print -u2 "usage: Scripts/set-version <MAJOR.MINOR.PATCH[-label.N]>"
+  exit 2
+fi
+
+file=Sources/Wrappa/Wrappa.swift
+pattern='^  public static let version = "[^"]*"$'
+if (( $(grep -c -e "$pattern" $file) != 1 )); then
+  print -u2 "error: $file has no one line \`public static let version = \"…\"\` to write"
+  exit 1
+fi
+sed -i '' -E "s/$pattern/  public static let version = \"$version\"/" $file
+Scripts/rebuild-revision
+print "wrappa's version is $version"

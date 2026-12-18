@@ -187,8 +187,9 @@ via `AGENTS.md`) and the website. To keep it in one place:
   may be set to another; without it, such a link is kept as its text), and
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
-- Everything else in `docs/` (plans, and [writing-docs.md](writing-docs.md),
-  the rules for writing the docs) is contributor-only and not published.
+- Everything else in `docs/` (plans, [writing-docs.md](writing-docs.md),
+  the rules for writing the docs, and [releasing.md](releasing.md), how a
+  release is cut) is contributor-only and not published.
   So is `examples/`, the gallery's apps: the Guide's gallery page quotes
   each app's `.wap` file, and a link to one of the apps' folders is made a
   link to it in the repository.

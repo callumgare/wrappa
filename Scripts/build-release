@@ -1,0 +1,150 @@
+#!/bin/zsh
+# Builds wrappa's release download, `wrappa-<version>-macos.zip`: the `wrappa` CLI, universal
+# (arm64 and x86_64), and the resource bundle it finds its launcher in, side by side
+# (docs/releasing.md § "What a release holds"). The version is `Wrappa.version`'s, as
+# Scripts/set-version wrote it. Before zipping, the built `wrappa` must print that version and
+# build an app.
+#
+# With --sign, every executable in it is signed with a Developer ID, the hardened runtime on
+# and a timestamp, innermost first; with --notarise too, the zip is notarised (and nothing is
+# stapled, as a bare executable can't hold a ticket: Gatekeeper asks Apple the first time).
+# Signing needs a "Developer ID Application" identity in the keychain (WRAPPA_SIGN_IDENTITY
+# names it, or else it's the keychain's only one); notarising, notarytool's credentials as a
+# keychain profile (WRAPPA_NOTARY_PROFILE, default notary), in the search list or in the
+# keychain WRAPPA_NOTARY_KEYCHAIN names, as the release workflow keeps it
+# (Scripts/ci-signing-keychain). Both need the login keychain unlocked when run on a Mac.
+#
+# Writes, in the folder given: the zip, `<zip>.sha256` (shasum's format), and the folder it
+# was zipped from.
+#
+#   Scripts/build-release --out <folder> [--sign [--notarise]]
+set -euo pipefail
+cd "${0:A:h}/.."
+
+usage() {
+  print -u2 "usage: Scripts/build-release --out <folder> [--sign [--notarise]]"
+  exit 2
+}
+fail() {
+  print -u2 "error: $1"
+  exit 1
+}
+
+out= sign=false notarise=false
+while (( $# )); do
+  case $1 in
+    --out) (( $# >= 2 )) || usage; out=$2; shift 2 ;;
+    --sign) sign=true; shift ;;
+    --notarise) notarise=true; shift ;;
+    *) usage ;;
+  esac
+done
+[[ -n $out ]] || usage
+if $notarise && ! $sign; then fail "--notarise needs --sign"; fi
+mkdir -p $out
+out=${out:A}
+
+version=$(sed -n 's/^  public static let version = "\(.*\)"$/\1/p' Sources/Wrappa/Wrappa.swift)
+[[ -n $version ]] || fail "can't read Wrappa.version from Sources/Wrappa/Wrappa.swift"
+name=wrappa-$version-macos
+
+print "building wrappa $version for arm64 and x86_64"
+build=(swift build -c release --arch arm64 --arch x86_64 --product wrappa)
+(cd cli && $build)
+products=$(cd cli && $build --show-bin-path)
+
+# Only the binary and the `Wrappa` target's resource bundle ship. Another bundle would be some
+# target's resources left out, so the build stops instead.
+bundles=($products/*.bundle(N:t))
+[[ ${bundles[*]} == wrappa_Wrappa.bundle ]] \
+  || fail "expected wrappa_Wrappa.bundle alone in $products, found: ${bundles[*]:-none}"
+
+stage=$out/$name
+rm -rf $stage $out/$name.zip $out/$name.zip.sha256
+mkdir -p $stage
+ditto $products/wrappa $stage/wrappa
+ditto $products/wrappa_Wrappa.bundle $stage/wrappa_Wrappa.bundle
+
+# Every Mach-O file in the bundle: the launcher.
+executables=()
+for file in ${(f)"$(find $stage/wrappa_Wrappa.bundle -type f | LC_ALL=C sort)"}; do
+  [[ $(file -b $file) == Mach-O* ]] && executables+=($file)
+done
+(( ${#executables} )) || fail "no launcher in wrappa_Wrappa.bundle"
+
+for binary in $stage/wrappa $executables; do
+  archs=" $(lipo -archs $binary) "
+  [[ $archs == *" arm64 "* && $archs == *" x86_64 "* ]] \
+    || fail "${binary#$out/} is built for${archs% }, not arm64 and x86_64"
+done
+
+check_version() {
+  local printed
+  printed=$($stage/wrappa --version)
+  [[ $printed == "wrappa $version (builder revision "* ]] \
+    || fail "the built wrappa prints \"$printed\", not wrappa $version"
+}
+
+# wrappa finds its launcher beside itself and builds an app with it: the release works, not
+# only its --version.
+check_builds() {
+  local work
+  work=$(mktemp -d)
+  print -r -- 'APP --name="Release Check" --default-id=cafe.cals.wrappa.release-check
+LAUNCH /usr/bin/true' >$work/app.wap
+  if ! (cd $work && $stage/wrappa build app.wap --out $work/Check.app --cache off \
+    --progress quiet >/dev/null); then
+    rm -rf $work
+    fail "the built wrappa couldn't build an app"
+  fi
+  codesign --verify --strict $work/Check.app || { rm -rf $work; fail "the app it built isn't validly signed"; }
+  rm -rf $work
+}
+
+if $sign; then
+  identity=${WRAPPA_SIGN_IDENTITY:-}
+  if [[ -z $identity ]]; then
+    ids=(${(f)"$(security find-identity -v -p codesigning \
+      | sed -n 's/^ *[0-9]*) [0-9A-F]* "\(Developer ID Application: .*\)"$/\1/p')"})
+    (( ${#ids} == 1 )) \
+      || fail "signing needs one Developer ID Application identity; found ${#ids}: name it with WRAPPA_SIGN_IDENTITY"
+    identity=$ids[1]
+  fi
+  print "signing with $identity"
+  # Innermost first: the launcher, the bundle when it's a macOS bundle (Swift Build makes one,
+  # with Contents/; SwiftPM's native build a flat folder, which isn't signed), then wrappa.
+  signed=($executables)
+  [[ -f $stage/wrappa_Wrappa.bundle/Contents/Info.plist ]] && signed+=($stage/wrappa_Wrappa.bundle)
+  signed+=($stage/wrappa)
+  for item in $signed; do
+    codesign --force --sign $identity --options runtime --timestamp $item
+  done
+  for item in $signed; do
+    codesign --verify --strict $item || fail "${item#$out/} isn't validly signed"
+  done
+fi
+
+check_version
+check_builds
+
+ditto -c -k --sequesterRsrc $stage $out/$name.zip
+
+if $notarise; then
+  print "notarising (this takes a few minutes)"
+  notary=(--keychain-profile ${WRAPPA_NOTARY_PROFILE:-notary})
+  [[ -n ${WRAPPA_NOTARY_KEYCHAIN:-} ]] && notary+=(--keychain $WRAPPA_NOTARY_KEYCHAIN)
+  result=$out/$name.notary.json
+  xcrun notarytool submit $out/$name.zip $notary --wait --output-format json >$result
+  notary_status=$(plutil -extract status raw $result)
+  if [[ $notary_status != Accepted ]]; then
+    id=$(plutil -extract id raw $result)
+    print -u2 "error: notarising $name.zip ended $notary_status; its log:"
+    xcrun notarytool log $id $notary >&2
+    exit 1
+  fi
+  rm $result
+fi
+
+(cd $out && shasum -a 256 $name.zip >$name.zip.sha256)
+print "built $out/$name.zip"
+print "sha256 ${$(<$out/$name.zip.sha256)%% *}"

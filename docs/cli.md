@@ -49,8 +49,9 @@ $ wrappa --version
 wrappa 0.0.0-dev (builder revision bf8cb2632f97617f)
 ```
 
-- **The version** is the release's (`0.1.0`), or `0.0.0-dev` for one built
-  from source. It's `Wrappa.version` ([swift-api.md § "Configuring"](swift-api.md#configuring)),
+- **The version** is the release's (`0.1.0`). A build from source has the
+  version of the last release on its branch, or `0.0.0-dev` before the
+  first. It's `Wrappa.version` ([swift-api.md § "Configuring"](swift-api.md#configuring)),
   and every plan records it.
 - **The builder's revision** is a hash of the package's sources, which every
   layer key holds, so two builds of wrappa with the same version but other

@@ -1,0 +1,53 @@
+#!/bin/zsh
+# CI only: makes a keychain of the run's own holding the Developer ID identity and notarytool's
+# profile (named notary), puts it in the search list so codesign finds the identity, and
+# exports WRAPPA_NOTARY_KEYCHAIN naming it to the job's later steps ($GITHUB_ENV), for
+# Scripts/build-demo-app and Scripts/build-release. The workflow deletes it at the job's end
+# (`security delete-keychain "$WRAPPA_NOTARY_KEYCHAIN"`, whatever happened).
+#
+# Reads, from the job's environment (secrets: docs/releasing.md § "Secrets"):
+#   DEVELOPER_ID_P12           the Developer ID Application certificate and its key, a .p12
+#                              in base64
+#   DEVELOPER_ID_P12_PASSWORD  the .p12's password
+#   NOTARY_API_KEY             an App Store Connect API key, its .p8 in base64
+#   NOTARY_API_KEY_ID          its key id
+#   NOTARY_API_ISSUER          its issuer id
+#
+#   Scripts/ci-signing-keychain
+set -euo pipefail
+
+missing=()
+for name in DEVELOPER_ID_P12 DEVELOPER_ID_P12_PASSWORD NOTARY_API_KEY NOTARY_API_KEY_ID \
+  NOTARY_API_ISSUER; do
+  [[ -n ${(P)name:-} ]] || missing+=($name)
+done
+if (( ${#missing} )); then
+  print -u2 "error: the job's environment lacks: $missing"
+  exit 1
+fi
+[[ -n ${RUNNER_TEMP:-} && -n ${GITHUB_ENV:-} ]] || { print -u2 "error: for GitHub Actions only"; exit 1; }
+
+keychain=$RUNNER_TEMP/signing.keychain-db
+password=$(uuidgen)
+security create-keychain -p $password $keychain
+security set-keychain-settings -lut 21600 $keychain
+security unlock-keychain -p $password $keychain
+print "WRAPPA_NOTARY_KEYCHAIN=$keychain" >>$GITHUB_ENV
+
+p12=$RUNNER_TEMP/developer-id.p12
+printf '%s' $DEVELOPER_ID_P12 | base64 --decode >$p12
+security import $p12 -k $keychain -P $DEVELOPER_ID_P12_PASSWORD -f pkcs12 -T /usr/bin/codesign
+rm $p12
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k $password $keychain >/dev/null
+
+# codesign finds the identity in the search list; the scripts pick the only Developer ID
+# Application identity there.
+existing=(${(f)"$(security list-keychains -d user | sed 's/^ *"//; s/"$//')"})
+security list-keychains -d user -s $keychain $existing
+
+# notarytool signs in with an App Store Connect API key; the profile keeps the key.
+key=$RUNNER_TEMP/notary-key.p8
+printf '%s' $NOTARY_API_KEY | base64 --decode >$key
+xcrun notarytool store-credentials notary --keychain $keychain \
+  --key $key --key-id $NOTARY_API_KEY_ID --issuer $NOTARY_API_ISSUER
+rm $key
