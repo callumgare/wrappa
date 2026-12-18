@@ -80,8 +80,9 @@ parts (`--part`: the root package's unit tests, its build fixtures, its
 launch, store and handler fixtures, the CLI's tests, and the docs and lint),
 so they run at once; plain `Scripts/check` runs every part. Locally, always run it as
 `Scripts/check --record-signals`, which also records every `SIGKILL` and
-`SIGTERM` sent while the tests run, with its sender, to track down a handler
-now and then killed before it answers `hello`:
+`SIGTERM` sent while the tests run, with its sender, and every program
+started, file deleted and file renamed on the tests' paths, to track down a
+handler now and then killed before it answers `hello`:
 
 - **DocC builds with `--warnings-as-errors`**, so a broken ``` ``Symbol`` ``` link in an
   article, or a parameter documented under the wrong name, fails

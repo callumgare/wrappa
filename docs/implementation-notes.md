@@ -1230,6 +1230,13 @@ handler as a case's `bin/patcher`, the launcher in an app's
   `swift test --skip-build --filter LintFixtureTests` ran in a loop (about one
   run in 40 to 100 failed). The hunt's notes are in
   `docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md`.
+- **If it happens again**, `Scripts/check --record-signals` has the rest:
+  besides the signals, it keeps every program started, file deleted and file
+  renamed on a test's paths (a `wrappa-…` name, `Tests/Fixtures/`), each with
+  its inode (`.build/signals/<time>-files.jsonl.gz`), and for each handler that
+  ended before `hello` it shows the path it was started from and every link
+  to that file deleted or replaced during the run. syspolicyd's own log hides
+  the path it couldn't read; the deletion just before the kill names it.
 
 ## Running the launcher headless
 

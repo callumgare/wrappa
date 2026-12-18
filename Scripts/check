@@ -78,9 +78,16 @@ print "tests at once: at most $SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH"
 # SIGTERMs are kept, each with its sender and target, a JSON object a line. The recorder is
 # stopped by its own pid when the script exits, however it exits, and gtimeout stops it
 # after three hours whatever happens to the script, so it's never left running.
+# A second recorder keeps every program started, file deleted and file renamed on a test's
+# paths (a `wrappa-…` folder or file, `Tests/Fixtures/`), each with its inode: syspolicyd
+# kills a process when the path it names it by is deleted as it checks it, and its log
+# hides that path, so these say which link went and who deleted it
+# (docs/implementation-notes.md § "Hard-linked executables in tests").
 recorder=
+filesRecorder=
 testLog=
 signalsFile=
+filesFile=
 startRecordingSignals() {
   for tool in jq gtimeout; do
     if ! command -v $tool >/dev/null; then
@@ -103,6 +110,23 @@ startRecordingSignals() {
       to: .event.signal.target.audit_token.pid, target: .event.signal.target.executable.path,
       "target-parent": .event.signal.target.ppid}' > $signalsFile) &
   recorder=$!
+  filesFile=$PWD/.build/signals/$stamp-files.jsonl
+  sudo -n gtimeout 10800 /usr/bin/eslogger exec unlink rename 2>$filesFile.err > >(
+    jq -c --unbuffered '(if .event.unlink then
+        {kind: "unlink", path: .event.unlink.target.path, inode: .event.unlink.target.stat.st_ino}
+      elif .event.rename then
+        {kind: "rename", path: .event.rename.source.path, inode: .event.rename.source.stat.st_ino,
+         to: (.event.rename.destination.existing_file.path
+           // "\(.event.rename.destination.new_path.dir.path)/\(.event.rename.destination.new_path.filename)"),
+         replaced: .event.rename.destination.existing_file.stat.st_ino}
+      else
+        {kind: "exec", path: .event.exec.target.executable.path,
+         inode: .event.exec.target.executable.stat.st_ino, pid: .event.exec.target.audit_token.pid}
+      end) as $event
+      | select(($event.path // "") | test("/wrappa-|/Tests/Fixtures/"))
+      | $event + {time: .time, by: .process.audit_token.pid, actor: .process.executable.path}
+      ' > $filesFile) &
+  filesRecorder=$!
   sleep 2
   if ! kill -0 $recorder 2>/dev/null; then
     print -u2 "error: eslogger didn't start: $(<$signalsFile.err)"
@@ -115,8 +139,11 @@ startRecordingSignals() {
 stopRecordingSignals() {
   [[ -n $recorder ]] || return 0
   kill -TERM $recorder 2>/dev/null || true
+  [[ -n $filesRecorder ]] && kill -TERM $filesRecorder 2>/dev/null || true
   wait $recorder 2>/dev/null || true
+  [[ -n $filesRecorder ]] && wait $filesRecorder 2>/dev/null || true
   recorder=
+  filesRecorder=
   sleep 1
   print "== signals: every SIGKILL and SIGTERM sent while the tests ran: $signalsFile"
   local pids=(${(f)"$(grep -a -o -E 'before it answered hello \(pid [0-9]+' $testLog 2>/dev/null \
@@ -133,7 +160,25 @@ stopRecordingSignals() {
       print "  nothing: no process signalled it, so macOS ended it; look in \`log show\` at the"
       print "  time its failure gives"
     fi
+    # Where it was started from, and every deletion of that file through any of its
+    # links: the one just before it ended is likely what had syspolicyd kill it.
+    local started=$(jq -c --argjson pid $pid 'select(.kind == "exec" and .pid == $pid)' \
+      $filesFile 2>/dev/null | tail -1)
+    if [[ -n $started ]]; then
+      local inode=$(jq -r .inode <<<$started)
+      print -r -- "  started $(jq -r '"\(.time) from \(.path) (inode \(.inode))"' <<<$started)"
+      print "  that file's links deleted or replaced while the tests ran:"
+      jq -r --argjson inode $inode 'select(.kind != "exec"
+          and (.inode == $inode or .replaced == $inode))
+        | "    \(.time) \(.kind) \(.path)\(if .to then " -> \(.to)" else "" end) by \(.by) \(.actor)"' \
+        $filesFile
+    else
+      print "  (its start wasn't recorded: $filesFile)"
+    fi
   done
+  # Tens of megabytes a run, read by hand only when a handler was killed: kept compressed.
+  gzip -f $filesFile 2>/dev/null && filesFile=$filesFile.gz
+  print "   programs started, files deleted and renamed on the tests' paths: $filesFile"
 }
 if $recordSignals && (( ${#${parts:#lint}} )); then
   trap stopRecordingSignals EXIT
