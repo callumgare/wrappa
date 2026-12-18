@@ -9,16 +9,14 @@ from wrappa (AGENTS.md § "Releasing the VS Code extension").
 
 ## Cutting a release
 
-1. Wait for `check.yml` to pass on `main`'s newest commit. The workflow
-   refuses a commit it hasn't passed.
-2. Run the workflow on `main`:
+1. Run the workflow on `main`:
 
    ```sh
    gh workflow run release                    # cocogitto's version
    gh workflow run release -f version=0.2.0   # or a version of your own
    ```
 
-3. Watch it (`gh run watch`). It ends once the release is published and,
+2. Watch it (`gh run watch`). It ends once the release is published and,
    for a version with no pre-release, once the tap has taken it.
 
 A run that fails before its push leaves nothing behind: no commit, tag or
@@ -48,26 +46,22 @@ itself apart by the builder's revision ([cli.md § "The version"](cli.md#the-ver
 
 ## What the workflow does
 
-The `release` job, on macOS, in the `release` environment:
+The `check` job runs `check.yml` on the commit: every part of
+`Scripts/check`, the grammar's checks and the real disk images' tests. Then
+the `release` job, on macOS, in the `release` environment:
 
-1. **Checks** that `check.yml` passed for the commit. The commit's own run
-   decides, so a failed or unfinished one refuses the release. A commit with
-   no run is refused too, as only a push's newest commit is checked. The
-   exception is the version commit a release pushes: the workflow's token
-   starts no workflow, so it never has a run. For a commit whose only change
-   is the two lines `Scripts/set-version` writes, its parent's run decides.
-2. **Works out the version and the notes**, refusing a version already
+1. **Works out the version and the notes**, refusing a version already
    tagged, and checks every commit message since the last release
    (`cog check`). The notes are `cog changelog` with
    `.cog/release-notes.tera`, published as they are.
-3. **Commits the version and tags it**, locally.
-4. **Builds, signs and notarises** with `Scripts/build-release --sign
+2. **Commits the version and tags it**, locally.
+3. **Builds, signs and notarises** with `Scripts/build-release --sign
    --notarise`, in a keychain of the job's own (`Scripts/ci-signing-keychain`),
    deleted at the job's end whatever happened.
-5. **Pushes** the commit to `main` and the tag `vX.Y.Z`, atomically and never
+4. **Pushes** the commit to `main` and the tag `vX.Y.Z`, atomically and never
    forced. If `main` moved since the run began, the push fails: run it again,
    from the new commit.
-6. **Publishes the GitHub release**: a draft with the zip and its `.sha256`,
+5. **Publishes the GitHub release**: a draft with the zip and its `.sha256`,
    published once the zip is seen on it.
 
 The `tap` job, on Linux, then starts the tap's `bump` workflow with the

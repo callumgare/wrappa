@@ -1,9 +1,9 @@
 # Releases wrappa (docs/releasing.md): run by hand on main, `gh workflow run release`
 # (`-f version=X.Y.Z[-label.N]` to choose the version; otherwise cocogitto works it out from
-# the commits since the last release). Two jobs, both in the `release` environment, which
-# holds their secrets:
+# the commits since the last release). Three jobs:
 #
-# - `release`, on macOS: refuses a commit check.yml hasn't passed, commits the version
+# - `check`: check.yml, every part of it and the real disk images' tests, on the commit.
+# - `release`, on macOS, once `check` has passed: commits the version
 #   (Scripts/set-version), builds, signs and notarises the download (Scripts/build-release),
 #   then pushes the commit and its tag and publishes the GitHub release with cocogitto's notes.
 #   Nothing is pushed until the download is notarised, so a run that fails leaves no tag.
@@ -29,14 +29,22 @@ concurrency:
 permissions: {}
 
 jobs:
-  release:
+  check:
     if: github.repository == 'callumgare/wrappa' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+    with:
+      disk-images: true
+    permissions:
+      contents: read
+
+  release:
+    needs: check
     runs-on: macos-latest
     timeout-minutes: 60
+    # `release` and `tap` take their secrets from it.
     environment: release
     permissions:
       contents: write # the version commit, its tag and the release
-      actions: read # whether check.yml passed
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -46,42 +54,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # every tag and commit, for the version and the notes
-
-      # The commit's own check.yml run decides. A commit with no run at all is one this
-      # workflow pushed (a push with the job's token starts no workflow): when it's exactly a
-      # version commit, the two lines Scripts/set-version writes and nothing else, its
-      # parent's run decides instead. Anything else with no run is refused.
-      - name: check.yml passed for this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version_commit() {
-            [[ $(git log -1 --format=%s "$1") == 'chore(version): v'* ]] || return 1
-            [[ $(git diff --name-only "$1^" "$1" | LC_ALL=C sort | xargs) \
-              == 'Sources/Wrappa/BuilderRevision.swift Sources/Wrappa/Wrappa.swift' ]] || return 1
-            local changes expected
-            changes=$(git diff -U0 "$1^" "$1" | grep -E '^[-+]([^-+]|$)' | sed -E 's/"[^"]*"/"…"/')
-            expected=$'-  static let value = "…"\n+  static let value = "…"\n-  public static let version = "…"\n+  public static let version = "…"'
-            [[ $changes == "$expected" ]]
-          }
-          sha=$GITHUB_SHA
-          while :; do
-            latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$sha&event=push" \
-              --jq '.workflow_runs | sort_by(.created_at) | last | if . then "\(.status) \(.conclusion)" else "" end')
-            if [ -n "$latest" ]; then
-              case $latest in
-                "completed success") echo "check.yml passed for $sha"; break ;;
-                completed*) echo "::error::check.yml failed for $sha ($latest)"; exit 1 ;;
-                *) echo "::error::check.yml is still running for $sha: wait for it, and run again"; exit 1 ;;
-              esac
-            elif version_commit "$sha"; then
-              echo "$sha is a version commit with no check.yml run: its parent's decides"
-              sha=$(git rev-parse "$sha^")
-            else
-              echo "::error::check.yml has no run for $sha: only a push's newest commit is checked, so release from one"
-              exit 1
-            fi
-          done
 
       - name: cocogitto
         run: brew install cocogitto
