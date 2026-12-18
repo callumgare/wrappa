@@ -50,10 +50,12 @@ itself apart by the builder's revision ([cli.md § "The version"](cli.md#the-ver
 
 The `release` job, on macOS, in the `release` environment:
 
-1. **Checks** that `check.yml` passed for the commit, on a push to `main`.
-   A version commit starts no `check.yml` run of its own, as the workflow's
-   token starts no workflow, so for one that changes only the version files,
-   its parent's pass counts.
+1. **Checks** that `check.yml` passed for the commit. The commit's own run
+   decides, so a failed or unfinished one refuses the release. A commit with
+   no run is refused too, as only a push's newest commit is checked. The
+   exception is the version commit a release pushes: the workflow's token
+   starts no workflow, so it never has a run. For a commit whose only change
+   is the two lines `Scripts/set-version` writes, its parent's run decides.
 2. **Works out the version and the notes**, refusing a version already
    tagged, and checks every commit message since the last release
    (`cog check`). The notes are `cog changelog` with

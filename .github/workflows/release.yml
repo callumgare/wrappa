@@ -47,25 +47,41 @@ jobs:
         with:
           fetch-depth: 0 # every tag and commit, for the version and the notes
 
-      # A version commit this workflow pushed starts no check.yml run (a push with the job's
-      # token starts no workflow), so for one that changes only the version, its parent's
-      # check counts.
+      # The commit's own check.yml run decides. A commit with no run at all is one this
+      # workflow pushed (a push with the job's token starts no workflow): when it's exactly a
+      # version commit, the two lines Scripts/set-version writes and nothing else, its
+      # parent's run decides instead. Anything else with no run is refused.
       - name: check.yml passed for this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version_commit() {
+            [[ $(git log -1 --format=%s "$1") == 'chore(version): v'* ]] || return 1
+            [[ $(git diff --name-only "$1^" "$1" | LC_ALL=C sort | xargs) \
+              == 'Sources/Wrappa/BuilderRevision.swift Sources/Wrappa/Wrappa.swift' ]] || return 1
+            local changes expected
+            changes=$(git diff -U0 "$1^" "$1" | grep -E '^[-+]([^-+]|$)' | sed -E 's/"[^"]*"/"…"/')
+            expected=$'-  static let value = "…"\n+  static let value = "…"\n-  public static let version = "…"\n+  public static let version = "…"'
+            [[ $changes == "$expected" ]]
+          }
           sha=$GITHUB_SHA
-          version_files='Sources/Wrappa/BuilderRevision.swift Sources/Wrappa/Wrappa.swift'
-          while [[ $(git log -1 --format=%s "$sha") == 'chore(version): v'* \
-            && $(git diff --name-only "$sha^" "$sha" | LC_ALL=C sort | xargs) == "$version_files" ]]; do
-            sha=$(git rev-parse "$sha^")
+          while :; do
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$sha&event=push" \
+              --jq '.workflow_runs | sort_by(.created_at) | last | if . then "\(.status) \(.conclusion)" else "" end')
+            if [ -n "$latest" ]; then
+              case $latest in
+                "completed success") echo "check.yml passed for $sha"; break ;;
+                completed*) echo "::error::check.yml failed for $sha ($latest)"; exit 1 ;;
+                *) echo "::error::check.yml is still running for $sha: wait for it, and run again"; exit 1 ;;
+              esac
+            elif version_commit "$sha"; then
+              echo "$sha is a version commit with no check.yml run: its parent's decides"
+              sha=$(git rev-parse "$sha^")
+            else
+              echo "::error::check.yml has no run for $sha: only a push's newest commit is checked, so release from one"
+              exit 1
+            fi
           done
-          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$sha&event=push&status=success" \
-            --jq '.total_count')
-          if [ "$passed" = 0 ]; then
-            echo "::error::check.yml hasn't passed for $sha on main: wait for it, or fix it, and run again"
-            exit 1
-          fi
 
       - name: cocogitto
         run: brew install cocogitto
