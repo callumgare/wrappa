@@ -31,6 +31,20 @@ func text(at url: URL) -> String? {
       relative == "../../../../../../Application Support/wrappa/stores/x/contents")
   }
 
+  /// A prefix that's there and a store that isn't yet still share their folders: neither
+  /// loses `/private`, as Foundation's `standardizedFileURL` takes it off the one there.
+  @Test func aStoreNotYetMadeIsReachedFromAPrefixInAPrivateFolder() throws {
+    let home = try TemporaryFolder()
+    let real = try #require(realpath(home.url.path, nil))
+    defer { free(real) }
+    let root = URL(fileURLWithPath: String(cString: real))
+    let prefix = root.appending(path: "prefix")
+    try FileManager.default.createDirectory(
+      at: prefix.appending(path: "dosdevices"), withIntermediateDirectories: true)
+    #expect(
+      WineDrive.linkTo(root.appending(path: "stores/x"), fromPrefix: prefix) == "../../stores/x")
+  }
+
   @Test func placingADriveLinksItAndRecordsACDROM() throws {
     let root = try TemporaryFolder()
     let prefix = try root.folder("SharedSupport/wine-prefix")

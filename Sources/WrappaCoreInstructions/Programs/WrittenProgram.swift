@@ -17,7 +17,7 @@ package struct WrittenProgram: Sendable, Hashable {
   package init(_ name: String) {
     self.name = name
     if name.hasPrefix("/") {
-      path = URL(fileURLWithPath: name).standardizedFileURL.path(percentEncoded: false)
+      path = HostPath.normalized(name)
     } else if name.contains("/") {
       // A path that leaves the app is kept as written, and found from `Contents/` as the
       // shell would find it.

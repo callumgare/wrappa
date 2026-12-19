@@ -1,4 +1,5 @@
 import Foundation
+import WrappaExtensionKit
 import WrappaRuntime
 
 @_exported import struct WrappaRuntime.LockHolder
@@ -109,8 +110,7 @@ public struct StoreInfo: Sendable, Hashable {
           } ?? .null,
         ])
       } ?? .null
-    var shownPath = path.standardizedFileURL.path(percentEncoded: false)
-    if shownPath.count > 1, shownPath.hasSuffix("/") { shownPath.removeLast() }
+    let shownPath = HostPath.normalized(path.path(percentEncoded: false))
     return .object([
       "key": .string(key), "retention": .string(retention.rawValue),
       "shared-by": .string(sharedBy.rawValue), "app": app.map(JSONValue.string) ?? .null,

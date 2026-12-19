@@ -60,7 +60,7 @@ package final class HandlerCopies: Sendable {
         try? manager.removeItem(at: making)
       }
       let copy = making.appending(path: name)
-      try manager.copyItem(at: source.resolvingSymlinksInPath(), to: copy)
+      try manager.copyItem(at: Access.realPath(source), to: copy)
       if let link = Self.linkLeaving(copy) {
         throw HandlerFailure(
           "handler-unusable",

@@ -1,4 +1,5 @@
 import Darwin
+import DiskImages
 import Foundation
 
 /// An app's prefix on this Mac, as the module's tools, and a caller's own, find it: its
@@ -86,13 +87,13 @@ public enum WineShadows {
     let manager = FileManager.default
     let names =
       (try? manager.contentsOfDirectory(atPath: prefix.shadows.path(percentEncoded: false))) ?? []
-    let attached = prefix.attachedShadow.map { URL(fileURLWithPath: $0).standardizedFileURL }
+    let attached = prefix.attachedShadow.map { MacPath.realText(URL(fileURLWithPath: $0)) }
     return names.filter { $0.hasSuffix(".shadow") }.sorted().map { name in
       let url = prefix.shadows.appending(path: name)
       let hash = String(name.dropLast(".shadow".count))
       return Shadow(
         hash: hash, size: size(of: url), path: url.path(percentEncoded: false),
-        inApp: images.contains(hash), attached: attached == url.standardizedFileURL)
+        inApp: images.contains(hash), attached: attached == MacPath.realText(url))
     }
   }
 

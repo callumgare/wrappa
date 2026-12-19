@@ -57,11 +57,9 @@ package struct Downloader: Sendable {
       throw Refusal("\(name) can't be a downloaded file's name")
     }
     let target = folder.appending(path: name)
-    func plain(_ url: URL) -> String {
-      let path = url.standardizedFileURL.path(percentEncoded: false)
-      return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
-    }
-    guard plain(target.deletingLastPathComponent()) == plain(folder) else {
+    guard
+      HostPath.normalized(target.deletingLastPathComponent()) == HostPath.normalized(folder)
+    else {
       throw Refusal("\(name) can't be a downloaded file's name")
     }
     return target

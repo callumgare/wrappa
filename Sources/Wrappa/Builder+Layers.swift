@@ -33,7 +33,7 @@ extension Builder {
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
     built.slotBase = [
       "file": .string(
-        Access.realPath(request.file.standardizedFileURL).path(percentEncoded: false)),
+        Access.realPath(request.file).path(percentEncoded: false)),
       "target": plan.target.map(JSONValue.string) ?? .null,
     ]
     return built

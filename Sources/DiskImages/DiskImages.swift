@@ -194,28 +194,23 @@ package enum DiskImages {
 
   /// `hdiutil info -plist`'s whole devices attached from an image.
   package static func attachedDevices(of image: URL, in output: String) -> [String] {
-    let paths: Set<String> = [
-      image.standardizedFileURL.path(percentEncoded: false),
-      realPath(image).path(percentEncoded: false),
-    ]
+    let paths: Set<String> = [MacPath.text(image), MacPath.realText(image)]
     return devices(in: output) { entry in
       guard let path = entry["image-path"] as? String else { return false }
-      return paths.contains(path) || paths.contains(realPath(URL(fileURLWithPath: path)).path)
+      return paths.contains(MacPath.normalized(path))
+        || paths.contains(MacPath.realText(URL(fileURLWithPath: path)))
     }
   }
 
   /// `hdiutil info -plist`'s whole devices with a volume mounted at a folder.
   package static func attachedDevices(mountedAt folder: URL, in output: String) -> [String] {
-    let paths: Set<String> = [
-      folder.standardizedFileURL.path(percentEncoded: false).trimmingTrailingSlash,
-      realPath(folder).path(percentEncoded: false).trimmingTrailingSlash,
-    ]
+    let paths: Set<String> = [MacPath.text(folder), MacPath.realText(folder)]
     return devices(in: output) { entry in
       let entities = entry["system-entities"] as? [[String: Any]] ?? []
       return entities.contains { entity in
         guard let mount = entity["mount-point"] as? String else { return false }
-        return paths.contains(mount.trimmingTrailingSlash)
-          || paths.contains(realPath(URL(fileURLWithPath: mount)).path.trimmingTrailingSlash)
+        return paths.contains(MacPath.normalized(mount))
+          || paths.contains(MacPath.realText(URL(fileURLWithPath: mount)))
       }
     }
   }
@@ -257,22 +252,6 @@ package enum DiskImages {
       let mount = entities.compactMap({ $0["mount-point"] as? String }).first
     else { return nil }
     return Attached(device: device, volume: URL(fileURLWithPath: mount))
-  }
-
-  /// A path with every link resolved, as `hdiutil` reports one: `/private/tmp`, not
-  /// `/tmp`. The path as it is when it can't be resolved.
-  package static func realPath(_ url: URL) -> URL {
-    guard let resolved = realpath(url.path(percentEncoded: false), nil) else {
-      return url.standardizedFileURL
-    }
-    defer { free(resolved) }
-    return URL(fileURLWithPath: String(cString: resolved))
-  }
-}
-
-extension String {
-  fileprivate var trimmingTrailingSlash: String {
-    count > 1 && hasSuffix("/") ? String(dropLast()) : self
   }
 }
 

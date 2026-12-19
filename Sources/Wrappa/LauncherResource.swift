@@ -1,4 +1,5 @@
 import Foundation
+import WrappaExtensionKit
 import WrappaLauncherRevision
 
 /// Why the launcher every app carries couldn't be used.
@@ -59,7 +60,7 @@ enum LauncherResource {
     if let image = folderOfThisImage() {
       folders.append(image)
     }
-    if let executable = Bundle.main.executableURL?.resolvingSymlinksInPath() {
+    if let executable = Bundle.main.executableURL.map(Access.realPath) {
       folders.append(executable.deletingLastPathComponent())
     }
     if let resources = Bundle.main.resourceURL {
@@ -70,7 +71,7 @@ enum LauncherResource {
     }
     var seen: Set<String> = []
     return folders.filter {
-      seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted
+      seen.insert(Access.realPathText($0)).inserted
     }
   }
 
@@ -121,7 +122,6 @@ enum LauncherResource {
   private static func folderOfThisImage() -> URL? {
     var info = Dl_info()
     guard dladdr(#dsohandle, &info) != 0, let path = info.dli_fname else { return nil }
-    return URL(fileURLWithPath: String(cString: path)).resolvingSymlinksInPath()
-      .deletingLastPathComponent()
+    return Access.realPath(URL(fileURLWithPath: String(cString: path))).deletingLastPathComponent()
   }
 }

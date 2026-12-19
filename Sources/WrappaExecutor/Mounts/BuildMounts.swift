@@ -258,7 +258,7 @@ package actor BuildMounts {
   /// real path the same, and in the app.
   private static func stillAt(_ path: URL, in tree: AppTree) -> Bool {
     guard let now = try? tree.placeable(path) else { return false }
-    return now.standardizedFileURL.pathComponents == path.standardizedFileURL.pathComponents
+    return HostPath.normalized(now) == HostPath.normalized(path)
   }
 
   /// Where the newest mount in place came alive in the build's order: a `MOUNT`'s of a

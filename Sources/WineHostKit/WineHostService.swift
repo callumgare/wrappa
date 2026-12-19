@@ -1,4 +1,5 @@
 import Darwin
+import DiskImages
 import Foundation
 import WineHostProtocol
 import WineKit
@@ -86,7 +87,7 @@ public final class WineHostService: @unchecked Sendable {
           + "windows would be its own")
     }
     self.name = name
-    self.wineFolder = wineFolder.resolvingSymlinksInPath().standardizedFileURL
+    self.wineFolder = MacPath.real(wineFolder)
     self.features = features
     self.log = log
     self.port = port
@@ -252,10 +253,9 @@ public final class WineHostService: @unchecked Sendable {
       return "its executable couldn't be found"
     }
     let bytes = path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
-    let executable = URL(fileURLWithPath: String(decoding: bytes, as: UTF8.self))
-      .resolvingSymlinksInPath()
-      .standardizedFileURL.path(percentEncoded: false)
-    let folder = wineFolder.path(percentEncoded: false)
+    let executable = MacPath.realText(
+      URL(fileURLWithPath: String(decoding: bytes, as: UTF8.self)))
+    let folder = MacPath.text(wineFolder)
     let inside = folder.hasSuffix("/") ? folder : folder + "/"
     return executable.hasPrefix(inside) ? nil : "it runs \(executable), outside \(folder)"
   }

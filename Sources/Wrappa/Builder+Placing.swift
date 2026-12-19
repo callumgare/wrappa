@@ -48,7 +48,7 @@ extension Builder {
       // A handler registered through a link: the file it points to, whose bytes were
       // hashed, never the link.
       try place(
-        handler.implementation!.program.resolvingSymlinksInPath(), at: target, tree: tree)
+        Access.realPath(handler.implementation!.program), at: target, tree: tree)
       // The copy is what the launch runs: checked to be the file that was planned.
       do {
         try Self.checkUnchanged(try tree.placeable(target), sha256: handler.sha256)

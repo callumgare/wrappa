@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import WrappaExtensionKit
 
 /// Writing the app's `Info.plist` (docs/wrapp/instructions.md § "APP" - it isn't a
 /// step: the build writes its values into the app's `Info.plist`).
@@ -87,17 +88,17 @@ enum Signing {
     let programs =
       try machOFiles(in: contents) + executableFiles(in: contents.appending(path: "MacOS"))
       + bundles(in: contents)
-    var seen: Set<String> = [executable.standardizedFileURL.path(percentEncoded: false)]
+    var seen: Set<String> = [Access.realPathText(executable, followingLast: false)]
     let inside =
       programs
-      .filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
+      .filter { seen.insert(Access.realPathText($0, followingLast: false)).inserted }
       .sorted { $0.pathComponents.count > $1.pathComponents.count }
     // docs/cli.md § "Signing" - a bundle wrappa adds itself, and what's in it, is signed
     // with no entitlements: the `.wap` file's are the app's own programs'.
     let wrappasOwn = try bundles(in: contents).filter(isWrappasOwn)
-      .map { $0.standardizedFileURL.pathComponents }
+      .map { Access.realPath($0, followingLast: false).pathComponents }
     for file in inside {
-      let components = file.standardizedFileURL.pathComponents
+      let components = Access.realPath(file, followingLast: false).pathComponents
       // docs/cli.md § "Signing" - a library is given none, as codesign puts entitlements
       // in a program only.
       let library = MachOSignature.isLibrary(file)

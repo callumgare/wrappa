@@ -1,4 +1,5 @@
 import Foundation
+import WrappaExtensionKit
 
 /// `LOG <path> MATCHES "<regex>"` or `CONTAINS "<text>"`: each line written after it's
 /// armed, read in order, so none is missed.
@@ -179,8 +180,9 @@ package struct LogProbe: WatcherProbe {
 /// A watcher's path in one stage's tree, moved to the same path in a tree cloned from it.
 enum Rebasing {
   static func path(_ url: URL, from old: URL, to new: URL) -> URL {
-    let path = url.standardizedFileURL.path(percentEncoded: false)
-    let base = old.standardizedFileURL.path(percentEncoded: false)
+    // Both real paths, so a watched path and its tree agree however each was written.
+    let path = Access.realPathText(url, followingLast: false)
+    let base = Access.realPathText(old)
     let prefix = base.hasSuffix("/") ? base : base + "/"
     guard path.hasPrefix(prefix) else { return url }
     return new.appending(path: String(path.dropFirst(prefix.count)))

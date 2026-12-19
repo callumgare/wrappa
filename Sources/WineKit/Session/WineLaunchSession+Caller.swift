@@ -1,4 +1,5 @@
 import CryptoKit
+import DiskImages
 import Foundation
 
 // What the wine module's launch half and a caller's own launcher both do with a session:
@@ -124,8 +125,7 @@ extension WineLaunchSession {
           + "folder in the app is linked with fromStore: false")
     }
     let name = Self.shortHash(
-      source.standardizedFileURL.path(percentEncoded: false)
-        + "\n" + windowsTarget)
+      MacPath.text(source) + "\n" + windowsTarget)
     let link = try WineLink(
       source: source, windowsTarget: windowsTarget, prefix: place.prefix,
       setAside: setAside(named: "link-\(name)"), seeds: fromStore, collects: fromStore)
@@ -156,9 +156,9 @@ extension WineLaunchSession {
   /// Wine running it's refused.
   public func removeLayer(file: URL, log: @Sendable (String) -> Void = { _ in }) throws {
     try refuseWhileWineRuns("removing a registry layer")
-    let removed = file.standardizedFileURL
+    let removed = MacPath.realText(file)
     try recompose(
-      log: log, change: { $0.removeAll { $0.file.standardizedFileURL == removed } })
+      log: log, change: { $0.removeAll { MacPath.realText($0.file) == removed } })
   }
 
   // MARK: Accessories
@@ -192,12 +192,7 @@ extension WineLaunchSession {
 
   /// Whether `path` is `folder` or inside it, links on the way followed.
   static func isInside(_ path: URL, _ folder: URL) -> Bool {
-    func parts(_ url: URL) -> [String] {
-      url.standardizedFileURL.resolvingSymlinksInPath().pathComponents.filter { $0 != "/" }
-    }
-    let inside = parts(path)
-    let outer = parts(folder)
-    return inside.count >= outer.count && Array(inside.prefix(outer.count)) == outer
+    MacPath.isAtOrInside(path, folder)
   }
 
   static func shortHash(_ text: String) -> String {

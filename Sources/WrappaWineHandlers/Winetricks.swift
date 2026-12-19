@@ -119,12 +119,13 @@ struct WinetricksFolder {
       "WINESERVER": standIns.appending(path: "wineserver").path(percentEncoded: false),
       "WINETRICKS_DOWNLOADER": "curl",
       "WINETRICKS_LATEST_VERSION_CHECK": "disabled",
-      "XDG_CACHE_HOME": cache.standardizedFileURL.path,
+      "XDG_CACHE_HOME": HostPath.normalized(cache.path(percentEncoded: false)),
       "PATH": [
-        standIns.standardizedFileURL.path, cabextractBin.standardizedFileURL.path,
+        HostPath.normalized(standIns.path(percentEncoded: false)),
+        HostPath.normalized(cabextractBin.path(percentEncoded: false)),
         "/usr/bin", "/bin", "/usr/sbin", "/sbin",
       ].joined(separator: ":"),
-      "WRAPPA_WINETRICKS_REQUESTS": requests.standardizedFileURL.path,
+      "WRAPPA_WINETRICKS_REQUESTS": HostPath.normalized(requests.path(percentEncoded: false)),
       "WRAPPA_WINESERVER": wine.wineserver.path(percentEncoded: false),
     ]
     if besideServer { environment["WRAPPA_WINETRICKS_BESIDE_SERVER"] = "1" }

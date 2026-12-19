@@ -252,8 +252,8 @@ package actor SetAsides {
       .appending(path: originalURL.lastPathComponent).pathComponents
       .starts(with: Access.realPath(contents).pathComponents)
     guard namesAPlace(original), inStore,
-      asideURL.deletingLastPathComponent().standardizedFileURL
-        == originalURL.deletingLastPathComponent().standardizedFileURL,
+      Access.realPath(asideURL.deletingLastPathComponent())
+        == Access.realPath(originalURL.deletingLastPathComponent()),
       asideURL.lastPathComponent.hasPrefix(".\(originalURL.lastPathComponent)\(marker)")
     else {
       unclaim()

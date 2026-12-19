@@ -56,6 +56,24 @@ private func bootedPrefix(in root: TemporaryFolder) throws -> URL {
     #expect(linkTarget(at: prefix.appending(path: "drive_c/windows/inside")) == "../users")
   }
 
+  /// A link to a place in the prefix not made yet, written as its real path, leads
+  /// inside however the prefix is given: `/var/…` or `/private/var/…`.
+  @Test func aLinkToWhatIsntThereYetInThePrefixStays() throws {
+    let root = try TemporaryFolder()
+    let prefix = try bootedPrefix(in: root)
+    let real = try #require(realpath(prefix.path, nil))
+    defer { free(real) }
+    let realPrefix = String(cString: real)
+    try #require(realPrefix.hasPrefix("/private/"))
+    try FileManager.default.createSymbolicLink(
+      atPath: prefix.appending(path: "drive_c/windows/later").path,
+      withDestinationPath: realPrefix + "/drive_c/later")
+    let given = URL(fileURLWithPath: String(realPrefix.dropFirst("/private".count)))
+    let removed = try PrefixSetup.removeLinksOut(of: given)
+    #expect(!removed.contains("drive_c/windows/later"))
+    #expect(linkTarget(at: prefix.appending(path: "drive_c/windows/later")) != nil)
+  }
+
   @Test func everyLetterButCIsBlockedAtBothNames() throws {
     let root = try TemporaryFolder()
     let prefix = try bootedPrefix(in: root)

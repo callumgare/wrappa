@@ -93,14 +93,8 @@ package struct CoreModuleText: Sendable {
 
   /// The core module whose `.wap` file is in `folder`, if it's one's.
   package static func module(in folder: URL, of sets: [CoreHandlerSet]) -> CoreHandlerSet? {
-    let path = folder.standardizedFileURL.path(percentEncoded: false)
-    let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path
-    return sets.first {
-      Self.folder(of: $0.module).standardizedFileURL.path(percentEncoded: false)
-        .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        == trimmed.trimmingCharacters(
-          in: CharacterSet(charactersIn: "/"))
-    }
+    let path = HostPath.normalized(folder)
+    return sets.first { HostPath.normalized(Self.folder(of: $0.module)) == path }
   }
 }
 

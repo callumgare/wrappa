@@ -158,9 +158,9 @@ struct RegistryMount: WrappaMountType {
     }
     let source = source
     try await step.work("split the registry layer \(source)") {
-      let file = folder.appending(path: store.inside).standardizedFileURL
+      let file = Access.realPathText(folder.appending(path: store.inside))
       try Self.recompose(try step.tree()) { layers in
-        layers.removeAll { $0.file.standardizedFileURL == file }
+        layers.removeAll { Access.realPathText($0.file) == file }
       }
     }
   }
