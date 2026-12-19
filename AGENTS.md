@@ -78,6 +78,10 @@ Command Line Tools alone); wrappa's users need neither.
   `readDataToEndOfFile()`. A SwiftLint rule of `.swiftlint.yml`'s own
   (`tests_never_block_a_thread`) fails them in `Tests/` and `cli/Tests/`,
   except in the separate programs tests start.
+- **Nor does wrappa's async code**: synchronous code that waits on a
+  program, a lock or a pause (`DiskImages`, much of `WineKit`), reached
+  from a step or a launch, runs through the kit's `offThePool`, a thread
+  of its own; a program alone is waited for with its `terminationHandler`.
 - **A path keeps `/private`**: Foundation's `standardizedFileURL`,
   `standardizingPath` and `resolvingSymlinksInPath()` take `/private` off a
   path under `/private/tmp` or `/private/var` only when it exists, so two

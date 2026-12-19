@@ -43,9 +43,13 @@ struct Winetricks: WrappaInstruction {
       let folder = try step.tree().appending(path: Self.folder, directoryHint: .isDirectory)
       defer { try? FileManager.default.removeItem(at: folder) }
       let server = carried?["server"]?.intValue
-      let laid = try WinetricksFolder.lay(
-        folder, script: scriptFile, cabextract: cabextractFile, wine: wine.installation,
-        besideServer: server != nil)
+      let installation = wine.installation
+      // `tar` unpacks cabextract: a wait, off the pool.
+      let laid = try await offThePool {
+        try WinetricksFolder.lay(
+          folder, script: scriptFile, cabextract: cabextractFile, wine: installation,
+          besideServer: server != nil)
+      }
       var environment = wine.environment
       environment.merge(laid.environment) { $1 }
       let withStandIns = WineAtBuild(

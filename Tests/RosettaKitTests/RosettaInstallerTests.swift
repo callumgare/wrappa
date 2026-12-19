@@ -32,16 +32,16 @@ import Testing
   }
 
   /// @see docs/modules/rosetta.md § "ROSETTA::REQUIRE" - arch -x86_64 /usr/bin/true, which fails without it
-  @Test func theCheckIsWhetherArchRunsX86_64() throws {
+  @Test func theCheckIsWhetherArchRunsX86_64() async throws {
     let (passing, passingArch) = try fakeArch(exiting: 0)
     let (failing, failingArch) = try fakeArch(exiting: 1)
     defer {
       try? FileManager.default.removeItem(at: passing)
       try? FileManager.default.removeItem(at: failing)
     }
-    #expect(RosettaInstaller.runsIntelCode(arch: passingArch.path(percentEncoded: false)))
-    #expect(!RosettaInstaller.runsIntelCode(arch: failingArch.path(percentEncoded: false)))
-    #expect(!RosettaInstaller.runsIntelCode(arch: "/nonexistent/arch"))
+    #expect(await RosettaInstaller.runsIntelCode(arch: passingArch.path(percentEncoded: false)))
+    #expect(await !RosettaInstaller.runsIntelCode(arch: failingArch.path(percentEncoded: false)))
+    #expect(await !RosettaInstaller.runsIntelCode(arch: "/nonexistent/arch"))
     #expect(RosettaInstaller.checkCommand.0 == "/usr/bin/arch")
     #expect(RosettaInstaller.checkCommand.1 == ["-x86_64", "/usr/bin/true"])
   }

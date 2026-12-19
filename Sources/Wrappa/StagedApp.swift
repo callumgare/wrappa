@@ -57,12 +57,12 @@ public final class StagedApp: Sendable {
   public func install(
     at destination: URL, replacing: BuildRequest.Destination.Replacing = .sameBundleID
   ) async throws {
-    _ = try await Builder.offThePool { try self.installNow(at: destination, replacing: replacing) }
+    _ = try await offThePool { try self.installNow(at: destination, replacing: replacing) }
   }
 
   /// Removes the app and its staging folder (docs/swift-api.md § "Staging").
   public func discard() async throws {
-    try await Builder.offThePool { try self.discardNow() }
+    try await offThePool { try self.discardNow() }
   }
 
   /// Installs the app, returning whether something was replaced.

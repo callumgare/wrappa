@@ -58,18 +58,6 @@ extension Builder {
   }
 }
 
-extension Builder {
-  /// Runs work that waits for a program on a thread of its own, so it doesn't hold one
-  /// of the threads every task shares (a build's watchers and steps among them).
-  static func offThePool<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws
-    -> T
-  {
-    try await withCheckedThrowingContinuation { continuation in
-      Thread.detachNewThread { continuation.resume(with: Result { try work() }) }
-    }
-  }
-}
-
 /// The last lines a step wrote, for its failure.
 final class LastLines: @unchecked Sendable {
   private let lock = NSLock()

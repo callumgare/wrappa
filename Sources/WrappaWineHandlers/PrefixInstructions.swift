@@ -133,11 +133,16 @@ struct PrefixPack: WrappaInstruction {
       let version = WineState.version(from: core?.carried["version"])
       let sharedSupport = try step.tree().appending(
         path: "SharedSupport", directoryHint: .isDirectory)
-      try PrefixImage(sharedSupport: sharedSupport, imaging: Self.imaging(step)).pack(
-        version: version,
-        home: FileManager.default.homeDirectoryForCurrentUser.path(
-          percentEncoded: false
-        ).trimmingSlash, drives: BuildSession.macDrives(core?.carried["mac-drives"]))
+      let image = PrefixImage(sharedSupport: sharedSupport, imaging: Self.imaging(step))
+      let drives = BuildSession.macDrives(core?.carried["mac-drives"])
+      // `hdiutil` makes and converts the image: a wait, off the pool.
+      try await offThePool {
+        try image.pack(
+          version: version,
+          home: FileManager.default.homeDirectoryForCurrentUser.path(
+            percentEncoded: false
+          ).trimmingSlash, drives: drives)
+      }
     }
   }
 
@@ -170,8 +175,9 @@ struct PrefixUnpack: WrappaInstruction {
         path: "wrappa-wine-unpack-\(UUID().uuidString)", directoryHint: .isDirectory)
       try FileManager.default.createDirectory(at: mountPoint, withIntermediateDirectories: true)
       defer { try? FileManager.default.removeItem(at: mountPoint) }
-      try PrefixImage(sharedSupport: sharedSupport, imaging: PrefixPack.imaging(step))
-        .unpack(installed: version, mountPoint: mountPoint)
+      let image = PrefixImage(sharedSupport: sharedSupport, imaging: PrefixPack.imaging(step))
+      // `hdiutil` attaches the image: a wait, off the pool.
+      try await offThePool { try image.unpack(installed: version, mountPoint: mountPoint) }
     }
   }
 }

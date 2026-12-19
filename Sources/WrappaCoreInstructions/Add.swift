@@ -125,8 +125,12 @@ public struct Add: WrappaInstruction {
       case .at(let folder)?:
         from = try level.map { try Self.inUnpacked($0, folder: folder) } ?? folder
       case nil:
-        from = try Self.unpack(
-          from, levels: [level], temporary: temporary, acceptLicense: acceptLicense)
+        let (archive, acceptLicense) = (from, acceptLicense)
+        // An image waits on `hdiutil`, and any archive may take a while.
+        from = try await offThePool {
+          try Self.unpack(
+            archive, levels: [level], temporary: temporary, acceptLicense: acceptLicense)
+        }
       }
     }
     return from
