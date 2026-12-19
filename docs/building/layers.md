@@ -32,7 +32,9 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 > **Coming from Docker?** Docker keeps a layer for every instruction. wrappa
 > decides where to keep layers itself, so commands needn't be chained with `&&`
 > to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
-> says several steps are worth one layer.
+> says several steps are worth one layer. As Docker lists a cached step as
+> `CACHED`, a build reports each step a layer saved it running as `restored`,
+> those of a stage it didn't need to build at all included.
 
 <details>
 <summary>Full rules: what's in a step's key</summary>
@@ -142,7 +144,9 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   never ran it
   ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals),
   [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)).
-  A stage nothing still to run reads isn't built at all.
+  A stage nothing still to run reads isn't built at all, but its steps
+  are reported as restored all the same
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
 - **The build's end steps keep one layer**
   ([`ON BUILD END`](../wrapp/instructions.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end

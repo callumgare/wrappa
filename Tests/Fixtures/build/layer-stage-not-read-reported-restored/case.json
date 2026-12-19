@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a stage nothing still to run reads isn't built at all, but its steps are reported as restored all the same",
+    "docs/swift-api.md § \"The builder's events\" - a stage a restored layer covers, which isn't built, is reported the same way, where the run order would have built it: its stage-started, its statements, each step restored, and its stage-finished, restored",
+    "docs/swift-api.md § \"The builder's events\" - number counts the build's steps in the run order, as planned"
+  ],
+  "about": "With a layer of game's restored, nothing still to run reads base, so base isn't built (no base.txt is made again, the layer has it) but is reported before game: its stage's events and its step, restored, with the numbers they're planned with.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
+  "builds": [
+    {},
+    {"before": {"copy": {"app.wap": "app-step-two-changed.wap"}}}
+  ]
+}

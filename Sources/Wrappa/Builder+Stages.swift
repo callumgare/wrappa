@@ -257,6 +257,7 @@ extension Builder {
         await replayCovered(index, run: run, built: built)
       }
     }
+    placeNow.set(step.place)
     let deferred = await reach(
       planned.before, bus: run.bus, built: built, replayed: true, place: step.place)
     await run.bus.stepStarted(step.number)
@@ -271,30 +272,43 @@ extension Builder {
     return deferred
   }
 
-  /// A stage a restored layer covers, which isn't built: its lasting triggers replayed
-  /// in the run order, and no events of its own
+  /// A stage a restored layer covers, which isn't built: reported where the run order would
+  /// have built it, as a stage restored whole is, its lasting triggers replayed
   /// (docs/building/layers.md § "Build layers" - a stage nothing still to run reads isn't
-  /// built at all).
+  /// built at all, but its steps are reported as restored all the same).
+  /// docs/swift-api.md § "The builder's events" - a stage a restored layer covers is
+  /// reported the same way: its stage-started, its statements, each step and MOUNT
+  /// restored, and its stage-finished, restored.
   func replayCovered(_ index: Int, run: StageRun, built: BuiltStages) async {
     guard built.trees[index] == nil, built.covered.insert(index).inserted else { return }
     let stage = plan.stages[index]
-    await reach(stage.before, bus: run.bus, built: built, replayed: true, place: nil)
+    let layout = StageLayout(stage.steps)
+    let steps = layout.nodes.filter(\.isStep).count
+    let place = StatementPlace(stage: stage.name, of: steps)
+    await reach(stage.before, bus: run.bus, built: built, replayed: true, place: place)
     if case .stage(let parent)? = stage.from,
       let parentIndex = plan.stages.firstIndex(where: { $0.name == parent })
     {
       await replayCovered(parentIndex, run: run, built: built)
     }
-    let layout = StageLayout(stage.steps)
+    let stageName = stage.name.map(JSONValue.string) ?? .null
+    emit(.stageStarted, ["stage": stageName])
+    placeNow.set(place)
+    var position = 0
     for node in layout.nodes {
-      for needed in node.stagesNeeded {
-        if let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) {
-          await replayCovered(neededIndex, run: run, built: built)
-        }
+      let step = BuildStep(
+        node, number: built.number(stage: index, position: position), stage: stage.name,
+        position: position + 1, of: steps)
+      if node.isStep {
+        _ = await restoredStep(node, step: step, run: run, built: built)
+        position += 1
+      } else {
+        await restoredMount(node, step: step, run: run, built: built)
       }
-      await reach(node.before, bus: run.bus, built: built, replayed: true, place: nil)
     }
     await reach(
-      layout.trailing + stage.after, bus: run.bus, built: built, replayed: true, place: nil)
+      layout.trailing + stage.after, bus: run.bus, built: built, replayed: true, place: place)
+    emit(.stageFinished, ["stage": stageName, "outcome": "restored"])
   }
 
   /// The end steps, once the target's last step has run and what's alive in it has been

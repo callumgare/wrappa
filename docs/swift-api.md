@@ -340,9 +340,8 @@ build's `events`.
     custom instruction's use.
   - **`number`** counts the build's steps in the run order, from 1, on
     through the [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps, as
-    planned: a stage the build doesn't build at all (below) keeps its
-    steps' numbers, so a step has the same number whether or not layers
-    were restored. **`position`** is its place among its stage's steps, of
+    planned, so a step has the same number whether or not layers were
+    restored. **`position`** is its place among its stage's steps, of
     **`of`**. A statement that isn't a step has `null` for `number` and
     `position`, and one at the top level with a target, which has no steps,
     `null` for `of` too.
@@ -355,7 +354,7 @@ build's `events`.
   top level with a target, skipped there as there's no tree, which has no
   effect at all
   ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree)).
-  A branch not taken, and a stage the build doesn't build, aren't reached.
+  A branch not taken isn't reached.
   A statement's closing words (`END`, `ELSE`) belong to it, and have no
   events of their own.
 - **A definition's statements are reached only through what uses it**: a
@@ -429,8 +428,12 @@ build's `events`.
 - **A restored statement is reported as any is**: each step and `MOUNT` a
   restored layer covers has its own events, with the outcome `restored`,
   and a statement worked out while planning among them is `planned` as
-  ever. A stage the build doesn't build at all, as nothing still to run
-  reads it ([building/layers.md](building/layers.md)), has no events.
+  ever. A stage a restored layer covers, which isn't built as nothing
+  still to run reads it ([building/layers.md](building/layers.md)), is
+  reported the same way, where the run order would have built it: its
+  `stage-started`, its statements, each step and `MOUNT` `restored`, and
+  its `stage-finished`, `restored`. So a build reports every step in the
+  run order, whether it ran or not.
 - **A `lock`** is `{"key": "com.example.beneath-a-steel-sky.saves", "shared-by":
   "app-bundle-id", "stores": ["saves"]}`: the lock's key and sharing, which
   say which lock it is ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)),

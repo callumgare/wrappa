@@ -23,8 +23,7 @@ extension Builder {
       switch point {
       case .statement(let statement):
         // docs/swift-api.md § "The builder's events" - one worked out
-        // while planning: its two events, one after the other; none in a stage the build
-        // doesn't build at all.
+        // while planning: its two events, one after the other.
         if let place { reported(statement, place: place) }
       case .trigger(let trigger):
         emit(
