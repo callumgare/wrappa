@@ -42,7 +42,7 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
 - Apps share a store only when a `.wap` file says `--shared-by=key`, with a
   key it chose.
 
-> **Coming from Docker?** A store is like a named volume: data kept apart
+> **Familiar with Docker?** A store is like a named volume: data kept apart
 > from the image, which survives a rebuild. A `cache` store mounted in a
 > `RUN` does the job of `RUN --mount=type=cache`.
 

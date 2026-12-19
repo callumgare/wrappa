@@ -231,7 +231,7 @@ via `AGENTS.md`) and the website. To keep it in one place:
   renders on GitHub and in Starlight alike. Its visible part is what the
   instruction does, its synopsis (the section's first fenced block, which
   `SpecAgreementTests` reads), examples, an options table, "Good to know"
-  and any "Coming from Docker?" callout. Collapsed after that are "Full
+  and any "Familiar with Docker?" callout. Collapsed after that are "Full
   rules" and "Errors", the section's check ids. A `<details>` is never
   nested in another, its summary says what's inside, and a default that
   would surprise someone stays visible. A heading inside one keeps its

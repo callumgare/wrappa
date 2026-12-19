@@ -137,7 +137,7 @@ ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zi
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
 - Nothing is unpacked unless the step asks, with `--unpack`.
 
-> **Coming from Docker?** Docker's `ADD` unpacks a local tar archive whether
+> **Familiar with Docker?** Docker's `ADD` unpacks a local tar archive whether
 > or not you meant it to, which is why Docker recommends `COPY` for plain
 > files. wrappa's unpacks only with `--unpack`, so it's safe for plain files
 > too, and there's no `COPY`. Where a Dockerfile writes
@@ -921,7 +921,7 @@ END
 - A `FROM` with a `/` in it is a folder on the Mac; any other is a stage's
   name, as for `STAGE … FROM`.
 
-> **Coming from Docker?** It's a Dockerfile's last `FROM`: the stage the
+> **Familiar with Docker?** It's a Dockerfile's last `FROM`: the stage the
 > image is built from. The stages before it are `STAGE` blocks, and wrappa
 > builds a file's top level by default, never a stage it guesses.
 
@@ -1129,7 +1129,7 @@ END
   `/usr/bin/env`. A program that needs a store's folder is started by the
   block form.
 
-> **Coming from Docker?** It does the job of `CMD` and `ENTRYPOINT`: what
+> **Familiar with Docker?** It does the job of `CMD` and `ENTRYPOINT`: what
 > runs when the app is opened. As Docker
 > keeps `CMD` in the Dockerfile, how the app starts its program is decided
 > by the build, as it depends on where the build put the program.
@@ -1370,7 +1370,7 @@ LAYER-HINT
 END
 ```
 
-> **Coming from Docker?** Where a Dockerfile chains commands with `&&` in
+> **Familiar with Docker?** Where a Dockerfile chains commands with `&&` in
 > one `RUN` to keep a file out of every layer, a `.wap` file writes them as
 > separate steps in a `LAYER-HINT`.
 
@@ -2130,7 +2130,7 @@ RUN --fail-when=stuck --timeout=2h wine setup.exe      # with the wine module, a
 - A layer is kept after it, unless a process is alive or a mount in place,
   keyed on its command as planned, not on what it downloaded.
 
-> **Coming from Docker?** It's the shell form, `/bin/sh -c "<command>"`.
+> **Familiar with Docker?** It's the shell form, `/bin/sh -c "<command>"`.
 > Unlike Docker's, `--network=none` is the default, so what a build reaches
 > is written in the `.wap` file, and Docker's `host` isn't taken.
 
@@ -2314,7 +2314,7 @@ no further into it ([syntax.md](syntax.md)).
     [`ADD --mirror`](#add)'s are; as the mount always has its `sha256=`,
     it needs nothing more.
 
-  > **Coming from Docker?** Unlike Docker's `RUN --mount`, the target is a
+  > **Familiar with Docker?** Unlike Docker's `RUN --mount`, the target is a
   > path in the app, relative, and mustn't exist, where Docker's is an
   > absolute path that a mount may cover. `bind` is a writable clone, so what
   > the step changes there is thrown away rather than written to the source,
@@ -2547,7 +2547,7 @@ END
   one thing built, and builds on a stage with its own [`FROM`](#from).
 - A `FROM` with a `/` in it is a folder on the Mac; any other is a stage's name.
 
-> **Coming from Docker?** A `STAGE … END` block is a build stage, like a
+> **Familiar with Docker?** A `STAGE … END` block is a build stage, like a
 > Dockerfile's `FROM … AS <name>`, with its statements inside the block.
 > `FROM <stage>` builds on another stage. `ADD stage://<stage>/<path>` copies
 > from one, as `COPY --from` does.
@@ -2857,7 +2857,7 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 - Give a `--key`. Without one, the key is the store's name, so renaming the
   store would leave its data behind, and `lint` warns.
 
-> **Coming from Docker?** A store is like a named volume: data kept apart from
+> **Familiar with Docker?** A store is like a named volume: data kept apart from
 > the image, which survives a rebuild. A `cache` store mounted in a `RUN` does
 > the job of `RUN --mount=type=cache`.
 

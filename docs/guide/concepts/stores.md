@@ -32,7 +32,7 @@ launch reads its path as `${store.<name>}` and hands it to the program.
 When the app is opened, wrappa makes the folder if it isn't there yet. The
 builder never looks inside it.
 
-> **Coming from Docker?** A store is like a named volume: data kept apart
+> **Familiar with Docker?** A store is like a named volume: data kept apart
 > from the image, which survives a rebuild.
 
 ## How long a store lasts

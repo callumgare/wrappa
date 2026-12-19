@@ -62,7 +62,7 @@ block. An `ADD` on its own keeps none, so the block above asks for one
 layer after the two downloads
 ([LAYER-HINT](../../wrapp/instructions.md#layer-hint)).
 
-> **Coming from Docker?** Docker caches its builds the same way, except that
+> **Familiar with Docker?** Docker caches its builds the same way, except that
 > it keeps a layer for every instruction. wrappa chooses the layers, so you
 > needn't chain commands with `&&` to keep a file out of one.
 

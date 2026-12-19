@@ -29,7 +29,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 - Layers unused for 30 days, then the least recently used beyond 40 GB, are
   removed after each build.
 
-> **Coming from Docker?** Docker keeps a layer for every instruction. wrappa
+> **Familiar with Docker?** Docker keeps a layer for every instruction. wrappa
 > decides where to keep layers itself, so commands needn't be chained with `&&`
 > to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
 > says several steps are worth one layer. As Docker lists a cached step as

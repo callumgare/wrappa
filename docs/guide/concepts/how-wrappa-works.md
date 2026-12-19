@@ -71,7 +71,7 @@ So it pays to put what changes least at the top of a `.wap` file: a big
 download first, the small script you keep editing last
 ([Layers](../../building/layers.md)).
 
-> **Coming from Docker?** Docker caches its builds the same way.
+> **Familiar with Docker?** Docker caches its builds the same way.
 
 ### Stages
 
