@@ -73,7 +73,7 @@ wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 
 The Windows SSH client, run by the [wine module](../modules/wine.md). Its
 saved sessions, which PuTTY keeps in the Windows registry, are kept in a
-store so a rebuild keeps them.
+store so a rebuild keeps them. Its icon is a file beside the `.wap` file.
 
 <!-- example: examples/putty/app.wap -->
 ```dockerfile
@@ -90,7 +90,10 @@ STAGE putty FROM wine::macfixes-11.23-build4
   ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
       https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
 
-  APP --name=PuTTY --default-id=com.example.putty
+  # The app's icon, beside this file.
+  ADD icon.icns Resources/icon.icns
+
+  APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
 
   LAUNCH
     RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
@@ -100,7 +103,7 @@ END
 ```
 
 ```sh
-wrappa build app.wap --target putty --out PuTTY.app
+wrappa build app.wap --target putty --out PuTTY.app --allow-path icon.icns
 ```
 
 ## A DOS game you own, in DOSBox Staging

@@ -9,8 +9,8 @@ You'll write the `.wap` file a piece at a time, checking each piece with
 `wrappa lint` and `wrappa plan`. You'll need [wrappa installed](install.md),
 and you should have done [Tutorial: your first app](first-app.md) and
 [Tutorial: a classic game with saves](game-with-saves.md). From the second you'll
-reuse two ideas: a download pinned with `--checksum`, and a store that keeps
-the person's data outside the app.
+reuse three ideas: a download pinned with `--checksum`, a store that keeps
+the person's data outside the app, and an icon of the app's own.
 
 ## Use the wine module
 
@@ -195,6 +195,33 @@ LAUNCH    # app.wap:12
 END
 ```
 
+## Give it an icon
+
+As in the last tutorial, the gallery has an icon you can use. Download it
+into your `putty` folder:
+
+```sh
+curl -LO https://raw.githubusercontent.com/callumgare/wrappa/main/examples/putty/icon.icns
+```
+
+Copy it into the app with an `ADD` after PuTTY's, and add `--icon` to the
+`APP`:
+
+```dockerfile
+  ADD icon.icns Resources/icon.icns
+
+  APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
+```
+
+The icon goes in the app's `Resources/` folder, not in the prefix: it's the
+Mac's icon for the app, and Windows never sees it. `icon.icns` is outside
+the app, so from now on `lint`, `plan` and `build` each need
+`--allow-path icon.icns`:
+
+```sh
+wrappa lint app.wap --target putty --allow-path icon.icns
+```
+
 ## The whole file
 
 Here is the finished `app.wap`, with comments. It's the same file as
@@ -215,7 +242,10 @@ STAGE putty FROM wine::macfixes-11.23-build4
   ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
       https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
 
-  APP --name=PuTTY --default-id=com.example.putty
+  # The app's icon, beside this file.
+  ADD icon.icns Resources/icon.icns
+
+  APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
 
   LAUNCH
     RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
@@ -227,7 +257,7 @@ END
 To build it:
 
 ```sh
-wrappa build app.wap --target putty --out PuTTY.app
+wrappa build app.wap --target putty --out PuTTY.app --allow-path icon.icns
 ```
 
 The first build also downloads Wine, which takes about 1 GB on disk once
@@ -238,6 +268,7 @@ built. Later builds of any app on the same Wine version reuse it.
 You've built a Windows program into a Mac app. The app builds on a Wine
 version's stage, makes a prefix, and adds PuTTY at its Windows path. At
 launch, Wine runs PuTTY, and a registry layer keeps its settings in a store.
+The app has PuTTY's icon, from beside the `.wap` file.
 
 ## Where next
 
