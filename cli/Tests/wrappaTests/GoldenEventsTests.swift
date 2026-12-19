@@ -90,7 +90,9 @@ import WrappaExtensionKit
     var events = try Self.events("icon-changed.events.jsonl")
     let ended = try #require(events.firstIndex { $0["outcome"] == "restored" })
     events.insert(events[ended], at: ended)
-    let download = ["kind": "download-started", "build": events[0]["build"]!, "run": 16, "url": "x"]
+    let download = [
+      "kind": "download-started", "build": events[0]["build"]!, "run": 16, "url": "x",
+    ]
     events.insert(.object(download.merging(["time": events[ended]["time"]!]) { $1 }), at: ended)
     let problems = EventStreamCheck.problems(of: events)
     #expect(problems.contains { $0.contains("ends, but") })

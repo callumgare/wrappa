@@ -121,7 +121,10 @@ struct EventStreamCheck {
         if run < latest { fail(index, "run \(run) is reached after run \(latest)") }
         latest = max(latest, run)
         if open.last != planned["in"]?.intValue {
-          fail(index, "run \(run) is in \(planned["in"] ?? "nothing"), but \(open.last.map(String.init) ?? "nothing") is open")
+          fail(
+            index,
+            "run \(run) is in \(planned["in"] ?? "nothing"), but \(open.last.map(String.init) ?? "nothing") is open"
+          )
         }
         let ends = event["ends"]?.boolValue ?? false
         if ends != (bodies.contains(run) || isStep(run) || runsSomething(run)) {
@@ -131,7 +134,10 @@ struct EventStreamCheck {
       case "statement-ended":
         let run = event["run"]?.intValue
         if open.last != run {
-          fail(index, "run \(run.map(String.init) ?? "?") ends, but \(open.last.map(String.init) ?? "nothing") is open")
+          fail(
+            index,
+            "run \(run.map(String.init) ?? "?") ends, but \(open.last.map(String.init) ?? "nothing") is open"
+          )
         } else {
           open.removeLast()
         }
@@ -156,7 +162,9 @@ struct EventStreamCheck {
       if kind == "download-progress" && !open.contains("download \(run)") {
         fail(index, "progress of a download that isn't going on")
       }
-      if kind == "build-finished" && !open.isEmpty { fail(index, "\(open.sorted()) never finished") }
+      if kind == "build-finished" && !open.isEmpty {
+        fail(index, "\(open.sorted()) never finished")
+      }
       guard let key else { continue }
       if starts {
         if !open.insert(key).inserted { fail(index, "\(key) started again before it finished") }
@@ -173,7 +181,8 @@ struct EventStreamCheck {
     let run = event["run"]?.intValue.map(String.init) ?? ""
     let lock = event["lock"]?["key"]?.stringValue ?? ""
     // A build's own start and finish bracket the stream, checked apart.
-    for suffix in ["-started", "-finished"] where kind.hasSuffix(suffix) && !kind.hasPrefix("build-") {
+    for suffix in ["-started", "-finished"]
+    where kind.hasSuffix(suffix) && !kind.hasPrefix("build-") {
       let what = kind.dropLast(suffix.count)
       let key = what == "signing" || what == "installing" ? String(what) : "\(what) \(run)"
       return (key, suffix == "-started")
@@ -209,7 +218,8 @@ struct EventStreamCheck {
   private mutating func checkSteps() {
     var counted: [String: Int] = ["ran": 0, "restored": 0, "failed": 0, "cancelled": 0]
     for event in events where event["kind"] == "statement-ended" {
-      if let run = event["run"]?.intValue, isStep(run), let outcome = event["outcome"]?.stringValue {
+      if let run = event["run"]?.intValue, isStep(run), let outcome = event["outcome"]?.stringValue
+      {
         counted[outcome, default: 0] += 1
       }
     }
@@ -239,7 +249,8 @@ struct EventStreamCheck {
       if isStep(run), let outcome = outcomes[run],
         event["unchanged"]?.boolValue != (outcome == "restored")
       {
-        fail(index, "step \(run) \(outcome), but its unchanged is \(event["unchanged"] ?? "absent")")
+        fail(
+          index, "step \(run) \(outcome), but its unchanged is \(event["unchanged"] ?? "absent")")
       }
     }
   }
@@ -266,7 +277,9 @@ struct EventStreamCheck {
       if let on = by["on"]?.intValue, instruction(of: on) != "ON" {
         fail(index, "by.on \(on) isn't an ON")
       }
-      if let watcher = by["watcher"]?.intValue, !["SIGNAL", "ON"].contains(instruction(of: watcher)) {
+      if let watcher = by["watcher"]?.intValue,
+        !["SIGNAL", "ON"].contains(instruction(of: watcher))
+      {
         fail(index, "by.watcher \(watcher) isn't a SIGNAL or an ON")
       }
       if by["on"] == nil, let trigger = by["trigger"]?.intValue {
@@ -306,7 +319,6 @@ struct EventStreamCheck {
   private func instruction(ofRun run: Int) -> String? {
     runs[run]?["statement"]?.intValue.flatMap { instruction(of: $0) }
   }
-
 
   private func instruction(of statement: Int) -> String? {
     let found = statements[statement]?["instruction"]

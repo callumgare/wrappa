@@ -152,7 +152,8 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
     #expect(!names.contains("wrappa-help.md"))
     let build = try #require(pages.first { $0.name == "wrappa-build.md" }).text
     #expect(build.hasPrefix("---\ntitle: \"wrappa build\"\n"))
-    for option in ["--out", "--target", "--input", "--force", "--reporter", "--verbose", "--cache"] {
+    for option in ["--out", "--target", "--input", "--force", "--reporter", "--verbose", "--cache"]
+    {
       #expect(build.contains("`\(option)"), "wrappa build's page lacks \(option)")
     }
     #expect(!build.contains("--help"))

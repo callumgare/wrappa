@@ -579,7 +579,7 @@ The header is the file being built, then what it was given:
 - `Input <name> = <value>`, a row for each [input](glossary.md#input)
   given with `--input`, its value as JSON. A default isn't shown. An input
   the target never reads has its warning on its row:
-  `Input  fullscreen = true  (Warning: --input fullscreen is given, but the target never reads input.fullscreen [unread-input])`;
+  `Input  fullscreen = "true"  (Warning: --input fullscreen is given, but the target never reads input.fullscreen [unread-input])`;
 - a blank row.
 
 `Target` and `Input` are muted, and padded to one width, so the values

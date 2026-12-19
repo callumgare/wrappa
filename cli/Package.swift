@@ -35,7 +35,7 @@ let package = Package(
     .testTarget(
       name: "wrappaTests",
       dependencies: ["WrappaCLI", .product(name: "WrappaExtensionKit", package: "wrappa")],
-      exclude: ["Golden"]),
+      exclude: ["Golden", "GoldenText"]),
     // `wrappa lsp`, a library so it's tested in-process; its JSON-RPC is written by hand
     // (docs/implementation-notes.md § "Highlighting").
     .target(

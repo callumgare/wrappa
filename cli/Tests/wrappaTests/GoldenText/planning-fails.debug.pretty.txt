@@ -1,0 +1,1 @@
+app.wap:37:9: error[path-not-allowed]: /Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it

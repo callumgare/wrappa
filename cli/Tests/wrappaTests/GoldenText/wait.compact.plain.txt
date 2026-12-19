@@ -1,0 +1,38 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+     8.4s │  scummvm › ADD --checksum=sha256:5614527f…4598 --unpack=ScummVM.app https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg Resources/ScummVM.app
+          │  game › ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" Resources/
+          │    │ Waiting for another build to finish downloading this (wrappa build, pid 4121)
+          │    │ (Waited 2.5s for another build's download of it)
+     5.5s │    ╰─
+     0.1s │  game › ADD icon.icns Resources/icon.icns
+     0.1s │  game › ADD patches/subtitles.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.1s │  game › ADD patches/music-fix.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/music-fix.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.1s │  game › ADD patches/widescreen.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/widescreen.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.2s │  game › ADD /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
+          │  game › RUN fc-cache Resources/fonts
+          │    │ Resources/fonts: caching, new cache contents: 3 fonts, 0 dirs
+          │    │ fc-cache: succeeded
+     2.4s │    ╰─
+          │  game › RUN ./verify.sh Resources/bass-cd-1.2
+          │    │ bass-cd-1.2: 26 files, every checksum matches
+     0.3s │    ╰─
+          │
+     2.2s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 30.0s (12 steps ran, 0 restored from cache)
