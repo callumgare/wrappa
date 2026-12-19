@@ -58,6 +58,7 @@
         }
       }
     ],
+    "markdown.markdownItPlugins": true,
     "configuration": {
       "title": "Wrapp",
       "properties": {
@@ -73,10 +74,13 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p .",
+    "test": "node test/preview.mjs",
     "package": "node build.mjs && vsce package --no-dependencies --out dist/wrapp.vsix"
   },
   "dependencies": {
-    "vscode-languageclient": "^9.0.1"
+    "vscode-languageclient": "^9.0.1",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

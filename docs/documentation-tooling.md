@@ -133,7 +133,8 @@ handler now and then killed before it answers `hello`:
   and so is a CI job of its own, checks that the grammar's JSON is built
   from its YAML, runs its assertion files (`editors/grammar/tests/*.wap`),
   compares its scopes with those spans, checks that its Markdown injection
-  colours a `wrapp` block and nothing else, and builds the VS Code extension.
+  colours a `wrapp` block and nothing else, and builds the VS Code extension
+  and tests its colouring of a `wrapp` block in the Markdown preview.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
   shows which tests depend on it. A library's contract that only a caller of

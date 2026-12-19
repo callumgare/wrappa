@@ -105,8 +105,10 @@ shown, as you write it.
   when you pick the language for it (*Change Language Mode*, *Wrapp*); its
   full check then warns that it doesn't end `.wap` (`not-a-wap-file`), as
   `wrappa lint` does.
-- **In Markdown**, a block fenced as `wrapp` is coloured with the grammar
-  in the editor. The Markdown preview doesn't colour it.
+- **In Markdown**, a block fenced as `wrapp` is coloured with the grammar,
+  in the editor and in the Markdown preview. The preview colours it as the
+  theme colours its other code blocks, by the nearest of highlight.js's
+  classes, so its colours may differ a little from the editor's.
 - **Finding `wrappa`.** The setting `wrappa.path` names the `wrappa` to
   start; without it, the one on the `PATH`. Without either, files are
   coloured by the grammar alone, and the extension says once how to install

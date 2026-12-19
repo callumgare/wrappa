@@ -7,7 +7,8 @@ which build macOS apps. This extension:
   wrappa itself, once its language server has started;
 - shows a file's problems as you write it: the syntax's at each change, and
   everything `wrappa lint` checks each time you save;
-- formats a file as `wrappa fmt` does (*Format Document*).
+- formats a file as `wrappa fmt` does (*Format Document*);
+- colours a Markdown block fenced as `wrapp`, in the editor and the preview.
 
 ## Requirements
 

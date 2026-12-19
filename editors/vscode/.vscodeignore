@@ -2,6 +2,7 @@
 !dist/extension.js
 !dist/wrapp.tmLanguage.json
 !dist/wrapp-markdown.tmLanguage.json
+!dist/onig.wasm
 !images/icon.png
 !language-configuration.json
 !package.json

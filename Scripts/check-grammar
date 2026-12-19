@@ -4,8 +4,8 @@
 # is the one its YAML builds, its assertion files (editors/grammar/tests/*.wap) pass, and
 # its scopes agree with wrappa's own spans (editors/grammar/tests/expected-spans.json),
 # and its Markdown injection colours a `wrapp` block (editors/grammar/tests/markdown-injection.mjs);
-# then the extension is type-checked and built. Needs Node (22 or later) alone, not
-# Xcode: a CI job of its own, on Linux.
+# then the extension is type-checked, built, and its Markdown preview's colouring
+# tested. Needs Node (22 or later) alone, not Xcode: a CI job of its own, on Linux.
 #
 #   Scripts/check-grammar
 set -euo pipefail
@@ -20,5 +20,5 @@ print "== grammar: its packages"
 (cd editors && npm ci --no-audit --no-fund)
 print "== grammar: its checks"
 (cd editors && npm run --silent check-grammar)
-print "== VS Code extension: type-checked and built"
-(cd editors/vscode && npm run --silent typecheck && npm run --silent build)
+print "== VS Code extension: type-checked, built and tested"
+(cd editors/vscode && npm run --silent typecheck && npm run --silent build && npm run --silent test)
