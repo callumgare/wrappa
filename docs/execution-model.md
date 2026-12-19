@@ -175,7 +175,8 @@ target is given.
 
 - **What runs a process or changes the tree needs a tree**: the steps
   (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
-  `UNMOUNT`. Where there's no tree, they're skipped. So is a
+  `UNMOUNT`. Where there's no tree, they're skipped, and so is the top
+  level's [`FROM`](wrapp/instructions.md#from), which gives it one. So is a
   [code instruction](glossary.md#code-instruction)'s use with an execute
   step, which sets no state either: its `sets` say what its step did, and
   it doesn't run. One whose steps are all
@@ -196,6 +197,10 @@ target is given.
   `ARG`s before the first `FROM` are.
 - **Every stage starts from it**, as from a stage it's built `FROM`: the
   stage's own statements win over it.
+- **Its `FROM` is skipped**, as its steps are, so what a stage starts from
+  never includes what `FROM` would pass on. A statement that takes effect
+  here may not read a name only `FROM` gives, whether or not a target is
+  given (`read-only-through-from`).
 
 ```wrapp
 STATE arch = "x86_64"
@@ -212,10 +217,11 @@ ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: n
 
 ### Without one
 
-- **The top level is one stage, from an empty tree**, built as the target.
-- **A stage it needs runs at the step that needs it**, and sees the top
-  level as it stands there: what's declared or set below that step isn't
-  there yet.
+- **The top level is one stage, from an empty tree**, or from what its
+  [`FROM`](wrapp/instructions.md#from) names, built as the target.
+- **A stage it needs runs at the statement that needs it**, a step or its
+  `FROM`, and sees the top level as it stands there: what's declared or set
+  below that statement isn't there yet.
 - **Reading something declared below is an error `lint` reports**, whether
   or not a target is given, as the same `.wap` file can be built either way.
 
@@ -234,7 +240,7 @@ CONST title = "OpenTTD"
   of the module, so a second `USE`, which must give it the same values,
   doesn't set its states again. A `USE` giving it other values fails the
   plan: a module has one instance in a build. Its
-  declarations and `SET`s take effect; its steps never run, so a code
+  declarations and `SET`s take effect; its steps and `FROM` never run, so a code
   instruction's use with an execute step sets nothing there, as at a
   target's top level
   ([modules/overview.md](modules/overview.md)).

@@ -207,8 +207,10 @@ whatever a step reads is the same in every build of that target.
   steps, never on the order stages are written in.
 - **With `--target`, the top level runs first, without a tree**, so every
   top-level declaration and `SET` is in place before the first stage runs.
-  Without one, the top level is one stage, and a stage it needs sees the top
-  level as it stands at the step that needs it
+  Without one, the top level is one stage, its
+  [`FROM`](instructions.md#from) stage running where `FROM` is written, and
+  a stage it needs sees the top level as it stands at the step or `FROM`
+  that needs it
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 
   ```wrapp

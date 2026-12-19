@@ -219,7 +219,9 @@ there's nothing):
   `USE`s has a name through each (`wine::engine::base`, `engine::base`),
   any of which `--target` takes. It's shown by the shortest, the first in
   order among those as short. The `name` is `null` for the default build's
-  top level; with a target, the top level runs without a tree, so it isn't
+  top level, whose `from` is what its
+  [`FROM`](../wrapp/instructions.md#from) names, if it has one, that stage
+  coming before it; with a target, the top level runs without a tree, so it isn't
   among them. Its `statements` are every
   [statement](../glossary.md#statement) the run order reaches in it, in
   order (below), the steps the build runs and those worked out while
@@ -237,7 +239,7 @@ there's nothing):
   alive as it starts, not its own `RUN --mount`, which is the step's.
 - **`top-level`** is, with a target, the top level's statements, which run
   first without a tree, so it isn't among `stages`: `{"statements": [ … ]}`,
-  but for the steps skipped there, which have no effect at all
+  but for the steps and the `FROM` skipped there, which have no effect at all
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
   `null` without a target, when the top level is the default build's
   stage.

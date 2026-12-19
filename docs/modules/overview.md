@@ -94,8 +94,9 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   [tree](../glossary.md#tree)**, the first time the build reaches a `USE` of
   it, so a second `USE`, with the same values, doesn't set its states again
   ([Its params](#its-params)). Its declarations and
-  `SET`s take effect, in its own order; its steps (`ADD`, `RUN`, `EDIT`), and
-  `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`, never run. Its `APP`s and
+  `SET`s take effect, in its own order; its steps (`ADD`, `RUN`, `EDIT`),
+  `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`, and its
+  [`FROM`](../wrapp/instructions.md#from), never run. Its `APP`s and
   `LAUNCH`es are its own default build's, and never the importer's
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **A module that imports itself**, directly or through others, is an error.
@@ -148,8 +149,8 @@ What a module defines is named `<module>::<name>`:
 - **A module's paths are its own**: a relative source path in it (`ADD`'s, a `bind`
   mount's) is in the module's folder. Its
   steps are held to the same isolation as the importer's.
-- **A module's top-level steps never run when it's imported**, as nothing can
-  name them, though its top-level declarations and `SET`s take effect
+- **A module's top-level steps and `FROM` never run when it's imported**,
+  as nothing can name them, though its top-level declarations and `SET`s take effect
   ([Importing](#importing)); the build's default target is the importing
   `.wap` file's top level
   ([blocks-and-scope.md § "The top level"](../wrapp/blocks-and-scope.md#the-top-level)).
