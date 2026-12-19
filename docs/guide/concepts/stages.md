@@ -65,7 +65,7 @@ built after it see them.
 So a top-level statement that runs with a target, such as a `CONST` or
 `LAUNCH`, can't read a name only `FROM`'s stage declares. `lint` says so
 with `read-only-through-from`. Declare the name at the top level, above
-`FROM`, in place of in the stage.
+`FROM`, not in the stage.
 
 ## What a stage inherits
 
@@ -120,7 +120,8 @@ stays in the stage
 ## Built only when needed
 
 A stage is built only when something needs it, the first time it does.
-`--target` is one way. A `FROM` or a `stage://` that names it is another:
+`--target` is one way. A stage's `FROM`, the top level's in the default
+build, or a `stage://` that names it is another:
 
 ```text
  STAGE scummvm ──FROM──▶ STAGE bass          (--target bass: these two are built)

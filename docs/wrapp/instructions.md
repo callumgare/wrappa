@@ -969,9 +969,9 @@ END
   not read a name that only `FROM` gives, whether or not a target is
   given, as the same `.wap` file can be built either way. Such a statement
   is a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`,
-  `LAUNCH` (above `FROM` too), `ON`, `TRIGGER`, a `USE`'s params, or a
-  body whose steps run with a target: `ON BUILD END`'s, the target's end
-  steps, and a `REGISTER` block's, run wherever its handler is used. A
+  `LAUNCH` wherever it's written, `ON`, `TRIGGER`, a `USE`'s params, or a
+  body whose steps run with a target: `ON BUILD END`'s (the target's end
+  steps) and a `REGISTER` block's (run wherever its handler is used). A
   step may read one.
 - **A use of an instruction only the stage registers** is read with the
   stage's [signature](../glossary.md#signature), known when planned, and

@@ -40,7 +40,7 @@ FROM wine::macfixes-11.23-build4
 `FROM` says your app starts with everything that stage built: here, Wine
 itself, in the app's `SharedSupport/wine` folder. Every app built from the
 same version starts with the same steps, so they share one cached layer.
-`FROM` goes above the file's first step, and a file has only one.
+`FROM` goes above the file's first step, and the top level has only one.
 
 `macfixes-11.23-build4` is a build of WineHQ's 11.23 with the Mac fixes. It's
 the newest build the module doesn't mark a preview. The other
@@ -111,8 +111,8 @@ It prints nothing when it finds nothing wrong. Then ask for the plan:
 wrappa plan app.wap
 ```
 
-The plan starts with the Wine version's stage, then your file's statements
-and the module's own declarations. These are the parts that matter here
+The plan starts with the Wine version's stage, then your file's statements,
+with the module's own declarations under its `USE`. These are the parts that matter here
 (shortened):
 
 ```text

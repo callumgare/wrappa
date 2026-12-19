@@ -33,7 +33,7 @@ wrappa then ends the installer, and the step fails, naming the trigger.
 Declare the signal in a stage, above the `RUN`. It's armed while that
 stage, and any stage built `FROM` it, is built. It can't go at the top
 level, even one with a `FROM`: built with a target, the top level has no
-folders to watch
+tree to watch
 ([`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree)).
 
 If progress shows in more than one way, such as a log and a folder, name a
@@ -101,6 +101,9 @@ STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
     RUN wine 'C:\Program Files\Notepad++\notepad++.exe'
   END
 END
+
+# The app is the stage: its signal watches the tree, so its steps stay in it.
+FROM notepad-plus-plus
 ```
 
 ## A common mistake
@@ -117,9 +120,10 @@ RUN --monitor-process=stuck wine 'C:\setup\npp-installer.exe' /S
 app.wap:6:3: error[not-a-process-signal]: RUN --monitor-process=stuck: the flag gives stuck one process, and stuck takes none, being armed already
 ```
 
-`lint` reports it only once it plans the stage, so check a stage with
-`wrappa lint app.wap --target <stage>`. Give the signal to `--fail-when`
-instead.
+`lint` reports it only once it plans the stage. It does by default when
+the top level's `FROM` names the stage, as in the complete example; check
+another stage with `wrappa lint app.wap --target <stage>`. Give the signal
+to `--fail-when` instead.
 
 ## See also
 

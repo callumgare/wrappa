@@ -10,8 +10,8 @@ as the [PuTTY example](../examples.md#putty-a-windows-program-through-wine) does
 ## Start from Wine and make a prefix
 
 Start with `USE wine`, then build `FROM` one of the module's Wine
-versions. Each version is a stage that already has Wine in it, as `WINE::INSTALL` lays it in
-for you ([Wine in the app](../../modules/wine.md#wine-in-the-app)). Pick
+versions. Each version is a stage that already has Wine in it, as
+`WINE::INSTALL` lays it in for you ([Wine in the app](../../modules/wine.md#wine-in-the-app)). Pick
 one from [Versions and their features](../../modules/wine.md#versions-and-their-features).
 Then make a prefix, the folder Wine treats as a Windows PC:
 
