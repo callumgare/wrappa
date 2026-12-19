@@ -191,7 +191,8 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     try place.placeAppLink(to: first)
     try place.placeAppLink(to: moved)
     let target = try FileManager.default.destinationOfSymbolicLink(atPath: place.appLink.path)
-    #expect(target == moved.standardizedFileURL.path(percentEncoded: false))
+    // The path as given, with no trailing `/`, and `/private` kept where it's written.
+    #expect(target == String(moved.path(percentEncoded: false).dropLast()))
     place.removeAppLink()
     #expect(!FileManager.default.fileExists(atPath: place.appLink.path))
   }
