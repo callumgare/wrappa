@@ -331,9 +331,10 @@ host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
 ### Inherited scope
 
 The [scope](#scope) almost every declaration has, as a Dockerfile's `ENV`
-does: it's made in the stage being built when it's reached, usable from
-there on, and passed on to every stage built `FROM` that stage, and from the
-top level to every stage
+does: it's made in the stage being built when it's reached, and usable from
+there on. It's passed on to every stage built `FROM` that stage, and to the
+top level built on it with its own `FROM`, and from the top level to every
+stage
 ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Input

@@ -206,7 +206,8 @@ way:
 - **`STAGE … FROM <stage>` passes on everything the stage had at its end**,
   as well as its tree: its declarations, and what it inherited in turn. The
   top level's own [`FROM`](instructions.md#from) passes on the same, where
-  it's reached in the default build.
+  it's reached in the default build, to the top level alone: another stage
+  starts from the top level's own declarations.
   - **`ADD stage://<stage>/<path>` takes only files**, as Docker's
     `COPY --from` does. None of that stage's declarations come with them.
   - **`FROM <path>` passes on no declarations**, as the folder it names
@@ -564,7 +565,7 @@ what it means for scope is here.
     (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
     `UNMOUNT`. So is `FROM`, so no stage starts from what it passes on, and
     a statement that takes effect may not read a name only `FROM` gives,
-    with or without a target (`read-only-through-from`).
+    with or without a target.
   - **Everything else takes effect, in the run order**: declarations, `SET`,
     `IF`, `USE`, `REGISTER`, `APP` and `LAUNCH`. An `ON` listens, its body only triggering
     signals, as a build's always does. A signal with no parameters declared

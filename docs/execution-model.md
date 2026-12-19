@@ -200,7 +200,7 @@ target is given.
 - **Its `FROM` is skipped**, as its steps are, so what a stage starts from
   never includes what `FROM` would pass on. A statement that takes effect
   here may not read a name only `FROM` gives, whether or not a target is
-  given (`read-only-through-from`).
+  given.
 
 ```wrapp
 STATE arch = "x86_64"

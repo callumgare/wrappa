@@ -506,7 +506,7 @@ LAUNCH /usr/bin/true
 
 ## `wrong-context`
 
-An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level, where a stage names its base in its `STAGE` line instead.
+An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
 
 <!-- expect: wrong-context -->
 ```wrapp
@@ -966,7 +966,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `read-only-through-from`
 
-A top-level statement that takes effect with a `--target` (a declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH` or `ON`) reading a name only the top level's `FROM` gives. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may read such a name.
+A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH` or `ON BUILD END`, reading a name only the top level's `FROM` gives. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may read such a name.
 
 <!-- expect: read-only-through-from -->
 ```wrapp

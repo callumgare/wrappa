@@ -82,8 +82,8 @@ where a whole expression is expected (after `=`, or as a condition).
 
 **What runs a process or changes the tree needs one**: the steps (`ADD`,
 `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`. Where
-there's no tree, they're skipped, as the top level's [`FROM`](#from) is: at
-the top level when a target is given, and in a module's top level. Everything else takes effect, in the run order
+there's no tree, they're skipped, as the top level's [`FROM`](#from) is:
+at the top level when a target is given, and in a module's top level. Everything else takes effect, in the run order
 ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 
 A block instruction (`IF`, `REGISTER`, `LAUNCH` and `SIGNAL` in their block
@@ -498,7 +498,7 @@ APP --executable=MacOS/my-launcher \
   through `FROM`. So `APP --name=PuTTY --icon=a.icns` then `APP --icon=b.icns`
   keeps the name `PuTTY` and the icon `b.icns`. The top level reaches its
   [`FROM`](#from) stage's `APP`s where its `FROM` is, so its own `APP`s
-  below it win, and those above it lose (`overridden-by-from`).
+  below it win, and those above it lose, which `lint` warns of.
 - **It isn't a step**: the plan records it, so it changes no layer key, and
   the build writes its values into the app's `Info.plist`, copying the icon
   in first if it needs to, after the last step. It merges them in: an
@@ -885,18 +885,6 @@ FROM <stage or path>
 ```
 
 ```wrapp
-USE wine
-
-FROM wine::macfixes-11.23-build4           # the app starts with Wine in it
-WINE::PREFIX --create
-ADD --checksum=sha256:16cb… \
-    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
-LAUNCH
-  RUN wine 'C:\Program Files\PuTTY\putty.exe'
-END
-```
-
-```wrapp
 STAGE scummvm
   ADD --checksum=sha256:5614… --unpack=ScummVM.app \
       https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -908,6 +896,18 @@ ADD --checksum=sha256:5320… --unpack \
     "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
     Resources/
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect
+```
+
+```wrapp
+USE wine
+
+FROM wine::macfixes-11.23-build4           # the app starts with Wine in it
+WINE::PREFIX --create
+ADD --checksum=sha256:16cb… \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
 ```
 
 **Good to know**
@@ -928,17 +928,18 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 <details>
 <summary>Full rules: where it's written, what it passes on, with a target, and records</summary>
 
-- **It's the top level's own**: in a stage, a block or any other context
-  it's an error, as a stage names its base in its `STAGE` line. Written
-  twice, it's an error, as the top level is one stage.
+- **It's the top level's own, outside every block**: in a stage, a block
+  or any other context it's an error, as a stage names its base in its
+  `STAGE` line, and what the tree starts from never depends on a value.
+  Written twice, it's an error, as the top level is one stage.
 - **It's written above the first step.** A step here is what `wrappa fmt`
   counts as one ([cli.md § "The style"](../cli.md#the-style)): `ADD`,
   `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, a use of a
   custom, module or code instruction, which may change the tree, and an
   `IF`, `FOR` or `LAYER-HINT` holding any of them. `ON BUILD END`, whose
-  body holds steps, counts too. `USE`,
-  declarations, `SET`, `APP`, `LAUNCH`, `ON` and `REGISTER` may come before
-  it.
+  body holds steps, counts too. `USE`, declarations, `SET`, `APP`,
+  `LAUNCH`, `REGISTER`, `TRIGGER`, an `IF` holding no step and any other
+  `ON` may come before it.
 - **`<stage or path>` is what `STAGE … FROM` takes**, by the same rules
   ([STAGE](#stage)): a stage of the file or a module's
   (`FROM wine::macfixes-11.23-build4`), or a folder on the Mac, which must
@@ -951,24 +952,31 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 - **It passes on what `STAGE … FROM` does**: the stage's tree, what it
   declares and registers, its records (`APP`, `LAUNCH`) and its
   `ON BUILD END` blocks ([Inherited scope](blocks-and-scope.md#inherited-scope)).
-  A path passes on its folder's files only.
+  A state is one [handle](../glossary.md#handle) along the run order, so a
+  top-level step below `FROM` reads a state as the stage's last `SET` left
+  it. A path passes on its folder's files only.
+- **It passes them on to the top level alone.** Another stage starts from
+  the top level's own declarations, never from what `FROM` passes on, so
+  it sees the same names with a target or without one.
 - **Records combine in the run order**: the stage's `APP`s and `LAUNCH`
   are reached at `FROM`. A top-level `APP` value or `LAUNCH` below it wins
-  over the stage's, and one above it loses to the stage's, a warning, as
-  the top of a file is where an `APP` usually goes
+  over the stage's. One above it loses to the stage's, which `lint` warns
+  of, as the top of a file is where an `APP` usually goes
   ([APP](#app), [LAUNCH](#launch)).
 - **With a `--target`, it's skipped**, as a step is: the stage isn't
   built for it, and nothing the top level passes on to the stages comes
-  from it. So a statement there that takes effect with a target, such as a
-  declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH` or `ON`, may not
-  read a name that only `FROM` gives, whether or not a target is given, as
-  the same `.wap` file can be built either way. A step may.
+  from it. So a top-level statement that takes effect with a target may
+  not read a name that only `FROM` gives, whether or not a target is
+  given, as the same `.wap` file can be built either way. Such a statement
+  is a declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH`, `ON`,
+  `TRIGGER`, a `USE`'s params, or `ON BUILD END`, whose steps are the
+  target's end steps. A step may read one.
 - **A use of an instruction only the stage registers** is read with the
   stage's [signature](../glossary.md#signature), known when planned, and
   with a target skipped whole, as a step is.
 - **A module's top level may have one**: it shapes the module's own
-  default build, and is skipped where the module is used, as its steps are,
-  a warning ([modules/overview.md](../modules/overview.md)).
+  default build, and is skipped where the module is used, as its steps
+  are, which `lint` warns of ([modules/overview.md](../modules/overview.md)).
 - **A file whose top level has a `FROM` has something to build**, steps or
   none: its default build is that stage and what the top level adds.
 
@@ -1173,7 +1181,7 @@ END
   through `FROM`, after `IF`s are decided; a stage with none has its
   parent's. The top level reaches its [`FROM`](#from) stage's `LAUNCH`
   where its `FROM` is, so one above it that the stage's replaces is a
-  warning (`overridden-by-from`). Each one reached is checked at its statement, those a later one
+  warning. Each one reached is checked at its statement, those a later one
   replaces too. The target must reach one, or have an
   `APP --executable` instead ([APP](#app)), which planning checks,
   and a build fails when a program in the app it runs isn't there once
