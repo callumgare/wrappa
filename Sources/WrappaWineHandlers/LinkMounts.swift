@@ -71,13 +71,17 @@ struct LinkMount: WrappaMountType {
           tree.appending(path: source, directoryHint: .isDirectory)
         }
       let record = tree.appending(path: folder, directoryHint: .isDirectory)
-      try FileManager.default.createDirectory(at: record, withIntermediateDirectories: true)
-      // A folder in the app is linked read-only: nothing is ever collected into it.
-      try WineSession(folder: record).place(
-        try WineLink(
-          source: linked, windowsTarget: target, prefix: prefixIn(tree),
-          setAside: record.appending(path: "set-aside", directoryHint: .isDirectory),
-          seeds: store != nil, collects: store != nil))
+      let fromStore = store != nil
+      // Under the session's lock, which may be waited for: off the pool.
+      try await offThePool {
+        try FileManager.default.createDirectory(at: record, withIntermediateDirectories: true)
+        // A folder in the app is linked read-only: nothing is ever collected into it.
+        try WineSession(folder: record).place(
+          try WineLink(
+            source: linked, windowsTarget: target, prefix: prefixIn(tree),
+            setAside: record.appending(path: "set-aside", directoryHint: .isDirectory),
+            seeds: fromStore, collects: fromStore))
+      }
     }
   }
 
@@ -86,15 +90,18 @@ struct LinkMount: WrappaMountType {
     let (target, folder) = (target, folder)
     try await step.work("unlink \(target)") {
       let record = try step.tree().appending(path: folder, directoryHint: .isDirectory)
-      let session = WineSession(folder: record)
-      // What a program wrote is collected into a store's folder as the link is removed,
-      // never into a folder in the app (the link's `collects`).
-      for link in try session.read().links { try link.remove() }
-      try FileManager.default.removeItem(at: record)
-      // The last link's record takes `.wine-mounts` with it.
-      let parent = record.deletingLastPathComponent()
-      if (try? FileManager.default.contentsOfDirectory(atPath: parent.path))?.isEmpty == true {
-        try? FileManager.default.removeItem(at: parent)
+      // Under the session's lock, collecting what a program wrote: off the pool.
+      try await offThePool {
+        let session = WineSession(folder: record)
+        // What a program wrote is collected into a store's folder as the link is removed,
+        // never into a folder in the app (the link's `collects`).
+        for link in try session.read().links { try link.remove() }
+        try FileManager.default.removeItem(at: record)
+        // The last link's record takes `.wine-mounts` with it.
+        let parent = record.deletingLastPathComponent()
+        if (try? FileManager.default.contentsOfDirectory(atPath: parent.path))?.isEmpty == true {
+          try? FileManager.default.removeItem(at: parent)
+        }
       }
     }
   }
@@ -143,7 +150,8 @@ struct RegistryMount: WrappaMountType {
       let tree = try step.tree()
       let layer = RegistryLayer(
         file: folder.appending(path: store.inside), owns: owners, includes32Bit: include32Bit)
-      try Self.recompose(tree) { $0.append(layer) }
+      // Under the session's lock, reading and writing the registry: off the pool.
+      try await offThePool { try Self.recompose(tree) { $0.append(layer) } }
     }
   }
 
@@ -159,8 +167,12 @@ struct RegistryMount: WrappaMountType {
     let source = source
     try await step.work("split the registry layer \(source)") {
       let file = Access.realPathText(folder.appending(path: store.inside))
-      try Self.recompose(try step.tree()) { layers in
-        layers.removeAll { Access.realPathText($0.file) == file }
+      let tree = try step.tree()
+      // Under the session's lock, reading and writing the registry: off the pool.
+      try await offThePool {
+        try Self.recompose(tree) { layers in
+          layers.removeAll { Access.realPathText($0.file) == file }
+        }
       }
     }
   }
