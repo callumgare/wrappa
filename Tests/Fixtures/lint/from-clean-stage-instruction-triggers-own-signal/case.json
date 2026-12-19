@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - A use of an instruction only the stage registers … with a target skipped whole, as a step is"
+  ],
+  "about": "A top-level use of an instruction only the FROM stage registers is a step, skipped with a target, so its body may trigger the stage's signal.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

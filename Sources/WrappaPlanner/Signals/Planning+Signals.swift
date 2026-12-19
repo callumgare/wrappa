@@ -44,6 +44,7 @@ extension Planning {
             + "it's named", location: location))
       return nil
     }
+    checkThroughFrom(key, at: location)
     let decl = signals.decls[Self.signalKey(entry.id)]
     if let decl { noteLaunchSignal(decl) }
     return decl

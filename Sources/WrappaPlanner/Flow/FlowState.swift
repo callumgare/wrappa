@@ -16,6 +16,9 @@ struct Definition {
   var params: [String: Evaluated]
   /// A code instruction's registration; nil for a block's.
   var code: CodeRegistration?
+  /// Whether it's registered at the built `.wap` file's own top level, where what `FROM`
+  /// passes on is restricted in its body (docs/wrapp/instructions.md § "FROM").
+  var topLevel = false
 }
 
 /// Where planning is in custom instructions' bodies: each expansion is planned as if its
@@ -71,6 +74,10 @@ struct PendingLaunch {
   /// The names at its line, for what a body it's in reads where it's defined.
   var names: NameTable
   var expansion: Expansion
+  /// Whether it's written at the built `.wap` file's own top level, or in a body that's
+  /// restricted as one (a top-level `REGISTER` block's), where it takes effect with a
+  /// target too (docs/wrapp/instructions.md § "FROM").
+  var topLevel = false
 }
 
 /// What `IF`s, loops, custom instructions and launch blocks add to a planning run.

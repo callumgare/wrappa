@@ -48,6 +48,11 @@ extension Planning {
   /// none (docs/execution-model.md § "The top level and the tree"). What M2 binds but
   /// doesn't plan yet fails the plan, naming the part that plans it, never silently.
   mutating func planNode(_ node: BoundStatement) async {
+    // docs/wrapp/instructions.md § "FROM" - a top-level statement that takes effect with a
+    // target uses nothing only FROM gives; a step may.
+    let restricted = scope.fromOnly
+    scope.fromOnly = fromOnly(for: node)
+    defer { scope.fromOnly = restricted }
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {

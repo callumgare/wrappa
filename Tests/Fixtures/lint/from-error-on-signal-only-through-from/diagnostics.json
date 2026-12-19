@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "read-only-through-from",
+      "at": {
+        "line": 12
+      }
+    }
+  ]
+}

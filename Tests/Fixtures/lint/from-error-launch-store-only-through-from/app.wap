@@ -1,0 +1,9 @@
+APP --default-id=com.example.hello
+STAGE base
+  STORE saves --key=com.example.hello.saves
+  RUN mkdir -p Resources
+END
+FROM base
+LAUNCH
+  RUN /bin/echo "${store.saves}"
+END

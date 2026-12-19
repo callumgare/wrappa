@@ -202,6 +202,9 @@ drafted by Callum ahead of it.
   the handle is read as `${…}`; the handle-taking forms aren't checked against
   `fromOnly`. Planning with a target still fails on them (undeclared), so it's
   a late error, not a wrong build.
+  *(Post-implementation, 2026-12-20, Claude at Callum's request: closed. The
+  planner now reports `read-only-through-from` where it resolves a signal,
+  store, lock or handle param named by such a statement.)*
 
 ## Outcome
 

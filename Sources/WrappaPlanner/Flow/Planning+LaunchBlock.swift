@@ -15,7 +15,8 @@ extension Planning {
     flow.pendingLaunches.append(
       PendingLaunch(
         node: node, file: scope.file, params: scope.params, names: scope.names,
-        expansion: expansion))
+        expansion: expansion,
+        topLevel: (atTopLevel && expansion.via.isEmpty) || topFrom.restrictAll))
     launch = PlannedLaunch(
       form: .steps([], states: [:]), at: node.syntax.location,
       block: flow.pendingLaunches.count - 1)
@@ -58,7 +59,12 @@ extension Planning {
     flow.launchOutside = []
     flow.heldLaunchOns = []
     flow.plannedLaunchOns = [:]
-    let steps = placeHeldLaunchOns(await launchNodes(pending.node.body ?? []))
+    // docs/wrapp/instructions.md § "FROM" - a top-level LAUNCH, wherever it's written,
+    // uses nothing only FROM gives.
+    let nodes = await restrictingThroughFrom(pending.topLevel) {
+      await $0.launchNodes(pending.node.body ?? [])
+    }
+    let steps = placeHeldLaunchOns(nodes)
     scope.inLaunch = false
     flow.inLaunch = false
     enter(outside)
@@ -77,7 +83,9 @@ extension Planning {
     scope.file = pending.file
     expansion = pending.expansion
     // A problem found at its line too is dropped by the planner's `once`.
-    let planned = await planLaunch(pending.node.syntax, when: .atBuildEnd)
+    let planned = await restrictingThroughFrom(pending.topLevel) {
+      await $0.planLaunch(pending.node.syntax, when: .atBuildEnd)
+    }
     enter(outside)
     launch = planned
   }

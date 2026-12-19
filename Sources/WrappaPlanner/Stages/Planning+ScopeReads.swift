@@ -94,10 +94,14 @@ extension Planning {
   /// A name only the top level's `FROM` gives, read by a statement that takes effect with a
   /// target, where `FROM` is skipped (docs/wrapp/instructions.md § "FROM").
   func readOnlyThroughFrom(_ key: String, at location: SourceLocation) -> Problem {
+    Self.readOnlyThroughFrom(key, at: location)
+  }
+
+  static func readOnlyThroughFrom(_ key: String, at location: SourceLocation) -> Problem {
     Problem(
       check: "read-only-through-from",
       message: "\(Self.shown(key)) is only the FROM stage's, and this takes effect with a "
-        + "--target too, which skips FROM: declare it at the top level, above FROM, or read "
+        + "--target too, which skips FROM: declare it at the top level, above FROM, or use "
         + "it in a step", location: location)
   }
 

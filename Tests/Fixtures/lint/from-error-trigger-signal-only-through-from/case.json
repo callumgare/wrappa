@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives",
+    "docs/check-ids.md § \"`read-only-through-from`\"",
+    "docs/cli.md § \"What it checks\" - every … signal, store, lock … named is declared where it can be used … No top-level statement that takes effect with a target reads a name only the top level's FROM gives"
+  ],
+  "about": "A top-level TRIGGER takes effect with a target, so triggering a signal only the FROM stage declares is an error.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

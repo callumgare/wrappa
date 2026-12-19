@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - It passes on what STAGE … FROM does: … its records (APP, LAUNCH)"
+  ],
+  "about": "The FROM stage's own LAUNCH, which the top level doesn't replace, may read the stage's store: it's the stage's statement, not the top level's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

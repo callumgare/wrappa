@@ -966,13 +966,14 @@ END
 - **With a `--target`, it's skipped**, as a step is: the stage isn't
   built for it, and nothing the top level passes on to the stages comes
   from it. So a top-level statement that takes effect with a target may
-  not read a name that only `FROM` gives, whether or not a target is
-  given, as the same `.wap` file can be built either way. Such a statement
+  not use a name that only `FROM` gives, whether or not a target is
+  given, as the same `.wap` file can be built either way: it reads no such
+  value, and names no such signal, store or lock. Such a statement
   is a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`,
   `LAUNCH` wherever it's written, `ON`, `TRIGGER`, a `USE`'s params, or a
   body whose steps run with a target: `ON BUILD END`'s (the target's end
   steps) and a `REGISTER` block's (run wherever its handler is used). A
-  step may read one.
+  step may use one.
 - **A use of an instruction only the stage registers** is read with the
   stage's [signature](../glossary.md#signature), known when planned, and
   with a target skipped whole, as a step is.
@@ -992,7 +993,7 @@ END
 | `wrong-context` | A `FROM` in a stage, a block or any context but the top level. |
 | `from-twice` | The top level has a second `FROM`. |
 | `from-below-step` | A `FROM` below the top level's first step. |
-| `read-only-through-from` | A top-level statement that takes effect with a target reads a name only `FROM` gives. |
+| `read-only-through-from` | A top-level statement that takes effect with a target uses a name only `FROM` gives. |
 | `overridden-by-from` | A warning: a top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces. |
 | `module-top-level-step` | A warning: a `FROM` in a module's top level, skipped where the module is used. |
 | `path-not-allowed` | `FROM` a folder the build may not read. |

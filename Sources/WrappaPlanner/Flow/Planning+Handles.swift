@@ -91,7 +91,14 @@ extension Planning {
       problems.append(wrongHandle(text, slot, kind, alias.kind!, at: location))
       return nil
     }
-    if let alias = declaredHandle(text, kind) { return alias }
+    if let alias = declaredHandle(text, kind) {
+      if [.state, .signal, .store, .lock].contains(kind) {
+        let parts = text.components(separatedBy: "::")
+        checkThroughFrom(
+          NameKey.value(Array(parts.dropLast()), kind.rawValue, parts.last!), at: location)
+      }
+      return alias
+    }
     if let other = Schema.HandleKind.allCases.first(where: {
       $0 != kind && declaredHandle(text, $0) != nil
     }) {

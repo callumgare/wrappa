@@ -94,6 +94,9 @@ struct EndBlock {
   /// The stage it belongs to, as the plan names it; nil for a top level's.
   var stage: String?
   var id: DeclID
+  /// Whether it's written at the built `.wap` file's own top level, or in a body restricted
+  /// as one: its steps use nothing only `FROM` gives (docs/wrapp/instructions.md § "FROM").
+  var topLevel = false
 }
 
 /// What's armed by a process a `START` started, for `armed-twice`.

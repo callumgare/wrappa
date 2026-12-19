@@ -23,9 +23,15 @@ struct TopFrom {
   /// Whether it was skipped, with a target: what only its stage registers is skipped too.
   var skipped = false
   var passedOn: Set<String> = []
+  /// What each of them stands for, by its name: what a statement that takes effect with a
+  /// target may not use.
+  var passedIDs: [String: DeclID] = [:]
   /// Each `APP` option above it, with where it's written; and a `LAUNCH` above it.
   var appAbove: [(option: String, at: SourceLocation)] = []
   var launchAbove: SourceLocation?
+  /// Whether a body all of whose steps run with a target is being planned, written at the
+  /// top level: everything in it is restricted (`Planning.fromOnly(for:)`).
+  var restrictAll = false
 }
 
 /// A module's one instance in a build: the values its `USE` gave it, and what its top
@@ -115,6 +121,10 @@ extension Planning {
     let blocks = (flow.loops, flow.layerHints)
     (flow.loops, flow.layerHints) = ([], [])
     defer { (flow.loops, flow.layerHints) = blocks }
+    // A stage never sees what the top level's FROM passes on, so restricts none of it.
+    let restricted = (scope.fromOnly, topFrom.restrictAll)
+    (scope.fromOnly, topFrom.restrictAll) = ([:], false)
+    defer { (scope.fromOnly, topFrom.restrictAll) = restricted }
     let outside = place
     if atTopLevel {
       // docs/wrapp/instructions.md § "FROM" - what the top level's FROM passes on reaches
@@ -191,7 +201,10 @@ extension Planning {
     let topLevel = atTopLevel
     for (key, entry) in NameKey.prefixed(parent.names, prefix) where scope.names[key] == nil {
       scope.names[key] = entry
-      if topLevel { topFrom.passedOn.insert(key) }
+      if topLevel {
+        topFrom.passedOn.insert(key)
+        topFrom.passedIDs[key] = entry.id
+      }
     }
     if topLevel { warnOverriddenByFrom(parent) }
     // The parent's records go over the ones the stage started from: the same for a stage

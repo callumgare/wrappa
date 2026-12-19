@@ -174,7 +174,7 @@ problem's line:
   below it, at the top level as in a stage, whether or not a target is
   given, as the same `.wap` file can be built either way
   ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree)).
-  No top-level statement that takes effect with a target reads a name only
+  No top-level statement that takes effect with a target uses a name only
   the top level's `FROM` gives
   ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
   No stage builds on or copies from itself, and no
