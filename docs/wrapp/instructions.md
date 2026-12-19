@@ -389,6 +389,9 @@ APP --executable=MacOS/my-launcher \
 - An icon outside the app's `Resources/` is copied into it, as macOS looks
   for a bundle's icon only there.
 - Without an icon, the app has wrappa's generic app icon.
+- The icon's artwork needs a transparent margin around it, as on macOS's
+  icon grid. macOS shows artwork that fills the whole image shrunk, on a
+  grey rounded square.
 
 <details>
 <summary>Full rules: the icon, the id, entitlements, another executable, and Info.plist</summary>
@@ -412,6 +415,13 @@ APP --executable=MacOS/my-launcher \
     ([Apple's Information Property List Key Reference, `CFBundleIconFile`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html)).
     An icon in a folder inside `Resources/` is shown, but one elsewhere in
     `Contents/`, or named by an absolute path, gives the generic icon.
+  - **The `.icns` is used as it is.** macOS expects each of its images to
+    hold the artwork in a square 824/1024 of the image's width, centred,
+    with a transparent margin around it
+    ([Apple's Human Interface Guidelines, App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)).
+    Xcode's `actool` makes an `.icns` that way from an Icon Composer
+    document. macOS shows artwork that fills the whole image as a legacy
+    icon: shrunk, on a grey rounded square.
   - **The caller's icon wins** (`wrappa build --icon`), as its id does.
   - **Without either**, the app has wrappa's generic app icon, which ships
     with the launcher.

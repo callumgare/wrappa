@@ -27,3 +27,12 @@ nothing.
 - A store for the saved games, kept outside the app so a rebuild keeps them
 - A `LAUNCH` block that passes the store's folder to the program
   (`--savepath=${store.saves}`)
+
+## Its icon
+
+`icon.icns` was made from an Icon Composer document. Each size was
+rendered with Icon Composer's `ictool` at 824/1024 of its width, then
+centred on a transparent image of the full width and packed with
+`iconutil`. That margin is macOS's icon grid: without it, macOS shows the
+icon shrunk, on a grey rounded square
+([APP](../../docs/wrapp/instructions.md#app)).
