@@ -38,7 +38,7 @@ without losing them ([The person's files](../../app-runtime.md#the-persons-files
 
 Stay Awake, the smallest app in the gallery, shows both kinds of path:
 
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 
 ADD stay-awake.sh MacOS/stay-awake.sh   # from beside app.wap, into Contents/MacOS/
@@ -92,7 +92,7 @@ A scheme works only once something registers it. This `ADD` is PuTTY's,
 written with the full `wine://` form in a file with no `USE wine`:
 
 <!-- expect: undeclared-name -->
-```dockerfile
+```wrapp
 ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
     https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "wine://C:\Program Files\PuTTY\putty.exe"
 ```

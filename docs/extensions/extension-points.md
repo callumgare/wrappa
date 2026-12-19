@@ -38,7 +38,7 @@ wrappa has two more path schemes of its own, which can't be replaced:
 [`stage://`](../wrapp/paths.md#stage), for a file in another stage, and
 [`store://`](../wrapp/paths.md#store), for one in a store.
 
-```dockerfile
+```wrapp
 # modules/zstd.wap
 REGISTER UNPACKER --extension=.zst --extension=.tar.zst --magic=28b52ffd
   RUN --uses=zstd mkdir -p "${handler.destination}" && \
@@ -46,7 +46,7 @@ REGISTER UNPACKER --extension=.zst --extension=.tar.zst --magic=28b52ffd
 END
 ```
 
-```dockerfile
+```wrapp
 # game.wap
 USE ./modules/zstd.wap
 
@@ -172,7 +172,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 
 ## REGISTER INSTRUCTION
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION <name>
   [PARAM <name> [--option] [--kind=<kind>] [--default=<value>]]…
   <statements>
@@ -258,13 +258,13 @@ A kind of path that isn't wrappa's, such as Windows', written in full as
 `<name>://<path>`, as a URL is, and optionally in a short form of its own.
 A module for Wine registers one:
 
-```dockerfile
+```wrapp
 # Part of a module for Wine
 REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] \
     --match=^[Cc]:\\ --to=SharedSupport/wine-prefix/drive_c/ --separator="\"
 ```
 
-```dockerfile
+```wrapp
 ADD putty.exe "wine://C:\Program Files\PuTTY\putty.exe"   # the full form
 ADD putty.exe "C:\Program Files\PuTTY\putty.exe"          # the short form: the same path
 ```
@@ -342,7 +342,7 @@ already seen is an error, naming the chain.
   path in the app is; one that gives another scheme's path is taken where
   that scheme is:
 
-  ```dockerfile
+  ```wrapp
   REGISTER PATH-SCHEME gog --match=^(\d+)/(.*)$$ --to=https://cdn.gog.example/$$1/$$2
   ADD --checksum=sha256:… gog://1207658924/setup.exe tmp/   # downloaded by wrappa's https
   ```
@@ -368,7 +368,7 @@ what a `.wap` file's paths mean, in
 A path that resolves to its own scheme is the scheme's to download. It's
 only read, never written, so it's only taken where something is read from.
 
-```dockerfile
+```wrapp
 REGISTER PATH-SCHEME ftp
   RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "${handler.url}"
 END
@@ -432,7 +432,7 @@ registered or replaced. They're specified with wrappa's other schemes, in
 
 ## REGISTER EDITOR
 
-```dockerfile
+```wrapp
 REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:<hash>] <path>
 ```
 
@@ -441,13 +441,13 @@ file or folder, beside wrappa's own `--ini` and `--plist`. A module that
 knows a format registers one, so a `.wap` file changes it with `EDIT` rather
 than an instruction of the module's own:
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER EDITOR --option=registry --option=registry-remove --option=registry-import \
     --default-target=${const.prefix} ./Handlers/
 ```
 
-```dockerfile
+```wrapp
 EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=native,builtin"
 ```
 
@@ -498,7 +498,7 @@ more than once.
 
 ## REGISTER COMMAND-RUNNER
 
-```dockerfile
+```wrapp
 REGISTER COMMAND-RUNNER --match=<pattern> --to=<command>
 
 REGISTER COMMAND-RUNNER --match=<pattern>
@@ -513,12 +513,12 @@ A way to run a command the shell can't run as written. A module that
 bundles a program registers one, so a `.wap` file writes the program's name
 and the module says where it is:
 
-```dockerfile
+```wrapp
 # Part of a module for a bundled Python
 REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
 ```
 
-```dockerfile
+```wrapp
 RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tools/convert.py data.ini
 ```
 
@@ -601,7 +601,7 @@ A runner that runs a command itself can take options of its own, given on
 the `RUN` or `START` beside `RUN`'s own, not namespaced, as a custom
 instruction's are:
 
-```dockerfile
+```wrapp
 # Part of the wine module: its program declares --display-mode and the rest
 REGISTER COMMAND-RUNNER ./Handlers/
 
@@ -612,7 +612,7 @@ REGISTER COMMAND-RUNNER --match=^dosbox\b
 END
 ```
 
-```dockerfile
+```wrapp
 USE wine
 RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 ```
@@ -644,7 +644,7 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 
 ## REGISTER MOUNT-TYPE
 
-```dockerfile
+```wrapp
 REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 ```
 
@@ -654,12 +654,12 @@ A kind of [mount](../glossary.md#mount), beside wrappa's own `store`,
 lifetime, handle, place in the plan and in each step's key, with nothing
 written for it:
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER MOUNT-TYPE drive ./Handlers/
 ```
 
-```dockerfile
+```wrapp
 USE wine
 RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
     wine "D:\setup.exe" /s
@@ -761,7 +761,7 @@ that removes it.
 
 ## REGISTER TOOL
 
-```dockerfile
+```wrapp
 REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
 ```
 
@@ -770,7 +770,7 @@ A command a module offers outside any build, which a person runs with
 and a caller from the [Swift API](../swift-api.md#modules-tools): a
 module's own way to look at, or tidy, what its apps leave on a Mac.
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER TOOL audit ./Handlers/
 REGISTER TOOL shadows ./Handlers/
@@ -806,7 +806,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
 
 ## REGISTER WATCHABLE
 
-```dockerfile
+```wrapp
 REGISTER WATCHABLE <keyword> [--checksum=sha256:<hash>] <path>
 ```
 
@@ -820,7 +820,7 @@ Its handler is what wrappa runs to make a watcher work: while its signal is
 [armed](../glossary.md#armed), it looks, and each thing it finds is a
 [trigger](../glossary.md#trigger).
 
-```dockerfile
+```wrapp
 # modules/net.wap, a module for networking
 REGISTER WATCHABLE PORT-OPEN tools/port-open
 

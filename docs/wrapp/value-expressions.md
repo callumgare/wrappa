@@ -196,7 +196,7 @@ Each trigger of a signal carries what its watcher found, or what
 - **A regex's named group is text**, as it's what was matched, unless the
   signal's `FIELD` says otherwise ([types.md](types.md)).
 
-```dockerfile
+```wrapp
 ON SIGNAL copying
   TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
 END

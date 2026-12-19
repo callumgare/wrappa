@@ -36,7 +36,7 @@ Blocks are of two kinds:
 The file's [**top level**](../glossary.md#top-level) is everything outside
 every scope block.
 
-```dockerfile
+```wrapp
 INPUT patches --kind=list --of=text --default=[]  # the top level's
 CONST install-dir = "Resources/game"
 
@@ -220,7 +220,7 @@ way:
   so what a step reads is known when planned, and the same in every build
   of that target.
 
-  ```dockerfile
+  ```wrapp
   STATE arch = "arm64"
 
   STAGE prefix32
@@ -242,7 +242,7 @@ way:
   isn't there yet is an error `wrappa lint` reports whether or not a target
   is given, as the same `.wap` file can be built either way:
 
-  ```dockerfile
+  ```wrapp
   CONST version = "1.2"
   ADD stage://build/openttd MacOS/   # without a target, build runs here
   CONST flags = "--fast"
@@ -253,7 +253,7 @@ way:
   END
   ```
 
-  ```dockerfile
+  ```wrapp
   STATE mode = "a"
   RUN echo ${state.mode}    # "a", built without a target; skipped with one
   SET mode = "b"
@@ -289,7 +289,7 @@ way:
 
 #### In a `FOR`
 
-```dockerfile
+```wrapp
 FOR patch IN input.patches
   RUN ./patch.sh "${const.patch}"
 END
@@ -364,7 +364,7 @@ These have it:
 - **`${error.…}`**, a failure, read only in the `ELSE` of a `TRY`
   ([value-expressions.md](value-expressions.md)).
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION add-icon
   PARAM file
   PARAM name --option --default=app
@@ -403,7 +403,7 @@ command runner's handler works the same way, used by the step it handles:
   after that line, and it's passed on through `FROM`, as any of the stage's
   own is. One in a body used at the top level is the top level's.
 
-  ```dockerfile
+  ```wrapp
   REGISTER INSTRUCTION install-wine
     PARAM version --option --default=11.0
     CONST wine-bin = "SharedSupport/wine-${param.version}/bin"
@@ -439,7 +439,7 @@ found where the instruction is defined, as above, but a state has one value
 along the build's run order ([Inherited scope](#inherited-scope)), and the
 body reads it as it stands where the instruction is used:
 
-```dockerfile
+```wrapp
 STATE mode = "a"
 
 REGISTER INSTRUCTION show-mode
@@ -474,7 +474,7 @@ started process or a signal, and return it with `RETURN`, the last statement of
 its body; the caller names it with `AS`
 ([instructions.md](instructions.md)):
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION server
   # the body's own name
   START Resources/server/run --port=8123 AS server
@@ -536,7 +536,7 @@ Steps at the top level, outside every stage, are the file's own build.
 They're what makes the simplest `.wap` file:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 ADD --chmod=755 --checksum=sha256:4c13… https://example.com/tool MacOS/
 LAUNCH MacOS/tool
 ```

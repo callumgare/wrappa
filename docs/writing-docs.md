@@ -33,8 +33,9 @@ pages are published and the checks that keep them current.
   same commit.
 - **Pages render on GitHub and on the site.** Use plain Markdown and HTML, never
   MDX components. Collapse with `<details>` and `<summary>`, one level deep.
-- **Every `dockerfile` block parses** (`DocExampleTests`). A synopsis that isn't a
-  `.wap` file is fenced as `text`.
+- **Every `wrapp` block parses** (`DocExampleTests`). A synopsis that isn't a
+  `.wap` file is fenced as `text`. A DocC article fences an example as
+  `dockerfile`, as DocC refuses a language it doesn't know.
 - **The spec reads as if it was always so** (AGENTS.md § "Updating the spec"):
   no "now", "no longer" or "was changed to".
 - **A new page** gets a row in AGENTS.md's docs table, a place in

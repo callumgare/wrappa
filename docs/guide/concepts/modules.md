@@ -21,7 +21,7 @@ You write a module as you write any `.wap` file. This one sets up ScummVM
 and gives a way to add a game to it:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # modules/scummvm.wap
 PARAM games --default=Resources/games
 
@@ -72,7 +72,7 @@ first time the build reaches a `USE` of it. It has one set of values, so
 two `USE`s that give it different values fail the plan. `lint` catches
 them too when the values are written out, even under two names:
 
-```dockerfile
+```wrapp
 USE ./modules/scummvm.wap --games=Resources/games
 USE ./modules/scummvm.wap --games=Resources/other AS other
 ```

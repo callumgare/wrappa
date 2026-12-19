@@ -106,7 +106,7 @@ Command Line Tools alone); wrappa's users need neither.
   library's contract kept in DocC, `Sources/<Target>/<Target>.docc/<Article>.md
   § "<heading>"`), the heading verbatim (backticks included), or the citation
   test fails.
-- **Docs' Wrapp examples parse**: every fenced `dockerfile` block in
+- **Docs' Wrapp examples parse**: every fenced `wrapp` block in
   `docs/` is run through the parser, except one marked `<!-- expect: <check-id> -->`,
   which must fail `lint` with that check, and one marked `<!-- lint-clean -->`
   linted; a synopsis that isn't a `.wap` file is fenced as `text`.

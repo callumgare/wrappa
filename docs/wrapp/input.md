@@ -7,7 +7,7 @@ declares each one it reads with [`INPUT`](instructions.md#input), and reads
 it as `${input.<name>}`, or `input.<name>` where a line expects a whole
 expression.
 
-```dockerfile
+```wrapp
 INPUT disc --kind=host-relative-path
 INPUT launch-mode --one-of=direct,steam --default=direct
 
@@ -19,7 +19,7 @@ END
 
 ## Declaring one
 
-```dockerfile
+```wrapp
 INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
 ```
 

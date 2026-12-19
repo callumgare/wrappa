@@ -11,7 +11,7 @@ name, and keeps the rest of the file as it was.
 Give `EDIT` the file and one `--ini=<section>.<key>=<value>` for each
 setting:
 
-```dockerfile
+```wrapp
 EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true --ini=dosbox.memsize=16
 ```
 
@@ -35,7 +35,7 @@ Use `--plist=<key>[:<type>]=<value>`. The type is `bool`, `int`, `real` or
 `string`, and a new key without one is a string:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 EDIT Info.plist --create --plist=LSApplicationCategoryType=public.app-category.utilities --plist=NSHighResolutionCapable:bool=true
 LAUNCH /usr/bin/caffeinate -d
@@ -53,7 +53,7 @@ At launch, `EDIT` can change only a file in one of the app's
 it's built. So copy the default into a store on the first launch, then edit
 the copy:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 STORE settings --key=com.example.beneath-a-steel-sky.settings
 
@@ -77,7 +77,7 @@ If the program runs through the wine module and keeps its settings in the
 registry, use `EDIT --registry`. It needs no file, as it edits the prefix's
 registry:
 
-```dockerfile
+```wrapp
 USE wine
 
 STAGE putty FROM wine::macfixes-11.23-build4
@@ -96,7 +96,7 @@ owns the key at launch, the layer's value wins. The rules are in
 Beneath a Steel Sky in ScummVM, made full screen with subtitles at build
 time. Its settings and saves live in stores, so ScummVM can write to them:
 
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
 STORE saves --key=com.example.beneath-a-steel-sky.saves

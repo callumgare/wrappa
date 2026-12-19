@@ -18,7 +18,7 @@ Write `ROSETTA::REQUIRE` in the build, before the first step that runs x86_64
 code. If no build step runs any, write it anyway: it also puts the helper
 in the app that the launch needs.
 
-```dockerfile
+```wrapp
 ADD --chmod=755 my-program MacOS/my-program
 ROSETTA::REQUIRE            # puts the helper in the app, and checks this Mac
 RUN MacOS/my-program --version
@@ -37,7 +37,7 @@ softwareupdate --install-rosetta --agree-to-license
 Write `ROSETTA::REQUIRE` again in the `LAUNCH` block, before the program
 runs:
 
-```dockerfile
+```wrapp
 LAUNCH
   ROSETTA::REQUIRE          # checks the Mac that opens the app
   RUN MacOS/my-program
@@ -75,7 +75,7 @@ program fails with "Bad CPU type in executable" instead
 
 `my-program` stands for your own x86_64 program, beside the `.wap` file:
 
-```dockerfile
+```wrapp
 # An app whose program is built only for Intel Macs.
 USE rosetta
 

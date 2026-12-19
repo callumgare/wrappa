@@ -6,7 +6,7 @@ in an emulator, or a Windows program (through Wine) into an app you
 double-click. Think of it as [Docker](https://docs.docker.com/get-started/docker-overview/)
 crossed with [Platypus](https://sveinbjorn.org/platypus).
 
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 ADD stay-awake.sh MacOS/stay-awake.sh
 LAUNCH MacOS/stay-awake.sh

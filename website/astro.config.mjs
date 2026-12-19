@@ -8,7 +8,7 @@ import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 
 // docs/language-support.md § "This site" - examples coloured by Wrapp's grammar, the
-// docs' `dockerfile` fences its alias.
+// docs' `wrapp` fences.
 const wrapp = JSON.parse(
   readFileSync(new URL('../editors/grammar/wrapp.tmLanguage.json', import.meta.url), 'utf8'),
 );
@@ -48,7 +48,7 @@ export default defineConfig({
         },
       ],
       expressiveCode: {
-        shiki: { langs: [{ ...wrapp, name: 'wrapp' }], langAlias: { dockerfile: 'wrapp' } },
+        shiki: { langs: [{ ...wrapp, name: 'wrapp' }] },
       },
       plugins: [
         // docs/documentation-tooling.md § "Single sources" - six topics, each with a sidebar

@@ -27,7 +27,7 @@ the `.wap` file and, later on, the app's icon.
 
 Make a file named `app.wap` holding this:
 
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
 ADD --unpack=ScummVM.app \
@@ -76,7 +76,7 @@ sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598
 You can delete the downloaded file afterwards. Add the checksum to the
 `ADD`, and say what to run when the app opens:
 
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
 ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
@@ -98,7 +98,7 @@ The game's data files come as a zip, which holds one folder,
 `bass-cd-1.2`. Add a second `ADD` below the first, and point ScummVM at the
 game:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
     --unpack \
     "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
@@ -123,7 +123,7 @@ kept outside the app, which survives a rebuild
 
 Add a `STORE` after `APP`, and change the `LAUNCH` to a block:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 
 LAUNCH
@@ -155,7 +155,7 @@ curl -LO https://raw.githubusercontent.com/callumgare/wrappa/main/examples/benea
 Add `--icon` to the `APP`, and an `ADD` below it that copies the icon into
 the app:
 
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
     --icon=Resources/icon.icns
 
@@ -226,7 +226,7 @@ again and that folder is left as it was.
 Here's the finished `app.wap`, with comments:
 
 <!-- example: examples/beneath-a-steel-sky/app.wap -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \

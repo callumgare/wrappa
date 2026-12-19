@@ -46,7 +46,7 @@ Now you'll make it an app.
 A `.wap` file is the recipe wrappa builds an app from. Make a file named
 `app.wap`, next to the script:
 
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 
 ADD stay-awake.sh MacOS/stay-awake.sh

@@ -8,7 +8,7 @@ answer to `signature`. How a value is written is in
 [value-expressions.md](value-expressions.md); when it's known, in
 [execution-model.md](../execution-model.md#when-a-value-is-known).
 
-```dockerfile
+```wrapp
 STATE attempt = 0                                # a number
 STATE renderer --one-of=metal,opengl = "metal"   # text, one of two
 STATE answer --kind=text = null                  # text or null: null says nothing, so --kind is needed
@@ -116,7 +116,7 @@ is the line that writes it:
 A slot's **kind** says what it takes. It's written with `--kind=` and the
 options beside it, on the line that declares the slot:
 
-```dockerfile
+```wrapp
 INPUT disc --kind=host-relative-path
 PARAM sizes --kind=list --of=number --min=1
 FIELD renderer --kind=text --one-of=metal,opengl --default=metal
@@ -180,7 +180,7 @@ A boolean's kind is the schema's (`--kind=bool`); how it's written is the
   pass a boolean on to another (`--create=${param.create}`), and
   `--<name>=false` turns a `true` default off.
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION prefix
   PARAM create --option --kind=bool
   …
@@ -331,7 +331,7 @@ in the schema language ([states-and-signals.md](states-and-signals.md)):
   its `FIELD` says otherwise (`FIELD done --kind=number`): the text is then
   converted, or it's an error naming the line.
 
-```dockerfile
+```wrapp
 SIGNAL progress
   ON MANUAL TRIGGER
   FIELD done --kind=number
@@ -343,7 +343,7 @@ TRIGGER progress --done=3 --total=12
 
 ## REGISTER KIND
 
-```dockerfile
+```wrapp
 REGISTER KIND <name>
   FIELD <name> [--kind=<kind>] [<its options>]…
   …
@@ -353,7 +353,7 @@ END
 Declares a kind of object, with the fields its `FIELD`s give, so a module
 can say what its instructions take and give:
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER KIND session
   FIELD prefix --kind=app-relative-path

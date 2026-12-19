@@ -7,7 +7,7 @@ is in [instructions.md](instructions.md); what a value can be, in
 [types.md](types.md); what an expression can do, in
 [value-expressions.md](value-expressions.md).
 
-```dockerfile
+```wrapp
 # A comment, on a line of its own
 INPUT disc --kind=host-relative-path
 STATE renderer --one-of=metal,opengl = "metal"     # options before the =
@@ -194,7 +194,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **An expression continues onto the next line while a bracket is open**,
   with no `\`:
 
-  ```dockerfile
+  ```wrapp
   CONST patches = {
     taffy-sort: {url: "https://example.com/taffy.zip"},
     widescreen: {url: "https://example.com/wide.zip"},

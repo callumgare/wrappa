@@ -9,7 +9,7 @@ instruction where you use it, as if its statements were written there.
 Open a `REGISTER INSTRUCTION` block with the instruction's name, in lower
 case, and put the steps in its body:
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION add-icon
   ADD assets/putty.icns Resources/putty.icns
   APP --icon=Resources/putty.icns
@@ -35,7 +35,7 @@ Declare its parameters with `PARAM`, first in the body. Read each as
 - `--kind=<kind>` checks its value when the build is planned, such as
   `--kind=number` or `--kind=bool` ([Types](../../wrapp/types.md)).
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION add-game
   PARAM url
   PARAM checksum --option
@@ -60,7 +60,7 @@ An instruction can hand back a store, a signal, a state, a process, a lock
 or a mount, which the caller names with `AS`. Make it with `RETURN`, the
 last statement of the body. A returned store must give its `--key`:
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION game-saves
   PARAM game
   RETURN STORE --key=com.example.scummvm.${param.game}.saves
@@ -77,7 +77,7 @@ An instruction returns handles only, never a value
 Beneath a Steel Sky in ScummVM, using both instructions:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, with two instructions of its own.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
@@ -137,7 +137,7 @@ installer's files, edit a format no instruction knows, or do other work
 of your own, register a program instead of a block, an
 [executable handler](../../extensions/executable-handlers.md):
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION --checksum=sha256:… install-fonts tools/install-fonts
 ```
 

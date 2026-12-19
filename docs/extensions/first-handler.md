@@ -124,7 +124,7 @@ cd awake
 
 Make `app.wap` in `awake`, holding this:
 
-```dockerfile
+```wrapp
 APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour
 REGISTER INSTRUCTION write-script tools/write-script
 

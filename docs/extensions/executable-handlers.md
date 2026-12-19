@@ -11,7 +11,7 @@ no instruction knows, resolving a path by rules a pattern can't express,
 downloading by a protocol wrappa doesn't speak, running a command a shell
 can't run as written.
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION install-fonts tools/install-fonts.artifactbundle
 REGISTER UNPACKER tools/unpack-installshield
 REGISTER PATH-SCHEME ftp tools/ftp
@@ -30,7 +30,7 @@ How wrappa talks to it, message by message, is the
 
 ## Registering one
 
-```dockerfile
+```wrapp
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 ```
 
@@ -132,7 +132,7 @@ launched. What it's asked depends on its extension point:
 
 ## Code instructions
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 
 <NAME> [--<option>=<value>]… [<argument>…]
@@ -324,7 +324,7 @@ use without planning, which `lint` reports without failing
 
 ## Unpackers
 
-```dockerfile
+```wrapp
 REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha256:<hash>] <path>
 ```
 
@@ -343,7 +343,7 @@ REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha25
 
 ## Path schemes
 
-```dockerfile
+```wrapp
 REGISTER PATH-SCHEME <name> [--short=<pattern>] [--checksum=sha256:<hash>] <path>
 ```
 
@@ -364,7 +364,7 @@ An executable handler can do two things for a path scheme
 
 ## Editors
 
-```dockerfile
+```wrapp
 REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:<hash>] <path>
 ```
 
@@ -404,7 +404,7 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
 
 ## Command runners
 
-```dockerfile
+```wrapp
 REGISTER COMMAND-RUNNER [--match=<pattern>] [--checksum=sha256:<hash>] <path>
 ```
 
@@ -441,7 +441,7 @@ can allow what a step needs to reach one (Wine's server socket).
 
 ## Mount types
 
-```dockerfile
+```wrapp
 REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 ```
 
@@ -472,7 +472,7 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 
 ## Tools
 
-```dockerfile
+```wrapp
 REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
 ```
 
@@ -804,7 +804,7 @@ written to then:
 }
 ```
 
-```dockerfile
+```wrapp
 STORE settings
 REGISTER INSTRUCTION set-resolution tools/set-resolution
 

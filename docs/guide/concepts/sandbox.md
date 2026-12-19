@@ -84,7 +84,7 @@ A build can't read a file in your Downloads folder just because it's
 there:
 
 <!-- expect: path-not-allowed -->
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 ADD --unpack /Users/you/Downloads/bass-cd-1.2.zip Resources/
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect

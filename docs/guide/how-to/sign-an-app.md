@@ -53,7 +53,7 @@ code into memory. If your program needs one of them, give the app the
 entitlement with `APP --entitlement`
 ([APP](../../wrapp/instructions.md#app)):
 
-```dockerfile
+```wrapp
 APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory
 ```
 

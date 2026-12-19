@@ -17,7 +17,7 @@ the person's data outside the app, and an icon of the app's own.
 Make a folder named `putty`, and start a file named `app.wap` in it by
 importing the wine module:
 
-```dockerfile
+```wrapp
 USE wine
 ```
 
@@ -31,7 +31,7 @@ with wrappa, so you name it without a path. Its instructions start with
 Each Wine version the module offers is a stage, named after the version.
 Build your app on one with `STAGE … FROM`:
 
-```dockerfile
+```wrapp
 USE wine
 
 STAGE putty FROM wine::macfixes-11.23-build4
@@ -54,7 +54,7 @@ A Windows program expects a Windows system around it: a `C:` drive, a
 `Program Files` folder, a registry. Wine keeps all of that in a folder called
 a *prefix*. Make one as the stage's first statement:
 
-```dockerfile
+```wrapp
 STAGE putty FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
 END
@@ -69,7 +69,7 @@ the module packs it into a disk image for you
 PuTTY comes as a single `.exe` that needs no installer, so the build only
 has to copy it into the prefix. Add it from PuTTY's own site, pinned by its checksum:
 
-```dockerfile
+```wrapp
 STAGE putty FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
@@ -87,7 +87,7 @@ are there because of the space in `Program Files`.
 
 Name the app, and say what it runs:
 
-```dockerfile
+```wrapp
   APP --name=PuTTY --default-id=com.example.putty
 
   LAUNCH
@@ -163,13 +163,13 @@ packs the prefix again would lose them
 Keep them in a store instead. Declare one at the top of the file, under the
 `USE`:
 
-```dockerfile
+```wrapp
 STORE settings --key=com.example.putty.settings
 ```
 
 Then give the launch's `RUN` a registry layer:
 
-```dockerfile
+```wrapp
   LAUNCH
     RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
         wine 'C:\Program Files\PuTTY\putty.exe'
@@ -207,7 +207,7 @@ curl -LO https://raw.githubusercontent.com/callumgare/wrappa/main/examples/putty
 Copy it into the app with an `ADD` after PuTTY's, and add `--icon` to the
 `APP`:
 
-```dockerfile
+```wrapp
   ADD icon.icns Resources/icon.icns
 
   APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
@@ -228,7 +228,7 @@ Here is the finished `app.wap`, with comments. It's the same file as
 [examples/putty/](../../../examples/putty/) in wrappa's repository:
 
 <!-- example: examples/putty/app.wap -->
-```dockerfile
+```wrapp
 # PuTTY, the Windows SSH and telnet client, as a Mac app through the wine module.
 # PuTTY's .exe needs no installer, so the build only makes a prefix and adds it;
 # its saved sessions and host keys live in the registry, kept in a store between

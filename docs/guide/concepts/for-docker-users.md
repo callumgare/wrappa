@@ -22,7 +22,7 @@ COPY --from=game /opt/bass-cd-1.2 /games/bass
 ENTRYPOINT ["scummvm", "--path=/games/bass", "--auto-detect"]
 ```
 
-```dockerfile
+```wrapp
 # app.wap
 APP --name="Beneath a Steel Sky" --default-id=com.example.bass
 
@@ -87,7 +87,7 @@ saves kept between launches.
 A `RUN` that downloads, as one in a Dockerfile often does, fails, because a
 step has no network:
 
-```dockerfile
+```wrapp
 RUN curl -fsSLO https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg
 ```
 

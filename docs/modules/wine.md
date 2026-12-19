@@ -6,7 +6,7 @@ installs into it, and runs Windows programs at build and at launch. It keeps
 what a program writes out of the signed app, in
 [stores](../glossary.md#store) and a disk image's shadow.
 
-```dockerfile
+```wrapp
 USE wine
 
 INPUT disc-1 --kind=host-relative-path
@@ -106,7 +106,7 @@ windows.
 
 ## Wine in the app
 
-```dockerfile
+```wrapp
 WINE::INSTALL [--version=<version>]
 ```
 
@@ -220,7 +220,7 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
 
 ## The prefix
 
-```dockerfile
+```wrapp
 WINE::PREFIX --create
 WINE::PREFIX --pack
 WINE::PREFIX --unpack
@@ -329,7 +329,7 @@ version ships it), `wineserver`, a Windows path (`C:\…`), or the module's
 `RUN SharedSupport/wine/bin/wine …` can't start Wine without its
 environment.
 
-```dockerfile
+```wrapp
 RUN wine 'C:\setup\setup.exe' /s
 RUN C:\game\config.exe
 RUN --display-mode=640x480 wine 'D:\setup.exe'
@@ -552,7 +552,7 @@ a `RUN` given a signal that takes its process
 
 Sharing a server between steps is written, never implicit:
 
-```dockerfile
+```wrapp
 START wineserver --foreground --persistent AS wineserver
 RUN wine 'C:\setup\setup.exe' /s
 RUN wine 'C:\setup\patch.exe' /s
@@ -666,7 +666,7 @@ be added here.
 
 At launch, Wine's session is a started server too, or a `RUN`'s own:
 
-```dockerfile
+```wrapp
 LAUNCH
   MOUNT type=wine::link,source=store://saves,target="C:\users\wrappa\Documents"
   START wineserver --foreground --persistent AS wine
@@ -743,7 +743,7 @@ END
 An [editor](../glossary.md#editor) for `EDIT`, whose default target is the
 prefix, so an `EDIT` names none:
 
-```dockerfile
+```wrapp
 EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=native,builtin"
 EDIT --registry-remove="HKCU\Software\Notepad++\LastRun"
 EDIT --registry-remove="HKCU\Software\Notepad++\Cache\"
@@ -803,7 +803,7 @@ EDIT --registry-import=assets/settings.reg
 
 ## Winetricks
 
-```dockerfile
+```wrapp
 WINE::WINETRICKS <verb> [--script=<url> --checksum=sha256:<hash>]
 ```
 
@@ -883,7 +883,7 @@ Wine's own Direct3D offers at most feature level 9_3 on a Mac, so a
 program that asks for 10_0 or more can't make its device. Three
 instructions give it another:
 
-```dockerfile
+```wrapp
 WINE::DXMT                                 # DXMT 0.80 into SharedSupport/dxmt
 WINE::DXVK --into="C:\Program Files\Key Fairy"
 WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi first
@@ -929,11 +929,11 @@ A drive is a link in the prefix's `dosdevices` (`d:`) to a folder, and its
 type in the registry. Its folder may be anywhere: in the prefix, elsewhere
 in the app, a path of the Mac's, or a store.
 
-```dockerfile
+```wrapp
 WINE::DRIVE <letter> <folder> [--cdrom] [--seed=<folder>] [--label=<text>] [--serial=<hex>]
 ```
 
-```dockerfile
+```wrapp
 WINE::DRIVE d "C:\discs\disc-1" --cdrom           # in the prefix, packed into the image
 WINE::DRIVE d SharedSupport/discs/disc-1 --cdrom   # elsewhere in the app
 WINE::DRIVE d /Volumes/GAME --cdrom                # the Mac's: the author's lookout
@@ -1041,7 +1041,7 @@ at build, it replaces only the letter's blocked
 The [mount type](../glossary.md#mount-type) `wine::drive` is a drive for as
 long as the mount lasts, by a `RUN --mount` or a `MOUNT … AS <name>`:
 
-```dockerfile
+```wrapp
 RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1},source=${input.disc-2} \
     wine 'D:\setup.exe' /s
 
@@ -1109,7 +1109,7 @@ asks for one.
   replacing the earlier (so the disc whose files should win is added
   last):
 
-  ```dockerfile
+  ```wrapp
   ADD ${input.disc-2} "C:\discs"
   ADD ${input.disc-1} "C:\discs"
   WINE::DRIVE d "C:\discs" --cdrom
@@ -1125,7 +1125,7 @@ asks for one.
 The mount type `wine::link` puts a folder in place of a folder or files in
 the prefix, so what a program writes there goes to a store:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.iji.saves
 STORE iji-files --key=com.example.iji.files
 
@@ -1232,7 +1232,7 @@ Wine reads exactly three files (`system.reg`, `user.reg`, `userdef.reg`)
 and writes them back whole. The mount type `wine::registry` layers a
 store's `.reg` file over them, for the keys the layer owns:
 
-```dockerfile
+```wrapp
 RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
     wine 'C:\Game.exe'
 
@@ -1627,7 +1627,7 @@ whatever the importer calls the module, and never the same as an app's own
 
 ## Signals
 
-```dockerfile
+```wrapp
 WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
 ```
 
@@ -1736,7 +1736,7 @@ the `.wap` file gives them on `APP`, or by their fixed keys
 file would at launch: `wine::link` and `wine::registry` mounts, the
 runner's launch options, and `WINE::DRIVE` in a `LAUNCH`.
 
-```dockerfile
+```wrapp
 APP --executable=MacOS/my-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```

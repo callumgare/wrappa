@@ -86,7 +86,7 @@ A store without `--exclusive` has no lock
 may not be the one that built it, so a build step can't read it:
 
 <!-- expect: wrong-context -->
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 RUN ls ${store.saves}                 # a build step: the store's path isn't known yet

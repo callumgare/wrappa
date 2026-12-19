@@ -6,7 +6,7 @@
   "workspaces": ["vscode"],
   "scripts": {
     "build-grammar": "node grammar/build.mjs",
-    "check-grammar": "node grammar/build.mjs --check && vscode-tmgrammar-test -g grammar/wrapp.tmLanguage.json 'grammar/tests/*.wap' && node grammar/tests/agreement.mjs"
+    "check-grammar": "node grammar/build.mjs --check && vscode-tmgrammar-test -g grammar/wrapp.tmLanguage.json 'grammar/tests/*.wap' && node grammar/tests/agreement.mjs && node grammar/tests/markdown-injection.mjs"
   },
   "devDependencies": {
     "js-yaml": "^4.1.0",

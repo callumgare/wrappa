@@ -173,17 +173,17 @@ import WrappaWine
     let text = """
       <!-- lint-clean -->
 
-      ```dockerfile
+      ```wrapp
       RUN true
       ```
 
-      ```dockerfile
+      ```wrapp
       RUN false
       ```
 
       - An item:
 
-        ```dockerfile
+        ```wrapp
         LAUNCH MacOS/tool
         ```
       """
@@ -200,11 +200,11 @@ import WrappaWine
     let text = """
       <!-- expect: unknown-instruction -->
 
-      ```dockerfile
+      ```wrapp
       FROBNICATE
       ```
 
-      ```dockerfile
+      ```wrapp
       RUN true
       ```
       """
@@ -216,13 +216,13 @@ import WrappaWine
   @Test func anExampleMarkerNamesTheFileItQuotes() {
     let text = """
       <!-- example: examples/a/app.wap -->
-      ```dockerfile
+      ```wrapp
       RUN true
       ```
 
       Some text.
 
-      ```dockerfile
+      ```wrapp
       RUN false
       ```
       """

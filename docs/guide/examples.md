@@ -13,7 +13,7 @@ only macOS's own programs and downloads nothing. It's the app
 [Tutorial: your first app](start/first-app.md) builds.
 
 <!-- example: examples/stay-awake/app.wap -->
-```dockerfile
+```wrapp
 # Stay Awake: a shell script as a Mac app.
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 
@@ -35,7 +35,7 @@ downloads ScummVM and the game, and keeps the person's saved games in a
 store, outside the app. Its icon is a file beside the `.wap` file.
 
 <!-- example: examples/beneath-a-steel-sky/app.wap -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
@@ -76,7 +76,7 @@ saved sessions, which PuTTY keeps in the Windows registry, are kept in a
 store so a rebuild keeps them. Its icon is a file beside the `.wap` file.
 
 <!-- example: examples/putty/app.wap -->
-```dockerfile
+```wrapp
 # PuTTY, the Windows SSH and telnet client, as a Mac app through the wine module.
 # PuTTY's .exe needs no installer, so the build only makes a prefix and adds it;
 # its saved sessions and host keys live in the registry, kept in a store between
@@ -116,7 +116,7 @@ mounted over the game's drive, so what the game writes, such as its saved
 games, is kept outside the app.
 
 <!-- example: examples/dosbox-staging/app.wap -->
-```dockerfile
+```wrapp
 # A DOS game you own, in DOSBox Staging.
 APP --name="DOS Game" --default-id=com.example.dos-game
 
@@ -168,7 +168,7 @@ a [store](../wrapp/stores.md), and the first launch copies OpenGFX into it,
 where OpenTTD reads base graphics.
 
 <!-- example: examples/openttd/app.wap -->
-```dockerfile
+```wrapp
 # OpenTTD, the open-source transport game, with OpenGFX, its free base graphics.
 APP --name=OpenTTD --default-id=com.example.openttd
 
@@ -210,7 +210,7 @@ under wrappa's Wine builds isn't checked. For the steps, see
 [Install a Windows program from its installer or discs](how-to/windows-installer.md).
 
 <!-- example: examples/notepad-plus-plus/app.wap -->
-```dockerfile
+```wrapp
 # Notepad++, the Windows text editor, installed by its own installer, as a Mac
 # app through the wine module. Its settings folder is kept in a store between
 # launches and rebuilds.

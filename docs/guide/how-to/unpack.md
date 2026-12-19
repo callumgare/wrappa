@@ -12,7 +12,7 @@ already ([Download a file safely](download-safely.md)).
 Add `--unpack`, and give a folder as the destination. All of the archive is
 unpacked into it:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
     --unpack \
     "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
@@ -30,7 +30,7 @@ full list is in the rules for
 Give its path in the archive to `--unpack`, and the path it should have in
 the app as the destination:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
     --unpack=ScummVM.app \
     https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -47,7 +47,7 @@ If the image asks you to accept a licence agreement when it opens, add
 `--accept-license`. Nobody is there to click Agree during a build, so
 without it the step fails, and its error names the option:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
     --accept-license --unpack=ScummVM.app \
     https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -65,7 +65,7 @@ Write an `--unpack` for each level. Every `--unpack` except the last names
 the file inside that the next one unpacks. This takes a `.tar` out of a
 zip, then unpacks all of the `.tar`:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 \
     --unpack=opengfx-7.1.tar --unpack \
     https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
@@ -93,7 +93,7 @@ The gallery's Beneath a Steel Sky takes ScummVM's app out of its disk
 image, and unpacks the game's zip:
 
 <!-- example: examples/beneath-a-steel-sky/app.wap -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \

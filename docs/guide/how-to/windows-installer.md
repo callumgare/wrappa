@@ -15,7 +15,7 @@ for you ([Wine in the app](../../modules/wine.md#wine-in-the-app)). Pick
 one from [Versions and their features](../../modules/wine.md#versions-and-their-features).
 Then make a prefix, the folder Wine treats as a Windows PC:
 
-```dockerfile
+```wrapp
 USE wine
 
 STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
@@ -30,7 +30,7 @@ that makes it install without questions. Notepad++'s installer takes `/S`.
 For another program, look in its own documentation for a "silent" or
 "unattended" option.
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
     https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
     "C:\setup\npp-installer.exe"
@@ -51,7 +51,7 @@ the build that copy as an [input](../../wrapp/input.md). Declare one
 If you copied the disc to a folder, lend it to the installer as drive
 `D:` for that one step. Nothing from the disc is kept in the app:
 
-```dockerfile
+```wrapp
 INPUT disc --kind=host-relative-path
 
 RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc} \
@@ -62,7 +62,7 @@ If you have a disc image (`.iso`) instead, unpack it into the prefix and
 make it a drive. Do this too when the program reads its disc each time it
 runs, as the drive is then kept in the app:
 
-```dockerfile
+```wrapp
 INPUT disc --kind=host-relative-path
 
 ADD --unpack ${input.disc} "C:\discs\disc-1"
@@ -104,7 +104,7 @@ earlier, or to remove a prefix you needed only to install, see
 
 ## The whole file
 
-```dockerfile
+```wrapp
 # Notepad++, installed by its own installer, as a Mac app.
 USE wine
 

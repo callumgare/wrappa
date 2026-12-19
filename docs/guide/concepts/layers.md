@@ -32,7 +32,7 @@ download's checksum all count as changes.
 
 That's why it pays to put what changes least at the top:
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, ordered so that what changes least comes first.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 STORE settings --key=com.example.beneath-a-steel-sky.settings
@@ -97,7 +97,7 @@ An `ADD` of a URL with no checksum never goes in the download cache, and a
 build refuses it unless you allow it:
 
 <!-- expect: request-not-allowed -->
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 ADD --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" Resources/
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect

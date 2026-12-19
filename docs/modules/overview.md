@@ -8,7 +8,7 @@ common install) without copying them. The Wrapp language itself is
 
 A module that sets up ScummVM, which several games can share:
 
-```dockerfile
+```wrapp
 # modules/scummvm.wap
 STORE saves --key=org.scummvm.saves
 CONST games = "Resources/games"
@@ -30,7 +30,7 @@ END
 A game's `.wap` file imports it, builds from its stage and uses its
 instruction:
 
-```dockerfile
+```wrapp
 # app.wap
 USE ./modules/scummvm.wap
 
@@ -45,7 +45,7 @@ END
 
 ## Importing
 
-```dockerfile
+```wrapp
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
 USE <core module> [--<param>=<value>]… [AS <name>]
@@ -156,7 +156,7 @@ What a module defines is named `<module>::<name>`:
 
 ## Its params
 
-```dockerfile
+```wrapp
 # modules/platform.wap
 PARAM account --default=default
 STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
@@ -200,7 +200,7 @@ USE ./modules/platform.wap --account=${input.account} AS platform
 
 ## Its stores
 
-```dockerfile
+```wrapp
 STORE saves --key=org.scummvm.saves
 ```
 
@@ -263,13 +263,13 @@ It's for a module made of several files: one `.wap` file that a person imports,
 which imports the rest `DIRECTLY`. The module can lay its own files out however
 suits it, and whoever uses it still writes one name:
 
-```dockerfile
+```wrapp
 # modules/scummvm/scummvm.wap, the file people import
 USE ./engine.wap DIRECTLY
 USE ./games.wap DIRECTLY
 ```
 
-```dockerfile
+```wrapp
 # app.wap
 USE ./modules/scummvm/scummvm.wap  # its things are scummvm::engine, scummvm::add-game
 ```

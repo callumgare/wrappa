@@ -1345,7 +1345,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 
 ### A code instruction
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION install-fonts tools/install-fonts
 
 STAGE game FROM install
@@ -1408,7 +1408,7 @@ Used where it can't be:
 
 ### A path scheme that resolves from a state
 
-```dockerfile
+```wrapp
 USE wine
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
@@ -1449,12 +1449,12 @@ A drive it doesn't have:
 
 ### A command runner
 
-```dockerfile
+```wrapp
 # Part of a module for Wine
 REGISTER COMMAND-RUNNER --match=^wine\s tools/wine-runner
 ```
 
-```dockerfile
+```wrapp
 RUN wine "C:\setup.exe" /S
 RUN --uses=osascript wine --until-window "C:\Program Files\PuTTY\putty.exe"
 ```
@@ -1488,7 +1488,7 @@ is work of its own:
 
 ### A path scheme that downloads
 
-```dockerfile
+```wrapp
 REGISTER PATH-SCHEME ftp tools/ftp
 ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
 ```
@@ -1537,7 +1537,7 @@ The archive is only there once the build has downloaded it, so `match` and
 A launch-only instruction that fits the game's resolution to the display
 the app is opened on:
 
-```dockerfile
+```wrapp
 STORE settings
 REGISTER INSTRUCTION fit-resolution tools/fit-resolution
 

@@ -124,7 +124,7 @@ folder it starts in, would write into the app. Keep its files in a store,
 and pass the store's folder in a `LAUNCH` block, as the Beneath a Steel Sky
 example does:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 LAUNCH
   RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \

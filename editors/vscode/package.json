@@ -46,6 +46,16 @@
         "language": "wrapp",
         "scopeName": "source.wrapp",
         "path": "./dist/wrapp.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.wrapp.codeblock",
+        "path": "./dist/wrapp-markdown.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.wrapp": "wrapp"
+        }
       }
     ],
     "configuration": {

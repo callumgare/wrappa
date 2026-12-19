@@ -11,8 +11,9 @@ editor without wrappa installed) a TextMate grammar colours it instead.
 | `wrappa build --progress tty` | wrappa | |
 | A code editor with [`wrappa lsp`](#the-language-server) (VS Code's extension starts it) | wrappa | As you type, and fully on opening and saving |
 | VS Code without `wrappa`, other code editors that read TextMate grammars | [The grammar](#the-grammar) | |
+| A `wrapp` block in Markdown, in VS Code with the extension | The grammar | |
 | This site's examples | The grammar | |
-| GitHub | As a Dockerfile, for now ([GitHub](#github)) | |
+| GitHub | `.wap` files as a Dockerfile, for now ([GitHub](#github)) | |
 
 ## What's highlighted
 
@@ -104,6 +105,8 @@ shown, as you write it.
   when you pick the language for it (*Change Language Mode*, *Wrapp*); its
   full check then warns that it doesn't end `.wap` (`not-a-wap-file`), as
   `wrappa lint` does.
+- **In Markdown**, a block fenced as `wrapp` is coloured with the grammar
+  in the editor. The Markdown preview doesn't colour it.
 - **Finding `wrappa`.** The setting `wrappa.path` names the `wrappa` to
   start; without it, the one on the `PATH`. Without either, files are
   coloured by the grammar alone, and the extension says once how to install
@@ -157,16 +160,17 @@ someone else's `.wap` file never runs its programs
 ## This site
 
 The site's examples are coloured by the grammar as the site is built. An
-example in the docs is fenced as `dockerfile`, which the site colours as
-Wrapp (and GitHub, reading the docs in the repository, as a Dockerfile). The
-home page's `.wap` files are coloured by the grammar too.
+example in the docs is fenced as `wrapp`. The home page's `.wap` files are
+coloured by the grammar too.
 
 ## GitHub
 
 GitHub colours a language its own grammar library, Linguist, knows, and
 takes a new one once enough repositories use it. Until then, this
 repository's `.gitattributes` has GitHub colour `.wap` files as Dockerfiles,
-which they resemble, and leave them out of its language statistics.
+which they resemble, and leave them out of its language statistics. A
+`wrapp` block in Markdown, such as the docs' examples read in the
+repository, isn't coloured there.
 
 ## In the terminal
 

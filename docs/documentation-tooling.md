@@ -107,7 +107,7 @@ handler now and then killed before it answers `hello`:
 - **The dump-help JSON's shape** is kept as a snapshot
   (`cli/Tests/GenCLIDocsTests/dump-help-shape.json`), so an ArgumentParser
   update that changes it shows.
-- **Doc examples are tested**: every fenced `dockerfile` block in `docs/*.md` is
+- **Doc examples are tested**: every fenced `wrapp` block in `docs/*.md` is
   extracted and run through the parser (`DocExampleTests`). A block marked `<!-- lint-clean -->`
   must also lint clean. A block marked `<!-- expect: <check-id> -->` shows a
   mistake: it isn't parsed alone, and `lint` must report that check in it, so
@@ -132,7 +132,8 @@ handler now and then killed before it answers `hello`:
   stale; when it is, the failure names the cases. `Scripts/check-grammar`, which needs Node
   and so is a CI job of its own, checks that the grammar's JSON is built
   from its YAML, runs its assertion files (`editors/grammar/tests/*.wap`),
-  compares its scopes with those spans, and builds the VS Code extension.
+  compares its scopes with those spans, checks that its Markdown injection
+  colours a `wrapp` block and nothing else, and builds the VS Code extension.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
   shows which tests depend on it. A library's contract that only a caller of
@@ -257,8 +258,7 @@ Node (22 or later) and Xcode's toolchain:
 6. `astro build`, with Starlight's search index (Pagefind). Examples are
    coloured by Wrapp's TextMate grammar
    (`editors/grammar/wrapp.tmLanguage.json`), which the site's Expressive
-   Code is given as a language, with `dockerfile`, the docs' fence, an alias
-   of it.
+   Code is given as the language `wrapp`, the docs' fence.
 7. `website/scripts/check-links.mjs` checks the result
    ([Keeping it current](#keeping-it-current)).
 

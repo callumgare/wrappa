@@ -129,7 +129,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 `stage://<stage>/<path>` is a file or folder in another stage's tree,
 which nothing registers:
 
-```dockerfile
+```wrapp
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine
 ADD stage://wine::macfixes-11.23-build4/SharedSupport/wine SharedSupport/wine      # a module's stage
 RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
@@ -157,7 +157,7 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 `store://<store>/<path>` is a file or folder in a
 [store](../glossary.md#store)'s folder, which nothing registers:
 
-```dockerfile
+```wrapp
 ADD store://defaults/scummvm.ini Resources/scummvm.ini    # a cache store's file
 RUN --mount=type=store,source=store://sign-in/config,target=config ./sign-in.sh
 LAUNCH

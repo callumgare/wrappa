@@ -4,7 +4,7 @@ States and signals let a `.wap` file report its progress, and react to what
 happens while it runs: a progress bar for a long installer, or a build that
 fails at once when an installer is stuck, in place of waiting forever.
 
-```dockerfile
+```wrapp
 SIGNAL copying
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
@@ -45,7 +45,7 @@ state, a [handle](../glossary.md#handle) written by its name
 `${state.<name>}` ([value-expressions.md](value-expressions.md)), and changed
 by [`SET`](instructions.md#set).
 
-```dockerfile
+```wrapp
 STATE phase = "starting"
 SET phase = "installing"
 RUN echo ${state.phase}      # "installing"
@@ -66,7 +66,7 @@ RUN echo ${state.phase}      # "installing"
   shared one. Which is meant is written down, not implied by where the stage
   sits.
 
-  ```dockerfile
+  ```wrapp
   STATE arch = "x86_64"
 
   STAGE prefix32
@@ -180,7 +180,7 @@ of the Swift API reads. The events and their JSON are in
 - **Nothing follows a signal when the app runs.** A launch's signals are its
   own.
 
-```dockerfile
+```wrapp
 SIGNAL install-phase
   ON MANUAL TRIGGER
   FIELD name --kind=text
@@ -211,7 +211,7 @@ whatever a step reads is the same in every build of that target.
   level as it stands at the step that needs it
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 
-  ```dockerfile
+  ```wrapp
   STATE foo = "top level"
   STAGE base
     SET foo = "base"
@@ -325,7 +325,7 @@ trigger as it ends.
 listen to it, a step can arm it, or a module can export it, and declares the
 parameters it's given, as a function does, and the fields of its data:
 
-```dockerfile
+```wrapp
 SIGNAL copying
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
@@ -477,7 +477,7 @@ as its work sends them. A `QUIET` has none. Each is a value
 - **Data from several signals is brought together in states**, at launch:
   an `ON` for each sets a state, and another reads them.
 
-```dockerfile
+```wrapp
 ON SIGNAL copying
   TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
 END
@@ -490,7 +490,7 @@ triggers once that long, a [duration](types.md#text-with-a-meaning), passes
 with no trigger of any of the signals it names: a step that has stopped
 making progress, by whatever its signals say progress is.
 
-```dockerfile
+```wrapp
 SIGNAL log-line ON LOG "drive_c/setup.log" MATCHES "."
 SIGNAL growing ON GROWS "drive_c/Program Files/PuTTY"
 SIGNAL stuck ON QUIET log-line growing --for=10m
@@ -521,7 +521,7 @@ can report its own progress while its work runs (a download's bytes, a
 file it's unpacking), with signals of its own, which it declares when it's
 planned and triggers while its step runs.
 
-```dockerfile
+```wrapp
 USE ./modules/steam.wap
 ON SIGNAL steam::download
   TRIGGER progress --done=${steam::signal.download.received} --total=${steam::signal.download.total}
@@ -572,7 +572,7 @@ An `ON` hears triggers from its line on, so it has to be reached before the
 process it watches starts. The signal is declared, then listened to, then
 armed with the process by the statement that runs it:
 
-```dockerfile
+```wrapp
 SIGNAL copying
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
@@ -661,7 +661,7 @@ an unnamed signal with no parameters, armed from its line
     ([Its signals](#its-signals)). This is how a `.wap` file publishes a state
     it wants followed:
 
-    ```dockerfile
+    ```wrapp
     ON STATE CHANGE phase
       TRIGGER phase-changed --name=${state.phase}
     END

@@ -1,0 +1,29 @@
+{
+  "$comment": "Colours a Markdown block fenced as `wrapp` with Wrapp's grammar, injected into VS Code's Markdown grammar (docs/language-support.md § \"VS Code\"). Its fence rule is the one VS Code's Markdown grammar uses for the languages it knows: the inner rule begins at the opening fence's end, so the block's first line is Wrapp's, and its `while` ends every rule Wrapp's grammar left open at the closing fence.",
+  "scopeName": "markdown.wrapp.codeblock",
+  "injectionSelector": "L:text.html.markdown",
+  "patterns": [{ "include": "#fenced-code-block-wrapp" }],
+  "repository": {
+    "fenced-code-block-wrapp": {
+      "begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(wrapp)((\\s+|:|,|\\{|\\?)[^`~]*)?$)",
+      "beginCaptures": {
+        "3": { "name": "punctuation.definition.markdown" },
+        "4": { "name": "fenced_code.block.language.markdown" },
+        "5": { "name": "fenced_code.block.language.attributes.markdown" }
+      },
+      "end": "(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$",
+      "endCaptures": {
+        "3": { "name": "punctuation.definition.markdown" }
+      },
+      "name": "markup.fenced_code.block.markdown",
+      "patterns": [
+        {
+          "begin": "(^|\\G)(\\s*)(.*)",
+          "while": "(^|\\G)(?!\\s*([`~]{3,})\\s*$)",
+          "contentName": "meta.embedded.block.wrapp",
+          "patterns": [{ "include": "source.wrapp" }]
+        }
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@ What a build makes that the next build would make the same is kept as a
 [step](../glossary.md#step), with its key, when it was made and last used, and its size.
 The next build restores the layer instead of running those steps again.
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, ordered so that what changes least comes first.
 LAYER-HINT                                         # one layer after both downloads
   ADD --checksum=sha256:5614… --unpack=ScummVM.app \

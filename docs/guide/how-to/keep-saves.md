@@ -9,7 +9,7 @@ instead: a named folder on the Mac that the app reaches when it's opened.
 
 Add a `STORE` statement for each folder the program needs, with a `--key`:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 STORE settings --key=com.example.beneath-a-steel-sky.settings
 ```
@@ -25,7 +25,7 @@ Write the launch as a `LAUNCH` block, and give the program the store's
 folder as `${store.<name>}`. It's an absolute path on the Mac the app is
 opened on:
 
-```dockerfile
+```wrapp
 LAUNCH
   RUN Resources/ScummVM.app/Contents/MacOS/scummvm \
       --config="${store.settings}/scummvm.ini" --savepath="${store.saves}" \
@@ -50,7 +50,7 @@ If the program expects a settings file to be there, copy one in from the
 app the first time it's opened. The build puts the default in the app, and
 the launch copies it only when the store doesn't have one yet:
 
-```dockerfile
+```wrapp
 STORE settings --key=com.example.dosbox-staging.settings
 
 LAUNCH
@@ -73,7 +73,7 @@ app.wap:3:1: error[kept-store-in-build]: saves is a kept store, which a build ne
 Beneath a Steel Sky in ScummVM, with its saves and ScummVM's settings each
 in a store:
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, with its saves and settings kept outside the app.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
@@ -102,7 +102,7 @@ Apps share a store only when each declares it with `--shared-by=key` and the
 same key. For two ScummVM games that keep their saves in one folder, write
 this in both `.wap` files:
 
-```dockerfile
+```wrapp
 STORE saves --shared-by=key --key=com.example.scummvm-games.saves
 ```
 

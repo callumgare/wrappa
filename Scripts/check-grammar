@@ -2,7 +2,8 @@
 # Checks Wrapp's TextMate grammar and builds the VS Code extension
 # (docs/documentation-tooling.md § "Keeping it current"): the grammar's JSON
 # is the one its YAML builds, its assertion files (editors/grammar/tests/*.wap) pass, and
-# its scopes agree with wrappa's own spans (editors/grammar/tests/expected-spans.json);
+# its scopes agree with wrappa's own spans (editors/grammar/tests/expected-spans.json),
+# and its Markdown injection colours a `wrapp` block (editors/grammar/tests/markdown-injection.mjs);
 # then the extension is type-checked and built. Needs Node (22 or later) alone, not
 # Xcode: a CI job of its own, on Linux.
 #

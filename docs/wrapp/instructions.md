@@ -95,11 +95,11 @@ its `UNTIL <condition>` instead.
 Puts a file or folder in the app: from beside the `.wap` file, from another
 stage, from the Mac or an input, or from a download, which it can unpack.
 
-```dockerfile
+```wrapp
 ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]]… [--accept-license] [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
 ```
 
-```dockerfile
+```wrapp
 ADD stay-awake.sh MacOS/stay-awake.sh                 # a file beside the .wap file
 ADD ${input.installer} Resources/installer.exe        # a file given as an input
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine  # a folder from another stage
@@ -351,11 +351,11 @@ Says what the app is: its bundle id, its name, its icon and its
 entitlements. It runs nothing: the build writes its values into the app's
 `Info.plist` after the last step.
 
-```dockerfile
+```wrapp
 APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]… [--executable=<path> [--store=<store>]…]
 ```
 
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 APP --icon=Resources/scummvm.icns                # an icon already in the app
 APP --icon=/Users/me/icons/putty.icns \
@@ -543,11 +543,11 @@ APP --executable=MacOS/my-launcher \
 Leaves the loop around it, [`FOR`](#for), [`REPEAT`](#repeat) or
 [`WHILE`](#while), going on from the statement after the loop's end.
 
-```dockerfile
+```wrapp
 BREAK
 ```
 
-```dockerfile
+```wrapp
 LAUNCH
   WHILE true
     TRY
@@ -583,11 +583,11 @@ expression. It can't be set, or declared again by a stage that already has
 it ([Values](value-expressions.md),
 [Inherited scope](blocks-and-scope.md#inherited-scope)).
 
-```dockerfile
+```wrapp
 CONST <name> [--kind=<kind>…] = <expression>
 ```
 
-```dockerfile
+```wrapp
 CONST games = "Resources/games"
 CONST sizes = [640, 800, 1024]
 CONST no-icon --kind=text = null        # null has no kind of its own
@@ -620,13 +620,13 @@ Changes settings in a file: keys in an `.ini` file or a property list, or
 what a module's editor edits, such as Windows' registry with the wine
 module.
 
-```dockerfile
+```wrapp
 EDIT <file, folder or glob> --ini=<section>.<key>=<value>… [--keys-must-exist] [--create]
 EDIT <file> --plist=<key>[:<type>]=<value>… [--create]
 EDIT [<target>] --<editor option>=<value>… [--create]
 ```
 
-```dockerfile
+```wrapp
 EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true --ini=cpu.cycles=max
 EDIT Resources/scummvm.ini --ini=scummvm.language=en  # the [scummvm] section's language key
 EDIT Resources/configs/ --ini=sdl.fullscreen=false    # every .ini directly in the folder
@@ -730,7 +730,7 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
   as the app is never written to once built
   ([The block form](#the-block-form)):
 
-  ```dockerfile
+  ```wrapp
   STORE settings --key=com.example.dosbox.settings
   LAUNCH
     RUN [ -e "${store.settings}/dosbox.conf" ] || cp Resources/dosbox.conf "${store.settings}/dosbox.conf"
@@ -837,13 +837,13 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
 Runs its body once for each item of `<list>`, in order, with the item read
 as `${const.<name>}`.
 
-```dockerfile
+```wrapp
 FOR <name> IN <list>
   …
 END
 ```
 
-```dockerfile
+```wrapp
 FOR patch IN input.patches
   ADD patches/${const.patch}.diff Resources/game/patches/   # one ADD per patch given
 END
@@ -878,7 +878,7 @@ END
 Runs a branch only when its condition holds: in a build, steps for some
 builds only; in a launch, decided when the app reaches it.
 
-```dockerfile
+```wrapp
 IF <condition>
   …
 ELSE IF <condition>
@@ -888,7 +888,7 @@ ELSE
 END
 ```
 
-```dockerfile
+```wrapp
 IF platform.arch == "arm64"
   ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-arm64.tar.xz SharedSupport/
 END
@@ -935,11 +935,11 @@ Declares an input, a value from outside read as `${input.<name>}` below it
 ([Inputs](input.md)). It has inherited scope. A custom instruction's
 parameters are `PARAM`s, not inputs ([PARAM](#param)).
 
-```dockerfile
+```wrapp
 INPUT <name> [--kind=<kind>…] [--default=<value>]
 ```
 
-```dockerfile
+```wrapp
 INPUT installer --kind=host-relative-path    # wrappa build … --input installer=~/Downloads/putty.msi
 INPUT fullscreen --kind=bool --default=false
 ADD ${input.installer} Resources/installer.msi
@@ -968,17 +968,17 @@ ADD ${input.installer} Resources/installer.msi
 Says what the app does when someone opens it: start one program, or, as a
 block, run steps.
 
-```dockerfile
+```wrapp
 LAUNCH <program> [<argument>…]
 ```
 
-```dockerfile
+```wrapp
 LAUNCH
   <steps>
 END
 ```
 
-```dockerfile
+```wrapp
 LAUNCH MacOS/stay-awake.sh                       # a program in the app
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/games/bass --auto-detect
 LAUNCH /usr/bin/open -e Resources/readme.txt     # a program of the Mac's
@@ -1039,7 +1039,7 @@ END
   command can, passes it a store's folder, or starts it there
   ([The block form](#the-block-form)):
 
-  ```dockerfile
+  ```wrapp
   STORE data
   LAUNCH
     RUN cd ${store.data} && exec "$$OLDPWD/Resources/game/start.sh"   # writes ./saves/ in the store
@@ -1082,7 +1082,7 @@ END
 Written as a block, `LAUNCH` runs steps when the app is opened, in place of
 one program:
 
-```dockerfile
+```wrapp
 STORE settings
 
 LAUNCH
@@ -1151,7 +1151,7 @@ in the app, the first time only.
   stage's end
   ([processes-and-mounts.md](processes-and-mounts.md#what-ends-them)).
 
-  ```dockerfile
+  ```wrapp
   STATE mode = "a"
   STAGE base
     LAUNCH
@@ -1232,13 +1232,13 @@ that are better cached together, such as one that removes what an earlier
 one made, so the file is never in a layer, as a Dockerfile would chain them
 with `&&` in one `RUN`.
 
-```dockerfile
+```wrapp
 LAYER-HINT
   <steps>
 END
 ```
 
-```dockerfile
+```wrapp
 LAYER-HINT
   ADD --checksum=sha256:9a1f… --unpack https://example.com/sdk.tar.xz Resources/sdk/
   RUN Resources/sdk/install.sh Resources/engine
@@ -1264,11 +1264,11 @@ store shared by `key` can't name one shared by `app-bundle-id`: it fails
 the plan, and `lint`, as every app's declaration shares the store's one
 link to its lock.
 
-```dockerfile
+```wrapp
 LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]
 ```
 
-```dockerfile
+```wrapp
 LOCK prefix                                 # one user at a time, for both stores
 STORE prefix-data --exclusive=prefix
 STORE settings --exclusive=prefix
@@ -1290,12 +1290,12 @@ Places a mount in the tree until its [`UNMOUNT`](#unmount), reachable by what
 runs while it's in place, as a `RUN`'s `--mount` is for its step
 ([processes-and-mounts.md](processes-and-mounts.md)).
 
-```dockerfile
+```wrapp
 MOUNT type=<type>,<settings> [AS <name>]
 MOUNT = <object> [AS <name>]
 ```
 
-```dockerfile
+```wrapp
 MOUNT type=bind,source=installer,target=installer AS installer   # a folder beside the .wap file
 RUN installer/setup.sh --prefix=Resources/engine
 RUN installer/setup.sh --verify Resources/engine
@@ -1305,7 +1305,7 @@ UNMOUNT installer                     # gone before the build's end, so never in
 With the wine module, a mount and a server can each end at a statement of
 their own:
 
-```dockerfile
+```wrapp
 USE wine      # its command runner runs `wine C:\…`
 MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
 START wineserver --foreground --persistent AS wineserver
@@ -1355,7 +1355,7 @@ Runs its body each time what it names is
 signal, a state changing, a condition becoming true, or something a watcher
 watches for, such as a line in a log.
 
-```dockerfile
+```wrapp
 ON SIGNAL <signal> [--when=<condition>] [--latest]
   …
 END
@@ -1385,7 +1385,7 @@ END
 | `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](#if) takes one: `ON CONDITION state.copied == state.total` |
 | a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
-```dockerfile
+```wrapp
 SIGNAL installed
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" CONTAINS "Installation complete"
@@ -1436,7 +1436,7 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   its statement to the end of the whole build. This is how a build reports its progress, and how a
   `.wap` file publishes a state it wants followed:
 
-  ```dockerfile
+  ```wrapp
   SIGNAL progress
     ON MANUAL TRIGGER
     FIELD percent --kind=number
@@ -1494,7 +1494,7 @@ the finished tree, before the app is signed: clean-up that has to come
 last, and what packs up what earlier steps made, such as a Wine prefix
 packed into a disk image.
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION make-prefix
   RUN ./make-prefix.sh
   ON BUILD END
@@ -1604,7 +1604,7 @@ END
 Defines a custom instruction, used like any other: a name for steps a
 `.wap` file repeats.
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION <name>
   [PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]]…
   <statements>
@@ -1622,7 +1622,7 @@ and call instructions: a **code instruction** ([extensions/executable-handlers.m
 What a `.wap` file repeats in several stages it writes once: a `CONST` for a
 path (the program, which each `LAUNCH` names), and a custom instruction for steps.
 
-```dockerfile
+```wrapp
 # What the app has whichever stage it's built from
 REGISTER INSTRUCTION pre-install-setup
   ADD assets/putty.icns Resources/putty.icns
@@ -1725,13 +1725,13 @@ ADD-GAME --checksum=sha256:5320… \
 
 Declares a kind of its own, a record made of [`FIELD`](#field)s.
 
-```dockerfile
+```wrapp
 REGISTER KIND <name>
   [FIELD <name> [--kind=<kind>…] [--default=<value>]]…
 END
 ```
 
-```dockerfile
+```wrapp
 # A module's kind, for a Wine session it hands its callers
 REGISTER KIND session
   FIELD prefix --kind=app-relative-path
@@ -1770,13 +1770,13 @@ A value of it is an object with those fields, each of its own kind.
 Runs its body, then again until `<condition>` holds, checked after each
 pass, so the body runs at least once.
 
-```dockerfile
+```wrapp
 REPEAT
   …
 UNTIL <condition>
 ```
 
-```dockerfile
+```wrapp
 LAUNCH
   STATE attempt = 0
   STATE launched = false
@@ -1817,12 +1817,12 @@ The handle a custom instruction gives the statement that uses it, which
 names it with `AS`. It's how something to reuse is defined: a module's
 "busy" signal, a started server.
 
-```dockerfile
+```wrapp
 RETURN [--kind=<kind>] <handle>
 RETURN [--kind=<kind>] <a use that makes one>
 ```
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER INSTRUCTION busy-signal
   PARAM idle-after --option --kind=duration --default=10s
@@ -1842,7 +1842,7 @@ REGISTER INSTRUCTION server
 END
 ```
 
-```dockerfile
+```wrapp
 WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy
 WINE::BUSY-SIGNAL AS patcher-busy
 SERVER AS api
@@ -1966,11 +1966,11 @@ SERVER AS api
 Runs a shell command, sandboxed, as a Dockerfile's `RUN` does: what it
 changes in the app is kept, and a step that exits non-zero fails the build.
 
-```dockerfile
+```wrapp
 RUN [--network=none|default] [--uses=<program>]… [--mount=…]… [--monitor-process=<signal>]… [--fail-when=<signal>]… [--done-when=<signal>]… [--timeout=<duration>] [--<runner option>[=<value>]]… <command>
 ```
 
-```dockerfile
+```wrapp
 RUN chmod +x MacOS/stay-awake.sh
 RUN mkdir -p Resources/games && cp -R Resources/bass-cd-1.2 Resources/games/bass
 RUN --network=default ./fetch-translations.sh          # a command that needs the network
@@ -2065,7 +2065,7 @@ no further into it ([syntax.md](syntax.md)).
 - **A command sets its own environment variables**, as any shell command can:
   start it with `env`, or `export` them first.
 
-  ```dockerfile
+  ```wrapp
   RUN env GAME_DIR=Resources/game LANG=C ./install.sh
   RUN export GAME_DIR=Resources/game && ./install.sh && ./patch.sh
   ```
@@ -2107,7 +2107,7 @@ no further into it ([syntax.md](syntax.md)).
   watching with `STALLED` (or `QUIET`, for progress other signals report) is given to `--fail-when`
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)):
 
-  ```dockerfile
+  ```wrapp
   STAGE install
     SIGNAL stuck ON STALLED "drive_c/Program Files/PuTTY" --for=10m
     RUN --fail-when=stuck --timeout=2h wine setup.exe
@@ -2148,7 +2148,7 @@ no further into it ([syntax.md](syntax.md)).
     setting given more than once in the word is a list in the object, and
     one given bare (`snapshot`) is `true`.
 
-    ```dockerfile
+    ```wrapp
     RUN --mount={type: "bind", source: "assets/setup, v2.iss", target: "setup.iss"} \
         wine 'C:\setup.exe' /s
     ```
@@ -2226,11 +2226,11 @@ order, in whichever stage, or for the rest of a launch. A state has one value
 along the run order, as a variable in a script does
 ([states-and-signals.md § "States"](states-and-signals.md#states)).
 
-```dockerfile
+```wrapp
 SET <name> = <expression>
 ```
 
-```dockerfile
+```wrapp
 STATE mode = "a"
 SET mode = "b"                       # every step after this one reads "b"
 
@@ -2284,7 +2284,7 @@ name and read its data as `${signal.<name>.<field>}`. Its parameters are what
 it's given when it's armed
 ([states-and-signals.md § "Declaring a signal"](states-and-signals.md#declaring-a-signal)).
 
-```dockerfile
+```wrapp
 SIGNAL <name> ON <watcher>
 
 SIGNAL <name>
@@ -2294,7 +2294,7 @@ SIGNAL <name>
 END
 ```
 
-```dockerfile
+```wrapp
 STAGE game
   # One statement: no parameters, so it's armed from here to the stage's end.
   SIGNAL stuck ON STALLED "Resources/games" --for=10m   # the folder's size hasn't changed in ten minutes
@@ -2388,13 +2388,13 @@ top level ([Blocks and scope](blocks-and-scope.md#scope-blocks)). What's
 declared in it is passed on to the stages built `FROM` it
 ([Inherited scope](blocks-and-scope.md#inherited-scope)).
 
-```dockerfile
+```wrapp
 STAGE <name> [FROM <stage or path>]
   …
 END
 ```
 
-```dockerfile
+```wrapp
 STAGE scummvm                              # starts from an empty tree
   ADD --checksum=sha256:5614… --unpack=ScummVM.app \
       https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -2501,11 +2501,11 @@ Starts a process that runs beside the statements after it, until its
 [`STOP`](#stop) or [`WAIT`](#wait)
 ([processes-and-mounts.md](processes-and-mounts.md)).
 
-```dockerfile
+```wrapp
 START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<signal>]… [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
 ```
 
-```dockerfile
+```wrapp
 START caffeinate -i AS awake        # keeps the Mac awake…
 RUN ./install-data.sh               # …while this long step runs
 STOP awake
@@ -2594,11 +2594,11 @@ A value that can change, read as `${state.<name>}` in a word, or
 [`SET`](#set) ([states-and-signals.md § "States"](states-and-signals.md#states)).
 `STATE` makes one state, a handle, as `SIGNAL` makes one signal.
 
-```dockerfile
+```wrapp
 STATE <name> [--kind=<kind>…] [= <expression>]
 ```
 
-```dockerfile
+```wrapp
 STATE attempt = 0                                # a number
 STATE renderer --one-of=metal,opengl = "metal"   # text, one of two
 STATE answer --kind=text = null                  # text or null: null says nothing, so --kind is needed
@@ -2671,11 +2671,11 @@ STATE window = {width: 800, height: 600}         # an object with exactly those 
 Stops a process [`START`](#start)ed with `AS <name>`, and waits until it has
 ended and the `ON`s watching it are done.
 
-```dockerfile
+```wrapp
 STOP <name>
 ```
 
-```dockerfile
+```wrapp
 START caffeinate -i AS awake
 RUN ./install-data.sh
 STOP awake                          # ends caffeinate; how it exits never fails the build
@@ -2706,11 +2706,11 @@ Declares a store, a folder outside the app that outlives a rebuild. A launch
 reaches it by its folder, `${store.<name>}`, and steps below it can mount it,
 unless it's kept ([Stores](stores.md)).
 
-```dockerfile
+```wrapp
 STORE <name> [--retention=keep|cache|session] [--shared-by=app-bundle-id|key] [--key=<key>] [--exclusive[=<lock>]]
 ```
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves       # kept until someone removes it
 STORE downloads --retention=cache --key=com.example.bass.downloads  # may be cleared when space is needed
 STORE scratch --retention=session                             # removed when the build or launch ends
@@ -2786,11 +2786,11 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 
 Triggers a signal by hand, handing its `ON`s its data.
 
-```dockerfile
+```wrapp
 TRIGGER <signal> [--<field>=<value>]…
 ```
 
-```dockerfile
+```wrapp
 SIGNAL phase
   ON MANUAL TRIGGER
   FIELD name --kind=text
@@ -2846,7 +2846,7 @@ RUN ./configure.sh
 Runs its body. If a step in it fails, the rest of the body is skipped and its
 `ELSE` runs, in place of the launch failing.
 
-```dockerfile
+```wrapp
 TRY
   …
 [ELSE
@@ -2854,7 +2854,7 @@ TRY
 END
 ```
 
-```dockerfile
+```wrapp
 LAUNCH
   TRY
     RUN test -e "${store.saves}/scummvm.ini"     # fails on the first launch…
@@ -2912,11 +2912,11 @@ END
 
 Removes a [`MOUNT`](#mount)'s mount from the tree, waiting for nothing.
 
-```dockerfile
+```wrapp
 UNMOUNT <name>
 ```
 
-```dockerfile
+```wrapp
 MOUNT type=bind,source=installer,target=installer AS installer   # a folder beside the .wap file
 RUN installer/install.sh
 UNMOUNT installer                   # the installer is gone from the tree
@@ -2945,12 +2945,12 @@ input's path ([modules/overview.md](../modules/overview.md)). Its path
 starts with `./`, `../` or `/` (`USE ./modules/wine.wap`); a bare
 name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing"](../modules/overview.md#importing)).
 
-```dockerfile
+```wrapp
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
 ```
 
-```dockerfile
+```wrapp
 USE wine                                      # a core module: WINE::INSTALL, wine::… stages
 USE ./modules/scummvm.wap                     # a file in the modules folder: SCUMMVM::ADD-GAME
 USE ./modules/platform.wap --account=${input.account} AS platform   # given a param, named platform::…
@@ -3023,11 +3023,11 @@ and fails as it does: a non-zero exit fails the build here. It's how a
 process's own end is part of the build. After a `WAIT` or a `STOP`, the
 process has ended, and a second of either fails the plan.
 
-```dockerfile
+```wrapp
 WAIT <name>
 ```
 
-```dockerfile
+```wrapp
 START ./build-index.sh AS indexer   # runs beside the steps below…
 RUN ./copy-artwork.sh
 WAIT indexer                        # …and must exit 0 before the build goes on
@@ -3054,13 +3054,13 @@ WAIT indexer                        # …and must exit 0 before the build goes o
 Runs its body while `<condition>` holds, checked before each pass, so the
 body may not run at all.
 
-```dockerfile
+```wrapp
 WHILE <condition>
   …
 END
 ```
 
-```dockerfile
+```wrapp
 LAUNCH
   STATE tries = 0
   WHILE state.tries < 3
@@ -3101,7 +3101,7 @@ everywhere.
 
 ### PARAM
 
-```dockerfile
+```wrapp
 PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]
 ```
 
@@ -3118,7 +3118,7 @@ It works the same in each; a signal's arguments are given by what arms it
 ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)),
 and a module's by its `USE` ([USE](#use)).
 
-```dockerfile
+```wrapp
 REGISTER INSTRUCTION add-icon
   PARAM file
   PARAM name --option --default=app
@@ -3184,7 +3184,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   (`IF param.pack`)
   ([types.md § "Booleans given bare"](types.md#booleans-given-bare)).
 
-  ```dockerfile
+  ```wrapp
   REGISTER INSTRUCTION prefix
     PARAM create --option --kind=bool
     PARAM pack --option --kind=bool
@@ -3230,7 +3230,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
 
 ### FIELD
 
-```dockerfile
+```wrapp
 FIELD <name> [--kind=<kind>…] [--default=<value>]
 ```
 

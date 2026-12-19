@@ -12,7 +12,7 @@ Put what every app shares in stages, and the steps each app repeats in
 instructions:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # modules/scummvm.wap: ScummVM, and a way to add a game to it.
 PARAM games --default=Resources/games
 
@@ -45,7 +45,7 @@ In the app's `.wap` file, import the module by its path, give its params,
 and build `FROM` its stage. The module's things are named with its file's
 name in front, `scummvm::`:
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky, built from the scummvm module's engine stage.
 USE ./modules/scummvm.wap --games=Resources/games
 
@@ -91,7 +91,7 @@ wrappa hash modules/scummvm.wap
 sha256:9b79e5304997d78ecfe26df2e18418eb25d9d3952035ed40a2adf7b03e1fd9a0
 ```
 
-```dockerfile
+```wrapp
 USE --checksum=sha256:9b79e5304997d78ecfe26df2e18418eb25d9d3952035ed40a2adf7b03e1fd9a0 \
     ./modules/scummvm.wap --games=Resources/games
 ```

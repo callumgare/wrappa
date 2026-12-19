@@ -285,7 +285,7 @@ but does record its stores, in the app's `launch.json`, whose `launch` is
 then `null` ([building/planning.md](building/planning.md)): those the
 build uses, and those the `.wap` file names with `APP --store`.
 
-```dockerfile
+```wrapp
 APP --executable=MacOS/my-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```

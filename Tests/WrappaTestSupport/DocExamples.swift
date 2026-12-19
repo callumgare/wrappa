@@ -1,6 +1,6 @@
 import Foundation
 
-/// The fenced `dockerfile` blocks of the docs, which are `.wap` files or parts of one.
+/// The fenced `wrapp` blocks of the docs, which are `.wap` files or parts of one.
 public enum DocExamples {
   public struct Block: Sendable {
     /// The doc, under `docs/`.
@@ -64,7 +64,7 @@ public enum DocExamples {
         index += 1
         continue
       }
-      if trimmed.hasPrefix("```"), trimmed != "```dockerfile" {
+      if trimmed.hasPrefix("```"), trimmed != "```wrapp" {
         otherFence = true
       } else if line.hasPrefix("#"), let space = line.firstIndex(of: " "),
         line[..<space].allSatisfy({ $0 == "#" })
@@ -86,7 +86,7 @@ public enum DocExamples {
         example = String(trimmed.dropFirst("<!-- example: ".count).dropLast(" -->".count))
       } else if trimmed.hasPrefix("<!-- expect: "), trimmed.hasSuffix(" -->") {
         expect = String(trimmed.dropFirst("<!-- expect: ".count).dropLast(" -->".count))
-      } else if trimmed == "```dockerfile" {
+      } else if trimmed == "```wrapp" {
         // A block in a list item is indented as the item is.
         let indent = line.prefix { $0 == " " }.count
         let first = index + 2

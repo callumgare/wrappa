@@ -10,7 +10,7 @@ If the installer should never take longer than some time, give its `RUN` a
 `--timeout`. Once the step has run that long, wrappa ends it and the step
 fails, whether or not it was still making progress:
 
-```dockerfile
+```wrapp
 RUN --timeout=30m wine 'C:\setup\npp-installer.exe' /S
 ```
 
@@ -23,7 +23,7 @@ A slow installer can take longer than you'd guess, so a limit on progress
 is often better than a limit on time. Watch a folder the installer fills
 with a `STALLED` signal, and give the signal to `--fail-when`:
 
-```dockerfile
+```wrapp
 SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
 RUN --fail-when=stuck wine 'C:\setup\npp-installer.exe' /S
 ```
@@ -45,7 +45,7 @@ nobody will answer. `WINE::BUSY-SIGNAL` returns a signal that triggers once
 Wine has used no CPU for a while
 ([Signals](../../modules/wine.md#signals)):
 
-```dockerfile
+```wrapp
 WINE::BUSY-SIGNAL --idle-after=1m AS waiting
 RUN --fail-when=waiting wine 'C:\setup\npp-installer.exe' /S
 ```
@@ -58,7 +58,7 @@ the step succeeds. For an installer that writes a line when it's finished,
 match that line in its output. Here `./install-data.sh` stands for your own
 installer:
 
-```dockerfile
+```wrapp
 SIGNAL finished
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" CONTAINS "Installation complete"   # the line your installer writes
@@ -74,7 +74,7 @@ RUN --done-when=finished ./install-data.sh
 Notepad++, installed by its own installer through the wine module. Its
 `RUN` combines a time limit with two signals:
 
-```dockerfile
+```wrapp
 # Notepad++, installed by its own installer, failing the build if it hangs.
 USE wine
 
@@ -105,7 +105,7 @@ END
 `--monitor-process` gives a signal the step's process. A `STALLED` signal
 takes none, as it's watching already, so giving it one is an error:
 
-```dockerfile
+```wrapp
 SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
 RUN --monitor-process=stuck wine 'C:\setup\npp-installer.exe' /S
 ```

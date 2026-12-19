@@ -9,7 +9,7 @@ A change to a step runs that step again, and every step after it, but never
 one before it. So order the steps from what changes least to what changes
 most: big downloads and installers first, your own small files last.
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:… --unpack=ScummVM.app https://… Resources/ScummVM.app   # rarely changes
 ADD scummvm.ini Resources/scummvm.ini                                           # changes often
 ```
@@ -36,7 +36,7 @@ If a command needs a downloaded file, hand it the file with a `fetch`
 mount, in place of letting the command download it. The file comes from
 the download cache, and the `RUN` needs no network:
 
-```dockerfile
+```wrapp
 RUN --mount=type=fetch,url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip,sha256=928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846,target=opengfx.zip \
     unzip -q opengfx.zip -x '__MACOSX/*' -d Resources/baseset
 ```
@@ -49,7 +49,7 @@ add `rebuild-on-contents-change=false`. Without it, the step's own writes
 change the store, and the step runs again on every build. Here `curl`
 stands in for such a program:
 
-```dockerfile
+```wrapp
 STORE downloads --retention=cache --key=com.example.openttd.downloads
 
 RUN --network=default \
@@ -87,7 +87,7 @@ A step runs again when anything in its key changes:
 
 Beneath a Steel Sky, with both downloads in one layer and your settings last:
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, ordered so that what changes least comes first.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 

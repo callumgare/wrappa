@@ -16,7 +16,7 @@ cares so much about *when* a value is known.
 This version of Stay Awake uses all three:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 INPUT keep-display-on --kind=bool --default=true
 CONST tool = "/usr/bin/caffeinate"
@@ -95,7 +95,7 @@ A constant can't change. Declare the flag with `CONST` instead of `STATE`,
 and the `SET` has nothing to change:
 
 <!-- expect: undeclared-name -->
-```dockerfile
+```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 INPUT keep-display-on --kind=bool --default=true
 CONST tool = "/usr/bin/caffeinate"

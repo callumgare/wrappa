@@ -20,7 +20,7 @@ give it the watcher `MANUAL TRIGGER`, and list the fields each trigger
 carries. Then write a `TRIGGER` wherever the build reaches a new phase:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, reporting which part it's downloading.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
@@ -60,7 +60,7 @@ Other signals have a *watcher* that finds things for you. Here a Notepad++
 install, run through the [wine module](../../modules/wine.md), watches for
 its program to appear and for the prefix to stop growing:
 
-```dockerfile
+```wrapp
 USE wine
 
 SIGNAL phase
@@ -118,7 +118,7 @@ thing every time.
 
 Setting a state from a build's `ON` fails `lint`:
 
-```dockerfile
+```wrapp
 STATE phase = "starting"
 
 STAGE game

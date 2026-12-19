@@ -22,7 +22,7 @@ a SHA-256 for the file, check that it's the same.
 
 ## 2. Add the URL with `--checksum`
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
     "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
     Resources/
@@ -62,7 +62,7 @@ If the same file can be downloaded from somewhere else, add that URL with
 `--mirror`. wrappa tries the main URL first, then each mirror in the order
 written:
 
-```dockerfile
+```wrapp
 ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
     --mirror=https://mirror.example.org/bass-cd-1.2.zip \
     "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
@@ -99,7 +99,7 @@ the network, whichever URL or `.wap` file asked for it.
 
 Beneath a Steel Sky in ScummVM, from two pinned downloads:
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, from two pinned downloads.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 

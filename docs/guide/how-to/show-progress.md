@@ -19,7 +19,7 @@ the step runs:
 
 Here unzip names each file as it unpacks Beneath a Steel Sky's data:
 
-```dockerfile
+```wrapp
 SIGNAL unpacking
   PARAM unzip --kind=process
   ON LOG "${param.unzip.output}" MATCHES "inflating: (?<file>.+)"
@@ -32,7 +32,7 @@ END
 A signal with a parameter waits until a step gives it a process. Give it
 the step's own with `--monitor-process`:
 
-```dockerfile
+```wrapp
 RUN --monitor-process=unpacking --mount=type=fetch,… unzip bass.zip -d Resources/
 ```
 
@@ -43,7 +43,7 @@ the stage, above the step. It's armed while that stage, and any stage built
 For an installer run through the wine module, watch the prefix's
 `Program Files`:
 
-```dockerfile
+```wrapp
 SIGNAL installing ON GROWS "SharedSupport/wine-prefix/drive_c/Program Files"
 ```
 
@@ -54,7 +54,7 @@ yourself. Declare a signal with the watcher `MANUAL TRIGGER`, then write a
 `TRIGGER` between steps. To pass on news from a watcher, trigger it from an
 `ON` body:
 
-```dockerfile
+```wrapp
 SIGNAL phase
   ON MANUAL TRIGGER
   FIELD name --kind=text --one-of=downloading,installing,installed
@@ -96,7 +96,7 @@ Beneath a Steel Sky in ScummVM, reporting each file as the game's zip is
 unpacked:
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # Beneath a Steel Sky in ScummVM, reporting each file as its zip is unpacked.
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 

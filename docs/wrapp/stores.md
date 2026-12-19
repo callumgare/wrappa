@@ -6,7 +6,7 @@ sign-in several apps share. A launch reads a store by its path, and build
 steps mount one, except a kept store, which a build never reaches. The
 builder never looks inside one.
 
-```dockerfile
+```wrapp
 # Beneath a Steel Sky: the person's saved games, kept outside the app.
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 
@@ -16,7 +16,7 @@ LAUNCH
 END
 ```
 
-```dockerfile
+```wrapp
 # modules/platform.wap, a game platform's module: one sign-in for every game using the same account
 PARAM account --default=default
 STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
@@ -203,7 +203,7 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 A custom instruction can return a store, which the caller names with `AS`
 ([instructions.md](instructions.md)):
 
-```dockerfile
+```wrapp
 # Part of the wine module
 REGISTER INSTRUCTION download-cache
   PARAM key --option
@@ -232,7 +232,7 @@ launch, whose target is outside the app, may take any store as its
 source (`source=store://saves`, a Wine prefix's link to the person's
 saves). Otherwise a launch reaches a store through its folder:
 
-```dockerfile
+```wrapp
 STORE saves --key=com.example.beneath-a-steel-sky.saves
 LAUNCH
   RUN Resources/ScummVM.app/Contents/MacOS/scummvm --savepath="${store.saves}" \

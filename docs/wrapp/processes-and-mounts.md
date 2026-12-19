@@ -10,7 +10,7 @@ while, such as a store or a file of the Mac's, is placed in the
 with
 [`UNMOUNT`](instructions.md#unmount).
 
-```dockerfile
+```wrapp
 USE wine      # its command runner runs `wine C:\…` (unquoted, the shell would take the `\`)
 MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
 START wineserver --foreground --persistent AS wineserver
@@ -30,7 +30,7 @@ STOP wineserver
   `UNMOUNT answers`). An unnamed one lasts until its stage's end
   ([What ends them](#what-ends-them)):
 
-  ```dockerfile
+  ```wrapp
   USE wine
   START wineserver --foreground --persistent
   RUN wine C:\setup\setup.exe /s
@@ -134,7 +134,7 @@ progress:
   it has run that long in all, progress or not, a duration such as `2h`.
   It's the command's alone ([A `RUN`'s processes](#a-runs-processes)).
 
-```dockerfile
+```wrapp
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   SIGNAL install-stalled ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
@@ -180,7 +180,7 @@ the signed app
 ([instructions.md § "The block form"](instructions.md#the-block-form)).
 A Wine prefix's links to stores, made in its attached image, are one.
 
-```dockerfile
+```wrapp
 LAUNCH
   START 'C:\Program Files (x86)\Steam\steam.exe' -silent AS steam
   RUN wine 'C:\Program Files (x86)\Steam\steamapps\common\OpenTTD\openttd.exe'

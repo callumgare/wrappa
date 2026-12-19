@@ -203,7 +203,7 @@ target is given.
   declarations; one built `FROM` a module's stage has that stage's records
   over them too, beneath its own.
 
-```dockerfile
+```wrapp
 STATE arch = "x86_64"
 IF platform.arch == "arm64"
   SET arch = "arm64"
@@ -225,7 +225,7 @@ ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: n
 - **Reading something declared below is an error `lint` reports**, whether
   or not a target is given, as the same `.wap` file can be built either way.
 
-```dockerfile
+```wrapp
 STAGE game
   RUN echo ${const.title}            # an error: built at the ADD below, before title is declared
 END
@@ -284,7 +284,7 @@ them ([wrapp/states-and-signals.md](wrapp/states-and-signals.md),
 - **Every signal has a watcher.** One triggered only by `TRIGGER` says so,
   with `ON MANUAL TRIGGER`; `TRIGGER` given any other signal is an error.
 
-```dockerfile
+```wrapp
 SIGNAL phase
   ON MANUAL TRIGGER
   FIELD name --kind=text

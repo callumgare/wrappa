@@ -13,7 +13,7 @@ The statements in its body run against that tree, and it starts empty
 unless `FROM` says otherwise.
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
 STAGE scummvm                    # starts from an empty tree
@@ -64,7 +64,7 @@ The two cases treat the top level differently:
 The top level can't build `FROM` a stage, but it can copy from one. A path
 starting `stage://<name>/` reads a file in that stage's tree:
 
-```dockerfile
+```wrapp
 ADD stage://scummvm/Resources/ScummVM.app Resources/ScummVM.app
 ADD stage://bass/Resources/bass-cd-1.2 Resources/bass-cd-1.2
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect

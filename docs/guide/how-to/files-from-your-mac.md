@@ -20,7 +20,7 @@ allow a path in three ways:
 Declare an [`INPUT`](../../wrapp/instructions.md#input) of the kind
 `host-relative-path`, and read it as `${input.<name>}`:
 
-```dockerfile
+```wrapp
 INPUT game --kind=host-relative-path
 ADD ${input.game} Resources/game/
 ```
@@ -83,7 +83,7 @@ keeps your data in, either ([Stores](../../isolation.md#stores)).
 A DOS game you own, in DOSBox Staging. Your game folder is an input. A settings
 file beside the `.wap` file is allowed with `--allow-path`:
 
-```dockerfile
+```wrapp
 # A DOS game you own, in DOSBox Staging.
 APP --name="DOS Game" --default-id=com.example.dos-game
 

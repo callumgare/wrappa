@@ -6,7 +6,7 @@ read and write one, and the mistakes people make most often.
 [Syntax](../../wrapp/syntax.md) has the full rules.
 
 <!-- lint-clean -->
-```dockerfile
+```wrapp
 # A comment, on a line of its own
 APP --name="Hello" --default-id=com.example.hello
 CONST greeting = "Hello from wrappa"
@@ -96,7 +96,7 @@ app.wap:2:7: error[bad-dollar]: A `$` here must start `${…}`, which reads a va
 A statement that gives a name to something it starts, such as a process,
 puts the name last, after `AS`:
 
-```dockerfile
+```wrapp
 START caffeinate -d AS awake
 STOP awake
 ```

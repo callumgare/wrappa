@@ -6,7 +6,7 @@ on Apple silicon, through Rosetta. It has one instruction,
 checks the Mac that builds, and makes sure the Mac that opens the app has
 it, asking macOS to offer it there if it hasn't.
 
-```dockerfile
+```wrapp
 USE rosetta
 
 STAGE game
@@ -44,7 +44,7 @@ its launcher translated.
 
 ## ROSETTA::REQUIRE
 
-```dockerfile
+```wrapp
 ROSETTA::REQUIRE
 ```
 

@@ -42,7 +42,7 @@ when someone opens it is [app-runtime.md](../app-runtime.md); modules,
 [modules/overview.md](../modules/overview.md); the rules behind them all are
 [goals-and-principles.md](../goals-and-principles.md).
 
-```dockerfile
+```wrapp
 # The inputs the build is given, the stores the app keeps, and a fixed value
 INPUT game --kind=host-relative-path
 INPUT renderer --one-of=surfacesdl,opengl --default=surfacesdl
