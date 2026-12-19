@@ -9,7 +9,7 @@ by URL and links the products it needs:
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/callumgare/wrappa", branch: "main")
+  .package(url: "https://github.com/callumgare/wrappa", from: "0.1.0")
 ],
 ```
 
