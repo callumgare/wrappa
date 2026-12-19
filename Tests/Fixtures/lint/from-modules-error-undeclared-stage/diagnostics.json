@@ -1,0 +1,20 @@
+{
+  "errors": [
+    {
+      "check": "undeclared-name",
+      "at": {
+        "file": "modules/noisy.wap",
+        "line": 2
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "check": "module-top-level-step",
+      "at": {
+        "file": "modules/noisy.wap",
+        "line": 2
+      }
+    }
+  ]
+}

@@ -966,7 +966,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `read-only-through-from`
 
-A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH` or `ON BUILD END`, reading a name only the top level's `FROM` gives. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may read such a name.
+A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`, `LAUNCH`, `ON BUILD END` or a `REGISTER` block's body, reading a name only the top level's `FROM` gives. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may read such a name.
 
 <!-- expect: read-only-through-from -->
 ```wrapp

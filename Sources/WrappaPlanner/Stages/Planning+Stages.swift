@@ -209,6 +209,11 @@ extension Planning {
   /// and at a module's top level (docs/wrapp/instructions.md § "FROM").
   mutating func planTopLevelFrom(_ node: BoundStatement) async {
     guard atTopLevel && expansion.via.isEmpty else { return }
+    // A second FROM, or one below a step, is planned nothing: lint reported it.
+    let misplaced = problems.contains {
+      ["from-twice", "from-below-step"].contains($0.check) && $0.location == node.syntax.location
+    }
+    guard !misplaced else { return }
     topFrom.reached = true
     guard hasTree else {
       topFrom.skipped = true

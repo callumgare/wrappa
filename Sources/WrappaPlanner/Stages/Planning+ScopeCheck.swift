@@ -38,9 +38,13 @@ struct ScopeCheck {
   /// not read, as it takes effect with a target, where `FROM` is skipped; empty for a step
   /// (docs/wrapp/instructions.md § "FROM").
   var fromOnly: Set<String> = []
-  /// Whether an `ON BUILD END` body is being checked: its steps are the target's end
-  /// steps, which run with a target too.
+  /// Whether a body whose steps may run with a target is being checked: an `ON BUILD END`
+  /// body's are the target's end steps, and a `REGISTER` block's run wherever its handler
+  /// is used, in a stage too.
   var inEndBody = false
+  /// The names the built file's top-level `FROM` passed on to its top level: a use of an
+  /// instruction among them is skipped with a target, where `FROM` is.
+  var rootFromPassedOn: Set<String> = []
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
@@ -89,12 +93,16 @@ extension Planning {
       let before = problems.count
       checkNode(node, file: file, names: &names, params: params, topLevel: true)
       checked.fromOnly = []
-      // A module's top-level steps never run, so what they read through its FROM, which
-      // isn't checked, isn't reported either.
+      // A module's top-level steps never run, so a name they read through its FROM, which
+      // passes nothing on, isn't reported as undeclared.
       if from.reached && program.files[file].isModule && Self.isTopLevelStep(node.syntax) {
+        let kept = problems[before...].filter { $0.check != "undeclared-name" }
         problems.removeSubrange(before...)
+        problems += kept
       }
     }
+    checkLaunchesThroughFrom(file: file, names: names, passedOn: from.passedOn)
+    if file == 0 { checked.rootFromPassedOn = from.passedOn }
     timeline.append(names.filter { !from.passedOn.contains($0.key) })
     checked.timelines[file] = timeline
     return timeline
@@ -183,10 +191,8 @@ extension Planning {
     case "LAUNCH" where syntax.body != nil:
       // A launch starts from the build's end, and keeps what it declares to itself: it's
       // checked when the target is planned, from its end
-      // (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"). A top-level one reading
-      // a name only FROM gives is said here, as it takes effect with a target
-      // (docs/wrapp/instructions.md § "FROM").
-      if !checked.fromOnly.isEmpty { checkLaunchReadsThroughFrom(node, file: file, names: names) }
+      // (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"); a top-level one's reads
+      // through FROM once the top level is checked (`checkLaunchesThroughFrom`).
       return
     case "SIGNAL":
       checkReads(syntax, file: file, names: names, params: params)
@@ -212,8 +218,11 @@ extension Planning {
       let fields = checked.handlerFields
       checked.handlerFields = nil
       checked.bodyHandles.append(Binder.handleNames(in: syntax.body ?? [], depth: 0))
+      let inEnd = checked.inEndBody
+      checked.inEndBody = true
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.inEndBody = inEnd
       checked.bodyHandles.removeLast()
       checked.handlerFields = fields
       checked.handlerDepth -= 1
@@ -249,7 +258,10 @@ extension Planning {
         body.prefix { $0.syntax.keyword.uppercased() == "PARAM" }.compactMap {
           ParamLine($0.syntax).name
         })
+      let inEnd = checked.inEndBody
+      checked.inEndBody = true
       checkBody(body, file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.inEndBody = inEnd
       checked.handlerDepth -= 1
       checked.handlerFields = fields
       return

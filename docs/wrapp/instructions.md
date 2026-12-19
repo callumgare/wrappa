@@ -968,9 +968,11 @@ END
   from it. So a top-level statement that takes effect with a target may
   not read a name that only `FROM` gives, whether or not a target is
   given, as the same `.wap` file can be built either way. Such a statement
-  is a declaration, `SET`, an `IF`'s condition, `APP`, `LAUNCH`, `ON`,
-  `TRIGGER`, a `USE`'s params, or `ON BUILD END`, whose steps are the
-  target's end steps. A step may read one.
+  is a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`,
+  `LAUNCH` (above `FROM` too), `ON`, `TRIGGER`, a `USE`'s params, or a
+  body whose steps run with a target: `ON BUILD END`'s, the target's end
+  steps, and a `REGISTER` block's, run wherever its handler is used. A
+  step may read one.
 - **A use of an instruction only the stage registers** is read with the
   stage's [signature](../glossary.md#signature), known when planned, and
   with a target skipped whole, as a step is.

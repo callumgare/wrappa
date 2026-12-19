@@ -1,0 +1,4 @@
+USE ./modules/noisy.wap
+APP --default-id=com.example.hello
+RUN echo main
+LAUNCH /usr/bin/true

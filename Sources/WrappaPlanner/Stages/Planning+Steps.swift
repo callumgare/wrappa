@@ -82,7 +82,9 @@ extension Planning {
     case .custom(let name):
       // docs/wrapp/instructions.md § "FROM" - a use of an instruction only the skipped
       // FROM's stage registers is skipped whole, as a step is.
-      if atTopLevel && topFrom.skipped && scope.names[NameKey.instruction(name)] == nil {
+      if atTopLevel && topFrom.skipped
+        && checked.rootFromPassedOn.contains(NameKey.instruction(name))
+      {
         return
       }
       // A code instruction's use isn't reported apart from its steps

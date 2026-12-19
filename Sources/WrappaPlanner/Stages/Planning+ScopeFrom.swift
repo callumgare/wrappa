@@ -13,6 +13,7 @@ extension Planning {
   ) {
     let location = node.syntax.location
     defer { from.reached = true }
+    checkReads(node.syntax, file: file, names: names, params: fileParams(file))
     if from.reached {
       problems.append(
         Problem(
@@ -30,13 +31,13 @@ extension Planning {
           location: location))
       return
     }
-    if program.files[file].isModule {
+    let isModule = program.files[file].isModule
+    if isModule {
       warnings.append(
         Problem(
           check: "module-top-level-step",
           message: "FROM at a module's top level never runs: a module's top level runs "
             + "without a tree when it's imported", location: location))
-      return
     }
     guard let word = node.syntax.firstPlainWord, let written = word.literal,
       !written.contains("/")
@@ -47,6 +48,8 @@ extension Planning {
       }
       return
     }
+    // A module's FROM never runs, so it passes nothing on.
+    if isModule { return }
     for (key, entry) in NameKey.prefixed(stageEndNames(target), prefix) where names[key] == nil {
       names[key] = entry
       from.passedOn.insert(key)
@@ -74,6 +77,19 @@ extension Planning {
     case .custom, .unchecked: true
     case .keyword(let keyword): treeKeywords.contains(keyword.name)
     case .unknown: false
+    }
+  }
+
+  /// Each top-level `LAUNCH` block's reads of names only the top level's `FROM` gives,
+  /// wherever the block is written: it starts from the build's end
+  /// (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block").
+  mutating func checkLaunchesThroughFrom(file: Int, names: NameTable, passedOn: Set<String>) {
+    guard !passedOn.isEmpty else { return }
+    for node in program.files[file].bound.nodes where node.syntax.body != nil {
+      guard case .keyword(let keyword) = node.meaning, keyword.name == "LAUNCH" else { continue }
+      checked.fromOnly = passedOn
+      checkLaunchReadsThroughFrom(node, file: file, names: names)
+      checked.fromOnly = []
     }
   }
 
