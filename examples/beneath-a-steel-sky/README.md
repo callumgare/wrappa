@@ -12,7 +12,8 @@ wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
 
 `--allow-path icon.icns` lets the build read the icon beside the `.wap`
-file.
+file. Alternatively we could specify the icon file's checksum when copying it
+in with `ADD --checksum=sha256:1a2b3c... icon.icns Resources/icon.icns`.
 
 The first build downloads about 230 MB: ScummVM's disk image and the game's
 zip. Both are kept in wrappa's download cache, so a rebuild downloads

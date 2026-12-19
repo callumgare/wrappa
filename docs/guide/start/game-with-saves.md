@@ -8,7 +8,8 @@ rebuild it.
 
 You'll need [wrappa installed](install.md), and to have done
 [your first app](first-app.md). Along the way you'll download files with a
-pinned checksum, unpack a disk image and a zip, and keep saves in a store.
+pinned checksum, unpack a disk image and a zip, keep saves in a store, and
+give the app an icon.
 
 ## Start a folder
 
@@ -19,8 +20,8 @@ mkdir beneath-a-steel-sky
 cd beneath-a-steel-sky
 ```
 
-Everything this app needs comes from ScummVM's website, so the folder holds
-only the `.wap` file.
+ScummVM and the game come from ScummVM's website. The folder holds only
+the `.wap` file and, later on, the app's icon.
 
 ## Download ScummVM
 
@@ -142,22 +143,48 @@ END
 by a `RUN` in a `LAUNCH` block.** A block runs its steps in order when
 someone opens the app ([The block form](../../wrapp/instructions.md#the-block-form)).
 
+## Give it an icon
+
+An app without an icon of its own shows wrappa's generic icon. The gallery
+has an icon for this game. Download it into your folder:
+
+```sh
+curl -LO https://raw.githubusercontent.com/callumgare/wrappa/main/examples/beneath-a-steel-sky/icon.icns
+```
+
+Add `--icon` to the `APP`, and an `ADD` below it that copies the icon into
+the app:
+
+```dockerfile
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
+    --icon=Resources/icon.icns
+
+ADD icon.icns Resources/icon.icns
+```
+
+- `--icon` names an `.icns` file in the app. macOS looks for an app's icon
+  only in its `Resources/` folder, so the `ADD` puts it there
+  ([APP](../../wrapp/instructions.md#app)).
+- `icon.icns` is outside the app, as Stay Awake's script was. The build
+  reads it only if you allow it with `--allow-path icon.icns`.
+
 ## Check and plan it
 
 Lint the whole file, then ask wrappa what a build would do:
 
 ```sh
-wrappa lint app.wap
-wrappa plan app.wap
+wrappa lint app.wap --allow-path icon.icns
+wrappa plan app.wap --allow-path icon.icns
 ```
 
 `lint` prints nothing. `plan` lists each statement with where it's written,
 and ends with the disk space the build needs:
 
 ```text
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky    # app.wap:1
-STORE saves --key=com.example.beneath-a-steel-sky.saves    # app.wap:3
-ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --unpack=ScummVM.app https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg Resources/ScummVM.app    # app.wap:5
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky --icon=Resources/icon.icns    # app.wap:1
+ADD /Users/you/beneath-a-steel-sky/icon.icns Resources/icon.icns    # app.wap:4
+STORE saves --key=com.example.beneath-a-steel-sky.saves    # app.wap:6
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --unpack=ScummVM.app https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg Resources/ScummVM.app    # app.wap:8
 …
 needs at least 72.9 MB on Macintosh HD, and what 1 step writes
 ```
@@ -165,30 +192,31 @@ needs at least 72.9 MB on Macintosh HD, and what 1 step writes
 ## Build it
 
 ```sh
-wrappa build app.wap --out "Beneath a Steel Sky.app"
+wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
 
-The first build downloads ScummVM and the game, so it takes a while. Two
-statements are numbered, the two `ADD`s, as they're the steps that change
+The first build downloads ScummVM and the game, so it takes a while. Three
+statements are numbered, the three `ADD`s, as they're the steps that change
 the app. The output looks like this, shortened, with download progress
 between its lines:
 
 ```text
 build started
 stage (top level) started
-#- [-/2] APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
-#- [-/2] STORE saves --key=com.example.beneath-a-steel-sky.saves
-#1 [1/2] ADD --checksum=sha256:5614… --unpack=ScummVM.app https://downloads.scummvm.org/… Resources/ScummVM.app
-#2 [2/2] ADD --checksum=sha256:5320… --unpack "https://downloads.scummvm.org/…/bass-cd-1.2.zip" Resources/
-#- [-/2] LAUNCH
+#- [-/3] APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky --icon=Resources/icon.icns
+#1 [1/3] ADD icon.icns Resources/icon.icns
+#- [-/3] STORE saves --key=com.example.beneath-a-steel-sky.saves
+#2 [2/3] ADD --checksum=sha256:5614… --unpack=ScummVM.app https://downloads.scummvm.org/… Resources/ScummVM.app
+#3 [3/3] ADD --checksum=sha256:5320… --unpack "https://downloads.scummvm.org/…/bass-cd-1.2.zip" Resources/
+#- [-/3] LAUNCH
 stage (top level) built
 signing (ad hoc)
 signed (ad hoc)
 installed /Users/you/beneath-a-steel-sky/Beneath a Steel Sky.app
 ```
 
-Open the app as you did Stay Awake. The store's folder is made the first
-time the app opens, in
+Open the app as you did Stay Awake, and the game's icon is in the Dock.
+The store's folder is made the first time the app opens, in
 `~/Library/Application Support/com.example.beneath-a-steel-sky/stores/com.example.beneath-a-steel-sky.saves/contents/`
 ([Where each lives](../../wrapp/stores.md#where-each-lives)). Build the app
 again and that folder is left as it was.
@@ -197,10 +225,15 @@ again and that folder is left as it was.
 
 Here's the finished `app.wap`, with comments:
 
+<!-- example: examples/beneath-a-steel-sky/app.wap -->
 ```dockerfile
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
+    --icon=Resources/icon.icns
+
+# The app's icon, beside this file.
+ADD icon.icns Resources/icon.icns
 
 # The person's saved games, kept outside the app so a rebuild keeps them.
 STORE saves --key=com.example.beneath-a-steel-sky.saves
@@ -223,10 +256,9 @@ LAUNCH
 END
 ```
 
-The gallery's
-[examples/beneath-a-steel-sky/](../../../examples/beneath-a-steel-sky/) is
-the same app with an icon of its own (`APP --icon`), a file beside its
-`.wap` file. Reading that file needs `--allow-path`:
+It's the gallery's
+[examples/beneath-a-steel-sky/](../../../examples/beneath-a-steel-sky/),
+which builds with the same command:
 
 ```sh
 wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
@@ -237,6 +269,7 @@ wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 You've built a game from two downloads, each pinned by a checksum you got
 with `wrappa hash`. You've unpacked one folder from a disk image and a whole
 zip, and kept the player's saves in a store that a rebuild leaves alone.
+The app has an icon of its own, copied in from beside the `.wap` file.
 
 ## Where next
 
