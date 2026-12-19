@@ -13,7 +13,7 @@ fileTypes: [wap]
 # The keywords whose statements the grammar reads by a pattern of their own, as the
 # parser reads their rest (docs/wrapp/syntax.md § "What a signature tells the parser").
 x-wrapp-keywords:
-  keywords: [ADD, APP, BREAK, CONST, EDIT, FIELD, FOR, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
+  keywords: [ADD, APP, BREAK, CONST, EDIT, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
   multiWord:
     - ON BUILD END
     - ON CONDITION

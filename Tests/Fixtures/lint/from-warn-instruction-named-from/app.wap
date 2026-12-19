@@ -5,6 +5,6 @@ STAGE game
   END
   FROM
   RUN mkdir -p Resources
-  LAUNCH /usr/bin/true
 END
 RUN echo top
+LAUNCH /usr/bin/true

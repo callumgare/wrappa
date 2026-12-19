@@ -9,7 +9,8 @@ package enum KeywordTable {
   package static let all: [Keyword] =
     [
       .const, .state, .set, .input, .store, .lock, .use, .signal, .launch, .param, .field,
-      .returnHandle, .stage, .ifBlock, .forLoop, .repeatLoop, .whileLoop, .tryBlock, .breakLoop,
+      .returnHandle, .stage, .from, .ifBlock, .forLoop, .repeatLoop, .whileLoop, .tryBlock,
+      .breakLoop,
       .layerHint, .onSignal, .onStateChange, .onCondition, .onManualTrigger, .onBuildEnd,
       .onWatcher, .registerInstruction, .registerUnpacker, .registerPathScheme, .registerEditor,
       .registerCommandRunner, .registerMountType, .registerTool, .registerWatchable,

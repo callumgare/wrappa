@@ -155,14 +155,18 @@ struct FormatWriter {
     return result
   }
 
-  /// Every stage written below the first top-level step moved above it, in the order
-  /// written, with the comment lines leading into it; the rest keeps its order.
+  /// Every stage written below the top level's `FROM`, or with none its first step,
+  /// moved above it, in the order written, with the comment lines leading into it; the
+  /// rest keeps its order.
   ///
-  /// docs/cli.md § "The style" - every stage above the first top-level step.
+  /// docs/cli.md § "The style" - every stage above the top level's FROM, or, with none,
+  /// above the first top-level step.
   func movingStages(_ elements: [LayoutElement]) -> [LayoutElement] {
     guard
       let firstStep = elements.firstIndex(where: { element in
-        if case .node(let node) = element { return isStep(node) }
+        if case .node(let node) = element {
+          return isStep(node) || node.keywordWords == ["FROM"]
+        }
         return false
       })
     else { return elements }

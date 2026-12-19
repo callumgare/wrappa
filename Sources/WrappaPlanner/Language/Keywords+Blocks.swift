@@ -18,6 +18,11 @@ extension Keyword {
     ],
     body: .context(.stage))
 
+  /// `FROM <stage or path>`: the top level's own base, once, above its first step
+  /// (docs/wrapp/instructions.md § "FROM").
+  static let from = Keyword(
+    name: "FROM", contexts: [.topLevel], forms: [KeywordForm(slots: [.argument("from")])])
+
   /// `IF <condition>`, with `ELSE IF <condition>` and `ELSE`.
   static let ifBlock = Keyword(
     name: "IF", contexts: anywhereSteps.union([.buildOn]),
