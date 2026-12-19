@@ -80,10 +80,9 @@ registry:
 ```wrapp
 USE wine
 
-STAGE putty FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create
-  EDIT --registry="HKCU\Software\SimonTatham\PuTTY\Sessions\Default%20Settings\FontHeight=dword:0000000c"
-END
+FROM wine::macfixes-11.23-build4
+WINE::PREFIX --create
+EDIT --registry="HKCU\Software\SimonTatham\PuTTY\Sessions\Default%20Settings\FontHeight=dword:0000000c"
 ```
 
 `--registry-remove` removes a value or key, and `--registry-import` imports

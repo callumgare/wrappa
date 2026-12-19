@@ -45,6 +45,7 @@ saves kept between launches.
 | Dockerfile | `.wap` file | Notes |
 | --- | --- | --- |
 | `FROM base AS name` … | `STAGE name FROM base` … `END` | A stage is a block. Without `FROM`, it starts from nothing. |
+| The last `FROM base` | `FROM base` at the top level | The top level is the file's own build, one stage, so it has one `FROM`, above its first step. |
 | `COPY src dest` | `ADD src dest` | There's no `COPY`, as `ADD` only unpacks when asked. |
 | `ADD https://… dest` | `ADD --checksum=sha256:… https://… dest` | Pin downloads with `--checksum`. `wrappa hash` prints one. |
 | `ADD archive.tar dest` | `ADD --unpack archive.tar dest` | Unpacking is never automatic. |

@@ -9,8 +9,8 @@ engine, in place of each copying it.
  modules/scummvm.wap                     app.wap
  ┌──────────────────────────┐            ┌────────────────────────────────────┐
  │ PARAM games              │  USE ──▶   │ USE ./modules/scummvm.wap          │
- │ STAGE engine             │            │ STAGE game FROM scummvm::engine    │
- │ REGISTER INSTRUCTION     │            │   SCUMMVM::ADD-GAME …              │
+ │ STAGE engine             │            │ FROM scummvm::engine               │
+ │ REGISTER INSTRUCTION     │            │ SCUMMVM::ADD-GAME …                │
  │   add-game               │            │                                    │
  └──────────────────────────┘            └────────────────────────────────────┘
 ```
@@ -51,7 +51,7 @@ module's name is its file's, with `.wap` taken off, so
 
 | In the module | In the importer |
 | --- | --- |
-| the stage `engine` | `STAGE game FROM scummvm::engine` |
+| the stage `engine` | `FROM scummvm::engine` |
 | the instruction `add-game` | `SCUMMVM::ADD-GAME --url=… --checksum=…` |
 | a store `saves` | `scummvm::saves` |
 | a `CONST` `version` | `${scummvm::const.version}` |
@@ -116,11 +116,11 @@ wrappa can never change what one of your `USE`s imports
 
 ## A common mistake
 
-Inside the importer, a module's stage needs its prefix. `STAGE game FROM engine`
+Inside the importer, a module's stage needs its prefix. `FROM engine`
 looks for a stage of your own:
 
 ```text
-app.wap:6:17: error[undeclared-name]: no stage engine is declared here: a stage is a STAGE of this file, or of a module imported DIRECTLY
+app.wap:6:6: error[undeclared-name]: no stage engine is declared here: a stage is a STAGE of this file, or of a module imported DIRECTLY
 ```
 
 Write `FROM scummvm::engine`. A module made of several files can bring

@@ -51,13 +51,12 @@ USE ./modules/scummvm.wap --games=Resources/games
 
 APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 
-STAGE game FROM scummvm::engine
-  SCUMMVM::ADD-GAME \
-      --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
-      --url="https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"
-  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
-      --path=Resources/games/bass-cd-1.2 --auto-detect
-END
+FROM scummvm::engine
+SCUMMVM::ADD-GAME \
+    --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+    --url="https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
+    --path=Resources/games/bass-cd-1.2 --auto-detect
 ```
 
 The path starts with `./`, so it's a file beside `app.wap`. A name with no
@@ -77,7 +76,7 @@ app.wap:2:5: error[path-not-allowed]: the module /Users/you/games/modules/scummv
 Either allow the module's folder when you lint, plan and build:
 
 ```sh
-wrappa plan app.wap --allow-path modules/ --target game
+wrappa plan app.wap --allow-path modules/
 ```
 
 Or pin the module by its checksum, so the build needs no allowed path.
@@ -106,21 +105,21 @@ it's settled ([Download a file safely](download-safely.md)).
 it came from (long values shortened here):
 
 ```text
-TOP LEVEL
-  USE ./modules/scummvm.wap --games=Resources/games    # app.wap:2
-  PARAM games --default=Resources/games    # modules/scummvm.wap:2, "Resources/games"
-  REGISTER INSTRUCTION add-game    # modules/scummvm.wap:11
-  APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky    # app.wap:4
 STAGE scummvm::engine
   ADD --checksum=sha256:5614… --unpack=ScummVM.app https://downloads.scummvm.org/… Resources/ScummVM.app    # modules/scummvm.wap:5
-STAGE game FROM scummvm::engine
-  SCUMMVM::ADD-GAME --checksum=sha256:5320… --url="https://downloads.scummvm.org/…/bass-cd-1.2.zip"    # app.wap:7
-  …
-  ADD --checksum=sha256:5320… --unpack=true https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/    # modules/scummvm.wap:14
+USE ./modules/scummvm.wap --games=Resources/games    # app.wap:2
+PARAM games --default=Resources/games    # modules/scummvm.wap:2, "Resources/games"
+REGISTER INSTRUCTION add-game    # modules/scummvm.wap:11
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky    # app.wap:4
+SCUMMVM::ADD-GAME --checksum=sha256:5320… --url="https://downloads.scummvm.org/…/bass-cd-1.2.zip"    # app.wap:7
+…
+ADD --checksum=sha256:5320… --unpack=true https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/    # modules/scummvm.wap:14
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/games/bass-cd-1.2 --auto-detect    # app.wap:10
 ```
 
-Another game's `.wap` file imports the same module the same way, and builds
-its own stage `FROM scummvm::engine`.
+The module's stage comes first, as your app builds on it. Another game's
+`.wap` file imports the same module the same way, and builds `FROM
+scummvm::engine` too.
 
 ## Good to know
 

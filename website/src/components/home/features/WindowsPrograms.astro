@@ -18,17 +18,16 @@ const chores = [
 const wap = String.raw`
 USE wine
 
-STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create
-  ADD --checksum=sha256:ce3267f5… \
-      https://github.com/…/npp.8.9.9.1.Installer.x64.exe \
-      "C:\setup\npp-installer.exe"
-  RUN wine 'C:\setup\npp-installer.exe' /S
-  APP --name=Notepad++ \
-      --default-id=com.example.notepad-plus-plus
-  LAUNCH
-    RUN wine 'C:\Program Files\Notepad++\notepad++.exe'
-  END
+FROM wine::macfixes-11.23-build4
+WINE::PREFIX --create
+ADD --checksum=sha256:ce3267f5… \
+    https://github.com/…/npp.8.9.9.1.Installer.x64.exe \
+    "C:\setup\npp-installer.exe"
+RUN wine 'C:\setup\npp-installer.exe' /S
+APP --name=Notepad++ \
+    --default-id=com.example.notepad-plus-plus
+LAUNCH
+  RUN wine 'C:\Program Files\Notepad++\notepad++.exe'
 END
 `;
 ---

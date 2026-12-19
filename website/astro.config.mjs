@@ -71,7 +71,7 @@ export default defineConfig({
                     'guide/concepts/syntax-basics',
                     'guide/concepts/for-docker-users',
                     'guide/concepts/app-bundles-and-paths',
-                    'guide/concepts/stages-and-from',
+                    'guide/concepts/stages',
                     'guide/concepts/values',
                     'guide/concepts/stores',
                     'guide/concepts/sandbox',

@@ -7,10 +7,10 @@ running the installer once, at build time, through the
 A program that's a single `.exe` needs no installer: add it to the prefix,
 as the [PuTTY example](../examples.md#putty-a-windows-program-through-wine) does.
 
-## Make a stage with Wine and a prefix
+## Start from Wine and make a prefix
 
-Start with `USE wine`, then build a stage `FROM` one of the module's Wine
-versions. That stage already has Wine in it, as `WINE::INSTALL` lays it in
+Start with `USE wine`, then build `FROM` one of the module's Wine
+versions. Each version is a stage that already has Wine in it, as `WINE::INSTALL` lays it in
 for you ([Wine in the app](../../modules/wine.md#wine-in-the-app)). Pick
 one from [Versions and their features](../../modules/wine.md#versions-and-their-features).
 Then make a prefix, the folder Wine treats as a Windows PC:
@@ -18,9 +18,8 @@ Then make a prefix, the folder Wine treats as a Windows PC:
 ```wrapp
 USE wine
 
-STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create    # C:\ is SharedSupport/wine-prefix/drive_c
-END
+FROM wine::macfixes-11.23-build4
+WINE::PREFIX --create    # C:\ is SharedSupport/wine-prefix/drive_c
 ```
 
 ## Run the installer silently
@@ -111,32 +110,32 @@ USE wine
 # Notepad++'s settings, kept outside the app.
 STORE settings --key=com.example.notepad-plus-plus.settings
 
-STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create
+FROM wine::macfixes-11.23-build4
 
-  ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
-      https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
-      "C:\setup\npp-installer.exe"
-  RUN wine 'C:\setup\npp-installer.exe' /S
+WINE::PREFIX --create
 
-  ON BUILD END
-    RUN rm -rf SharedSupport/wine-prefix/drive_c/setup
-  END
+ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
+    https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
+    "C:\setup\npp-installer.exe"
+RUN wine 'C:\setup\npp-installer.exe' /S
 
-  APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
+ON BUILD END
+  RUN rm -rf SharedSupport/wine-prefix/drive_c/setup
+END
 
-  LAUNCH
-    RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
-        wine 'C:\Program Files\Notepad++\notepad++.exe'
-  END
+APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
+
+LAUNCH
+  RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
+      wine 'C:\Program Files\Notepad++\notepad++.exe'
 END
 ```
 
-Check it, then build it with its stage as the target:
+Check it, then build it:
 
 ```sh
-wrappa plan app.wap --target notepad-plus-plus
-wrappa build app.wap --target notepad-plus-plus --out Notepad++.app
+wrappa plan app.wap
+wrappa build app.wap --out Notepad++.app
 ```
 
 The plan lists the clean-up and the packing under `BUILD END`, in the order

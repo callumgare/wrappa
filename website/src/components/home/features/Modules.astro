@@ -10,13 +10,12 @@ import Window from '../Window.astro';
 const app = String.raw`
 USE ./modules/scummvm.wap
 
-STAGE game FROM scummvm::engine
-  SCUMMVM::ADD-GAME \
-      --checksum=sha256:53209b94… \
-      --url=https://downloads.scummvm.org/…/bass-cd-1.2.zip
-  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
-      --path=Resources/games/bass-cd-1.2 --auto-detect
-END
+FROM scummvm::engine
+SCUMMVM::ADD-GAME \
+    --checksum=sha256:53209b94… \
+    --url=https://downloads.scummvm.org/…/bass-cd-1.2.zip
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
+    --path=Resources/games/bass-cd-1.2 --auto-detect
 `;
 const module = String.raw`
 REGISTER INSTRUCTION add-game

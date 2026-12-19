@@ -30,8 +30,11 @@ RUN --fail-when=stuck wine 'C:\setup\npp-installer.exe' /S
 
 `stuck` triggers when the folder's size hasn't changed for ten minutes.
 wrappa then ends the installer, and the step fails, naming the trigger.
-Declare the signal in the stage, above the `RUN`. It's armed while that
-stage, and any stage built `FROM` it, is built.
+Declare the signal in a stage, above the `RUN`. It's armed while that
+stage, and any stage built `FROM` it, is built. It can't go at the top
+level, even one with a `FROM`: built with a target, the top level has no
+folders to watch
+([`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree)).
 
 If progress shows in more than one way, such as a log and a folder, name a
 signal for each, and watch them together with `QUIET`. It triggers once

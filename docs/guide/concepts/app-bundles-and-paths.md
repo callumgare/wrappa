@@ -110,7 +110,7 @@ file.
 
 ## Where to go next
 
-- [Stages and `FROM`](stages-and-from.md): what `stage://` copies from.
+- [Stages](stages.md): what `stage://` copies from.
 - [Paths](../../wrapp/paths.md): every rule for paths, and each scheme in
   full.
 - [The app at runtime](../../app-runtime.md): what the launcher does when
