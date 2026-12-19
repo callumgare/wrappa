@@ -5,7 +5,8 @@ How a version of wrappa is released: the Swift package by its tag, and the
 the Homebrew tap `callumgare/tap`. One workflow,
 `.github/workflows/release.yml`, does all of it. This page is for whoever
 cuts a release; it isn't published. The VS Code extension is released apart
-from wrappa (AGENTS.md § "Releasing the VS Code extension").
+from wrappa (AGENTS.md § "Releasing the VS Code extension"). Why it's built
+this way is in [the plan it was built from](historical-plans/2026-12-13-releasing.md).
 
 ## Cutting a release
 
