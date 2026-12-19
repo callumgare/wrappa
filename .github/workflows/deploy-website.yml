@@ -41,7 +41,7 @@ jobs:
     outputs:
       current: ${{ steps.current.outputs.current }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
@@ -83,7 +83,7 @@ jobs:
         if: steps.current.outputs.current == 'true'
         with:
           xcode-version: latest-stable
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.current.outputs.current == 'true'
         with:
           node-version: 22
@@ -102,7 +102,7 @@ jobs:
         run: Scripts/ci-signing-keychain
       # The notarised demo app, reused while what made it is unchanged (Scripts/build-demo-app
       # keeps its own key beside it, and rebuilds when that differs).
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.current.outputs.current == 'true'
         with:
           path: .build/demo-app
@@ -121,7 +121,7 @@ jobs:
         if: steps.current.outputs.current == 'true'
         # Without macOS's metadata, which would unpack as `._` files beside the site's.
         run: COPYFILE_DISABLE=1 tar --no-mac-metadata -czf "$RUNNER_TEMP/website-dist.tar.gz" -C website dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.current.outputs.current == 'true'
         with:
           name: website-dist
@@ -139,7 +139,7 @@ jobs:
       name: website
       url: https://wrappa.cals.cafe
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
@@ -154,7 +154,7 @@ jobs:
           else
             echo "current=true" >>"$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.current.outputs.current == 'true'
         with:
           node-version: 22
@@ -164,7 +164,7 @@ jobs:
       - name: zsh
         if: steps.current.outputs.current == 'true'
         run: sudo apt-get update && sudo apt-get install -y zsh
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.current.outputs.current == 'true'
         with:
           name: website-dist

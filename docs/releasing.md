@@ -105,8 +105,13 @@ None is ever written into the repository or a log.
 | `NOTARY_API_KEY` | An App Store Connect API key (role Developer), its `.p8` in base64 |
 | `NOTARY_API_KEY_ID` | The key's id |
 | `NOTARY_API_ISSUER` | The key's issuer id |
-| `TAP_APP_ID` | A GitHub App's id, installed on `callumgare/homebrew-tap` alone with the permission Actions: read and write |
-| `TAP_APP_PRIVATE_KEY` | A private key of that app |
+| `TAP_APP_PRIVATE_KEY` | A private key of a GitHub App installed on `callumgare/homebrew-tap` alone, with the permission Actions: read and write |
+
+The app's client ID, which isn't secret, is the environment's variable
+`TAP_APP_CLIENT_ID` (its settings page's "Client ID"). The release job
+checks that both are set before it publishes anything, except for a
+pre-release. The token made from them may start and watch the tap's
+workflows, and nothing else.
 
 ## When something fails
 

@@ -51,7 +51,7 @@ jobs:
       url: ${{ steps.publish.outputs.url }}
       sha256: ${{ steps.build.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # every tag and commit, for the version and the notes
 
@@ -88,6 +88,23 @@ jobs:
           echo "version=$version" >>"$GITHUB_OUTPUT"
           echo "prerelease=$prerelease" >>"$GITHUB_OUTPUT"
           echo "Releasing $version (since ${last:-the first commit})" >>"$GITHUB_STEP_SUMMARY"
+
+      # Before anything is published: a release the tap can't be told of would need a bump by
+      # hand.
+      - name: The tap's credentials
+        if: steps.version.outputs.prerelease == 'false'
+        env:
+          TAP_APP_CLIENT_ID: ${{ vars.TAP_APP_CLIENT_ID != '' }}
+          TAP_APP_PRIVATE_KEY: ${{ secrets.TAP_APP_PRIVATE_KEY != '' }}
+        run: |
+          missing=
+          for name in TAP_APP_CLIENT_ID TAP_APP_PRIVATE_KEY; do
+            [ "$(printenv $name)" = true ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::the release environment lacks:$missing (docs/releasing.md § \"Secrets\")"
+            exit 1
+          fi
 
       - name: Version commit
         env:
@@ -167,13 +184,14 @@ jobs:
     permissions: {}
     steps:
       # A token that can start and watch the tap's workflows, and nothing else: it can't push.
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         id: token
         with:
-          app-id: ${{ secrets.TAP_APP_ID }}
+          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
           private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
           owner: callumgare
           repositories: homebrew-tap
+          permission-actions: write
 
       # The tap checks the inputs, edits its own formula, installs and tests it, and pushes;
       # rerunning it for a version it already has does nothing.
