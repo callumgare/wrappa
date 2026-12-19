@@ -44,7 +44,7 @@ struct LineWriter {
     case keyword, words, leadingOptions, beforeRest, expression, raw, arguments
   }
 
-  let lines: [[Character]]
+  let lines: [[Unicode.Scalar]]
   let plan: LinePlan
   let indent: Int
   let firstRow: Int
@@ -63,7 +63,7 @@ struct LineWriter {
   var optionDepth = 0
   var reach = Reach.first
 
-  init(lines: [[Character]], plan: LinePlan, indent: Int, firstRow: Int) {
+  init(lines: [[Unicode.Scalar]], plan: LinePlan, indent: Int, firstRow: Int) {
     self.lines = lines
     self.plan = plan
     self.indent = indent
@@ -214,7 +214,7 @@ struct LineWriter {
   /// it's a connecting word.
   mutating func plainWord(_ row: inout RowState) {
     let end = wordEnd(row.line, from: row.index)
-    let written = String(row.line[row.index..<end])
+    let written = String(scalars: row.line[row.index..<end])
     row.add(connecting(normalizedWord(row.line[row.index..<end])), end: end)
     plainWords.append(written)
   }
@@ -261,11 +261,11 @@ struct LineWriter {
     var index = start + 2
     while index < line.count, !line[index].isBlank, line[index] != "=" { index += 1 }
     guard index < line.count, line[index] == "=" else {
-      row.add(String(line[start..<index]), end: index)
+      row.add(String(scalars: line[start..<index]), end: index)
       return
     }
     index += 1
-    let head = String(line[start..<index])
+    let head = String(scalars: line[start..<index])
     guard index < line.count, !line[index].isBlank else {
       row.add(head, end: index)
       return
@@ -315,9 +315,13 @@ struct LineWriter {
     if plan.name == "SIGNAL", index > 2, plainWords[1].uppercased() == "ON",
       plainWords[2].uppercased() == "CONDITION"
     {
-      return normalizedExpression(ArraySlice(Array(word)), collapsingBlanks: false)
+      return normalizedExpression(ArraySlice(Array(word.unicodeScalars)), collapsingBlanks: false)
     }
-    guard word.allSatisfy({ $0.isLetter || $0.isNumber || "-_:.".contains($0) }) else {
+    guard
+      word.unicodeScalars.allSatisfy({
+        $0.isLetter || $0.isNumber || "-_:.".unicodeScalars.contains($0)
+      })
+    else {
       return word
     }
     switch plan.name {
@@ -357,7 +361,7 @@ struct LineWriter {
 
 /// A row as it's read.
 struct RowState {
-  let line: [Character]
+  let line: [Unicode.Scalar]
   var index: Int
   var tokens: [String] = []
   /// Where the last token ended, for a comment's distance from it.
@@ -370,7 +374,7 @@ struct RowState {
   /// An option's `--name=`, before its bracketed value.
   var pending = ""
 
-  init(line: [Character], index: Int) {
+  init(line: [Unicode.Scalar], index: Int) {
     self.line = line
     self.index = index
     lastEnd = index
@@ -387,7 +391,7 @@ struct RowState {
   /// docs/cli.md § "The style" - a comment after an instruction kept the distance from
   /// it it had.
   mutating func takeComment(at hash: Int) {
-    comment = String(line[min(lastEnd, hash)..<hash]) + trimmedEnd(line[hash...])
+    comment = String(scalars: line[min(lastEnd, hash)..<hash]) + trimmedEnd(line[hash...])
     done = true
   }
 }

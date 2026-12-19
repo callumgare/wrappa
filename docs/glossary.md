@@ -55,6 +55,7 @@ Swift API alike.
 | [Parameter](#parameter) | Wrapp language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
 | [Phase](#phase) | building | What wrappa is doing: `lint`, `plan`, `build` or `launch` |
+| [Place](#place) | Wrapp language | A line and a column in a `.wap` file, the column counting Unicode scalars |
 | [Plan](#plan) | building | A target worked out before anything runs |
 | [Process](#process) | Wrapp language | A program a step or `START` runs |
 | [Record](#record) | Wrapp language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
@@ -500,6 +501,13 @@ build recorded). Planning and building are deterministic, as far as wrappa
 can make them; a launch isn't. When a value is known is a property of the
 value, not a phase
 ([execution-model.md](execution-model.md#the-phases)).
+
+### Place
+
+Where something is in a `.wap` file: its line and its column, both from 1.
+A column counts Unicode scalar values (code points), so it means the same
+thing whichever version of Unicode a reader has
+([wrapp/syntax.md § "Places in a file"](wrapp/syntax.md#places-in-a-file)).
 
 ### Plan
 

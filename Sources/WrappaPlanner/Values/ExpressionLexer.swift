@@ -35,14 +35,14 @@ struct ExpressionToken: Equatable {
 
 /// Splits an expression's text into tokens, each with where it is.
 struct ExpressionLexer {
-  let characters: [Character]
-  /// Where each character is: the expression continues onto a further line after each
+  let characters: [Unicode.Scalar]
+  /// Where each Unicode scalar is: the expression continues onto a further line after each
   /// line break in its text.
   let locations: [SourceLocation]
   var index = 0
 
   init(_ expression: Expression) {
-    characters = Array(expression.text)
+    characters = Array(expression.text.unicodeScalars)
     var locations: [SourceLocation] = []
     var location = expression.location
     for character in characters {
@@ -60,7 +60,7 @@ struct ExpressionLexer {
 
   /// The two-character symbols, tried before one-character ones.
   static let pairs: Set<String> = ["==", "!=", "<=", ">=", "::", "${"]
-  static let singles: Set<Character> = [
+  static let singles: Set<Unicode.Scalar> = [
     "<", ">", "+", "-", "*", "/", "%", "(", ")", "[", "]", "{", "}", ",", ":", ".", "=", "!",
   ]
 
@@ -84,10 +84,10 @@ struct ExpressionLexer {
     if character.isASCIIName && !character.isNumber { return .name(name()) }
     if character.isASCII && character.isNumber { return try number() }
     if index + 1 < characters.count,
-      Self.pairs.contains(String([character, characters[index + 1]]))
+      Self.pairs.contains(String(scalars: [character, characters[index + 1]]))
     {
       index += 2
-      return .symbol(String([character, characters[index - 1]]))
+      return .symbol(String(scalars: [character, characters[index - 1]]))
     }
     if character == "$" {
       throw Problem(
@@ -111,9 +111,9 @@ struct ExpressionLexer {
     while index < characters.count {
       let character = characters[index]
       if character.isASCIIName {
-        name.append(character)
+        name.unicodeScalars.append(character)
       } else if character == "-", index + 1 < characters.count, characters[index + 1].isASCIIName {
-        name.append(character)
+        name.unicodeScalars.append(character)
       } else {
         break
       }
@@ -144,7 +144,7 @@ struct ExpressionLexer {
       }
       digits()
     }
-    let text = String(characters[start..<index])
+    let text = String(scalars: characters[start..<index])
     // JSON writes no leading zero before another digit: `01` isn't a number.
     let leadingZero = text.count > 1 && text.hasPrefix("0") && characters[start + 1].isNumber
     guard !leadingZero, let value = Double(text), value.isFinite else {
@@ -173,7 +173,8 @@ struct ExpressionLexer {
       case "\"":
         index += 1
         if text.hasSuffix("\\"), index < characters.count,
-          !characters[index].isWhitespace, !",)]}+-*/%=!<>:".contains(characters[index])
+          !characters[index].isWhitespace,
+          !",)]}+-*/%=!<>:".unicodeScalars.contains(characters[index])
         {
           // docs/wrapp/syntax.md § "After `=`" - lint points at a `\"`, which JSON
           // would read as a quote. One ending the text is a path's `\` (`"C:\Games\"`).
@@ -198,7 +199,7 @@ struct ExpressionLexer {
           message: "A `$` here must start `${…}`, which reads a value, or be written `$$` for "
             + "a `$` itself.", location: locations[index])
       default:
-        text.append(character)
+        text.unicodeScalars.append(character)
         index += 1
       }
     }
@@ -221,13 +222,13 @@ struct ExpressionLexer {
         inQuote = character != "\""
       } else if character == "\"" {
         inQuote = true
-      } else if "([{".contains(character) {
+      } else if "([{".unicodeScalars.contains(character) {
         depth += 1
-      } else if ")]}".contains(character) {
+      } else if ")]}".unicodeScalars.contains(character) {
         depth -= 1
         if depth == 0 {
           return Expression(
-            text: String(characters[start..<index - 1]), location: locations[start])
+            text: String(scalars: characters[start..<index - 1]), location: locations[start])
         }
       }
     }
@@ -236,7 +237,7 @@ struct ExpressionLexer {
   }
 }
 
-extension Character {
+extension Unicode.Scalar {
   /// A character a name is made of, besides its dashes: an ASCII letter, digit or `_`.
   var isASCIIName: Bool { isASCII && (isLetter || isNumber || self == "_") }
 }

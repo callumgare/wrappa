@@ -67,7 +67,7 @@ extension ParseState {
     if builder.pieces.isEmpty { builder.append("") }
     // A problem that skips continued lines leaves the cursor on a later line.
     let end = cursor.row == row ? cursor.column : cursor.lines[row].count
-    let text = String(cursor.lines[row][start..<end])
+    let text = String(scalars: cursor.lines[row][start..<end])
     if cursor.row == row, text.hasSuffix("\\"), cursor.line[end...].allSatisfy(\.isBlank) {
       warn(
         "backslash-ends-word",
@@ -142,7 +142,7 @@ extension ParseState {
         depth -= 1
         if depth == 0 { return Expression(text: text, location: location) }
       }
-      text.append(character)
+      text.unicodeScalars.append(character)
     }
     report("unclosed-bracket", "This `${` isn't closed by a `}` on its line.", at: open)
     cursor.skipContinuedLines()
@@ -156,7 +156,7 @@ extension ParseState {
     cursor.advance(by: 2)
     var name = ""
     while let character = cursor.current, !character.isBlank, character != "=" {
-      name.append(character)
+      name.unicodeScalars.append(character)
       cursor.advance()
     }
     guard cursor.current == "=" else {

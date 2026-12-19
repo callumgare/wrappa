@@ -3,7 +3,10 @@
 
 /// A place in a `.wap` file: its physical line and the column in it, both from 1.
 ///
-/// A column counts characters (grapheme clusters), not bytes.
+/// A column counts Unicode scalar values (code points): not bytes, UTF-16 code units or
+/// grapheme clusters, whose grouping changes with Unicode's version.
+///
+/// See docs/wrapp/syntax.md § "Places in a file".
 public struct SourceLocation: Hashable, Sendable, Codable, CustomStringConvertible {
   public var file: String
   public var line: Int

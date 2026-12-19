@@ -30,7 +30,7 @@ struct ExpressionHighlight {
   /// Whether it's an option's value, which ends at its opening bracket's match.
   var toMatchingBracket = false
   /// The open brackets, innermost last: `(`, `[`, `{`, or `$` for a `${`.
-  var brackets: [Character] = []
+  var brackets: [Unicode.Scalar] = []
   /// Whether the last part was a `.`, so a name is a lookup's field.
   var afterDot = false
 
@@ -44,7 +44,7 @@ struct ExpressionHighlight {
   static let operatorWords: Set<String> = ["AND", "OR", "NOT", "IN", "HAS"]
   static let constants: Set<String> = ["TRUE", "FALSE", "NULL"]
   static let operatorPairs: Set<String> = ["==", "!=", "<=", ">="]
-  static let operators: Set<Character> = ["<", ">", "+", "-", "*", "/", "%", "!", "="]
+  static let operators: Set<Unicode.Scalar> = ["<", ">", "+", "-", "*", "/", "%", "!", "="]
 
   /// Scans a `${…}`'s expression, on one row, up to its `}` at `endColumn`.
   mutating func run(in highlighter: inout Highlighter, endRow: Int, endColumn: Int) {
@@ -85,7 +85,7 @@ struct ExpressionHighlight {
   }
 
   /// Where the scan stops on the current row.
-  func limit(_ line: [Character], lastRow: Int) -> Int {
+  func limit(_ line: [Unicode.Scalar], lastRow: Int) -> Int {
     var limit = line.count
     if row == lastRow, let endColumn { limit = min(limit, endColumn) }
     if let stop, stop.line - 1 == row { limit = min(limit, stop.column - 1) }
@@ -94,7 +94,8 @@ struct ExpressionHighlight {
 
   /// One part, from a character that isn't blank; false when the expression ends after it.
   mutating func part(
-    _ character: Character, line: [Character], limit: Int, in highlighter: inout Highlighter
+    _ character: Unicode.Scalar, line: [Unicode.Scalar], limit: Int,
+    in highlighter: inout Highlighter
   ) -> Bool {
     let wasAfterDot = afterDot
     afterDot = false
@@ -114,7 +115,7 @@ struct ExpressionHighlight {
     return true
   }
 
-  mutating func dollar(line: [Character], limit: Int, in highlighter: inout Highlighter) {
+  mutating func dollar(line: [Unicode.Scalar], limit: Int, in highlighter: inout Highlighter) {
     if column + 1 < limit && line[column + 1] == "{" {
       highlighter.add(.interpolationBegin, row: row, column: column, length: 2)
       brackets.append("$")
@@ -126,7 +127,7 @@ struct ExpressionHighlight {
   }
 
   /// A bracket; false when it closes an option's value.
-  mutating func bracket(_ character: Character, in highlighter: inout Highlighter) -> Bool {
+  mutating func bracket(_ character: Unicode.Scalar, in highlighter: inout Highlighter) -> Bool {
     if character.isOpeningBracket {
       brackets.append(character)
     } else if brackets.popLast() == "$" {
@@ -137,9 +138,10 @@ struct ExpressionHighlight {
   }
 
   mutating func symbol(
-    _ character: Character, line: [Character], limit: Int, in highlighter: inout Highlighter
+    _ character: Unicode.Scalar, line: [Unicode.Scalar], limit: Int,
+    in highlighter: inout Highlighter
   ) {
-    let pair = column + 1 < limit ? String([character, line[column + 1]]) : ""
+    let pair = column + 1 < limit ? String(scalars: [character, line[column + 1]]) : ""
     if Self.operatorPairs.contains(pair) {
       highlighter.add(.operator, row: row, column: column, length: 2)
       column += 2
@@ -155,7 +157,7 @@ struct ExpressionHighlight {
   }
 
   /// A number as JSON writes one: digits, a fraction, an exponent.
-  mutating func number(line: [Character], limit: Int, in highlighter: inout Highlighter) {
+  mutating func number(line: [Unicode.Scalar], limit: Int, in highlighter: inout Highlighter) {
     let start = column
     func digits() {
       while column < limit, line[column].isASCII, line[column].isNumber { column += 1 }
@@ -177,7 +179,7 @@ struct ExpressionHighlight {
 
   /// A name, which keeps its dashes (`state.running-jobs`), coloured by what it is.
   mutating func name(
-    line: [Character], limit: Int, afterDot: Bool, in highlighter: inout Highlighter
+    line: [Unicode.Scalar], limit: Int, afterDot: Bool, in highlighter: inout Highlighter
   ) {
     let start = column
     while column < limit {
@@ -190,12 +192,13 @@ struct ExpressionHighlight {
       guard isName || isDash else { break }
       column += 1
     }
-    let name = String(line[start..<column])
+    let name = String(scalars: line[start..<column])
     let scope = scope(of: name, line: line, limit: limit, afterDot: afterDot)
     highlighter.add(scope, row: row, column: start, length: column - start)
   }
 
-  func scope(of name: String, line: [Character], limit: Int, afterDot: Bool) -> HighlightScope {
+  func scope(of name: String, line: [Unicode.Scalar], limit: Int, afterDot: Bool) -> HighlightScope
+  {
     let next = column < limit ? line[column] : nil
     let afterNext = column + 1 < limit ? line[column + 1] : nil
     if afterDot { return .name }

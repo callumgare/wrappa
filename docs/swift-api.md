@@ -744,8 +744,9 @@ for span in spans { colour(span.line, span.column, span.length, as: span.scope.r
 
 `Wrappa.highlight(_:as:)` is how wrappa colours Wrapp, in `wrappa build
 --progress tty` and its language server: the text's parts, each a
-`HighlightSpan` (its `line` and `column`, from 1 and counted in characters,
-its `length`, and its `scope`), in order, none overlapping and none spanning
+`HighlightSpan` (its `line` and `column`, a
+[place](glossary.md#place) counted in Unicode scalars, its `length`, in
+scalars too, and its `scope`), in order, none overlapping and none spanning
 lines. A span's `scope` is a `HighlightScope`, whose raw value is its
 TextMate scope name ([language-support.md § "What's highlighted"](language-support.md#whats-highlighted)).
 Text no span covers isn't coloured.

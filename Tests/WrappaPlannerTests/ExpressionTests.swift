@@ -142,6 +142,17 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure(#""say \"hi\"""#) == "escaped-quote")
   }
 
+  /// @see docs/wrapp/syntax.md § "Places in a file"
+  @Test func aProblemsColumnCountsScalars() {
+    do {
+      _ = try parse("\"e\u{301}🎮\" + ~")
+      Issue.record("parsed")
+    } catch {
+      #expect(error.check == "bad-expression")
+      #expect(error.location?.column == 9)
+    }
+  }
+
   @Test func aProblemIsWhereItsTokenIs() {
     do {
       _ = try parse("[\n  1,\n  2 +,\n]")

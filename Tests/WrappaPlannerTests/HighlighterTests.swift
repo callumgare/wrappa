@@ -4,11 +4,15 @@ import Testing
 
 /// Each span as `<scope> <its text>`, in order: `instruction RUN`.
 private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
-  let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(Array.init)
+  let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map {
+    Array($0.unicodeScalars)
+  }
   return Highlighter.highlight(text, as: mode).map { span in
     let line = lines[span.line - 1]
     let start = span.column - 1
-    return "\(span.scope) " + String(line[start..<start + span.length])
+    var written = String.UnicodeScalarView()
+    written.append(contentsOf: line[start..<start + span.length])
+    return "\(span.scope) " + String(written)
   }
 }
 
@@ -194,6 +198,15 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
     #expect(parts("CONST x = [", as: .statement) == ["instruction CONST", "assignment ="])
   }
 
+  /// @see docs/wrapp/syntax.md § "Places in a file"
+  @Test func aSpansColumnAndLengthCountScalars() {
+    let spans = Highlighter.highlight("ADD e\u{301}🎮 /a # n\u{301}", as: .file)
+    let comment = spans.first { $0.scope == .comment }
+    #expect(comment?.column == 12)
+    #expect(comment?.length == 4)
+    #expect(parts("ADD \"e\u{301}\" ${x}").last == "interpolationEnd }")
+  }
+
   @Test func spansNeverOverlapAndStayOnTheirLine() {
     let text = "RUN a \"${x\" \\\n  b\nCONST y = {\"a\": [1, ${state.z}]}\nADD \"open"
     let spans = Highlighter.highlight(text, as: .file)
@@ -202,7 +215,7 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
       #expect(one.column + one.length <= next.column)
     }
     for span in spans {
-      #expect(span.column - 1 + span.length <= lines[span.line - 1].count)
+      #expect(span.column - 1 + span.length <= lines[span.line - 1].unicodeScalars.count)
     }
   }
 }

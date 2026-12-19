@@ -4,9 +4,9 @@
 /// in, and its values.
 struct RawScan {
   enum Element {
-    /// A character, whether it's outside every quote and substitution, and whether a `\`
+    /// A Unicode scalar, whether it's outside every quote and substitution, and whether a `\`
     /// escaped it.
-    case character(Character, outer: Bool, escaped: Bool)
+    case character(Unicode.Scalar, outer: Bool, escaped: Bool)
     /// `$$`, a `$` for the shell.
     case dollar
     case value(Expression, quoting: ShellQuoting)
@@ -70,14 +70,14 @@ struct RawScan {
     guard let last = elements.last else { return true }
     switch last {
     case .character(let character, _, escaped: false):
-      return character.isBlank || ";&|()".contains(character)
+      return character.isBlank || ";&|()".unicodeScalars.contains(character)
     default: return false
     }
   }
 
   /// Follows the shell's quotes, substitutions and comments past one character, given
   /// the one after it.
-  mutating func follow(_ character: Character, at location: SourceLocation) {
+  mutating func follow(_ character: Unicode.Scalar, at location: SourceLocation) {
     if escaped {
       escaped = false
       return
@@ -100,7 +100,7 @@ struct RawScan {
   }
 
   private mutating func followUnquoted(
-    _ character: Character, _ parentheses: Int, at location: SourceLocation
+    _ character: Unicode.Scalar, _ parentheses: Int, at location: SourceLocation
   ) {
     switch character {
     case "\\": escaped = true
@@ -115,7 +115,7 @@ struct RawScan {
     }
   }
 
-  private mutating func followBacktick(_ character: Character, at location: SourceLocation) {
+  private mutating func followBacktick(_ character: Unicode.Scalar, at location: SourceLocation) {
     switch character {
     case "\\": escaped = true
     case "`": contexts.removeLast()
@@ -146,7 +146,7 @@ struct RawScan {
       guard case .character(let character, outer: true, escaped: false) = element else {
         return nil
       }
-      text.append(character)
+      text.unicodeScalars.append(character)
     }
     return text
   }
@@ -157,7 +157,7 @@ struct RawScan {
     var text = ""
     for element in elements[..<end] {
       switch element {
-      case .character(let character, _, _): text.append(character)
+      case .character(let character, _, _): text.unicodeScalars.append(character)
       case .dollar: text.append("$")
       case .value(let expression, let quoting):
         if !text.isEmpty { parts.append(.text(text)) }
@@ -261,7 +261,7 @@ extension ParseState {
 
   /// After a `$`: `$(` (and `$((`) opens an unquoted context of its own, in quotes or
   /// out, and `$'` and `$"` open their quotes, outside quotes.
-  private mutating func openDollarContext(_ next: Character?, into scan: inout RawScan) {
+  private mutating func openDollarContext(_ next: Unicode.Scalar?, into scan: inout RawScan) {
     let location = cursor.location
     switch (scan.context, next) {
     case (.single, _), (.ansiC, _), (.comment, _): return

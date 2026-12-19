@@ -7,8 +7,9 @@ import WrappaSyntax
 
 /// Highlights Wrapp text.
 package struct Highlighter {
-  /// The text's physical lines, as characters, without a carriage return ending one.
-  let lines: [[Character]]
+  /// The text's physical lines, as Unicode scalars (the unit a column counts), without a
+  /// carriage return ending one.
+  let lines: [[Unicode.Scalar]]
   var spans: [HighlightSpan] = []
   /// The rows whose lone ` \` doesn't continue them: an unclosed quote or `${` on the row
   /// leaves its rest unread, and the parser skips the lines it would continue onto.
@@ -16,7 +17,7 @@ package struct Highlighter {
 
   init(lines: [String]) {
     self.lines = lines.map { line in
-      var characters = Array(line)
+      var characters = Array(line.unicodeScalars)
       if characters.last == "\r" { characters.removeLast() }
       return characters
     }
@@ -164,8 +165,8 @@ extension Highlighter {
   mutating func keyword(_ keyword: String, at location: SourceLocation, scope: HighlightScope) {
     var row = location.line - 1
     var column = location.column - 1
-    // The keyword's characters still to find, its words joined by one blank.
-    var left = keyword.count
+    // The keyword's scalars still to find, its words joined by one blank.
+    var left = keyword.unicodeScalars.count
     while left > 0 {
       while column < lines[row].count, lines[row][column].isBlank { column += 1 }
       if isContinuation(row: row, column: column), let next = continuedRow(after: row, upTo: .max) {
@@ -266,7 +267,9 @@ extension Highlighter {
 
   mutating func option(_ option: OptionItem, lastRow: Int) {
     let hasValue = option.value != nil
-    add(.option, at: option.location, length: 2 + option.name.count + (hasValue ? 1 : 0))
+    add(
+      .option, at: option.location,
+      length: 2 + option.name.unicodeScalars.count + (hasValue ? 1 : 0))
     switch option.value {
     case .word(let word)?: self.word(word)
     case .expression(let expression)?:
@@ -279,7 +282,7 @@ extension Highlighter {
   mutating func name(asKeyword: SourceLocation?, asName: Word?) {
     guard let asKeyword, let asName else { return }
     add(.asKeyword, at: asKeyword, length: 2)
-    add(.declaredName, at: asName.location, length: asName.text.count)
+    add(.declaredName, at: asName.location, length: asName.text.unicodeScalars.count)
   }
 
   /// A statement's lines' ends: each ` \` that continues one, and the comment ending it.
@@ -296,8 +299,10 @@ extension Highlighter {
     guard let comment, !comment.isEmpty else { return }
     for row in rows.reversed() where row < lines.count {
       let end = trimmedEnd(row)
-      if String(lines[row][..<end]).hasSuffix(comment) {
-        add(.comment, row: row, column: end - comment.count, length: comment.count)
+      let written = lines[row][..<end]
+      let scalars = Array(comment.unicodeScalars)
+      if written.count >= scalars.count, written.suffix(scalars.count).elementsEqual(scalars) {
+        add(.comment, row: row, column: end - scalars.count, length: scalars.count)
         return
       }
     }

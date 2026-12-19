@@ -140,6 +140,10 @@ client can use it ([cli.md § "wrappa lsp"](cli.md#wrappa-lsp)). It gives:
   ([cli.md § "The style"](cli.md#the-style)). A file that doesn't parse
   isn't formatted; its problems are already shown.
 
+Positions are sent in UTF-16 code units, LSP's default encoding. wrappa
+converts each [place](glossary.md#place) from its column in Unicode scalars,
+so an emoji, one scalar, is two units.
+
 A problem is shown from where it's reported to the end of the word there,
 with its check's id (`unknown-instruction`), which links to the id's
 section of the website's check ids page

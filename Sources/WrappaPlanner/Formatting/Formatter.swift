@@ -108,7 +108,7 @@ extension Node {
 /// Writes a parsed file back in the style.
 struct FormatWriter {
   /// The physical lines, without a carriage return ending one.
-  var lines: [[Character]]
+  var lines: [[Unicode.Scalar]]
   let tree: SyntaxTree
   let signatures: Signatures
   let custom: [String: CustomInstruction]
@@ -119,7 +119,7 @@ struct FormatWriter {
     self.tree = tree
     self.signatures = signatures
     lines = tree.lines.map { line in
-      var characters = Array(line)
+      var characters = Array(line.unicodeScalars)
       if characters.last == "\r" { characters.removeLast() }
       return characters
     }
@@ -320,15 +320,16 @@ struct FormatWriter {
           "\(node.keyword.uppercased())'s signature isn't known, so its line keeps the "
           + "indentation and spacing it's written with", location: node.location))
     for row in node.lineRange {
-      var line = lines[row - 1]
-      if row == node.location.line {
-        var column = node.location.column - 1
-        while column < line.count, !line[column].isBlank {
-          line[column] = Character(line[column].uppercased())
-          column += 1
-        }
+      let line = lines[row - 1]
+      guard row == node.location.line else {
+        output.append(String(scalars: line))
+        continue
       }
-      output.append(String(line))
+      let start = min(max(node.location.column - 1, 0), line.count)
+      let end = line[start...].firstIndex(where: \.isBlank) ?? line.count
+      output.append(
+        String(scalars: line[..<start]) + String(scalars: line[start..<end]).uppercased()
+          + String(scalars: line[end...]))
     }
   }
 
@@ -358,7 +359,7 @@ struct FormatWriter {
       if isPlaced(node), let at = node.asKeyword {
         let (row, column) = (at.line - 1, at.column - 1)
         if column + 2 <= lines[row].count,
-          String(lines[row][column..<column + 2]).lowercased() == "as"
+          String(scalars: lines[row][column..<column + 2]).lowercased() == "as"
         {
           lines[row].replaceSubrange(column..<column + 2, with: ["A", "S"])
         }
@@ -374,11 +375,11 @@ func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
 
 /// Text without the blanks ending it.
 func trimmedEnd<C: BidirectionalCollection>(_ characters: C) -> String
-where C.Element == Character {
-  String(characters.reversed().drop(while: \.isBlank).reversed())
+where C.Element == Unicode.Scalar {
+  String(scalars: characters.reversed().drop(while: \.isBlank).reversed())
 }
 
-extension Character {
+extension Unicode.Scalar {
   /// A space or a tab, which split words.
   var isBlank: Bool { self == " " || self == "\t" }
 }

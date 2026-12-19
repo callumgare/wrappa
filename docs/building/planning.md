@@ -322,7 +322,8 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   are values. **`as`** is the name after `AS`, or `null`. **`at`** is where
   it was written: its `file`, the `.wap` file's path from the folder of the
   `.wap` file the build was given (`app.wap`, `modules/steam.wap`),
-  and its `line` and `column`, counted from 1. Its `via` is the custom
+  and its `line` and `column`, counted from 1, the column in Unicode
+  scalars ([wrapp/syntax.md § "Places in a file"](../wrapp/syntax.md#places-in-a-file)). Its `via` is the custom
   instructions it was expanded from, outermost first, `[]` for a node
   written where it is (one an `IF` or `FOR` came to included). **`value`**
   is what follows `=`, for a node that has one (a launch's `CONST`,

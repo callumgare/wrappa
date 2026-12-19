@@ -3,7 +3,7 @@
 
 /// An expression as it's scanned.
 struct ExpressionScan {
-  var text: [Character] = []
+  var text: [Unicode.Scalar] = []
   /// The open brackets' locations, innermost last.
   var brackets: [SourceLocation] = []
   /// The open quote's location, inside one.
@@ -20,8 +20,14 @@ struct ExpressionScan {
 
   /// The text with blanks and line breaks at its end removed.
   func trimmed(upTo end: Int? = nil) -> String {
-    let slice = text[..<(end ?? text.count)]
-    return String(slice.reversed().drop(while: { $0.isBlank || $0 == "\n" }).reversed())
+    String(scalars: trimmedScalars(upTo: end))
+  }
+
+  /// The scalars with blanks and line breaks at their end removed.
+  func trimmedScalars(upTo end: Int? = nil) -> ArraySlice<Unicode.Scalar> {
+    var slice = text[..<(end ?? text.count)]
+    while let last = slice.last, last.isBlank || last == "\n" { slice.removeLast() }
+    return slice
   }
 }
 
@@ -58,8 +64,9 @@ extension ParseState {
     return (Expression(text: scan.trimmed(), location: location), scan)
   }
 
-  /// Adds one character to an expression, following its quotes and brackets.
-  private mutating func scanCharacter(_ character: Character, into scan: inout ExpressionScan) {
+  /// Adds one scalar to an expression, following its quotes and brackets.
+  private mutating func scanCharacter(_ character: Unicode.Scalar, into scan: inout ExpressionScan)
+  {
     if scan.quote != nil {
       if character == "\"" { scan.quote = nil }
     } else {
@@ -114,14 +121,14 @@ extension ParseState {
   private func startsNode(_ row: Int) -> Bool {
     let line = cursor.lines[row]
     let indent = line.prefix(while: \.isBlank).count
-    let words = line.split(whereSeparator: { $0.isBlank }).map { String($0) }
+    let words = line.split(whereSeparator: { $0.isBlank }).map { String(scalars: $0) }
     guard let first = words.first else { return false }
     if first.uppercased() == "END" { return true }
     return indent <= lineIndent && signatures.shape(of: words, in: context) != nil
   }
 
-  /// The character written at a location.
-  private func character(at location: SourceLocation) -> Character {
+  /// The scalar written at a location.
+  private func character(at location: SourceLocation) -> Unicode.Scalar {
     cursor.lines[location.line - 1][location.column - 1]
   }
 
@@ -132,9 +139,9 @@ extension ParseState {
     guard starts.count >= 3 else { return (expression, nil) }
     let asStart = starts[starts.count - 2]
     let nameStart = starts[starts.count - 1]
-    let asWord = String(scan.text[asStart.index..<nameStart.index])
+    let asWord = String(scalars: scan.text[asStart.index..<nameStart.index])
       .trimmingBlanks()
-    let name = scan.trimmed().dropFirst(nameStart.index)
+    let name = String(scalars: scan.trimmedScalars().dropFirst(nameStart.index))
     guard asWord.lowercased() == "as", isName(String(name)) else { return (expression, nil) }
     let shortened = Expression(
       text: scan.trimmed(upTo: asStart.index), location: expression.location)

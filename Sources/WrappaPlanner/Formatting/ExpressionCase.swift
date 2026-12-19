@@ -6,7 +6,7 @@ let operatorWords: Set<String> = ["and", "or", "not", "in", "has"]
 let literalWords: Set<String> = ["true", "false", "null"]
 
 /// A word as written, but with each `${…}`'s expression's case in the style.
-func normalizedWord(_ word: ArraySlice<Character>) -> String {
+func normalizedWord(_ word: ArraySlice<Unicode.Scalar>) -> String {
   var result = ""
   var index = word.startIndex
   while index < word.endIndex {
@@ -21,7 +21,7 @@ func normalizedWord(_ word: ArraySlice<Character>) -> String {
       result += "${" + normalizedExpression(inner, collapsingBlanks: false) + (closed ? "}" : "")
       index = end
     } else {
-      result.append(character)
+      result.unicodeScalars.append(character)
       index += 1
     }
   }
@@ -30,7 +30,7 @@ func normalizedWord(_ word: ArraySlice<Character>) -> String {
 
 /// A raw command's text as written, but with each `${…}`'s expression's case in the
 /// style. `$$` is the `.wap` file's whatever the shell's quotes.
-func normalizedRaw(_ text: ArraySlice<Character>) -> String {
+func normalizedRaw(_ text: ArraySlice<Unicode.Scalar>) -> String {
   normalizedWord(text)
 }
 
@@ -40,7 +40,7 @@ func normalizedRaw(_ text: ArraySlice<Character>) -> String {
 ///
 /// docs/wrapp/syntax.md § "Case" - operators upper case by convention, and fmt writes
 /// true, false and null in lower case.
-func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool) -> String {
+func normalizedExpression(_ text: ArraySlice<Unicode.Scalar>, collapsingBlanks: Bool) -> String {
   var result = ""
   var index = text.startIndex
   var inQuote = false
@@ -48,7 +48,7 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
   while index < text.endIndex {
     let character = text[index]
     if inQuote {
-      result.append(character)
+      result.unicodeScalars.append(character)
       if character == "\"" { inQuote = false }
       index += 1
       continue
@@ -64,7 +64,7 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
     }
     if character == "\"" {
       inQuote = true
-      result.append(character)
+      result.unicodeScalars.append(character)
       index += 1
       continue
     }
@@ -77,7 +77,7 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
       continue
     }
     guard isNameCharacter(character) else {
-      result.append(character)
+      result.unicodeScalars.append(character)
       index += 1
       continue
     }
@@ -91,7 +91,7 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
         break
       }
     }
-    let token = String(text[index..<end])
+    let token = String(scalars: text[index..<end])
     let lower = token.lowercased()
     if isKey(text, after: end) {
       result += token
@@ -107,13 +107,14 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
   return result
 }
 
-func isNameCharacter(_ character: Character) -> Bool {
-  character.isLetter || character.isNumber || character == "-" || character == "_"
+func isNameCharacter(_ character: Unicode.Scalar) -> Bool {
+  character.isLetter || character.isNumber || character.isMark || character == "-"
+    || character == "_"
     || character == "."
 }
 
 /// Whether a name is an object's key: a `:` follows it, not a `::`.
-func isKey(_ text: ArraySlice<Character>, after end: Int) -> Bool {
+func isKey(_ text: ArraySlice<Unicode.Scalar>, after end: Int) -> Bool {
   var index = end
   while index < text.endIndex, text[index].isBlank { index += 1 }
   guard index < text.endIndex, text[index] == ":" else { return false }

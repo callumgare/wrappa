@@ -7,15 +7,15 @@
 public struct HighlightSpan: Sendable, Hashable, Codable {
   /// Its line, from 1.
   public var line: Int
-  /// The column its first character is in, from 1, counted in characters (grapheme
-  /// clusters), as a ``SourceLocation``'s is.
+  /// The column its first Unicode scalar is in, from 1, counted in Unicode scalars, as a
+  /// ``SourceLocation``'s is (docs/wrapp/syntax.md § "Places in a file").
   public var column: Int
-  /// How many characters it covers.
+  /// How many Unicode scalars it covers.
   public var length: Int
   /// What it is.
   public var scope: HighlightScope
 
-  /// A span of `length` characters from `line` and `column`.
+  /// A span of `length` Unicode scalars from `line` and `column`.
   public init(line: Int, column: Int, length: Int, scope: HighlightScope) {
     self.line = line
     self.column = column

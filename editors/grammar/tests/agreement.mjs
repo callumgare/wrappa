@@ -24,9 +24,16 @@ const registry = new textmate.Registry({
 });
 const grammar = await registry.loadGrammar('source.wrapp');
 
-const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
-/** Each character's (grapheme cluster's) UTF-16 offset in a line, as wrappa counts columns. */
-const offsets = (line) => [...segmenter.segment(line)].map((segment) => segment.index);
+/** Each Unicode scalar's UTF-16 offset in a line: wrappa counts columns in scalars. */
+const offsets = (line) => {
+  const result = [];
+  let index = 0;
+  for (const scalar of line) {
+    result.push(index);
+    index += scalar.length;
+  }
+  return result;
+};
 
 const cases = JSON.parse(readFileSync(here('expected-spans.json'), 'utf8'));
 let compared = 0;

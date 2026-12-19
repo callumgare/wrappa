@@ -6,7 +6,8 @@ extension Highlighter {
   mutating func word(_ word: Word) {
     let row = word.location.line - 1
     let start = word.location.column - 1
-    wordParts(row: row, start: start, end: min(start + word.text.count, lines[row].count))
+    wordParts(
+      row: row, start: start, end: min(start + word.text.unicodeScalars.count, lines[row].count))
   }
 
   /// What's in a word between two columns of a row: quoted text, `""`, `$$`, `${…}`.
@@ -98,7 +99,7 @@ extension Highlighter {
   }
 }
 
-extension Character {
+extension Unicode.Scalar {
   var isOpeningBracket: Bool { self == "[" || self == "{" || self == "(" }
   var isClosingBracket: Bool { self == "]" || self == "}" || self == ")" }
 }

@@ -59,6 +59,30 @@ closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
   branch before them and open the next, in the same `IF`; `UNTIL
   <condition>` closes a `REPEAT`.
 
+### Places in a file
+
+A [place](../glossary.md#place) in a `.wap` file is a line and a column,
+both counted from 1, as `app.wap:3:14`. Every place wrappa reports or
+reads is given this way: a problem's, a plan statement's `at`, a
+highlight span's, an event's.
+
+```text
+ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar here
+```
+
+- **A line is a physical line.** Lines are split at each line feed, and
+  a carriage return ending one isn't part of it.
+- **A column counts Unicode scalar values (code points), not bytes,
+  UTF-16 code units or characters as a person sees them.** An emoji is one
+  column; an `é` written as `e` and a combining accent is two. Unicode
+  changes how scalars group into characters from version to version, but
+  never what a scalar is, so a column read from a plan or an event means
+  the same thing everywhere. It's what Python's `str` and JavaScript's
+  `[...text]` index, and LSP's `utf-32` position encoding.
+- **A combining mark is never a blank or a delimiter.** After a quote, a
+  `$`, a bracket or `=`, it's read as the character it is, so it stays part
+  of the word it follows; after a blank, it starts a word.
+
 ### What a signature tells the parser
 
 A keyword's signature tells the parser four things, and nothing else about

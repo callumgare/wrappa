@@ -4,7 +4,8 @@ import Wrappa
 /// A line of text with colours on parts of it, kept apart until it's drawn, so it's cut to
 /// a width by the characters shown, never by its escapes.
 struct Styled: Equatable {
-  /// A part to colour: from a character, counted from 0, for `length` characters.
+  /// A part to colour: from a Unicode scalar, counted from 0, for `length` scalars, the
+  /// unit a highlight span's column counts (docs/wrapp/syntax.md § "Places in a file").
   struct Colour: Equatable {
     var start: Int
     var length: Int
@@ -21,7 +22,7 @@ struct Styled: Equatable {
   }
 
   static func + (left: Styled, right: Styled) -> Styled {
-    let offset = left.text.count
+    let offset = left.text.unicodeScalars.count
     return Styled(
       left.text + right.text,
       colours: left.colours
@@ -59,31 +60,40 @@ struct Styled: Equatable {
   /// Cut to fit `columns`, as one character a column, with `…` for what's cut.
   func cut(to columns: Int) -> Styled {
     guard text.count > columns else { return self }
-    let kept = max(columns - 1, 0)
+    let kept = String(text.prefix(max(columns - 1, 0)))
+    let scalars = kept.unicodeScalars.count
     let colours = self.colours.compactMap { colour -> Colour? in
-      guard colour.start < kept else { return nil }
+      guard colour.start < scalars else { return nil }
       return Colour(
-        start: colour.start, length: min(colour.length, kept - colour.start), code: colour.code)
+        start: colour.start, length: min(colour.length, scalars - colour.start),
+        code: colour.code)
     }
-    return Styled(String(text.prefix(kept)) + "…", colours: colours)
+    return Styled(kept + "…", colours: colours)
   }
 
   /// The line as it's drawn: its colours as escapes, or none.
   func drawn(colour: Bool) -> String {
     guard colour, !colours.isEmpty else { return text }
     var result = ""
-    var characters = Array(text)[...]
+    var scalars = Array(text.unicodeScalars)[...]
+    let count = scalars.count
     var position = 0
     for part in colours.sorted(by: { $0.start < $1.start }) where part.start >= position {
-      let end = min(part.start + part.length, text.count)
+      let end = min(part.start + part.length, count)
       guard end > part.start else { continue }
-      result += String(characters.prefix(part.start - position))
-      characters = characters.dropFirst(part.start - position)
-      result += "\u{1B}[\(part.code)m" + String(characters.prefix(end - part.start)) + "\u{1B}[0m"
-      characters = characters.dropFirst(end - part.start)
+      result += Self.text(scalars.prefix(part.start - position))
+      scalars = scalars.dropFirst(part.start - position)
+      result += "\u{1B}[\(part.code)m" + Self.text(scalars.prefix(end - part.start)) + "\u{1B}[0m"
+      scalars = scalars.dropFirst(end - part.start)
       position = end
     }
-    return result + String(characters)
+    return result + Self.text(scalars)
+  }
+
+  private static func text(_ scalars: ArraySlice<Unicode.Scalar>) -> String {
+    var view = String.UnicodeScalarView()
+    view.append(contentsOf: scalars)
+    return String(view)
   }
 
   /// Whether `tty` colours: not when `NO_COLOR` is set and not empty, or `TERM` is `dumb`

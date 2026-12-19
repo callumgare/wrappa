@@ -343,6 +343,14 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
     #expect(line.cut(to: 4).drawn(colour: true) == "\u{1B}[32mRUN\u{1B}[0m…")
   }
 
+  /// @see docs/wrapp/syntax.md § "Places in a file"
+  @Test func aStatementsColoursFallOnItsScalars() {
+    let line = Styled.statement("ADD e\u{301}🎮 /a # n")
+    #expect(line.drawn(colour: true).hasSuffix("e\u{301}🎮 /a \u{1B}[90m# n\u{1B}[0m"))
+    let cut = Styled("e\u{301}ab", colours: [.init(start: 0, length: 4, code: "32")]).cut(to: 2)
+    #expect(cut.drawn(colour: true) == "\u{1B}[32me\u{301}\u{1B}[0m…")
+  }
+
   @Test func noColourWithoutIt() {
     var view = TTYView()
     _ = view.apply(.buildStarted, [:], at: start)

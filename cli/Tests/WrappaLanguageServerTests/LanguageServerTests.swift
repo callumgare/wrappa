@@ -274,6 +274,22 @@ private final class Session: Sendable {
     #expect(atEnd["end"]?["character"]?.intValue == 5)
   }
 
+  /// @see docs/wrapp/syntax.md § "Places in a file"
+  @Test func aScalarColumnIsSentInUTF16() {
+    // `e` and a combining accent are two scalars and two units; the emoji is one scalar
+    // and two units.
+    let lines = DocumentLines("ADD e\u{301}🎮 b")
+    #expect(lines.utf16(line: 0, column: 6) == 6)
+    #expect(lines.utf16(line: 0, column: 7) == 8)
+    let range = lines.range(of: SourceLocation(file: "app.wap", line: 1, column: 9))
+    #expect(range["start"]?["character"]?.intValue == 9)
+    #expect(range["end"]?["character"]?.intValue == 10)
+    let tokens = lines.semanticTokens([
+      HighlightSpan(line: 1, column: 5, length: 3, scope: .string)
+    ])
+    #expect(tokens == [0, 4, 4, 4, 0])
+  }
+
   @Test func crlfLineEndsAreLinesAsTheParserReadsThem() {
     let lines = DocumentLines("RUN a\r\nRUN bc\r\n")
     #expect(lines.lines.count == 3)

@@ -1,21 +1,23 @@
 import Wrappa
 
 /// A document's lines, for turning wrappa's places (lines and columns from 1, counted in
-/// characters) into LSP's (from 0, counted in UTF-16 code units).
+/// Unicode scalars: docs/wrapp/syntax.md § "Places in a file") into LSP's (from 0,
+/// counted in UTF-16 code units).
 struct DocumentLines {
-  let lines: [[Character]]
+  let lines: [[Unicode.Scalar]]
 
   init(_ text: String) {
     // Split on scalars, as the parser does: "\r\n" is one Character, so splitting on
     // Characters would read a CRLF document as one line.
     lines = text.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map {
-      var scalars = String.UnicodeScalarView($0)
+      var scalars = Array($0)
       if scalars.last == "\r" { scalars.removeLast() }
-      return Array(String(scalars))
+      return scalars
     }
   }
 
-  /// The UTF-16 offset of a character column (from 0) on a line (from 0).
+  /// The UTF-16 offset of a scalar column (from 0) on a line (from 0): a scalar past the
+  /// Basic Multilingual Plane, such as an emoji, is two code units.
   func utf16(line: Int, column: Int) -> Int {
     guard lines.indices.contains(line) else { return 0 }
     return lines[line].prefix(max(column, 0)).reduce(0) { $0 + $1.utf16.count }
@@ -44,13 +46,13 @@ struct DocumentLines {
       return ["start": position(line: 0, column: 0), "end": position(line: 0, column: 0)]
     }
     let line = location.line - 1
-    let characters = lines[line]
-    let start = min(max(location.column - 1, 0), characters.count)
+    let scalars = lines[line]
+    let start = min(max(location.column - 1, 0), scalars.count)
     var end = start
-    if end < characters.count, !characters[end].isBlank {
-      while end < characters.count, !characters[end].isBlank { end += 1 }
+    if end < scalars.count, !scalars[end].isBlank {
+      while end < scalars.count, !scalars[end].isBlank { end += 1 }
     } else {
-      end = characters.count
+      end = scalars.count
     }
     return ["start": position(line: line, column: start), "end": position(line: line, column: end)]
   }
@@ -113,6 +115,6 @@ struct SemanticToken {
   }
 }
 
-extension Character {
+extension Unicode.Scalar {
   var isBlank: Bool { self == " " || self == "\t" }
 }
