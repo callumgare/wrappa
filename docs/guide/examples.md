@@ -32,13 +32,17 @@ Its script, `stay-awake.sh`, is in
 
 Revolution Software's 1994 adventure, freeware for ScummVM. The build
 downloads ScummVM and the game, and keeps the person's saved games in a
-store, outside the app.
+store, outside the app. Its icon is a file beside the `.wap` file.
 
 <!-- example: examples/beneath-a-steel-sky/app.wap -->
 ```dockerfile
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
+    --icon=Resources/icon.icns
+
+# The app's icon, beside this file.
+ADD icon.icns Resources/icon.icns
 
 # The person's saved games, kept outside the app so a rebuild keeps them.
 STORE saves --key=com.example.beneath-a-steel-sky.saves
@@ -62,7 +66,7 @@ END
 ```
 
 ```sh
-wrappa build app.wap --out "Beneath a Steel Sky.app"
+wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
 
 ## PuTTY: a Windows program through Wine

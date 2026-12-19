@@ -8,8 +8,11 @@ is hosted by wrappa.
 ## Build it
 
 ```sh
-wrappa build app.wap --out "Beneath a Steel Sky.app"
+wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
+
+`--allow-path icon.icns` lets the build read the icon beside the `.wap`
+file.
 
 The first build downloads about 230 MB: ScummVM's disk image and the game's
 zip. Both are kept in wrappa's download cache, so a rebuild downloads
@@ -19,6 +22,7 @@ nothing.
 
 - Two pinned downloads (`ADD --checksum=…`), one unpacked from a disk image
   (`--unpack=ScummVM.app`) and one from a zip (`--unpack`)
+- An icon of its own (`APP --icon`), added from beside the `.wap` file
 - A store for the saved games, kept outside the app so a rebuild keeps them
 - A `LAUNCH` block that passes the store's folder to the program
   (`--savepath=${store.saves}`)

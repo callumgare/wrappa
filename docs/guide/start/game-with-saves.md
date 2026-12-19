@@ -197,7 +197,6 @@ again and that folder is left as it was.
 
 Here's the finished `app.wap`, with comments:
 
-<!-- example: examples/beneath-a-steel-sky/app.wap -->
 ```dockerfile
 # Beneath a Steel Sky, Revolution Software's 1994 adventure, in ScummVM.
 # Revolution made the game freeware for ScummVM, which hosts it.
@@ -224,12 +223,13 @@ LAUNCH
 END
 ```
 
-It's the gallery's
-[examples/beneath-a-steel-sky/](../../../examples/beneath-a-steel-sky/),
-which builds with the same command:
+The gallery's
+[examples/beneath-a-steel-sky/](../../../examples/beneath-a-steel-sky/) is
+the same app with an icon of its own (`APP --icon`), a file beside its
+`.wap` file. Reading that file needs `--allow-path`:
 
 ```sh
-wrappa build app.wap --out "Beneath a Steel Sky.app"
+wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
 
 ## What you built
