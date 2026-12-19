@@ -115,6 +115,12 @@ workflows, and nothing else.
 
 ## When something fails
 
+GitHub's macOS runners run short at times. A job that never gets one ends
+cancelled ("The job was not acquired by Runner"), and
+`retry-runner-shortage.yml` re-runs the run's failed jobs, at most twice,
+when every failed job ended so. A release that still lacks runners is
+re-run by hand: `gh run rerun <run> --failed`.
+
 - **Before the push:** nothing was published. Fix the cause and run the
   workflow again.
 - **After the push, before the release is published:** the tag exists, so a

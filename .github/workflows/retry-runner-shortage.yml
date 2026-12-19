@@ -1,0 +1,50 @@
+# Re-runs a check or release run's failed jobs when GitHub never gave them a runner: macOS
+# runners run short at times, and such a job ends cancelled with the annotation "The job was
+# not acquired by Runner … even after multiple attempts". Only when every failed or cancelled
+# job of the run's attempt carries it, so a run that really failed, or one cancelled on
+# purpose, is left alone; and at most twice for one run (its third attempt is its last).
+name: retry-runner-shortage
+
+on:
+  workflow_run:
+    workflows: [check, release]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: >-
+      github.repository == 'callumgare/wrappa'
+      && contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # re-running the run
+      checks: read # its jobs' annotations
+    steps:
+      - name: Re-run jobs that got no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "\(.id) \(.name)"')
+          if [ -z "$jobs" ]; then
+            echo "no failed or cancelled job in $RUN_NAME run $RUN_ID"
+            exit 0
+          fi
+          while read -r id name; do
+            messages=$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations" --jq '.[].message')
+            if ! grep -q 'was not acquired by Runner' <<<"$messages"; then
+              echo "$name failed for another reason: not re-running $RUN_NAME run $RUN_ID"
+              exit 0
+            fi
+            echo "$name got no runner"
+          done <<<"$jobs"
+          gh run rerun "$RUN_ID" --failed -R "$GITHUB_REPOSITORY"
+          echo "Re-ran the failed jobs of [$RUN_NAME run $RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) (attempt $ATTEMPT got no runner for them)" \
+            >>"$GITHUB_STEP_SUMMARY"
