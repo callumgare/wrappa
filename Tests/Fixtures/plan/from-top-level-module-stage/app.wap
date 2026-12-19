@@ -1,0 +1,4 @@
+USE ./modules/engine.wap
+APP --default-id=com.example.hello
+FROM engine::base
+RUN echo ${engine::const.dir}

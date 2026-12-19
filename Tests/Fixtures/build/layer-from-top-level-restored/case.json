@@ -1,0 +1,34 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a stage's first step's parent is the last of the stage it's built from, the default build's top level counting as built from what its FROM names"
+  ],
+  "about": "Built again unchanged, the default build's FROM stage and the top level's step after it are restored; with the stage changed, both run again.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {},
+    {
+      "before": {
+        "copy": {
+          "app.wap": "app-base-changed.wap"
+        }
+      }
+    }
+  ]
+}

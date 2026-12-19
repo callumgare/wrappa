@@ -1,0 +1,16 @@
+{
+  "target": "other",
+  "top-level": {
+    "statements": [
+      {
+        "keyword": "APP",
+        "when": "planned"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "name": "other"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+REGISTER INSTRUCTION make-dir
+  RUN mkdir -p Resources/made
+END
+STAGE a
+  RUN mkdir -p Resources/a
+END
+MAKE-DIR
+FROM a
+LAUNCH /usr/bin/true

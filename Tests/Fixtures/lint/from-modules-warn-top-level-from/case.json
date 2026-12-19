@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/check-ids.md § \"`module-top-level-step`\"",
+    "docs/wrapp/instructions.md § \"FROM\" - a module's top level may have one: … skipped where the module is used, as its steps are, a warning",
+    "docs/modules/overview.md § \"Importing\""
+  ],
+  "about": "A FROM at an imported module's top level never runs where it's used, so lint warns about it, as about its steps.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

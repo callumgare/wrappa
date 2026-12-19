@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - in a stage, a block or any other context it's an error",
+    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/check-ids.md § \"`wrong-context`\""
+  ],
+  "about": "A FROM statement in a stage's body is wrong-context, as a stage names its base in its STAGE line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "b"
+  }
+}

@@ -1,0 +1,5 @@
+INPUT previous --kind=host-relative-path
+APP --default-id=com.example.hello
+FROM ${input.previous}
+RUN echo updated >> Resources/log.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+STAGE game
+  REGISTER INSTRUCTION from
+    RUN echo custom
+  END
+  FROM
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+RUN echo top

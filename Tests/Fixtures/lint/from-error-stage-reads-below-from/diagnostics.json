@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "undeclared-name",
+      "at": {
+        "line": 3
+      }
+    }
+  ]
+}

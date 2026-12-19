@@ -1,0 +1,7 @@
+APP --default-id=com.example.from
+STAGE base
+  RUN mkdir -p Resources && echo base > Resources/base.txt
+  LAUNCH /usr/bin/true
+END
+FROM base
+RUN echo top > Resources/top.txt

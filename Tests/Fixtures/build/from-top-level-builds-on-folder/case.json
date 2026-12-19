@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - or a folder on the Mac, which must be allowed"
+  ],
+  "about": "Without a target, a top-level FROM a folder starts the app with a clone of the folder.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

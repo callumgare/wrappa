@@ -1,0 +1,6 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\" - instructions in upper case"
+  ],
+  "about": "A top-level from is written FROM, as an instruction is."
+}

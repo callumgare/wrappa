@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": [
+    {
+      "check": "name-of-another-context",
+      "at": {
+        "line": 3
+      }
+    }
+  ]
+}

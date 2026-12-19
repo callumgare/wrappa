@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - in a stage, a block or any other context it's an error",
+    "docs/check-ids.md § \"`wrong-context`\""
+  ],
+  "about": "A FROM inside an IF at the top level is wrong-context: what the tree starts from never depends on a value.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

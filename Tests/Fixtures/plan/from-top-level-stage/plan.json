@@ -1,0 +1,66 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": "base",
+      "from": null,
+      "statements": [
+        {
+          "keyword": "CONST",
+          "when": "planned"
+        },
+        {
+          "keyword": "RUN",
+          "at": {
+            "file": "app.wap",
+            "line": 4
+          }
+        },
+        {
+          "keyword": "LAUNCH",
+          "when": "planned"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "from": {
+        "stage": "base"
+      },
+      "statements": [
+        {
+          "keyword": "APP",
+          "when": "planned"
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "echo ",
+                {
+                  "read": "Resources/base",
+                  "quoted": "none"
+                }
+              ]
+            }
+          ],
+          "at": {
+            "file": "app.wap",
+            "line": 8
+          }
+        }
+      ]
+    }
+  ],
+  "launch": {
+    "program": {
+      "path": "/usr/bin/true",
+      "arguments": [
+        {
+          "value": "from-base"
+        }
+      ]
+    }
+  }
+}

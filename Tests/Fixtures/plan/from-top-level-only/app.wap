@@ -1,0 +1,6 @@
+APP --default-id=com.example.hello
+STAGE base
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+FROM base

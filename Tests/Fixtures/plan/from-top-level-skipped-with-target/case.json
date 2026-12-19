@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - with a --target, it's skipped, as a step is: the stage isn't built for it, and nothing the top level passes on to the stages comes from it",
+    "docs/execution-model.md § \"With a target\" - its FROM is skipped, as its steps are",
+    "docs/building/planning.md § \"Its schema\" - top-level: but for the steps and the FROM skipped there"
+  ],
+  "about": "With a target, the top level's FROM is skipped: its stage isn't planned, the top level's statements list no FROM, and the target starts from the top level without it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "other"
+  }
+}

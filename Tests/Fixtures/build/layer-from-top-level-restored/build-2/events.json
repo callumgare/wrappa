@@ -1,0 +1,33 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "statement-finished",
+        "statement": {
+          "stage": "base",
+          "position": 1
+        },
+        "outcome": "restored"
+      },
+      {
+        "kind": "statement-finished",
+        "statement": {
+          "stage": null,
+          "position": 1,
+          "at": {
+            "line": 7
+          }
+        },
+        "outcome": "restored"
+      }
+    ],
+    "$only": {
+      "kind": "statement-finished",
+      "statement": {
+        "number": {
+          "$not": null
+        }
+      }
+    }
+  }
+]

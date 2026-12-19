@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - one above it loses to the stage's, a warning",
+    "docs/check-ids.md § \"`overridden-by-from`\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A top-level APP value above FROM that the stage's APP replaces is an overridden-by-from warning; values the stage doesn't give aren't.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/base.txt": {
+      "contents": "base\n"
+    },
+    "Resources/top.txt": {
+      "contents": "top\n"
+    }
+  }
+}

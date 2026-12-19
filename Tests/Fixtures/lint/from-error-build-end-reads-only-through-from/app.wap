@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "Resources/base"
+  RUN mkdir -p ${const.dir}
+END
+FROM base
+ON BUILD END
+  RUN rm -rf ${const.dir}/tmp
+END
+LAUNCH /usr/bin/true

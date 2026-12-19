@@ -1,0 +1,21 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": "base",
+      "from": null
+    },
+    {
+      "name": null,
+      "from": {
+        "stage": "base"
+      },
+      "statements": [
+        {
+          "keyword": "APP",
+          "when": "planned"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "Resources/base"
+  RUN mkdir -p ${const.dir}
+  LAUNCH /usr/bin/true
+END
+STAGE extra
+  RUN mkdir -p ${const.dir}
+END
+FROM base
+ADD stage://extra/Resources Resources/extra

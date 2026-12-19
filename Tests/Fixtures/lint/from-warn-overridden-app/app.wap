@@ -1,0 +1,8 @@
+APP --default-id=com.example.top
+APP --entitlement=com.apple.security.cs.allow-jit
+STAGE base
+  APP --name=Base --default-id=com.example.base
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+FROM base

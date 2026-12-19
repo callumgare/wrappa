@@ -1,0 +1,9 @@
+APP --default-id=com.example.top --entitlement=com.apple.security.cs.disable-library-validation
+STAGE base
+  APP --name=Base --default-id=com.example.base --entitlement=com.apple.security.cs.allow-jit
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true from-base
+END
+FROM base
+APP --name=Top
+LAUNCH /usr/bin/true from-top

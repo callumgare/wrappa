@@ -1,0 +1,62 @@
+{
+  "stages": [
+    {
+      "name": "base",
+      "statements": [
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "echo ",
+                {
+                  "read": "above-from",
+                  "quoted": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "keyword": "SET"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "from": {
+        "stage": "base"
+      },
+      "statements": [
+        {
+          "keyword": "APP",
+          "when": "planned"
+        },
+        {
+          "keyword": "STATE"
+        },
+        {
+          "keyword": "SET"
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "echo ",
+                {
+                  "read": "base",
+                  "quoted": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "keyword": "LAUNCH",
+          "when": "planned"
+        }
+      ]
+    }
+  ]
+}

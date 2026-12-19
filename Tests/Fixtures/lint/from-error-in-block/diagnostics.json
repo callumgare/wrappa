@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 6
+      }
+    }
+  ]
+}
