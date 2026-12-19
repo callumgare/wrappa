@@ -96,7 +96,7 @@ private func fixture(_ path: String) -> URL {
     #expect(marker == "--greeting=hi\n")
   }
 
-  /// @see docs/cli.md § "Progress" - `json` prints one JSON object a line, on stderr.
+  /// @see docs/cli.md § "Reporters" - `json` prints one JSON object a line, on stderr.
   @Test func printsEventsAsJSONLines() async throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -104,7 +104,7 @@ private func fixture(_ path: String) -> URL {
     let ran = try await runWrappa(
       [
         "build", "app.wap", "--cache", "off", "--allow-path", ".", "--out",
-        out.appending(path: "Hello.app").path(percentEncoded: false), "--progress", "json",
+        out.appending(path: "Hello.app").path(percentEncoded: false), "--reporter", "json",
       ],
       in: fixture("build/hello-launches"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -120,7 +120,7 @@ private func fixture(_ path: String) -> URL {
   }
 
   /// @see docs/swift-api.md § "The builder's events" - triggers are in
-  /// the one stream `wrappa build --progress json` prints, each with its signal and data.
+  /// the one stream `wrappa build --reporter json` prints, each with its signal and data.
   @Test func printsTriggersAmongTheEvents() async throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -128,7 +128,7 @@ private func fixture(_ path: String) -> URL {
     let ran = try await runWrappa(
       [
         "build", "app.wap", "--cache", "off", "--target", "game", "--out",
-        out.appending(path: "Game.app").path(percentEncoded: false), "--progress", "json",
+        out.appending(path: "Game.app").path(percentEncoded: false), "--reporter", "json",
       ],
       in: fixture("build/sig-events-build-stages-and-steps"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -144,7 +144,7 @@ private func fixture(_ path: String) -> URL {
     #expect(triggers.allSatisfy { $0["replayed"] as? Bool == false })
   }
 
-  /// Builds the plan-warning fixture with `--progress` given `mode` (or none), into a
+  /// Builds the plan-warning fixture with `--reporter` given `mode` (or none), into a
   /// folder of its own.
   private func buildWarning(_ mode: String?) async throws -> (Ran, app: String) {
     let out = FileManager.default.temporaryDirectory
@@ -154,13 +154,13 @@ private func fixture(_ path: String) -> URL {
     let app = out.resolvingSymlinksInPath().appending(path: "Sig.app").path(percentEncoded: false)
     let ran = try await runWrappa(
       ["build", "app.wap", "--cache", "off", "--out", app]
-        + (mode.map { ["--progress", $0] } ?? []),
+        + (mode.map { ["--reporter", $0] } ?? []),
       in: fixture("build/sig-events-plan-warning"))
     return (ran, app)
   }
 
-  /// @see docs/cli.md § "Progress" - `auto` is `plain` off a terminal: each event a line,
-  /// on stderr, a warning as `lint` writes one.
+  /// @see docs/cli.md § "Reporters" - `auto` is `plain` off a terminal, on stderr, and the
+  /// build's stdout holds nothing.
   @Test func printsPlainProgressOffATerminal() async throws {
     let (ran, app) = try await buildWarning(nil)
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -175,17 +175,8 @@ private func fixture(_ path: String) -> URL {
     #expect(lines.last?.hasPrefix("build succeeded in ") == true, "\(lines)")
   }
 
-  /// @see docs/cli.md § "Progress" - `quiet` prints warnings, and the app's path alone on
-  /// stdout.
-  @Test func quietPrintsTheAppsPath() async throws {
-    let (ran, app) = try await buildWarning("quiet")
-    #expect(ran.status == 0, "\(ran.errorOutput)")
-    #expect(ran.output == app + "\n")
-    #expect(
-      ran.errorOutput == "app.wap:2:1: warning[unused-declaration]: nothing reads input.edition\n")
-  }
-
-  /// @see docs/cli.md § "Progress" - `none` prints nothing.
+  /// @see docs/cli.md § "Reporters" - `none` prints nothing, and the build's stdout holds
+  /// nothing.
   @Test func nonePrintsNothing() async throws {
     let (ran, _) = try await buildWarning("none")
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -193,11 +184,11 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.errorOutput.isEmpty)
   }
 
-  /// @see docs/cli.md § "Progress" - a failure is printed after the progress, `none` too.
+  /// @see docs/cli.md § "Reporters" - with `none`, a failure is printed alone.
   @Test func aFailureIsPrintedWithNoProgress() async throws {
     let ran = try await runWrappa(
       [
-        "build", "app.wap", "--allow-path", ".", "--out", "/nonexistent/X.app", "--progress",
+        "build", "app.wap", "--allow-path", ".", "--out", "/nonexistent/X.app", "--reporter",
         "none",
       ],
       in: fixture("plan/error-unknown-option"))

@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Wrappa
 
-/// What `--progress tty` shows: the steps running, each with its time so far and the
+/// What `--reporter pretty` shows: the steps running, each with its time so far and the
 /// last lines it wrote, and beneath it a download's progress or a wait for a lock. A
 /// step that ends, and a warning, leaves the view as a line printed above it, for good
 /// (docs/cli.md § "Progress"). Pure, so it's tested without a terminal.
@@ -168,7 +168,7 @@ struct TTYView {
   }
 }
 
-/// `--progress tty`: the view, redrawn in place on stderr a few times a second, the
+/// `--reporter pretty`: the view, redrawn in place on stderr a few times a second, the
 /// lines that leave it printed above it (docs/cli.md § "Progress").
 final class TTYProgress: ProgressPrinter {
   private struct State {

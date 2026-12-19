@@ -78,7 +78,7 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
     build.executableURL = try wrappaBinary()
     build.arguments = [
       "build", "app.wap", "--cache", "off", "--out",
-      folder.appending(path: "Interrupted.app").path(), "--progress", "json",
+      folder.appending(path: "Interrupted.app").path(), "--reporter", "json",
     ]
     build.currentDirectoryURL = folder
     build.environment = testEnvironment(root: folder.appending(path: "root"))

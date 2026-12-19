@@ -1,6 +1,5 @@
 import ArgumentParser
 import Foundation
-import Synchronization
 import Wrappa
 
 /// The `wrappa` command. Every command parses its arguments, calls the package and
@@ -193,9 +192,13 @@ struct Build: WrappaRunnable {
   @Flag(help: "Replace whatever is at --out, whatever its id.") var force = false
   @Option(
     help:
-      "What it prints as it builds, on stderr: auto (tty on a terminal, else plain), plain, tty, quiet (the app's path on stdout), none or json."
+      "How it shows its progress, on stderr: auto (pretty on a terminal, else plain), pretty, plain, json or none."
   )
-  var progress: ProgressMode = .auto
+  var reporter: Reporter = .auto
+  @Flag(
+    name: .shortAndLong,
+    help: "Shows more of the build: -v every statement it reaches, -vv what debugging needs too.")
+  var verbose: Int
 
   func execute() async throws {
     guard let cachePolicy = BuildRequest.Cache(rawValue: cache) else {
@@ -216,14 +219,13 @@ struct Build: WrappaRunnable {
     request.app.icon = icon.map(absolute)
     // docs/cli.md § "Signing" - with an identity, the hardened runtime and a timestamp.
     if let sign { request.signing = .identity(sign) }
-    // docs/cli.md § "Progress" - auto is tty on a terminal, plain anywhere else.
-    let mode = progress.resolved(
+    // docs/cli.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
+    let reporter = reporter.resolved(
       stderrIsTerminal: isatty(STDERR_FILENO) != 0,
       term: ProcessInfo.processInfo.environment["TERM"])
-    request.outputEvents = mode.showsOutput
+    request.outputEvents = reporter.showsOutput
     let wrappa = try makeWrappa()
-    let printer = makeProgressPrinter(mode)
-    let installed = Mutex<String?>(nil)
+    let printer = makeProgressPrinter(reporter, verbosity: verbose)
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
@@ -232,12 +234,7 @@ struct Build: WrappaRunnable {
         // The progress ends before a failure is printed after it.
         do {
           let app = try await Interrupts.cancelling {
-            try await wrappa.build(built) { event in
-              if event.kind == .installed {
-                installed.withLock { $0 = event.fields["path"]?.stringValue }
-              }
-              printer.event(event)
-            }
+            try await wrappa.build(built) { event in printer.event(event) }
           }
           await printer.finish()
           return app
@@ -250,8 +247,6 @@ struct Build: WrappaRunnable {
       await wrappa.layers.waitForPruning()
       throw error
     }
-    // docs/cli.md § "Progress" - quiet prints the app's path, alone, on stdout.
-    if mode == .quiet, let path = installed.withLock({ $0 }) { print(path) }
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background: the CLI lets it finish before it exits.
     await wrappa.layers.waitForPruning()

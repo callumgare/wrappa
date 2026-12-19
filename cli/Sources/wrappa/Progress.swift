@@ -3,23 +3,23 @@ import Foundation
 import Synchronization
 import Wrappa
 
-/// What `wrappa build` prints as it builds, on stderr, as `docker build --progress`
-/// names it (docs/cli.md § "Progress").
-enum ProgressMode: String, ExpressibleByArgument, CaseIterable {
-  case auto, plain, tty, quiet, none, json
+/// How `wrappa build` shows its progress, on stderr: its `--reporter`
+/// (docs/cli.md § "Reporters").
+enum Reporter: String, ExpressibleByArgument, CaseIterable {
+  case auto, pretty, plain, json, none
 
-  /// The mode to print in: `auto` is `tty` on a terminal whose `TERM` isn't `dumb`, and
-  /// `plain` anywhere else (docs/cli.md § "Progress").
-  func resolved(stderrIsTerminal: Bool, term: String?) -> ProgressMode {
+  /// The reporter to print with: `auto` is `pretty` on a terminal whose `TERM` isn't
+  /// `dumb`, and `plain` anywhere else (docs/cli.md § "Reporters").
+  func resolved(stderrIsTerminal: Bool, term: String?) -> Reporter {
     guard self == .auto else { return self }
-    return stderrIsTerminal && term != "dumb" ? .tty : .plain
+    return stderrIsTerminal && term != "dumb" ? .pretty : .plain
   }
 
-  /// Whether the build is asked for its steps' output: only a form that shows it.
-  var showsOutput: Bool { ![.quiet, .none].contains(self) }
+  /// Whether the build is asked for its steps' output: only a reporter that shows it.
+  var showsOutput: Bool { self != .none }
 }
 
-/// Prints a build's events as they come, in one of the `--progress` forms.
+/// Prints a build's events as they come, as one of the `--reporter`s writes them.
 protocol ProgressPrinter: Sendable {
   func event(_ event: BuildEvent)
   /// Ends the progress, before anything else (an error) is printed after it.
@@ -31,15 +31,15 @@ protocol ProgressPrinter: Sendable {
   FileHandle.standardError.write(Data(text.utf8))
 }
 
-func makeProgressPrinter(_ mode: ProgressMode) -> any ProgressPrinter {
-  switch mode {
-  case .auto, .tty: TTYProgress(colour: Styled.enabled())
+/// The printer for `reporter`, showing `verbosity` (`-v`'s count) of the build.
+func makeProgressPrinter(_ reporter: Reporter, verbosity: Int) -> any ProgressPrinter {
+  // later: the build table shows more of the build at each `-v` (docs/cli.md § "Detail
+  // levels"); until then every level prints alike.
+  _ = verbosity
+  return switch reporter {
+  case .auto, .pretty: TTYProgress(colour: Styled.enabled())
   case .plain: LineProgress { PlainProgress.line($0.kind, $0.fields, labeller: &$1) }
   case .json: LineProgress { event, _ in event.json.jsonText }
-  case .quiet:
-    LineProgress { event, _ in
-      event.kind == .warning ? PlainProgress.warning(event.fields) : nil
-    }
   case .none: LineProgress { _, _ in nil }
   }
 }
@@ -132,7 +132,7 @@ struct Labeller {
   }
 }
 
-/// The events as `--progress plain` prints them, a line each (docs/cli.md § "Progress").
+/// The events as `--reporter plain` prints them, a line each (docs/cli.md § "Progress").
 enum PlainProgress {
   /// An event's line, or nothing. One case an event kind.
   static func line(  // swiftlint:disable:this cyclomatic_complexity

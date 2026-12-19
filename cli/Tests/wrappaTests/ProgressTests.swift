@@ -33,34 +33,33 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   return PlainProgress.line(kind, fields, labeller: &labeller)
 }
 
-/// @see docs/cli.md § "Progress"
-@Suite struct ProgressModeTests {
-  @Test func autoIsTTYOnATerminal() {
-    #expect(ProgressMode.auto.resolved(stderrIsTerminal: true, term: "xterm-256color") == .tty)
+/// @see docs/cli.md § "Reporters"
+@Suite struct ReporterTests {
+  @Test func autoIsPrettyOnATerminal() {
+    #expect(Reporter.auto.resolved(stderrIsTerminal: true, term: "xterm-256color") == .pretty)
   }
 
   @Test func autoIsPlainOffATerminal() {
-    #expect(ProgressMode.auto.resolved(stderrIsTerminal: false, term: "xterm") == .plain)
+    #expect(Reporter.auto.resolved(stderrIsTerminal: false, term: "xterm") == .plain)
   }
 
   @Test func autoIsPlainOnADumbTerminal() {
-    #expect(ProgressMode.auto.resolved(stderrIsTerminal: true, term: "dumb") == .plain)
+    #expect(Reporter.auto.resolved(stderrIsTerminal: true, term: "dumb") == .plain)
   }
 
-  @Test(arguments: [ProgressMode.plain, .tty, .quiet, .none, .json])
-  func aModeGivenIsKept(mode: ProgressMode) {
-    #expect(mode.resolved(stderrIsTerminal: false, term: nil) == mode)
-    #expect(mode.resolved(stderrIsTerminal: true, term: "xterm") == mode)
+  @Test(arguments: [Reporter.pretty, .plain, .json, .none])
+  func aReporterGivenIsKept(reporter: Reporter) {
+    #expect(reporter.resolved(stderrIsTerminal: false, term: nil) == reporter)
+    #expect(reporter.resolved(stderrIsTerminal: true, term: "xterm") == reporter)
   }
 
-  @Test func quietAndNoneAskForNoOutput() {
-    #expect(!ProgressMode.quiet.showsOutput)
-    #expect(!ProgressMode.none.showsOutput)
-    #expect(ProgressMode.plain.showsOutput && ProgressMode.tty.showsOutput)
+  @Test func noneAsksForNoOutput() {
+    #expect(!Reporter.none.showsOutput)
+    #expect(Reporter.plain.showsOutput && Reporter.pretty.showsOutput)
   }
 }
 
-/// @see docs/cli.md § "Progress" - `plain`: a step as Docker names one, its lines as
+/// `plain`: a step as Docker names one, its lines as
 /// `#5 | …`, its end as `#5 ran 3.2s`, a warning as `lint` writes one.
 @Suite struct PlainProgressTests {
   @Test func aStepStartsNamedAsDockerNamesOne() {
@@ -121,7 +120,7 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   }
 }
 
-/// @see docs/cli.md § "Progress" - a statement that isn't a step: dashes for its number and
+/// A statement that isn't a step: dashes for its number and
 /// position, each as wide as the step before's; one worked out while planning is one line,
 /// with what it decided or came to.
 @Suite struct StatementLabelTests {
@@ -181,7 +180,7 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   }
 }
 
-/// @see docs/cli.md § "Progress" - `tty`: a view redrawn in place.
+/// @see docs/cli.md § "Reporters" - `pretty`: its running rows redrawn in place.
 @Suite struct TTYViewTests {
   let start = Date(timeIntervalSinceReferenceDate: 1000)
 
@@ -271,8 +270,8 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   }
 }
 
-/// @see docs/cli.md § "Progress" - `tty` colours each statement as written, and nothing
-/// else.
+/// @see docs/cli.md § "Colour in the table" - a statement is coloured by its parts as a
+/// code editor colours it.
 @Suite struct TTYColourTests {
   let start = Date(timeIntervalSinceReferenceDate: 1000)
   let blue = "\u{1B}[1;34m"
@@ -366,7 +365,7 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   }
 }
 
-/// @see docs/cli.md § "Progress" - `tty` redraws its view in place.
+/// @see docs/cli.md § "Reporters" - `pretty` redraws its running rows in place.
 @Suite struct TTYProgressTests {
   @Test func eachDrawGoesBackOverTheLastAndTheEndClearsIt() async throws {
     let written = Mutex<[String]>([])

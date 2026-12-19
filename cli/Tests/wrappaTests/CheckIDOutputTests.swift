@@ -69,7 +69,7 @@ private func appFolder(_ text: String) throws -> URL {
     let app = json?["app"] as? [String: Any]
     #expect(app?["id"] is NSNull)
     let built = try await runWrappa(
-      ["build", "app.wap", "--out", "Stay Awake.app", "--progress", "plain"], in: folder)
+      ["build", "app.wap", "--out", "Stay Awake.app", "--reporter", "plain"], in: folder)
     #expect(built.status == 1)
     #expect(
       built.errorOutput.hasSuffix(
@@ -87,7 +87,7 @@ private func appFolder(_ text: String) throws -> URL {
       "APP --default-id=com.example.stay-awake\nRUN /usr/bin/true\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
     let built = try await runWrappa(
-      ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--progress", "plain"],
+      ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--reporter", "plain"],
       in: folder)
     #expect(built.status == 1)
     #expect(
@@ -104,7 +104,7 @@ private func appFolder(_ text: String) throws -> URL {
       "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
     let ran = try await runWrappa(
-      ["build", "app.wap", "--out", "Fails.app", "--progress", "quiet"], in: folder)
+      ["build", "app.wap", "--out", "Fails.app", "--reporter", "none"], in: folder)
     #expect(ran.status == 1)
     #expect(ran.errorOutput == "error: #1 [1/1] RUN failed: exited with status 1\n")
   }

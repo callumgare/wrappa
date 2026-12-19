@@ -322,7 +322,7 @@ extension Mac {
 }
 
 extension Wrappa {
-  /// Wrapp text's parts to colour, as wrappa colours them: in `wrappa build --progress tty`
+  /// Wrapp text's parts to colour, as wrappa colours them: in `wrappa build --reporter pretty`
   /// and its language server (docs/swift-api.md § "Highlighting").
   ///
   /// It reads the text alone: no file, module or handler, so it never runs a program.
