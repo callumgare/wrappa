@@ -13,6 +13,8 @@ website/dist/
 website/.astro/
 website/public/api/
 website/public/downloads/
+# The JSON Schemas in docs/, copied by sync-docs.mjs to be served at their paths.
+website/public/**/*.schema.json
 website/src/content/docs/
 website/deploy/node_modules/
 website/deploy/.cloudflare/

@@ -153,7 +153,8 @@ handler now and then killed before it answers `hello`:
   that every published doc has its page, that the CLI reference, the API
   reference (every public product) and the search index are there, and that
   every internal link in the site, and the heading it names, resolves. It
-  fails, too, when an example couldn't be coloured. It needs Node, so it
+  fails, too, when an example couldn't be coloured, or a published JSON
+  Schema isn't served at its path. It needs Node, so it
   isn't part of `Scripts/check`.
 
 ### Gaps
@@ -182,7 +183,10 @@ via `AGENTS.md`) and the website. To keep it in one place:
   `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/implementation-notes.md` and this file are published on the site.
   The site build copies them into Starlight's content folder, each page's
-  title its `# ` heading, and rewrites relative links between them. A link
+  title its `# ` heading, and rewrites relative links between them. A JSON
+  Schema in a published folder (`docs/building/wrappa-events-1.schema.json`)
+  is served as it is, at its path (`/building/wrappa-events-1.schema.json`),
+  and a link to it leads there. A link
   to anything else in the repository is made a link to it in the
   repository, [github.com/callumgare/wrappa](https://github.com/callumgare/wrappa)
   (`Scripts/build-website` gives the build its URL as `WRAPPA_REPO_URL`, which

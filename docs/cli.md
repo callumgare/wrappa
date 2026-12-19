@@ -812,9 +812,10 @@ lines, its triggers among them. Its name is the one `START … AS` gives it,
 or, without one, its command's first word.
 
 When it ends (at its `STOP` or `WAIT`, or at the build's end), a finished
-row takes its place, saying how it ended:
-`2m 4s │ server › ./server.sh (Stopped)`, or, `failed`,
-`(Exited with status 1)`. Its lines go when it ended as it should, and stay
+row takes its place, saying how it ended, from its `process-ended` event
+([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)):
+`2m 4s │ server › ./server.sh (Stopped)`, `(Exited)`, or, `failed`,
+`(Exited with status 1)` or `(Ended by SIGKILL)`. Its lines go when it ended as it should, and stay
 when it didn't. debug keeps them, muted.
 
 #### Why a step ran

@@ -317,11 +317,12 @@ its JSON Schema,
 | `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `out` (the destination's path, or `null`) |
 | `build-planned` | planning is done | `plan`: the plan's JSON, as `wrappa plan --format json` prints it ([building/planning.md § "Its schema"](building/planning.md#its-schema)), in Swift too, a `JSONValue` |
 | `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step that runs: those known before it runs) |
-| `statement-ended` | a run that runs something (a step, a `MOUNT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step that ran: every handler that took part), `error` |
+| `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
 | `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step or at a block's end | as restoring's |
 | `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `run`, `process`, `count` |
+| `process-ended` | a process a `START` began ends: before the `statement-ended` of the `STOP` or `WAIT` that ended it, or before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
 | `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `check`, `message` |
 | `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
 | `download-started` | a step starts a download | `run`, `url` |
@@ -340,8 +341,8 @@ its JSON Schema,
   value meaning none where a field has it: `target`, `out`, `total`, a
   `signal-triggered`'s `run`.
 - **`steps`** counts each step once, by how it ended: `ran` (and
-  succeeded), `restored`, `failed` or `cancelled`. A `MOUNT` isn't counted,
-  as it isn't a step.
+  succeeded), `restored`, `failed` or `cancelled`. A `MOUNT`, `START` or
+  the like isn't counted, as it isn't a step.
 - **The list grows**: a reader ignores a `kind` it doesn't know and a field
   it doesn't know, so a later wrappa can add both. A field is never removed
   or given another meaning within one `wrappa-events/1`, which
@@ -388,12 +389,17 @@ its JSON Schema,
 - **A `MOUNT` isn't a step, but the build runs it**: it's ended as a step
   is, its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
   fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions.md#mount)).
+  So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
+  its process has started (with `--ready-when`, once it's ready). The
+  process's own end is its `process-ended`, which every started process
+  has, as wrappa stops what's still alive at its stage's end, at a failure
+  and when the build is cancelled.
 - **The plan's warnings are in the plan**, not reported again. A
   `warning` event is one the build comes across as it runs. Its
-  `statement` is the statement it's about, and `run` the run too, when
-  it's about one run rather than what's written; `at` is where that's
-  written, if anywhere; `check` is the id of the check that found it
-  ([check-ids.md](check-ids.md)), when one did.
+  `statement` is the statement it's about, when it's about one, and `run`
+  the run too, when it's about one run rather than what's written; `at` is
+  where that's written, if anywhere; `check` is the id of the check that
+  found it ([check-ids.md](check-ids.md)), when one did.
 
 #### Every run is in the plan
 
@@ -446,7 +452,9 @@ block still open, innermost first, each `cancelled`, then itself.
 #### An error
 
 A failed `statement-ended`, a failed `*-finished` and a failed
-`build-finished` carry `error`, the [`WrappaError`](#failing) as JSON:
+`build-finished` carry `error`, the [`WrappaError`](#failing) as JSON. A
+block that failed because a run in it did carries none: that run's
+`statement-ended` has it.
 
 ```json
 {
@@ -468,8 +476,8 @@ A failed `statement-ended`, a failed `*-finished` and a failed
 - **What else it knows**, where it applies: `problems` (planning's, each
   `{"check", "severity", "at", "message"}`, so they print as `lint` prints
   them), `failures` (a download's, each `{"url", "reason"}`, in the order
-  tried), `exit-code`, `last-lines` and `lock` (the lock it waited for,
-  with its `holder`).
+  tried), `exit-code`, `last-lines`, and `lock` and `holder` (the lock it
+  waited for and its holder, as `lock-waiting` has them).
 - **A planning failure** has no plan: `build-finished` follows
   `build-started` at once, its `error` the `problems`.
 
@@ -510,6 +518,7 @@ A failed `statement-ended`, a failed `*-finished` and a failed
   or `app`, the id of the app being built or run, the app's name when the
   holder knows it, and when it took the lock
   ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+  It's absent when the file records none.
 
 #### Handlers a step uses
 
@@ -641,15 +650,25 @@ first:
 {"kind": "build-finished", "outcome": "failed", "duration": 7.4, "steps": {"ran": 6, "restored": 2, "failed": 1, "cancelled": 0}, "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
 ```
 
-**A build cancelled while a step's layer is kept**: what it had started,
-the step, each open block, then the build.
+**A build cancelled while a step's layer is kept**, the step having
+ended `ran`: what it had started, each open block, then the build.
 
 ```jsonl
 {"kind": "layer-keeping-finished", "run": 22, "outcome": "cancelled", "duration": 0.4}
-{"kind": "statement-ended", "run": 22, "outcome": "cancelled", "duration": 1.6, "handled-by": []}
 {"kind": "statement-ended", "run": 20, "outcome": "cancelled", "duration": 1.7}
 {"kind": "statement-ended", "run": 15, "outcome": "cancelled", "duration": 8.01}
-{"kind": "build-finished", "outcome": "cancelled", "duration": 8.02, "steps": {"ran": 2, "restored": 2, "failed": 0, "cancelled": 1}}
+{"kind": "build-finished", "outcome": "cancelled", "duration": 8.02, "steps": {"ran": 3, "restored": 2, "failed": 0, "cancelled": 0}}
+```
+
+**A started process's output, and its end**, were stage `game` to run
+`START ./serve-music.sh AS server` (run 36) and, later, `STOP server`
+(run 40):
+
+```jsonl
+{"kind": "output", "run": 36, "process": "server", "stream": "stdout", "line": "GET /music/track01.ogg 200"}
+{"kind": "statement-reached", "run": 40, "ends": true, "unchanged": false}
+{"kind": "process-ended", "run": 36, "process": "server", "outcome": "stopped", "duration": 6.41}
+{"kind": "statement-ended", "run": 40, "outcome": "ran", "duration": 0.21}
 ```
 
 **Signing, installing on another volume, and the end:**
@@ -813,8 +832,8 @@ A failure is a `WrappaError`:
   planning has none, its problems each placed instead.
 - **The builder's events carry it as `error`**: `code`, `check`,
   `message`, its place, and what else it knows (`problems`, `failures`,
-  `exit-code`, `last-lines`, `lock`), so a reader of the JSON needs no plan
-  to say where it happened
+  `exit-code`, `last-lines`, `lock`, `holder`), so a reader of the JSON
+  needs no plan to say where it happened
   ([§ "An error"](#an-error)).
 - **Event kinds are extensible the same way.**
 
