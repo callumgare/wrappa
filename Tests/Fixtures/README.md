@@ -55,14 +55,14 @@ An `app.wap` and what it reads, and a `case.json` with a `request` as
   message, or one of its problems', must hold: what the spec says a failure
   names; `"message-lacks"`, texts none of them may hold. `plan/`'s `error.json` takes it too. A `download-failed` error has
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
-  failed step's error has `step`, as the builder's events name one
-  (`{"keyword": "RUN", "at": {"line": 4}}`), `null` for a failure that isn't a
-  step's.
+  failed step's error has its place, as the builder's events give it: `at`
+  (`{"line": 4}`), and `statement` and `run`, the ids the plan gives the
+  statement and its run; each is `null` for a failure that's no statement's.
 
 ### Events
 
 A case may also have `events.json`, checked against the build's events as
-`wrappa build --progress json` prints them (a list of objects, each with its
+`wrappa build --reporter json` prints them (a list of objects, each with its
 `kind`), whether the build succeeds or fails. It's a list of expectations,
 each checked against the whole list of events on its own:
 
@@ -73,8 +73,8 @@ each checked against the whole list of events on its own:
   more, none fewer.
 
 ```json
-[{"$inOrder": [{"kind": "statement-finished", "statement": {"number": 1}}, {"kind": "trigger", "signal": "phase"}]},
- {"$inOrder": [{"kind": "trigger", "data": {"name": "a"}}], "$only": {"kind": "trigger"}}]
+[{"$inOrder": [{"kind": "statement-ended", "run": 2, "outcome": "ran"}, {"kind": "signal-triggered", "signal": "phase"}]},
+ {"$inOrder": [{"kind": "signal-triggered", "data": {"name": "a"}}], "$only": {"kind": "signal-triggered"}}]
 ```
 
 ### Downloads and archives

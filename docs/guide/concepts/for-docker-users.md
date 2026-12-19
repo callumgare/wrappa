@@ -58,7 +58,7 @@ saves kept between launches.
 | `LABEL` | `APP` | The app's name, id and icon. |
 | `docker build --target` | `wrappa build --target` | Builds one stage. |
 | `docker build --build-arg` | `wrappa build --input` | |
-| `docker build --progress` | `wrappa build --progress` | `auto`, `plain`, `tty` and `quiet` as Docker's, `none`, and `json` for programs. |
+| `docker build --progress` | `wrappa build --reporter` | `auto` and `plain` by Docker's names, `pretty` for Docker's `tty`, `json` for programs, and `none`. `-v` and `-vv` show more. |
 
 ## What's different
 
@@ -73,6 +73,11 @@ saves kept between launches.
   it's worth it, such as after a `RUN`, so you don't need to chain commands
   with `&&` to keep files out of a layer
   ([Layers](../../building/layers.md)).
+- The build's output reads like the `.wap` file. Docker's `--progress` is
+  `--reporter` here, and `pretty` and `plain` draw a table: a row for each
+  step, with its time, or `cached` for a step a layer saved, in place of
+  Docker's numbered lines. `-v` shows every statement, with the values its `${…}`s
+  had ([Progress](../../cli.md#progress)).
 - The result is signed. `wrappa build` signs the app, ad hoc or with
   your Developer ID, so macOS will open it.
 - The app runs on the Mac itself, not in a container. Its launch runs as
@@ -91,9 +96,13 @@ step has no network:
 RUN curl -fsSLO https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg
 ```
 
+In a Terminal window 100 columns wide, which cuts the long row, the build
+shows:
+
 ```text
-error: #1 [1/1] RUN failed: exited with status 6
-  | curl: (6) Could not resolve host: downloads.scummvm.org
+   failed │  RUN curl -fsSLO https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-ma…
+          │    │ curl: (6) Could not resolve host: downloads.scummvm.org
+          │    ╰─ Exited with status 6
 ```
 
 Use `ADD` with `--checksum` for a download, so wrappa can cache and check

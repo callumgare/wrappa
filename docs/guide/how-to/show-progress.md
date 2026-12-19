@@ -73,11 +73,26 @@ them before it starts.
 
 ## 4. Follow the build
 
-Run the build with `--progress plain` to see each trigger, with its data,
-among the steps' output. For a program that reads the build, use
-`--progress json`. Each trigger is then a JSON object on a line of its own:
-an event of kind `trigger`, with the signal's name as `signal` and its
-fields as `data`.
+While a step runs, `wrappa build` shows each trigger among the step's
+output, with its data. Triggers of one signal with no output between them
+share a line, counted (`×312`). Once the step succeeds, its output and
+triggers are cleared. To keep them, run the build with `-vv`, or with
+`--reporter plain`, which writes a log that's never redrawn. Here's the
+start of the step in such a log, which never cuts a row:
+
+```text
+          │  RUN --monitor-process=unpacking --mount=type=fetch,url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip,sha256=53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593,target=bass.zip unzip bass.zip -d Resources/
+          │    │ Archive:  bass.zip
+          │    │   inflating: Resources/bass-cd-1.2/readme.txt
+          │    ├ unpacking signal triggered (file = "Resources/bass-cd-1.2/readme.txt")
+          │    │   inflating: Resources/bass-cd-1.2/sky.cpt
+          │    ├ unpacking signal triggered (file = "Resources/bass-cd-1.2/sky.cpt")
+```
+
+For a program that reads the build, use `--reporter json`. Each trigger is
+then a JSON object on a line of its own: an event of kind
+`signal-triggered`, with the signal's name as `signal` and its fields as
+`data`.
 
 An app that builds with wrappa's Swift library reads the same events
 ([The builder's events](../../swift-api.md#the-builders-events)).
@@ -130,4 +145,5 @@ END
 - [Stop an installer that hangs](stop-a-hanging-installer.md)
 - [States and signals](../../wrapp/states-and-signals.md): every watcher,
   arming, and a trigger's data
-- [Progress](../../cli.md#progress): every form `wrappa build` prints
+- [Progress](../../cli.md#progress): every reporter and detail level of
+  `wrappa build`

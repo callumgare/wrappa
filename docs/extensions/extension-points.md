@@ -160,10 +160,11 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 - **Chosen when built, an unpacker is chosen before its step starts**
   where the archive can be had then (fetched while looking for a layer,
   downloaded into the download cache by its checksum, a file of the Mac's,
-  or another stage's), so `statement-started` names it. An archive inside
-  another, or one a registered scheme downloads, is read only as the step
-  unpacks it, so the one chosen for it then isn't named there, but in
-  `statement-finished`. A program chosen then is asked `describe` in the
+  or another stage's), so the step's `statement-reached` event names it.
+  An archive inside another, or one a registered scheme downloads, is read
+  only as the step unpacks it, so the one chosen for it then isn't named
+  there, but in its `statement-ended`
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)). A program chosen then is asked `describe` in the
   `build` phase, its `context` as the plan would have sent it. It may answer
   only execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a

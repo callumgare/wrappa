@@ -1,12 +1,12 @@
 # A build fails
 
-When `wrappa build` stops with `error:`, find its message below, with the
-cause and the fix.
+When `wrappa build` fails, find its message below, with the cause and the
+fix.
 
 ## Read the error
 
-A problem in the `.wap` file is reported at its place, as
-`file:line:column: error[<check id>]:` and the reason:
+A problem in the `.wap` file is found before any step runs. It's reported at
+its place, as `file:line:column: error[<check id>]:` and the reason:
 
 ```text
 app.wap:2:1: error[unknown-instruction]: CMD isn't an instruction wrappa knows
@@ -16,6 +16,20 @@ The word in brackets, `unknown-instruction`, is the problem's *check id*.
 The [VS Code extension](../../language-support.md) shows it too, as a link
 ([the CLI's check ids](../../cli.md#check-ids)).
 [Check ids](../../check-ids.md) shows each id's mistake, then the fix.
+
+A step that fails is marked `failed`, and the line under it says what went
+wrong, in full. What the step printed is kept above that line. The step is
+shown as `wrappa fmt` writes it, a checksum shortened only when its row
+wouldn't otherwise fit. These examples are from a Terminal window 100
+columns wide:
+
+```text
+   failed │  RUN ls /Applications
+          │    │ ls: /Applications: Operation not permitted
+          │    ╰─ Exited with status 1
+          │
+──────────┴─ Failed after 0.4s (0 steps ran, 0 restored from cache, 1 failed)
+```
 
 ## Run `wrappa lint` first
 
@@ -50,13 +64,18 @@ with no `--checksum` needs `--allow-net-req` or an input in the same way
 A file pinned with `--checksum` holds something else, so its `ADD` fails:
 
 ```text
-error: #1 [1/1] ADD failed: …/stay-awake.sh doesn't match its checksum: expected sha256:0000…, found sha256:0800e54a…
+   failed │  ADD --checksum=sha256:00000000…0000 stay-awake.sh MacOS/stay-awake.sh
+          │    ╰─ /Users/you/stay-awake/stay-awake.sh doesn't match its checksum: expected sha256:0000000000000000000000000000000000000000000000000000000000000000, found sha256:0800e54a4c341875934107144fba689cf69a830839991ab089ff4fcb0c5d02da
 ```
 
 For a download, the message names each URL wrappa tried:
 
 ```text
-error: #1 [1/1] ADD failed: the download failed: https://…/scummvm-2026.4.0-macosx.dmg: it doesn't match the checksum: it's sha256:…, not sha256:…
+   failed │  ADD --checksum=sha256:5614527f…4598 \
+          │    │ --unpack=ScummVM.app \
+          │    │ https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+          │    │ Resources/ScummVM.app
+          │    ╰─ Couldn't download: https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg: it doesn't match the checksum: it's sha256:9b1e0c7d24a3f5e6b8c9d0a1f2e3d4c5b6a7980112233445566778899aabbccd, not sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598
 ```
 
 If you changed the file on purpose, paste the checksum `wrappa hash` prints
@@ -70,15 +89,17 @@ macOS's own files and the paths you allowed. Anything else fails as if it
 had no permission:
 
 ```text
-error: #1 [1/1] RUN failed: exited with status 1
-  | ls: /Applications: Operation not permitted
+   failed │  RUN ls /Applications
+          │    │ ls: /Applications: Operation not permitted
+          │    ╰─ Exited with status 1
 ```
 
 **A `RUN` also has no network**, unless the statement asks for it:
 
 ```text
-error: #1 [1/1] RUN failed: exited with status 6
-  | curl: (6) Could not resolve host: www.scummvm.org
+   failed │  RUN curl -fsSLO https://www.scummvm.org/
+          │    │ curl: (6) Could not resolve host: www.scummvm.org
+          │    ╰─ Exited with status 6
 ```
 
 - **For a file on your Mac**, allow it with `--allow-path`, or take its path
@@ -90,21 +111,20 @@ error: #1 [1/1] RUN failed: exited with status 6
   `RUN --network=default …`, which gives it all of the network
   ([Programs' own requests](../../isolation.md#programs-own-requests)).
 
-## "RUN failed: exited with status …"
+## "Exited with status …"
 
 A step's command exited with a status other than 0. The build stops there:
 
 ```text
-#1 [1/1] RUN echo "making the folder" && false
-#1 | making the folder
-#1 failed 0.1s
-error: #1 [1/1] RUN failed: exited with status 1
-  | making the folder
+   failed │  RUN echo "making the folder" && false
+          │    │ making the folder
+          │    ╰─ Exited with status 1
 ```
 
-The `#1 |` lines are what the command printed, so look there for its own
-error. `#1 [1/1]` numbers the step and shows the statement that
-ran. `wrappa plan` prints every step without running any.
+The lines under the step are what the command printed, its last 200 at
+most, so look there for its own error. To see the statements before it,
+build again with `-v`.
+`wrappa plan` prints every step without running any.
 
 ## "isn't on the search path"
 

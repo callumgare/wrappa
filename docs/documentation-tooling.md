@@ -256,14 +256,16 @@ Node (22 or later) and Xcode's toolchain:
    ([The demo app](#the-demo-app)) into
    `website/public/downloads/Demo.app.zip`. `--no-demo-app` leaves it out,
    for a build with no Developer ID, and the site then has no download.
-6. `astro build`, with Starlight's search index (Pagefind). Examples are
+6. The demo's build is recorded for the home page's terminal
+   ([The demo's build](#the-demos-build)).
+7. `astro build`, with Starlight's search index (Pagefind). Examples are
    coloured by Wrapp's TextMate grammar
    (`editors/grammar/wrapp.tmLanguage.json`), which the site's Expressive
    Code is given as the language `wrapp`, the docs' fence.
-7. `website/scripts/check-links.mjs` checks the result
+8. `website/scripts/check-links.mjs` checks the result
    ([Keeping it current](#keeping-it-current)).
 
-What steps 2 to 5 write is git-ignored. `website/` holds by hand only its
+What steps 2 to 6 write is git-ignored. `website/` holds by hand only its
 configuration, its scripts, the home page and the home page's demo app
 (`website/demo/`). The home page is an Astro page,
 `website/src/pages/index.astro`, made of the components in
@@ -296,6 +298,32 @@ login keychain nor the session.
 Notarising takes minutes, so the notarised zip is kept in `.build/demo-app/`
 and reused while the demo's files, the launcher, the builder's revision and
 the identity are unchanged.
+
+### The demo's build
+
+The home page's terminal plays a recording of a real build of
+`website/demo/`, which `Scripts/build-website` makes:
+
+1. It builds `website/demo/` with the `wrappa` CLI just built and
+   `--reporter json`, in a temporary folder with a fresh layer cache and
+   download cache, so the recording is always of a first build. The app is
+   signed ad hoc, as every build is, and never notarised, so it needs no
+   Developer ID: the recording is made with `--no-demo-app` too, and never
+   waits for notarising. A build that fails fails the script.
+2. The temporary folder is rewritten in the events to `~/site-demo`, so the
+   page shows the demo's own paths.
+3. `wrappa replay --cast` turns the events into an asciicast recording of
+   what `--reporter pretty` draws, colours and links included
+   ([implementation-notes.md § "`wrappa replay`"](implementation-notes.md#wrappa-replay)).
+   It's generated, and git-ignored as the site's other generated files are.
+
+The events are replayed with the times they were recorded at. The page's
+player (`website/src/components/home/desktop/terminal.ts`) draws the SGR
+colours, OSC 8 links and the redrawing of the live rows, and nothing more.
+It holds each row for at least the page's own pace, and honours reduced
+motion and *Build again*. The prompt and the typed command are the page's
+own. A check plays a known recording and compares what it draws with what
+a terminal would.
 
 ### Deploying
 

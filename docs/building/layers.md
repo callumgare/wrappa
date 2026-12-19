@@ -33,8 +33,8 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 > decides where to keep layers itself, so commands needn't be chained with `&&`
 > to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
 > says several steps are worth one layer. As Docker lists a cached step as
-> `CACHED`, a build reports each step a layer saved it running as `restored`,
-> those of a stage it didn't need to build at all included.
+> `CACHED`, `wrappa build` shows `cached` beside each step a layer saved it
+> running, those of a stage it didn't need to build at all included.
 
 <details>
 <summary>Full rules: what's in a step's key</summary>
@@ -180,17 +180,17 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
   and writes nothing beside them either (the hash cache, the
-  [interpreter record](#a-scripts-interpreter), what explains a miss), nor
-  prunes. A plan reads the hash cache and the interpreter record, to work out
-  its keys, but writes neither: only a build keeping layers does.
-- **Every layer keeps its key's inputs**, so a miss is explained. The build
-  logs, in the `layers` category
-  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), which
-  inputs differ, each named (a source by its path, an input by its name),
-  from the layer last used for the same slot. The slot is the same step of
-  the same build, by the built `.wap` file's real path, the
-  target, the stage, and the step's `at` with its `via`
-  ([planning.md § "Its schema"](planning.md#its-schema)).
+  [interpreter record](#a-scripts-interpreter), the
+  [record of the step after each key](#the-record-of-the-step-after-each-key),
+  the [record of run keys](#the-record-of-run-keys)), nor prunes. A plan
+  reads the hash cache and the interpreter record, to work out its keys,
+  but writes neither: only a build keeping layers does.
+- **Every step that runs keeps its key's inputs**, so a miss is explained
+  ([Why a step ran](#why-a-step-ran)). The build also logs each miss in the
+  `layers` category
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), with the
+  inputs that differ, each named (a source by its path, an input by its
+  name).
 - **A layer is put in place whole**, under a lock on its key, so none is ever
   taken half made.
 - **Restoring clones** (`clonefile`), which costs nothing until a file
@@ -203,6 +203,11 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and
   `wrappa clean layers --prune` prunes now
   ([cli.md § "wrappa clean layers"](../cli.md#wrappa-clean-layers)).
+  The two records a build keeps beside the layers, of
+  [the step after each key](#the-record-of-the-step-after-each-key) and of
+  [run keys](#the-record-of-run-keys), are pruned with them: an entry no
+  build has reached for as long as an unused layer is kept (30 days) is
+  removed. `wrappa clean layers` removes both records whole.
 
 </details>
 
@@ -323,3 +328,143 @@ anything:
 What's found is recorded, so the next build with the same key before finds
 it in the record. The plan shows the interpreter as found, or as `decided
 when built`, and `lint` checks it only when it's known.
+
+## Why a step ran
+
+A build says why a step ran rather than being restored. It says so on the
+first step of a chain that ran: a step after it
+ran because that one did, and has no reason of its own. `wrappa build -v`
+shows the reason as a label under the step
+([cli.md § "Progress"](../cli.md#progress)), and the builder's events give
+it as `statement-reached`'s `cache-miss-reason`
+([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+
+```text
+     0.1s │      ADD icon.icns Resources/icon.icns
+          │          (Changed: icon.icns)
+```
+
+| Reason | When | Label |
+| --- | --- | --- |
+| `changed` | An earlier build ran another key after the same key before it: the step, or something it reads, changed | A row for each input that differs: `(Changed: icon.icns)`, `(Changed: const.scummvm-version, "2026.4.0" → "2026.5.0")`, `(Changed: its text, "RUN make" → "RUN make install")` |
+| `new` | No earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a [different step](#a-different-step) | `(New: no earlier build had a step here)` |
+| `pruned` | The step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer | `(Unchanged, but its layer was pruned)` |
+| `from`, with `stage` or `folder` | A [stage](../glossary.md#stage)'s first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` (`FROM <path>`) holds something else | `(Built FROM scummvm, which changed)`, `(Built FROM ../base, which changed)` |
+| `always` | The step can never be restored: it writes a [session store](../wrapp/stores.md#where-each-lives) (`session-store`), or what it downloads is only known when it's built (`known-when-built`) | `(Runs on every build: it writes a session store)`, `(Runs on every build: what it downloads is only known when built)` |
+
+**Good to know**
+
+- **A comment or a blank line added above a step changes nothing**: the
+  reason is found by the key before the step, never by its place in the
+  file.
+- A step that ran with its own key unchanged, where no layer is kept after
+  it (an `ADD`, or a step inside a `LAYER-HINT` block), has no reason: a
+  later step whose change made the build restore an earlier layer has one.
+- No reason is given for a restored step, a statement worked out while
+  planning, with `--cache off`, or in the first build of a `.wap` file and
+  target, which has nothing to compare with.
+
+<details>
+<summary>Full rules: the record of the step after each key, and a different step</summary>
+
+### The record of the step after each key
+
+- **Each step that runs is recorded** under the key before it (its
+  parent's key, above), together with the built
+  `.wap` file's real path, the target and the stage's name in the run
+  order. The record holds the step's own key, its key's inputs, and its
+  statement's planned text: its `display` with its run's values in place
+  ([planning.md](planning.md)), and the values themselves, so a `${…}` that
+  differs is named by its expression. Each holds the latest record only, so builds
+  that alternate (`--input edition=cd`, then `floppy`) each find the
+  other's, and say `changed`, which is true.
+- **A step that ran looks up the record of the key before it**:
+  - one with the step's own key: it ran though unchanged. It's `pruned`
+    when a layer is kept after it and the cache holds none at its key, and
+    has no reason when no layer is kept after it;
+  - one with another key: `changed`, with each input that differs (the
+    step's text, a source, a store, a program, its `PATH`, what's alive
+    beside it, its unpacker, wrappa's revision). A source is named by its
+    path, an input by its name, a store by its name, a value by its
+    expression, and an option by its name; text and values are shown before
+    and after, a hash never;
+  - none, where the key before it is one an earlier build reached (the step
+    before it was restored, or ran with its record's key, or the stage is
+    built from nothing): `new`;
+  - none, where the key before it is new: no reason. The step that changed
+    it has one, or, for a stage's first step, `from` names the stage it's
+    built `FROM` (`stage`), or the folder it's built `FROM` (`folder`), whose
+    fingerprint is the key before it.
+- **Restoring a step marks its record as reached**, without writing it
+  again, so the record of a step that's always restored isn't pruned.
+- **The record is kept beside the layer cache**, and pruned with it
+  (above). A build with `--cache off` neither reads nor writes it.
+
+### A different step
+
+A step inserted before another, or one deleted, leaves a step finding the
+record of a different step after the same key before it. That record isn't
+compared with the step: the step is `new`, never `changed` with its text,
+when the record's step is a different one:
+
+- its instruction isn't the step's; or
+- its planned text (its `display` with its run's values in place) is that
+  of a step later in the run order: a step was inserted before it.
+
+A deleted step leaves the step after it finding the deleted one's record:
+the same test says `new` when the two have different instructions, and
+`changed`, with their texts, when they share one.
+
+</details>
+
+## Statements unchanged since an earlier build
+
+A build says, of each statement it reaches, whether an earlier build reached
+it the same way. `wrappa build` mutes a statement that's unchanged
+([cli.md § "Progress"](../cli.md#progress)), and the builder's events give it
+as `statement-reached`'s `unchanged`
+([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+
+- **A step is unchanged when it's restored** from a layer.
+- **Any other statement is unchanged when an earlier build reached it in the
+  same planned form**, after the same statements worked out while planning,
+  and every step before it in its chain was restored. Its chain is its stage
+  and the stages it's built `FROM`.
+- **A change reaches later statements only through what it changes**: a
+  value a later statement reads, a step's key. A statement whose change
+  reaches a step's key makes that step run, and every statement after it in
+  its chain is then changed.
+
+`--cache off` reads and writes no record, so with it no statement is
+unchanged.
+
+<details>
+<summary>Full rules: run keys and their record</summary>
+
+### A run key
+
+Each run of a statement worked out while planning has a run key: a hash of
+
+- the key of the last step before it in its chain, or its stage's base (the
+  parent's key a first step has) when no step comes before it; and
+- the planned form, in order, of every statement worked out while planning
+  since that step, its own last.
+
+A statement's planned form is its text as the plan shows it (as `fmt`
+writes it, comments removed), its run's values, the branch an `IF` took, a
+`FOR`'s rounds' values, and its result
+([planning.md](planning.md)). Where it was written (its file, line and
+column) isn't in it, so a comment added above it changes nothing.
+
+### The record of run keys
+
+- **A build records the run key of every statement worked out while
+  planning that it reaches**, with when it last reached it. A statement is
+  unchanged when its run key is in the record and every step before it in
+  its chain was restored.
+- **The record is kept beside the layer cache**, and pruned with it: a run
+  key no build has reached for as long as an unused layer is kept (30 days)
+  is removed, and `wrappa clean layers` removes every one (above).
+- A build with `--cache off` neither reads nor writes it.
+
+</details>

@@ -8,7 +8,7 @@ editor without wrappa installed) a TextMate grammar colours it instead.
 
 | Where | Coloured by | Checked |
 | --- | --- | --- |
-| `wrappa build --progress tty` | wrappa | |
+| `wrappa build --reporter pretty` (in a terminal, the default) | wrappa | |
 | A code editor with [`wrappa lsp`](#the-language-server) (VS Code's extension starts it) | wrappa | As you type, and fully on opening and saving |
 | VS Code without `wrappa`, other code editors that read TextMate grammars | [The grammar](#the-grammar) | |
 | A `wrapp` block in Markdown, in VS Code with the extension | The grammar | |
@@ -180,5 +180,10 @@ repository, isn't coloured there.
 
 ## In the terminal
 
-`wrappa build --progress tty` colours each statement it shows as written,
-as this page says ([cli.md § "Progress"](cli.md#progress)).
+`wrappa build --reporter pretty`, what `wrappa build` draws in a terminal,
+colours each statement in its table by its parts, as this page says, and
+dims one that's muted. What wrappa adds around them has colours of its own:
+the values beneath a statement's `${…}`, its labels and notes in italic faint
+cyan, warnings in italic yellow, and a failure in red
+([cli.md § "Colour in the table"](cli.md#colour-in-the-table)). Nothing is
+coloured when `NO_COLOR` is set (not empty) or `TERM` is `dumb`.
