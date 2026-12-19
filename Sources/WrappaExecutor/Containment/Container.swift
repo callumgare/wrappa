@@ -20,8 +20,10 @@ package final class Container: Sendable {
 
   /// How long what a command left is given to end by itself, and how long a stopped
   /// process is given to end before it's killed: ten seconds each
-  /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
-  package static let grace: Double = 10
+  /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"). A test that tells a
+  /// wait cut short from one that took the grace lengthens it, so a loaded Mac's slowness
+  /// can't be mistaken for either.
+  @TaskLocal package static var grace: Double = 10
 
   /// Processes in the sandbox handed to started processes, with what they start, which
   /// its own clean-up leaves alone, and each started process ends
@@ -138,9 +140,25 @@ package final class Container: Sendable {
       !isMember(getpid(), marker: marker, control: control)
     else { return [] }
     let me = getpid()
-    return allProcesses().filter {
-      $0 > 1 && $0 != me && isMember($0, marker: marker, control: control)
+    // A look lists every process, then checks each: one that forks and exits between the
+    // two (a daemon's double fork) leaves a child the list missed. So a look in which a
+    // process listed was gone when checked is taken again, until one isn't.
+    var found: [pid_t] = []
+    for _ in 0..<20 {
+      var vanished = false
+      found = allProcesses().filter { pid in
+        guard pid > 1 && pid != me else { return false }
+        switch membership(pid, marker: marker, control: control) {
+        case .member: return true
+        case .other: return false
+        case .gone:
+          vanished = true
+          return false
+        }
+      }
+      if !vanished { break }
     }
+    return found
   }
 
   /// Sends a signal to every process in the sandbox, but those handed over.
@@ -227,12 +245,20 @@ package final class Container: Sendable {
   /// it, unsandboxed ones too: a match is trusted only if the marker outlived it. Its
   /// folder's name is its own, so a marker once gone never comes back.
   private static func isMember(_ pid: pid_t, marker: String, control: String) -> Bool {
-    guard
-      wrappa_sandbox_check_path(pid, "file-read-data", marker) == 1
-        && wrappa_sandbox_check_path(pid, "file-read-data", control) == 0
-    else { return false }
+    membership(pid, marker: marker, control: control) == .member
+  }
+
+  private enum Membership { case member, other, gone }
+
+  /// Whether `pid` is a member, as `isMember` tells, or was gone when checked.
+  private static func membership(_ pid: pid_t, marker: String, control: String) -> Membership {
+    let denied = wrappa_sandbox_check_path(pid, "file-read-data", marker)
+    if denied == -1 && Darwin.kill(pid, 0) == -1 && errno == ESRCH { return .gone }
+    guard denied == 1 && wrappa_sandbox_check_path(pid, "file-read-data", control) == 0
+    else { return .other }
     let manager = FileManager.default
     return manager.fileExists(atPath: marker) && manager.fileExists(atPath: control)
+      ? .member : .other
   }
 
   private static func allProcesses() -> [pid_t] {

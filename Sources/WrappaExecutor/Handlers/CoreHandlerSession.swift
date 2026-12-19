@@ -180,7 +180,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
 
   /// How long ending it waits for its work to stop once cancelled, as a program is given
   /// between `SIGTERM` and `SIGKILL`.
-  static let workGrace: Duration = .seconds(Container.grace)
+  static var workGrace: Duration { .seconds(Container.grace) }
 
   // MARK: Its handlers' own requests
 

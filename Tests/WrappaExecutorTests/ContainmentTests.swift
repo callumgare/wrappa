@@ -50,17 +50,22 @@ import WrappaTestSupport
     #expect(killTagged(tag).isEmpty)
   }
 
-  /// Cancelling while what a command left is given its grace stops it at once.
-  @Test(.timeLimit(.minutes(1)))
+  /// Cancelling while what a command left is given its grace stops it at once. The grace
+  /// is a minute here, so a cancel that's ignored takes about that long, and one that cuts
+  /// it short ends in seconds even on a loaded Mac: half the grace tells them apart.
+  @Test(.timeLimit(.minutes(2)))
   func cancellingDuringTheGraceStopsWhatsLeftAtOnce() async throws {
+    let grace = 60.0
     let tag = "containment-cancel-\(UUID().uuidString)"
     defer {
       killTagged(tag)
       try? FileManager.default.removeItem(at: root)
     }
     let ready = tree.appending(path: "daemon.ready")
-    let running = Task {
-      try await run("./helper --tag=\(tag) --ready=daemon.ready daemonize sleep 60s")
+    let running = Container.$grace.withValue(grace) {
+      Task {
+        try await run("./helper --tag=\(tag) --ready=daemon.ready daemonize sleep 120s")
+      }
     }
     // The daemon is on its own (the command exits as it leaves), so it's being given its
     // grace, or is about to be.
@@ -68,7 +73,7 @@ import WrappaTestSupport
     let cancelled = Date()
     running.cancel()
     _ = await running.result
-    #expect(Date().timeIntervalSince(cancelled) < 5)
+    #expect(Date().timeIntervalSince(cancelled) < grace / 2)
     #expect(killTagged(tag).isEmpty)
   }
 
