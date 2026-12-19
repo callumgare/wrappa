@@ -552,25 +552,20 @@ what it means for scope is here.
   or through others, runs at the step that needs it, and sees the top level
   as it stands there: what's declared or set below that step isn't there
   yet.
-- **With a `--target`, the top level runs first, without a tree**, so every
-  top-level declaration and `SET` is in place before the first stage runs,
-  as Docker's `ARG`s before the first `FROM` are. The build then makes that
-  stage and the stages it needs, as Docker does.
+- **With a `--target`, the top level runs first, without a tree**, so
+  everything it declares, sets and records is in place before the first
+  stage runs, as Docker's `ARG`s before the first `FROM` are. Every stage
+  starts from it, its own statements winning over it. The build then makes
+  that stage and the stages it needs, as Docker does.
   - **What runs a process or changes the tree is skipped**: the steps
     (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
     `UNMOUNT`.
   - **Everything else takes effect, in the run order**: declarations, `SET`,
-    `IF`, `USE` and `REGISTER`. An `ON` listens, its body only triggering
+    `IF`, `USE`, `REGISTER`, `APP` and `LAUNCH`. An `ON` listens, its body only triggering
     signals, as a build's always does. A signal with no parameters declared
     there, and so armed there, whose watcher reads the tree (a `FILE` path)
     is an error, with or without a target
     ([states-and-signals.md § "Declaring a signal"](states-and-signals.md#declaring-a-signal)).
-  - **Its `APP`s and `LAUNCH`es are run and kept, not applied**, combined as
-    anywhere else: for each `APP` value the last wins, so `APP --a=1 --b=1`
-    then `APP --b=2 --c=2` keeps `a=1`, `b=2` and `c=2`, and the last
-    `LAUNCH` wins. Every stage starts from them, its own `APP`s and
-    `LAUNCH`es winning over them, as it starts with the top level's
-    declarations.
 - **Reading a top-level declaration from below where it's declared is an
   error `wrappa lint` reports, whether or not a target is given**, as the
   same `.wap` file can be built either way. That's a step reading one

@@ -181,7 +181,7 @@ target is given.
   it doesn't run. One whose steps are all
   instruction steps is expanded, each skipped or taken as written there.
 - **Everything else takes effect, in the run order**: declarations, `SET`,
-  `IF`, `USE`, `REGISTER`. An `ON` is allowed, and listens; its body is held
+  `IF`, `USE`, `REGISTER`, `APP`, `LAUNCH`. An `ON` is allowed, and listens; its body is held
   to the same rule, which a build's `ON` (`TRIGGER` only) already meets.
   With a target given, a top-level `ON` listens for the whole build, from
   its line on.
@@ -191,17 +191,11 @@ target is given.
 
 ### With a target
 
-- **The top level runs first, without a tree**, so every top-level
-  declaration and `SET` is in place before the first stage runs, as
-  Docker's `ARG`s before the first `FROM` are.
-- **Its `APP`s and `LAUNCH`es are run and kept, not applied.** They're
-  combined as everywhere: for each `APP` value the last wins (but
-  `--entitlement`, which adds up), so
-  `APP --a=1 --b=1` then `APP --b=2 --c=2` keeps `a=1`, `b=2` and `c=2`, and
-  the last `LAUNCH` wins. Every stage starts from them, its own `APP`s and
-  `LAUNCH`es winning over them, as it starts with the top level's
-  declarations; one built `FROM` a module's stage has that stage's records
-  over them too, beneath its own.
+- **The top level runs first, without a tree**, so everything it declares,
+  sets and records is in place before the first stage runs, as Docker's
+  `ARG`s before the first `FROM` are.
+- **Every stage starts from it**, as from a stage it's built `FROM`: the
+  stage's own statements win over it.
 
 ```wrapp
 STATE arch = "x86_64"

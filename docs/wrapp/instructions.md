@@ -495,11 +495,6 @@ APP --executable=MacOS/my-launcher \
   together, as one), inherited
   through `FROM`. So `APP --name=PuTTY --icon=a.icns` then `APP --icon=b.icns`
   keeps the name `PuTTY` and the icon `b.icns`.
-- **At the top level, with `--target`, its `APP`s are run and kept, not
-  applied**: they're combined the same way, and every stage starts from
-  them, its own `APP`s winning over them. A module's top-level `APP`s are its
-  own default build's, never the importer's
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **It isn't a step**: the plan records it, so it changes no layer key, and
   the build writes its values into the app's `Info.plist`, copying the icon
   in first if it needs to, after the last step. It merges them in: an
@@ -1061,11 +1056,6 @@ END
   and a build fails when a program in the app it runs isn't there once
   it's built (`program-missing`,
   [swift-api.md § "Failing"](../swift-api.md#failing)).
-- **At the top level, with `--target`, its `LAUNCH`es are run and kept, not
-  applied**: the last wins, and every stage starts from it, its own
-  `LAUNCH`es winning over it. A module's top-level `LAUNCH`es are its own
-  default build's, never the importer's
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **It isn't a step**: the plan records it, so it changes no layer key, and
   the build writes it into the app, as `Resources/wrappa/launch.json`, which
   the launcher reads ([building/planning.md § "Its schema"](../building/planning.md#its-schema),

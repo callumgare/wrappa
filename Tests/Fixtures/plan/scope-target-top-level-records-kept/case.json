@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/execution-model.md § \"With a target\" - its APPs and LAUNCHes are run and kept, not applied",
+    "docs/execution-model.md § \"With a target\" - everything it declares, sets and records is in place before the first stage runs",
     "docs/wrapp/instructions.md § \"APP\"",
     "docs/wrapp/instructions.md § \"LAUNCH\""
   ],

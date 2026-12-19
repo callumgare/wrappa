@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/execution-model.md § \"With a target\" - its APPs and LAUNCHes are run and kept, not applied",
+    "docs/execution-model.md § \"With a target\" - everything it declares, sets and records is in place before the first stage runs",
     "docs/wrapp/instructions.md § \"STAGE\" - a stage starts it from that stage's tree, and what that stage records and declares"
   ],
   "about": "With a target built FROM a module's stage, the stage starts from the top level's APPs, with the module stage's records over them: the top level's id and name kept, the entitlements of both, and the module stage's LAUNCH.",
