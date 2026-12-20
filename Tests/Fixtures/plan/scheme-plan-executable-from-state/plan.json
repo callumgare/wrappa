@@ -1,26 +1,43 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6},
+    {"run": 7, "statement": 10},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "WINE::DRIVE"},
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/patch.exe"],
-          "at": {"line": 4}
-        },
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/notes.txt"],
-          "at": {"line": 5}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 8,
+      "statement": 7,
+      "values": ["$CASE_DIR/patch.exe", "SharedSupport/patches/patch.exe"]
+    },
+    {
+      "run": 9,
+      "statement": 8,
+      "values": ["$CASE_DIR/patch.exe", "SharedSupport/patches/notes.txt"]
+    },
+    {"run": 10, "statement": 9}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "STATE"},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "REGISTER"},
+      {"id": 5, "instruction": "APP"},
+      {"id": 6, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 3}},
+      {
+        "id": 7,
+        "instruction": "ADD",
+        "content": [{"display": "ADD patch.exe D:\\patch.exe", "at": {"line": 4}}]
+      },
+      {
+        "id": 8,
+        "instruction": "ADD",
+        "content": [{"display": "ADD patch.exe \"wine://D:\\notes.txt\"", "at": {"line": 5}}]
+      },
+      {"id": 9, "instruction": "LAUNCH"}
+    ]
+  }
 }

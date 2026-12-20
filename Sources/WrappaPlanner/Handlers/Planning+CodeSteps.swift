@@ -364,7 +364,10 @@ extension Planning {
     }
     let saved = (steps, signals, processes)
     steps = []
+    // A call an execute step declares is part of it, with no run of its own.
+    recorder.suspended += 1
     await planNode(bound)
+    recorder.suspended -= 1
     let made = steps
     (steps, signals, processes) = saved
     return problems.count == problemsBefore ? made : nil

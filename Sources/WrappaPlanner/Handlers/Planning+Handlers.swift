@@ -34,6 +34,7 @@ extension Planning {
       use.codeSteps = launchSteps
       return [use]
     }
+    use.run = recorder.current
     use.codeSteps = Array(steps[before...])
     steps.removeSubrange(before...)
     steps.append(use)

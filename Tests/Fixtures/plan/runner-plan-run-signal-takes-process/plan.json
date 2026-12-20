@@ -1,32 +1,37 @@
 {
-  "stages": [
-    {
-      "name": "game",
-      "statements": [
-        {"keyword": "RUN"},
-        {"keyword": "SIGNAL", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "handled-by": [
-            {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "statements": [{"execute": {"install": "setup.exe"}, "process": true}]
-            }
-          ]
-        },
-        {
-          "keyword": "RUN",
-          "handled-by": [
-            {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "statements": [{"execute": {"install": "patch.exe"}, "process": false}]
-            }
-          ]
-        }
-      ]
-    },
-    {"name": null}
-  ]
+  "run-order": {
+    "$includes": [
+      {"run": 4, "statement": 7, "stage": "game"},
+      {
+        "run": 7,
+        "statement": 5,
+        "handled-by": [
+          {
+            "point": "command-runner",
+            "by": "app.wap:1",
+            "statements": [{"execute": {"install": "setup.exe"}, "process": true}]
+          }
+        ]
+      },
+      {
+        "run": 8,
+        "statement": 6,
+        "handled-by": [
+          {
+            "point": "command-runner",
+            "by": "app.wap:1",
+            "statements": [{"execute": {"install": "patch.exe"}, "process": false}]
+          }
+        ]
+      }
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "RUN"},
+      {"id": 4, "instruction": "SIGNAL"},
+      {"id": 5, "instruction": "RUN"},
+      {"id": 6, "instruction": "RUN"}
+    ]
+  }
 }

@@ -1,34 +1,40 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 2},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 4,
+      "statement": 5,
+      "unpacker": "app.wap:4",
+      "handled-by": [
         {
-          "keyword": "ADD",
-          "unpacker": "app.wap:4",
-          "handled-by": [
+          "point": "unpacker",
+          "by": "app.wap:4",
+          "handler": {
+            "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
+            "sha256": {"$matches": "^[0-9a-f]{64}$"}
+          },
+          "statements": [
             {
-              "point": "unpacker",
-              "by": "app.wap:4",
-              "handler": {
-                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
-                "sha256": {"$matches": "^[0-9a-f]{64}$"}
-              },
-              "statements": [
-                {
-                  "execute": {"cab": {"$matches": "/data\\.cab$"}, "to": "Resources/data/"},
-                  "label": "extract cab"
-                }
-              ]
+              "execute": {"cab": {"$matches": "/data\\.cab$"}, "to": "Resources/data/"},
+              "label": "extract cab"
             }
           ]
-        },
-        {"keyword": "ADD", "unpacker": "app.wap:1"},
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
-  ]
+    },
+    {"run": 5, "statement": 6, "unpacker": "app.wap:1"},
+    {"run": 6, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 2, "instruction": "REGISTER"},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "APP"},
+      {"id": 5, "instruction": "ADD"},
+      {"id": 6, "instruction": "ADD"},
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -37,11 +37,22 @@ public struct Plan: Sendable {
   /// What the run order reaches after the last end step: the triggers its `SET`s make.
   package var buildEndAfter: [PlannedPoint] = []
   /// With a target, the top level's statements, which run first without a tree, so it
-  /// isn't among `stages`; nil without one (docs/building/planning.md § "Its schema" -
-  /// `top-level`).
+  /// isn't among `stages`; nil without one
+  /// (docs/execution-model.md § "The top level and the tree").
   package var topLevel: [PlannedPoint]?
   /// The `ON`s that hear moments as the build runs.
   package var listeners: [PlannedListener] = []
+  /// The files the build reads, each its top-level statements' ids, by the file as a
+  /// chunk's `at` names it (docs/building/planning.md § "Statements").
+  public var files: [String: [Int]] = [:]
+  /// Every statement of every file the build reads, once, by id from 1
+  /// (docs/building/planning.md § "Statements").
+  public var statements: [PlanStatement] = []
+  /// Each run the build reaches, in the run order, then the build's end's runs
+  /// (docs/building/planning.md § "The run order").
+  public var runs: [PlanRun] = []
+  /// The ids of `runs` that are the build's end's.
+  public var buildEndRunIDs: Set<Int> = []
   /// The disk space the build needs at least, by volume, and the steps it couldn't count;
   /// nil until estimated, as `lint` never does.
   /// docs/building/planning.md § "The space it needs"
@@ -51,7 +62,7 @@ public struct Plan: Sendable {
   public var steps: [PlannedStatement] { stages.flatMap(\.steps) }
 
   /// With a target, the top level's statements; nil without one
-  /// (docs/building/planning.md § "Its schema" - `top-level`).
+  /// (docs/execution-model.md § "The top level and the tree").
   public var topLevelStatements: [PlannedStatement]? { topLevel?.compactMap(\.statement) }
 }
 
@@ -89,7 +100,7 @@ public struct PlannedStage: Sendable {
   package var after: [PlannedPoint] = []
 
   /// Its statements in the run order: its nodes, and those worked out while planning
-  /// where they were reached (docs/building/planning.md § "Its schema" - `statements`).
+  /// where they were reached (docs/building/planning.md § "The run order").
   public var statements: [PlannedStatement] { PlannedStatement.listed(steps, after: after) }
 
   /// What a stage starts from (docs/wrapp/instructions.md § "STAGE").
@@ -105,6 +116,14 @@ public struct PlannedStage: Sendable {
       case .path(let path): ["path": .string(path)]
       }
     }
+
+    /// As a `STAGE`'s run has it (docs/building/planning.md § "The run order" - from).
+    var runJSON: JSONValue {
+      switch self {
+      case .stage(let name): ["stage": .string(name)]
+      case .path(let path): ["folder": .string(path)]
+      }
+    }
   }
 }
 
@@ -113,11 +132,11 @@ public struct PlannedStage: Sendable {
 public struct PlannedStatement: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
-  /// Its line as written, continuation lines joined; a block's first line
-  /// (docs/building/planning.md § "Its schema" - `written`).
+  /// Its line as written, continuation lines joined; a block's first line. The plan's JSON
+  /// has its statement's chunks instead; the builder's events still name a step by it.
   public var written: String?
   /// When it takes effect: worked out while planning, run by the build, or run at
-  /// launch (docs/building/planning.md § "Its schema" - `when`).
+  /// launch (docs/execution-model.md § "When a value is known").
   public var when: When = .built
   /// What an `IF` decided, or a `FOR`'s rounds, for one worked out while planning.
   public var decided: String?
@@ -160,10 +179,10 @@ public struct PlannedStatement: Sendable, Hashable {
   /// The unpackers that could, newest first, when which does is decided when built.
   public var candidates: [UnpackCandidate]?
   /// The registered handlers that do part of it.
-  /// docs/building/planning.md § "Its schema" - `handled-by`
+  /// docs/building/planning.md § "Handlers a step uses" - `handled-by`
   public var handledBy: [PlannedHandling] = []
   /// For a `RUN` or `START`, the command runners that rewrote its command, in order.
-  /// docs/building/planning.md § "Its schema" - `rewritten-by`
+  /// docs/building/planning.md § "Handlers a step uses" - `rewritten-by`
   public var rewrittenBy: [String] = []
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.
@@ -228,6 +247,8 @@ public struct PlannedStatement: Sendable, Hashable {
   /// An execute step of a code instruction's use: what it asks the handler to do
   /// (docs/extensions/extension-protocol.md § "Statements").
   public var execute: PlannedExecute?
+  /// Its run's id in the plan's run order (docs/building/planning.md § "The run order").
+  package var run: Int?
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -330,51 +351,6 @@ extension SourceLocation {
   var json: JSONValue {
     ["file": .string(file), "line": .number(Double(line)), "column": .number(Double(column))]
   }
-}
-
-extension Plan {
-  /// The plan's JSON form, `wrappa-plan/1` (docs/building/planning.md § "Its schema").
-  public var json: JSONValue {
-    var stagesJSON: [JSONValue] = []
-    let numbers = stepNumbers
-    for (index, stage) in stages.enumerated() {
-      var position = 0
-      stagesJSON.append([
-        "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
-        "statements": .array(
-          Self.statementsJSON(stage.steps, after: stage.after) { _ in
-            defer { position += 1 }
-            return (numbers[index]?[position], position + 1)
-          }),
-      ])
-    }
-    var endPosition = 0
-    let endStart = numbers.values.map(\.count).reduce(0, +)
-    return [
-      "format": "wrappa-plan/1",
-      "wrappa": .string(wrappa),
-      "target": target.map(JSONValue.string) ?? .null,
-      "app": app.json,
-      "inputs": .object(inputs),
-      "stores": .array(stores.map(\.json)),
-      "signals": .array(signals.map(\.json)),
-      "stages": .array(stagesJSON),
-      "top-level": topLevel.map {
-        ["statements": .array(Self.statementsJSON([], after: $0) { _ in (nil, nil) })]
-      } ?? .null,
-      "build-end": [
-        "statements": .array(
-          Self.statementsJSON(buildEnd, after: buildEndAfter) { _ in
-            endPosition += 1
-            return (endStart + endPosition, endPosition)
-          })
-      ],
-      "space": spaceJSON,
-      "launch": launch?.json ?? .null,
-      "warnings": .array(warnings.map(\.json)),
-    ]
-  }
-
 }
 
 extension PlannedApp {

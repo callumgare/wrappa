@@ -46,6 +46,7 @@ extension Planning {
       }
       var entry = AliveEntry(
         kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode)
+      entry.run = step.run
       entry.runBy = step.handledBy.first { $0.point == .commandRunner }?.by
       processes.alive.insert(entry, at: 0)
     case "STOP", "WAIT":
@@ -68,6 +69,7 @@ extension Planning {
       if let asName { processes.mounted.insert(asName) }
       var entry = AliveEntry(
         kind: .mount, name: asName, at: step.at, via: step.via, node: step.keyNode)
+      entry.run = step.run
       // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - what it writes, which
       // a mount placed beside it mustn't.
       if let typed = step.handledBy.first(where: { $0.point == .mountType }) {

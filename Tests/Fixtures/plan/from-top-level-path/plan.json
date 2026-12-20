@@ -1,24 +1,16 @@
 {
   "target": null,
-  "stages": [
-    {
-      "name": null,
-      "from": {
-        "path": "$CASE_DIR/previous"
-      },
-      "statements": [
-        {
-          "keyword": "APP",
-          "when": "planned"
-        },
-        {
-          "keyword": "RUN"
-        },
-        {
-          "keyword": "LAUNCH",
-          "when": "planned"
-        }
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 3, "instruction": "RUN"},
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

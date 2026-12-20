@@ -346,7 +346,11 @@ extension Planning {
     scope.handler = values
     scope.file = registration.file
     scope.params = params
+    // docs/building/planning.md § "The run order" - a handler block's statements are part
+    // of the step they take part in, with no runs.
+    recorder.suspended += 1
     await planNodes(registration.node.body ?? [])
+    recorder.suspended -= 1
     let made = steps
     (steps, signals, processes, scope.handler, scope.file, scope.params) = saved
     let found = Array(problems[problemsBefore...])

@@ -220,6 +220,8 @@ extension Planning {
   /// each `ON` hearing moments reads, at their values while it runs.
   mutating func countStep(_ step: inout PlannedStatement) {
     signals.counter += 1
+    // docs/building/planning.md § "Its schema" - a trigger's after-step is a step's run.
+    if let run = step.run { recorder.stepRuns[signals.counter] = run }
     step.before = signals.pending
     signals.pending = []
     step.signals = signals.nextStepSignals

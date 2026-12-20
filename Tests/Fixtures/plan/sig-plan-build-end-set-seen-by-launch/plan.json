@@ -1,19 +1,25 @@
 {
-  "build-end": {
-    "statements": [
+  "launch": {"states": {"phase": "packed"}},
+  "build-end": [
+    {"run": 8, "statement": 6, "values": ["built"]},
+    {"run": 9, "statement": 7},
+    {"run": 10, "statement": 3},
+    {"run": 11, "statement": 4, "values": ["packed"]}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "SET"},
       {
-        "keyword": "RUN",
-        "arguments": [{"command": ["echo ", {"read": "built", "quoted": "none"}]}],
-        "at": {"file": "app.wap", "line": 8}
+        "id": 4,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${state.phase}", "at": {"file": "app.wap", "line": 5}}]
       },
-      {"keyword": "SET", "when": "planned"},
-      {"keyword": "SET", "when": "planned"},
       {
-        "keyword": "RUN",
-        "arguments": [{"command": ["echo ", {"read": "packed", "quoted": "none"}]}],
-        "at": {"file": "app.wap", "line": 5}
-      }
+        "id": 6,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${state.phase}", "at": {"file": "app.wap", "line": 8}}]
+      },
+      {"id": 7, "instruction": "SET"}
     ]
-  },
-  "launch": {"states": {"phase": "packed"}}
+  }
 }

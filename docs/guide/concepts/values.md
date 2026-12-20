@@ -40,11 +40,11 @@ reads whatever the last `SET` before it left.
 variant, trimmed to the last statement:
 
 ```text
-LAUNCH /usr/bin/caffeinate -d    # app.wap:8
+LAUNCH /usr/bin/caffeinate -d
 ```
 
 ```text
-LAUNCH /usr/bin/caffeinate -i    # app.wap:8
+LAUNCH /usr/bin/caffeinate -i
 ```
 
 ## When a value is known

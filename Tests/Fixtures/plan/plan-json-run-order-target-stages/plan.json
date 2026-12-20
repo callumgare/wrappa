@@ -6,7 +6,13 @@
     {"run": 2, "statement": 7, "in": {"$absent": true}},
     {"run": 3, "statement": 3, "in": {"$absent": true}, "stage": "base", "from": null},
     {"run": 4, "statement": 2, "in": 3, "stage": {"$absent": true}},
-    {"run": 5, "statement": 5, "in": {"$absent": true}, "stage": "game", "from": {"stage": "base"}},
+    {
+      "run": 5,
+      "statement": 5,
+      "in": {"$absent": true},
+      "stage": "game",
+      "from": {"stage": "base"}
+    },
     {"run": 6, "statement": 4, "in": 5}
   ],
   "space": {

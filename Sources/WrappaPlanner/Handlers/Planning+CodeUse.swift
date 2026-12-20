@@ -72,6 +72,7 @@ extension Planning {
     // execute step is checked but skipped, and the use sets nothing: its sets say what
     // its step did.
     var skipped = false
+    let useRun = beginCodeUseRun(handler: handler)
     for (index, step) in answered.enumerated() {
       if step["execute"] != nil {
         guard
@@ -90,9 +91,7 @@ extension Planning {
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
-          countStep(&planned)
-          track(&planned, asName: nil)
-          steps.append(planned)
+          addExecuteStep(&planned)
         }
       } else if let bound = codeStep(
         step, index: index, of: useName, definition: definition,
@@ -105,6 +104,7 @@ extension Planning {
         }
       }
     }
+    endCodeUseRun(useRun)
     expansion = outside
     placeProblems(from: problemsBefore, at: at, useName: useName)
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
@@ -349,5 +349,17 @@ extension Planning {
       return nil
     }
     return index
+  }
+}
+
+extension Planning {
+  /// A code instruction's handler's path as its `REGISTER` names it, for the use whose run
+  /// this is (docs/building/planning.md § "Statements" - origin).
+  func registeredHandler(_ run: Int) -> String {
+    let statement = recorder.statements[recorder.runs[run - 1].statement - 1]
+    guard case .registered(_, let by) = statement.instruction, by > 0,
+      let handler = recorder.statements[by - 1].registers?["handler"]?.stringValue
+    else { return "" }
+    return handler
   }
 }

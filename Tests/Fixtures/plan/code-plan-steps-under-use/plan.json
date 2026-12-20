@@ -1,77 +1,83 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "INSTALL-FONTS",
-          "options": [{"name": "fonts", "value": ["arial", "times"]}],
-          "arguments": ["SharedSupport/fonts/"],
-          "at": {"file": "app.wap", "line": 3, "column": 1, "via": []},
-          "handler": {
-            "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/wrappa-test-handler$"},
-            "sha256": {"$matches": "^[0-9a-f]{64}$"}
-          },
-          "statements": [
-            {
-              "keyword": "ADD",
-              "options": [
-                {
-                  "name": "checksum",
-                  "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                },
-                {"name": "unpack"}
-              ],
-              "arguments": ["https://fonts.example.com/arial.zip", "SharedSupport/fonts/"],
-              "key": {"$any": true},
-              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
-            },
-            {
-              "keyword": "ADD",
-              "options": [
-                {
-                  "name": "checksum",
-                  "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-                },
-                {"name": "unpack"}
-              ],
-              "arguments": ["https://fonts.example.com/times.zip", "SharedSupport/fonts/"],
-              "key": {"$any": true},
-              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
-            },
-            {
-              "execute": {"$any": true},
-              "label": "rewrite font table",
-              "needs": {
-                "fs-access": [{"program": "ditto"}],
-                "network-access": [{"url": "https://fonts.example.com/catalogue.json"}]
-              },
-              "calls": [
-                {
-                  "keyword": "RUN",
-                  "arguments": [{"command": ["ditto SharedSupport/fonts/ SharedSupport/fonts/.bak"]}]
-                }
-              ],
-              "process": false,
-              "ready": false,
-              "stop": null,
-              "unknowns": [],
-              "key": {"$any": true},
-              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ],
   "signals": [
     {
       "name": "installed",
       "schema": {"type": "object", "properties": {"count": {"type": "integer"}}},
       "triggers": null
     }
-  ]
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {
+      "run": 3,
+      "statement": 3,
+      "values": ["SharedSupport/fonts/"],
+      "handler": {
+        "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/wrappa-test-handler$"},
+        "sha256": {"$matches": "^[0-9a-f]{64}$"}
+      }
+    },
+    {"run": 4, "statement": 5, "values": [null, null], "key": {"$any": true}, "in": 3},
+    {"run": 5, "statement": 6, "values": [null, null], "key": {"$any": true}, "in": 3},
+    {
+      "run": 6,
+      "statement": 7,
+      "work": {
+        "input": {"$any": true},
+        "label": "rewrite font table",
+        "needs": {
+          "fs-access": [{"program": "ditto"}],
+          "network-access": [{"url": "https://fonts.example.com/catalogue.json"}]
+        },
+        "calls": [
+          {
+            "keyword": "RUN",
+            "arguments": [{"command": ["ditto SharedSupport/fonts/ SharedSupport/fonts/.bak"]}]
+          }
+        ],
+        "process": false,
+        "ready": false,
+        "stop": null
+      },
+      "key": {"$any": true},
+      "in": 3
+    },
+    {"run": 7, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {
+        "id": 3,
+        "instruction": {"keyword": "INSTALL-FONTS", "registered-by": 1},
+        "content": [
+          {
+            "display": "INSTALL-FONTS --fonts=[\"arial\", \"times\"] SharedSupport/fonts/",
+            "at": {"file": "app.wap", "line": 3, "column": 1}
+          }
+        ]
+      },
+      {"id": 4, "instruction": "LAUNCH"},
+      {
+        "id": 5,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD --checksum=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --unpack https://fonts.example.com/arial.zip SharedSupport/fonts/"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 --unpack https://fonts.example.com/times.zip SharedSupport/fonts/"
+          }
+        ]
+      }
+    ]
+  }
 }

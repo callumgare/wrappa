@@ -1,68 +1,32 @@
 {
   "target": null,
-  "stages": [
-    {
-      "from": null,
-      "statements": [
-        {
-          "keyword": "CONST",
-          "when": "planned"
-        },
-        {
-          "keyword": "RUN",
-          "at": {
-            "file": "modules/engine.wap",
-            "line": 3
-          }
-        },
-        {
-          "keyword": "LAUNCH",
-          "when": "planned"
-        }
-      ]
-    },
-    {
-      "name": null,
-      "from": {
-        "stage": "engine::base"
-      },
-      "statements": [
-        {
-          "keyword": "USE"
-        },
-        {
-          "keyword": "APP",
-          "when": "planned"
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {
-                  "read": "Resources/engine",
-                  "quoted": "none"
-                }
-              ]
-            }
-          ],
-          "at": {
-            "file": "app.wap",
-            "line": 4
-          }
-        }
-      ]
-    }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-module"}]}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 6},
+    {"run": 3, "statement": 5, "from": null},
+    {"run": 4, "statement": 2},
+    {"run": 5, "statement": 3},
+    {"run": 6, "statement": 4},
+    {"run": 7, "statement": 7},
+    {"run": 8, "statement": 8, "values": ["Resources/engine"]}
   ],
-  "launch": {
-    "program": {
-      "path": "/usr/bin/true",
-      "arguments": [
-        {
-          "value": "from-module"
-        }
-      ]
-    }
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "CONST"},
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "modules/engine.wap", "line": 3}}]
+      },
+      {"id": 4, "instruction": "LAUNCH"},
+      {"id": 6, "instruction": "APP"},
+      {
+        "id": 8,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${engine::const.dir}", "at": {"file": "app.wap", "line": 4}}]
+      }
+    ]
   }
 }

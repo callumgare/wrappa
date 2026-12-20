@@ -7,35 +7,41 @@
       "com.apple.security.cs.disable-library-validation"
     ]
   },
-  "stages": [
-    {
-      "name": "wine::macfixes-11.23-build4",
-      "statements": [
-        {
-          "keyword": "INSTALL",
-          "handler": {"core": "wine", "path": "./Handlers/"},
-          "statements": [
-            {
-              "keyword": "ADD",
-              "options": [
-                {
-                  "name": "checksum",
-                  "value": "sha256:66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210"
-                },
-                {"name": "unpack"}
-              ],
-              "arguments": [
-                "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz",
-                "SharedSupport/.wine-unpacked/"
-              ]
-            },
-            {"keyword": "ROSETTA::REQUIRE"},
-            {"keyword": "APP", "when": "planned"},
-            {"execute": {"$any": true}, "label": "lay in Wine macfixes-11.23-build4"}
-          ]
-        }
-      ]
-    },
-    {"name": "game", "from": {"stage": "wine::macfixes-11.23-build4"}}
-  ]
+  "run-order": {
+    "$includes": [
+      {"run": 41, "statement": 72, "stage": "wine::macfixes-11.23-build4"},
+      {"run": 42, "statement": 71, "handler": {"core": "wine", "path": "./Handlers/"}},
+      {"run": 43, "statement": 83, "values": [null, null], "in": 42},
+      {"run": 44, "statement": 84, "in": 42},
+      {"run": 46, "statement": 86, "in": 42},
+      {
+        "run": 47,
+        "statement": 87,
+        "work": {"input": {"$any": true}, "label": "lay in Wine macfixes-11.23-build4"},
+        "in": 42
+      },
+      {
+        "run": 48,
+        "statement": 82,
+        "stage": "game",
+        "from": {"stage": "wine::macfixes-11.23-build4"}
+      }
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {"id": 71, "instruction": {"keyword": "INSTALL", "registered-by": 18}},
+      {
+        "id": 83,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD --checksum=sha256:66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210 --unpack https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz SharedSupport/.wine-unpacked/"
+          }
+        ]
+      },
+      {"id": 84, "instruction": {"keyword": "ROSETTA::REQUIRE", "registered-by": 4}},
+      {"id": 86, "instruction": "APP"}
+    ]
+  }
 }

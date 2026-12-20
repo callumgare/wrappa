@@ -3,29 +3,37 @@
   "target": null,
   "app": {"id": "com.example.hello", "name": "Hello", "icon": null, "entitlements": []},
   "inputs": {},
-  "stages": [
-    {
-      "name": null,
-      "from": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/hello.sh", "MacOS/hello"],
-          "as": null,
-          "body": null,
-          "at": {"file": "app.wap", "line": 2, "column": 1}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["chmod 755 MacOS/hello"]}],
-          "as": null,
-          "body": null,
-          "at": {"file": "app.wap", "line": 3, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "launch": {"program": {"path": "MacOS/hello", "arguments": [{"value": "--greeting=hi"}]}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/hello.sh", "MacOS/hello"]},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4}
   ],
-  "launch": {"program": {"path": "MacOS/hello", "arguments": [{"value": "--greeting=hi"}]}}
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD hello.sh MacOS/hello",
+            "at": {"file": "app.wap", "line": 2, "column": 1}
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN chmod 755 MacOS/hello",
+            "at": {"file": "app.wap", "line": 3, "column": 1}
+          }
+        ]
+      },
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

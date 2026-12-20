@@ -1,36 +1,44 @@
 {
-  "stores": [{"names": ["downloads"], "retention": "cache"}, {"names": ["scratch"], "retention": "session"}],
-  "stages": [
+  "stores": [
+    {"names": ["downloads"], "retention": "cache"},
+    {"names": ["scratch"], "retention": "session"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "STORE", "when": "planned"},
-        {"keyword": "STORE", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "FETCH-ASSETS",
-          "statements": [
+      "run": 6,
+      "statement": 7,
+      "work": {
+        "input": {"assets": "all"},
+        "label": "fetch assets",
+        "needs": {
+          "stores": [{"path": "store://downloads/assets", "write": true}],
+          "mounts": [
+            {"type": "store", "source": "scratch", "target": "Resources/scratch"},
             {
-              "execute": {"assets": "all"},
-              "label": "fetch assets",
-              "needs": {
-                "stores": [{"path": "store://downloads/assets", "write": true}],
-                "mounts": [
-                  {"type": "store", "source": "scratch", "target": "Resources/scratch"},
-                  {
-                    "type": "bind",
-                    "source": {"$matches": "^/.*/code-plan-needs-stores-and-mounts/data$"},
-                    "target": "Resources/data"
-                  }
-                ]
-              },
-              "unknowns": []
+              "type": "bind",
+              "source": {"$matches": "^/.*/code-plan-needs-stores-and-mounts/data$"},
+              "target": "Resources/data"
             }
           ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+        }
+      },
+      "in": 5
+    },
+    {"run": 7, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "STORE"},
+      {"id": 2, "instruction": "STORE"},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "APP"},
+      {"id": 5, "instruction": {"keyword": "FETCH-ASSETS", "registered-by": 3}},
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -111,29 +111,38 @@ It prints nothing when it finds nothing wrong. Then ask for the plan:
 wrappa plan app.wap
 ```
 
-The plan starts with the Wine version's stage, then your file's statements,
-with the module's own declarations under its `USE`. These are the parts that matter here
-(shortened):
+The plan starts with your file's `USE`, the module's own declarations
+under it, then the Wine version's stage, then the rest of your file. These
+are the parts that matter here (shortened):
 
 ```text
-STAGE wine::macfixes-11.23-build4
-  INSTALL --version=macfixes-11.23-build4    # wine:120
-    › ADD --checksum=sha256:66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210 --unpack=true https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz SharedSupport/.wine-unpacked/
-    › ROSETTA::REQUIRE
+USE wine
+  USE rosetta
     …
-USE wine    # app.wap:1
-…
-WINE::PREFIX --create    # app.wap:5
-…
-ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "SharedSupport/wine-prefix/drive_c/Program Files/PuTTY/putty.exe"    # app.wap:6
-APP --name=PuTTY --default-id=com.example.putty    # app.wap:9
+  CONST user = "wrappa"
+  CONST prefix = "SharedSupport/wine-prefix"
+  …
+STAGE wine::macfixes-11.23-build4
+  INSTALL --version=macfixes-11.23-build4
+    ADD --checksum=sha256:66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210 --unpack https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz SharedSupport/.wine-unpacked/
+    ROSETTA::REQUIRE
+      require: require Rosetta
+    …
+END
+FROM wine::macfixes-11.23-build4
+WINE::PREFIX --create
+  …
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "SharedSupport/wine-prefix/drive_c/Program Files/PuTTY/putty.exe"
+APP --name=PuTTY --default-id=com.example.putty
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
 BUILD END
-  IF state.prefix == "created"    # wine:84, taken
-  PREFIX-PACK --at-build-end=true    # wine:85
-    › prefix-pack: pack the prefix
-LAUNCH    # app.wap:11
-  RUN wine 'C:\Program Files\PuTTY\putty.exe'    # app.wap:12
-…
+  IF state.prefix == "created"
+    PREFIX-PACK --at-build-end
+      prefix-pack: pack the prefix
+  END
 needs at least 1.01 GB on Macintosh HD, and what 3 steps write
 ```
 
@@ -182,8 +191,8 @@ everything else PuTTY changes in the registry stays in the prefix.**
 Plan again. The launch's `RUN` now shows the layer around PuTTY:
 
 ```text
-LAUNCH    # app.wap:13
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns=HKCU\Software\SimonTatham wine 'C:\Program Files\PuTTY\putty.exe'    # app.wap:14
+LAUNCH
+  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns=HKCU\Software\SimonTatham wine 'C:\Program Files\PuTTY\putty.exe'
     # mounted by wine:49
       › › run: compose the registry layer store://settings/registry.reg
       › › run: split the registry layer store://settings/registry.reg

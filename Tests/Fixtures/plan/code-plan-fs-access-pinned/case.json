@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"What it needs\" - an fs-access path pinned by its checksum is allowed, checked before the step starts",
-    "docs/building/planning.md § \"Its schema\" - an execute step's needs as declared"
+    "docs/building/planning.md § \"A step's run\" - an execute step's needs as declared"
   ],
   "about": "The same need pinned by a checksum is allowed: the plan holds the execute step with its fs-access as declared (the checksum is checked when built, not planned).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

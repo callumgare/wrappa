@@ -45,6 +45,13 @@ extension Planning {
       guard let name = ParamLine(param.syntax).name else { continue }
       let value = handles[name].map { Evaluated.value(.string($0)) } ?? scope.params[name]
       noteResult(at: noted, value, written: nil)
+      // docs/building/planning.md § "The run order" - a PARAM runs where it's given its
+      // value, with that value as its result.
+      if case .value(let known)? = value {
+        recordRun(at: param.syntax.location, result: known)
+      } else {
+        recordRun(at: param.syntax.location, result: nil)
+      }
     }
   }
 

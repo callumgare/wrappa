@@ -1,11 +1,1 @@
-{
-  "target": null,
-  "stages": [
-    {
-      "name": null,
-      "from": {
-        "path": "$CASE_DIR/previous"
-      }
-    }
-  ]
-}
+{"target": null, "run-order": {"$includes": []}}

@@ -1,41 +1,46 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 6, "values": [null, null], "in": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "FONTS::INSTALL",
-          "at": {"file": "app.wap", "line": 3, "column": 1, "via": []},
-          "statements": [
-            {
-              "keyword": "ADD",
-              "arguments": [
-                {"$matches": "/code-plan-relative-paths-from-the-use/data/readme\\.txt$"},
-                "Resources/readme.txt"
-              ],
-              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
-            },
-            {
-              "execute": {"job": "index"},
-              "label": "index the readme",
-              "calls": [
-                {
-                  "keyword": "ADD",
-                  "arguments": [
-                    {"$matches": "/code-plan-relative-paths-from-the-use/data/readme\\.txt$"},
-                    "Resources/readme-copy.txt"
-                  ]
-                }
-              ],
-              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 6,
+      "statement": 7,
+      "work": {
+        "input": {"job": "index"},
+        "label": "index the readme",
+        "calls": [
+          {
+            "keyword": "ADD",
+            "arguments": [
+              {"$matches": "/code-plan-relative-paths-from-the-use/data/readme\\.txt$"},
+              "Resources/readme-copy.txt"
+            ]
+          }
+        ]
+      },
+      "in": 4
+    },
+    {"run": 7, "statement": 5}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "REGISTER"},
+      {"id": 3, "instruction": "APP"},
+      {
+        "id": 4,
+        "instruction": {"keyword": "FONTS::INSTALL", "registered-by": 2},
+        "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
+      },
+      {"id": 5, "instruction": "LAUNCH"},
+      {
+        "id": 6,
+        "instruction": "ADD",
+        "content": [{"display": "ADD data/readme.txt Resources/readme.txt"}]
+      }
+    ]
+  }
 }

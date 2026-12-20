@@ -1,16 +1,28 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "app.wap", "line": 2, "column": 1}},
-        {
-          "keyword": "RUN",
-          "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}],
-          "at": {"file": "app.wap", "line": 3, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 3,
+      "statement": 3,
+      "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}]
+    },
+    {"run": 4, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+      },
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
+      },
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

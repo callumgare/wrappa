@@ -1,66 +1,26 @@
 {
   "target": null,
-  "stages": [
-    {
-      "name": "base",
-      "from": null,
-      "statements": [
-        {
-          "keyword": "CONST",
-          "when": "planned"
-        },
-        {
-          "keyword": "RUN",
-          "at": {
-            "file": "app.wap",
-            "line": 4
-          }
-        },
-        {
-          "keyword": "LAUNCH",
-          "when": "planned"
-        }
-      ]
-    },
-    {
-      "name": null,
-      "from": {
-        "stage": "base"
-      },
-      "statements": [
-        {
-          "keyword": "APP",
-          "when": "planned"
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {
-                  "read": "Resources/base",
-                  "quoted": "none"
-                }
-              ]
-            }
-          ],
-          "at": {
-            "file": "app.wap",
-            "line": 8
-          }
-        }
-      ]
-    }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-base"}]}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 5, "stage": "base", "from": null},
+    {"run": 3, "statement": 2},
+    {"run": 4, "statement": 3},
+    {"run": 5, "statement": 4},
+    {"run": 6, "statement": 6},
+    {"run": 7, "statement": 7, "values": ["Resources/base"]}
   ],
-  "launch": {
-    "program": {
-      "path": "/usr/bin/true",
-      "arguments": [
-        {
-          "value": "from-base"
-        }
-      ]
-    }
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 2, "instruction": "CONST"},
+      {"id": 3, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
+      {"id": 4, "instruction": "LAUNCH"},
+      {
+        "id": 7,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${const.dir}", "at": {"file": "app.wap", "line": 8}}]
+      }
+    ]
   }
 }

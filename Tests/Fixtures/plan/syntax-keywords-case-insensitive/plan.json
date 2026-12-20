@@ -1,14 +1,18 @@
 {
   "app": {"id": "com.example.hello"},
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD"},
-        {"keyword": "RUN"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "launch": {"program": {"path": "MacOS/hello"}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4}
   ],
-  "launch": {"program": {"path": "MacOS/hello"}}
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 2, "instruction": "ADD"},
+      {"id": 3, "instruction": "RUN"},
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

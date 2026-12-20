@@ -1,4 +1,11 @@
-{"signals": [{"name": "phase-changed", "triggers": [
-  {"data": {"name": "installing"}, "after-step": 1, "at": {"file": "app.wap", "line": 9}},
-  {"data": {"name": "done"}, "after-step": 2, "at": {"file": "app.wap", "line": 9}}
-]}]}
+{
+  "signals": [
+    {
+      "name": "phase-changed",
+      "triggers": [
+        {"data": {"name": "installing"}, "after-step": 6, "at": {"file": "app.wap", "line": 9}},
+        {"data": {"name": "done"}, "after-step": 9, "at": {"file": "app.wap", "line": 9}}
+      ]
+    }
+  ]
+}

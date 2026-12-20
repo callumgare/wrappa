@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"How one is resolved\" - a path is used as given: relative, in the app; for a script in the tree, which an earlier step may make, the shebang is found from the key before the step, and only otherwise when the build reaches it",
-    "docs/building/planning.md § \"Its schema\" - its interpreter: a program in the same shape, \"decided when built\", or null"
+    "docs/building/planning.md § \"A step's run\" - its interpreter: a program in the same shape, \"decided when built\", or null"
   ],
   "about": "A program in the tree that an earlier step makes, with no layer of that step kept yet, has its interpreter decided when built.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

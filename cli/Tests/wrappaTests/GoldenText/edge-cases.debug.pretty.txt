@@ -20,7 +20,7 @@
           \e[2m│\e[0m    \e[1;34mRUN\e[0m Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \e[90m\\e[0m
           \e[2m│\e[0m        --savepath=\e[35m${\e[0m\e[36mstore\e[0m.saves\e[35m}\e[0m --auto-detect
           \e[2m│\e[0m  \e[1;34mEND\e[0m
-          \e[2m│\e[0m  \e[1;34mUSE\e[0m modules/fonts.wap
+          \e[2m│\e[0m  \e[1;34mUSE\e[0m ./modules/fonts.wap
           \e[2m│\e[0m    \e[1;34mREGISTER\e[0m \e[1;34mINSTRUCTION\e[0m install-fonts
           \e[2m│\e[0m      \e[1;34mPARAM\e[0m source \e[36m--kind=\e[0mhost-relative-path
           \e[2m│\e[0m      \e[1;34mADD\e[0m \e[35m${\e[0m\e[36mparam\e[0m.source\e[35m}\e[0m Resources/fonts/

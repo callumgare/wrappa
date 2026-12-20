@@ -5,12 +5,19 @@
     "name": "Second",
     "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"]
   },
-  "stages": [
-    {
-      "name": "s",
-      "from": null,
-      "statements": [{"keyword": "APP", "when": "planned"}, {"keyword": "RUN", "at": {"file": "app.wap", "line": 8}}]
-    }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "top"}]}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 7, "stage": "s", "from": null},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6}
   ],
-  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "top"}]}}
+  "statements": {
+    "$includes": [
+      {"id": 5, "instruction": "APP"},
+      {"id": 6, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 8}}]}
+    ]
+  }
 }

@@ -288,7 +288,8 @@ extension Planning {
     } else if let made = node.returned, made.name == "STORE" {
       planReturnedStore(node)
     } else if let made = node.returned {
-      await planNode(madeNode(node, made))
+      // The node it makes is planned in the RETURN's own run.
+      await planReached(madeNode(node, made), run: recordsRuns ? recorder.current : nil)
     }
   }
 

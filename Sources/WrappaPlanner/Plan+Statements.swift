@@ -3,16 +3,16 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A build's statements as the plan lists them, steps and those worked out while
-// planning, in the run order (docs/building/planning.md § "Its schema" - `statements`).
+// planning, in the run order (docs/building/planning.md § "The run order").
 
 extension PlannedStatement {
   /// A build's statements as the plan lists them: each node after the statements reached
-  /// before it, then those after the last (docs/building/planning.md § "Its schema").
+  /// before it, then those after the last (docs/building/planning.md § "The run order").
   static func listed(_ nodes: [PlannedStatement], after: [PlannedPoint]) -> [PlannedStatement] {
     var list: [PlannedStatement] = []
     for node in nodes {
       list += node.before.compactMap(\.statement)
-      // A signal's PARAMs where the step arms it (docs/building/planning.md § "Its schema").
+      // A signal's PARAMs where the step arms it (docs/building/planning.md § "The run order").
       list += node.signals.flatMap(\.params)
       list.append(node)
     }
@@ -51,28 +51,6 @@ extension PlannedStatement {
 }
 
 extension Plan {
-  /// Each stage's steps' numbers, by the stage's place in `stages`, in the order the
-  /// stage's steps run: as the builder numbers them, from the run order
-  /// (docs/swift-api.md § "The builder's events" - `number`).
-  var stepNumbers: [Int: [Int]] {
-    var numbers: [Int: [Int]] = [:]
-    for (offset, run) in runOrder.enumerated() {
-      numbers[run.stage, default: []].append(offset + 1)
-    }
-    return numbers
-  }
-
-  /// A build's statements in the run order, as the plan lists them: each node's
-  /// statements reached before it, then the node, then those after the last
-  /// (docs/building/planning.md § "Its schema" - `statements`). `number` gives a step its
-  /// number and position, in the order the steps run.
-  static func statementsJSON(
-    _ nodes: [PlannedStatement], after: [PlannedPoint],
-    number: (PlannedStatement) -> (number: Int?, position: Int?)
-  ) -> [JSONValue] {
-    PlannedStatement.listed(nodes, after: after).map { $0.statementJSON(number: number) }
-  }
-
   /// What the app keeps as `Contents/Resources/wrappa/launch.json`: the parts of the plan
   /// the launcher reads (docs/building/planning.md § "Its schema").
   public var launchJSON: JSONValue {
@@ -89,32 +67,6 @@ extension Plan {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     return try encoder.encode(json)
-  }
-}
-
-extension PlannedStatement {
-  /// The node as a build's statement: its JSON, with `written`, `when`, a step's `number`
-  /// and `position`, and `decided` and `result`, null for a node; a `LAYER-HINT`'s body
-  /// and a code instruction's statements the same. `number` numbers each step, called in
-  /// the order the steps run.
-  /// docs/building/planning.md § "Its schema"
-  func statementJSON(number: (PlannedStatement) -> (number: Int?, position: Int?)) -> JSONValue {
-    var json = self.json.objectValue ?? [:]
-    var place: (number: Int?, position: Int?) = (nil, nil)
-    if keyword == "LAYER-HINT", let body {
-      json["body"] = .array(Plan.statementsJSON(body, after: [], number: number))
-    } else if let codeSteps {
-      json["statements"] = .array(Plan.statementsJSON(codeSteps, after: [], number: number))
-    } else if isStep {
-      place = number(self)
-    }
-    json["written"] = .string(written ?? keyword)
-    json["when"] = .string(when.rawValue)
-    json["number"] = place.number.map { .number(Double($0)) } ?? .null
-    json["position"] = place.position.map { .number(Double($0)) } ?? .null
-    json["decided"] = decided.map(JSONValue.string) ?? .null
-    json["result"] = result ?? .null
-    return .object(json)
   }
 }
 
@@ -150,67 +102,8 @@ extension Plan {
   }
 }
 
-extension Plan {
-  /// The plan as text, a statement a line, each with where it was written, a block's
-  /// nodes indented under it; one worked out while planning as written, with what it
-  /// decided or came to (docs/building/planning.md).
-  public var text: String {
-    var lines: [String] = []
-    func list(_ statements: [PlannedStatement], indent: String) {
-      for statement in statements {
-        // The LAUNCH the app records is written once, last, as what the app runs.
-        if let launch, statement.keyword == "LAUNCH", statement.at.file == launch.at.file,
-          statement.at.line == launch.at.line
-        {
-          continue
-        }
-        // A TRIGGER or LAYER-HINT the plan keeps is written as a node, its body under it.
-        if statement.when == .planned && statement.body == nil && statement.arguments.isEmpty {
-          lines.append(indent + statement.plannedText)
-        } else {
-          lines += statement.lines(indent: indent)
-        }
-      }
-    }
-    if let topLevel {
-      lines.append("TOP LEVEL")
-      list(PlannedStatement.listed([], after: topLevel), indent: "  ")
-    }
-    for stage in stages {
-      let indent = stage.name == nil ? "" : "  "
-      if let name = stage.name {
-        switch stage.from {
-        case .stage(let parent)?: lines.append("STAGE \(name) FROM \(parent)")
-        case .path(let path)?:
-          lines.append("STAGE \(name) FROM \(PlannedStatement.wordText(.string(path)))")
-        case nil: lines.append("STAGE \(name)")
-        }
-      }
-      list(stage.statements, indent: indent)
-    }
-    if !buildEnd.isEmpty {
-      lines.append("BUILD END")
-      list(PlannedStatement.listed(buildEnd, after: buildEndAfter), indent: "  ")
-    }
-    if let launch {
-      let place = "    # \(launch.at.file):\(launch.at.line)"
-      switch launch.form {
-      case .program(let path, let arguments):
-        let words = arguments.map(PlannedStatement.taggedText).joined(separator: " ")
-        lines.append("LAUNCH \(path)\(words.isEmpty ? "" : " " + words)" + place)
-      case .steps(let steps, _):
-        lines.append("LAUNCH" + place)
-        for step in steps { lines += step.lines(indent: "  ") }
-        lines.append("END")
-      }
-    }
-    lines.append(spaceText)
-    return lines.joined(separator: "\n") + "\n"
-  }
-}
-
 extension PlanReader {
-  /// A build's statements (docs/building/planning.md § "Its schema" - `statements`): its
+  /// A build's statements in a launch's node form (docs/building/planning.md § "A launch's nodes"): its
   /// nodes, each with the statements worked out while planning before it, as the points
   /// it reaches before it, and those after the last.
   func statements(_ value: JSONValue?, _ what: String) throws -> (
@@ -235,7 +128,7 @@ extension PlanReader {
         continue
       }
       var node = try step(entry)
-      // docs/building/planning.md § "Its schema" - a node's when, as listed.
+      // A node's when, as listed.
       if entry["when"]?.stringValue == "planned" { node.when = .planned }
       node.before = pending
       pending = []

@@ -11,8 +11,16 @@
     {
       "name": "tick",
       "triggers": [
-        {"data": {}, "after-step": null, "at": {"file": "app.wap", "line": 3, "column": 1, "via": []}},
-        {"data": {}, "after-step": 4, "at": {"file": "app.wap", "line": 5, "column": 1, "via": []}}
+        {
+          "data": {},
+          "after-step": null,
+          "at": {"file": "app.wap", "line": 3, "column": 1, "via": []}
+        },
+        {
+          "data": {},
+          "after-step": 4,
+          "at": {"file": "app.wap", "line": 5, "column": 1, "via": []}
+        }
       ]
     }
   ]

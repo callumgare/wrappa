@@ -60,7 +60,7 @@ build will read. `wrappa plan app.wap --allow-path .` shows Stay Awake's
 `ADD` like this:
 
 ```text
-ADD /Users/you/stay-awake/stay-awake.sh MacOS/stay-awake.sh    # app.wap:3
+ADD /Users/you/stay-awake/stay-awake.sh MacOS/stay-awake.sh
 ```
 
 Why two kinds? A build writes only inside the app, so most paths name a

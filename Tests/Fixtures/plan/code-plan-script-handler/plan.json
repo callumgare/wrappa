@@ -1,17 +1,17 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo hello from a script"]}],
-          "at": {"file": "app.wap", "line": 3, "via": ["SAY-HELLO"]}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 4, "instruction": "LAUNCH"},
+      {"id": 5, "instruction": "RUN", "content": [{"display": "RUN echo hello from a script"}]}
+    ]
+  }
 }

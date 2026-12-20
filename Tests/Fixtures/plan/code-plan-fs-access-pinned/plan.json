@@ -1,31 +1,35 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "READ-TABLE",
-          "statements": [
+      "run": 4,
+      "statement": 5,
+      "work": {
+        "input": {"table": "hosts"},
+        "label": "read the table",
+        "needs": {
+          "fs-access": [
             {
-              "execute": {"table": "hosts"},
-              "label": "read the table",
-              "needs": {
-                "fs-access": [
-                  {
-                    "path": "/etc/hosts",
-                    "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-                  }
-                ]
-              },
-              "calls": [],
-              "process": false
+              "path": "/etc/hosts",
+              "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
             }
           ]
         },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+        "calls": [],
+        "process": false
+      },
+      "in": 3
+    },
+    {"run": 5, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 3, "instruction": {"keyword": "READ-TABLE", "registered-by": 1}},
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

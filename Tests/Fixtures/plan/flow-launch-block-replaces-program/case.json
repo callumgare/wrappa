@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions.md § \"The block form\" - the last LAUNCH a stage reaches wins, and it replaces a program before it",
-    "docs/building/planning.md § \"Its schema\" - {\"statements\": [ <node>, … ]} for a block"
+    "docs/building/planning.md § \"A launch's nodes\" - {\"statements\": [ <node>, … ]} for a block"
   ],
   "about": "A LAUNCH block after a LAUNCH program replaces it: the plan's launch is the block's steps, with no program.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

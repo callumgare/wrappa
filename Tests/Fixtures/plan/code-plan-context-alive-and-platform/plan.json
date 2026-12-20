@@ -1,17 +1,10 @@
 {
-  "stages": [
-    {
-      "name": "game",
-      "statements": [
-        {"keyword": "START"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo checked"]}],
-          "at": {"file": "app.wap", "line": 5, "via": ["CHECK-SERVER"]}
-        },
-        {"keyword": "STOP"}
-      ]
-    },
-    {"name": null}
-  ]
+  "run-order": {"$includes": [{"run": 4, "statement": 6, "stage": "game"}]},
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "START"},
+      {"id": 5, "instruction": "STOP"},
+      {"id": 9, "instruction": "RUN", "content": [{"display": "RUN echo checked"}]}
+    ]
+  }
 }

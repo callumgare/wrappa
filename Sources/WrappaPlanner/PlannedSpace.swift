@@ -7,6 +7,8 @@ public struct PlannedSpace: Sendable, Hashable {
   public var volumes: [Volume]
   /// The steps not counted, by their number in the run order (from 1).
   public var unknown: [Int]
+  /// A plan read back from its JSON: its `unknown` steps as the JSON has them.
+  package var unknownRead: [JSONValue]?
 
   public init(volumes: [Volume], unknown: [Int]) {
     self.volumes = volumes
@@ -61,18 +63,18 @@ extension Plan {
     var unknown: [JSONValue] = []
     let uncounted = space.map { Set($0.unknown) }
     for (offset, run) in runOrder.enumerated() {
-      let stage = stages[run.stage]
       // Without an estimate, every step's writes are unknown.
       if let uncounted, !uncounted.contains(offset + 1) { continue }
       unknown.append([
-        "number": .number(Double(offset + 1)),
-        "stage": stage.name.map(JSONValue.string) ?? .null,
-        "position": .number(Double(run.position + 1)),
-        "of": .number(Double(stage.steps.flatMap(\.runnable).count)),
-        "keyword": .string(run.step.keyword), "at": run.step.atJSON,
+        "run": run.step.run.map { .number(Double($0)) } ?? .null,
+        "stage": stages[run.stage].name.map(JSONValue.string) ?? .null,
+        "keyword": .string(run.step.keyword),
       ])
     }
-    return ["volumes": .array((space?.volumes ?? []).map(\.json)), "unknown": .array(unknown)]
+    return [
+      "volumes": .array((space?.volumes ?? []).map(\.json)),
+      "unknown": .array(space?.unknownRead ?? unknown),
+    ]
   }
 
   /// The plan text's last line: what the build needs.

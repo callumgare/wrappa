@@ -1,26 +1,3 @@
-// Pending until M4a's code lands: move to Tests/WrappaPlannerTests/FormatterDisplayTests.swift
-// to compile it (SwiftPM refuses a stray file in a target's folder, so it waits here).
-//
-// Written against the API M4a's formatter is expected to add, internal to WrappaPlanner:
-//
-//   struct DisplaySpan: Equatable {
-//     enum Kind: String { case expression, path }
-//     var start: Int      // an offset in the display, in Unicode scalars
-//     var end: Int        // exclusive
-//     var kind: Kind
-//   }
-//   struct DisplayChunk: Equatable {
-//     var text: String    // fmt's layout of the chunk, comments removed
-//     var spans: [DisplaySpan]
-//   }
-//   extension Formatter {
-//     /// Every node's chunks (its first line, each ELSE IF, ELSE or UNTIL, its END), by
-//     /// where its keyword is, bodies' nodes included.
-//     static func displays(
-//       of text: String, file: String, instructions: [String: CustomInstruction] = [:]
-//     ) throws(FormatFailed) -> [SourceLocation: [DisplayChunk]]
-//   }
-
 import Foundation
 import Testing
 import WrappaSyntax
@@ -30,8 +7,8 @@ import WrappaTestSupport
 
 /// The chunks of every node of a file, in the order written, each as a list of the
 /// formatted file's lines: (where its keyword is, its rows from 0, the comment ending it).
-private func chunkRows(of tree: SyntaxTree) -> [(SourceLocation, [[Int]], [String?])] {
-  var result: [(SourceLocation, [[Int]], [String?])] = []
+private func chunkRows(of tree: SyntaxTree) -> [(WrappaSyntax.SourceLocation, [[Int]], [String?])] {
+  var result: [(WrappaSyntax.SourceLocation, [[Int]], [String?])] = []
   func walk(_ nodes: [Node]) {
     for node in nodes {
       var rows = [Array(node.lineRange).map { $0 - 1 }]
@@ -174,37 +151,40 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
     }
   }
 
+  /// The parts of the example's `app.wap` its statements' displays are checked against.
+  static let specsExample = """
+    INPUT edition --default=cd   # "cd" or "floppy"
+    STAGE scummvm
+      CONST scummvm-version = "2026.4.0"
+      ADD --checksum=${const.scummvm-checksum} \\
+          --unpack=ScummVM.app \\
+          https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \\
+          Resources/ScummVM.app
+    END
+    STAGE game FROM scummvm
+      IF ${input.edition} == "floppy"
+        ADD icon-floppy.icns Resources/icon.icns
+      ELSE IF ${input.edition} == "cd"
+        ADD icon.icns Resources/icon.icns
+      ELSE
+        ADD icon-other.icns Resources/icon.icns
+      END
+      FOR patch IN ${input.patches}
+        ADD patches/${const.patch}.diff Resources/patches/
+        RUN patch -d Resources/bass-cd-1.2 -p1 \\
+            -i ../patches/${const.patch}.diff
+      END
+    END
+
+    """
+
   /// docs/building/planning.md § "An example" - the plan's statements and their spans, as
   /// the example's `app.wap` holds them.
   @Test func theSpecsExampleDisplaysAsItSays() throws {
-    let text = """
-      INPUT edition --default=cd   # "cd" or "floppy"
-      STAGE scummvm
-        CONST scummvm-version = "2026.4.0"
-        ADD --checksum=${const.scummvm-checksum} \\
-            --unpack=ScummVM.app \\
-            https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \\
-            Resources/ScummVM.app
-      END
-      STAGE game FROM scummvm
-        IF ${input.edition} == "floppy"
-          ADD icon-floppy.icns Resources/icon.icns
-        ELSE IF ${input.edition} == "cd"
-          ADD icon.icns Resources/icon.icns
-        ELSE
-          ADD icon-other.icns Resources/icon.icns
-        END
-        FOR patch IN ${input.patches}
-          ADD patches/${const.patch}.diff Resources/patches/
-          RUN patch -d Resources/bass-cd-1.2 -p1 \\
-              -i ../patches/${const.patch}.diff
-        END
-      END
-
-      """
+    let text = Self.specsExample
     let displays = try Formatter.displays(of: text, file: "app.wap")
     func at(_ line: Int, _ column: Int) -> [DisplayChunk]? {
-      displays[SourceLocation(file: "app.wap", line: line, column: column)]
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: line, column: column)]
     }
     #expect(at(1, 1) == [DisplayChunk(text: "INPUT edition --default=cd", spans: [])])
     #expect(
@@ -271,13 +251,13 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       of: "ADD   \"my files/${const.sub}.txt\"   Resources/\nADD ${const.whole} Resources/\n",
       file: "app.wap")
     #expect(
-      displays[SourceLocation(file: "app.wap", line: 1, column: 1)] == [
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: 1, column: 1)] == [
         DisplayChunk(
           text: "ADD \"my files/${const.sub}.txt\" Resources/",
           spans: [span(4, 31, .path), span(14, 26, .expression), span(32, 42, .path)])
       ])
     #expect(
-      displays[SourceLocation(file: "app.wap", line: 2, column: 1)] == [
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: 2, column: 1)] == [
         DisplayChunk(
           text: "ADD ${const.whole} Resources/",
           spans: [span(4, 18, .path), span(4, 18, .expression), span(19, 29, .path)])
@@ -291,7 +271,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
     let line = "RUN echo \"\u{1F3AE} cafe\u{301}\" ${const.name}"
     let displays = try Formatter.displays(of: line + "\n", file: "app.wap")
     #expect(
-      displays[SourceLocation(file: "app.wap", line: 1, column: 1)] == [
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: 1, column: 1)] == [
         DisplayChunk(text: line, spans: [span(19, 32, .expression)])
       ])
   }
@@ -311,7 +291,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       """
     let displays = try Formatter.displays(of: text, file: "app.wap")
     #expect(
-      displays[SourceLocation(file: "app.wap", line: 6, column: 1)] == [
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: 6, column: 1)] == [
         DisplayChunk(
           text: "COPY-IN --into=Resources/x/ assets/a.txt", spans: [span(28, 40, .path)])
       ])
@@ -324,7 +304,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
     let displays = try Formatter.displays(
       of: "add --chmd=755  hello.txt  Resources/\n", file: "app.wap")
     #expect(
-      displays[SourceLocation(file: "app.wap", line: 1, column: 1)] == [
+      displays[WrappaSyntax.SourceLocation(file: "app.wap", line: 1, column: 1)] == [
         DisplayChunk(
           text: "ADD --chmd=755 hello.txt Resources/",
           spans: [span(15, 24, .path), span(25, 35, .path)])

@@ -46,7 +46,7 @@ import WrappaTestSupport
             "volumes": .array([
               .object(["for": .string("build"), "at-least": .number(Double(build.atLeast))])
             ]),
-            "unknown": .array([.object(["number": .number(2), "keyword": .string("RUN")])]),
+            "unknown": .array([.object(["run": .number(3), "keyword": .string("RUN")])]),
           ])
         ]), actual: json) == nil, "\(json)")
     #expect(plan.text.contains("and what 1 step writes"), "\(plan.text)")

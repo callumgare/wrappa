@@ -1,17 +1,22 @@
 {
   "app": {"id": "com.example.hello", "name": null},
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "LAUNCH", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "app.wap", "line": 3}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": []}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 6},
+    {"run": 6, "statement": 7}
   ],
-  "launch": {"program": {"path": "/usr/bin/true", "arguments": []}}
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 4, "instruction": "LAUNCH"},
+      {"id": 5, "instruction": "APP"},
+      {"id": 6, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 3}}]},
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

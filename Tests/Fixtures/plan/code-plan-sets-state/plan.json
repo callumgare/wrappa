@@ -1,23 +1,25 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo choosing"]}],
-          "at": {"file": "app.wap", "line": 4, "via": ["CHOOSE-MODE"]}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "patched", "quoted": "none"}]}],
-          "at": {"file": "app.wap", "line": 5, "via": []}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 7},
+    {"run": 6, "statement": 5, "values": ["patched"]},
+    {"run": 7, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "STATE"},
+      {"id": 3, "instruction": "APP"},
+      {
+        "id": 5,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${state.mode}", "at": {"file": "app.wap", "line": 5}}]
+      },
+      {"id": 6, "instruction": "LAUNCH"},
+      {"id": 7, "instruction": "RUN", "content": [{"display": "RUN echo choosing"}]}
+    ]
+  }
 }

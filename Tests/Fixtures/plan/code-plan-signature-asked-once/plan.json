@@ -1,18 +1,23 @@
 {
-  "stages": [
-    {
-      "name": "game",
-      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 4, "via": ["PATCH"]}}]
-    },
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD"},
-        {"keyword": "RUN", "at": {"file": "app.wap", "line": 7, "via": ["PATCH"]}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 4, "stage": "game"},
+    {"run": 5, "statement": 3},
+    {"run": 6, "statement": 8},
+    {"run": 7, "statement": 6},
+    {"run": 8, "statement": 9},
+    {"run": 9, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 5, "instruction": "ADD"},
+      {"id": 7, "instruction": "LAUNCH"},
+      {"id": 8, "instruction": "RUN"},
+      {"id": 9, "instruction": "RUN"}
+    ]
+  }
 }

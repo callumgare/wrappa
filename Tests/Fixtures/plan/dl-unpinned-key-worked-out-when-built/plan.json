@@ -1,15 +1,23 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "arguments": ["https://example.com/downloads/notes.txt", "Resources/"],
-          "key": null
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 2,
+      "statement": 2,
+      "values": ["https://example.com/downloads/notes.txt", "Resources/"],
+      "key": null
+    },
+    {"run": 3, "statement": 3}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "ADD",
+        "content": [{"display": "ADD https://example.com/downloads/notes.txt Resources/"}]
+      },
+      {"id": 3, "instruction": "LAUNCH"}
+    ]
+  }
 }

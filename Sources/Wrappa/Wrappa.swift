@@ -115,7 +115,7 @@ public final class Wrappa: Sendable {
   /// `problems`.
   public func plan(_ request: BuildRequest) async throws -> Plan {
     var plan = try await planWithoutKeys(request)
-    // docs/building/planning.md § "Its schema" - each step's layer key, or null when it's
+    // docs/building/planning.md § "A step's run" - each step's layer key, or null when it's
     // worked out when built.
     let keys = keyWorker(plan, request: request)
     await keys.workOut()

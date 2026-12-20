@@ -1,10 +1,10 @@
 {
   "target": "update",
-  "stages": [
-    {
-      "name": "update",
-      "from": {"path": "$CASE_DIR/previous"},
-      "statements": [{"keyword": "RUN"}, {"keyword": "LAUNCH", "when": "planned"}]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4, "stage": "update", "from": {"folder": "$CASE_DIR/previous"}},
+    {"run": 3, "statement": 2},
+    {"run": 4, "statement": 3}
+  ],
+  "statements": {"$includes": [{"id": 2, "instruction": "RUN"}, {"id": 3, "instruction": "LAUNCH"}]}
 }

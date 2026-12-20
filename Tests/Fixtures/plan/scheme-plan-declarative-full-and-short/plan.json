@@ -1,22 +1,47 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe"],
-          "at": {"file": "app.wap", "line": 3}
-        },
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup2.exe"],
-          "at": {"file": "app.wap", "line": 4}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+      "run": 3,
+      "statement": 3,
+      "values": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe"]
+    },
+    {
+      "run": 4,
+      "statement": 4,
+      "values": [
+        "$CASE_DIR/setup.exe",
+        "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup2.exe"
       ]
-    }
-  ]
+    },
+    {"run": 5, "statement": 5}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {
+        "id": 3,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD setup.exe \"wine://C:\\Program Files\\Drift\\setup.exe\"",
+            "at": {"file": "app.wap", "line": 3}
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD setup.exe \"C:\\Program Files\\Drift\\setup2.exe\"",
+            "at": {"file": "app.wap", "line": 4}
+          }
+        ]
+      },
+      {"id": 5, "instruction": "LAUNCH"}
+    ]
+  }
 }

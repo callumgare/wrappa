@@ -347,7 +347,11 @@ extension Planning {
       } else if let bound = codeStep(
         step, index: index, of: useName, definition: definition, asName: nil)
       {
+        // docs/building/planning.md § "The run order" - a handler's statements are part of
+        // the step they take part in, with no runs.
+        recorder.suspended += 1
         await planNode(bound)
+        recorder.suspended -= 1
       }
     }
     expansion = outside

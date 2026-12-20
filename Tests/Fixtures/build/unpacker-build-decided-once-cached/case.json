@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Which one is used\" - an archive is read while planning when it's a download already in the download cache; otherwise it's read when the build fetches it, and the handler is chosen then; the plan shows decided when built and the candidates, newest first",
-    "docs/building/planning.md § \"Its schema\" - unpacker, for a step that unpacks: which unpacker does, or null with its candidates when it's decided when built"
+    "docs/building/planning.md § \"A step's run\" - unpacker, for a step that unpacks: which unpacker does, or null with its candidates when it's decided when built"
   ],
   "about": "A pinned download chosen by its first bytes (PAK1): planned before it's fetched, its unpacker is decided when built (pak:1, wrappa); built, the module's unpacks it; planned again, with the file in the download cache, the plan names pak:1.",
   "mac": {

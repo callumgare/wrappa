@@ -134,7 +134,7 @@ extension PlannedStatement {
   /// - docs/extensions/extension-points.md § "Which one is used"
   /// - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - a command a runner
   ///   rewrote or runs shows which.
-  private func handlingLines(indent inner: String) -> [String] {
+  func handlingLines(indent inner: String) -> [String] {
     var lines = rewrittenBy.map { inner + "# rewritten by \($0)" }
     for handling in handledBy {
       let what =

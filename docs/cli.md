@@ -383,7 +383,14 @@ least ([building/planning.md](building/planning.md)). As text, each
 statement the run order reaches is its chunks' `display`: as `wrappa fmt`
 lays it out, its comments left out, with each value in place where it's
 known. An `IF`'s branch not taken is shown as `(Not taken)`, and a custom or
-code instruction's statements are indented under its use. The text doesn't
+code instruction's statements are indented under its use, as a module's
+are under its `USE`. The `LAUNCH` the target records has its steps as
+planned for the launch, the handlers that take part in each under it. An
+`INPUT` has the value it was read as under it, as `# is` and its JSON. Any
+other body that has no runs (a `SIGNAL`'s, an `ON`'s, a `REGISTER`'s) is
+shown as written, and a `PARAM` isn't shown, its value being in place
+where it's read. Under an execute step are what its work needs, as
+`# needs` and their JSON, then its calls. The text doesn't
 say where a statement is written. As JSON, it's the plan
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)).
 

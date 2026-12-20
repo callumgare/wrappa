@@ -1,17 +1,36 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 2},
+    {"run": 2, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 3,
+      "statement": 4,
+      "values": ["ftp://files.example.com/drift/patch.zip", "Resources/"],
+      "handled-by": [
         {
-          "keyword": "ADD",
-          "arguments": ["ftp://files.example.com/drift/patch.zip", "Resources/"],
-          "handled-by": [{"point": "path-scheme", "by": "app.wap:1", "handler": null, "statements": [{"keyword": "RUN"}]}]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "point": "path-scheme",
+          "by": "app.wap:1",
+          "handler": null,
+          "statements": [{"keyword": "RUN"}]
+        }
       ]
-    }
-  ]
+    },
+    {"run": 4, "statement": 5}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 2, "instruction": "REGISTER"},
+      {"id": 3, "instruction": "APP"},
+      {
+        "id": 4,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD --checksum=sha256:72870cd35c082c14e05c02359873a133e8a3cac9074a6bef44694fed68bf514f ftp://files.example.com/drift/patch.zip Resources/"
+          }
+        ]
+      },
+      {"id": 5, "instruction": "LAUNCH"}
+    ]
+  }
 }

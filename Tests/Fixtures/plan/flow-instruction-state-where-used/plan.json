@@ -1,35 +1,36 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "SHOW-MODE", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": ["echo ", {"read": "defined", "quoted": "none"}, " ", {"read": "a", "quoted": "none"}]
-            }
-          ],
-          "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
-        },
-        {"keyword": "SET", "when": "planned"},
-        {"keyword": "SHOW-MODE", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": ["echo ", {"read": "defined", "quoted": "none"}, " ", {"read": "b", "quoted": "none"}]
-            }
-          ],
-          "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 6},
+    {"run": 6, "statement": 3, "values": ["defined", "a"]},
+    {"run": 7, "statement": 7},
+    {"run": 8, "statement": 8},
+    {"run": 9, "statement": 3, "values": ["defined", "b"]},
+    {"run": 10, "statement": 9}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "STATE"},
+      {"id": 2, "instruction": "CONST"},
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN echo ${const.label} ${state.mode}",
+            "at": {"file": "app.wap", "line": 4, "column": 3}
+          }
+        ]
+      },
+      {"id": 4, "instruction": "REGISTER"},
+      {"id": 5, "instruction": "APP"},
+      {"id": 6, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
+      {"id": 7, "instruction": "SET"},
+      {"id": 8, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
+      {"id": 9, "instruction": "LAUNCH"}
+    ]
+  }
 }

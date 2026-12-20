@@ -1,18 +1,27 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "IF", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "wine-x86", "quoted": "none"}]}],
-          "at": {"file": "app.wap", "line": 7, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 5, "values": ["wine-x86"]},
+    {"run": 5, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 3, "instruction": "CONST"},
+      {"id": 4, "instruction": "IF"},
+      {
+        "id": 5,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN echo ${const.wine}",
+            "at": {"file": "app.wap", "line": 7, "column": 1}
+          }
+        ]
+      },
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

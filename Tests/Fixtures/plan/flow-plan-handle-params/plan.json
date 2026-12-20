@@ -1,52 +1,86 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "SIGNAL", "when": "planned"},
-        {"keyword": "START", "as": "server", "at": {"line": 29}},
-        {"keyword": "MOUNT", "as": "files", "at": {"line": 30}},
-        {"keyword": "STOP-LATER", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "server"},
-        {
-          "keyword": "RUN",
-          "alive": [{"mount": "files"}, {"process": "server"}],
-          "at": {"line": 7, "via": ["STOP-LATER"]}
-        },
-        {"keyword": "END-IT", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "p"},
-        {"keyword": "STOP", "at": {"line": 3, "via": ["STOP-LATER", "END-IT"]}},
-        {"keyword": "TELL", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM s --kind=signal", "result": "progress"},
-        {"keyword": "TRIGGER", "at": {"line": 12, "via": ["TELL"]}},
-        {"keyword": "MARK", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM s --kind=state", "result": "phase"},
-        {"keyword": "SET", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "marked"}]}],
-          "alive": [{"mount": "files"}],
-          "at": {"line": 17, "via": ["MARK"]}
-        },
-        {"keyword": "DROP", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM m --kind=mount", "result": "files"},
-        {"keyword": "UNMOUNT", "at": {"line": 21, "via": ["DROP"]}},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "marked"}]}],
-          "alive": [],
-          "at": {"line": 35}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "signals": [{"name": "progress", "triggers": [{"data": {"step": "told"}}]}],
+  "run-order": [
+    {"run": 1, "statement": 3},
+    {"run": 2, "statement": 7},
+    {"run": 3, "statement": 10},
+    {"run": 4, "statement": 14},
+    {"run": 5, "statement": 17},
+    {"run": 6, "statement": 18},
+    {"run": 7, "statement": 19},
+    {"run": 8, "statement": 22},
+    {"run": 9, "statement": 23},
+    {"run": 10, "statement": 24},
+    {"run": 11, "statement": 25},
+    {"run": 12, "statement": 4, "result": "server"},
+    {"run": 13, "statement": 5, "alive": [{"mount": "files"}, {"process": "server"}]},
+    {"run": 14, "statement": 6},
+    {"run": 15, "statement": 1, "result": "p"},
+    {"run": 16, "statement": 2},
+    {"run": 17, "statement": 26},
+    {"run": 18, "statement": 8, "result": "progress"},
+    {"run": 19, "statement": 9},
+    {"run": 20, "statement": 27},
+    {"run": 21, "statement": 11, "result": "phase"},
+    {"run": 22, "statement": 12},
+    {"run": 23, "statement": 13, "values": ["marked"], "alive": [{"mount": "files"}]},
+    {"run": 24, "statement": 28},
+    {"run": 25, "statement": 15, "result": "files"},
+    {"run": 26, "statement": 16},
+    {"run": 27, "statement": 29, "values": ["marked"], "alive": []},
+    {"run": 28, "statement": 30}
   ],
-  "signals": [{"name": "progress", "triggers": [{"data": {"step": "told"}}]}]
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM p --kind=process"}]},
+      {"id": 2, "instruction": "STOP", "content": [{"at": {"line": 3}}]},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "PARAM", "content": [{"text": "PARAM p --kind=process"}]},
+      {"id": 5, "instruction": "RUN", "content": [{"at": {"line": 7}}]},
+      {"id": 6, "instruction": {"keyword": "END-IT", "registered-by": 3}},
+      {"id": 7, "instruction": "REGISTER"},
+      {"id": 8, "instruction": "PARAM", "content": [{"text": "PARAM s --kind=signal"}]},
+      {"id": 9, "instruction": "TRIGGER", "content": [{"at": {"line": 12}}]},
+      {"id": 10, "instruction": "REGISTER"},
+      {"id": 11, "instruction": "PARAM", "content": [{"text": "PARAM s --kind=state"}]},
+      {"id": 12, "instruction": "SET"},
+      {
+        "id": 13,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${param.s}", "at": {"line": 17}}]
+      },
+      {"id": 14, "instruction": "REGISTER"},
+      {"id": 15, "instruction": "PARAM", "content": [{"text": "PARAM m --kind=mount"}]},
+      {"id": 16, "instruction": "UNMOUNT", "content": [{"at": {"line": 21}}]},
+      {"id": 17, "instruction": "REGISTER"},
+      {"id": 18, "instruction": "APP"},
+      {"id": 19, "instruction": "STATE"},
+      {"id": 22, "instruction": "SIGNAL"},
+      {
+        "id": 23,
+        "instruction": "START",
+        "content": [{"display": "START /bin/sleep 30 AS server", "at": {"line": 29}}]
+      },
+      {
+        "id": 24,
+        "instruction": "MOUNT",
+        "content": [
+          {
+            "display": "MOUNT type=bind,source=assets,target=assets AS files",
+            "at": {"line": 30}
+          }
+        ]
+      },
+      {"id": 25, "instruction": {"keyword": "STOP-LATER", "registered-by": 7}},
+      {"id": 26, "instruction": {"keyword": "TELL", "registered-by": 10}},
+      {"id": 27, "instruction": {"keyword": "MARK", "registered-by": 14}},
+      {"id": 28, "instruction": {"keyword": "DROP", "registered-by": 17}},
+      {
+        "id": 29,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${state.phase}", "at": {"line": 35}}]
+      },
+      {"id": 30, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -56,6 +56,9 @@ extension Planning {
       // The process by the name the plan knows it by: the caller's, through a body's own
       // name for it (docs/wrapp/blocks-and-scope.md § "Lexical scope").
       signal.params = armedParams(decl, process: asName.flatMap(planName))
+      // docs/building/planning.md § "The run order" - a SIGNAL's PARAMs run in each step
+      // that arms it, first.
+      for param in signal.params { recordRun(at: param.at, result: param.result ?? .null) }
       result.append(signal)
     }
     return good ? result : nil

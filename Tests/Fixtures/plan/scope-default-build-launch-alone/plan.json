@@ -1,13 +1,5 @@
 {
   "target": null,
-  "stages": [
-    {
-      "name": null,
-      "from": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [{"run": 1, "statement": 1}, {"run": 2, "statement": 2}],
+  "statements": {"$includes": [{"id": 1, "instruction": "APP"}, {"id": 2, "instruction": "LAUNCH"}]}
 }

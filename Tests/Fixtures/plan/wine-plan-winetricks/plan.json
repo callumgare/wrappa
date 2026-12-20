@@ -1,42 +1,70 @@
 {
-  "stages": [
-    {},
-    {
-      "name": "game",
-      "statements": [
-        {"keyword": "WINE::PREFIX", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM create --option --kind=bool", "result": true},
-        {"keyword": "PARAM", "written": "PARAM pack --option --kind=bool", "result": false},
-        {"keyword": "PARAM", "written": "PARAM unpack --option --kind=bool", "result": false},
-        {"keyword": "PARAM", "written": "PARAM delete --option --kind=bool", "result": false},
-        {"keyword": "IF", "when": "planned"},
-        {"keyword": "PREFIX-CREATE"},
-        {"keyword": "ON BUILD END", "when": "planned"},
-        {
-          "keyword": "WINE::WINETRICKS",
-          "statements": [
-            {
-              "label": "winetricks cnc_ddraw",
-              "needs": {
-                "downloads": [
-                  {
-                    "path": "https://raw.githubusercontent.com/Sikarugir-App/winetricks/sikarugir/src/winetricks",
-                    "checksum": "sha256:24d4ce89419fa883c466bf34a6ffd6229cd0cc862fca6a98182bc6ca550611a5"
-                  },
-                  {
-                    "path": "https://ghcr.io/v2/callumgare/wine-mac-builds/cabextract/blobs/sha256:0a532976a952dce950b91b08739928a42325613449fcb9888bd9e750fa172844",
-                    "checksum": "sha256:0a532976a952dce950b91b08739928a42325613449fcb9888bd9e750fa172844",
-                    "headers": {"Authorization": "Bearer QQ=="}
-                  }
-                ],
-                "unlisted-downloads": true,
-                "stores": [{"path": "store://gstreamer-build", "write": true, "rebuild-on-contents-change": false}]
+  "run-order": {
+    "$includes": [
+      {"run": 48, "statement": 83, "stage": "game"},
+      {"run": 50, "statement": 48, "result": true},
+      {"run": 51, "statement": 49, "result": false},
+      {"run": 52, "statement": 50, "result": false},
+      {"run": 53, "statement": 51, "result": false},
+      {
+        "run": 60,
+        "statement": 90,
+        "work": {
+          "label": "winetricks cnc_ddraw",
+          "needs": {
+            "downloads": [
+              {
+                "path": "https://raw.githubusercontent.com/Sikarugir-App/winetricks/sikarugir/src/winetricks",
+                "checksum": "sha256:24d4ce89419fa883c466bf34a6ffd6229cd0cc862fca6a98182bc6ca550611a5"
+              },
+              {
+                "path": "https://ghcr.io/v2/callumgare/wine-mac-builds/cabextract/blobs/sha256:0a532976a952dce950b91b08739928a42325613449fcb9888bd9e750fa172844",
+                "checksum": "sha256:0a532976a952dce950b91b08739928a42325613449fcb9888bd9e750fa172844",
+                "headers": {"Authorization": "Bearer QQ=="}
               }
-            }
-          ]
+            ],
+            "unlisted-downloads": true,
+            "stores": [
+              {
+                "path": "store://gstreamer-build",
+                "write": true,
+                "rebuild-on-contents-change": false
+              }
+            ]
+          }
         },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+        "in": 59
+      }
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {
+        "id": 48,
+        "instruction": "PARAM",
+        "content": [{"text": "PARAM create --option --kind=bool"}]
+      },
+      {
+        "id": 49,
+        "instruction": "PARAM",
+        "content": [{"text": "PARAM pack --option --kind=bool"}]
+      },
+      {
+        "id": 50,
+        "instruction": "PARAM",
+        "content": [{"text": "PARAM unpack --option --kind=bool"}]
+      },
+      {
+        "id": 51,
+        "instruction": "PARAM",
+        "content": [{"text": "PARAM delete --option --kind=bool"}]
+      },
+      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 56, "instruction": "ON"},
+      {"id": 63, "instruction": "IF"},
+      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
+      {"id": 81, "instruction": {"keyword": "WINE::WINETRICKS", "registered-by": 27}},
+      {"id": 82, "instruction": "LAUNCH"}
+    ]
+  }
 }

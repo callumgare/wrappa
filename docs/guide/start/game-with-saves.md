@@ -177,14 +177,18 @@ wrappa lint app.wap --allow-path icon.icns
 wrappa plan app.wap --allow-path icon.icns
 ```
 
-`lint` prints nothing. `plan` lists each statement with where it's written,
-and ends with the disk space the build needs:
+`lint` prints nothing. `plan` lists each statement as it will run, its
+paths in full, and ends with the disk space the build needs:
 
 ```text
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky --icon=Resources/icon.icns    # app.wap:1
-ADD /Users/you/beneath-a-steel-sky/icon.icns Resources/icon.icns    # app.wap:4
-STORE saves --key=com.example.beneath-a-steel-sky.saves    # app.wap:6
-ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --unpack=ScummVM.app https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg Resources/ScummVM.app    # app.wap:8
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
+    --icon=Resources/icon.icns
+ADD /Users/you/beneath-a-steel-sky/icon.icns Resources/icon.icns
+STORE saves --key=com.example.beneath-a-steel-sky.saves
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
 …
 needs at least 72.9 MB on Macintosh HD, and what 1 step writes
 ```

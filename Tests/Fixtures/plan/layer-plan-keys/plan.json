@@ -1,21 +1,28 @@
 {
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "SIGNAL", "when": "planned"},
-        {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 3}},
-        {"keyword": "ADD", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 4}},
-        {"keyword": "TRIGGER", "key": {"$absent": true}, "at": {"line": 5}},
-        {
-          "keyword": "LAYER-HINT",
-          "body": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 7}}],
-          "at": {"line": 6}
-        },
-        {"keyword": "ON BUILD END", "when": "planned"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3, "key": {"$matches": "^[0-9a-f]+$"}},
+    {"run": 4, "statement": 4, "key": {"$matches": "^[0-9a-f]+$"}},
+    {"run": 5, "statement": 5, "key": {"$absent": true}},
+    {"run": 6, "statement": 7},
+    {"run": 7, "statement": 6, "key": {"$matches": "^[0-9a-f]+$"}, "in": 6},
+    {"run": 8, "statement": 9},
+    {"run": 9, "statement": 10}
   ],
-  "build-end": {"statements": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 10}}]}
+  "build-end": [{"run": 10, "statement": 8, "key": {"$matches": "^[0-9a-f]+$"}}],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 2, "instruction": "SIGNAL"},
+      {"id": 3, "instruction": "RUN", "content": [{"at": {"line": 3}}]},
+      {"id": 4, "instruction": "ADD", "content": [{"at": {"line": 4}}]},
+      {"id": 5, "instruction": "TRIGGER", "content": [{"at": {"line": 5}}]},
+      {"id": 6, "instruction": "RUN", "content": [{"at": {"line": 7}}]},
+      {"id": 7, "instruction": "LAYER-HINT", "content": [{"at": {"line": 6}}, {}]},
+      {"id": 8, "instruction": "RUN", "content": [{"at": {"line": 10}}]},
+      {"id": 9, "instruction": "ON"},
+      {"id": 10, "instruction": "LAUNCH"}
+    ]
+  }
 }

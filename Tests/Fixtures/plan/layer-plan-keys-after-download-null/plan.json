@@ -1,13 +1,18 @@
 {
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}},
-        {"keyword": "ADD", "key": null},
-        {"keyword": "RUN", "key": null},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "key": {"$matches": "^[0-9a-f]+$"}},
+    {"run": 3, "statement": 3, "key": null},
+    {"run": 4, "statement": 4, "key": null},
+    {"run": 5, "statement": 5}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 2, "instruction": "RUN"},
+      {"id": 3, "instruction": "ADD"},
+      {"id": 4, "instruction": "RUN"},
+      {"id": 5, "instruction": "LAUNCH"}
+    ]
+  }
 }

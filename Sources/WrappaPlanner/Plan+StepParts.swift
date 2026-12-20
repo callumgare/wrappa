@@ -104,6 +104,8 @@ public struct AliveEntry: Sendable, Hashable {
   /// For a `MOUNT` of a registered type, its removal's id among what's kept to describe
   /// it again where it's removed (docs/extensions/extension-protocol.md § "Mount types").
   package var removal: Int?
+  /// The run that started or mounted it (docs/building/planning.md § "A step's run").
+  package var run: Int?
 
   package init(
     kind: Kind, name: String?, at: SourceLocation, via: [String] = [], node: JSONValue = .null

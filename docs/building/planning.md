@@ -20,12 +20,22 @@ and each [instruction](../glossary.md#instruction) in upper case. The files the 
 comments left out, with each value in place where it's known: its chunks'
 `display` ([Content and spans](#content-and-spans)). A branch an `IF`
 didn't take is shown `(Not taken)`, and a custom or code instruction's
-statements are indented under its use. Under a step that runs a command
-are the programs it uses
+statements are indented under its use, as a module's are under its `USE`.
+The `LAUNCH` the target records has its steps as planned for the launch,
+the handlers that take part in each under it. An `INPUT` has the value it
+was read as under it (`# is`). Any other body that has no runs (a
+`SIGNAL`'s, an `ON`'s, a `REGISTER`'s) is shown as written, and a `PARAM`
+isn't shown, its value being in place where it's read. Under an execute
+step are what its work needs (`# needs`) and its calls, and under a step
+that runs a command the programs it uses
 ([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved)).
-With a target, the top level's statements come first, under `TOP LEVEL`:
+With a target, the top level's statements come first, under `TOP LEVEL`,
+then the stages it builds:
 
 ```text
+TOP LEVEL
+  INPUT edition --default=deluxe
+    # is "deluxe"
 STAGE download
   IF "deluxe" == "deluxe"
     ADD /Users/me/Downloads/bass-cd-1.2 Resources/game/
@@ -167,7 +177,7 @@ there's nothing):
   "build-end": [],
   "space": { "volumes": [ { "volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 2400000000 } ], "unknown": [ { "run": 4, "stage": "game", "keyword": "RUN" } ] },
   "launch": { "statements": [], "states": {}, "signals": [] },
-  "warnings": [ { "check": "unread-input", "message": "--input fullscreen is given, but the target never reads input.fullscreen", "at": null, "statement": null } ]
+  "warnings": [ { "check": "any-path-allowed", "message": "any path outside the app may be read: paths aren't being checked", "at": null, "statement": null } ]
 }
 ```
 
@@ -232,8 +242,10 @@ there's nothing):
   `null` is a value meaning none: `branch-taken`, an entry of `values`,
   `after-step` and `from`, and the top level's fields above.
 - **The top level's [`FROM`](../wrapp/instructions.md#from)**, in the
-  default build, is a run of its own, the first of the top level's, after
-  the runs of the stage it names, which is built first. With a target, the
+  default build, is a run of its own, just after the runs of the stage it
+  names. That stage runs where the `FROM` is reached: after the
+  declarations above it (a `USE` that imports the stage, an `APP`), and
+  before the top level's first step. With a target, the
   top level runs without a tree, so its `FROM` and its steps have no runs
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **`build-end`** is the target's
@@ -250,8 +262,8 @@ there's nothing):
 - **`warnings`** are the plan's, each `{"check", "message", "at",
   "statement"}`: the id of the check that found it
   ([check-ids.md](../check-ids.md)), what it says, where it's written
-  (`null` for one that's about no statement, such as an input given that
-  the target never reads), and that statement's id.
+  (`null` for one that's about no statement, such as `--allow-path='*'`
+  allowing any path), and that statement's id (`null` likewise).
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, its arguments tagged values, as everything in a launch
@@ -303,7 +315,9 @@ statements, in order. Each statement is:
 ```
 
 - **`id`** is the statement's number in this plan, from 1, unique within
-  it, the statements in a block's body numbered before the block. A run,
+  it, the statements in a block's body numbered before the block. A
+  module's statements are numbered right after the `USE` that first
+  imports it, and those a handler answered with after every file's. A run,
   a warning and an event's error refer to a statement by it.
 - **`instruction`** is wrappa's own by its keyword, in upper case
   (`"RUN"`), or a registered one as `{"keyword": "FONTS::INSTALL-FONTS",
@@ -322,7 +336,8 @@ statements, in order. Each statement is:
   block statement, its steps its body.
 - **`registers`** is on a `REGISTER INSTRUCTION`: the `keyword` it
   registers, as the file that uses it names it, and the `context` it's
-  used in. It has its `signature`: its arguments' and options' names and
+  used in, `"stage"` or `"launch"`. It has its `signature`: its arguments'
+  and options' names and
   schemas, and whether it takes a `block`. A code instruction's has its
   `handler` too, the program's path as the `REGISTER` names it.
 - **`origin`** is on a statement no file holds, in place of each chunk's
@@ -365,7 +380,9 @@ A chunk is a piece of a statement's text:
   span before one inside it: `{"start", "end", "kind"}`. `start` and
   `end` are offsets in `display`, in Unicode scalars, `end` exclusive.
   `kind` is `expression` for a `${…}` and `path` for a path the statement
-  reads or writes, whose value is the path in full. A quoted word's `path`
+  reads or writes, whose value is the path in full: an argument or option
+  its instruction's signature says is a path, and nothing else. A quoted
+  word's `path`
   span includes its quotes. Spans may nest: a path with a `${…}` in it is
   a `path` span with an `expression` span inside it, and a path that's one
   `${…}` is a `path` span with an `expression` span of the same extent. A
@@ -389,7 +406,8 @@ reaches them, as one flat list:
   a `LAYER-HINT`, or a custom or code instruction's use. A `USE` holds the
   runs of its module's statements the build reaches on its first use. A
   stage another needs partway through (`ADD stage://builder/…`) runs `in`
-  the step that needs it, and a `SIGNAL`'s `PARAM`s `in` the step that
+  the step that needs it, the step's run numbered before the stage's, and
+  a `SIGNAL`'s `PARAM`s `in` the step that
   arms it. A reader never works nesting out from the order.
 - **`round`** is on a run directly in a `FOR`: the index of its round,
   from 0.
@@ -583,7 +601,7 @@ LAUNCH
   RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
       --savepath=${store.saves} --auto-detect
 END
-USE modules/fonts.wap
+USE ./modules/fonts.wap
 REGISTER INSTRUCTION verify handlers/verify
 
 STAGE scummvm
@@ -854,10 +872,10 @@ fields ([A step's run](#a-steps-run)):
       "instruction": "USE",
       "content": [
         {
-          "text": "USE modules/fonts.wap",
+          "text": "USE ./modules/fonts.wap",
           "at": {"file": "app.wap", "line": 17, "column": 1},
-          "display": "USE modules/fonts.wap",
-          "spans": [{"start": 4, "end": 21, "kind": "path"}]
+          "display": "USE ./modules/fonts.wap",
+          "spans": [{"start": 4, "end": 23, "kind": "path"}]
         }
       ]
     },
@@ -946,7 +964,12 @@ fields ([A step's run](#a-steps-run)):
         "context": "stage",
         "handler": "handlers/verify",
         "signature": {
-          "arguments": [{"name": "folder", "schema": {"type": "string"}}],
+          "arguments": [
+            {
+              "name": "folder",
+              "schema": {"type": "string", "format": "wrappa:app-relative-path"}
+            }
+          ],
           "options": [],
           "block": false
         }

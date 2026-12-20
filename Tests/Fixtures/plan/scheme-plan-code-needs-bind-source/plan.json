@@ -1,20 +1,30 @@
 {
-  "stages": [
-    {"name": "toolbox", "statements": [{"keyword": "ADD"}]},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 8, "stage": "game"},
+    {"run": 5, "statement": 6},
+    {"run": 6, "statement": 5, "stage": "toolbox"},
+    {"run": 7, "statement": 4},
     {
-      "name": "game",
-      "statements": [
-        {
-          "keyword": "USE-TOOL",
-          "statements": [
-            {
-              "execute": {"tool": "convert"},
-              "needs": {"mounts": [{"type": "bind", "source": "stage://toolbox/MacOS/convert", "target": "convert"}]}
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 8,
+      "statement": 9,
+      "work": {
+        "input": {"tool": "convert"},
+        "needs": {
+          "mounts": [{"type": "bind", "source": "stage://toolbox/MacOS/convert", "target": "convert"}]
+        }
+      },
+      "in": 5
+    },
+    {"run": 9, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 4, "instruction": "ADD"},
+      {"id": 6, "instruction": {"keyword": "USE-TOOL", "registered-by": 2}},
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

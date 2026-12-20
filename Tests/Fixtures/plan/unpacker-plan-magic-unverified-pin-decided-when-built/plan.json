@@ -1,18 +1,22 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 2},
+    {"run": 2, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "unpacker": null,
-          "candidates": ["app.wap:1", "wrappa"],
-          "handled-by": {"$absent": true}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 3,
+      "statement": 4,
+      "unpacker": null,
+      "candidates": ["app.wap:1", "wrappa"],
+      "handled-by": {"$absent": true}
+    },
+    {"run": 4, "statement": 5}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 2, "instruction": "REGISTER"},
+      {"id": 3, "instruction": "APP"},
+      {"id": 4, "instruction": "ADD"},
+      {"id": 5, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - a custom instruction is there as the steps it comes to, each step's via naming the custom instructions it was expanded from, outermost first",
+    "docs/building/planning.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
     "docs/wrapp/blocks-and-scope.md § \"Lexical scope\" - a value from where it's used reaches the body only as a parameter"
   ],
   "about": "A custom instruction used in another's body expands in turn: its steps' via names both, outermost first, and a value reaches it only as a parameter.",

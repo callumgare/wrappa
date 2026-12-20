@@ -1,33 +1,42 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 3,
+      "statement": 3,
+      "handled-by": [
         {
-          "keyword": "START",
-          "as": "wineserver",
-          "handled-by": [
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "statements": [
             {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "statements": [
-                {
-                  "execute": {"serve": "wineserver"},
-                  "label": "wine server",
-                  "process": true,
-                  "ready": true,
-                  "stop": {"server": "wineserver"}
-                }
-              ]
+              "execute": {"serve": "wineserver"},
+              "label": "wine server",
+              "process": true,
+              "ready": true,
+              "stop": {"server": "wineserver"}
             }
           ]
-        },
-        {"keyword": "RUN"},
-        {"keyword": "STOP"},
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
-  ]
+    },
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {
+        "id": 3,
+        "instruction": "START",
+        "content": [{"display": "START wine server --foreground AS wineserver"}]
+      },
+      {"id": 4, "instruction": "RUN"},
+      {"id": 5, "instruction": "STOP"},
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

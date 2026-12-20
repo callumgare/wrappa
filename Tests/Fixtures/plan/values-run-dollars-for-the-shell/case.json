@@ -1,9 +1,19 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"A raw command\"",
-    "docs/building/planning.md § \"Its schema\""
+    "docs/building/planning.md § \"Content and spans\" - a raw command's words aren't paths, so a RUN's are spanned only where they're ${…}"
   ],
-  "about": "In a raw command, $${USER} is the shell's ${USER}, $USER is left as written, $$ is a $, and only ${…} is read.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+  "about": "In a raw command only ${…} is read: $${USER}, $USER and $$PATH are the shell's, with no span and no value; the one ${platform.arch} is the RUN's one span, its value arm64.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
 }

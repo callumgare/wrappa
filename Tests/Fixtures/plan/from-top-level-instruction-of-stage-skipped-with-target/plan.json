@@ -1,16 +1,5 @@
 {
   "target": "other",
-  "top-level": {
-    "statements": [
-      {
-        "keyword": "APP",
-        "when": "planned"
-      }
-    ]
-  },
-  "stages": [
-    {
-      "name": "other"
-    }
-  ]
+  "run-order": {"$includes": [{"run": 2, "statement": 10, "stage": "other"}]},
+  "statements": {"$includes": [{"id": 1, "instruction": "APP"}]}
 }

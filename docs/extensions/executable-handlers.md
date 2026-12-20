@@ -203,11 +203,13 @@ SharedSupport/fonts/`), in order.
 
   ```text
   STAGE game FROM install
-    INSTALL-FONTS --fonts=["arial", "times"]    # app.wap:6
-      › ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
-      › ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
-      › install-fonts: rewrite font table   reads /Library/Fonts/fonts.table
-        › RUN fc-cache -f SharedSupport/fonts
+    INSTALL-FONTS --fonts=["arial", "times"]
+      ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
+      ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
+      install-fonts: rewrite font table
+        # needs {"fs-access":[{"checksum":"sha256:…","path":"/Library/Fonts/fonts.table"}]}
+        RUN fc-cache -f SharedSupport/fonts
+  END
   ```
 
 - **Its statements are where the use is**: a relative path of the Mac's in

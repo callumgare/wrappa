@@ -39,6 +39,9 @@ public struct PlannedTrigger: Sendable, Hashable {
   /// The number of the last step the build starts before it's reported, `0` before the
   /// first: a `TRIGGER` isn't counted among the steps.
   public var afterStep: Int
+  /// The run of the last step the build starts before it's reported, nil before the first
+  /// (docs/building/planning.md § "Its schema" - `after-step`).
+  package var afterStepRun: Int?
   /// Where the `TRIGGER` that makes it is written.
   public var at: SourceLocation
   /// The custom instructions it was expanded from, outermost first.
@@ -49,7 +52,10 @@ public struct PlannedTrigger: Sendable, Hashable {
   var json: JSONValue {
     var at = at.json.objectValue ?? [:]
     at["via"] = .array(via.map(JSONValue.string))
-    return ["data": data, "after-step": .number(Double(afterStep)), "at": .object(at)]
+    return [
+      "data": data, "after-step": afterStepRun.map { .number(Double($0)) } ?? .null,
+      "at": .object(at),
+    ]
   }
 }
 

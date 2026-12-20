@@ -1,28 +1,42 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 8, "stage": "base"},
     {
-      "name": "base",
-      "statements": [
-        {"keyword": "RUN", "arguments": [{"command": ["/bin/echo beta zero"]}], "rewritten-by": ["beta:1"]},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"}
-      ]
+      "run": 7,
+      "statement": 6,
+      "command": {"command": ["/bin/echo beta zero"]},
+      "rewritten-by": ["beta:1"]
     },
+    {"run": 8, "statement": 7},
+    {"run": 9, "statement": 13, "stage": "game"},
     {
-      "name": "game",
-      "statements": [
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["/bin/echo base one"]}],
-          "rewritten-by": ["app.wap:7"]
-        },
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["/bin/echo game two"]}],
-          "rewritten-by": ["app.wap:12"]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 10,
+      "statement": 9,
+      "command": {"command": ["/bin/echo base one"]},
+      "rewritten-by": ["app.wap:7"]
+    },
+    {"run": 11, "statement": 10},
+    {
+      "run": 12,
+      "statement": 11,
+      "command": {"command": ["/bin/echo game two"]},
+      "rewritten-by": ["app.wap:12"]
+    },
+    {"run": 13, "statement": 12}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 6, "instruction": "RUN"},
+      {"id": 7, "instruction": "REGISTER"},
+      {"id": 9, "instruction": "RUN"},
+      {"id": 10, "instruction": "REGISTER"},
+      {"id": 11, "instruction": "RUN"},
+      {"id": 12, "instruction": "LAUNCH"}
+    ]
+  }
 }

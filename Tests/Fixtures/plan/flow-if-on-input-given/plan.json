@@ -1,19 +1,23 @@
 {
   "inputs": {"edition": "full"},
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "INPUT", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "IF", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo full"]}],
-          "at": {"file": "app.wap", "line": 4, "column": 3}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 3},
+    {"run": 5, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "INPUT"},
+      {"id": 2, "instruction": "APP"},
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo full", "at": {"file": "app.wap", "line": 4, "column": 3}}]
+      },
+      {"id": 5, "instruction": "IF"},
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

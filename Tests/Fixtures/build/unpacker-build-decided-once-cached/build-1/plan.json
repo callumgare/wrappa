@@ -1,1 +1,18 @@
-{"stages": [{"name": null, "statements": [{"keyword": "USE", "when": "planned"}, {"keyword": "REGISTER UNPACKER", "when": "planned"}, {"keyword": "APP", "when": "planned"}, {"keyword": "ADD", "unpacker": null, "candidates": ["pak:1", "wrappa"]}, {"keyword": "LAUNCH", "when": "planned"}]}]}
+{
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5, "unpacker": null, "candidates": ["pak:1", "wrappa"]},
+    {"run": 5, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "APP"},
+      {"id": 5, "instruction": "ADD"},
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
+}

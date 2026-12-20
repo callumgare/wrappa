@@ -19,7 +19,7 @@
           │    RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
           │        --savepath=${store.saves} --auto-detect
           │  END
-          │  USE modules/fonts.wap
+          │  USE ./modules/fonts.wap
           │    REGISTER INSTRUCTION install-fonts
           │      PARAM source --kind=host-relative-path
           │      ADD ${param.source} Resources/fonts/

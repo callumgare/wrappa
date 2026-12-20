@@ -1,33 +1,16 @@
 {
-  "build-end": {
-    "statements": [
+  "build-end": [{"run": 8, "statement": 7}, {"run": 9, "statement": 3}],
+  "statements": {
+    "$includes": [
       {
-        "keyword": "RUN",
-        "arguments": [
-          {
-            "command": [
-              "echo top-level"
-            ]
-          }
-        ],
-        "at": {
-          "file": "app.wap",
-          "line": 10
-        }
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo base", "at": {"file": "app.wap", "line": 5}}]
       },
       {
-        "keyword": "RUN",
-        "arguments": [
-          {
-            "command": [
-              "echo base"
-            ]
-          }
-        ],
-        "at": {
-          "file": "app.wap",
-          "line": 5
-        }
+        "id": 7,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo top-level", "at": {"file": "app.wap", "line": 10}}]
       }
     ]
   }

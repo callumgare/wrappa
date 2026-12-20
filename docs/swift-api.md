@@ -227,8 +227,10 @@ let plan = try await wrappa.plan(request)
   lists each statement once, as written and as `fmt` lays it out, and
   each run of one in the run order, with its values. `Plan` is
   `Decodable`, for reading a recorded one, from that form, and never made
-  by a caller. A decoded plan has what the JSON holds but a step's
-  `programs`, which aren't read back, and is for reading, not building.
+  by a caller. A decoded plan has what the JSON holds, as the JSON has
+  it: its files, statements and runs, each step's own fields as JSON on its
+  run. It has no stages or steps, which only planning makes, so it's for
+  reading, not building.
 - **`format(_:file:access:)`** is `wrappa fmt`. `file` is the file's path,
   absolute or from the current folder, as the CLI shows it: the notes'
   locations carry it as given, and a relative `REGISTER INSTRUCTION` or

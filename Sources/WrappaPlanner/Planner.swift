@@ -145,8 +145,8 @@ struct Planning {
   var hasTree = true
   /// The stage being planned; nil for a file's top level.
   var stage: StageKey?
-  /// With a target, the top level's statements (docs/building/planning.md § "Its schema"
-  /// - `top-level`).
+  /// With a target, the top level's statements
+  /// (docs/execution-model.md § "The top level and the tree").
   var topLevel: [PlannedPoint]?
   /// What reads as written but may not be what was meant.
   var warnings: [Problem] = []
@@ -170,7 +170,7 @@ struct Planning {
   var stageResults: [StageKey: StageResult] = [:]
   var running: Set<StageKey> = []
   /// The stages planned, in the order they finish: one another needs first
-  /// (docs/building/planning.md § "Its schema" - `stages`).
+  /// (docs/building/planning.md § "The run order" - a stage it's built FROM is run before it).
   var planned: [PlannedStage] = []
   /// The built `.wap` file's top level as it stands where the stage being planned runs.
   var topNames: NameTable = [:]
@@ -196,6 +196,8 @@ struct Planning {
   var armings: [PlannedArming] = []
   /// The `ON BUILD END` blocks the stage being planned has reached, its parent's included.
   var endBlocks: [EndBlock] = []
+  /// The statements numbered, and the runs planning reaches.
+  var recorder = RunRecorder()
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet {
@@ -285,8 +287,8 @@ struct Planning {
     if let target {
       // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
       await planTopLevel(hasTree: false)
-      // docs/building/planning.md § "Its schema" - top-level: its statements, reported
-      // before the target's first stage.
+      // docs/building/planning.md § "The run order" - with a target, the top level's
+      // statements that have an effect come first.
       topLevel = takePendingStatements()
       topNames = scope.names
       topRecords = (app, launch)
@@ -363,6 +365,7 @@ struct Planning {
       stores: plannedStores, signals: plannedSignals, buildEnd: buildEnd,
       buildEndAfter: signals.pending, listeners: signals.listeners)
     plan.topLevel = topLevel
+    addRuns(to: &plan)
     return plan
   }
 }

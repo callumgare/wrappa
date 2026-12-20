@@ -1,17 +1,25 @@
 {
   "app": {"id": "com.example.hello"},
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "arguments": ["$CASE_DIR/hello.sh", "MacOS/h#llo"],
-          "at": {"file": "app.wap", "line": 5, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+  "launch": {"program": {"path": "MacOS/h#llo"}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/hello.sh", "MacOS/h#llo"]},
+    {"run": 3, "statement": 3}
   ],
-  "launch": {"program": {"path": "MacOS/h#llo"}}
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD hello.sh MacOS/h#llo",
+            "at": {"file": "app.wap", "line": 5, "column": 1}
+          }
+        ]
+      },
+      {"id": 3, "instruction": "LAUNCH"}
+    ]
+  }
 }

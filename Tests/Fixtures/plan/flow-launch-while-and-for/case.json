@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
+    "docs/building/planning.md § \"A launch's nodes\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
     "docs/wrapp/instructions.md § \"The block form\" - it's planned when the app is built: what's known when planned worked out, what's known only when reached left for the app",
     "docs/wrapp/instructions.md § \"WHILE\"",
     "docs/wrapp/instructions.md § \"FOR\" - over a list known where it's reached: known when reached, at launch",

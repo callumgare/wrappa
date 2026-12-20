@@ -1,18 +1,22 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["greeter world"]}],
-          "rewritten-by": ["app.wap:1"],
-          "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 3,
+      "statement": 3,
+      "command": {"command": ["greeter world"]},
+      "rewritten-by": ["app.wap:1"],
+      "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]
+    },
+    {"run": 4, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 3, "instruction": "RUN"},
+      {"id": 4, "instruction": "LAUNCH"}
+    ]
+  }
 }

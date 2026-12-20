@@ -1,25 +1,65 @@
 {
   "format": "wrappa-plan/1",
   "target": null,
-  "top-level": null,
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "options": [], "arguments": [], "body": null, "decided": null, "result": null, "at": {"file": "app.wap", "line": 1, "column": 1}},
-        {"keyword": "INPUT", "when": "planned", "number": null, "result": "standard", "at": {"line": 2}},
-        {"keyword": "CONST", "when": "planned", "result": null, "at": {"line": 3}},
-        {"keyword": "STATE", "when": "planned", "at": {"line": 4}},
-        {"keyword": "IF", "written": "IF ${input.edition} == \"deluxe\"", "when": "planned", "decided": "not taken", "body": null, "at": {"line": 5}},
-        {"keyword": "IF", "when": "planned", "decided": "taken", "at": {"line": 8}},
-        {"keyword": "RUN", "written": "RUN echo ${const.greeting}", "when": "built", "number": 1, "position": 1, "arguments": [{"command": ["echo ", {"read": "hello", "quoted": "none"}]}], "at": {"line": 9}},
-        {"keyword": "FOR", "when": "planned", "decided": "2 rounds", "at": {"line": 11}},
-        {"keyword": "RUN", "when": "built", "number": 2, "position": 2, "at": {"line": 12}},
-        {"keyword": "RUN", "when": "built", "number": 3, "position": 3, "at": {"line": 12}},
-        {"keyword": "SET", "written": "SET phase = \"v${const.greeting}\"", "when": "planned", "result": "vhello", "at": {"line": 14}},
-        {"keyword": "LAUNCH", "written": "LAUNCH /usr/bin/true", "when": "planned", "at": {"line": 15}}
-      ]
-    }
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "result": "standard"},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 6, "branch-taken": null},
+    {"run": 6, "statement": 8, "branch-taken": 0},
+    {"run": 7, "statement": 7, "values": ["hello"]},
+    {"run": 8, "statement": 10, "rounds": ["1", "2"]},
+    {"run": 9, "statement": 9},
+    {"run": 10, "statement": 9},
+    {"run": 11, "statement": 11, "result": "vhello"},
+    {"run": 12, "statement": 12}
   ],
-  "build-end": {"statements": []}
+  "build-end": [],
+  "statements": {
+    "$includes": [
+      {
+        "id": 1,
+        "instruction": "APP",
+        "content": [
+          {
+            "text": "APP --default-id=com.example.planned --name=Planned",
+            "at": {"file": "app.wap", "line": 1, "column": 1}
+          }
+        ]
+      },
+      {"id": 2, "instruction": "INPUT", "content": [{"at": {"line": 2}}]},
+      {"id": 3, "instruction": "CONST", "content": [{"at": {"line": 3}}]},
+      {"id": 4, "instruction": "STATE", "content": [{"at": {"line": 4}}]},
+      {
+        "id": 6,
+        "instruction": "IF",
+        "content": [{"text": "IF ${input.edition} == \"deluxe\"", "at": {"line": 5}}, {}]
+      },
+      {
+        "id": 7,
+        "instruction": "RUN",
+        "content": [
+          {
+            "text": "RUN echo ${const.greeting}",
+            "display": "RUN echo ${const.greeting}",
+            "at": {"line": 9}
+          }
+        ]
+      },
+      {"id": 8, "instruction": "IF", "content": [{"at": {"line": 8}}, {}]},
+      {"id": 9, "instruction": "RUN", "content": [{"at": {"line": 12}}]},
+      {"id": 10, "instruction": "FOR", "content": [{"at": {"line": 11}}, {}]},
+      {
+        "id": 11,
+        "instruction": "SET",
+        "content": [{"text": "SET phase = \"v${const.greeting}\"", "at": {"line": 14}}]
+      },
+      {
+        "id": 12,
+        "instruction": "LAUNCH",
+        "content": [{"text": "LAUNCH /usr/bin/true", "at": {"line": 15}}]
+      }
+    ]
+  }
 }

@@ -191,12 +191,13 @@ wrappa plan app.wap --allow-path tools/write-script
 ```
 
 ```text
-APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour    # app.wap:1
-REGISTER INSTRUCTION write-script tools/write-script    # app.wap:2
-WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"    # app.wap:4
-  › write-script: write MacOS/awake.sh
-LAUNCH MacOS/awake.sh    # app.wap:7
-LAUNCH MacOS/awake.sh    # app.wap:7
+APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour
+REGISTER INSTRUCTION write-script /Users/you/first-handler/awake/tools/write-script
+WRITE-SCRIPT MacOS/awake.sh \
+    "say Staying awake for an hour" \
+    "exec caffeinate -d -i -t 3600"
+  write-script: write MacOS/awake.sh
+LAUNCH MacOS/awake.sh
 needs at least what 1 step writes
 ```
 

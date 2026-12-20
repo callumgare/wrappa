@@ -45,6 +45,12 @@ extension Planning {
         decided: PlannedStatement.ifDecided(
           taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
     }
+    // docs/building/planning.md § "The run order" - branch-taken; § "Values" - a span in a
+    // chunk after it wasn't worked out.
+    if decided, let run = recorder.current, recordsRuns {
+      recorder.set("branch-taken", taken.map { .number(Double($0)) } ?? .null, on: run)
+      workOutValues(of: run, chunks: taken)
+    }
     if let taken { await planNodes(bodies[taken]) }
     // What's alive after an IF nothing decided isn't known.
     if !decided { processes.unknown = true }
@@ -194,11 +200,16 @@ extension Planning {
     noteStatement(node, decided: items.count == 1 ? "1 round" : "\(items.count) rounds")
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
-    for item in items {
+    // docs/building/planning.md § "The run order" - rounds, and each run in a round's.
+    let run = recordsRuns ? recorder.current : nil
+    recorder.set("rounds", .array(items), on: run)
+    for (round, item) in items.enumerated() {
       scope.names[key] = NameEntry(id: id)
       scope.consts[id] = .value(item)
+      if let run { recorder.rounds[run] = round }
       await planNodes(node.body ?? [])
     }
+    if let run { recorder.rounds[run] = nil }
     flow.loops.removeLast()
     scope.names[key] = nil
   }
@@ -248,6 +259,7 @@ extension Planning {
     hint.written = writtenLine(node)
     hint.when = .planned
     hint.before = reached
+    hint.run = recorder.current
     steps.append(hint)
   }
 }

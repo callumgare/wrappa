@@ -354,7 +354,9 @@ extension Planning {
         if flow.inLaunch {
           made += await launchNode(bound)
         } else {
+          recorder.suspended += 1
           await planNode(bound)
+          recorder.suspended -= 1
           made += steps
           steps = []
         }

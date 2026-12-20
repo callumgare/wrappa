@@ -1,5 +1,5 @@
 {
   "target": "main",
-  "stages": [{"name": "base"}, {}, {}],
-  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "base+main+builder"}]}}
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "base+main+builder"}]}},
+  "run-order": {"$includes": [{"run": 3, "statement": 4, "stage": "base"}]}
 }

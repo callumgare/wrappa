@@ -99,7 +99,8 @@ import WrappaExtensionKit
     #expect(failure?.problems.first?.message.contains("LAUNCH › SETUP › INNER › LAUNCH") == true)
   }
 
-  /// The plan as text shows a launch.s nodes, a block.s indented under it.
+  /// @see docs/cli.md § "wrappa plan" - the LAUNCH the target records has its steps as
+  /// planned for the launch, indented under it
   @Test func itsShownInThePlansText() async throws {
     let flow = try FlowCase(
       """
@@ -115,10 +116,10 @@ import WrappaExtensionKit
       """)
     defer { flow.remove() }
     let text = try #require(try await flow.plan().plan).text
-    #expect(text.contains("LAUNCH    # app.wap:3"))
-    #expect(text.contains("  IF (platform.arch == \"arm64\")"))
-    #expect(text.contains("    RUN echo arm    # app.wap:5"))
-    #expect(text.contains("  ELSE\n"))
+    #expect(
+      text.contains(
+        "LAUNCH\n  IF (platform.arch == \"arm64\")\n    RUN echo arm\n  ELSE\n    RUN echo other\n"
+          + "  END\nEND\n"), "\(text)")
   }
 
   /// The plan as text writes the LAUNCH the app records once, however it's written.
@@ -130,7 +131,7 @@ import WrappaExtensionKit
     #expect(text.components(separatedBy: "LAUNCH").count == 2, "\(text)")
   }
 
-  /// @see docs/building/planning.md § "Its schema" - in a launch, a CONST, STATE or SET
+  /// @see docs/building/planning.md § "A launch's nodes" - in a launch, a CONST, STATE or SET
   /// node has schema: the kind its value is checked against when reached
   @Test func itsDeclarationsRecordTheKindTheLauncherChecks() async throws {
     let flow = try FlowCase(

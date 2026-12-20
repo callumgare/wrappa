@@ -1,22 +1,29 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"]}],
-          "rewritten-by": ["wine:1"],
-          "handled-by": {"$absent": true},
-          "programs": [{"name": "SharedSupport/wine/bin/wine"}]
-        },
-        {"keyword": "RUN", "arguments": [{"command": ["echo not wine"]}], "rewritten-by": {"$absent": true}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 5,
+      "statement": 5,
+      "command": {"command": ["SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"]},
+      "rewritten-by": ["wine:1"],
+      "handled-by": {"$absent": true},
+      "programs": [{"name": "SharedSupport/wine/bin/wine"}]
+    },
+    {"run": 6, "statement": 6, "rewritten-by": {"$absent": true}},
+    {"run": 7, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "REGISTER"},
+      {"id": 3, "instruction": "APP"},
+      {"id": 4, "instruction": "ADD"},
+      {"id": 5, "instruction": "RUN"},
+      {"id": 6, "instruction": "RUN", "content": [{"display": "RUN echo not wine"}]},
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

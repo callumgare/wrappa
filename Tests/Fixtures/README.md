@@ -24,8 +24,10 @@ Each case has a `case.json`:
 An expected JSON file states only what its case is about, and is compared as a
 subset of the output (`JSONSubset`): other keys are ignored, arrays match by
 element and length, `null` means present and null, `{"$absent": true}`
-means the key mustn't be there, and `{"$not": null}` that it's there and not
-`null`. `$CASE_DIR` (the case's folder) and `$HOME`
+means the key mustn't be there, `{"$not": null}` that it's there and not
+`null`, and `{"$includes": [ … ]}` that an array has an element matching
+each, in that order, with any others between them (a plan's `statements`,
+whose ids the case doesn't list all of). `$CASE_DIR` (the case's folder) and `$HOME`
 (its `mac.home`) are replaced before comparing.
 
 `_runner/` holds the runner's own cases.

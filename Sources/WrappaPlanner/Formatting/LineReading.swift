@@ -141,3 +141,16 @@ func rawTrimmedEnd(_ line: [Unicode.Scalar], from start: Int, to end: Int) -> In
 func isInstructionName(_ word: String) -> Bool {
   NameRule.instruction.allows(word)
 }
+
+func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
+
+/// Text without the blanks ending it.
+func trimmedEnd<C: BidirectionalCollection>(_ characters: C) -> String
+where C.Element == Unicode.Scalar {
+  String(scalars: characters.reversed().drop(while: \.isBlank).reversed())
+}
+
+extension Unicode.Scalar {
+  /// A space or a tab, which split words.
+  var isBlank: Bool { self == " " || self == "\t" }
+}

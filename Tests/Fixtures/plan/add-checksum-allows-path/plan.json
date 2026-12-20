@@ -1,20 +1,22 @@
 {
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ADD",
-          "options": [
-            {
-              "name": "checksum",
-              "value": "sha256:48f79c29870bca1ee691e23efef8c606f683a76369e5558686fba1f72da9eec5"
-            }
-          ],
-          "arguments": ["$CASE_DIR/hello.sh", "MacOS/hello"]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/hello.sh", "MacOS/hello"]},
+    {"run": 3, "statement": 3}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "ADD",
+        "content": [
+          {
+            "display": "ADD --checksum=sha256:48f79c29870bca1ee691e23efef8c606f683a76369e5558686fba1f72da9eec5 hello.sh MacOS/hello"
+          }
+        ]
+      },
+      {"id": 3, "instruction": "LAUNCH"}
+    ]
+  }
 }

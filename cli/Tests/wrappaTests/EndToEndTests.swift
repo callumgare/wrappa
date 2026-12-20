@@ -23,10 +23,15 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let plan = try JSONSerialization.jsonObject(with: Data(ran.output.utf8)) as? [String: Any]
     #expect(plan?["format"] as? String == "wrappa-plan/1")
-    let stages = plan?["stages"] as? [[String: Any]]
-    let keywords = (stages?.first?["statements"] as? [[String: Any]])?.compactMap {
-      $0["keyword"] as? String
-    }
+    // Each run's statement's instruction, in the run order.
+    let statements = (plan?["statements"] as? [[String: Any]]) ?? []
+    let instructions = Dictionary(
+      statements.compactMap { statement in
+        (statement["id"] as? Int).map { ($0, statement["instruction"] as? String ?? "") }
+      },
+      uniquingKeysWith: { first, _ in first })
+    let runs = (plan?["run-order"] as? [[String: Any]]) ?? []
+    let keywords = runs.compactMap { ($0["statement"] as? Int).flatMap { instructions[$0] } }
     #expect(keywords == ["APP", "ADD", "RUN", "LAUNCH"])
   }
 
