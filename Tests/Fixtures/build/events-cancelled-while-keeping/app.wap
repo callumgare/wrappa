@@ -1,0 +1,6 @@
+APP --default-id=com.example.events
+STAGE game
+  RUN echo one
+  RUN echo two
+END
+LAUNCH /usr/bin/true

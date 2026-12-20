@@ -1,16 +1,21 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "programs": [{"name": "tool", "path": "$CASE_DIR/brew/bin/tool", "installation": null}],
-          "search-path": ["$CASE_DIR/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"],
-          "at": {"file": "app.wap", "line": 2, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 2,
+      "statement": 2,
+      "programs": [{"name": "tool", "path": "$CASE_DIR/brew/bin/tool", "installation": null}],
+      "search-path": ["$CASE_DIR/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+    },
+    {"run": 3, "statement": 3}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
   ]
 }

@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
+import WrappaCoreInstructions
 import WrappaRuntime
 import WrappaTestSupport
 
@@ -76,7 +77,8 @@ struct FixtureSequence {
       } else {
         await build(
           wrappa, request, checks: checks, placeholders: placeholders, number: number,
-          work: work, log: logText, handlers: handlers)
+          work: work, log: logText, handlers: handlers,
+          cancelAt: entry["cancel-at"]?.replacing(placeholders))
       }
       await wrappa.endHandlers()
       await wrappa.layers.waitForPruning()
@@ -103,6 +105,30 @@ struct FixtureSequence {
     try await prepared.checkAfter(caches: caches)
   }
 
+  /// `before`'s `layers`.
+  func doLayers(_ layers: String, caches: URL, roots: Roots) async throws {
+    let wrappa = try fixtureWrappa(fixture, caches: caches, roots: roots)
+    switch layers {
+    case "prune": _ = try await wrappa.layers.prune(.standard)
+    case "remove-all": try await wrappa.layers.removeAll()
+    case "unrestorable":
+      // Each layer's tree removed, its record kept, so restoring it fails; and the
+      // interpreter record, so a script's interpreter is found as the build reaches it.
+      let store = wrappa.layerStore
+      for entry in store.entries() {
+        try AppTree.removeTree(store.folder(entry.key).appending(path: "tree"))
+      }
+      try? AppTree.removeTree(caches.appending(path: "layers-interpreters"))
+    case "pruned":
+      // Every layer removed, as pruning removes one, what's recorded of earlier builds
+      // kept.
+      let store = wrappa.layerStore
+      for entry in store.entries() { try store.remove(entry.key) }
+    default:
+      Issue.record("before.layers is prune, remove-all, unrestorable or pruned, not \(layers)")
+    }
+  }
+
   /// `before`'s `layers`, `copy`, `write` and `touch`, in that order.
   func doBefore(
     _ before: WrappaTestSupport.JSONValue?, caches: URL, roots: Roots,
@@ -110,12 +136,7 @@ struct FixtureSequence {
   ) async throws {
     guard let before else { return }
     if case .string(let layers)? = before["layers"] {
-      let wrappa = try fixtureWrappa(fixture, caches: caches, roots: roots)
-      switch layers {
-      case "prune": _ = try await wrappa.layers.prune(.standard)
-      case "remove-all": try await wrappa.layers.removeAll()
-      default: Issue.record("before.layers is prune or remove-all, not \(layers)")
-      }
+      try await doLayers(layers, caches: caches, roots: roots)
     }
     let manager = FileManager.default
     if case .object(let copies)? = before["copy"] {
@@ -193,7 +214,8 @@ struct FixtureSequence {
 
   func build(
     _ wrappa: Wrappa, _ request: BuildRequest, checks: URL, placeholders: [String: String],
-    number: Int, work: URL, log: () -> String, handlers: HandlerUses
+    number: Int, work: URL, log: () -> String, handlers: HandlerUses,
+    cancelAt: WrappaTestSupport.JSONValue? = nil
   ) async {
     var request = request
     let app = work.appending(path: "Out/Built-\(number).app", directoryHint: .isDirectory)
@@ -202,17 +224,25 @@ struct FixtureSequence {
     let events = EventLog()
     let tests = BuildFixtureTests()
     do {
-      try await wrappa.build(request) { event in
-        events.append(event)
-        handlers.record(event)
-      }
-      #expect(
-        expectedError == nil, "build \(number) built, but the case expects it to fail\n\(log())")
-      if expectedError == nil {
-        if let described = try read(checks.appending(path: "app.json"), placeholders) {
-          try await tests.check(app, against: described, work: work)
+      if let cancelAt {
+        await buildCancelling(wrappa, request, at: cancelAt) { event in
+          events.append(event)
+          handlers.record(event)
         }
-        try tests.checkFiles(app, in: checks)
+      } else {
+        try await wrappa.build(request) { event in
+          events.append(event)
+          handlers.record(event)
+        }
+        #expect(
+          expectedError == nil,
+          "build \(number) built, but the case expects it to fail\n\(log())")
+        if expectedError == nil {
+          if let described = try read(checks.appending(path: "app.json"), placeholders) {
+            try await tests.check(app, against: described, work: work)
+          }
+          try tests.checkFiles(app, in: checks)
+        }
       }
     } catch {
       #expect(expectedError != nil, "build \(number) failed: \(error)\n\(log())")
@@ -221,6 +251,8 @@ struct FixtureSequence {
     tests.checkEvents(
       events.json, file: checks.appending(path: "events.json"), placeholders: placeholders,
       context: log())
+    checkEventsSchema(events.kitJSON, of: fixture)
+    checkRunsEnd(events.kitJSON)
   }
 }
 

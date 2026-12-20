@@ -16,9 +16,8 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/building/planning.md § "Its schema" - a code instruction's use names its
-  /// implementation, the same naming a layer's key uses, so an execute step read back from
-  /// the plan's JSON has the key it was planned with
+  /// @see docs/building/planning.md § "A step's run" - a code instruction's use has, on its
+  /// run, handler: its implementation; the same naming is used in a layer's key
   @Test func anExecuteStepReadBackKeepsItsHandler() async throws {
     let original = try #require(
       try FixtureCase.all(in: "plan").first { $0.name == "code-plan-steps-under-use" })
@@ -32,16 +31,46 @@ import WrappaTestSupport
     let plan = try await wrappa.plan(fixtureRequest(prepared.fixture))
     await wrappa.endHandlers()
     let decoded = try JSONDecoder().decode(Plan.self, from: plan.jsonData())
-    let planned = Self.flattened(plan.steps)
-    let read = Self.flattened(decoded.steps)
-    #expect(planned.count == read.count)
-    let executes = planned.filter { $0.execute != nil }
+    let executes = Self.flattened(plan.steps).filter { $0.execute != nil }
     #expect(!executes.isEmpty)
     #expect(executes.allSatisfy { $0.handler != nil })
+    // Read back, each run keeps its use's handler, and each execute step its work and its
+    // key, as planned.
+    let planned = plan.json["run-order"]?.arrayValue ?? []
+    let read = decoded.json["run-order"]?.arrayValue ?? []
+    #expect(planned.count == read.count)
+    #expect(planned.contains { $0["handler"] != nil })
     for (before, after) in zip(planned, read) {
-      #expect(after.handler == before.handler, "\(before.keyword)")
-      #expect(after.keyNode == before.keyNode, "\(before.keyword)")
+      #expect(after["handler"] == before["handler"])
+      #expect(after["work"] == before["work"])
+      #expect(after["key"] == before["key"])
     }
+  }
+
+  /// @see docs/extensions/executable-handlers.md § "When the build is planned" - wrappa plan
+  /// shows the statements under the use's, and an execute step's calls under it
+  @Test func thePlanAsTextShowsAnExecuteStepsCallsUnderIt() async throws {
+    let original = try #require(
+      try FixtureCase.all(in: "plan").first { $0.name == "code-plan-steps-under-use" })
+    let prepared = try await prepared(original)
+    defer { prepared.cleanUp() }
+    let handlers = HandlerUses(prepared: prepared)
+    try handlers.place()
+    let caches = try temporaryFolder("caches")
+    defer { try? FileManager.default.removeItem(at: caches) }
+    let wrappa = try fixtureWrappa(prepared.fixture, caches: caches)
+    let plan = try await wrappa.plan(fixtureRequest(prepared.fixture))
+    await wrappa.endHandlers()
+    let text = plan.text
+    let lines = text.split(separator: "\n").map(String.init)
+    let use = try #require(lines.firstIndex { $0.hasPrefix("INSTALL-FONTS ") }, "\(text)")
+    let execute = try #require(
+      lines.firstIndex { $0.hasPrefix("  install-fonts: ") }, "\(text)")
+    #expect(use < execute)
+    // Its call, fully planned, under it, with no place.
+    #expect(lines.count > execute + 1 && lines[execute + 1].hasPrefix("    "), "\(text)")
+    #expect(!text.contains("    # app.wap:"), "\(text)")
+    #expect(text.contains("\n    # needs {"), "\(text)")
   }
 
   /// @see docs/extensions/extension-protocol.md § "Signatures" - wrappa caches its answer

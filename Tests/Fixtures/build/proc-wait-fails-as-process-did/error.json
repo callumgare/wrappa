@@ -1,12 +1,13 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 5
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 5
   },
   "message-contains": [
-    "WAIT failed",
+    "WAIT (app.wap:5) failed",
     "exited with status 3"
   ]
 }

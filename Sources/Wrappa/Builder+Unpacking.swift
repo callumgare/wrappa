@@ -12,9 +12,9 @@ import WrappaSyntax
 // - docs/extensions/extension-points.md § "Which one is used"
 // - docs/extensions/executable-handlers.md § "Unpackers"
 
-/// The registered handlers chosen as a step runs, by name, for its `statement-finished`:
+/// The registered handlers chosen as a step runs, by name, for its `statement-ended`:
 /// an unpacker of an archive inside another, or of one a registered scheme downloads,
-/// which `statement-started` can't name. Set for the task running a step.
+/// which `statement-reached` can't name. Set for the task running a step.
 /// See docs/swift-api.md § "The builder's events".
 enum HandledAsItRan {
   @TaskLocal static var names: Locked<[String]>?
@@ -37,7 +37,7 @@ extension Builder {
         planned, level: level, archive: archive, stepTemp: place.stepTemp,
         at: place.execute.step.at)
       // docs/swift-api.md § "The builder's events" - one chosen as the
-      // step runs is named in its statement-finished.
+      // step runs is named in its statement-ended.
       if let found { HandledAsItRan.names?.update { $0.append(found.by) } }
     }
     guard let found, let source = found.source, let destination = found.destination else {
@@ -191,11 +191,12 @@ extension Builder {
   /// Decides the first level's unpacker before the step starts, where it's decided when
   /// built and the archive can be had: one fetched while looking for a layer, one a
   /// checksum pins (downloaded now into the download cache, where the step finds it), a
-  /// file of the Mac's, or another stage's. The step is given it, so `statement-started` names
-  /// it.
-  func decidedFirst(_ planned: PlannedStatement, step: BuildStep, work: URL, built: BuiltStages)
-    async throws -> PlannedStatement
-  {
+  /// file of the Mac's, or another stage's. The step is given it, so `statement-reached` names
+  /// it; what downloading the archive reports is held in `held` until then.
+  func decidedFirst(
+    _ planned: PlannedStatement, step: BuildStep, work: URL, built: BuiltStages,
+    held: HeldEvents
+  ) async throws -> PlannedStatement {
     guard var candidates = planned.candidates,
       candidates.contains(where: { $0.levels.contains(0) }),
       let source = planned.arguments.first?.stringValue
@@ -215,7 +216,13 @@ extension Builder {
         guard let fetched = built.keys.fetched[source] else { return planned }
         archive = fetched.file
       } else {
-        let downloader = makeDownloader(access: try stepAccess(), at: step.at)
+        // docs/swift-api.md § "Every run is in the plan" - an unpacker chosen while building
+        // is part of its step, its archive's download the step's.
+        // Its events are held until the step is reached, as it's decided first.
+        let downloads = StepDownloads(events: held.sink, run: step.run)
+        defer { downloads.flush() }
+        let downloader = makeDownloader(
+          access: try stepAccess(), at: step.at, run: step.run, held: downloads, to: held.sink)
         let mirrors = planned.options.filter { $0.name == "mirror" }.compactMap(
           \.value?
             .stringValue)

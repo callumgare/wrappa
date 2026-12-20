@@ -1,0 +1,14 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+   cached │  scummvm › 1 step
+   cached │  game › 12 steps
+          │  game › RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
+          │    │ Converting 17 tracks into scratch/
+     0.8s │    ╰─
+          │  Waiting for Beneath a Steel Sky (pid 3870) to close store font-cache
+   failed │  game › MOUNT type=store,source=font-cache,target=Resources/font-cache AS font-cache
+          │    ╰─ Store font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it
+          │
+──────────┴─ Failed after 32.3s (1 step ran, 13 restored from cache)

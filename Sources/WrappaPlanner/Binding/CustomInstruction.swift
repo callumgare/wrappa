@@ -17,6 +17,8 @@ struct CustomInstruction {
   /// A code instruction's registration: its program and the signature it gave; nil for
   /// a block's (docs/extensions/executable-handlers.md § "Code instructions").
   var code: CodeRegistration?
+  /// Where its `REGISTER INSTRUCTION` is.
+  var location: SourceLocation?
 
   /// Every instruction registered anywhere in a file's nodes, by name in upper case.
   /// Which are in scope where is worked out with scopes (M2c); until then, one registered
@@ -64,6 +66,7 @@ struct CustomInstruction {
             slots: node.body.map(slots(of:)),
             returns: node.body.map { Self.returns(in: $0) } ?? true, body: node.body ?? [])
         }
+        found[text.uppercased()]?.location = node.location
       }
       collect(node.body ?? [], into: &found, depth: depth + 1, code: code)
       for branch in node.branches {

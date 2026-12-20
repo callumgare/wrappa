@@ -1,13 +1,23 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3, "values": ["Resources/a.ini"]},
+    {"run": 4, "statement": 4}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "EDIT", "arguments": ["Resources/a.ini"], "at": {"file": "app.wap", "line": 3}},
-        {"keyword": "LAUNCH", "when": "planned"}
+      "id": 3,
+      "instruction": "EDIT",
+      "content": [
+        {
+          "display": "EDIT cfg://a.ini --create --ini=Video.Width=1280",
+          "at": {"file": "app.wap", "line": 3}
+        }
       ]
-    }
+    },
+    {"id": 4, "instruction": "LAUNCH"}
   ]
 }

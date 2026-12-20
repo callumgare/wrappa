@@ -1,0 +1,6 @@
+# An app to show a statement's text.
+APP --default-id=com.example.content   # its id
+add hello.txt \
+  # where it goes
+        Resources/
+LAUNCH /usr/bin/true

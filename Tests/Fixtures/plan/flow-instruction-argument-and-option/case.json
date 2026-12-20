@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - a custom instruction is there as the steps it comes to, each step's via naming the custom instructions it was expanded from, outermost first",
+    "docs/building/planning.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
     "docs/wrapp/instructions.md § \"PARAM\"",
     "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - planned where it's used, as if its body were written there"
   ],
-  "about": "A custom instruction is planned where it's used, once per use: each step says where it was written in the body, with via naming the instruction; a PARAM without --option is given by position, one with --option by name or falls back to its default.",
+  "about": "A custom instruction is planned where it's used, once per use: each step is a run in the use's run, its statement where it's written in the body; a PARAM without --option is given by position, one with --option by name or falls back to its default.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

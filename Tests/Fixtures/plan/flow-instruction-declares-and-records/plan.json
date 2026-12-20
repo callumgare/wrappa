@@ -1,27 +1,47 @@
 {
   "app": {"id": "com.example.hello", "name": "Tool 2.1"},
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 5, "in": {"$absent": true}},
+    {"run": 2, "statement": 6, "in": {"$absent": true}},
+    {"run": 3, "statement": 7, "in": {"$absent": true}},
+    {"run": 4, "statement": 1, "in": 3, "result": "2.1"},
+    {"run": 5, "statement": 2, "in": 3},
+    {"run": 6, "statement": 3, "in": 3, "values": ["SharedSupport/tool-2.1/bin"]},
+    {"run": 7, "statement": 4, "in": 3},
+    {"run": 8, "statement": 8, "in": {"$absent": true}, "values": ["SharedSupport/tool-2.1/bin"]},
+    {"run": 9, "statement": 9, "in": {"$absent": true}}
+  ],
+  "statements": [
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "INSTALL-TOOL", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM version --option --default=1.0", "result": "2.1"},
-        {"keyword": "CONST", "when": "planned"},
+      "id": 1,
+      "instruction": "PARAM",
+      "content": [{"text": "PARAM version --option --default=1.0"}]
+    },
+    {"id": 2, "instruction": "CONST"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["mkdir -p ", {"read": "SharedSupport/tool-2.1/bin", "quoted": "none"}]}],
-          "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["INSTALL-TOOL"]}
-        },
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": [{"read": "SharedSupport/tool-2.1/bin", "quoted": "none"}, "/tool --version"]}],
-          "at": {"file": "app.wap", "line": 9, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "display": "RUN mkdir -p ${const.tool-bin}",
+          "at": {"file": "app.wap", "line": 4, "column": 3}
+        }
       ]
-    }
+    },
+    {"id": 4, "instruction": "APP"},
+    {"id": 5, "instruction": "REGISTER"},
+    {"id": 6, "instruction": "APP"},
+    {"id": 7, "instruction": {"keyword": "INSTALL-TOOL", "registered-by": 5}},
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN ${const.tool-bin}/tool --version",
+          "at": {"file": "app.wap", "line": 9, "column": 1}
+        }
+      ]
+    },
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

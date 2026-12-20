@@ -1,24 +1,37 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "IF", "when": "planned"},
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 5"]}],
-          "as": "server",
-          "at": {"file": "app.wap", "line": 3, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "alive": [{"process": "server", "at": {"file": "app.wap", "line": 3, "column": 3}}],
-          "at": {"file": "app.wap", "line": 7, "column": 1}
-        },
-        {"keyword": "STOP", "at": {"file": "app.wap", "line": 8, "column": 1}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 2},
+    {"run": 4, "statement": 5, "alive": [{"process": "server", "run": 3}]},
+    {"run": 5, "statement": 6},
+    {"run": 6, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "START",
+        "content": [
+          {
+            "display": "START /bin/sleep 5 AS server",
+            "at": {"file": "app.wap", "line": 3, "column": 3}
+          }
+        ]
+      },
+      {"id": 4, "instruction": "IF"},
+      {
+        "id": 5,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+      },
+      {
+        "id": 6,
+        "instruction": "STOP",
+        "content": [{"at": {"file": "app.wap", "line": 8, "column": 1}}]
+      },
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - every layer keeps its key's inputs, so a miss is explained: the build logs, in the layers category, which inputs differ, each named (a source by its path), from the layer last used for the same slot",
+    "docs/building/layers.md § \"Build layers\" - every step that runs keeps its key's inputs, so a miss is explained: the build logs, in the layers category, each step that ran because it changed, with the inputs that differ, each named (a source by its path), from the record of the step after the same key",
     "docs/swift-api.md § \"Configuring\" - log is given every entry wrappa logs, each with a category (layers, …) and the message: a layer missed and why"
   ],
-  "about": "When a source changes, the build logs, in the layers category, the miss and the source that differs, by its path.",
+  "about": "When the first step's source changes, the build logs, in the layers category, the miss and the source that differs, by its path: the record after the empty tree's key, which the step still follows.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [

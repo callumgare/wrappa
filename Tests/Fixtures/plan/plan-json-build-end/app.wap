@@ -1,0 +1,6 @@
+APP --default-id=com.example.end
+ON BUILD END
+  RUN echo end
+END
+RUN echo main
+LAUNCH /usr/bin/true

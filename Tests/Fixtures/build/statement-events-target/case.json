@@ -1,10 +1,25 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it, but a STAGE and a step at the top level with a target, skipped there as there's no tree",
-    "docs/swift-api.md § \"The builder's events\" - a TRIGGER's trigger event follows its statement-finished",
-    "docs/execution-model.md § \"With a target\" - the top level runs first, without a tree"
+    "docs/building/planning.md § \"The run order\" - with a target, the top level's statements that have an effect come first, and then the target's stages; a top-level step is left out",
+    "docs/building/planning.md § \"The run order\" - a stage another needs partway through runs in the step that needs it, the step's run numbered before the stage's",
+    "docs/swift-api.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached; by {\"trigger\": <id>}"
   ],
-  "about": "With a target, the top level's statements are reported first, its RUN not at all; a stage's statement stays in that stage when another stage is built in the middle of it; a TRIGGER's trigger follows its own events.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+  "about": "Built with --target game: the top level's statements are reached first, without its step; then the game stage, whose ADD needs the assets stage, built in the ADD's run; then the TRIGGER, reached, then its signal-triggered.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "target": "game",
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
 }

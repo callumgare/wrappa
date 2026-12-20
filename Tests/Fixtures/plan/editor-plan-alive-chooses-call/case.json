@@ -3,7 +3,7 @@
     "docs/extensions/executable-handlers.md § \"Editors\" - it can make the change through a process that's alive, rather than in the file, by calling an instruction; it writes the file itself when nothing is alive, and otherwise calls RUN; the plan shows which it chose",
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - it's given what's alive beside the step, so it can make the change through a process that holds the target",
     "docs/extensions/extension-protocol.md § \"The actions\" - context.alive: the processes started and alive at that step, each its as, its command and by-this-handler",
-    "docs/building/planning.md § \"Its schema\" - an execute step's calls are each a node, fully planned"
+    "docs/building/planning.md § \"A step's run\" - an execute step's calls are each a node, fully planned"
   ],
   "about": "The same editor, asked about two EDITs, is told what's alive at each: with nothing alive it answers an execute step that writes the file itself (no calls); with a started server alive it answers one that calls RUN, and the plan shows the call, fully planned, under the second EDIT.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

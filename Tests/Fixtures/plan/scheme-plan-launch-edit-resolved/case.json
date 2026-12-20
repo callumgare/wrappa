@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for: a path in the app (EDIT's file); a launch's path read from a state, known only when reached, is resolved when it's reached",
-    "docs/building/planning.md § \"Its schema\" - a launch's node whose path is known only when reached has path-schemes, the schemes visible there, newest first, for the launcher to resolve it through"
+    "docs/building/planning.md § \"A launch's nodes\" - a launch's node whose path is known only when reached has path-schemes, the schemes visible there, newest first, for the launcher to resolve it through"
   ],
   "about": "In a launch, EDIT cfg://a.ini is resolved while planning by cfg's --match and --to, to store://saves/a.ini, which makes saves the launch's; EDIT ${state.file}, known only when reached, isn't resolved (its program isn't asked), and its node records the schemes visible there, newest first: prog's program, as the app holds it, with its context, and cfg's --match and --to.",
   "mac": {

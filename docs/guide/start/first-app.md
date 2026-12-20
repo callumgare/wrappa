@@ -93,25 +93,27 @@ Now build the app:
 wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh
 ```
 
-wrappa prints each statement as it goes:
+wrappa shows each step as it runs, then how long it took:
 
 ```text
-build started
-stage (top level) started
-#- [-/1] APP --name="Stay Awake" --default-id=com.example.stay-awake
-#1 [1/1] ADD stay-awake.sh MacOS/stay-awake.sh
-#1 ran 0.0s
-#- [-/1] LAUNCH MacOS/stay-awake.sh
-stage (top level) built
-signing (ad hoc)
-signed (ad hoc)
-installed /Users/you/stay-awake/Stay Awake.app
-build succeeded in 0.2s
+──────────┬─ Building app.wap
+          │
+     0.0s │  ADD stay-awake.sh MacOS/stay-awake.sh
+          │
+     0.1s │  Signed (ad hoc)
+     0.0s │  Moved to ~/"stay-awake/Stay Awake.app"
+          │
+──────────┴─ Built in 0.2s (1 step ran, 0 restored from cache)
 ```
 
-Notice that only `ADD` is numbered: it's the one step that changes the app.
-`APP` and `LAUNCH` are recorded rather than run. wrappa also signed the app,
-so macOS will open it.
+Only `ADD` has a row: it's the one step that changes the app. `APP` and
+`LAUNCH` are worked out before the build starts, rather than run, so they
+aren't shown. `wrappa build -v` shows every statement. wrappa also signed
+the app, so macOS will open it.
+
+Build it again with the same command, and the step's row becomes
+`cached │ 1 step`: nothing it reads has changed, so wrappa restored what it
+made last time instead of running it.
 
 ## Open it
 

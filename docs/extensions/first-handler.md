@@ -191,12 +191,13 @@ wrappa plan app.wap --allow-path tools/write-script
 ```
 
 ```text
-APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour    # app.wap:1
-REGISTER INSTRUCTION write-script tools/write-script    # app.wap:2
-WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"    # app.wap:4
-  › write-script: write MacOS/awake.sh
-LAUNCH MacOS/awake.sh    # app.wap:7
-LAUNCH MacOS/awake.sh    # app.wap:7
+APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour
+REGISTER INSTRUCTION write-script /Users/you/first-handler/awake/tools/write-script
+WRITE-SCRIPT MacOS/awake.sh \
+    "say Staying awake for an hour" \
+    "exec caffeinate -d -i -t 3600"
+  write-script: write MacOS/awake.sh
+LAUNCH MacOS/awake.sh
 needs at least what 1 step writes
 ```
 
@@ -211,21 +212,18 @@ wrappa build app.wap --out "Awake for an Hour.app" --allow-path tools/write-scri
 ```
 
 ```text
-build started
-stage (top level) started
-#- [-/1] APP --name="Awake for an Hour" --default-id=com.example.awake-for-an-hour
-#- [-/1] REGISTER INSTRUCTION write-script tools/write-script
-#1 [1/1] WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"
-#1 ran 0.0s
-#- [-/1] LAUNCH MacOS/awake.sh
-stage (top level) built
-signing (ad hoc)
-signed (ad hoc)
-installed /Users/you/first-handler/awake/Awake for an Hour.app
-build succeeded in 0.2s
+──────────┬─ Building app.wap
+          │
+     0.1s │  WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"
+          │
+     0.1s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"first-handler/awake/Awake for an Hour.app"
+          │
+──────────┴─ Built in 0.4s (1 step ran, 0 restored from cache)
 ```
 
-`WRITE-SCRIPT` is step `#1`. This time its work ran. Look at what it wrote:
+`WRITE-SCRIPT` is the build's one step, and this time its work ran. Look
+at what it wrote:
 
 ```sh
 ls -l "Awake for an Hour.app/Contents/MacOS/"
@@ -266,17 +264,18 @@ cp ../write-script/.build/debug/write-script tools/
 ```
 
 Then build the app again, with the same command as before. Notice that
-step `#1` says `ran` again, though `app.wap` didn't change:
+`WRITE-SCRIPT` ran again, though `app.wap` didn't change: it has a row of
+its own with a time, rather than a `cached` row.
 
 ```text
-#1 [1/1] WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"
-#1 ran 0.0s
+     0.1s │  WRITE-SCRIPT MacOS/awake.sh "say Staying awake for an hour" "exec caffeinate -d -i -t 3600"
 ```
 
 A step's cache key covers its handler's program, so a changed program runs
 the step again
-([When it's built](executable-handlers.md#when-its-built)). Build once more
-without changing anything, and it says `#1 restored` instead. The app's
+([When it's built](executable-handlers.md#when-its-built)). With `-v`, the
+build says so under the step. Build once more without changing anything,
+and its row becomes `cached │ 1 step` instead. The app's
 script now has `set -e` as its second line.
 
 ## What we built

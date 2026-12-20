@@ -1,0 +1,39 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"A different step\" - a deleted step leaves the step after it finding the deleted one's record: the same test says changed, with their texts, when they share one",
+    "docs/building/layers.md § \"Why a step ran\" - new: no earlier build ran a step after the same key before it, though one reached that key"
+  ],
+  "about": "Built three times. Second: RUN echo one deleted, so RUN echo two finds its record, the same instruction, and says its text changed, before and after. Third: a step added at the end, after a key the second build reached: new.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "copy": {
+          "app.wap": "app-step-one-deleted.wap"
+        }
+      }
+    },
+    {
+      "before": {
+        "copy": {
+          "app.wap": "app-step-added.wap"
+        }
+      }
+    }
+  ]
+}

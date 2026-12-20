@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
+    "docs/building/planning.md § \"A launch's nodes\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
     "docs/wrapp/instructions.md § \"The block form\" - it's planned when the app is built: what's known when planned worked out, what's known only when reached left for the app",
-    "docs/building/planning.md § \"Its schema\" - via, the custom instructions it was expanded from"
+    "docs/building/planning.md § \"A launch's nodes\" - via, the custom instructions it was expanded from"
   ],
   "about": "A custom instruction used in a LAUNCH block is expanded into the launch's steps, with via, its PARAM a known value and platform.arch in its body an expression read when reached.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

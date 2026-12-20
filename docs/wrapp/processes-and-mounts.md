@@ -99,8 +99,9 @@ already ended) fails the plan.
 - **A failed step, or a cancelled build**, stops everything alive, newest
   first, each as its command runner says, so nothing is left running.
 - **A process that ends by itself before a `WAIT` or `STOP`** isn't an error
-  when it happens. It's reported at its `WAIT`, which fails as the process
-  did, or its `STOP`, which doesn't.
+  when it happens, though the build reports how it ended then
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  Its `WAIT` fails as the process did, and its `STOP` doesn't.
 
 ## Ending a process early
 
@@ -151,7 +152,9 @@ END
 In a build, a `RUN` is contained: when its command exits, wrappa waits up to ten
 seconds for the rest of what it started to end, then stops what's left, with
 `SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. That wait
-isn't counted against `--timeout`, which is the command's own. A program a `RUN` starts
+is part of the step, which isn't over, nor its time counted, until what it
+started is, but it isn't counted against `--timeout`, which is the
+command's own. A program a `RUN` starts
 that belongs to a started process instead (Wine's own services, started by
 a Wine program but serving the server) is left: the command runner's work
 names it, and it's stopped with that process

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - launch is a block's statements as nodes, and its signals the SIGNALs declared outside the launch that it names, each a planned SIGNAL node",
+    "docs/building/planning.md § \"A launch's nodes\" - a node is a statement in the generic shape every line has: keyword, written, options, arguments, as, body, at with via",
+    "docs/building/planning.md § \"Statements\" - every body is there, run or not: a LAUNCH's"
+  ],
+  "about": "The launch keeps the node form (ON with its RUN in body, the SIGNAL it names with its ON in body) while the same statements are in statements by id, the LAUNCH's body whole, with no run of its own.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

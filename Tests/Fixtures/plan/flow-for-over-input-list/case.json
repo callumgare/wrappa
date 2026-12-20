@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
-    "docs/building/planning.md § \"Its schema\" - a FOR is there as the steps it comes to",
+    "docs/building/planning.md § \"The run order\" - a FOR's body has runs for each round",
     "docs/wrapp/blocks-and-scope.md § \"In a `FOR`\""
   ],
   "about": "A FOR over a list input given for the build is unrolled from the input's value.",

@@ -6,7 +6,7 @@ import WrappaSyntax
 // - docs/wrapp/instructions.md § "The block form"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
-// - docs/building/planning.md § "Its schema"
+// - docs/building/planning.md § "A launch's nodes"
 extension Planning {
   /// A launch's `RUN`, process, signal or `EDIT` node, planned; nil for another keyword.
   mutating func launchProcessOrSignal(_ keyword: Keyword, _ node: BoundStatement) async
@@ -93,7 +93,7 @@ extension Planning {
 
   /// `SIGNAL` in a launch: declared as anywhere, but the launch's own, armed afresh when
   /// the launch reaches it, so not among the plan's `signals`; planned as a node the
-  /// launcher reads (docs/building/planning.md § "Its schema").
+  /// launcher reads (docs/building/planning.md § "A launch's nodes").
   mutating func launchSignal(_ node: BoundStatement) async -> PlannedStatement? {
     let id = declID(node.syntax.location)
     await planSignal(node)
@@ -183,7 +183,7 @@ extension Planning {
       case .named(let name): json["named"] = .string(name)
       }
       return .object(json)
-    // docs/building/planning.md § "Its schema" - a registered watchable's, with its
+    // docs/building/planning.md § "A launch's nodes" - a registered watchable's, with its
     // program as the app holds it.
     case .registered(let registered):
       return [

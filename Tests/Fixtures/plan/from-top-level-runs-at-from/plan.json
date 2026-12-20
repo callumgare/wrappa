@@ -1,62 +1,24 @@
 {
-  "stages": [
-    {
-      "name": "base",
-      "statements": [
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {
-                  "read": "above-from",
-                  "quoted": "none"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "keyword": "SET"
-        }
-      ]
-    },
-    {
-      "name": null,
-      "from": {
-        "stage": "base"
-      },
-      "statements": [
-        {
-          "keyword": "APP",
-          "when": "planned"
-        },
-        {
-          "keyword": "STATE"
-        },
-        {
-          "keyword": "SET"
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {
-                  "read": "base",
-                  "quoted": "none"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "keyword": "LAUNCH",
-          "when": "planned"
-        }
-      ]
-    }
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 3, "in": {"$absent": true}},
+    {"run": 4, "statement": 6, "in": {"$absent": true}, "from": null, "stage": "base"},
+    {"run": 5, "statement": 4, "in": 4, "values": ["above-from"]},
+    {"run": 6, "statement": 5, "in": 4},
+    {"run": 7, "statement": 7, "in": {"$absent": true}, "from": {"stage": "base"}},
+    {"run": 8, "statement": 8, "in": {"$absent": true}, "values": ["base"]},
+    {"run": 9, "statement": 9, "in": {"$absent": true}}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "STATE"},
+    {"id": 3, "instruction": "SET"},
+    {"id": 4, "instruction": "RUN", "content": [{"display": "RUN echo ${state.mode}"}]},
+    {"id": 5, "instruction": "SET"},
+    {"id": 6, "instruction": "STAGE", "bodies": [[4, 5], null]},
+    {"id": 7, "instruction": "FROM"},
+    {"id": 8, "instruction": "RUN", "content": [{"display": "RUN echo ${state.mode}"}]},
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

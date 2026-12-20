@@ -8,8 +8,8 @@ appearing, a line in a log, a process ending. Each time it happens is a
 
 ```text
  what's watched                   signal      each trigger reaches
- TRIGGER phase …            ───▶ phase  ───▶ the build's progress (wrappa build --progress)
- FILE …/notepad++.exe       ───▶ copied ───▶ ON SIGNAL copied, the build's progress
+ TRIGGER phase …            ───▶ phase  ───▶ the build's output (wrappa build)
+ FILE …/notepad++.exe       ───▶ copied ───▶ ON SIGNAL copied, the build's output
  STALLED …/drive_c --for=10m ──▶ stuck  ───▶ RUN --fail-when=stuck
 ```
 
@@ -44,15 +44,24 @@ ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc
 LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 --auto-detect
 ```
 
-`wrappa build --progress plain` prints each trigger with its data, and
-`--progress json` gives each as an event of kind `trigger`
-([Progress](../../cli.md#progress)). An app that builds with wrappa's
+`wrappa build -v` shows each `TRIGGER` with the trigger it made, and its
+data, under it:
+
+```text
+          │  TRIGGER phase --name=engine
+          │    ├ phase signal triggered (name = "engine")
+          │    ╰─
+```
+
+`--reporter json` gives each trigger as an event of kind
+`signal-triggered` ([Progress](../../cli.md#progress)). An app that builds with wrappa's
 Swift library reads the same events, so it can show a progress bar
 ([The builder's events](../../swift-api.md#the-builders-events)).
 
 No step reads a signal, so adding a `TRIGGER` never makes a cached layer
-stale. When a layer is restored, its `TRIGGER`s are reported again, so you
-hear the same phases whether the steps ran or not.
+stale. When a layer is restored, its `TRIGGER`s are reported again, so a
+program following the build hears the same phases whether the steps ran or
+not.
 
 ## Watching what happens
 

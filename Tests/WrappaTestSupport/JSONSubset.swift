@@ -9,6 +9,8 @@
 /// - `{"$matches": "<regex>"}` matches a string the regex finds a match in.
 /// - `{"$any": true}` matches any value, as long as it's there.
 /// - `{"$not": null}` matches any value but `null`, as long as it's there.
+/// - `{"$includes": [ … ]}` matches an array with an element matching each, in that order,
+///   with any others between them.
 public enum JSONSubset {
   /// The first difference found, or `nil` when `actual` matches.
   public static func difference(expected: JSONValue, actual: JSONValue) -> Difference? {
@@ -88,6 +90,21 @@ public enum JSONSubset {
       }
       return text.contains(regex)
         ? nil : Difference(path: path, reason: "expected a match of /\(pattern)/, found \(actual)")
+    }
+    if case .object(let object) = expected, object.count == 1,
+      case .array(let included)? = object["$includes"]
+    {
+      guard case .array(let elements) = actual else {
+        return Difference(path: path, reason: "expected an array, found \(actual)")
+      }
+      var next = 0
+      for element in elements where next < included.count {
+        if compare(included[next], element, path: path) == nil { next += 1 }
+      }
+      return next == included.count
+        ? nil
+        : Difference(
+          path: "\(path)", reason: "no element, after those before it, matches \(included[next])")
     }
     switch (expected, actual) {
     case (.object(let expectedObject), .object(let actualObject)):

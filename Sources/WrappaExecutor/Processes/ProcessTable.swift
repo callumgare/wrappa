@@ -20,11 +20,18 @@ package final class StartedProcess: Sendable {
   let onWarning: @Sendable (String) -> Void
   /// Lets go of what it held while alive: the locks of the stores it could write.
   let onEnd: @Sendable () async -> Void
+  /// Told once how it ended, when it ends: by itself, or stopped
+  /// (docs/swift-api.md § "The builder's events" - process-ended).
+  let onEnded: @Sendable (ProcessEnding) -> Void
+  private let started = Date()
+  /// Whether its end has been told, and whether wrappa is stopping it.
+  private let endState = Mutex((told: false, stopping: false))
 
   init(
     name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
-    onEnd: @escaping @Sendable () async -> Void = {}
+    onEnd: @escaping @Sendable () async -> Void = {},
+    onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
     self.name = name
     self.origin = nil
@@ -35,6 +42,26 @@ package final class StartedProcess: Sendable {
     self.temporary = temporary
     self.onWarning = onWarning
     self.onEnd = onEnd
+    self.onEnded = onEnded
+    // Its end is told as it happens, when it ends by itself.
+    Task { [self] in
+      let status = await process.exit()
+      tellEnded(status: status, signal: process.endingSignal)
+    }
+  }
+
+  /// Tells its end, once: stopped when wrappa was stopping it.
+  private func tellEnded(status: Int32, signal: Int32?) {
+    let stopped: Bool? = endState.withLock { state in
+      guard !state.told else { return nil }
+      state.told = true
+      return state.stopping
+    }
+    guard let stopped else { return }
+    onEnded(
+      ProcessEnding(
+        stopped: stopped, status: status, signal: signal,
+        duration: Date().timeIntervalSince(started)))
   }
 
   /// Where its `START` was planned, for a command runner's: what's alive beside a later
@@ -45,8 +72,10 @@ package final class StartedProcess: Sendable {
   package init(
     name: String?, stage: Int, runner: RunnerProcess, origin: String? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
-    onEnd: @escaping @Sendable () async -> Void = {}
+    onEnd: @escaping @Sendable () async -> Void = {},
+    onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
+    self.onEnded = onEnded
     self.origin = origin
     self.name = name
     self.stage = stage
@@ -56,6 +85,13 @@ package final class StartedProcess: Sendable {
     self.temporary = nil
     self.onWarning = onWarning
     self.onEnd = onEnd
+    // Its end is told as it happens, when it ends by itself: once its work has ended and
+    // its program with it (docs/swift-api.md § "The builder's events" - process-ended).
+    Task { [self] in
+      let status = await runner.wait()
+      while runner.isAlive { await pause(0.1) }
+      tellEnded(status: status, signal: nil)
+    }
   }
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
@@ -65,10 +101,16 @@ package final class StartedProcess: Sendable {
   @discardableResult
   package func stop() async -> Int32 {
     guard let process, let container else {
+      // One that has ended by itself ended so; one still running is stopped.
+      if runner?.exitStatus == nil { endState.withLock { $0.stopping = true } }
       let status = await runner?.stop() ?? 0
+      tellEnded(status: status, signal: nil)
       await finish()
       return status
     }
+    // docs/swift-api.md § "The builder's events" - one that has ended by itself ended so;
+    // one still running is stopped.
+    if process.exitStatus == nil { endState.withLock { $0.stopping = true } }
     process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
     let deadline = Date().addingTimeInterval(Container.grace)
@@ -79,6 +121,7 @@ package final class StartedProcess: Sendable {
     process.signalGroup(SIGKILL)
     report(await container.kill())
     let status = await process.exit()
+    tellEnded(status: status, signal: process.endingSignal)
     await finish()
     return status
   }
@@ -88,11 +131,13 @@ package final class StartedProcess: Sendable {
   package func wait() async -> Int32 {
     guard let process, let container else {
       let status = await runner?.wait() ?? 0
+      tellEnded(status: status, signal: nil)
       await runner?.end(gracefully: true)
       await finish()
       return status
     }
     let status = await process.exit()
+    tellEnded(status: status, signal: process.endingSignal)
     report(await container.settle())
     await finish()
     return status
@@ -100,6 +145,8 @@ package final class StartedProcess: Sendable {
 
   /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
   package func end() {
+    endState.withLock { $0.stopping = true }
+    if process == nil { tellEnded(status: 0, signal: nil) }
     if let process, let container { ProgramRunner.end(process, container) }
     if let runner { Task { await runner.end(gracefully: false) } }
   }
@@ -115,6 +162,19 @@ package final class StartedProcess: Sendable {
     if let temporary { try? FileManager.default.removeItem(at: temporary) }
     await onEnd()
   }
+}
+
+/// How a started process ended (docs/swift-api.md § "The builder's events" -
+/// process-ended).
+package struct ProcessEnding: Sendable {
+  /// Whether wrappa stopped it: a `STOP`, or its stage's or the build's end.
+  package var stopped: Bool
+  /// Its exit status, or 128 plus the signal that ended it.
+  package var status: Int32
+  /// The signal that ended it, if one did.
+  package var signal: Int32?
+  /// How long it ran, in seconds.
+  package var duration: Double
 }
 
 /// The order things came alive in a build, its processes and its mounts alike, so what's

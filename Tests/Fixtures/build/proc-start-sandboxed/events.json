@@ -1,14 +1,5 @@
 [
-  {
-    "$inOrder": [
-      {
-        "kind": "output",
-        "source": {
-          "process": "toucher"
-        },
-        "stream": "stderr",
-        "line": "touch: /Users/Shared/wrappa-fixture-start-escape: Operation not permitted"
-      }
-    ]
-  }
+  {"$inOrder": [
+    {"kind": "output", "stream": "stderr", "line": "touch: /Users/Shared/wrappa-fixture-start-escape: Operation not permitted", "process": "toucher"}
+  ]}
 ]

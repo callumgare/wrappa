@@ -1,0 +1,6 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "unchanged": false},
+    {"kind": "statement-reached", "run": 3, "unchanged": false, "cache-miss-reason": {"kind": "from", "folder": {"$matches": "/layer-why-from-folder/previous$"}}}
+  ]}
+]

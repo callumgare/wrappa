@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import WrappaCoreInstructions
+import WrappaRuntime
 
 /// The download cache: files pinned by their SHA-256, kept by it, shared by every account
 /// where it can be (docs/building/caching.md § "The download cache").
@@ -192,12 +193,21 @@ package struct DownloadCache: Sendable {
   }
 
   /// Holds a hash's lock in a root until it's released, waiting while another holds it,
-  /// for `lockTimeout` at most.
-  package func lock(_ checksum: Checksum, in root: URL) async throws -> HeldLock {
+  /// for `lockTimeout` at most. Taken, it writes `holder` into the lock's file, as a
+  /// store's lock does, unless the file can only be read (another account's); refused, it
+  /// tells `onWaiting` once who holds it, as the file records it, naming a holder only
+  /// while its process is running.
+  /// docs/building/caching.md § "The download cache" - the build holding that lock writes
+  /// its holder into the lock's file
+  package func lock(
+    _ checksum: Checksum, in root: URL, holder: LockHolder? = nil,
+    onWaiting: @escaping @Sendable (LockHolder?) -> Void = { _ in }
+  ) async throws -> HeldLock {
     let path = root.appending(path: ".locks/\(checksum.sha256)").path(percentEncoded: false)
     // Never through a link: one planted in `.locks` mustn't have a file elsewhere made or
     // its mode changed.
     var descriptor = open(path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o644)
+    let writable = descriptor >= 0
     if descriptor < 0 && errno != ELOOP {
       // Another account's lock file: it's opened read-only to take the lock.
       descriptor = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
@@ -214,6 +224,10 @@ package struct DownloadCache: Sendable {
     // Readable by every account, so theirs can take it; only the owner may say so.
     if info.st_uid == geteuid() { fchmod(descriptor, 0o644) }
     let deadline = ContinuousClock.now + lockTimeout
+    var told = false
+    // A holder writes itself into the file just after it takes the lock, so a waiter that
+    // finds none reads it again a few times before it tells without one.
+    var unnamed = 0
     while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
       guard errno == EWOULDBLOCK || errno == EINTR else {
         close(descriptor)
@@ -225,6 +239,14 @@ package struct DownloadCache: Sendable {
           "another build has been downloading \(checksum) for over \(lockTimeout.components.seconds / 60) minutes (it holds \(path)): gave up waiting for it"
         )
       }
+      if !told {
+        let holder = Self.runningHolder(descriptor)
+        if holder != nil || unnamed >= Self.holderReads {
+          told = true
+          onWaiting(holder)
+        }
+        unnamed += 1
+      }
       do {
         try await Task.sleep(for: .milliseconds(100))
       } catch {
@@ -232,7 +254,22 @@ package struct DownloadCache: Sendable {
         throw error
       }
     }
+    if writable, let holder {
+      StoreLock.write(holder: holder, to: descriptor)
+      return HeldLock(descriptor: descriptor, wroteHolder: true)
+    }
     return HeldLock(descriptor: descriptor)
+  }
+
+  /// How many times a waiter reads a lock's file for its holder, 100 ms apart, before it
+  /// tells its wait without one.
+  static let holderReads = 3
+
+  /// The holder a lock's file records, while its process is running; nil otherwise.
+  static func runningHolder(_ descriptor: Int32) -> LockHolder? {
+    guard let holder = StoreLock.readHolder(descriptor) else { return nil }
+    if kill(holder.pid, 0) != 0 && errno == ESRCH { return nil }
+    return holder
   }
 
   /// A new partial file's name in a root.
@@ -282,12 +319,16 @@ enum SharedFolders {
 /// A hash's lock, held until released.
 package final class HeldLock: Sendable {
   let descriptor: Int32
+  /// Whether it wrote its holder, which it empties as it lets go.
+  let wroteHolder: Bool
 
-  init(descriptor: Int32) {
+  init(descriptor: Int32, wroteHolder: Bool = false) {
     self.descriptor = descriptor
+    self.wroteHolder = wroteHolder
   }
 
   deinit {
+    if wroteHolder { ftruncate(descriptor, 0) }
     flock(descriptor, LOCK_UN)
     close(descriptor)
   }

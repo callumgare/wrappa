@@ -1,0 +1,9 @@
+APP --default-id=com.example.unchanged
+INPUT edition --default=cd
+RUN mkdir Resources
+CONST label = "${input.edition}"
+MOUNT type=bind,source=assets,target=assets AS assets
+CONST after = "y"
+RUN cp assets/a.txt Resources/a.txt
+UNMOUNT assets
+LAUNCH /usr/bin/true

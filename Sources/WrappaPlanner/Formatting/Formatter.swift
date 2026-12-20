@@ -114,6 +114,11 @@ struct FormatWriter {
   let custom: [String: CustomInstruction]
   var notes: [Problem] = []
   var output: [String] = []
+  /// Whether each node's chunks are kept as `displays`, with its paths' spans from
+  /// `pathWords` (docs/building/planning.md § "Content and spans").
+  var recordsDisplays = false
+  var pathWords: [SourceLocation: [PathWord]] = [:]
+  var displays: [SourceLocation: [DisplayChunk]] = [:]
 
   init(tree: SyntaxTree, signatures: Signatures, instructions: [String: CustomInstruction] = [:]) {
     self.tree = tree
@@ -256,12 +261,13 @@ struct FormatWriter {
   mutating func render(_ node: Node, indent: Int, context: [String]) {
     guard isPlaced(node) else {
       keepAsWritten(node)
+      if recordsDisplays { displays[node.location] = [keptDisplay(node)] }
       return
     }
     let shape = self.shape(of: node, in: context)
     let plan = LinePlan(
       keyword: node.keywordWords, rest: shape.rest, wordsBeforeRest: shape.wordsBeforeRest)
-    writeLine(rows: node.lineRange, indent: indent, plan: plan)
+    writeLine(rows: node.lineRange, indent: indent, plan: plan, node: node, paths: true)
     guard let body = node.body else { return }
     let inner = context + [node.keyword.uppercased()]
     var start = node.lineRange.upperBound
@@ -271,13 +277,15 @@ struct FormatWriter {
       let words = branch.keyword.split(separator: " ").map { $0.uppercased() }
       writeLine(
         rows: branch.lineRange, indent: indent,
-        plan: LinePlan(keyword: words, rest: branch.expression == nil ? .words : .expression))
+        plan: LinePlan(keyword: words, rest: branch.expression == nil ? .words : .expression),
+        node: node)
       start = branch.lineRange.upperBound
       children = branch.body
     }
     guard let end = node.endLocation, node.branches.last?.location != end else { return }
     writeBody(rows: start..<(end.line - 1), nodes: children, indent, inner)
-    writeLine(rows: end.line...end.line, indent: indent, plan: LinePlan(keyword: ["END"]))
+    writeLine(
+      rows: end.line...end.line, indent: indent, plan: LinePlan(keyword: ["END"]), node: node)
   }
 
   /// A body's lines, two spaces in from the line that opens it, with no blank line at
@@ -291,11 +299,18 @@ struct FormatWriter {
     render(body, indent: indent + 2, context: context)
   }
 
-  mutating func writeLine(rows: ClosedRange<Int>, indent: Int, plan: LinePlan) {
+  /// Writes one of a node's chunks, and keeps it as its display when they're recorded.
+  mutating func writeLine(
+    rows: ClosedRange<Int>, indent: Int, plan: LinePlan, node: Node? = nil, paths: Bool = false
+  ) {
     var writer = LineWriter(lines: lines, plan: plan, indent: indent, firstRow: rows.lowerBound - 1)
     for row in rows { writer.write(row: row - 1) }
     writer.finish()
     output += writer.output
+    if recordsDisplays, let node {
+      let chunk = displayChunk(writer, paths: paths ? pathWords[node.location] ?? [] : [])
+      displays[node.location, default: []].append(chunk)
+    }
   }
 
   /// Whether fmt knows the line's signature: a keyword of the language, or an
@@ -373,17 +388,4 @@ struct FormatWriter {
       for branch in node.branches { writeAS(in: branch.body, context: inner) }
     }
   }
-}
-
-func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
-
-/// Text without the blanks ending it.
-func trimmedEnd<C: BidirectionalCollection>(_ characters: C) -> String
-where C.Element == Unicode.Scalar {
-  String(scalars: characters.reversed().drop(while: \.isBlank).reversed())
-}
-
-extension Unicode.Scalar {
-  /// A space or a tab, which split words.
-  var isBlank: Bool { self == " " || self == "\t" }
 }

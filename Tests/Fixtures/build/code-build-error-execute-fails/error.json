@@ -1,9 +1,10 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 3
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 3
   },
   "message-contains": [
     "fonts.table has no entry for \"times\""

@@ -125,8 +125,11 @@ the [Swift API](../swift-api.md)) can follow it as it runs
 ([execution-model.md § "Following a build"](../execution-model.md#following-a-build)).
 
 The builder reports what it's doing as it happens, in one stream with the
-build's triggers: what `wrappa build --progress json` prints and a caller
-of the Swift API reads. The events and their JSON are in
+build's triggers: what `wrappa build --reporter json` prints and a caller
+of the Swift API reads. Each trigger is a `signal-triggered` event, with
+its data, the run it happened in, and what caused it (`by`): a `TRIGGER`,
+an `ON` that heard another trigger or a state's change and the `TRIGGER`
+in its body, a watcher, or a code instruction's handler. The events and their JSON are in
 [swift-api.md § "The builder's events"](../swift-api.md#the-builders-events).
 
 ### Its signals
@@ -150,7 +153,8 @@ of the Swift API reads. The events and their JSON are in
   `ON SIGNAL`'s body triggers on hearing a lasting trigger is reported
   right after the trigger it heard. It's *lasting*: when a layer is
   restored, the lasting triggers of the steps it covers are reported again,
-  in order, from the plan being built, not from the layer. So a caller
+  in order, from the plan being built, not from the layer, each marked
+  `replayed`, as is what an `ON` triggers on hearing one. So a caller
   hears the same whether the build ran or was restored, and hears the data
   the `.wap` file gives in this build even when it has changed since the
   layer was made ([building/layers.md](../building/layers.md)).

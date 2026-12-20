@@ -1,33 +1,7 @@
 [
-  {
-    "$inOrder": [
-      {
-        "kind": "statement-finished",
-        "statement": {
-          "stage": "base",
-          "position": 1
-        },
-        "outcome": "restored"
-      },
-      {
-        "kind": "statement-finished",
-        "statement": {
-          "stage": null,
-          "position": 1,
-          "at": {
-            "line": 7
-          }
-        },
-        "outcome": "restored"
-      }
-    ],
-    "$only": {
-      "kind": "statement-finished",
-      "statement": {
-        "number": {
-          "$not": null
-        }
-      }
-    }
-  }
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 3, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 2},
+    {"kind": "statement-ended", "run": 6, "outcome": "restored"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

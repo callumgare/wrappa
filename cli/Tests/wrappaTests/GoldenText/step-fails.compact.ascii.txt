@@ -1,0 +1,21 @@
+----------+- Building app.wap
+          |  Target game
+          |  Input  edition = "cd"
+          |
+   cached |  scummvm > 1 step
+     6.2s |  game > ADD --checksum=sha256:53209b94...4593 --unpack "https://d...
+     0.1s |  game > ADD icon.icns Resources/icon.icns
+     0.1s |  game > ADD patches/subtitles.diff Resources/patches/
+     1.4s |  game > RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subt...
+     0.1s |  game > ADD patches/music-fix.diff Resources/patches/
+     1.4s |  game > RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/musi...
+     0.1s |  game > ADD patches/widescreen.diff Resources/patches/
+   failed |  game > RUN patch -d Resources/bass-cd-1.2 -p1 \
+          |    | -i ../patches/${const.patch}.diff
+          |    |               ^ "widescreen"
+          |    | patching file sky.dnr
+          |    | Hunk #1 FAILED at 214.
+          |    | 1 out of 1 hunk FAILED -- saving rejects to file sky.dnr.rej
+          |    -- Exited with status 1
+          |
+----------+- Failed after 11.9s (7 steps ran, 1 restored from cache, 1 failed)

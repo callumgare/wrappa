@@ -1,17 +1,19 @@
 [
   {"$inOrder": [
-    {"kind": "stage-started", "stage": "base"},
-    {"kind": "statement-finished", "statement": {"number": 1, "stage": "base", "position": 1, "of": 1}, "outcome": "restored"},
-    {"kind": "stage-finished", "stage": "base", "outcome": "restored"},
-    {"kind": "stage-started", "stage": "game"}
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "statement-ended", "run": 3, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 2, "outcome": "restored"},
+    {"kind": "statement-reached", "run": 4, "ends": true}
   ]},
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"number": 1, "stage": "base", "position": 1}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"number": 2, "stage": "game", "position": 1}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"number": 3, "stage": "game", "position": 2}, "outcome": "ran"}
-  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}},
+    {"kind": "statement-ended", "run": 3, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 2},
+    {"kind": "statement-ended", "run": 5, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 4}
+  ], "$only": {"kind": "statement-ended"}},
   {"$inOrder": [
-    {"kind": "stage-finished", "stage": "base", "outcome": "restored"},
-    {"kind": "stage-finished", "stage": "game", "outcome": "built"}
-  ], "$only": {"kind": "stage-finished"}}
+    {"kind": "statement-ended", "run": 2, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"}
+  ]}
 ]

@@ -1,6 +1,8 @@
 import Foundation
+import Synchronization
 import WrappaCoreInstructions
 import WrappaExtensionKit
+import WrappaRuntime
 
 /// Downloads for a build's steps: `ADD` of an `http` or `https` URL.
 /// docs/wrapp/instructions.md § "ADD"
@@ -27,6 +29,20 @@ package struct Downloader: Sendable {
   /// wrappa's, as a URL's is: checked, and kept in the download cache
   /// (docs/extensions/extension-points.md § "Downloading").
   package var handlers: [String: @Sendable (URL) async throws -> Void] = [:]
+  /// Who holds a download's lock while this downloads it, written in the lock's file.
+  /// docs/building/caching.md § "The download cache"
+  package var holder: LockHolder?
+  /// A download's lock another holds, waited for: its checksum and holder, as its file
+  /// records it.
+  package var onLockWaiting: @Sendable (Checksum, LockHolder?) -> Void = { _, _ in }
+  /// The lock waited for is taken.
+  package var onLockTaken: @Sendable (Checksum) -> Void = { _ in }
+  /// The wait for the lock ended without it: `timed-out` or `cancelled`.
+  package var onLockGivenUp: @Sendable (Checksum, String) -> Void = { _, _ in }
+  /// A download starts: the first URL it tries.
+  package var onStarted: @Sendable (String) -> Void = { _ in }
+  /// It ends, however it ends.
+  package var onFinished: @Sendable (DownloadReport) -> Void = { _ in }
 
   package init(
     cache: DownloadCache, providers: [@Sendable (Checksum) async throws -> URL?] = [],
@@ -80,6 +96,43 @@ package struct Downloader: Sendable {
     _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL,
     headers: [String: String] = [:]
   ) async throws -> Checksum {
+    // docs/swift-api.md § "Every start has its finish" - a download that starts ends,
+    // succeeded, failed or cancelled.
+    let started = Date()
+    onStarted(url)
+    let tried = TriedURL(url)
+    do {
+      let (got, fromCache) = try await obtain(
+        url, checksum: checksum, mirrors: mirrors, to: target, scratch: scratch,
+        headers: headers, tried: tried)
+      let size = (try? target.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey]))
+        .flatMap { $0.isDirectory == true ? nil : $0.fileSize }
+      onFinished(
+        DownloadReport(
+          url: tried.url, outcome: .succeeded, size: size.map(Int64.init),
+          duration: Date().timeIntervalSince(started), fromCache: fromCache))
+      return got
+    } catch let failed as DownloadFailed {
+      onFinished(
+        DownloadReport(
+          url: failed.failures.last?.url ?? tried.url, outcome: .failed,
+          duration: Date().timeIntervalSince(started), fromCache: false, error: failed))
+      throw failed
+    } catch {
+      onFinished(
+        DownloadReport(
+          url: tried.url, outcome: error is CancellationError ? .cancelled : .failed,
+          duration: Date().timeIntervalSince(started), fromCache: false, error: error))
+      throw error
+    }
+  }
+
+  /// What `download` does, and whether the file came from the download cache (or a
+  /// provider).
+  private func obtain(
+    _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL,
+    headers: [String: String], tried: TriedURL
+  ) async throws -> (Checksum, fromCache: Bool) {
     let manager = FileManager.default
     try manager.createDirectory(
       at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -95,26 +148,27 @@ package struct Downloader: Sendable {
       try manager.moveItem(at: partial, to: target)
       // docs/extensions/extension-points.md § "Downloading" - a handler's download may be
       // a folder, checked by its folder checksum.
-      if Self.isFolder(target) { return try NAR.checksum(of: target) }
+      if Self.isFolder(target) { return (try NAR.checksum(of: target), false) }
       chmod(target.path(percentEncoded: false), 0o644)
-      return try Checksum.ofFile(target)
+      return (try Checksum.ofFile(target), false)
     }
     if let file = try await cached(checksum, scratch: scratch) {
       try place(file, at: target)
-      return checksum
+      return (checksum, true)
     }
     guard let root = cache.writableRoot(for: checksum) else {
       throw CacheError("no download cache folder can be written")
     }
-    let held = try await cache.lock(checksum, in: root)
+    let held = try await lock(checksum, in: root)
     defer { withExtendedLifetime(held) {} }
     // Another build may have put it there while this one waited for the lock.
     if let file = try cache.find(checksum, scratch: scratch) {
       try place(file, at: target)
-      return checksum
+      return (checksum, true)
     }
     var failures: [DownloadFailed.Failure] = []
     for candidate in [url] + mirrors {
+      tried.url = candidate
       let partial = cache.partial(checksum, in: root)
       do {
         try await fetch(
@@ -134,7 +188,7 @@ package struct Downloader: Sendable {
             continue
           }
           try manager.moveItem(at: partial, to: target)
-          return checksum
+          return (checksum, false)
         }
         let got = try Checksum.ofFile(partial)
         guard got == checksum else {
@@ -152,7 +206,7 @@ package struct Downloader: Sendable {
           defer { try? manager.removeItem(at: partial) }
           try place(partial, at: target)
         }
-        return checksum
+        return (checksum, false)
       } catch let failure as FetchFailure {
         try? manager.removeItem(at: partial)
         failures.append(.init(url: candidate, reason: failure.reason))
@@ -162,6 +216,26 @@ package struct Downloader: Sendable {
       }
     }
     throw DownloadFailed(failures: failures)
+  }
+
+  /// A hash's lock, its wait reported: waiting, then taken or given up.
+  /// docs/swift-api.md § "Locks"
+  private func lock(_ checksum: Checksum, in root: URL) async throws -> HeldLock {
+    let waited = Mutex(false)
+    let onLockWaiting = self.onLockWaiting
+    do {
+      let held = try await cache.lock(checksum, in: root, holder: holder) { holder in
+        waited.withLock { $0 = true }
+        onLockWaiting(checksum, holder)
+      }
+      if waited.withLock({ $0 }) { onLockTaken(checksum) }
+      return held
+    } catch {
+      if waited.withLock({ $0 }) {
+        onLockGivenUp(checksum, error is CancellationError ? "cancelled" : "timed-out")
+      }
+      throw error
+    }
   }
 
   /// Whether what's at a path is a folder, its own (not a link to one).
@@ -271,31 +345,15 @@ struct FetchFailure: Error {
   var reason: String
 }
 
-/// Every URL of a download failed (docs/swift-api.md § "Failing" - `download-failed`).
-package struct DownloadFailed: Error, Sendable, CustomStringConvertible {
-  package struct Failure: Sendable, Hashable {
-    package var url: String
-    package var reason: String
-    /// Its reason as a handler is told it, where that's less: a checksum's mismatch
-    /// without the hash found.
-    package var answered: String?
+/// The URL a download is trying now.
+final class TriedURL: @unchecked Sendable {
+  private let lock = NSLock()
+  private var current: String
 
-    package init(url: String, reason: String, answered: String? = nil) {
-      (self.url, self.reason, self.answered) = (url, reason, answered)
-    }
-  }
+  init(_ url: String) { current = url }
 
-  package var failures: [Failure]
-
-  package var description: String {
-    "the download failed: "
-      + failures.map { "\($0.url): \($0.reason)" }.joined(separator: "; ")
-  }
-}
-
-extension DownloadFailed: AnsweredToHandler {
-  package var forHandler: String {
-    "the download failed: "
-      + failures.map { "\($0.url): \($0.answered ?? $0.reason)" }.joined(separator: "; ")
+  var url: String {
+    get { lock.withLock { current } }
+    set { lock.withLock { current = newValue } }
   }
 }

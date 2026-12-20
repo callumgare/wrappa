@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block, with --match, handles the commands its --match matches itself; it's given ${handler.command} and ${handler.rest}, what follows the match; its steps take the RUN's place, as a custom instruction's body does, each a step of its own",
     "docs/extensions/extension-points.md § \"Its options\" - a block declares them with PARAM … --option, read as ${param.<name>}, its default when not given",
-    "docs/building/planning.md § \"Its schema\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
+    "docs/building/planning.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - it's asked while planning, so the plan shows what runs: RUN python3 … # rewritten by python:3, RUN wine … # run by wine:2, naming the file and line that registered it"
   ],
   "about": "A block runner handles each wine command itself: the plan keeps each RUN, naming the block (app.wap:1, no handler) and its two steps, which read the option given (640x480) or its default (native), and what follows the match.",

@@ -1,0 +1,11 @@
+APP --default-id=com.example.why
+STAGE assets
+  RUN mkdir Resources
+  RUN echo hi > Resources/hi.txt
+END
+STAGE game
+  RUN mkdir Resources
+  ADD stage://assets/Resources/hi.txt Resources/assets-hi.txt
+  RUN echo hi > Resources/hi.txt
+  LAUNCH /usr/bin/true
+END

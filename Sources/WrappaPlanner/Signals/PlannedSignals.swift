@@ -39,17 +39,29 @@ public struct PlannedTrigger: Sendable, Hashable {
   /// The number of the last step the build starts before it's reported, `0` before the
   /// first: a `TRIGGER` isn't counted among the steps.
   public var afterStep: Int
+  /// The run of the last step the build starts before it's reported, nil before the first
+  /// (docs/building/planning.md § "Its schema" - `after-step`).
+  package var afterStepRun: Int?
   /// Where the `TRIGGER` that makes it is written.
   public var at: SourceLocation
   /// The custom instructions it was expanded from, outermost first.
   public var via: [String] = []
   /// The signal's declaration.
   package var key: String
+  /// For one an `ON` triggers on hearing another, where the `ON` is written
+  /// (docs/swift-api.md § "Triggers" - by).
+  package var on: SourceLocation?
+  /// The run it happens in: the `TRIGGER`'s, or, for one an `ON` makes, the run of what
+  /// the `ON` heard (docs/swift-api.md § "Triggers" - run).
+  package var run: Int?
 
   var json: JSONValue {
     var at = at.json.objectValue ?? [:]
     at["via"] = .array(via.map(JSONValue.string))
-    return ["data": data, "after-step": .number(Double(afterStep)), "at": .object(at)]
+    return [
+      "data": data, "after-step": afterStepRun.map { .number(Double($0)) } ?? .null,
+      "at": .object(at),
+    ]
   }
 }
 
@@ -198,14 +210,6 @@ package struct IfDecision: Sendable, Hashable {
   package var statement: PlannedStatement
   package var branches: Int
   package var lastIsElse: Bool
-
-  /// Its statement, with the branch taken, or none.
-  package func decided(taken: Int?) -> PlannedStatement {
-    var statement = statement
-    statement.decided = PlannedStatement.ifDecided(
-      taken: taken, branches: branches, lastIsElse: lastIsElse)
-    return statement
-  }
 }
 
 /// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's

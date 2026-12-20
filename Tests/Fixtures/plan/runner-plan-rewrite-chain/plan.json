@@ -1,19 +1,22 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["/bin/echo tools/convert.py"]}],
-          "rewritten-by": ["app.wap:2", "app.wap:1"],
-          "programs": []
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 4,
+      "statement": 4,
+      "command": {"command": ["/bin/echo tools/convert.py"]},
+      "rewritten-by": ["app.wap:2", "app.wap:1"],
+      "programs": []
+    },
+    {"run": 5, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "LAUNCH"}
   ]
 }

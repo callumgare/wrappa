@@ -1,1 +1,6 @@
-[{"$inOrder": [{"kind": "trigger", "signal": "ticked", "data": {"tick": 1}}, {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 8}}, "outcome": "ran"}]}]
+[
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "ticked", "data": {"tick": 1}},
+    {"kind": "statement-ended", "run": 16, "outcome": "ran"}
+  ]}
+]

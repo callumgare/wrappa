@@ -6,7 +6,7 @@ import WrappaValues
 // known when planned worked out, what's known only when reached kept as an expression,
 // every value tagged; its `IF`s, loops and `TRY`s kept; custom instructions expanded.
 // - docs/wrapp/instructions.md § "The block form"
-// - docs/building/planning.md § "Its schema"
+// - docs/building/planning.md § "A launch's nodes"
 // - docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"
 extension Planning {
   /// A `LAUNCH` reached, a block or one program: the launch, the last reached winning,
@@ -112,7 +112,7 @@ extension Planning {
   }
 
   mutating func launchNode(_ node: BoundStatement) async -> [PlannedStatement] {
-    // docs/building/planning.md § "Its schema" - a launch's statements run when the app
+    // docs/building/planning.md § "A launch's nodes" - a launch's statements run when the app
     // is opened.
     var made = await launchNodeMade(node)
     for index in made.indices { made[index].when = .launch }
@@ -138,7 +138,7 @@ extension Planning {
       return await launchUse(node, name: name)
     case .keyword(let keyword):
       guard takenInLaunch(keyword) else { return [] }
-      // docs/building/planning.md § "Its schema" - a launch's statements have written.
+      // docs/building/planning.md § "A launch's nodes" - a launch's statements have written.
       var made = await launchKeyword(keyword, node)
       for index in made.indices
       where made[index].written == nil && made[index].at == syntax.location {
@@ -226,7 +226,7 @@ extension Planning {
   /// A value given for a kind, tagged: one known only when reached, of a kind that holds a
   /// path, with the folder of the file whose line gives it, which the launcher resolves its
   /// paths against once it's worked out, as the planner would have
-  /// (docs/building/planning.md § "Its schema" - `folder`).
+  /// (docs/building/planning.md § "A launch's nodes" - `folder`).
   func tagged(_ value: Evaluated, kind: Schema?) -> JSONValue? {
     guard case .reached(let expression) = value, let kind, Self.holdsPath(kind) else {
       return tagged(value)

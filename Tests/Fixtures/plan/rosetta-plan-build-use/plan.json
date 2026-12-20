@@ -1,35 +1,47 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3, "values": ["./Handlers/"]},
+    {"run": 4, "statement": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "ROSETTA::REQUIRE",
-          "handler": {
-            "core": "rosetta",
-            "path": "./Handlers/",
-            "revision": {"$matches": "^[0-9a-f]{16}$"},
-            "program": {"$absent": true},
-            "sha256": {"$absent": true}
-          },
-          "statements": [
-            {
-              "execute": {"$any": true},
-              "label": "require Rosetta",
-              "needs": {"fs-access": [{"program": "/usr/bin/arch"}, {"program": "/usr/bin/true"}]},
-              "calls": [],
-              "process": false,
-              "key": {"$any": true}
-            }
-          ],
-          "at": {"file": "app.wap", "line": 3}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 5,
+      "statement": 5,
+      "handler": {
+        "core": "rosetta",
+        "path": "./Handlers/",
+        "revision": {"$matches": "^[0-9a-f]{16}$"},
+        "program": {"$absent": true},
+        "sha256": {"$absent": true}
+      }
+    },
+    {
+      "run": 6,
+      "statement": 7,
+      "work": {
+        "input": {"$any": true},
+        "label": "require Rosetta",
+        "needs": {"fs-access": [{"program": "/usr/bin/arch"}, {"program": "/usr/bin/true"}]},
+        "calls": [],
+        "process": false
+      },
+      "key": {"$any": true},
+      "in": 5
+    },
+    {"run": 7, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "USE"},
+      {"id": 2, "instruction": "STATE"},
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "APP"},
+      {
+        "id": 5,
+        "instruction": {"keyword": "ROSETTA::REQUIRE", "registered-by": 3},
+        "content": [{"at": {"file": "app.wap", "line": 3}}]
+      },
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

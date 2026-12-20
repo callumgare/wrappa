@@ -1,0 +1,3 @@
+{"version": 2, "width": 20, "height": 10, "env": {"TERM": "xterm-256color"}}
+[0.050, "o", "\u001b[?2026h\u001b[?25lfirst\r\n\u001b[33mrunning a row wider than twenty\u001b[0m\r\n\u001b[?2026l"]
+[0.100, "o", "\u001b[?2026h\u001b[2F\u001b[J\u001b[1;31mfailed\u001b[0m \u001b]8;;https://example.com/check\u001b\\[check]\u001b]8;;\u001b\\\r\nlast\r\n\u001b[?25h\u001b[?2026l"]

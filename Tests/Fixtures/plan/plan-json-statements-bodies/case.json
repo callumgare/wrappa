@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Statements\" - every body is there, run or not: a branch not taken, a LAUNCH's, an ON's, a SIGNAL's and a REGISTER's; the statements in a block's body numbered before the block; files maps each file to its top-level statements' ids",
+    "docs/building/planning.md § \"Statements\" - instruction is wrappa's own by its keyword, or a registered one as its keyword and the id of the REGISTER INSTRUCTION that registered it",
+    "docs/building/planning.md § \"The plan as JSON\" - statements holds each statement the build uses once, as its file holds it"
+  ],
+  "about": "Each statement is listed once, a block's body's before it, with bodies lining up with its chunks: the IF's branch not taken (RUN echo intel on arm64), the SIGNALs', the ON's, the REGISTER's and the LAUNCH's; a custom instruction's use is listed once, its body only in the REGISTER, and files lists the top-level ids.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

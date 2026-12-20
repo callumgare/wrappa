@@ -1,40 +1,26 @@
 [
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "stage": null, "of": 3, "at": {"file": "app.wap", "line": 1}, "via": [], "planned": null}},
-    {"kind": "statement-finished", "statement": {"keyword": "APP"}, "outcome": "planned", "decided": null, "result": null},
-    {"kind": "statement-started", "statement": {"keyword": "INPUT", "written": "INPUT edition --default=standard"}},
-    {"kind": "statement-finished", "statement": {"keyword": "INPUT"}, "outcome": "planned", "result": "standard"},
-    {"kind": "statement-finished", "statement": {"keyword": "CONST", "written": "CONST greeting = \"hello\""}, "result": null},
-    {"kind": "statement-finished", "statement": {"keyword": "STATE"}, "result": null},
-    {"kind": "statement-finished", "statement": {"keyword": "IF", "written": "IF ${input.edition} == \"deluxe\"", "at": {"line": 5}}, "outcome": "planned", "decided": "not taken"},
-    {"kind": "statement-finished", "statement": {"keyword": "IF", "at": {"line": 8}}, "decided": "taken"},
-    {"kind": "statement-started", "statement": {"keyword": "RUN", "written": "RUN echo ${const.greeting}", "when": "built", "number": 1, "position": 1, "of": 3, "at": {"line": 9}, "planned": {"$not": null}}},
-    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
-    {"kind": "statement-finished", "statement": {"keyword": "FOR", "written": "FOR n IN [\"1\", \"2\"]", "at": {"line": 11}}, "decided": "2 rounds"},
-    {"kind": "statement-started", "statement": {"keyword": "RUN", "written": "RUN echo ${const.n}", "number": 2, "at": {"line": 12}}},
-    {"kind": "statement-started", "statement": {"keyword": "RUN", "written": "RUN echo ${const.n}", "number": 3, "at": {"line": 12}}},
-    {"kind": "statement-finished", "statement": {"keyword": "SET", "written": "SET phase = \"v${const.greeting}\"", "at": {"line": 14}}, "result": "vhello"},
-    {"kind": "statement-started", "statement": {"keyword": "LAUNCH", "written": "LAUNCH /usr/bin/true", "when": "planned", "at": {"line": 15}}},
-    {"kind": "statement-finished", "statement": {"keyword": "LAUNCH"}, "outcome": "planned"},
-    {"kind": "build-finished", "outcome": "succeeded"}
+    {"kind": "build-planned", "plan": {"run-order": {"$includes": [{"run": 2, "result": "standard"}, {"run": 3, "result": "hello"}, {"run": 4, "result": "start"}, {"run": 5, "branch-taken": null}, {"run": 6, "branch-taken": 0}, {"run": 8, "rounds": ["1", "2"]}, {"run": 11, "result": "vhello"}]}}}
   ]},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"at": {"line": 1}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 2}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 3}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 4}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 5}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 8}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 9}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 11}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 12}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 12}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 14}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 15}}}
-  ], "$only": {"kind": "statement-started"}},
+    {"kind": "statement-reached", "run": 1, "ends": false},
+    {"kind": "statement-reached", "run": 2, "ends": false},
+    {"kind": "statement-reached", "run": 3, "ends": false},
+    {"kind": "statement-reached", "run": 4, "ends": false},
+    {"kind": "statement-reached", "run": 5, "ends": false},
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "statement-reached", "run": 7, "ends": true},
+    {"kind": "statement-reached", "run": 8, "ends": true},
+    {"kind": "statement-reached", "run": 9, "ends": true},
+    {"kind": "statement-reached", "run": 10, "ends": true},
+    {"kind": "statement-reached", "run": 11, "ends": false},
+    {"kind": "statement-reached", "run": 12, "ends": false}
+  ], "$only": {"kind": "statement-reached"}},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 1}},
-    {"kind": "statement-started", "statement": {"number": 2}},
-    {"kind": "statement-started", "statement": {"number": 3}}
-  ], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 9, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 10, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 8, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

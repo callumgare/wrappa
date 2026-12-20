@@ -1,0 +1,4 @@
+APP --default-id=com.example.module
+USE ./modules/tools.wap
+TOOLS::GREET world
+LAUNCH /usr/bin/true

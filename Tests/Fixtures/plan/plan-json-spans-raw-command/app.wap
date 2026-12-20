@@ -1,0 +1,5 @@
+APP --default-id=com.example.raw
+CONST dir = "Resources"
+RUN cp hello.txt ${const.dir}/hello.txt \
+      && ls ${const.dir}
+LAUNCH /usr/bin/true

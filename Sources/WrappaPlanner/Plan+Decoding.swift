@@ -7,10 +7,10 @@ import WrappaSyntax
 /// (docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading a
 /// recorded one; docs/building/planning.md § "Its schema").
 ///
-/// What the JSON holds is read back; what the planner keeps for building and the JSON
-/// doesn't hold (what a step's programs resolved to beyond the plan's text, the run
-/// order's triggers and watchers between steps, the stores each step reaches, what an
-/// input allows) is left empty, so a decoded plan is for reading, never for building.
+/// What the JSON holds is read back: its files, statements and runs, each step's own
+/// fields kept as JSON on its run. What only planning makes (its stages and their steps,
+/// the triggers and watchers between steps, the stores each step reaches, what an input
+/// allows) is left empty, so a decoded plan is for reading, never for building.
 extension Plan: Decodable {
   public init(from decoder: any Decoder) throws {
     try self.init(json: JSONValue(from: decoder), codingPath: decoder.codingPath)
@@ -27,28 +27,23 @@ extension Plan: Decodable {
       throw read.error(
         "not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
     }
-    let stages = try read.array(json["stages"], "stages").map { stage in
-      let (steps, after) = try read.statements(stage["statements"], "statements")
-      var planned = PlannedStage(
-        name: stage["name"]?.stringValue, from: try read.from(stage["from"]), steps: steps)
-      planned.after = after
-      return planned
-    }
     self.init(
       target: json["target"]?.stringValue, app: try read.app(json["app"]),
-      inputs: json["inputs"]?.objectValue ?? [:], stages: stages,
+      inputs: json["inputs"]?.objectValue ?? [:], stages: [],
       launch: try json["launch"].flatMap { $0 == .null ? nil : try read.launch($0) },
       warnings: try read.array(json["warnings"], "warnings").map(read.problem),
       wrappa: json["wrappa"]?.stringValue ?? "")
     self.stores = try read.array(json["stores"], "stores").map(read.store)
     self.signals = try read.array(json["signals"], "signals").map(read.signal)
-    let (buildEnd, buildEndAfter) = try read.statements(
-      json["build-end"]?["statements"], "build-end")
-    self.buildEnd = buildEnd
-    self.buildEndAfter = buildEndAfter
-    if let top = json["top-level"], top != .null {
-      self.topLevel = try read.statements(top["statements"], "top-level").after
+    // docs/building/planning.md § "Statements", § "The run order".
+    for (file, ids) in json["files"]?.objectValue ?? [:] {
+      self.files[file] = try read.array(ids, "files").map { Int(try read.number($0, "an id")) }
     }
+    self.statements = try read.array(json["statements"], "statements").map(read.statement)
+    self.runs = try read.array(json["run-order"], "run-order").map(read.run)
+    let ends = try read.array(json["build-end"], "build-end").map(read.run)
+    self.runs += ends
+    self.buildEndRunIDs = Set(ends.map(\.run))
     if let space = json["space"], space != .null {
       self.space = PlannedSpace(
         volumes: try read.array(space["volumes"], "volumes").map { volume in
@@ -58,9 +53,8 @@ extension Plan: Decodable {
             purpose: try read.string(volume["for"], "for"),
             atLeast: Int64(try read.number(volume["at-least"], "at-least")))
         },
-        unknown: try read.array(space["unknown"], "unknown").map {
-          Int(try read.number($0["number"], "number"))
-        })
+        unknown: [])
+      self.space?.unknownRead = try read.array(space["unknown"], "unknown")
     }
   }
 }
@@ -117,13 +111,6 @@ struct PlanReader {
       launcherRevision: executable?["launcher"]?.stringValue ?? "",
       entitlements: try array(value["entitlements"], "entitlements").compactMap(\.stringValue),
       executable: executable?["program"]?.stringValue)
-  }
-
-  func from(_ value: JSONValue?) throws -> PlannedStage.From? {
-    guard let value, value != .null else { return nil }
-    if let stage = value["stage"]?.stringValue { return .stage(stage) }
-    if let path = value["path"]?.stringValue { return .path(path) }
-    throw error("a stage's from is neither a stage nor a path")
   }
 
   /// Who's sent a registration's execute steps: its extension point's provider.
@@ -192,11 +179,11 @@ struct PlanReader {
   }
 
   /// An execute step: its use's keyword is the last of its via
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A launch's nodes").
   func executeStep(_ value: JSONValue, input: JSONValue, at: SourceLocation, via: [String])
     throws -> PlannedStatement
   {
-    // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
+    // docs/building/planning.md § "A launch's nodes" - an execute step: its use's keyword is
     // the last of its via.
     var step = PlannedStatement(
       keyword: via.last ?? "",
@@ -209,7 +196,7 @@ struct PlanReader {
       input: input, label: value["label"]?.stringValue, needs: value["needs"] ?? [:],
       calls: try array(value["calls"], "calls").map(self.step),
       process: value["process"]?.boolValue ?? false, ready: value["ready"]?.boolValue ?? false,
-      stop: value["stop"].flatMap { $0 == .null ? nil : $0 },
+      stop: value["stop"].nonNull,
       unknowns: try array(value["unknowns"], "unknowns"))
     step.execute?.declared = try array(value["declared"] ?? [], "declared").map { call in
       var fields = call.objectValue ?? [:]
@@ -252,18 +239,20 @@ struct PlanReader {
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
     step.written = value["written"]?.stringValue
-    if value["when"]?.stringValue == "planned" {
+    // A node given a value while planning (docs/building/planning.md § "A launch's nodes" -
+    // result).
+    if let result = value["result"] {
       step.when = .planned
-      step.result = value["result"].flatMap { $0 == .null ? nil : $0 }
+      step.result = result == .null ? nil : result
     }
     if let body = value["body"], body != .null {
       // A build's LAYER-HINT lists its body as statements; a launch's blocks as nodes.
-      step.body = try statements(body, "body").steps
+      step.body = try array(body, "body").map(self.step)
     }
     if let branches = value["branches"] {
       step.branches = try array(branches, "branches").map {
         PlannedBranch(
-          condition: $0["condition"].flatMap { $0 == .null ? nil : $0 },
+          condition: $0["condition"].nonNull,
           body: try array($0["body"], "body").map(self.step))
       }
     }
@@ -283,9 +272,9 @@ struct PlanReader {
     }
     step.handledBy = try handlings(value)
     if let inner = value["statements"], inner != .null, value["keyword"] != nil {
-      // docs/building/planning.md § "Its schema" - the use names its implementation, which
+      // docs/building/planning.md § "A launch's nodes" - the use names its implementation, which
       // each execute step under it runs, so a step's key covers it as when planned.
-      step.codeSteps = try statements(inner, "statements").steps.map { inner in
+      step.codeSteps = try array(inner, "statements").map(self.step).map { inner in
         var inner = inner
         if inner.execute != nil { inner.handler = step.handler }
         return inner
@@ -299,13 +288,6 @@ struct PlanReader {
     }
     if let searchPath = value["search-path"] {
       step.searchPath = try array(searchPath, "search-path").compactMap(\.stringValue)
-    }
-    if let alive = value["alive"] {
-      step.alive = try array(alive, "alive").map { entry in
-        let (at, via) = try location(entry["at"])
-        let kind: AliveEntry.Kind = entry["process"] != nil ? .process : .mount
-        return AliveEntry(kind: kind, name: entry[kind.rawValue]?.stringValue, at: at, via: via)
-      }
     }
     return step
   }
@@ -325,7 +307,7 @@ struct PlanReader {
     if let branches = value["branches"] {
       step.branches = try array(branches, "branches").map {
         PlannedBranch(
-          condition: $0["condition"].flatMap { $0 == .null ? nil : $0 },
+          condition: $0["condition"].nonNull,
           body: try array($0["body"], "body").map(launchStep))
       }
     }
@@ -355,7 +337,7 @@ struct PlanReader {
   }
 
   func problem(_ value: JSONValue) throws -> Problem {
-    let at = value["at"].flatMap { $0 == .null ? nil : $0 }
+    let at = value["at"].nonNull
     return Problem(
       check: try string(value["check"], "a warning's check"),
       message: try string(value["message"], "a warning's message"),
@@ -385,10 +367,11 @@ struct PlanReader {
     if let found = value["triggers"], found != .null {
       triggers = try array(found, "triggers").map { trigger in
         let (at, via) = try location(trigger["at"])
-        return PlannedTrigger(
-          signal: name, data: trigger["data"] ?? .null,
-          afterStep: Int(try number(trigger["after-step"], "after-step")), at: at, via: via,
+        var made = PlannedTrigger(
+          signal: name, data: trigger["data"] ?? .null, afterStep: 0, at: at, via: via,
           key: name)
+        made.afterStepRun = trigger["after-step"]?.intValue
+        return made
       }
     }
     return PlannedSignal(

@@ -1,19 +1,64 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "programs": []},
+    {"run": 3, "statement": 3, "programs": []},
+    {"run": 4, "statement": 4, "programs": []},
+    {"run": 5, "statement": 5, "programs": []},
+    {"run": 6, "statement": 6, "programs": []},
+    {"run": 7, "statement": 7, "programs": []},
+    {"run": 8, "statement": 8, "programs": []},
+    {"run": 9, "statement": 9, "programs": []},
+    {"run": 10, "statement": 10, "programs": []},
+    {"run": 11, "statement": 11}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 2, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 3, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 4, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 5, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 6, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 7, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 8, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 9, "column": 1}},
-        {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 10, "column": 1}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "id": 2,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
+    },
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
+    },
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 5, "column": 1}}]
+    },
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {
+      "id": 7,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+    },
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 8, "column": 1}}]
+    },
+    {
+      "id": 9,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 9, "column": 1}}]
+    },
+    {
+      "id": 10,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 10, "column": 1}}]
+    },
+    {"id": 11, "instruction": "LAUNCH"}
   ]
 }

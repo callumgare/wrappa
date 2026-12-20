@@ -1,0 +1,6 @@
+APP --default-id=com.example.unchanged
+CONST a = "1"
+ADD data.txt Resources/data.txt
+CONST b = "2"
+RUN cp Resources/data.txt Resources/copy.txt
+LAUNCH /usr/bin/true

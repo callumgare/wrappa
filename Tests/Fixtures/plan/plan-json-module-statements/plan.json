@@ -1,0 +1,81 @@
+{
+  "files": {"app.wap": [1, 2, 7, 8], "modules/tools.wap": [3, 6]},
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "USE",
+      "content": [
+        {
+          "text": "USE ./modules/tools.wap",
+          "at": {"file": "app.wap", "line": 2, "column": 1},
+          "display": "USE ./modules/tools.wap",
+          "spans": [{"start": 4, "end": 23, "kind": "path"}]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "instruction": "CONST",
+      "content": [{"at": {"file": "modules/tools.wap", "line": 2, "column": 1}}]
+    },
+    {
+      "id": 4,
+      "instruction": "PARAM",
+      "content": [{"at": {"file": "modules/tools.wap", "line": 4, "column": 3}, "display": "PARAM who"}]
+    },
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "content": [
+        {
+          "at": {"file": "modules/tools.wap", "line": 5, "column": 3},
+          "display": "RUN echo ${param.who}",
+          "spans": [{"start": 9, "end": 21, "kind": "expression"}]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "instruction": "REGISTER",
+      "content": [
+        {
+          "text": "REGISTER INSTRUCTION greet",
+          "at": {"file": "modules/tools.wap", "line": 3, "column": 1},
+          "display": "REGISTER INSTRUCTION greet"
+        },
+        {"text": "END", "at": {"file": "modules/tools.wap", "line": 6, "column": 1}, "display": "END"}
+      ],
+      "bodies": [[4, 5], null],
+      "registers": {
+        "keyword": "TOOLS::GREET",
+        "context": "any",
+        "handler": {"$absent": true},
+        "signature": {"arguments": [{"name": "who"}], "options": [], "block": false}
+      }
+    },
+    {
+      "id": 7,
+      "instruction": {"keyword": "TOOLS::GREET", "registered-by": 6},
+      "content": [
+        {
+          "text": "TOOLS::GREET world",
+          "at": {"file": "app.wap", "line": 3, "column": 1},
+          "display": "TOOLS::GREET world",
+          "spans": {"$absent": true}
+        }
+      ]
+    },
+    {"id": 8, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/modules/tools.wap"]},
+    {"run": 3, "statement": 3, "in": 2, "result": "hello"},
+    {"run": 4, "statement": 6, "in": 2},
+    {"run": 5, "statement": 7, "in": {"$absent": true}},
+    {"run": 6, "statement": 4, "in": 5, "result": "world"},
+    {"run": 7, "statement": 5, "in": 5, "values": ["world"]},
+    {"run": 8, "statement": 8, "in": {"$absent": true}}
+  ]
+}

@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - --magic matches an archive whose first bytes are these",
     "docs/extensions/extension-points.md § \"Which one is used\" - an archive is read while planning when it's a file of the Mac's; tried newest first, then wrappa's own",
-    "docs/building/planning.md § \"Its schema\" - unpacker: app.wap:1 for a registration, wrappa for wrappa's own"
+    "docs/building/planning.md § \"A step's run\" - unpacker: app.wap:1 for a registration, wrappa for wrappa's own"
   ],
   "about": "An unpacker registered by zstd's magic bytes unpacks data.bin, whose first bytes are 28b52ffd; a tar.gz, which it doesn't match, is wrappa's own.",
   "mac": {

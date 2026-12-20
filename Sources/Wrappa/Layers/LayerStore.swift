@@ -267,8 +267,8 @@ package struct LayerStore: Sendable {
     try? AppTree.removeTree(aside)
   }
 
-  /// Removes every layer no build is using, every lock's file no one holds, and what
-  /// explains misses;
+  /// Removes every layer no build is using, every lock's file no one holds, and what's
+  /// recorded of earlier builds (run keys, the record of the step after each key);
   /// returns the keys left as they're in use (docs/cli.md § "wrappa clean layers").
   @discardableResult
   package func removeAll() throws -> [String] {
@@ -279,6 +279,9 @@ package struct LayerStore: Sendable {
       }
       busy.append(entry.key)
     }
+    try? AppTree.removeTree(root.appending(path: "runs"))
+    try? AppTree.removeTree(root.appending(path: "steps"))
+    // An older cache's records of the step after each key.
     try? AppTree.removeTree(root.appending(path: "slots"))
     removeLeftovers(olderThan: nil, now: Date())
     removeFreeLocks()
@@ -320,8 +323,8 @@ package struct LayerStore: Sendable {
   }
 
   /// Layers half removed, and half made by a process that's gone (one still running may
-  /// be copying across volumes, however long it takes), and slot records unused for
-  /// longer than `maxAge`.
+  /// be copying across volumes, however long it takes), and what's recorded of earlier
+  /// builds unreached for longer than `maxAge`.
   private func removeLeftovers(olderThan maxAge: TimeInterval?, now: Date) {
     let manager = FileManager.default
     let names = (try? manager.contentsOfDirectory(atPath: root.path(percentEncoded: false))) ?? []
@@ -329,16 +332,7 @@ package struct LayerStore: Sendable {
     {
       try? AppTree.removeTree(root.appending(path: name))
     }
-    guard let maxAge else { return }
-    let slots = root.appending(path: "slots", directoryHint: .isDirectory)
-    for name in (try? manager.contentsOfDirectory(atPath: slots.path(percentEncoded: false))) ?? []
-    {
-      let url = slots.appending(path: name)
-      let modified =
-        (try? manager.attributesOfItem(atPath: url.path(percentEncoded: false)))?[
-          .modificationDate] as? Date ?? now
-      if now.timeIntervalSince(modified) > maxAge { try? manager.removeItem(at: url) }
-    }
+    if let maxAge { pruneRecords(olderThan: maxAge, now: now) }
   }
 
   /// Whether a `.tmp-<pid>-<random>` folder's maker is gone. One without a pid, as an
@@ -354,35 +348,6 @@ package struct LayerStore: Sendable {
         atPath: root.appending(path: name).path(percentEncoded: false)))?[.modificationDate]
       as? Date ?? now
     return now.timeIntervalSince(modified) > 3600
-  }
-
-  // MARK: Slots
-
-  /// The inputs last recorded for a slot: the same step of the same build
-  /// (docs/building/layers.md § "Build layers" - a miss is explained).
-  package func slot(_ slot: JSONValue) -> JSONValue? {
-    guard let data = try? Data(contentsOf: slotFile(slot)) else { return nil }
-    return try? JSONDecoder().decode(JSONValue.self, from: data)
-  }
-
-  /// Records a slot's key and its inputs.
-  package func recordSlot(_ slot: JSONValue, key: String, inputs: JSONValue) {
-    let file = slotFile(slot)
-    try? FileManager.default.createDirectory(
-      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let text = JSONValue.object(["key": .string(key), "inputs": inputs]).jsonText
-    let temporary = file.deletingLastPathComponent().appending(
-      path: ".\(UUID().uuidString)")
-    guard (try? Data(text.utf8).write(to: temporary)) != nil else { return }
-    if rename(temporary.path(percentEncoded: false), file.path(percentEncoded: false)) != 0 {
-      try? FileManager.default.removeItem(at: temporary)
-    }
-  }
-
-  private func slotFile(_ slot: JSONValue) -> URL {
-    let digest = SHA256.hash(data: Data(slot.jsonText.utf8))
-    let name = digest.map { String(format: "%02x", $0) }.joined()
-    return root.appending(path: "slots/\(name).json")
   }
 }
 

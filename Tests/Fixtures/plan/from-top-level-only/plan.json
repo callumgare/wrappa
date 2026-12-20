@@ -1,21 +1,5 @@
 {
   "target": null,
-  "stages": [
-    {
-      "name": "base",
-      "from": null
-    },
-    {
-      "name": null,
-      "from": {
-        "stage": "base"
-      },
-      "statements": [
-        {
-          "keyword": "APP",
-          "when": "planned"
-        }
-      ]
-    }
-  ]
+  "run-order": {"$includes": [{"run": 2, "statement": 4, "stage": "base", "from": null}]},
+  "statements": {"$includes": [{"id": 1, "instruction": "APP"}]}
 }

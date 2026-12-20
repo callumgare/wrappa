@@ -1,13 +1,18 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "arguments": [{"command": ["echo C:\\x.txt wine://C:\\y.txt"]}]},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo C:\\x.txt wine://C:\\y.txt"}]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
   ]
 }

@@ -1,0 +1,15 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 3, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "warning", "statement": 5, "run": 3, "at": {"file": "app.wap", "line": 3, "column": 1}, "check": {"$absent": true}, "message": {"$matches": "."}},
+    {"kind": "statement-ended", "run": 3},
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "process-ended", "run": 5, "process": "server", "outcome": "stopped"},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"},
+    {"kind": "layer-keeping-started", "run": 6, "after": 4},
+    {"kind": "layer-keeping-finished", "run": 6, "after": 4, "outcome": "succeeded"}
+  ]},
+  {"$inOrder": [{"kind": "warning"}], "$only": {"kind": "warning"}},
+  {"$inOrder": [], "$only": {"kind": "layer-keeping-started", "run": 4}}
+]

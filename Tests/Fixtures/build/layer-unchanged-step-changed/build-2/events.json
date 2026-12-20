@@ -1,0 +1,10 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 1, "unchanged": true},
+    {"kind": "statement-reached", "run": 2, "unchanged": true},
+    {"kind": "statement-reached", "run": 3, "unchanged": false, "cache-miss-reason": {"kind": "changed", "differs": [{"input": "source", "name": "data.txt"}]}},
+    {"kind": "statement-reached", "run": 4, "unchanged": false},
+    {"kind": "statement-reached", "run": 5, "unchanged": false, "cache-miss-reason": {"$absent": true}},
+    {"kind": "statement-reached", "run": 6, "unchanged": false}
+  ]}
+]

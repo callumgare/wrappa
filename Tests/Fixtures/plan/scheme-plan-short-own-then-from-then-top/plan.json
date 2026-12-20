@@ -1,20 +1,25 @@
 {
-  "stages": [
-    {
-      "name": "base",
-      "statements": [
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/zero.txt"]},
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"}
-      ]
-    },
-    {
-      "name": "game",
-      "statements": [
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/one.txt"]},
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/gamma/two.txt"]},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 6, "stage": "base"},
+    {"run": 5, "statement": 4, "values": ["$CASE_DIR/x.txt", "Resources/alpha/zero.txt"]},
+    {"run": 6, "statement": 5},
+    {"run": 7, "statement": 11, "stage": "game"},
+    {"run": 8, "statement": 7, "values": ["$CASE_DIR/x.txt", "Resources/beta/one.txt"]},
+    {"run": 9, "statement": 8},
+    {"run": 10, "statement": 9, "values": ["$CASE_DIR/x.txt", "Resources/gamma/two.txt"]},
+    {"run": 11, "statement": 10}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 4, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\zero.txt\""}]},
+      {"id": 5, "instruction": "REGISTER"},
+      {"id": 7, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\one.txt\""}]},
+      {"id": 8, "instruction": "REGISTER"},
+      {"id": 9, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\two.txt\""}]},
+      {"id": 10, "instruction": "LAUNCH"}
+    ]
+  }
 }

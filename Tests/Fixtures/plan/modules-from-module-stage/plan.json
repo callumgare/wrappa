@@ -1,35 +1,37 @@
 {
   "target": "game",
-  "stages": [
-    {
-      "from": null,
-      "statements": [
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "modules/engine.wap", "line": 4}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    },
-    {
-      "name": "game",
-      "from": {"stage": "engine::base"},
-      "statements": [
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {"read": "Resources/engine", "quoted": "none"},
-                " ",
-                {"read": "native", "quoted": "none"}
-              ]
-            }
-          ],
-          "at": {"file": "app.wap", "line": 5}
-        }
-      ]
-    }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-module"}]}},
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 7},
+    {"run": 3, "statement": 6, "from": null},
+    {"run": 4, "statement": 2},
+    {"run": 5, "statement": 3},
+    {"run": 6, "statement": 4},
+    {"run": 7, "statement": 5},
+    {"run": 8, "statement": 9, "stage": "game", "from": {"stage": "engine::base"}},
+    {"run": 9, "statement": 8, "values": ["Resources/engine", "native"]}
   ],
-  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-module"}]}}
+  "statements": {
+    "$includes": [
+      {"id": 2, "instruction": "CONST"},
+      {"id": 3, "instruction": "STATE"},
+      {
+        "id": 4,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "modules/engine.wap", "line": 4}}]
+      },
+      {"id": 5, "instruction": "LAUNCH"},
+      {
+        "id": 8,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN echo ${engine::const.dir} ${engine::state.mode}",
+            "at": {"file": "app.wap", "line": 5}
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -114,10 +114,11 @@ Plan it with both, from the `.wap` file's folder:
 wrappa plan app.wap --input game="$HOME/Games/my-game" --allow-path dosbox.conf
 ```
 
-The plan shows each input's value in full, with the path made absolute:
+The plan shows each input's value under it, with the path made absolute:
 
 ```text
-INPUT game --kind=host-relative-path    # app.wap:5, "/Users/you/Games/my-game"
+INPUT game --kind=host-relative-path
+  # is "/Users/you/Games/my-game"
 ```
 
 DOSBox Staging mounts the folder named on its command line as drive `C:`.

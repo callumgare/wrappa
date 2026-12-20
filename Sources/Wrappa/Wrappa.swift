@@ -116,7 +116,7 @@ public final class Wrappa: Sendable {
   /// `problems`.
   public func plan(_ request: BuildRequest) async throws -> Plan {
     var plan = try await planWithoutKeys(request)
-    // docs/building/planning.md § "Its schema" - each step's layer key, or null when it's
+    // docs/building/planning.md § "A step's run" - each step's layer key, or null when it's
     // worked out when built.
     let keys = keyWorker(plan, request: request)
     await keys.workOut()
@@ -156,22 +156,53 @@ public final class Wrappa: Sendable {
 
   /// `wrappa build`: plans the target, builds it, signs the app and, given a
   /// destination, installs it there, reporting its events as they happen
-  /// (docs/swift-api.md § "Building").
+  /// (docs/swift-api.md § "Building"), as wrappa-events/1 has them: `build-started`
+  /// first, then `build-planned` with the plan's JSON, each run reached and ended by its id
+  /// in that plan, and `build-finished` last, however the build ends. A failure throws a
+  /// ``WrappaError`` with its place, when it has one, after `build-finished` carries it.
   @discardableResult
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> StagedApp {
-    let plan = try await planWithoutKeys(request)
+    try await build(request, onEvent: onEvent, onStepStarted: {})
+  }
+
+  /// A build, told too when it starts a step.
+  func build(
+    _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void,
+    onStepStarted: @escaping @Sendable () -> Void
+  ) async throws -> StagedApp {
+    let outputEvents = request.outputEvents
+    let events = EventSink(buildID: UUID().uuidString.lowercased()) { event in
+      if outputEvents || event.kind != .output { onEvent(event) }
+    }
+    events.onStepStarted = onStepStarted
+    let started = Date()
+    // docs/swift-api.md § "The builder's events" - build-started comes first, before
+    // planning.
+    events.send(.buildStarted, Self.startedFields(request))
+    let plan: Plan
+    do {
+      plan = try await planWithoutKeys(request)
+    } catch {
+      // docs/swift-api.md § "An error" - a planning failure has no plan: build-finished
+      // follows build-started at once.
+      let mapped = WrappaError.mapped(error, on: configuration.cachesFolder)
+      let cancelled = mapped is CancellationError
+      var fields: [String: JSONValue] = [
+        "outcome": cancelled ? "cancelled" : "failed",
+        "duration": .number(Date().timeIntervalSince(started)),
+        "steps": RunCursor.Steps().json,
+      ]
+      if !cancelled { fields["error"] = Builder.errorJSON(mapped) }
+      events.send(.buildFinished, fields)
+      throw mapped
+    }
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.
     defer { if request.cache == .all { pruneInBackground() } }
-    let outputEvents = request.outputEvents
-    let builder = Builder(
-      wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
-      onEvent: { event in
-        if outputEvents || event.kind != .output { onEvent(event) }
-      })
-    return try await builder.run()
+    let builder = Builder(wrappa: self, request: request, plan: plan, events: events)
+    return try await builder.run(started: started)
   }
 
   /// `wrappa build` for a build that outlives the task that started it: its events, read
@@ -182,10 +213,8 @@ public final class Wrappa: Sendable {
     let started = StartedFlag()
     let task = Task {
       defer { buffer.finish() }
-      return try await self.build(request) { event in
-        if event.kind == .statementStarted, event.statement?.isStep == true { started.set() }
-        buffer.append(event)
-      }
+      return try await self.build(
+        request, onEvent: { buffer.append($0) }, onStepStarted: { started.set() })
     }
     return BuildHandle(task: task, events: BuildEvents(buffer: buffer), started: started)
   }
@@ -272,7 +301,7 @@ public final class Wrappa: Sendable {
       appID: request.app.id,
       icon: request.app.icon.map { Access.realPathText($0) },
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
-      wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
+      wrappaVersion: Wrappa.version, inputs: request.inputs.mapValues(\.given),
       searchPath: configuration.searchPath.folders)
     planning.text = request.text
     planning.handlers = asking
@@ -322,7 +351,7 @@ extension Mac {
 }
 
 extension Wrappa {
-  /// Wrapp text's parts to colour, as wrappa colours them: in `wrappa build --progress tty`
+  /// Wrapp text's parts to colour, as wrappa colours them: in `wrappa build --reporter pretty`
   /// and its language server (docs/swift-api.md § "Highlighting").
   ///
   /// It reads the text alone: no file, module or handler, so it never runs a program.

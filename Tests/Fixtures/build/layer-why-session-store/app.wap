@@ -1,0 +1,6 @@
+STORE work --retention=session
+APP --default-id=com.example.why
+RUN mkdir Resources
+RUN --mount=type=store,source=work,target=w echo hi > w/x
+RUN echo done > Resources/done.txt
+LAUNCH /usr/bin/true

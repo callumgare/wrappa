@@ -1,11 +1,21 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD", "options": [{"name": "unpack"}], "unpacker": "wrappa"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 2,
+      "statement": 2,
+      "values": ["$CASE_DIR/game.tar.gz", "Resources/game/"],
+      "unpacker": "wrappa"
+    },
+    {"run": 3, "statement": 3}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [{"display": "ADD --unpack game.tar.gz Resources/game/"}]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
   ]
 }

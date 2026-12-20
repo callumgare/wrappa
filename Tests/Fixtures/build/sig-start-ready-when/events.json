@@ -1,9 +1,11 @@
 [
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 3, "keyword": "START"}},
-    {"kind": "trigger", "signal": "up", "replayed": false},
-    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "ran"},
-    {"kind": "statement-started", "statement": {"number": 4}}
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "signal-triggered", "signal": "up", "replayed": false},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"},
+    {"kind": "statement-reached", "run": 7, "ends": true}
   ]},
-  {"$inOrder": [{"kind": "trigger", "signal": "up"}], "$only": {"kind": "trigger", "signal": "up"}}
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "up"}
+  ], "$only": {"kind": "signal-triggered", "signal": "up"}}
 ]

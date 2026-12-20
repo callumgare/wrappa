@@ -1,0 +1,9 @@
+APP --default-id=com.example.events
+SIGNAL phase ON MANUAL TRIGGER
+SIGNAL heard ON MANUAL TRIGGER
+ON SIGNAL phase
+  TRIGGER heard
+END
+TRIGGER phase
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

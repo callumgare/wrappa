@@ -1,0 +1,4 @@
+APP --default-id=com.example.scalars
+CONST name = "x"
+RUN echo "🎮 café" ${const.name}
+LAUNCH /usr/bin/true

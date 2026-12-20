@@ -1,9 +1,10 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 4
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 4
   },
   "message-contains": [
     "sent belongs-to naming pid $OUTSIDE",

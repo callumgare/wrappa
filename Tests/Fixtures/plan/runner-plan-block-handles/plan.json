@@ -1,91 +1,114 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 4},
+    {"run": 2, "statement": 5},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 3,
+      "statement": 6,
+      "rewritten-by": {"$absent": true},
+      "handled-by": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["wine setup.exe /s"]}],
-          "rewritten-by": {"$absent": true},
-          "handled-by": [
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "handler": null,
+          "statements": [
             {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "handler": null,
-              "statements": [
-                {"keyword": "PARAM", "written": "PARAM display-mode --option --default=native", "result": "640x480"},
+              "keyword": "PARAM",
+              "written": "PARAM display-mode --option --default=native",
+              "result": "640x480"
+            },
+            {
+              "keyword": "RUN",
+              "arguments": [
                 {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "mkdir -p Resources && printf '%s\\n' \"",
-                        {"read": "640x480", "quoted": "double"},
-                        "\" > Resources/mode.txt"
-                      ]
-                    }
+                  "command": [
+                    "mkdir -p Resources && printf '%s\\n' \"",
+                    {"read": "640x480", "quoted": "double"},
+                    "\" > Resources/mode.txt"
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "keyword": "RUN",
+              "arguments": [
                 {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "printf '%s\\n' \"",
-                        {"read": "setup.exe /s", "quoted": "double"},
-                        "\" > Resources/rest.txt"
-                      ]
-                    }
+                  "command": [
+                    "printf '%s\\n' \"",
+                    {"read": "setup.exe /s", "quoted": "double"},
+                    "\" > Resources/rest.txt"
                   ]
                 }
               ]
             }
-          ],
-          "at": {"file": "app.wap", "line": 7}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["wine patch.exe"]}],
-          "handled-by": [
-            {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "handler": null,
-              "statements": [
-                {"keyword": "PARAM", "written": "PARAM display-mode --option --default=native", "result": "native"},
-                {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "mkdir -p Resources && printf '%s\\n' \"",
-                        {"read": "native", "quoted": "double"},
-                        "\" > Resources/mode.txt"
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "printf '%s\\n' \"",
-                        {"read": "patch.exe", "quoted": "double"},
-                        "\" > Resources/rest.txt"
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "at": {"file": "app.wap", "line": 8}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          ]
+        }
       ]
-    }
-  ]
+    },
+    {
+      "run": 4,
+      "statement": 7,
+      "handled-by": [
+        {
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "handler": null,
+          "statements": [
+            {
+              "keyword": "PARAM",
+              "written": "PARAM display-mode --option --default=native",
+              "result": "native"
+            },
+            {
+              "keyword": "RUN",
+              "arguments": [
+                {
+                  "command": [
+                    "mkdir -p Resources && printf '%s\\n' \"",
+                    {"read": "native", "quoted": "double"},
+                    "\" > Resources/mode.txt"
+                  ]
+                }
+              ]
+            },
+            {
+              "keyword": "RUN",
+              "arguments": [
+                {
+                  "command": [
+                    "printf '%s\\n' \"",
+                    {"read": "patch.exe", "quoted": "double"},
+                    "\" > Resources/rest.txt"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {"run": 5, "statement": 8}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 4, "instruction": "REGISTER"},
+      {"id": 5, "instruction": "APP"},
+      {
+        "id": 6,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN --display-mode=640x480 wine setup.exe /s",
+            "at": {"file": "app.wap", "line": 7}
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "instruction": "RUN",
+        "content": [{"display": "RUN wine patch.exe", "at": {"file": "app.wap", "line": 8}}]
+      },
+      {"id": 8, "instruction": "LAUNCH"}
+    ]
+  }
 }

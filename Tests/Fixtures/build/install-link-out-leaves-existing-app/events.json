@@ -1,2 +1,4 @@
-[{"$inOrder": [], "$only": {"kind": "signing-started"}},
- {"$inOrder": [], "$only": {"kind": "installed"}}]
+[
+  {"$inOrder": [], "$only": {"kind": "signing-started"}},
+  {"$inOrder": [], "$only": {"kind": "installing-started"}}
+]

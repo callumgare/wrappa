@@ -1,12 +1,12 @@
 {
   "target": "t",
   "app": {"id": "com.example.top", "name": "S"},
-  "stages": [
-    {
-      "name": "s",
-      "statements": [{"keyword": "APP", "when": "planned"}, {"keyword": "LAUNCH", "when": "planned"}]
-    },
-    {"name": "t", "from": {"stage": "s"}}
-  ],
-  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "s"}]}}
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "s"}]}},
+  "run-order": {
+    "$includes": [
+      {"run": 3, "statement": 6, "stage": "s"},
+      {"run": 6, "statement": 8, "stage": "t", "from": {"stage": "s"}}
+    ]
+  },
+  "statements": {"$includes": [{"id": 4, "instruction": "APP"}, {"id": 5, "instruction": "LAUNCH"}]}
 }

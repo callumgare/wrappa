@@ -1,0 +1,125 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+          │  INPUT edition --default=cd
+          │  INPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]
+          │  APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+          │  STORE saves --key=com.example.beneath-a-steel-sky.saves
+          │  STORE font-cache --retention=cache --key=com.example.beneath-a-steel-sky.font-cache
+          │  STORE scratch --retention=session
+          │  SIGNAL patched
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  SIGNAL announced
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  LAUNCH
+          │    RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
+          │        --savepath=${store.saves} --auto-detect
+          │  END
+          │  USE ./modules/fonts.wap
+          │    REGISTER INSTRUCTION install-fonts
+          │      PARAM source --kind=host-relative-path
+          │      ADD ${param.source} Resources/fonts/
+          │      RUN fc-cache Resources/fonts
+          │    END
+          │  REGISTER INSTRUCTION verify handlers/verify
+          │  STAGE scummvm
+          │    CONST scummvm-version = "2026.4.0"
+          │    CONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+   cached │    ADD --checksum=${const.scummvm-checksum} \
+          │                   └ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+          │        --unpack=ScummVM.app \
+          │        https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \
+          │                                                  └ "2026.4.0"                     └ "2026.4.0"
+          │        Resources/ScummVM.app
+   cached │  END
+          │  STAGE game FROM scummvm
+          │    (Restored a layer in 0.4s)
+   cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+          │        --unpack \
+          │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
+          │        Resources/
+          │    IF ${input.edition} == "floppy"
+          │       └ "cd"
+          │      (Not taken)
+          │    ELSE IF ${input.edition} == "cd"
+          │            └ "cd"
+   cached │      ADD icon.icns Resources/icon.icns
+          │    ELSE
+          │      (Not taken)
+   cached │    END
+          │    ON SIGNAL patched
+          │      TRIGGER announced --patch=${signal.patched.patch}
+          │    END
+          │    FOR patch IN ${input.patches}
+          │                 └ ["subtitles", "music-fix", "widescreen"]
+          │      (Loop 1/3, patch = "subtitles")
+   cached │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "subtitles"
+   cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │          -i ../patches/${const.patch}.diff
+          │                        └ "subtitles"
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "subtitles"
+          │        ├ patched signal triggered (patch = "subtitles")
+          │        ├ announced signal triggered (patch = "subtitles")
+          │        ╰─
+          │      (Loop 2/3, patch = "music-fix")
+   cached │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "music-fix"
+   cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │          -i ../patches/${const.patch}.diff
+          │                        └ "music-fix"
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "music-fix"
+          │        ├ patched signal triggered (patch = "music-fix")
+          │        ├ announced signal triggered (patch = "music-fix")
+          │        ╰─
+          │      (Loop 3/3, patch = "widescreen")
+   cached │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "widescreen"
+   cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │          -i ../patches/${const.patch}.diff
+          │                        └ "widescreen"
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "widescreen"
+          │        ├ patched signal triggered (patch = "widescreen")
+          │        ├ announced signal triggered (patch = "widescreen")
+          │        ╰─
+   cached │    END (of FOR patch)
+          │    FONTS::INSTALL-FONTS fonts/
+          │      (From modules/fonts.wap:3)
+          │      PARAM source --kind=host-relative-path
+   cached │      ADD ${param.source} Resources/fonts/
+          │          └ "/Users/you/beneath-a-steel-sky/fonts/"
+   cached │      RUN fc-cache Resources/fonts
+          │    VERIFY Resources/bass-cd-1.2
+          │      (From handlers/verify)
+   cached │      RUN ./verify.sh Resources/bass-cd-1.2
+   cached │    START ./serve-music.sh AS server
+          │    SIGNAL copying
+          │      PARAM installer --kind=process
+          │      ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │      FIELD done --kind=number
+          │      FIELD total --kind=number
+          │    END
+   cached │    RUN --monitor-process=copying ./install-music.sh
+   cached │    STOP server
+          │    SIGNAL stalled ON STALLED Resources --for=5s
+          │    RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
+          │      │ (Runs on every build: it writes a session store)
+          │      │ Converting 17 tracks into scratch/
+          │      │ (Kept a layer of 49.3 MB in 0.9s)
+     0.8s │      ╰─
+          │    MOUNT type=store,source=font-cache,target=Resources/font-cache AS font-cache
+          │      │ Waiting for Beneath a Steel Sky (pid 3870) to close store font-cache
+   failed │      ╰─ Store font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it
+          │
+          │  Slowest steps
+     0.8s │    RUN ./prepare-music.sh
+          │
+──────────┴─ Failed after 32.3s (1 step ran, 13 restored from cache)

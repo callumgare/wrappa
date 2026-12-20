@@ -1,0 +1,107 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+          │  INPUT edition --default=cd
+          │  INPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]
+          │  APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+          │  STORE saves --key=com.example.beneath-a-steel-sky.saves
+          │  SIGNAL patched
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  SIGNAL announced
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  LAUNCH
+          │    RUN Resources/scummvm/scummvm --path=Resources/bass-cd-1.2 \
+          │        --savepath=${store.saves} --auto-detect
+          │  END
+          │  USE ./modules/fonts.wap
+          │    REGISTER INSTRUCTION install-fonts
+          │      PARAM source --kind=host-relative-path
+          │      ADD ${param.source} Resources/fonts/
+          │      RUN ls Resources/fonts
+          │    END
+          │  STAGE scummvm
+          │    CONST scummvm-version = "2026.4.0"
+   cached │    ADD scummvm-${const.scummvm-version} Resources/scummvm
+          │                └ "2026.4.0"
+   cached │  END
+          │  STAGE game FROM scummvm
+          │    (Restored a layer in 0.1s)
+   cached │    ADD bass-cd-1.2 Resources/bass-cd-1.2
+          │    IF ${input.edition} == "floppy"
+          │       └ "cd"
+          │      (Not taken)
+          │    ELSE IF ${input.edition} == "cd"
+          │            └ "cd"
+   cached │      ADD icon.icns Resources/icon.icns
+          │    ELSE
+          │      (Not taken)
+   cached │    END
+          │    ON SIGNAL patched
+          │      TRIGGER announced --patch=${signal.patched.patch}
+          │    END
+          │    FOR patch IN ${input.patches}
+          │                 └ ["subtitles", "music-fix", "widescreen"]
+          │      (Loop 1/3, patch = "subtitles")
+   cached │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "subtitles"
+   cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │          -i ../patches/${const.patch}.diff
+          │                        └ "subtitles"
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "subtitles"
+          │        ├ patched signal triggered (patch = "subtitles")
+          │        ├ announced signal triggered (patch = "subtitles")
+          │        ╰─
+          │      (Loop 2/3, patch = "music-fix")
+   cached │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "music-fix"
+   cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │          -i ../patches/${const.patch}.diff
+          │                        └ "music-fix"
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "music-fix"
+          │        ├ patched signal triggered (patch = "music-fix")
+          │        ├ announced signal triggered (patch = "music-fix")
+          │        ╰─
+          │      (Loop 3/3, patch = "widescreen")
+     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "widescreen"
+          │          (New: no earlier build had a step here)
+          │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │        │ -i ../patches/${const.patch}.diff
+          │        │               └ "widescreen"
+          │        │ patching file sky.dnr
+          │        │ (Kept a layer in 0.1s)
+     0.1s │        ╰─
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "widescreen"
+          │        ├ patched signal triggered (patch = "widescreen")
+          │        ├ announced signal triggered (patch = "widescreen")
+          │        ╰─
+     0.1s │    END (of FOR patch)
+          │    FONTS::INSTALL-FONTS fonts/
+          │      (From modules/fonts.wap:3)
+          │      PARAM source --kind=host-relative-path
+     0.1s │      ADD ${param.source} Resources/fonts/
+          │          └ "/Users/you/beneath-a-steel-sky/fonts/"
+          │      RUN ls Resources/fonts
+          │        │ sky.ttf
+          │        │ (Kept a layer in 0.1s)
+     0.1s │        ╰─
+     0.1s │  END (of stage game)
+          │          (Kept a layer in 0.1s)
+          │
+     0.1s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+          │  Slowest steps
+     0.1s │    ADD patches/widescreen.diff (patch = "widescreen")
+     0.1s │    RUN patch (patch = "widescreen")
+     0.1s │    ADD /Users/you/beneath-a-steel-sky/fonts/
+          │
+──────────┴─ Built in 7.1s (4 steps ran, 7 restored from cache)

@@ -51,6 +51,9 @@ struct LineWriter {
   var output: [String] = []
   /// Which of the output's rows are comment lines between continued lines.
   var commentRows: Set<Int> = []
+  /// What each row of the output was written from, for a chunk's display and its spans
+  /// (docs/building/planning.md § "Content and spans").
+  var rowSources: [RowSource] = []
 
   var mode = Mode.keyword
   var keywordLeft: Int
@@ -121,14 +124,17 @@ struct LineWriter {
   }
 
   mutating func write(row: Int) {
+    let rowIndex = row
     let line = lines[row]
     guard let start = line.firstIndex(where: { !$0.isBlank }) else {
+      rowSources.append(RowSource(row: row, pad: 0))
       output.append("")
       return
     }
     let pad = spaces(indent(of: row))
     if row != firstRow && line[start] == "#" {
       commentRows.insert(output.count)
+      rowSources.append(RowSource(row: row, pad: pad.count))
       output.append(pad + trimmedEnd(line[start...]))
       return
     }
@@ -141,6 +147,14 @@ struct LineWriter {
     }
     var text = pad + row.tokens.filter { !$0.isEmpty }.joined(separator: " ")
     if row.continues { text += " \\" }
+    var source = RowSource(row: rowIndex, pad: pad.count)
+    source.comment = row.comment
+    var column = 0
+    for (token, start) in zip(row.tokens, row.starts) where !token.isEmpty {
+      source.tokens.append((start, column, token.unicodeScalars.count))
+      column += token.unicodeScalars.count + 1
+    }
+    rowSources.append(source)
     if let comment = row.comment { text += comment }
     output.append(text)
     reach = row.bracketOpen ? .bracket : .backslash
@@ -356,42 +370,5 @@ struct LineWriter {
       return word.uppercased()
     default: return word
     }
-  }
-}
-
-/// A row as it's read.
-struct RowState {
-  let line: [Unicode.Scalar]
-  var index: Int
-  var tokens: [String] = []
-  /// Where the last token ended, for a comment's distance from it.
-  var lastEnd: Int
-  var continues = false
-  /// The comment ending the row, with the blanks before it.
-  var comment: String?
-  var bracketOpen = false
-  var done = false
-  /// An option's `--name=`, before its bracketed value.
-  var pending = ""
-
-  init(line: [Unicode.Scalar], index: Int) {
-    self.line = line
-    self.index = index
-    lastEnd = index
-  }
-
-  mutating func add(_ token: String, end: Int) {
-    tokens.append(token)
-    index = end
-    lastEnd = end
-  }
-
-  /// The comment from `#` to the row's end, keeping its distance from what's before it.
-  ///
-  /// docs/cli.md § "The style" - a comment after an instruction kept the distance from
-  /// it it had.
-  mutating func takeComment(at hash: Int) {
-    comment = String(scalars: line[min(lastEnd, hash)..<hash]) + trimmedEnd(line[hash...])
-    done = true
   }
 }

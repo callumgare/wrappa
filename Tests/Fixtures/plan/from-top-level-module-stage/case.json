@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions.md § \"FROM\" - a stage of the file or a module's (FROM wine::macfixes-11.23-build4)",
-    "docs/building/planning.md § \"Its schema\" - the default build's top level has a from, what its FROM names, that stage coming before it"
+    "docs/building/planning.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, just after the runs of the stage it names, with from as a STAGE's run has it; that stage runs where the FROM is reached, after the declarations above it and before the top level's first step"
   ],
   "about": "A top-level FROM may name a module's stage: the default build starts from engine::base, reads what it declares through the module's name, and inherits its LAUNCH.",
   "mac": {

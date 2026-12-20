@@ -48,6 +48,32 @@ extension Planning {
   /// none (docs/execution-model.md § "The top level and the tree"). What M2 binds but
   /// doesn't plan yet fails the plan, naming the part that plans it, never silently.
   mutating func planNode(_ node: BoundStatement) async {
+    // docs/building/planning.md § "The run order" - every statement the run order reaches
+    // has a run, what's planned while it's reached in it.
+    let run = beginRun(of: node)
+    await planReached(node, run: run)
+    endRun(run)
+  }
+
+  /// An `INPUT`, `CONST`, `STATE` or `SET`, planned and noted with what it came to.
+  mutating func planValueDeclaration(_ keyword: String, _ node: BoundStatement, run: Int?) {
+    // docs/swift-api.md § "The builder's events" - result: what it
+    // came to, when it isn't its expression as written; an INPUT's value.
+    let noted = noteStatement(node)
+    planDeclaration(keyword, node)
+    let value = declaredValue(keyword, node.syntax)
+    noteResult(at: noted, value, written: keyword == "INPUT" ? nil : node.syntax.assignment)
+    // docs/building/planning.md § "Values" - result: what a declaration or SET came to.
+    if case .value(let known)? = value {
+      recorder.set("result", known, on: run)
+    } else {
+      recorder.set("result", .null, on: run)
+    }
+  }
+
+  mutating func planReached(_ node: BoundStatement, run: Int?) async {
+    recorder.reached.append(run)
+    defer { recorder.reached.removeLast() }
     // docs/wrapp/instructions.md § "FROM" - a top-level statement that takes effect with a
     // target uses nothing only FROM gives; a step may.
     let restricted = scope.fromOnly
@@ -56,13 +82,7 @@ extension Planning {
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
-        // docs/swift-api.md § "The builder's events" - result: what it
-        // came to, when it isn't its expression as written; an INPUT's value.
-        let noted = noteStatement(node)
-        planDeclaration(keyword.name, node)
-        noteResult(
-          at: noted, declaredValue(keyword.name, node.syntax),
-          written: keyword.name == "INPUT" ? nil : node.syntax.assignment)
+        planValueDeclaration(keyword.name, node, run: run)
       } else if keyword.name == "TRIGGER" {
         planTrigger(node)
       } else if let instruction = keyword.instruction {
@@ -171,7 +191,7 @@ extension Planning {
   }
 
   /// A use planned as a step: with what planning found for it
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   mutating func recordStep(
     _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
     mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
@@ -181,8 +201,9 @@ extension Planning {
       keyword: keyword,
       options: use.options.map { .init(name: $0.name, value: $0.value) },
       arguments: use.arguments, at: node.location, via: expansion.via)
+    step.run = recordsRuns ? recorder.reachedRun : nil
     if keyword == "ADD" {
-      // docs/building/planning.md § "Its schema" - a download no checksum pins has its
+      // docs/building/planning.md § "A step's run" - a download no checksum pins has its
       // key worked out when built, from what it got; and which unpacker unpacks it
       // (docs/extensions/extension-points.md § "Which one is used").
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload

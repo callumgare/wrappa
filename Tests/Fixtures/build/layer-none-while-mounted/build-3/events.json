@@ -1,8 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 2}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 4}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 5}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 7}}, "outcome": "ran"}
-  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}, "keyword": "RUN"}}}
+    {"kind": "statement-ended", "run": 2, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 3},
+    {"kind": "statement-ended", "run": 4, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 5, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 6},
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

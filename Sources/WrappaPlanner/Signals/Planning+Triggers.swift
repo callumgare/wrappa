@@ -25,10 +25,11 @@ extension Planning {
     // statement is noted where it is.
     guard hasTree else {
       noteStatement(node)
-      fire(
-        PlannedTrigger(
-          signal: decl.name, data: .object(known), afterStep: signals.counter,
-          at: syntax.location, via: expansion.via, key: decl.key))
+      var trigger = PlannedTrigger(
+        signal: decl.name, data: .object(known), afterStep: signals.counter,
+        at: syntax.location, via: expansion.via, key: decl.key)
+      trigger.run = recordsRuns ? recorder.reachedRun : nil
+      fire(trigger)
       return
     }
     var step = PlannedStatement(
@@ -40,13 +41,15 @@ extension Planning {
       arguments: [.string(decl.name)], at: syntax.location, via: expansion.via)
     step.written = writtenLine(node)
     step.when = .planned
+    step.run = recordsRuns ? recorder.reachedRun : nil
     step.before = signals.pending
     signals.pending = []
     steps.append(step)
-    fire(
-      PlannedTrigger(
-        signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,
-        via: expansion.via, key: decl.key))
+    var trigger = PlannedTrigger(
+      signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,
+      via: expansion.via, key: decl.key)
+    trigger.run = step.run
+    fire(trigger)
   }
 
   /// The signal a `TRIGGER` names, which must be a `MANUAL TRIGGER` one.
@@ -165,6 +168,8 @@ extension Planning {
   /// An `ON`'s body run where the run order reaches what it hears: its `--when`, then its
   /// `IF`s decided and its `TRIGGER`s queued, with the trigger's data heard.
   mutating func runBody(_ listener: ActiveListener, heard: JSONValue?) {
+    signals.hearing.append(listener.node.syntax.location)
+    defer { signals.hearing.removeLast() }
     within(listener.context) { planning in
       let saved = planning.scope.heard
       defer { planning.scope.heard = saved }
@@ -208,10 +213,7 @@ extension Planning {
         // docs/swift-api.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs.
         guard decided else { break }
-        noteStatement(
-          node,
-          decided: PlannedStatement.ifDecided(
-            taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
+        noteStatement(node)
         if let taken { lastingNodes(bodies[taken]) }
       case "TRIGGER":
         guard let word = node.syntax.firstPlainWord, let name = word.literal,
@@ -222,10 +224,12 @@ extension Planning {
         for (field, value) in data { if case .value(let value) = value { known[field] = value } }
         guard known.count == data.count else { continue }
         noteStatement(node)
-        signals.queue.append(
-          PlannedTrigger(
-            signal: decl.name, data: .object(known), afterStep: signals.counter,
-            at: node.syntax.location, via: expansion.via, key: decl.key))
+        var trigger = PlannedTrigger(
+          signal: decl.name, data: .object(known), afterStep: signals.counter,
+          at: node.syntax.location, via: expansion.via, key: decl.key)
+        trigger.on = signals.hearing.last
+        trigger.run = recordsRuns ? recorder.reachedRun : nil
+        signals.queue.append(trigger)
       default:
         continue
       }

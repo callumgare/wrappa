@@ -1,0 +1,24 @@
+APP --default-id=com.example.bodies
+IF ${platform.arch} == "x86_64"
+  RUN echo intel
+ELSE
+  RUN echo arm
+END
+SIGNAL done
+  ON MANUAL TRIGGER
+END
+SIGNAL heard
+  ON MANUAL TRIGGER
+END
+ON SIGNAL done
+  TRIGGER heard
+END
+REGISTER INSTRUCTION greet
+  PARAM who
+  RUN echo hello ${param.who}
+END
+GREET world
+TRIGGER done
+LAUNCH
+  RUN /usr/bin/true
+END

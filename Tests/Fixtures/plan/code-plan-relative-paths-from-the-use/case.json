@@ -2,9 +2,10 @@
   "cites": [
     "docs/extensions/extension-protocol.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler; a relative path of the Mac's in the steps and calls it answers with is read from there too",
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - its steps are where the use is: a relative path of the Mac's in them is read from the folder of the file the use is written in, and each step's place is the use's line, through the instruction",
-    "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read as USE's is: a relative one is in a module's own folder, in a module"
+    "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read as USE's is: a relative one is in a module's own folder, in a module",
+    "docs/building/planning.md § \"Values\" - a path span's value is the path in full, as every path in a plan is"
   ],
-  "about": "A module in lib/ registers a code instruction (its program in lib/bin/); used in the .wap file, it's told the .wap file's folder, and a relative path in its instruction step and its call is read from there, not from lib/; each is at the use's line, through the instruction.",
+  "about": "A module in lib/ registers a code instruction (its program in lib/bin/); used in the .wap file, it's told the .wap file's folder, and a relative path in its instruction step and its call is read from there, not from lib/; each is at the use's line, through the instruction. The answered ADD's path spans have their values in full: the source from the .wap file's folder, the destination in the app.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"lib/bin/fonts": "rules.json"}

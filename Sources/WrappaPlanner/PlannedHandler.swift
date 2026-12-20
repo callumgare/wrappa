@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// A code instruction's program, as the app holds it: in `Resources/wrappa/handlers/`, in a
-/// folder named by its SHA-256 (docs/building/planning.md § "Its schema").
+/// folder named by its SHA-256 (docs/building/planning.md § "A step's run").
 public struct PlannedHandler: Sendable, Hashable {
   /// Its path in the app, from `Contents/`; empty for a core module's.
   public var program: String

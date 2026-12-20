@@ -118,6 +118,8 @@ struct SignalPlanning {
   /// The steps started so far, in the run order: a trigger's `after-step`.
   var counter = 0
   var queue: [PlannedTrigger] = []
+  /// The `ON`s whose bodies are running, innermost last, by where each is written.
+  var hearing: [SourceLocation] = []
   var draining = false
   var fired = 0
   /// What the step being planned arms or waits for, for `recordStep`.

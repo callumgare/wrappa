@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Runs reached and ended\" - a restore that fails ends failed, the steps it covered then run instead, and a warning says the layer couldn't be restored",
+    "docs/swift-api.md § \"Every run is in the plan\" - when that key lets the build restore a later layer than it found before, the restore is reported on the run of the step that layer was kept after",
+    "docs/swift-api.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached"
+  ],
+  "about": "Built twice; before the second, every layer's tree is gone (its record kept) and so is the interpreter record. The second finds the first RUN's layer, whose restore fails, so that RUN runs, reached only then; the second RUN's key, worked out as the build reaches it, finds its layer, whose restore fails too, so it runs. Each failed restore ends failed with a warning, the TRIGGER between them is reported once, and the app is built as the steps make it.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"before": {"layers": "unrestorable"}}
+  ]
+}

@@ -1,37 +1,50 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": 1},
+    {"run": 3, "statement": 4, "in": {"$absent": true}},
+    {"run": 4, "statement": 5, "in": {"$absent": true}},
+    {"run": 5, "statement": 6, "in": {"$absent": true}},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py data.ini"]}],
-          "rewritten-by": ["python:1"],
-          "programs": [{"name": "Resources/python/bin/python3"}],
-          "at": {"file": "app.wap", "line": 7}
-        },
-        {"keyword": "RUN", "arguments": [{"command": ["echo python3"]}], "rewritten-by": {"$absent": true}},
-        {"keyword": "CONVERT-ALL", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py --all"]}],
-          "rewritten-by": ["python:1"],
-          "at": {"via": ["CONVERT-ALL"]}
-        },
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["Resources/python/bin/python3 tools/serve.py"]}],
-          "as": "server",
-          "rewritten-by": ["python:1"]
-        },
-        {"keyword": "STOP"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 6,
+      "statement": 7, "in": {"$absent": true},
+      "command": {"command": ["Resources/python/bin/python3 tools/convert.py data.ini"]},
+      "rewritten-by": ["python:1"],
+      "programs": [{"name": "Resources/python/bin/python3"}]
+    },
+    {"run": 7, "statement": 8, "in": {"$absent": true}, "rewritten-by": {"$absent": true}},
+    {"run": 8, "statement": 9, "in": {"$absent": true}},
+    {
+      "run": 9,
+      "statement": 3, "in": 8,
+      "command": {"command": ["Resources/python/bin/python3 tools/convert.py --all"]},
+      "rewritten-by": ["python:1"]
+    },
+    {
+      "run": 10,
+      "statement": 10, "in": {"$absent": true},
+      "command": {"command": ["Resources/python/bin/python3 tools/serve.py"]},
+      "rewritten-by": ["python:1"]
+    },
+    {"run": 11, "statement": 11, "in": {"$absent": true}},
+    {"run": 12, "statement": 12, "in": {"$absent": true}}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": "ADD"},
+    {"id": 7, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 7}}]},
+    {"id": 8, "instruction": "RUN", "content": [{"display": "RUN echo python3"}]},
+    {"id": 9, "instruction": {"keyword": "CONVERT-ALL", "registered-by": 4}},
+    {
+      "id": 10,
+      "instruction": "START",
+      "content": [{"display": "START python3 tools/serve.py AS server"}]
+    },
+    {"id": 11, "instruction": "STOP"},
+    {"id": 12, "instruction": "LAUNCH"}
   ]
 }

@@ -1,0 +1,24 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+   cached │  scummvm › 1 step
+   cached │  game › 8 steps
+     0.1s │  game › ADD patches/hd-music.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/hd-music.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.2s │  game › ADD /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
+          │  game › RUN fc-cache Resources/fonts
+          │    │ Resources/fonts: caching, new cache contents: 3 fonts, 0 dirs
+          │    │ fc-cache: succeeded
+     2.4s │    ╰─
+          │  game › RUN ./verify.sh Resources/bass-cd-1.2
+          │    │ bass-cd-1.2: 26 files, every checksum matches
+     0.3s │    ╰─
+          │
+     2.2s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 10.0s (5 steps ran, 9 restored from cache)

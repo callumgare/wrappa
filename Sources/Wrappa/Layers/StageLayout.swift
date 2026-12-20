@@ -27,6 +27,12 @@ struct StageLayout {
   var hintNotFollowed: [Int: SourceLocation] = [:]
   /// Whether a layer that couldn't be kept is still owed at the stage's end.
   var owedAtEnd = false
+  /// For a layer kept later than the step whose result it holds, as something was alive
+  /// after that step: that step's node, by the node it's kept after; and, for one owed at
+  /// the stage's end, `owedAtEndBy` (docs/swift-api.md § "Runs reached and ended" -
+  /// `after` names the step).
+  var keptFor: [Int: Int] = [:]
+  var owedAtEndBy: Int?
   /// What the run order reaches after the last node it runs, before the stage's end: what
   /// a `TRIGGER` or `LAYER-HINT` last in the stage carried.
   var trailing: [PlannedPoint] = []
@@ -85,20 +91,29 @@ struct StageLayout {
     aliveAfter = nodes.map { !Self.alive(after: $0).isEmpty }
     keepAfter = Array(repeating: false, count: nodes.count)
     var owed = false
+    var owedBy: Int?
+    // The last node whose result a layer is worth keeping for: not one that keeps none.
+    var lastWorth: Int?
     for (index, node) in nodes.enumerated() {
       let hintEnd = hintEnds[index]
       let insideHint = inHint[index] && hintEnd == nil
-      let worth = (!inHint[index] && !Self.keepNone.contains(node.keyword)) || hintEnd != nil
+      let ownWorth = !Self.keepNone.contains(node.keyword)
+      if ownWorth && node.isStep { lastWorth = index }
+      let worth = (!inHint[index] && ownWorth) || hintEnd != nil
       guard worth || owed, !insideHint else { continue }
       if !aliveAfter[index] && node.isStep {
         keepAfter[index] = true
+        if owed, !ownWorth, let owedBy, owedBy != index { keptFor[index] = owedBy }
         owed = false
+        owedBy = nil
       } else {
+        if !owed { owedBy = lastWorth ?? index }
         owed = true
         if let hintEnd { hintNotFollowed[index] = hintEnd }
       }
     }
     owedAtEnd = owed
+    owedAtEndBy = owedBy
   }
 
   /// A node the builder doesn't run (a `TRIGGER`, a `LAYER-HINT`), as the statement it
@@ -106,7 +121,8 @@ struct StageLayout {
   /// (docs/swift-api.md § "The builder's events").
   static func reported(_ node: PlannedStatement) -> PlannedStatement {
     .planned(
-      keyword: node.keyword, written: node.written ?? node.keyword, at: node.at, via: node.via)
+      keyword: node.keyword, written: node.written ?? node.keyword, at: node.at, via: node.via,
+      run: node.run)
   }
 
   /// Whether something's alive at the stage's end, which the end stops.

@@ -1,0 +1,5 @@
+app.wap:17:5: error[path-not-allowed]: the module /Users/you/beneath-a-steel-sky/modules/fonts.wap is outside the app, and nothing allows reading it: allow it or its folder (--allow-path), or pin it with --checksum
+app.wap:21:3: error[path-not-allowed]: /Users/you/beneath-a-steel-sky/scummvm-2026.4.0/ is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:25:3: error[path-not-allowed]: /Users/you/beneath-a-steel-sky/bass-cd-1.2/ is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:29:5: error[path-not-allowed]: /Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+app.wap:37:5: error[path-not-allowed]: /Users/you/beneath-a-steel-sky/patches/subtitles.diff is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input

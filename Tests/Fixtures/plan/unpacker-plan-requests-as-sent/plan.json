@@ -1,23 +1,25 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 3,
+      "statement": 3,
+      "unpacker": "app.wap:1",
+      "handled-by": [
         {
-          "keyword": "ADD",
-          "unpacker": "app.wap:1",
-          "handled-by": [
-            {
-              "point": "unpacker",
-              "by": "app.wap:1",
-              "statements": [{"keyword": "RUN", "arguments": [{"command": ["mkdir -p Resources/data"]}]}]
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "point": "unpacker",
+          "by": "app.wap:1",
+          "statements": [{"keyword": "RUN", "arguments": [{"command": ["mkdir -p Resources/data"]}]}]
+        }
       ]
-    }
+    },
+    {"run": 4, "statement": 4}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "ADD"},
+    {"id": 4, "instruction": "LAUNCH"}
   ]
 }

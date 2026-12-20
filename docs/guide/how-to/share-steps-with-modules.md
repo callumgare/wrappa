@@ -101,23 +101,35 @@ it's settled ([Download a file safely](download-safely.md)).
 
 ## 4. Check the plan
 
-`wrappa plan` shows the module's statements, each with the file and line
-it came from (long values shortened here):
+`wrappa plan` shows the module's statements under its `USE`, its
+instruction's under each use, with the values the `USE` gave in place (long
+values shortened here):
 
 ```text
+USE /Users/you/games/modules/scummvm.wap --games=Resources/games
+  REGISTER INSTRUCTION add-game
+    PARAM url --option
+    PARAM checksum --option
+    ADD --checksum=${param.checksum} --unpack ${param.url} ${param.games}/
+  END
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 STAGE scummvm::engine
-  ADD --checksum=sha256:5614… --unpack=ScummVM.app https://downloads.scummvm.org/… Resources/ScummVM.app    # modules/scummvm.wap:5
-USE ./modules/scummvm.wap --games=Resources/games    # app.wap:2
-PARAM games --default=Resources/games    # modules/scummvm.wap:2, "Resources/games"
-REGISTER INSTRUCTION add-game    # modules/scummvm.wap:11
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky    # app.wap:4
-SCUMMVM::ADD-GAME --checksum=sha256:5320… --url="https://downloads.scummvm.org/…/bass-cd-1.2.zip"    # app.wap:7
-…
-ADD --checksum=sha256:5320… --unpack=true https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/    # modules/scummvm.wap:14
-LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/games/bass-cd-1.2 --auto-detect    # app.wap:10
+  ADD --checksum=sha256:5614… \
+      --unpack=ScummVM.app \
+      https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+      Resources/ScummVM.app
+END
+FROM scummvm::engine
+SCUMMVM::ADD-GAME \
+    --checksum=sha256:5320… \
+    --url="https://downloads.scummvm.org/…/bass-cd-1.2.zip"
+  ADD --checksum=sha256:5320… --unpack https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
+    --path=Resources/games/bass-cd-1.2 --auto-detect
+needs at least 72.9 MB on Macintosh HD, and what 1 step writes
 ```
 
-The module's stage comes first, as your app builds on it. Another game's
+The module's stage comes before the `FROM`, as your app builds on it. Another game's
 `.wap` file imports the same module the same way, and builds `FROM
 scummvm::engine` too.
 

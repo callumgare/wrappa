@@ -48,8 +48,8 @@ private struct Files {
 
 /// @see docs/wrapp/states-and-signals.md § "The run order"
 @Suite struct RunOrderTests {
-  /// @see docs/building/planning.md § "Its schema" - stages in the run order, a stage
-  /// another one's step needs before it
+  /// @see docs/wrapp/states-and-signals.md § "The run order" - a stage it adds from runs at
+  /// the step that adds from it, so it's planned before the stage holding that step
   @Test func aStageAStageAddsFromIsListedBeforeIt() async throws {
     var files = try Files([
       "app.wap": """
@@ -321,7 +321,7 @@ private struct Files {
     #expect(try await files.plan().problems == ["missing-option@2"])
   }
 
-  /// @see docs/building/planning.md § "Its schema" - --target names a module's stage
+  /// @see docs/building/planning.md § "The run order" - --target names a module's stage
   /// through the module's name
   @Test func aTargetIsAModulesStageThroughItsName() async throws {
     var files = try Files([
@@ -333,33 +333,5 @@ private struct Files {
     let plan = try #require(try await files.plan().plan)
     #expect(plan.target == "engine::base")
     #expect(plan.stages.map(\.name) == ["engine::base"])
-  }
-}
-
-/// `wrappa plan`'s text.
-@Suite struct PlanTextTests {
-  /// docs/isolation.md § "How one is resolved" - `wrappa plan` shows each program a step
-  /// uses, as resolved.
-  @Test func thePlanAsTextShowsEachStepsPrograms() async throws {
-    let folder = try temporaryFolder("programs")
-    defer { try? FileManager.default.removeItem(at: folder) }
-    let tool = folder.appending(path: "tools/bin/build-site")
-    try FileManager.default.createDirectory(
-      at: tool.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try "#!/bin/sh\n".write(to: tool, atomically: true, encoding: .utf8)
-    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
-    try "APP --default-id=a.b\nRUN build-site --out x\nLAUNCH /usr/bin/true\n".write(
-      to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
-    let toolsFolder = folder.appending(path: "tools/bin").path(percentEncoded: false)
-    var configuration = Configuration(
-      caches: .isolated(at: folder.appending(path: "caches")),
-      searchPath: .explicit([toolsFolder, "/usr/bin", "/bin"]))
-    configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
-    let plan = try await Wrappa(configuration: configuration).plan(
-      BuildRequest(file: folder.appending(path: "app.wap")))
-    // Its real path, `/private/var/…`.
-    #expect(plan.text.contains("RUN build-site --out x    # app.wap:2\n  # uses build-site /"))
-    #expect(
-      plan.text.contains("/tools/bin/build-site, interpreter (/bin/sh)\n"), "\(plan.text)")
   }
 }

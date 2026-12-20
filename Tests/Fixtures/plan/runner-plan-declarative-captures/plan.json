@@ -1,25 +1,32 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4, "rewritten-by": {"$absent": true}},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "rewritten-by": {"$absent": true}},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["Resources/bin/convert a.ini b.ini"]}],
-          "rewritten-by": ["app.wap:1"]
-        },
-        {"keyword": "RUN", "arguments": [{"command": ["/usr/bin/true"]}], "rewritten-by": ["app.wap:2"]},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["true && echo done"]}],
-          "rewritten-by": {"$absent": true}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 5,
+      "statement": 5,
+      "command": {"command": ["Resources/bin/convert a.ini b.ini"]},
+      "rewritten-by": ["app.wap:1"]
+    },
+    {
+      "run": 6,
+      "statement": 6,
+      "command": {"command": ["/usr/bin/true"]},
+      "rewritten-by": ["app.wap:2"]
+    },
+    {"run": 7, "statement": 7, "rewritten-by": {"$absent": true}},
+    {"run": 8, "statement": 8}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "RUN"},
+    {"id": 7, "instruction": "RUN", "content": [{"display": "RUN true && echo done"}]},
+    {"id": 8, "instruction": "LAUNCH"}
   ]
 }

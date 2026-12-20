@@ -55,7 +55,7 @@ extension Planning {
     var value = syntax.assignment.map { evaluate($0) }
     if value == .unknown { return nil }
     let location = syntax.location
-    // docs/building/planning.md § "Its schema" - the kind a value set when reached is
+    // docs/building/planning.md § "A launch's nodes" - the kind a value set when reached is
     // checked against, as the launcher can't read the declaration.
     var declaredSchema: Schema?
     if keyword == "SET" {
@@ -164,7 +164,7 @@ extension Planning {
   }
 
   /// The programs a launch's command uses, as written: its first word and its `--uses`,
-  /// by a build's rule (docs/building/planning.md § "Its schema" - a launch's `programs`).
+  /// by a build's rule (docs/building/planning.md § "A launch's nodes" - a launch's `programs`).
   /// A first word or `--uses` that reads a value known only when reached isn't known
   /// here: the launcher works it out, and looks for it, when it reaches the step.
   static func launchPrograms(

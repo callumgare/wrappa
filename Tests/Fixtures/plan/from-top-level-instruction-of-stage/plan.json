@@ -1,45 +1,21 @@
 {
   "target": null,
-  "stages": [
-    {
-      "name": "base"
-    },
-    {
-      "name": null,
-      "from": {
-        "stage": "base"
+  "run-order": {
+    "$includes": [
+      {"run": 2, "statement": 7, "stage": "base"},
+      {"run": 9, "statement": 3, "values": ["helper"]}
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {"id": 2, "instruction": "PARAM"},
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"display": "RUN mkdir -p MacOS && touch MacOS/${param.name}"}]
       },
-      "statements": [
-        {
-          "keyword": "APP",
-          "when": "planned"
-        },
-        {
-          "keyword": "MAKE-TOOL"
-        },
-        {
-          "keyword": "PARAM"
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "mkdir -p MacOS && touch MacOS/",
-                {
-                  "read": "helper",
-                  "quoted": "none"
-                }
-              ]
-            }
-          ],
-          "at": {
-            "via": [
-              "MAKE-TOOL"
-            ]
-          }
-        }
-      ]
-    }
-  ]
+      {"id": 12, "instruction": {"keyword": "MAKE-TOOL", "registered-by": 4}}
+    ]
+  }
 }

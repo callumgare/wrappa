@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"In a launch\" - an option that reads a value only the launch knows is marked unknown when its use is planned; an execute step may carry the marked value in its input, and the launcher fills it in",
     "docs/extensions/extension-protocol.md § \"At launch\" - the plan records what each unknown reads: each execute step's unknowns pair the source text with its expression, in the plan's own form",
-    "docs/building/planning.md § \"Its schema\" - unknowns, in a launch, pair each {\"unknown\": \"<source text>\"} its input holds with the expression it stands for; an execute step's key is null in a launch",
+    "docs/building/planning.md § \"A launch's nodes\" - unknowns, in a launch, pair each {\"unknown\": \"<source text>\"} its input holds with the expression it stands for; an execute step's key is null in a launch",
     "docs/building/planning.md § \"Its schema\" - a store's launch is true when the launch reads it"
   ],
   "about": "A launch-only code instruction in a LAUNCH block is planned with used-in launch and its option reading a store's folder sent as unknown; its execute step carries the unknown, and the plan records the expression it stands for, so the launcher can fill it in.",

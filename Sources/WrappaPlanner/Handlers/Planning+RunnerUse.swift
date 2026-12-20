@@ -181,7 +181,7 @@ extension Planning {
       (made, found) = await launchBlock(registration, given: values, params: worked)
     } else {
       (made, found) = await plannedBlock(registration, given: values, params: worked)
-      // docs/building/planning.md § "Its schema" - a command runner's block's PARAMs
+      // docs/building/planning.md § "Handlers a step uses" - a command runner's block's PARAMs
       // first among its statements, each with the value the RUN gave it.
       made = runnerParams(registration.node.body ?? [], values: worked) + made
     }
@@ -354,7 +354,9 @@ extension Planning {
         if flow.inLaunch {
           made += await launchNode(bound)
         } else {
+          recorder.suspended += 1
           await planNode(bound)
+          recorder.suspended -= 1
           made += steps
           steps = []
         }

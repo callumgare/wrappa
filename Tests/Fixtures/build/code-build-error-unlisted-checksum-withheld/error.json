@@ -1,9 +1,10 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 3
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 3
   },
   "message-contains": [
     "49b2a8afd468f25d875dc1aef7aa0583f0c00b5378f98b3ec7ed75518e38dae5"

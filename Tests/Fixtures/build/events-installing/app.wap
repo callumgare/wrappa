@@ -1,0 +1,3 @@
+APP --default-id=com.example.events
+RUN mkdir Resources && echo hello > Resources/hello.txt
+LAUNCH /usr/bin/true

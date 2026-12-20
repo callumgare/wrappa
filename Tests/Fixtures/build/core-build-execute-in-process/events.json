@@ -1,1 +1,8 @@
-[{"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 3}}}, {"kind": "trigger", "data": {"file": "Resources/a.txt"}}, {"kind": "output", "line": "stamped Resources/a.txt"}, {"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "ran"}]}]
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "ends": false},
+    {"kind": "signal-triggered", "data": {"file": "Resources/a.txt"}},
+    {"kind": "output", "line": "stamped Resources/a.txt"},
+    {"kind": "statement-ended", "run": 14, "outcome": "ran"}
+  ]}
+]

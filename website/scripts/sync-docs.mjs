@@ -16,6 +16,7 @@ const website = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repo = path.resolve(website, '..');
 const docs = path.join(repo, 'docs');
 const content = path.join(website, 'src/content/docs');
+const publicFolder = path.join(website, 'public');
 
 /** The published docs, under docs/: whole folders (with their subfolders), or single files. */
 export const published = [
@@ -45,6 +46,13 @@ const repoURL = process.env.WRAPPA_REPO_URL?.replace(/\/$/, '');
 
 /** The pictures a page can show, copied beside the published docs as they are. */
 const pictures = /\.(png|jpe?g|svg|webp|gif)$/i;
+
+/**
+ * The files a page links to for a reader to fetch as they are (a JSON Schema), served at
+ * their path under docs/: `building/wrappa-events-1.schema.json` is
+ * `/building/wrappa-events-1.schema.json`.
+ */
+const served = /\.schema\.json$/;
 
 /** Every file under a folder of docs/, as paths under docs/, in order. */
 export async function filesUnder(folder) {
@@ -77,6 +85,15 @@ async function publishedPictures() {
   return files;
 }
 
+/** Every file served as it is (a JSON Schema) in a published folder, as a path under docs/. */
+export async function publishedFiles() {
+  const files = [];
+  for (const entry of published.filter((e) => e.endsWith('/'))) {
+    files.push(...(await filesUnder(entry)).filter((n) => served.test(n)));
+  }
+  return files;
+}
+
 /** A doc's URL on the site: `wrapp/instructions.md` is `/wrapp/instructions/`. */
 function pageURL(doc) {
   return '/' + doc.replace(/\.md$/, '') + '/';
@@ -92,6 +109,8 @@ function rewrite(target, from, pages) {
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(from), file));
   // A picture in a published folder is copied beside its page, so its link stays as it is.
   if (pictures.test(file) && published.some((e) => e.endsWith('/') && resolved.startsWith(e))) return target;
+  // A file served as it is, at its path under docs/.
+  if (served.test(file) && published.some((e) => e.endsWith('/') && resolved.startsWith(e))) return '/' + resolved;
   if (pages.has(resolved)) {
     // The `# ` heading is the page's title on the site, which has no id of its own.
     const title = anchor && anchor === pages.get(resolved);
@@ -199,8 +218,18 @@ export async function syncDocs() {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, await readFile(path.join(docs, picture)));
   }
+  // Those copied by an earlier run go first, so one no longer published isn't served.
+  for (const file of await readdir(publicFolder, { recursive: true })) {
+    if (served.test(file)) await rm(path.join(publicFolder, file), { force: true });
+  }
+  const filesToServe = await publishedFiles();
+  for (const file of filesToServe) {
+    const destination = path.join(publicFolder, file);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await writeFile(destination, await readFile(path.join(docs, file)));
+  }
   console.log(
-    `sync-docs: copied ${docsToCopy.length} docs and ${picturesToCopy.length} pictures; ${unlinked.length} links to what isn't published kept as text` +
+    `sync-docs: copied ${docsToCopy.length} docs, ${picturesToCopy.length} pictures and ${filesToServe.length} files served as they are; ${unlinked.length} links to what isn't published kept as text` +
       (repoURL ? '' : ' (set WRAPPA_REPO_URL to link them to the repository)'),
   );
   return docsToCopy;

@@ -1,14 +1,32 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/D/GAME/GAME.TXT"]},
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/C/SAVE.TXT"]},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "run": 3,
+      "statement": 3,
+      "values": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/D/GAME/GAME.TXT"]
+    },
+    {
+      "run": 4,
+      "statement": 4,
+      "values": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/C/SAVE.TXT"]
+    },
+    {"run": 5, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "ADD",
+      "content": [{"display": "ADD game.txt dosbox://D:\\GAME\\GAME.TXT"}]
+    },
+    {
+      "id": 4,
+      "instruction": "ADD",
+      "content": [{"display": "ADD game.txt dosbox://C:\\SAVE.TXT"}]
+    },
+    {"id": 5, "instruction": "LAUNCH"}
   ]
 }

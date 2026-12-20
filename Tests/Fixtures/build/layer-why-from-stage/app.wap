@@ -1,0 +1,9 @@
+APP --default-id=com.example.why
+STAGE scummvm
+  ADD data.txt Resources/data.txt
+END
+STAGE game FROM scummvm
+  RUN cp Resources/data.txt Resources/copy.txt
+  CONST done = "yes"
+  LAUNCH /usr/bin/true
+END

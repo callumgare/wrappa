@@ -169,10 +169,10 @@ extension Planning {
             via: expansion.via),
           branches: conditions.count, lastIsElse: conditions.last! == nil)
         if branches.count == 1, branches[0].condition == nil {
-          compiled.append(.statement(decision.decided(taken: branches[0].index)))
+          compiled.append(.statement(decision.statement))
           compiled += branches[0].body
         } else if branches.isEmpty {
-          compiled.append(.statement(decision.decided(taken: nil)))
+          compiled.append(.statement(decision.statement))
         } else {
           compiled.append(.branches(branches, decision: decision))
         }
@@ -220,6 +220,8 @@ extension Planning {
   /// each `ON` hearing moments reads, at their values while it runs.
   mutating func countStep(_ step: inout PlannedStatement) {
     signals.counter += 1
+    // docs/building/planning.md § "Its schema" - a trigger's after-step is a step's run.
+    if let run = step.run { recorder.stepRuns[signals.counter] = run }
     step.before = signals.pending
     signals.pending = []
     step.signals = signals.nextStepSignals

@@ -1,0 +1,106 @@
+\e[2m──────────┬─\e[0m Building \e]8;;file:///Users/you/beneath-a-steel-sky/app.wap\e\\e[1mapp.wap\e[0m\e]8;;\e\
+          \e[2m│\e[0m  \e[2mTarget \e[0mgame
+          \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
+          \e[2m│\e[0m
+          \e[2m│\e[0m  \e[2mINPUT edition --default=cd\e[0m
+          \e[2m│\e[0m  \e[2mINPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]\e[0m
+          \e[2m│\e[0m  \e[2mAPP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky\e[0m
+          \e[2m│\e[0m  \e[2mSTORE saves --key=com.example.beneath-a-steel-sky.saves\e[0m
+          \e[2m│\e[0m  \e[2mSIGNAL patched\e[0m
+          \e[2m│\e[0m    \e[2mON MANUAL TRIGGER\e[0m
+          \e[2m│\e[0m    \e[2mFIELD patch --kind=text\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mSIGNAL announced\e[0m
+          \e[2m│\e[0m    \e[2mON MANUAL TRIGGER\e[0m
+          \e[2m│\e[0m    \e[2mFIELD patch --kind=text\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mLAUNCH\e[0m
+          \e[2m│\e[0m    \e[2mRUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \\e[0m
+          \e[2m│\e[0m        \e[2m--savepath=${store.saves} --auto-detect\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mUSE ./modules/fonts.wap\e[0m
+          \e[2m│\e[0m    \e[2mREGISTER INSTRUCTION install-fonts\e[0m
+          \e[2m│\e[0m      \e[2mPARAM source --kind=host-relative-path\e[0m
+          \e[2m│\e[0m      \e[2mADD ${param.source} Resources/fonts/\e[0m
+          \e[2m│\e[0m      \e[2mRUN fc-cache Resources/fonts\e[0m
+          \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mREGISTER INSTRUCTION verify handlers/verify\e[0m
+          \e[2m│\e[0m  \e[2mSTAGE scummvm\e[0m
+          \e[2m│\e[0m    \e[2mCONST scummvm-version = "2026.4.0"\e[0m
+          \e[2m│\e[0m    \e[2mCONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=${const.scummvm-checksum} \\e[0m
+          \e[2m│\e[0m                   \e[3;2m└ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
+          \e[2m│\e[0m        \e[2m--unpack=ScummVM.app \\e[0m
+          \e[2m│\e[0m        \e[2mhttps://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \\e[0m
+          \e[2m│\e[0m                                                  \e[3;2m└ "2026.4.0"\e[0m                     \e[3;2m└ "2026.4.0"\e[0m
+          \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
+          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \\e[0m
+          \e[2m│\e[0m        \e[2m--unpack \\e[0m
+          \e[2m│\e[0m        \e[2m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \\e[0m
+          \e[2m│\e[0m        \e[2mResources/\e[0m
+          \e[2m│\e[0m    \e[2mIF ${input.edition} == "floppy"\e[0m
+          \e[2m│\e[0m       \e[3;2m└ "cd"\e[0m
+          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
+          \e[2m│\e[0m    \e[2mELSE IF ${input.edition} == "cd"\e[0m
+          \e[2m│\e[0m            \e[3;2m└ "cd"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD icon.icns Resources/icon.icns\e[0m
+          \e[2m│\e[0m    \e[2mELSE\e[0m
+          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[2mON SIGNAL patched\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER announced --patch=${signal.patched.patch}\e[0m
+          \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[2mFOR patch IN ${input.patches}\e[0m
+          \e[2m│\e[0m                 \e[3;2m└ ["subtitles", "music-fix", "widescreen"]\e[0m
+          \e[2m│\e[0m      \e[3;2m(Loop 1/3, patch = "subtitles")\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+          \e[2m│\e[0m                  \e[3;2m└ "subtitles"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m                        \e[3;2m└ "subtitles"\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m                     \e[3;2m└ "subtitles"\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mpatched\e[0m\e[3;2m signal triggered (patch = "subtitles")\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mannounced\e[0m\e[3;2m signal triggered (patch = "subtitles")\e[0m
+          \e[2m│\e[0m        \e[2m╰─\e[0m
+          \e[2m│\e[0m      \e[3;2m(Loop 2/3, patch = "music-fix")\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+          \e[2m│\e[0m                  \e[3;2m└ "music-fix"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m                        \e[3;2m└ "music-fix"\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m                     \e[3;2m└ "music-fix"\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mpatched\e[0m\e[3;2m signal triggered (patch = "music-fix")\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mannounced\e[0m\e[3;2m signal triggered (patch = "music-fix")\e[0m
+          \e[2m│\e[0m        \e[2m╰─\e[0m
+          \e[2m│\e[0m      \e[3;2m(Loop 3/3, patch = "widescreen")\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+          \e[2m│\e[0m                  \e[3;2m└ "widescreen"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m                        \e[3;2m└ "widescreen"\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m                     \e[3;2m└ "widescreen"\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mpatched\e[0m\e[3;2m signal triggered (patch = "widescreen")\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mannounced\e[0m\e[3;2m signal triggered (patch = "widescreen")\e[0m
+          \e[2m│\e[0m        \e[2m╰─\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mEND\e[0m\e[3;2m (of FOR patch)\e[0m
+          \e[2m│\e[0m    \e[2mFONTS::INSTALL-FONTS fonts/\e[0m
+          \e[2m│\e[0m      \e]8;;file:///Users/you/beneath-a-steel-sky/modules/fonts.wap#L3\e\\e[3;2m(From modules/fonts.wap:3)\e[0m\e]8;;\e\
+          \e[2m│\e[0m      \e[2mPARAM source --kind=host-relative-path\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD ${param.source} Resources/fonts/\e[0m
+          \e[2m│\e[0m          \e[3;2m└ "/Users/you/beneath-a-steel-sky/fonts/"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN fc-cache Resources/fonts\e[0m
+          \e[2m│\e[0m    \e[2mVERIFY Resources/bass-cd-1.2\e[0m
+          \e[2m│\e[0m      \e[3;2m(From handlers/verify)\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN ./verify.sh Resources/bass-cd-1.2\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
+          \e[2m│\e[0m
+     2.2s \e[2m│\e[0m  Signed (ad hoc)
+     0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\
+          \e[2m│\e[0m
+\e[2m──────────┴─\e[0m \e[1mBuilt in 2.9s\e[0m\e[2m (0 steps ran, 12 restored from cache)\e[0m

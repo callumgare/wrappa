@@ -1,20 +1,29 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 6},
+    {"run": 5, "statement": 2, "result": "drift"},
+    {"run": 6, "statement": 3, "values": ["drift"]},
+    {"run": 7, "statement": 7}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM name"}]},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "TOOLS::INSTALL", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM name", "result": "drift"},
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo installing ", {"read": "drift", "quoted": "none"}]}],
+          "display": "RUN echo installing ${param.name}",
           "at": {"file": "modules/tools.wap", "line": 3}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": {"keyword": "TOOLS::INSTALL", "registered-by": 4}},
+    {"id": 7, "instruction": "LAUNCH"}
   ]
 }

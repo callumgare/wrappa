@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - download-started: a step starts a download; download-finished: from-cache, size when it succeeded; unpacked only when it unpacked",
+    "docs/building/caching.md § \"The download cache\""
+  ],
+  "about": "A pinned download found in the download cache still has its download-started and download-finished, on the step's run: succeeded, from the cache, its size (6 bytes), and no unpacked, as it isn't unpacked; the server is never asked.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}},
+  "download-cache": {"deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3": "seed/drift.txt"}
+}

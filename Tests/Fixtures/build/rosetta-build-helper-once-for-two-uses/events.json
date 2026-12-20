@@ -1,28 +1,6 @@
 [
-  {
-    "$inOrder": [
-      {
-        "kind": "statement-finished",
-        "statement": {
-          "keyword": "ROSETTA::REQUIRE",
-          "at": {
-            "file": "engine.wap",
-            "line": 3
-          }
-        },
-        "outcome": "ran"
-      },
-      {
-        "kind": "statement-finished",
-        "statement": {
-          "keyword": "ROSETTA::REQUIRE",
-          "at": {
-            "file": "app.wap",
-            "line": 5
-          }
-        },
-        "outcome": "ran"
-      }
-    ]
-  }
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 9, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 12, "outcome": "ran"}
+  ]}
 ]

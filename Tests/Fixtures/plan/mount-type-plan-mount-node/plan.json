@@ -1,39 +1,53 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 4,
+      "statement": 4,
+      "handled-by": [
         {
-          "keyword": "MOUNT",
-          "as": "d",
-          "handled-by": [
-            {
-              "point": "mount-type",
-              "by": "drives:1",
-              "place": [{"execute": {"place": "d"}}],
-              "remove": [{"execute": {"remove": "d"}}]
-            }
-          ]
-        },
-        {"keyword": "RUN", "alive": [{"mount": "d"}], "handled-by": {"$absent": true}},
-        {"keyword": "UNMOUNT", "handled-by": {"$absent": true}},
-        {
-          "keyword": "MOUNT",
-          "as": "d2",
-          "handled-by": [
-            {
-              "point": "mount-type",
-              "place": [{"execute": {"place": "d"}}],
-              "remove": [{"execute": {"remove": "d"}}]
-            }
-          ]
-        },
-        {"keyword": "UNMOUNT", "handled-by": {"$absent": true}},
-        {"keyword": "LAUNCH", "when": "planned"}
+          "point": "mount-type",
+          "by": "drives:1",
+          "place": [{"execute": {"place": "d"}}],
+          "remove": [{"execute": {"remove": "d"}}]
+        }
       ]
-    }
+    },
+    {"run": 5, "statement": 5, "alive": [{"mount": "d"}], "handled-by": {"$absent": true}},
+    {"run": 6, "statement": 6, "handled-by": {"$absent": true}},
+    {
+      "run": 7,
+      "statement": 7,
+      "handled-by": [
+        {
+          "point": "mount-type",
+          "place": [{"execute": {"place": "d"}}],
+          "remove": [{"execute": {"remove": "d"}}]
+        }
+      ]
+    },
+    {"run": 8, "statement": 8, "handled-by": {"$absent": true}},
+    {"run": 9, "statement": 9}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {
+      "id": 4,
+      "instruction": "MOUNT",
+      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS d"}]
+    },
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "UNMOUNT"},
+    {
+      "id": 7,
+      "instruction": "MOUNT",
+      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-2 AS d2"}]
+    },
+    {"id": 8, "instruction": "UNMOUNT"},
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

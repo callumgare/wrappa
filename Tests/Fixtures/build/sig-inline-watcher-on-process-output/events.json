@@ -1,10 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 50}, "replayed": false},
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}, "replayed": false}
-  ], "$only": {"kind": "trigger"}},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 50}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 100}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered"}},
   {"$inOrder": [
-    {"kind": "trigger", "data": {"percent": 100}},
-    {"kind": "statement-finished", "statement": {"keyword": "WAIT"}, "outcome": "ran"}
+    {"kind": "signal-triggered", "data": {"percent": 100}},
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"}
   ]}
 ]

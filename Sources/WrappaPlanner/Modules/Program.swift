@@ -10,7 +10,7 @@ struct LoadedFile {
   /// The file, its real path.
   var url: URL
   /// Its path as `at.file` gives it: from the folder of the `.wap` file the build was given
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "Content and spans").
   var name: String
   var tree: SyntaxTree
   var bound = BoundTree(nodes: [], problems: [], warnings: [], unchecked: [])
@@ -28,7 +28,7 @@ struct LoadedFile {
 
   /// What its stages are shown with: the shortest of its names, the first in order among
   /// those as short, whatever order its imports were read in
-  /// (docs/building/planning.md § "Its schema" - a module's stage through the module's
+  /// (docs/building/planning.md § "The run order" - a module's stage through the module's
   /// name as the target's `.wap` file calls it).
   var prefix: String {
     prefixes.min { ($0.count, $0) < ($1.count, $1) } ?? ""

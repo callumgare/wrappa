@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - a code instruction's use names its implementation, and its planned steps follow in its node: an instruction step a full node, its at the use's and its via gaining the instruction; an execute step with its input, label, needs, calls, process, ready, stop, unknowns, key and at",
+    "docs/building/planning.md § \"A step's run\" - a code instruction's use has, on its run, handler: its implementation; its statements' runs are in the use's, an instruction statement's a step's as any is, an execute step's with its work: input, label, needs, calls, process, ready, stop",
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - the instruction is asked for the use's steps, each fully planned, in order; an execute step says what its work needs and the instructions it will call",
     "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - the instructions before the first step.work become instruction steps; from it on, everything is one execute step, and its instructions are its calls"
   ],

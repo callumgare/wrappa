@@ -1,0 +1,11 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"},
+    {"kind": "signing-started", "identity": "ad hoc"},
+    {"kind": "signing-finished", "outcome": "succeeded", "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "installing-started", "path": {"$matches": "/Out/Built\\.app/?$"}, "copies": false, "replaced": false},
+    {"kind": "installing-finished", "outcome": "succeeded", "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 1, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"$absent": true}}
+  ]},
+  {"$inOrder": [{"kind": "installing-finished"}], "$only": {"kind": "installing-finished"}}
+]

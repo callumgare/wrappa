@@ -286,7 +286,7 @@ extension Planning {
         step["calls"]?.arrayValue ?? [], useName: useName, definition: definition)
     else { return nil }
     let input = step["execute"] ?? .null
-    // docs/building/planning.md § "Its schema" - unknowns are a launch's: `[]` in a build,
+    // docs/building/planning.md § "A launch's nodes" - unknowns are a launch's: `[]` in a build,
     // where every value is known, and an object that looks like one is the handler's own.
     var recorded: [JSONValue] = []
     for text in flow.inLaunch ? Self.unknowns(in: input) : []
@@ -364,7 +364,10 @@ extension Planning {
     }
     let saved = (steps, signals, processes)
     steps = []
+    // A call an execute step declares is part of it, with no run of its own.
+    recorder.suspended += 1
     await planNode(bound)
+    recorder.suspended -= 1
     let made = steps
     (steps, signals, processes) = saved
     return problems.count == problemsBefore ? made : nil

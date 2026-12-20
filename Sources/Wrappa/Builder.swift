@@ -11,45 +11,96 @@ struct Builder {
   let wrappa: Wrappa
   let request: BuildRequest
   let plan: Plan
-  let buildID: String
-  let onEvent: @Sendable (BuildEvent) -> Void
-  /// Where the build is: the stage and steps of the step started last, where an `ON`'s
-  /// body that runs as the build does reports its statements
+  /// Where its events go, and the runs as it reaches and ends them
   /// (docs/swift-api.md § "The builder's events").
-  let placeNow = Locked(StatementPlace(stage: nil, of: 0))
+  let events: EventSink
+  let cursor: RunCursor
+  /// The step running, whose run a watcher's trigger is on when it watches no process
+  /// (docs/swift-api.md § "Triggers").
+  let runningStep = Locked<Int?>(nil)
 
   /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
   static let launcherName = "wrappa-launcher"
 
-  func emit(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue] = [:]) {
-    onEvent(BuildEvent(kind: kind, build: buildID, time: Date(), fields: fields))
+  init(wrappa: Wrappa, request: BuildRequest, plan: Plan, events: EventSink) {
+    self.wrappa = wrappa
+    self.request = request
+    self.plan = plan
+    self.events = events
+    cursor = RunCursor(plan: plan, sink: events)
   }
 
-  func run() async throws -> StagedApp {
-    let started = Date()
-    emit(
-      .buildStarted,
-      ["format": "wrappa-events/1", "target": plan.target.map(JSONValue.string) ?? .null])
-    // docs/swift-api.md § "The builder's events" - the plan's warnings
-    // come right after build-started, before the first stage starts.
-    for warning in plan.warnings {
-      emit(
-        .warning,
-        BuildEvent.warningFields(warning.message, check: warning.check, at: warning.location))
-    }
+  var buildID: String { events.buildID }
+
+  /// Hands on an event made elsewhere, as the builder's.
+  var onEvent: @Sendable (BuildEvent) -> Void {
+    let events = self.events
+    return { events.send($0) }
+  }
+
+  func emit(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue] = [:]) {
+    events.send(kind, fields)
+  }
+
+  /// The build, once it's planned: `build-planned`, its runs, signing and installing,
+  /// then `build-finished`, whatever happens (docs/swift-api.md § "The builder's events").
+  func run(started: Date) async throws -> StagedApp {
+    // docs/swift-api.md § "The builder's events" - build-planned carries the plan's JSON,
+    // as wrappa plan --format json prints it.
+    emit(.buildPlanned, ["plan": await plannedJSON()])
     do {
       let app = try await build()
       emit(
         .buildFinished,
-        ["outcome": "succeeded", "duration": .number(Date().timeIntervalSince(started))])
+        [
+          "outcome": "succeeded", "duration": .number(Date().timeIntervalSince(started)),
+          "steps": cursor.stepCounts.json,
+        ])
       return app
     } catch {
-      let outcome: JSONValue = error is CancellationError ? "cancelled" : "failed"
-      emit(
-        .buildFinished,
-        ["outcome": outcome, "duration": .number(Date().timeIntervalSince(started))])
-      throw WrappaError.mapped(error, on: wrappa.configuration.cachesFolder)
+      var mapped = WrappaError.mapped(error, on: wrappa.configuration.cachesFolder)
+      let cancelled = mapped is CancellationError
+      // docs/swift-api.md § "Failing" - a failure is a WrappaError.
+      if !cancelled, !(mapped is WrappaError) {
+        mapped = WrappaError(code: .stepFailed, summary: "\(mapped)")
+      }
+      // docs/swift-api.md § "Every start has its finish" - each block still open ends,
+      // innermost first, then the build.
+      if var failure = mapped as? WrappaError {
+        mapped = endOpen(failing: &failure)
+      } else {
+        cursor.endAll("cancelled")
+      }
+      var fields: [String: JSONValue] = [
+        "outcome": cancelled ? "cancelled" : "failed",
+        "duration": .number(Date().timeIntervalSince(started)),
+        "steps": cursor.stepCounts.json,
+      ]
+      if !cancelled { fields["error"] = Self.errorJSON(mapped) }
+      emit(.buildFinished, fields)
+      throw mapped
     }
+  }
+
+  /// The plan's JSON, as `wrappa plan --format json` prints it: its steps' layer keys and
+  /// the space it needs worked out.
+  private func plannedJSON() async -> JSONValue {
+    var plan = self.plan
+    let keys = wrappa.keyWorker(plan, request: request)
+    await keys.workOut()
+    keys.fill(&plan)
+    plan.space = SpaceEstimate(
+      plan: plan, caches: wrappa.configuration.cachesFolder,
+      destination: request.destination.map { Installing.normalized($0.url) },
+      downloads: wrappa.downloadFolders, layers: wrappa.layerStore
+    ).estimate()
+    return plan.json
+  }
+
+  /// An error as an event's `error` (docs/swift-api.md § "An error").
+  static func errorJSON(_ error: any Error) -> JSONValue {
+    if let error = error as? WrappaError { return error.json }
+    return ["code": "step-failed", "message": .string("\(error)")]
   }
 
   private func build() async throws -> StagedApp {
@@ -95,6 +146,9 @@ struct Builder {
       lock.release()
       throw error
     }
+    // docs/swift-api.md § "The builder's events" - installing is the move beside the
+    // destination (a copy, on another volume) and the rename into place.
+    let installing = destination.map { startInstalling($0.url, from: work) }
     // Moved into staging: a rename on the same volume, or a copy to another.
     let staged = folder.appending(path: appName, directoryHint: .isDirectory)
     let stagedApp = StagedApp(
@@ -105,27 +159,25 @@ struct Builder {
       try? stagedApp.discardNow()
       // docs/swift-api.md § "Failing" - no-space names the volume that filled: staging's,
       // beside the destination, when the move is a copy to another volume.
-      throw WrappaError.mapped(error, on: folder)
+      let mapped = WrappaError.mapped(error, on: folder)
+      installing?.finished(mapped)
+      throw mapped
     }
+    guard let installing else { return stagedApp }
     guard let destination else { return stagedApp }
     // docs/swift-api.md § "Installing" - a build given a destination that fails at the
     // install removes its staging, leaving what was there as it was.
-    let replaced: Bool
     do {
       try Task.checkCancellation()
-      replaced = try await offThePool {
+      _ = try await offThePool {
         try stagedApp.installNow(at: destination.url, replacing: destination.replacing)
       }
     } catch {
       try? stagedApp.discardNow()
+      installing.finished(error)
       throw error
     }
-    emit(
-      .installed,
-      [
-        "path": .string(destination.url.path(percentEncoded: false).trimmingSlash),
-        "replaced": .bool(replaced),
-      ])
+    installing.finished(nil)
     return stagedApp
   }
 
@@ -165,14 +217,20 @@ struct Builder {
     // once its steps have all run.
     try Task.checkCancellation()
     emit(.signingStarted, ["identity": .string(identity)])
+    let signingTimed = Timed(events: events, finished: .signingFinished)
     let (entitlements, signing) = (plan.app.entitlements, request.signing)
-    try await offThePool {
-      try Signing.sign(
-        app: app, entitlements: entitlements, signing: signing,
-        executable: "MacOS/\(executable)")
+    do {
+      try await offThePool {
+        try Signing.sign(
+          app: app, entitlements: entitlements, signing: signing,
+          executable: "MacOS/\(executable)")
+      }
+      try Task.checkCancellation()
+    } catch {
+      signingTimed.finished(error)
+      throw error
     }
-    try Task.checkCancellation()
-    emit(.signingFinished, ["identity": .string(identity)])
+    signingTimed.finished(nil)
     return app
   }
 
@@ -186,7 +244,7 @@ struct Builder {
     let instruction = CoreInstructions.named(planned.keyword)
     guard instruction != nil || planned.execute != nil else {
       throw WrappaError(
-        code: .stepFailed, summary: "\(step.label): no instruction \(planned.keyword)", step: step)
+        code: .stepFailed, step: step, failed: "no instruction \(planned.keyword)")
     }
     // A call an execute step makes is part of its step, with a temporary folder of its own:
     // a call's call, by the path of its indexes (`0-1`).
@@ -198,11 +256,14 @@ struct Builder {
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
     defer { if shared == nil { try? FileManager.default.removeItem(at: temporary) } }
     let lines = given ?? LastLines()
-    let onEvent = self.onEvent
-    let buildID = self.buildID
+    let events = self.events
     let access = try stepAccess()
-    let onWarning = warning(at: step.at)
-    let downloader = makeDownloader(access: access, at: step.at)
+    let onWarning = warning(at: step.at, run: step.run)
+    // docs/swift-api.md § "The builder's events" - a download's finish says how long
+    // unpacking it took, so it's held until the step says, or ends.
+    let downloads = StepDownloads(events: events, run: step.run)
+    defer { downloads.flush() }
+    let downloader = makeDownloader(access: access, at: step.at, run: step.run, held: downloads)
     let containment = work.appending(
       path: "containment/\(place)" + (shared == nil ? "" : "-\(UUID().uuidString)"),
       directoryHint: .isDirectory)
@@ -217,18 +278,13 @@ struct Builder {
       },
       folder: planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) },
       stageSources: planned.stageSources, signals: signals, prefetched: prefetched,
-      onWarning: onWarning
-    ) {
-      stream, line in
-      lines.append(line)
-      onEvent(
-        BuildEvent(
-          kind: .output, build: buildID, time: Date(),
-          fields: [
-            "source": ["statement": step.json], "stream": .string(stream.rawValue),
-            "line": .string(line),
-          ]))
-    }
+      onWarning: onWarning, started: startedEvents(planned, step: step),
+      onUnpacked: { downloads.unpacked($0) },
+      onOutput: { stream, line in
+        lines.append(line)
+        events.send(
+          .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
+      })
     let executePlace = ExecutePlace(
       step: step, contents: contents, work: work, stages: stages, session: session,
       mounts: mounts, stage: stage, bus: bus, prefetched: prefetched, call: call)
@@ -290,65 +346,6 @@ struct Builder {
       try tree.remove(place)
     }
     try FileManager.default.copyItem(at: source, to: place)
-  }
-
-  /// The app's icon: one in the app's `Resources/` used where it is, any other copied
-  /// in, or wrappa's generic icon (docs/wrapp/instructions.md § "APP"); and the name
-  /// `CFBundleIconName` gives, only for the generic icon, whose asset catalog has it.
-  private func placeIcon(in contents: URL, tree: AppTree, stages: [String: URL]) throws -> (
-    file: String, name: String?
-  ) {
-    let resources = contents.appending(path: "Resources", directoryHint: .isDirectory)
-    try tree.makeFolder(resources)
-    if let icon = plan.app.icon {
-      let from: URL
-      var inApp: String?
-      if icon.hasPrefix("/") {
-        from = URL(fileURLWithPath: icon)
-      } else if let (stage, path) = StagePath.split(icon) {
-        // docs/wrapp/paths.md § "`stage://`" - a path in another stage's tree.
-        guard let stageTree = stages[stage] else {
-          throw WrappaError(
-            code: .stepFailed, summary: "the app's icon \(icon): its stage wasn't built")
-        }
-        from = try AppPath.resolve(AppPath.normalize(path), in: stageTree)
-      } else {
-        let normalized = try AppPath.normalize(icon)
-        from = try AppPath.resolve(normalized, in: contents)
-        inApp = normalized
-      }
-      guard FileManager.default.fileExists(atPath: from.path(percentEncoded: false)) else {
-        throw WrappaError.problems([
-          Problem(
-            check: "file-missing", message: "the app's icon \(icon) isn't there", location: nil)
-        ])
-      }
-      // docs/wrapp/instructions.md § "APP" - --icon-checksum: an icon that doesn't
-      // match fails the build, with ADD --checksum's code.
-      if let checksum = plan.app.iconChecksum {
-        do {
-          try FileChecksum.verify(Access.realPath(from), matches: checksum)
-        } catch {
-          throw WrappaError(
-            code: .stepFailed,
-            summary: "the app's icon \(icon) doesn't match its --icon-checksum: \(error)",
-            path: icon)
-        }
-      }
-      if let inApp, inApp.hasPrefix("Resources/") {
-        return (String(inApp.dropFirst("Resources/".count)), nil)
-      }
-      try place(from, at: resources.appending(path: from.lastPathComponent), tree: tree)
-      return (from.lastPathComponent, nil)
-    }
-    let generic = try LauncherResource.resourcesFolder(
-      override: wrappa.configuration.resourceFolder
-    )
-    .appending(path: "GenericWrappIcon", directoryHint: .isDirectory)
-    for file in ["GenericWrappIcon.icns", "Assets.car"] {
-      try place(generic.appending(path: file), at: resources.appending(path: file), tree: tree)
-    }
-    return ("GenericWrappIcon", "GenericWrappIcon")
   }
 
   /// The app's executable, its name in `MacOS/`, and the `Info.plist` keys of wrappa's

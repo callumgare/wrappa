@@ -1,10 +1,12 @@
 import Foundation
 import Testing
 
+@testable import WrappaCLI
+
 /// The sleeps, other than in this process, with the argument `tag`, read in-process from
 /// the kernel: no `pgrep` is run, so it's quick enough for a `defer`, and the argument is
 /// matched whole (the shell that started the sleep has it only inside its command).
-private func sleeps(tagged tag: String) -> [pid_t] {
+func sleeps(tagged tag: String) -> [pid_t] {
   let count = proc_listallpids(nil, 0)
   guard count > 0 else { return [] }
   // Room for processes started since it was counted.
@@ -78,7 +80,7 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
     build.executableURL = try wrappaBinary()
     build.arguments = [
       "build", "app.wap", "--cache", "off", "--out",
-      folder.appending(path: "Interrupted.app").path(), "--progress", "json",
+      folder.appending(path: "Interrupted.app").path(), "--reporter", "json",
     ]
     build.currentDirectoryURL = folder
     build.environment = testEnvironment(root: folder.appending(path: "root"))
@@ -115,6 +117,46 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
     #expect(sleeps(tagged: tag).isEmpty)
     #expect(
       !FileManager.default.fileExists(atPath: folder.appending(path: "Interrupted.app").path()))
+  }
+
+  /// Ctrl-C with a table: the running step `cancelled`, the footer `Cancelled after`, and
+  /// nothing after it. `pretty` is written to a file here, as it is when asked for off a
+  /// terminal, its escapes taken out.
+  /// @see docs/cli.md § "Stopping a build" - the table ends with the running step's row cancelled, then the footer, and nothing after it
+  @Test(arguments: ["plain", "pretty"])
+  func ctrlCEndsTheTableCancelledAndNothingFollowsItsFooter(reporter: String) async throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-interrupt-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { removeFolder(folder) }
+    let tag = "86400.\(UInt32.random(in: 100_000_000...999_999_999))"
+    defer { for pid in sleeps(tagged: tag) { kill(pid, SIGKILL) } }
+    try """
+    APP --default-id=com.example.interrupted --name=Interrupted
+    RUN /bin/sleep \(tag) & echo started; wait
+    LAUNCH /bin/echo
+
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
+    let ran = try await runWrappa(
+      [
+        "build", "app.wap", "--cache", "off", "--out",
+        folder.appending(path: "Interrupted.app").path(percentEncoded: false), "--reporter",
+        reporter,
+      ], in: folder, root: folder.appending(path: "root", directoryHint: .isDirectory),
+      interruptWhen: { _ in !sleeps(tagged: tag).isEmpty })
+    #expect(ran.status == 130, "\(ran.errorOutput)")
+    let text = LiveRegion.withoutEscapes(ran.errorOutput)
+    let lines = text.split(separator: "\n").map(String.init)
+    // The step's row `cancelled` (plain's cap, as its first row is written already), capped
+    // `Cancelled`.
+    #expect(lines.contains { $0.hasPrefix("cancelled │") }, "\(lines)")
+    #expect(lines.contains { $0.hasSuffix("│    ╰─ Cancelled") }, "\(lines)")
+    let footer = try #require(lines.last)
+    #expect(footer.hasPrefix("──────────┴─ Cancelled after "), "\(lines)")
+    // Nothing after the footer.
+    #expect(text.hasSuffix(footer + "\n"), "\(text)")
+    #expect(!text.contains("error:"), "\(text)")
+    #expect(sleeps(tagged: tag).isEmpty)
   }
 }
 

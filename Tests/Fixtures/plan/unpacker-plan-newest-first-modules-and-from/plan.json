@@ -1,17 +1,27 @@
 {
-  "stages": [
-    {
-      "name": "base",
-      "statements": [{"keyword": "ADD", "unpacker": "second:1"}, {"keyword": "REGISTER UNPACKER", "when": "planned"}]
-    },
-    {
-      "name": "game",
-      "statements": [
-        {"keyword": "ADD", "unpacker": "app.wap:7"},
-        {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "ADD", "unpacker": "app.wap:14"},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 6},
+    {"run": 5, "statement": 7},
+    {"run": 6, "statement": 11, "stage": "base"},
+    {"run": 7, "statement": 8, "unpacker": "second:1"},
+    {"run": 8, "statement": 10},
+    {"run": 9, "statement": 17, "stage": "game"},
+    {"run": 10, "statement": 12, "unpacker": "app.wap:7"},
+    {"run": 11, "statement": 14},
+    {"run": 12, "statement": 15, "unpacker": "app.wap:14"},
+    {"run": 13, "statement": 16}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 8, "instruction": "ADD"},
+      {"id": 10, "instruction": "REGISTER"},
+      {"id": 12, "instruction": "ADD"},
+      {"id": 14, "instruction": "REGISTER"},
+      {"id": 15, "instruction": "ADD"},
+      {"id": 16, "instruction": "LAUNCH"}
+    ]
+  }
 }

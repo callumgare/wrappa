@@ -22,7 +22,9 @@ the same steps, in the same order, reading the same values. Every value a
 step reads is in it, so whatever a step reads is the same in every build of
 its target. Planning always ends: nothing in it loops without a bound or
 recurses. ``Plan`` encodes to the JSON `wrappa plan --format json` prints
-(`wrappa-plan/1`), and decodes from it.
+(`wrappa-plan/1`), and decodes from it: each statement once, as written and
+as `wrappa fmt` lays it out, and each time the build reaches one, in the
+run order, with the values worked out there.
 
 ### Building
 
@@ -37,7 +39,11 @@ The builder runs each step in a staging folder:
    running.
 
 The build reports what happens as ``BuildEvent``s, the same events
-`wrappa build --progress json` prints, together with its signals' triggers.
+`wrappa build --reporter json` prints, together with its signals' triggers.
+The first after the start carries the plan's JSON, as `wrappa plan --format json`
+prints it; each one after it about a statement names the run in that JSON's
+run order it's about, so a reader looks the statement, its place and its
+values up there.
 When the steps are done, the app is signed and staged, then installed at the
 request's destination in one swap, so a failed build leaves what was there
 as it was.

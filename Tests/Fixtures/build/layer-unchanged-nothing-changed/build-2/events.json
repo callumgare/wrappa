@@ -1,0 +1,7 @@
+[
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "unchanged": false}},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "cache-miss-reason": {"$not": null}}},
+  {"$inOrder": [
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 0, "restored": 4, "failed": 0, "cancelled": 0}}
+  ]}
+]

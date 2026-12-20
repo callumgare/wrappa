@@ -1,0 +1,3 @@
+APP --default-id=com.example.why
+RUN echo hello
+LAUNCH /usr/bin/true

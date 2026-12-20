@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const website = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(website, process.argv[2] ?? 'dist');
 const docs = path.resolve(website, '../docs');
-const { publishedDocs } = await import('./sync-docs.mjs');
+const { publishedDocs, publishedFiles } = await import('./sync-docs.mjs');
 
 const problems = [];
 
@@ -38,6 +38,11 @@ const expected = await publishedDocs();
 for (const doc of expected) {
   const page = '/' + doc.replace(/\.md$/, '') + '/';
   if (!served(page)) problems.push(`docs/${doc} has no page at ${page}`);
+}
+
+// Every file a published doc links to as it is (a JSON Schema) is served at its path.
+for (const file of await publishedFiles()) {
+  if (!served('/' + file)) problems.push(`docs/${file} isn't served at /${file}`);
 }
 
 // The CLI reference, the search index, and the API reference with every public product.

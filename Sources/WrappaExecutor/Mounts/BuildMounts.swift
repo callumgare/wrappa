@@ -73,6 +73,10 @@ package actor BuildMounts {
   package let lockStores: [StoreLockKey: [String]]
   private let onWaiting: @Sendable (StoreLockKey, [String], LockHolder?) -> Void
   private let onTaken: @Sendable (StoreLockKey, [String]) -> Void
+  /// The wait for a lock ended without it: `timed-out` or `cancelled`.
+  private let onGivenUp: @Sendable (StoreLockKey, [String], String) -> Void
+  /// The app's name, which a lock's holder records when it's known.
+  package let appName: String?
   /// Hands on a warning: a mount whose target now leads out of the tree, left in place.
   private let onWarning: @Sendable (String) -> Void
   private var opened: [BuildStore: StoreLocation] = [:]
@@ -89,8 +93,12 @@ package actor BuildMounts {
     lockStores: [StoreLockKey: [String]],
     onWaiting: @escaping @Sendable (StoreLockKey, [String], LockHolder?) -> Void,
     onTaken: @escaping @Sendable (StoreLockKey, [String]) -> Void,
+    onGivenUp: @escaping @Sendable (StoreLockKey, [String], String) -> Void = { _, _, _ in },
+    appName: String? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in }
   ) {
+    self.onGivenUp = onGivenUp
+    self.appName = appName
     self.onWarning = onWarning
     self.roots = roots
     self.appID = appID
@@ -140,11 +148,21 @@ package actor BuildMounts {
     let names = lockStores[key] ?? []
     let onWaiting = self.onWaiting
     let waited = Mutex(false)
-    let lock = try await StoreLock.take(
-      for: location, holder: .build(appID), wait: lockWait
-    ) { holder in
-      waited.withLock { $0 = true }
-      onWaiting(key, names, holder)
+    let lock: StoreLock
+    do {
+      lock = try await StoreLock.take(
+        for: location, holder: .build(appID, name: appName), wait: lockWait
+      ) { holder in
+        waited.withLock { $0 = true }
+        onWaiting(key, names, holder)
+      }
+    } catch {
+      // docs/swift-api.md § "Every start has its finish" - a wait for a lock ends taken or
+      // given up.
+      if waited.withLock({ $0 }) {
+        onGivenUp(key, names, error is CancellationError ? "cancelled" : "timed-out")
+      }
+      throw error
     }
     if let held = locks[key] {
       // Taken meanwhile by another use of this build's: the one file is shared.

@@ -2,9 +2,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 import WrappaValues
 
-// `IF`, `FOR` and `LAYER-HINT` in a build, planned away into the steps they come to
-// (docs/building/planning.md § "Its schema" - in a build, an IF and a FOR are planned away
-// into the steps they come to; a LAYER-HINT is kept as a node with its body).
+// `IF`, `FOR` and `LAYER-HINT` in a build, each a run, the runs of what it comes to in it
+// (docs/building/planning.md § "The run order" - an IF's taken branch has runs, in the
+// IF's; a FOR's body has runs for each round).
 extension Planning {
   /// A declaration made here: by where it's written, and which use of a custom instruction
   /// made it, as each use declares its own.
@@ -37,13 +37,13 @@ extension Planning {
         break
       }
     }
-    // docs/swift-api.md § "The builder's events" - what it decided,
-    // reported before its branch's statements.
-    if decided {
-      noteStatement(
-        node,
-        decided: PlannedStatement.ifDecided(
-          taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
+    // Reached before its branch's statements.
+    if decided { noteStatement(node) }
+    // docs/building/planning.md § "The run order" - branch-taken; § "Values" - a span in a
+    // chunk after it wasn't worked out.
+    if decided, let run = recorder.reachedRun, recordsRuns {
+      recorder.set("branch-taken", taken.map { .number(Double($0)) } ?? .null, on: run)
+      workOutValues(of: run, chunks: taken)
     }
     if let taken { await planNodes(bodies[taken]) }
     // What's alive after an IF nothing decided isn't known.
@@ -191,14 +191,19 @@ extension Planning {
     case .unknown:
       return
     }
-    noteStatement(node, decided: items.count == 1 ? "1 round" : "\(items.count) rounds")
+    noteStatement(node)
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
-    for item in items {
+    // docs/building/planning.md § "The run order" - rounds, and each run in a round's.
+    let run = recordsRuns ? recorder.reachedRun : nil
+    recorder.set("rounds", .array(items), on: run)
+    for (round, item) in items.enumerated() {
       scope.names[key] = NameEntry(id: id)
       scope.consts[id] = .value(item)
+      if let run { recorder.rounds[run] = round }
       await planNodes(node.body ?? [])
     }
+    if let run { recorder.rounds[run] = nil }
     flow.loops.removeLast()
     scope.names[key] = nil
   }
@@ -248,6 +253,7 @@ extension Planning {
     hint.written = writtenLine(node)
     hint.when = .planned
     hint.before = reached
+    hint.run = recorder.reachedRun
     steps.append(hint)
   }
 }

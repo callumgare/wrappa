@@ -1,0 +1,10 @@
+[
+  {"$inOrder": [
+    {"kind": "signing-finished", "outcome": "succeeded"},
+    {"kind": "installing-started", "path": {"$matches": "/Out/Built\\.app/?$"}, "copies": false, "replaced": true},
+    {"kind": "installing-finished", "outcome": "failed", "duration": {"$not": null},
+     "error": {"code": "app-running", "message": {"$matches": "wineserver"}, "run": {"$absent": true}, "statement": {"$absent": true}, "at": {"$absent": true}}},
+    {"kind": "build-finished", "outcome": "failed", "steps": {"ran": 1, "restored": 0, "failed": 0, "cancelled": 0},
+     "error": {"code": "app-running", "run": {"$absent": true}, "statement": {"$absent": true}, "at": {"$absent": true}}}
+  ]}
+]

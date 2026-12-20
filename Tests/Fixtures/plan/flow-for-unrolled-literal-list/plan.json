@@ -1,37 +1,37 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 2, "values": ["small"]},
+    {"run": 4, "statement": 3},
+    {"run": 5, "statement": 2, "values": ["large"]},
+    {"run": 6, "statement": 3},
+    {"run": 7, "statement": 5},
+    {"run": 8, "statement": 6}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "FOR", "when": "planned"},
+      "id": 2,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["make-icon ", {"read": "small", "quoted": "none"}]}],
+          "display": "RUN make-icon ${const.size}",
           "at": {"file": "app.wap", "line": 3, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo done"]}],
-          "at": {"file": "app.wap", "line": 4, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["make-icon ", {"read": "large", "quoted": "none"}]}],
-          "at": {"file": "app.wap", "line": 3, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo done"]}],
-          "at": {"file": "app.wap", "line": 4, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo after"]}],
-          "at": {"file": "app.wap", "line": 6, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo done", "at": {"file": "app.wap", "line": 4, "column": 3}}]
+    },
+    {"id": 4, "instruction": "FOR"},
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo after", "at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {"id": 6, "instruction": "LAUNCH"}
   ]
 }

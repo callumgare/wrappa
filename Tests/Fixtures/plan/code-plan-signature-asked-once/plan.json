@@ -1,18 +1,23 @@
 {
-  "stages": [
-    {
-      "name": "game",
-      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 4, "via": ["PATCH"]}}]
-    },
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD"},
-        {"keyword": "RUN", "at": {"file": "app.wap", "line": 7, "via": ["PATCH"]}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 5, "in": {"$absent": true}},
+    {"run": 4, "statement": 4, "in": 3, "from": null, "stage": "game"},
+    {"run": 5, "statement": 3, "in": 4},
+    {"run": 6, "statement": 8, "in": 5},
+    {"run": 7, "statement": 6, "in": {"$absent": true}},
+    {"run": 8, "statement": 9, "in": 7},
+    {"run": 9, "statement": 7, "in": {"$absent": true}}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 5, "instruction": "ADD"},
+      {"id": 7, "instruction": "LAUNCH"},
+      {"id": 8, "origin": {"handler": "bin/patcher", "use": 3}, "instruction": "RUN"},
+      {"id": 9, "origin": {"handler": "bin/patcher", "use": 6}, "instruction": "RUN"}
+    ]
+  }
 }

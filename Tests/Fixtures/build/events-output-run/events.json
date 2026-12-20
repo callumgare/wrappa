@@ -1,0 +1,16 @@
+[
+  {"$inOrder": [
+    {"kind": "output", "run": 2, "stream": "stdout", "line": "from the step", "process": {"$absent": true}}
+  ], "$only": {"kind": "output", "stream": "stdout", "run": 2}},
+  {"$inOrder": [
+    {"kind": "output", "run": 2, "stream": "stderr", "line": "to stderr", "process": {"$absent": true}}
+  ], "$only": {"kind": "output", "stream": "stderr"}},
+  {"$inOrder": [
+    {"kind": "output", "run": 3, "process": "talker", "stream": "stdout", "line": "from the process"}
+  ], "$only": {"kind": "output", "run": 3}},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2},
+    {"kind": "output", "run": 2},
+    {"kind": "statement-ended", "run": 2}
+  ]}
+]

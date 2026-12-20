@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - build-started: target is null for the default build, inputs those given, not defaults, cache the build's cache policy as --cache names it",
+    "docs/building/layers.md § \"Build layers\" - off restores no layer and keeps none"
+  ],
+  "about": "The default build with --cache off and no input given: build-started's target is null, its inputs empty (the default isn't given) and its cache off; no layer is kept or restored.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "cache": "off", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

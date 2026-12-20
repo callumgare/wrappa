@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - the same naming is used for a registered handler that takes part in a step",
+    "docs/building/planning.md § \"Handlers a step uses\" - the same naming is used for a registered handler that takes part in a step",
     "docs/extensions/extension-points.md § \"Which one is used\""
   ],
   "about": "A RUN whose command a core module's runner runs itself is handled by it, named by module, folder and revision, its registration by the core module's file and line.",

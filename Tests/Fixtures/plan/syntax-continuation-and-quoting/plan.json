@@ -1,17 +1,22 @@
 {
   "app": {"id": "com.example.hello", "name": "Hello \"Quoted\" App"},
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/my file.sh", "MacOS/hello"]},
+    {"run": 3, "statement": 3}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
         {
-          "keyword": "ADD",
-          "options": [{"name": "chmod"}],
-          "arguments": ["$CASE_DIR/my file.sh", "MacOS/hello"],
+          "display": "ADD --chmod=755 my\" \"file.sh \\\n    MacOS/hello",
           "at": {"file": "app.wap", "line": 3, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {"id": 3, "instruction": "LAUNCH"}
   ]
 }

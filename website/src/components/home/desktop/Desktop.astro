@@ -7,7 +7,7 @@
 //
 // The editor shows website/demo/'s own files, the ones Scripts/build-demo-app builds the
 // download from (docs/documentation-tooling.md § "The demo app").
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import appWap from '../../../../demo/app.wap?raw';
 import script from '../../../../demo/site-demo.sh?raw';
@@ -29,6 +29,12 @@ const command = `wrappa build app.wap --out ${appName}.app --allow-path ${script
 // --no-demo-app); without it, the icon opens no portal.
 const download = `/downloads/${appName}.app.zip`;
 const hasDownload = existsSync(path.join(process.cwd(), 'public', download));
+
+// The terminal plays a recording of a real build of the demo, which Scripts/build-website makes
+// (docs/documentation-tooling.md § "The demo's build").
+const recordingPath = path.join(process.cwd(), 'src/generated/demo-build.cast');
+if (!existsSync(recordingPath)) throw new Error('Desktop.astro: no recording of the demo\'s build: Scripts/build-website makes src/generated/demo-build.cast');
+const recording = readFileSync(recordingPath, 'utf8');
 
 // What each of app.wap's statements does, beside it while it's hovered.
 const help: Record<string, { signature: string; text: string }> = {
@@ -57,7 +63,7 @@ const lines = statements.map((statement, i) => {
 });
 ---
 
-<home-desktop class="desktop" data-command={command} data-app={appName} data-download={hasDownload ? download : undefined}>
+<home-desktop class="desktop" data-command={command} data-recording={recording} data-download={hasDownload ? download : undefined}>
   {/* Blurred, in the icon's shapes and colours: the triangle up and left, turned so a flat side is on top and drawn over the square below it, the circle to the right. Each is mostly under the glass and leaks past its edge. */}
   <Shape name="square" flat class="blob square" />
   <Shape name="triangle" class="blob triangle" />
@@ -512,6 +518,44 @@ const lines = statements.map((statement, i) => {
   }
   .output :global(.k) {
     color: var(--term-kw);
+  }
+  /* A recorded build's colours (cast.ts): SGR's bold, faint, italic and colours */
+  .output :global(.b) {
+    font-weight: 700;
+  }
+  .output :global(.f) {
+    opacity: 0.6;
+  }
+  .output :global(.i) {
+    font-style: italic;
+  }
+  .output :global(.u),
+  .output :global(.link:hover) {
+    text-decoration: underline;
+  }
+  .output :global(a.link) {
+    color: inherit;
+  }
+  .output :global(.c31) {
+    color: #ff7a72;
+  }
+  .output :global(.c32) {
+    color: var(--term-ok);
+  }
+  .output :global(.c33) {
+    color: #e8c46a;
+  }
+  .output :global(.c34) {
+    color: var(--term-kw);
+  }
+  .output :global(.c35) {
+    color: #d79bf0;
+  }
+  .output :global(.c36) {
+    color: #6fd0dc;
+  }
+  .output :global(.c90) {
+    color: var(--term-dim);
   }
   .output :global(.caret) {
     display: inline-block;

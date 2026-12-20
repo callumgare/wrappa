@@ -1,20 +1,21 @@
 {
   "target": "game",
-  "stages": [
-    {
-      "name": "base",
-      "from": null,
-      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 18}}]
-    },
-    {
-      "name": "mid",
-      "from": {"stage": "base"},
-      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 14}}]
-    },
-    {
-      "name": "game",
-      "from": {"stage": "mid"},
-      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 5}}, {"keyword": "LAUNCH", "when": "planned"}]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 11, "stage": "base", "from": null},
+    {"run": 3, "statement": 10},
+    {"run": 4, "statement": 9, "stage": "mid", "from": {"stage": "base"}},
+    {"run": 5, "statement": 8},
+    {"run": 6, "statement": 5, "stage": "game", "from": {"stage": "mid"}},
+    {"run": 7, "statement": 3},
+    {"run": 8, "statement": 4}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 5}}]},
+      {"id": 4, "instruction": "LAUNCH"},
+      {"id": 8, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 14}}]},
+      {"id": 10, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 18}}]}
+    ]
+  }
 }

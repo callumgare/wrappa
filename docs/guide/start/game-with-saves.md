@@ -177,14 +177,18 @@ wrappa lint app.wap --allow-path icon.icns
 wrappa plan app.wap --allow-path icon.icns
 ```
 
-`lint` prints nothing. `plan` lists each statement with where it's written,
-and ends with the disk space the build needs:
+`lint` prints nothing. `plan` lists each statement as it will run, its
+paths in full, and ends with the disk space the build needs:
 
 ```text
-APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky --icon=Resources/icon.icns    # app.wap:1
-ADD /Users/you/beneath-a-steel-sky/icon.icns Resources/icon.icns    # app.wap:4
-STORE saves --key=com.example.beneath-a-steel-sky.saves    # app.wap:6
-ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --unpack=ScummVM.app https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg Resources/ScummVM.app    # app.wap:8
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky \
+    --icon=Resources/icon.icns
+ADD /Users/you/beneath-a-steel-sky/icon.icns Resources/icon.icns
+STORE saves --key=com.example.beneath-a-steel-sky.saves
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
 …
 needs at least 72.9 MB on Macintosh HD, and what 1 step writes
 ```
@@ -196,23 +200,22 @@ wrappa build app.wap --out "Beneath a Steel Sky.app" --allow-path icon.icns
 ```
 
 The first build downloads ScummVM and the game, so it takes a while. Three
-statements are numbered, the three `ADD`s, as they're the steps that change
-the app. The output looks like this, shortened, with download progress
-between its lines:
+statements get a row, the three `ADD`s, as they're the steps that change
+the app. A long row is cut at your Terminal window's width. While a download
+runs, the row shows how much has arrived. The finished output looks like
+this:
 
 ```text
-build started
-stage (top level) started
-#- [-/3] APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky --icon=Resources/icon.icns
-#1 [1/3] ADD icon.icns Resources/icon.icns
-#- [-/3] STORE saves --key=com.example.beneath-a-steel-sky.saves
-#2 [2/3] ADD --checksum=sha256:5614… --unpack=ScummVM.app https://downloads.scummvm.org/… Resources/ScummVM.app
-#3 [3/3] ADD --checksum=sha256:5320… --unpack "https://downloads.scummvm.org/…/bass-cd-1.2.zip" Resources/
-#- [-/3] LAUNCH
-stage (top level) built
-signing (ad hoc)
-signed (ad hoc)
-installed /Users/you/beneath-a-steel-sky/Beneath a Steel Sky.app
+──────────┬─ Building app.wap
+          │
+     0.1s │  ADD icon.icns Resources/icon.icns
+     8.2s │  ADD --checksum=sha256:5614527f…4598 --unpack=ScummVM.app https://downloads.scummvm.org…
+     6.0s │  ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras…
+          │
+     2.2s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"beneath-a-steel-sky/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 16.6s (3 steps ran, 0 restored from cache)
 ```
 
 Open the app as you did Stay Awake, and the game's icon is in the Dock.

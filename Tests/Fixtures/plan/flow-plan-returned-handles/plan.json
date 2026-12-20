@@ -1,55 +1,52 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 3},
+    {"run": 2, "statement": 5},
+    {"run": 3, "statement": 7},
+    {"run": 4, "statement": 11},
+    {"run": 5, "statement": 12},
+    {"run": 6, "statement": 13},
+    {"run": 7, "statement": 1, "in": 6},
+    {"run": 8, "statement": 2, "in": 6},
+    {"run": 9, "statement": 14},
+    {"run": 10, "statement": 1, "in": 9, "alive": [{"process": "api", "run": 7}]},
+    {"run": 11, "statement": 2, "in": 9},
+    {"run": 12, "statement": 15},
+    {"run": 13, "statement": 4, "in": 12},
+    {"run": 14, "statement": 16},
+    {"run": 15, "statement": 10, "in": 14},
+    {"run": 16, "statement": 17},
+    {"run": 17, "statement": 6, "in": 16},
+    {"run": 18, "statement": 18},
+    {"run": 19, "statement": 8, "in": 18, "result": "two"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "SERVER", "when": "planned"},
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 30"]}],
-          "as": "api",
-          "at": {"line": 2, "via": ["SERVER"]}
-        },
-        {"keyword": "RETURN", "when": "planned"},
-        {"keyword": "SERVER", "when": "planned"},
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 30"]}],
-          "as": "admin",
-          "at": {"line": 2, "via": ["SERVER"]}
-        },
-        {"keyword": "RETURN", "when": "planned"},
-        {"keyword": "WORKER", "when": "planned"},
-        {"keyword": "RETURN START", "when": "planned"},
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 20"]}],
-          "as": "one",
-          "at": {"line": 6, "via": ["WORKER"]}
-        },
-        {"keyword": "ENDED", "when": "planned"},
-        {"keyword": "RETURN SIGNAL", "when": "planned"},
-        {"keyword": "SIGNAL", "when": "planned"},
-        {"keyword": "FILES", "when": "planned"},
-        {"keyword": "RETURN MOUNT", "when": "planned"},
-        {"keyword": "MOUNT", "as": "assets", "at": {"line": 9, "via": ["FILES"]}},
-        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "two"},
-        {"keyword": "START", "arguments": [{"command": ["/bin/sleep 10"]}], "as": "two", "at": {"line": 23}},
-        {"keyword": "RUN", "at": {"line": 24}},
-        {"keyword": "STOP", "at": {"line": 25}},
-        {"keyword": "STOP", "at": {"line": 26}},
-        {"keyword": "STOP", "at": {"line": 27}},
-        {"keyword": "STOP", "at": {"line": 28}},
-        {"keyword": "UNMOUNT", "at": {"line": 29}},
-        {"keyword": "RUN", "alive": [], "at": {"line": 30}},
-        {"keyword": "LAUNCH", "when": "planned"}
+      "run": 20,
+      "statement": 19,
+      "alive": [
+        {"process": "two", "run": 18},
+        {"mount": "assets", "run": 17},
+        {"process": "one", "run": 13},
+        {"process": "admin", "run": 10},
+        {"process": "api", "run": 7}
       ]
-    }
+    },
+    {"run": 21, "statement": 20},
+    {"run": 22, "statement": 21},
+    {"run": 23, "statement": 22},
+    {"run": 24, "statement": 23},
+    {"run": 25, "statement": 24},
+    {"run": 26, "statement": 25, "alive": []},
+    {"run": 27, "statement": 26}
   ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "START", "content": [{"at": {"line": 2}}]},
+      {"id": 4, "instruction": "RETURN", "content": [{"display": "RETURN START /bin/sleep 20"}]},
+      {"id": 6, "instruction": "RETURN", "content": [{"at": {"line": 9}}]},
+      {"id": 8, "instruction": "PARAM", "content": [{"text": "PARAM p --kind=process"}]},
+      {"id": 13, "instruction": {"keyword": "SERVER", "registered-by": 3}},
+      {"id": 18, "instruction": "START", "content": [{"at": {"line": 23}}]}
+    ]
+  },
   "signals": [{"name": "one-ended"}]
 }

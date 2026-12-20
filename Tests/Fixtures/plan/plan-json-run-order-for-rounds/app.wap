@@ -1,0 +1,8 @@
+APP --default-id=com.example.rounds
+FOR size IN ["small", "large"]
+  RUN echo ${const.size}
+END
+FOR item IN []
+  RUN echo ${const.item}
+END
+LAUNCH /usr/bin/true

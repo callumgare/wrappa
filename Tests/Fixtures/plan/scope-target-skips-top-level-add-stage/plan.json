@@ -1,1 +1,10 @@
-{"target": "s", "stages": [{"name": "s", "from": null, "statements": [{"keyword": "RUN"}]}]}
+{
+  "target": "s",
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 7, "stage": "s", "from": null},
+    {"run": 4, "statement": 6}
+  ],
+  "statements": {"$includes": [{"id": 6, "instruction": "RUN"}]}
+}

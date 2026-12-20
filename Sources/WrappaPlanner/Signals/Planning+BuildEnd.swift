@@ -42,6 +42,9 @@ extension Planning {
       steps = []
       processes = AliveState()
       hasTree = true
+      // docs/building/planning.md § "Its schema" - build-end: an end step's run has the
+      // stage whose ON BUILD END registered it.
+      recorder.endStage = .some(block.stage)
       // docs/wrapp/instructions.md § "FROM" - a top-level one's steps are a target's end
       // steps too, so they use nothing only FROM gives.
       await restrictingThroughFrom(block.topLevel) { await $0.planNodes(block.node.body ?? []) }
@@ -50,6 +53,7 @@ extension Planning {
         planned.append(step)
       }
     }
+    recorder.endStage = nil
     let names = scope.names
     enter(outside)
     scope.names = names

@@ -1,35 +1,37 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER EDITOR", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN"},
+      "run": 4,
+      "statement": 4,
+      "handled-by": [
         {
-          "keyword": "EDIT",
-          "handled-by": [
+          "point": "editor",
+          "by": "app.wap:1",
+          "handler": {
+            "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/reg$"},
+            "sha256": {"$matches": "^[0-9a-f]{64}$"}
+          },
+          "statements": [
             {
-              "point": "editor",
-              "by": "app.wap:1",
-              "handler": {
-                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/reg$"},
-                "sha256": {"$matches": "^[0-9a-f]{64}$"}
-              },
-              "statements": [
-                {
-                  "execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true},
-                  "label": "registry: 2 values",
-                  "needs": {},
-                  "calls": []
-                }
-              ]
+              "execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true},
+              "label": "registry: 2 values",
+              "needs": {},
+              "calls": []
             }
-          ],
-          "at": {"file": "app.wap", "line": 4}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          ]
+        }
       ]
-    }
+    },
+    {"run": 5, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "EDIT", "content": [{"at": {"file": "app.wap", "line": 4}}]},
+    {"id": 5, "instruction": "LAUNCH"}
   ]
 }

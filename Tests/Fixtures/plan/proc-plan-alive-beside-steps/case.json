@@ -1,10 +1,10 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"Known when planning\" - the plan shows, for every step, the processes and mounts alive beside it",
-    "docs/building/planning.md § \"Its schema\" - alive: what's alive beside it, newest first, each {\"process\": <its AS name, or null>, \"at\": <at>}",
-    "docs/building/planning.md § \"Its schema\" - a stage's steps are nodes: what the build runs; START and STOP aren't among what's left out"
+    "docs/building/planning.md § \"A step's run\" - alive: what's alive beside it, newest first, each {\"process\": <its AS name, or null>, \"run\": <id>}, run the run that started it",
+    "docs/building/planning.md § \"The run order\" - every statement the run order reaches has a run, the steps the build runs and those worked out while planning alike"
   ],
-  "about": "START and STOP are nodes among a stage's steps (a START's command one raw argument, its AS name in as), and each RUN lists what's alive beside it, newest first: an unnamed process as null, and nothing once it's stopped.",
+  "about": "START and STOP are runs among a stage's steps', and each RUN lists what's alive beside it, newest first, by the START's run: an unnamed process as null, and nothing once it's stopped.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

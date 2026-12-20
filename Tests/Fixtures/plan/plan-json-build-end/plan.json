@@ -1,0 +1,16 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "RUN"},
+    {"id": 3, "instruction": "ON", "bodies": [[2], null]},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5}
+  ],
+  "build-end": [{"run": 5, "statement": 2, "stage": null}]
+}

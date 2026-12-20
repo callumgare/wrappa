@@ -5,7 +5,7 @@ import WrappaValues
 /// A node of a `LAUNCH` block, as `launch.json` records it, in the generic shape every
 /// line has: its `keyword`, `options`, `arguments`, `as`, `value`, a block's `body` or
 /// `branches`, a loop's `condition`, or `name` and `list`, and `at`
-/// (docs/building/planning.md § "Its schema"). The launcher reads no `.wap` file: this is
+/// (docs/building/planning.md § "A launch's nodes"). The launcher reads no `.wap` file: this is
 /// all it has of a step.
 struct LaunchNode: Sendable {
   let json: JSONValue

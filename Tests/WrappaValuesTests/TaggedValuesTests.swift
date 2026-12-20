@@ -30,7 +30,7 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
     #expect(try evaluate(["op": ">", "args": [["read": "x"], ["value": 1]]], ["x": 2]) == true)
   }
 
-  /// @see docs/building/planning.md § "Its schema" - the expression table
+  /// @see docs/building/planning.md § "A launch's nodes" - the expression table
   @Test func textIndexesListsAndObjectsAreWorkedOut() throws {
     let text: JSONValue = ["text": ["exited ", ["read": "signal.ended.code"]]]
     #expect(try evaluate(text, ["signal.ended.code": 3]) == "exited 3")

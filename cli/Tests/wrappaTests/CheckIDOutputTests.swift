@@ -69,14 +69,18 @@ private func appFolder(_ text: String) throws -> URL {
     let app = json?["app"] as? [String: Any]
     #expect(app?["id"] is NSNull)
     let built = try await runWrappa(
-      ["build", "app.wap", "--out", "Stay Awake.app", "--progress", "plain"], in: folder)
+      ["build", "app.wap", "--out", "Stay Awake.app", "--reporter", "plain"], in: folder)
     #expect(built.status == 1)
+    // docs/cli.md § "Failures in the table" - a failure no row holds, a row of its own after
+    // the statements, its check's id after it; nothing after the footer.
+    let lines = built.errorOutput.split(separator: "\n").map(String.init)
     #expect(
-      built.errorOutput.hasSuffix(
-        "error[no-app-id]: the app has no id: give it one with APP --default-id, or the "
-          + "build's app id\n"))
+      lines.contains(
+        "   failed │  The app has no id: give it one with APP --default-id, or the build's app "
+          + "id [no-app-id]"), "\(lines)")
+    #expect(lines.last?.hasPrefix("──────────┴─ Failed after ") == true, "\(lines)")
     // Before the first step.
-    #expect(!built.errorOutput.contains("#1"))
+    #expect(!built.errorOutput.contains("RUN mkdir"))
   }
 
   /// @see docs/check-ids.md § "`reserved-app-id`"
@@ -87,7 +91,7 @@ private func appFolder(_ text: String) throws -> URL {
       "APP --default-id=com.example.stay-awake\nRUN /usr/bin/true\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
     let built = try await runWrappa(
-      ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--progress", "plain"],
+      ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--reporter", "plain"],
       in: folder)
     #expect(built.status == 1)
     #expect(
@@ -95,17 +99,18 @@ private func appFolder(_ text: String) throws -> URL {
         "error[reserved-app-id]: the build's app id `Wrappa` is refused: `wrappa` can't be an "
           + "app's id, as it would share the folders wrappa keeps stores shared by key in\n"),
       "\(built.errorOutput)")
-    #expect(!built.errorOutput.contains("#1"))
+    #expect(!built.errorOutput.contains("RUN /usr/bin/true"))
   }
 
   /// A failure that isn't a problem in a `.wap` file has no id.
+  /// @see docs/swift-api.md § "An error" - the summary names the step by its keyword and where it's written
   @Test func aFailedStepHasNoID() async throws {
     let folder = try appFolder(
       "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
     let ran = try await runWrappa(
-      ["build", "app.wap", "--out", "Fails.app", "--progress", "quiet"], in: folder)
+      ["build", "app.wap", "--out", "Fails.app", "--reporter", "none"], in: folder)
     #expect(ran.status == 1)
-    #expect(ran.errorOutput == "error: #1 [1/1] RUN failed: exited with status 1\n")
+    #expect(ran.errorOutput == "error: RUN (app.wap:2) failed: exited with status 1\n")
   }
 }

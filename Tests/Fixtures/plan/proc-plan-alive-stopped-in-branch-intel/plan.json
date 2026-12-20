@@ -1,25 +1,45 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "START", "as": "server", "at": {"file": "app.wap", "line": 2, "column": 1}},
-        {"keyword": "IF", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "alive": [{"process": "server", "at": {"file": "app.wap", "line": 2, "column": 1}}],
-          "at": {"file": "app.wap", "line": 7, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "alive": [{"process": "server", "at": {"file": "app.wap", "line": 2, "column": 1}}],
-          "at": {"file": "app.wap", "line": 9, "column": 1}
-        },
-        {"keyword": "IF", "when": "planned"},
-        {"keyword": "STOP", "at": {"file": "app.wap", "line": 11, "column": 3}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 6},
+    {"run": 4, "statement": 5, "alive": [{"process": "server", "run": 2}]},
+    {"run": 5, "statement": 7, "alive": [{"process": "server", "run": 2}]},
+    {"run": 6, "statement": 9},
+    {"run": 7, "statement": 8},
+    {"run": 8, "statement": 10}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "START",
+        "content": [
+          {
+            "display": "START /bin/sleep 5 AS server",
+            "at": {"file": "app.wap", "line": 2, "column": 1}
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "app.wap", "line": 7, "column": 3}}]
+      },
+      {"id": 6, "instruction": "IF"},
+      {
+        "id": 7,
+        "instruction": "RUN",
+        "content": [{"at": {"file": "app.wap", "line": 9, "column": 1}}]
+      },
+      {
+        "id": 8,
+        "instruction": "STOP",
+        "content": [{"at": {"file": "app.wap", "line": 11, "column": 3}}]
+      },
+      {"id": 9, "instruction": "IF"},
+      {"id": 10, "instruction": "LAUNCH"}
+    ]
+  }
 }

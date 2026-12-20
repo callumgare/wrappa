@@ -1,0 +1,7 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 3, "unchanged": true},
+    {"kind": "statement-reached", "run": 4, "unchanged": false, "cache-miss-reason": {"$absent": true}},
+    {"kind": "statement-reached", "run": 5, "unchanged": false, "cache-miss-reason": {"kind": "changed", "differs": [{"input": "text", "name": "input.edition", "before": "cd", "after": "dvd"}]}}
+  ]}
+]

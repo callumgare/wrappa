@@ -1,0 +1,9 @@
+APP --default-id=com.example.events
+STAGE game
+  SIGNAL appeared ON FILE "Resources/one.flag"
+  SIGNAL later ON FILE "Resources/two.flag"
+  RUN mkdir Resources && sleep 0.3 && touch Resources/one.flag && sleep 1.5
+  START sleep 0.3 && touch Resources/two.flag && sleep 1.5 AS toucher
+  WAIT toucher
+  LAUNCH /usr/bin/true
+END

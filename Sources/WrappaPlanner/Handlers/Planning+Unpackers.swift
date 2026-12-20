@@ -100,7 +100,7 @@ extension Planning {
     // docs/building/layers.md § "Build layers" - keyed on the unpackers that could, not
     // on which does, so it's the same key whether that's decided now or when built.
     step.unpackKey = .array(keyed)
-    // docs/building/planning.md § "Its schema" - decided when built: no unpacker yet.
+    // docs/building/planning.md § "A step's run" - decided when built: no unpacker yet.
     if undecided {
       step.unpacker = nil
     } else {
@@ -347,7 +347,11 @@ extension Planning {
       } else if let bound = codeStep(
         step, index: index, of: useName, definition: definition, asName: nil)
       {
+        // docs/building/planning.md § "The run order" - a handler's statements are part of
+        // the step they take part in, with no runs.
+        recorder.suspended += 1
         await planNode(bound)
+        recorder.suspended -= 1
       }
     }
     expansion = outside

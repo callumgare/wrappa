@@ -1,0 +1,5 @@
+APP --default-id=com.example.unchanged
+RUN mkdir Resources
+CONST label = "x"
+RUN echo hi > Resources/a.txt
+LAUNCH /usr/bin/true

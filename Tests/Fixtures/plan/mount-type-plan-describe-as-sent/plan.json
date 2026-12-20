@@ -1,66 +1,70 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 4,
+      "statement": 4,
+      "handled-by": [
         {
-          "keyword": "RUN",
-          "at": {"line": 3},
-          "handled-by": [
+          "point": "mount-type",
+          "by": "drives:1",
+          "handler": {
+            "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/drive$"},
+            "sha256": {"$matches": "^[0-9a-f]{64}$"}
+          },
+          "statements": {"$absent": true},
+          "place": [
             {
-              "point": "mount-type",
-              "by": "drives:1",
-              "handler": {
-                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/drive$"},
-                "sha256": {"$matches": "^[0-9a-f]{64}$"}
-              },
-              "statements": {"$absent": true},
-              "place": [
-                {
-                  "execute": {"place": "d"},
-                  "label": "drive D:",
-                  "needs": {
-                    "mounts": [
-                      {
-                        "type": "bind",
-                        "source": "$CASE_DIR/discs/disc-1",
-                        "target": "SharedSupport/.drives/d"
-                      }
-                    ]
+              "execute": {"place": "d"},
+              "label": "drive D:",
+              "needs": {
+                "mounts": [
+                  {
+                    "type": "bind",
+                    "source": "$CASE_DIR/discs/disc-1",
+                    "target": "SharedSupport/.drives/d"
                   }
-                }
-              ],
-              "remove": [{"execute": {"remove": "d"}}]
+                ]
+              }
             }
-          ]
-        },
-        {
-          "keyword": "RUN",
-          "at": {"line": 4},
-          "handled-by": [
-            {
-              "point": "mount-type",
-              "place": [{"execute": {"place": "e"}}],
-              "remove": [{"execute": {"remove": "e"}}]
-            }
-          ]
-        },
-        {
-          "keyword": "RUN",
-          "at": {"line": 5},
-          "handled-by": [
-            {
-              "point": "mount-type",
-              "place": [{"execute": {"place": "f"}}],
-              "remove": [{"execute": {"remove": "f"}}]
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          ],
+          "remove": [{"execute": {"remove": "d"}}]
+        }
       ]
-    }
+    },
+    {
+      "run": 5,
+      "statement": 5,
+      "handled-by": [
+        {
+          "point": "mount-type",
+          "place": [{"execute": {"place": "e"}}],
+          "remove": [{"execute": {"remove": "e"}}]
+        }
+      ]
+    },
+    {
+      "run": 6,
+      "statement": 6,
+      "handled-by": [
+        {
+          "point": "mount-type",
+          "place": [{"execute": {"place": "f"}}],
+          "remove": [{"execute": {"remove": "f"}}]
+        }
+      ]
+    },
+    {"run": 7, "statement": 7}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN", "content": [{"at": {"line": 3}}]},
+    {"id": 5, "instruction": "RUN", "content": [{"at": {"line": 4}}]},
+    {"id": 6, "instruction": "RUN", "content": [{"at": {"line": 5}}]},
+    {"id": 7, "instruction": "LAUNCH"}
   ]
 }

@@ -1,0 +1,18 @@
+[
+  {"$inOrder": [
+    {"kind": "layer-restoring-started", "run": 3},
+    {"kind": "layer-restoring-finished", "run": 3, "outcome": "failed", "error": {"code": "step-failed"}},
+    {"kind": "warning", "run": {"$absent": true}, "message": {"$matches": "couldn't be restored, so its steps run instead"}},
+    {"kind": "statement-reached", "run": 3, "ends": true, "unchanged": false},
+    {"kind": "statement-ended", "run": 3, "outcome": "ran"},
+    {"kind": "layer-restoring-started", "run": 5},
+    {"kind": "layer-restoring-finished", "run": 5, "outcome": "failed"},
+    {"kind": "warning", "run": {"$absent": true}, "message": {"$matches": "couldn't be restored, so its steps run instead"}},
+    {"kind": "statement-reached", "run": 4, "ends": false},
+    {"kind": "signal-triggered", "run": 4, "signal": "progress", "data": {"name": "between"}, "replayed": false},
+    {"kind": "statement-reached", "run": 5, "ends": true, "unchanged": false},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"},
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 2, "restored": 0, "failed": 0, "cancelled": 0}}
+  ]},
+  {"$inOrder": [{"kind": "signal-triggered", "signal": "progress"}], "$only": {"kind": "signal-triggered"}}
+]

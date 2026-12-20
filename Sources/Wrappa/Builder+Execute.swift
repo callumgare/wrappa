@@ -17,7 +17,7 @@ extension Builder {
     let (step, contents, bus) = (place.step, place.contents, place.bus)
     guard let implementation = planned.handler?.implementation else {
       throw WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
+        code: .stepFailed, step: step, failed: "its handler wasn't read")
     }
     try Task.checkCancellation()
     try Self.checkUnchanged(implementation.program, sha256: planned.handler?.sha256)
@@ -48,17 +48,17 @@ extension Builder {
           Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, at: place)
       },
       fetch: Self.fetcher(access: access, context: context),
-      trigger: { signal, data in
+      trigger: { [useRun = step.run.flatMap { plan.run($0)?.parent } ?? step.run] signal, data in
         guard let key = keys[signal] else { return }
-        await bus?.codeTriggered(key, data)
+        await bus?.codeTriggered(key, data, use: useRun, run: step.run)
       })
     if let hooks = runner?.hooks { await responder.hook(hooks) }
     if let setAside = typeMount?.setAside { await responder.allowSetAside(setAside) }
-    let onEvent = self.onEvent
-    let buildID = self.buildID
+    let events = self.events
     // docs/extensions/executable-handlers.md § "As a process" - its standard output and
     // standard error are the process's stdout and stderr, and so its output.
     let outputFiles = runner?.outputFiles
+    let process = runner?.process
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let container = runner?.container {
       sparing = { Set(container.handedMembers()) }
@@ -80,13 +80,10 @@ extension Builder {
         output: { stream, line in
           lines.append(line)
           outputFiles?.write(stream, line)
-          onEvent(
-            BuildEvent(
-              kind: .output, build: buildID, time: Date(),
-              fields: [
-                "source": ["statement": step.json], "stream": .string(stream.rawValue),
-                "line": .string(line),
-              ]))
+          events.send(
+            .output,
+            BuildEvent.outputFields(
+              run: step.run, process: process, stream: stream.rawValue, line: line))
         }, helloTimeLimit: wrappa.handlers.limits.hello,
         sparing: sparing)
     } catch {
@@ -388,6 +385,9 @@ struct RunnerWork: Sendable {
   /// For work run as a process, the process's `stdout`, `stderr` and `output`, which its
   /// work's lines are written to.
   var outputFiles: ProcessOutputFiles?
+  /// For a `START`'s process, its name as its events give it: its work's lines are the
+  /// process's (docs/swift-api.md § "Every run is in the plan").
+  var process: String?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

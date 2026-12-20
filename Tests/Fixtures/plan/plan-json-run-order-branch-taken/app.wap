@@ -1,0 +1,28 @@
+APP --default-id=com.example.taken
+IF ${platform.arch} == "arm64"
+  RUN echo first
+ELSE IF ${platform.arch} == "x86_64"
+  RUN echo second
+END
+IF ${platform.arch} == "x86_64"
+  RUN echo first
+ELSE IF ${platform.arch} == "arm64"
+  RUN echo second
+ELSE
+  RUN echo third
+END
+IF ${platform.arch} == "x86_64"
+  RUN echo first
+ELSE IF ${platform.arch} == "ppc"
+  RUN echo second
+ELSE
+  RUN echo third
+END
+IF ${platform.arch} == "x86_64"
+  RUN echo first
+END
+IF ${platform.arch} == "arm64"
+ELSE
+  RUN echo second
+END
+LAUNCH /usr/bin/true

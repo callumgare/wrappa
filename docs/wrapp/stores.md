@@ -501,11 +501,11 @@ other way can corrupt a store another is using.
   file stays.
 - **The holder** is a JSON object written over the file's contents once it's
   locked, so whoever is refused can name it:
-  `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`,
+  `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "name": "<app name>", "since": "<ISO 8601 time>"}`,
   `since` written as RFC 3339 does (`2026-12-01T10:00:00+11:00`).
   `kind` is `"build"` for the builder, with `app` the id of the app being
-  built, and `"app"` for a launch; `pid` is always the process holding the
-  open file. It's only a description. The lock is the `flock`: a file with a holder
+  built, and `"app"` for a launch; `name` is the app's name, written when
+  the holder knows it; `pid` is always the process holding the open file. It's only a description. The lock is the `flock`: a file with a holder
   written in it and nobody holding the lock is free.
 - **Something that takes the lock only for a moment**, to read or remove
   the store (`wrappa store list` and `remove`), isn't a holder: it empties

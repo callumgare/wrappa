@@ -1,0 +1,267 @@
+\e[2m──────────┬─\e[0m Building \e]8;;file:///Users/you/beneath-a-steel-sky/app.wap\e\\e[1mapp.wap\e[0m\e]8;;\e\
+          \e[2m│\e[0m  \e[2mTarget \e[0mgame
+          \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
+          \e[2m│\e[0m
+          \e[2m│\e[0m  \e[2mINPUT edition --default=cd\e[0m
+          \e[2m│\e[0m  \e[2mINPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]\e[0m
+          \e[2m│\e[0m  \e[2mAPP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky\e[0m
+          \e[2m│\e[0m  \e[2mSTORE saves --key=com.example.beneath-a-steel-sky.saves\e[0m
+          \e[2m│\e[0m  \e[2mSIGNAL patched\e[0m
+          \e[2m│\e[0m    \e[2mON MANUAL TRIGGER\e[0m
+          \e[2m│\e[0m    \e[2mFIELD patch --kind=text\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mSIGNAL announced\e[0m
+          \e[2m│\e[0m    \e[2mON MANUAL TRIGGER\e[0m
+          \e[2m│\e[0m    \e[2mFIELD patch --kind=text\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mLAUNCH\e[0m
+          \e[2m│\e[0m    \e[2mRUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \\e[0m
+          \e[2m│\e[0m        \e[2m--savepath=${store.saves} --auto-detect\e[0m
+          \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mUSE ./modules/fonts.wap\e[0m
+          \e[2m│\e[0m    \e[2mREGISTER INSTRUCTION install-fonts\e[0m
+          \e[2m│\e[0m      \e[2mPARAM source --kind=host-relative-path\e[0m
+          \e[2m│\e[0m      \e[2mADD ${param.source} Resources/fonts/\e[0m
+          \e[2m│\e[0m      \e[2mRUN fc-cache Resources/fonts\e[0m
+          \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mREGISTER INSTRUCTION verify handlers/verify\e[0m
+          \e[2m│\e[0m  \e[2mSTAGE scummvm\e[0m
+          \e[2m│\e[0m    \e[2mCONST scummvm-version = "2026.4.0"\e[0m
+          \e[2m│\e[0m    \e[2mCONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=${const.scummvm-checksum} \\e[0m
+          \e[2m│\e[0m                   \e[3;2m└ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
+          \e[2m│\e[0m        \e[2m--unpack=ScummVM.app \\e[0m
+          \e[2m│\e[0m        \e[2mhttps://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \\e[0m
+          \e[2m│\e[0m                                                  \e[3;2m└ "2026.4.0"\e[0m                     \e[3;2m└ "2026.4.0"\e[0m
+          \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
+          \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
+     6.2s \e[2m│\e[0m    \e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \e[90m\\e[0m
+          \e[2m│\e[0m        \e[36m--unpack\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        Resources/
+          \e[2m│\e[0m    \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m \e[35m==\e[0m \e[32m"floppy"\e[0m
+          \e[2m│\e[0m       \e[3;2;36m└ "cd"\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m == \e[32m"cd"\e[0m
+          \e[2m│\e[0m            \e[3;2;36m└ "cd"\e[0m
+     0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m icon.icns Resources/icon.icns
+          \e[2m│\e[0m          \e[3;2;36m(Changed: icon.icns)\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+     0.1s \e[2m│\e[0m    \e[1;34mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mON\e[0m \e[1;34mSIGNAL\e[0m patched
+          \e[2m│\e[0m      \e[1;34mTRIGGER\e[0m announced \e[36m--patch=\e[0m\e[35m${\e[0m\e[36msignal\e[0m.patched.patch\e[35m}\e[0m
+          \e[2m│\e[0m    \e[1;34mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mFOR\e[0m patch IN \e[35m${\e[0m\e[36minput\e[0m.patches\e[35m}\e[0m
+          \e[2m│\e[0m                 \e[3;2;36m└ ["subtitles", "music-fix", "widescreen"]\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Loop 1/3, patch = "subtitles")\e[0m
+     0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m patches/\e[35m${\e[0m\e[36mconst\e[0m.patch\e[35m}\e[0m.diff Resources/patches/
+          \e[2m│\e[0m                  \e[3;2;36m└ "subtitles"\e[0m
+   \e[1;31mfailed\e[0m \e[2m│\e[0m      \e[1;34mRUN\e[0m patch -d Resources/bass-cd-1.2 -p1 \e[90m\\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m -i ../patches/\e[35m${\e[0m\e[36mconst\e[0m.patch\e[35m}\e[0m.diff
+          \e[2m│\e[0m        \e[2m│\e[0m               \e[3;2;36m└ "subtitles"\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m \e[3;2;36m… 42 earlier lines\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky043.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky044.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky045.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky046.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky047.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky048.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky049.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky050.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky051.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky052.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky053.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky054.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky055.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky056.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky057.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky058.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky059.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky060.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky061.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky062.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky063.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky064.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky065.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky066.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky067.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky068.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky069.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky070.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky071.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky072.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky073.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky074.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky075.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky076.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky077.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky078.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky079.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky080.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky081.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky082.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky083.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky084.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky085.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky086.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky087.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky088.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky089.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky090.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky091.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky092.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky093.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky094.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky095.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky096.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky097.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky098.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky099.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky100.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky101.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky102.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky103.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky104.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky105.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky106.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky107.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky108.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky109.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky110.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky111.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky112.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky113.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky114.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky115.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky116.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky117.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky118.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky119.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky120.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky121.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky122.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky123.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky124.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky125.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky126.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky127.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky128.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky129.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky130.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky131.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky132.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky133.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky134.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky135.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky136.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky137.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky138.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky139.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky140.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky141.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky142.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky143.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky144.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky145.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky146.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky147.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky148.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky149.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky150.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky151.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky152.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky153.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky154.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky155.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky156.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky157.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky158.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky159.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky160.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky161.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky162.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky163.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky164.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky165.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky166.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky167.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky168.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky169.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky170.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky171.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky172.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky173.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky174.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky175.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky176.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky177.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky178.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky179.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky180.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky181.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky182.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky183.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky184.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky185.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky186.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky187.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky188.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky189.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky190.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky191.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky192.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky193.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky194.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky195.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky196.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky197.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky198.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky199.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky200.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky201.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky202.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky203.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky204.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky205.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky206.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky207.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky208.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky209.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky210.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky211.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky212.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky213.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky214.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky215.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky216.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky217.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky218.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky219.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky220.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky221.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky222.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky223.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky224.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky225.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky226.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky227.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky228.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky229.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky230.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky231.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky232.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky233.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky234.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky235.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky236.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky237.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky238.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky239.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m patching file data/sky240.dnr
+          \e[2m│\e[0m        \e[2m│\e[0m Hunk #1 FAILED at 214.
+          \e[2m│\e[0m        \e[2m│\e[0m 1 out of 1 hunk FAILED -- saving rejects to file data/sky240.dnr.rej
+          \e[2m│\e[0m        \e[2m╰─\e[0m \e[31mExited with status 1\e[0m
+          \e[2m│\e[0m
+\e[2m──────────┴─\e[0m \e[1;31mFailed after 9.4s\e[0m\e[2m (3 steps ran, 1 restored from cache, 1 failed)\e[0m

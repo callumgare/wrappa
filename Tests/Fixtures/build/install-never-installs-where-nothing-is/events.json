@@ -1,1 +1,6 @@
-[{"$inOrder": [{"kind": "installed", "replaced": false}]}]
+[
+  {"$inOrder": [
+    {"kind": "installing-started", "replaced": false},
+    {"kind": "installing-finished", "outcome": "succeeded"}
+  ]}
+]

@@ -1,25 +1,35 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 3},
+    {"run": 2, "statement": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 3,
+      "statement": 5,
+      "handled-by": [
         {
-          "keyword": "RUN",
-          "handled-by": [
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "statements": [
             {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "statements": [
-                {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]},
-                {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}
-              ]
+              "keyword": "RUN",
+              "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]
+            },
+            {
+              "keyword": "RUN",
+              "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]
             }
           ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
-  ]
+    },
+    {"run": 4, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "APP"},
+      {"id": 5, "instruction": "RUN"},
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

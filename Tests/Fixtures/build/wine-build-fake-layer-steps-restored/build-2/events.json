@@ -1,7 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"keyword": "PREFIX-CREATE"}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"at": {"file": "app.wap", "line": 7}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "PREFIX-PACK"}, "outcome": "restored"}
+    {"kind": "statement-ended", "run": 56, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 58, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 62, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 61, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 60, "outcome": "restored"},
+    {"kind": "signing-started"}
   ]}
 ]

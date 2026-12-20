@@ -1,0 +1,10 @@
+APP --default-id=com.example.nodes
+SIGNAL ready
+  ON MANUAL TRIGGER
+END
+RUN /usr/bin/true
+LAUNCH
+  ON SIGNAL ready
+    RUN /usr/bin/true
+  END
+END

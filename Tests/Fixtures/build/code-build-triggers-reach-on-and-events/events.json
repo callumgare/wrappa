@@ -1,5 +1,16 @@
 [
-  {"$inOrder": [{"kind": "trigger", "signal": "installed", "data": {"count": 1}, "replayed": false}, {"kind": "trigger", "signal": "installed", "data": {"count": 2}, "replayed": false}], "$only": {"kind": "trigger", "signal": "installed"}},
-  {"$inOrder": [{"kind": "trigger", "signal": "percent", "data": {"value": 50}, "replayed": false}, {"kind": "trigger", "signal": "percent", "data": {"value": 100}, "replayed": false}], "$only": {"kind": "trigger", "signal": "percent"}},
-  {"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 10}}}, {"kind": "trigger", "signal": "installed", "data": {"count": 2}}, {"kind": "trigger", "signal": "percent", "data": {"value": 100}}, {"kind": "statement-finished", "statement": {"at": {"line": 10}}, "outcome": "ran"}]}
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "installed", "data": {"count": 1}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "installed", "data": {"count": 2}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered", "signal": "installed"}},
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "percent", "data": {"value": 50}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "percent", "data": {"value": 100}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered", "signal": "percent"}},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "signal-triggered", "signal": "installed", "data": {"count": 2}},
+    {"kind": "signal-triggered", "signal": "percent", "data": {"value": 100}},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"}
+  ]}
 ]

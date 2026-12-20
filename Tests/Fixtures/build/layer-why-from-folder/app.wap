@@ -1,0 +1,5 @@
+APP --default-id=com.example.layer
+STAGE update FROM ./previous
+  RUN echo updated >> Resources/log.txt
+  LAUNCH /usr/bin/true
+END

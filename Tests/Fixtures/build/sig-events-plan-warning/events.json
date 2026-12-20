@@ -1,8 +1,8 @@
 [
   {"$inOrder": [
     {"kind": "build-started"},
-    {"kind": "warning", "check": "unread-input", "at": {"file": "app.wap", "line": 2, "column": 1}},
-    {"kind": "stage-started"},
+    {"kind": "build-planned", "plan": {"warnings": {"$includes": [{"check": "unread-input", "statement": 2, "at": {"file": "app.wap", "line": 2, "column": 1}}]}}},
     {"kind": "build-finished", "outcome": "succeeded"}
-  ]}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "warning"}}
 ]

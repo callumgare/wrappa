@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"Case\"",
-    "docs/building/planning.md § \"Its schema\""
+    "docs/building/planning.md § \"Statements\""
   ],
   "about": "Keywords are case-insensitive, and the plan writes each in upper case.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,43 +1,51 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 3},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 5},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 4,
+      "statement": 6,
+      "command": {"command": ["wine setup.exe"]},
+      "rewritten-by": ["app.wap:5"],
+      "handled-by": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["wine setup.exe"]}],
-          "rewritten-by": ["app.wap:5"],
-          "handled-by": [
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "handler": null,
+          "statements": [
             {
-              "point": "command-runner",
-              "by": "app.wap:1",
-              "handler": null,
-              "statements": [
-                {"keyword": "PARAM", "written": "PARAM display-mode --option --default=native", "result": "640x480"},
+              "keyword": "PARAM",
+              "written": "PARAM display-mode --option --default=native",
+              "result": "640x480"
+            },
+            {
+              "keyword": "RUN",
+              "arguments": [
                 {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "printf '%s\\n' \"",
-                        {"read": "640x480", "quoted": "double"},
-                        " ",
-                        {"read": "wine setup.exe", "quoted": "double"},
-                        "\" > Resources/ran.txt"
-                      ]
-                    }
+                  "command": [
+                    "printf '%s\\n' \"",
+                    {"read": "640x480", "quoted": "double"},
+                    " ",
+                    {"read": "wine setup.exe", "quoted": "double"},
+                    "\" > Resources/ran.txt"
                   ]
                 }
               ]
             }
-          ],
-          "at": {"file": "app.wap", "line": 7}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          ]
+        }
       ]
-    }
-  ]
+    },
+    {"run": 5, "statement": 7}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 3, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "REGISTER"},
+      {"id": 5, "instruction": "APP"},
+      {"id": 6, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 7}}]},
+      {"id": 7, "instruction": "LAUNCH"}
+    ]
+  }
 }

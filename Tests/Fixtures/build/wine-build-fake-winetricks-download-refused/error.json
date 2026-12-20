@@ -1,1 +1,14 @@
-{"code": "step-failed", "statement": {"keyword": "WINE::WINETRICKS", "at": {"line": 8}}, "message-contains": ["$SERVER/missing.cab", "--allow-net-req"]}
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 8
+  },
+  "message-contains": [
+    "WINE::WINETRICKS",
+    "$SERVER/missing.cab",
+    "--allow-net-req"
+  ]
+}

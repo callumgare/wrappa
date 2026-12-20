@@ -10,29 +10,32 @@ public struct LockHolder: Codable, Sendable, Hashable {
   public var kind: Kind
   /// The app being built, for a build; the app running, for a launch.
   public var app: String
+  /// The app's name, when the holder knows it.
+  public var name: String?
   /// When it was taken, ISO 8601, as written.
   public var since: String
 
   /// A holder as written in a lock's file.
-  public init(pid: Int32, kind: Kind, app: String, since: String) {
+  public init(pid: Int32, kind: Kind, app: String, name: String? = nil, since: String) {
     self.pid = pid
     self.kind = kind
     self.app = app
+    self.name = name
     self.since = since
   }
 
   /// This process, a build of an app.
-  public static func build(_ app: String) -> LockHolder {
-    LockHolder(pid: getpid(), kind: .build, app: app, since: now())
+  public static func build(_ app: String, name: String? = nil) -> LockHolder {
+    LockHolder(pid: getpid(), kind: .build, app: app, name: name, since: now())
   }
 
   /// This process, an app running.
-  public static func app(_ app: String) -> LockHolder {
-    LockHolder(pid: getpid(), kind: .app, app: app, since: now())
+  public static func app(_ app: String, name: String? = nil) -> LockHolder {
+    LockHolder(pid: getpid(), kind: .app, app: app, name: name, since: now())
   }
 
   /// Now, as RFC 3339 writes a time: ISO 8601 with its offset as `+11:00` (or `Z`).
-  static func now() -> String {
+  package static func now() -> String {
     Date().formatted(Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: .current))
   }
 
@@ -55,20 +58,23 @@ public struct LockHolder: Codable, Sendable, Hashable {
     public static let app = Kind(rawValue: "app")
   }
 
-  /// The holder as the lock's file holds it.
-  var jsonText: String {
-    "{\"pid\": \(pid), \"kind\": \(jsonString(kind.rawValue)), \"app\": \(jsonString(app)), \"since\": \(jsonString(since))}\n"
+  /// The holder as the lock's file holds it (docs/wrapp/stores.md § "How a lock is held").
+  package var jsonText: String {
+    let named = name.map { ", \"name\": \(jsonString($0))" } ?? ""
+    return
+      "{\"pid\": \(pid), \"kind\": \(jsonString(kind.rawValue)), \"app\": \(jsonString(app))\(named), \"since\": \(jsonString(since))}\n"
   }
 
   /// The holder a lock's file records, or nil when it holds none that can be read.
-  static func read(_ data: Data) -> LockHolder? {
+  package static func read(_ data: Data) -> LockHolder? {
     guard
       let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
       let pid = (object["pid"] as? NSNumber)?.int32Value,
       let kind = object["kind"] as? String, let app = object["app"] as? String
     else { return nil }
     return LockHolder(
-      pid: pid, kind: Kind(rawValue: kind), app: app, since: object["since"] as? String ?? "")
+      pid: pid, kind: Kind(rawValue: kind), app: app, name: object["name"] as? String,
+      since: object["since"] as? String ?? "")
   }
 
   /// The holder in words: `app com.example.drift (pid 4182, since …)`.
@@ -323,7 +329,7 @@ public final class StoreLock: Sendable {
   }
 
   /// Writes the holder over the file's contents.
-  static func write(holder: LockHolder, to descriptor: Int32) {
+  package static func write(holder: LockHolder, to descriptor: Int32) {
     let bytes = Array(holder.jsonText.utf8)
     ftruncate(descriptor, 0)
     _ = pwrite(descriptor, bytes, bytes.count, 0)
@@ -337,7 +343,7 @@ public final class StoreLock: Sendable {
   }
 
   /// The holder an open lock file records.
-  static func readHolder(_ descriptor: Int32) -> LockHolder? {
+  package static func readHolder(_ descriptor: Int32) -> LockHolder? {
     var buffer = [UInt8](repeating: 0, count: 64 * 1024)
     let count = pread(descriptor, &buffer, buffer.count, 0)
     guard count > 0 else { return nil }

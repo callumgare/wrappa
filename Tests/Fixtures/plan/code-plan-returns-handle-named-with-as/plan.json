@@ -1,23 +1,21 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 30"]}],
-          "at": {"file": "app.wap", "line": 3, "via": ["SERVE"]}
-        },
-        {
-          "keyword": "RUN",
-          "alive": [{"at": {"file": "app.wap", "line": 3}}],
-          "at": {"file": "app.wap", "line": 4}
-        },
-        {"keyword": "STOP", "at": {"file": "app.wap", "line": 5}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 3, "in": {"$absent": true}},
+    {"run": 4, "statement": 7, "in": 3},
+    {"run": 5, "statement": 4, "in": {"$absent": true}, "alive": [{"run": 4}]},
+    {"run": 6, "statement": 5, "in": {"$absent": true}},
+    {"run": 7, "statement": 6, "in": {"$absent": true}}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "APP"},
+      {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
+      {"id": 5, "instruction": "STOP", "content": [{"at": {"file": "app.wap", "line": 5}}]},
+      {"id": 6, "instruction": "LAUNCH"},
+      {"id": 7, "origin": {"handler": "bin/server", "use": 3}, "instruction": "START", "content": [{"display": "START /bin/sleep 30 AS api"}]}
+    ]
+  }
 }

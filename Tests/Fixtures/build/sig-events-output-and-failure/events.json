@@ -1,23 +1,22 @@
 [
   {"$inOrder": [
-    {"kind": "output", "source": {"process": "talker"}, "stream": "stdout", "line": "from-the-process"}
+    {"kind": "output", "run": 2, "stream": "stdout", "line": "from-the-process", "process": "talker"}
   ]},
   {"$inOrder": [
-    {"kind": "output", "source": {"statement": {"number": 2, "keyword": "RUN"}}, "stream": "stdout", "line": "to-stdout"}
+    {"kind": "output", "stream": "stdout", "line": "to-stdout", "run": 3}
   ]},
   {"$inOrder": [
-    {"kind": "output", "source": {"statement": {"number": 2, "keyword": "RUN"}}, "stream": "stderr", "line": "to-stderr"}
+    {"kind": "output", "stream": "stderr", "line": "to-stderr", "run": 3}
   ]},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 4}},
-    {"kind": "statement-finished", "statement": {"number": 4}, "outcome": "failed"},
-    {"kind": "stage-finished", "stage": null, "outcome": "failed"},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "statement-ended", "run": 5, "outcome": "failed", "error": {"code": "step-failed"}},
     {"kind": "build-finished", "outcome": "failed"}
   ]},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 1}},
-    {"kind": "statement-started", "statement": {"number": 2}},
-    {"kind": "statement-started", "statement": {"number": 3}},
-    {"kind": "statement-started", "statement": {"number": 4}}
-  ], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "statement-reached", "run": 3, "ends": true},
+    {"kind": "statement-reached", "run": 4, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": true}
+  ], "$only": {"kind": "statement-reached", "ends": true}}
 ]

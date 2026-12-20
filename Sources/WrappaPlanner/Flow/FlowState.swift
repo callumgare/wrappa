@@ -27,7 +27,7 @@ struct Expansion {
   /// The expansion whose declarations are being made: 0 outside every body.
   var id = 0
   /// The instructions the node being planned was expanded from, outermost first
-  /// (docs/building/planning.md § "Its schema" - `via`).
+  /// (docs/building/planning.md § "A launch's nodes" - `via`).
   var via: [String] = []
   /// The names where each use being expanded is, outermost first.
   var useSites: [NameTable] = []
@@ -140,7 +140,7 @@ struct FlowState {
   var runOptionsAdded: [InstructionUse.GivenOption] = []
   var runnersPlanning: [Int] = []
   /// The runners that rewrote the command of the `RUN` or `START` being planned, in order
-  /// (docs/building/planning.md § "Its schema" - `rewritten-by`).
+  /// (docs/building/planning.md § "Handlers a step uses" - `rewritten-by`).
   var rewrittenBy: [String] = []
 }
 

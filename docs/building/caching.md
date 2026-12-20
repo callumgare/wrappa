@@ -75,7 +75,17 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
     appeared while it downloaded keeps that one and throws its own away;
   - a download in progress holds a lock on its hash, so a second build that
     needs the same file waits for it rather than downloading it again, for
-    an hour at most.
+    an hour at most;
+  - the build holding that lock writes its holder into the lock's file, in
+    the form a store's lock's holder takes: `pid`, `kind` `"build"`, `app`,
+    `name` and `since`
+    ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
+    So a build waiting for it can say who it's waiting for
+    ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+    A build that can only read the lock's file, as another account made it,
+    writes no holder. A waiting build names a holder only while that
+    holder's process is still running, so a holder left in the file by an
+    earlier build is never named.
 
   An interrupted download is resumed with `Range` where the server allows it,
   asking with `If-Range` for the same file (its ETag or Last-Modified), and

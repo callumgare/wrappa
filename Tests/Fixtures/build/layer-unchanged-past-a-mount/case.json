@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"A run key\" - the key of the last step before it in its chain, and the planned form, in order, of every statement worked out while planning that the run order reaches since that step, its own last"
+  ],
+  "about": "Built twice, the second with another edition. A MOUNT between the CONST that reads it and the CONST after isn't a step, so the second's run key still holds the first's planned form: both change. The RUN after, whose key reads neither, is restored.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"request": {"inputs": {"edition": "dvd"}}}
+  ]
+}

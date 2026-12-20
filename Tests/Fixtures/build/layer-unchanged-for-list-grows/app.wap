@@ -1,0 +1,7 @@
+APP --default-id=com.example.unchanged
+RUN mkdir Resources
+FOR n IN ["1", "2"]
+  RUN echo ${const.n} > Resources/${const.n}.txt
+END
+CONST after = "y"
+LAUNCH /usr/bin/true

@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Content and spans\" - text is the literal text, comments and continuation lines kept, from the chunk's first character",
+    "docs/building/planning.md § \"Content and spans\" - display is fmt's layout of the chunk, comments removed: its first line at no indent, continuation lines as fmt indents them",
+    "docs/building/planning.md § \"Content and spans\" - spans are where values go in display, offsets in Unicode scalars, end exclusive; a chunk with no values has none",
+    "docs/building/planning.md § \"Statements\" - content is one chunk for a statement that isn't a block",
+    "docs/building/planning.md § \"Values\" - a path span's value is the path in full"
+  ],
+  "about": "A statement that isn't a block is one chunk: its text keeps its comment, its comment line and its continuation's indent; its display is fmt's (ADD upper-cased, the continuation four spaces in, comments gone), with path spans on both of ADD's paths, the second on the continuation line; the APP has no spans.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

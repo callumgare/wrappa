@@ -121,8 +121,9 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions.md § "LAYER-HINT"
 @Suite struct LayerHintTests {
-  /// @see docs/building/planning.md § "Its schema" - a LAYER-HINT is kept as a node with its
-  /// body, in a build's steps
+  /// @see docs/building/planning.md § "The run order" - nesting is by in alone: that's a
+  /// STAGE, the IF whose branch it's in, a FOR, a LAYER-HINT, or a custom or code
+  /// instruction's use
   @Test func itsKeptAsANodeWithItsSteps() async throws {
     let flow = try FlowCase(
       "APP --default-id=a.b\nLAYER-HINT\n  RUN echo one\n  RUN echo two\nEND\nLAUNCH /usr/bin/true")
@@ -131,9 +132,12 @@ struct FlowCase {
     let node = try #require(plan.stages.last?.steps.first)
     #expect(node.keyword == "LAYER-HINT")
     #expect(node.body?.map(\.text) == ["RUN echo one", "RUN echo two"])
-    // After the APP before it, as written.
-    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["keyword"] == "LAYER-HINT")
-    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["body"]?.arrayValue?.count == 2)
+    // After the APP before it, as written, its body's runs in its run.
+    let runs = plan.json["run-order"]?.arrayValue ?? []
+    #expect(runs.count == 5)
+    #expect(plan.json["statements"]?[3]?["instruction"] == "LAYER-HINT")
+    #expect(runs[1]["statement"] == 4)
+    #expect(runs[2]["in"] == 2 && runs[3]["in"] == 2)
     // Its steps are counted as the steps they are.
     #expect(plan.json["space"]?["unknown"]?.arrayValue?.count == 2)
   }
@@ -141,9 +145,9 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
 @Suite struct ExpansionTests {
-  /// @see docs/building/planning.md § "Its schema" - `via` the custom instructions it was
-  /// expanded from, outermost first, `[]` for a node written where it is
-  @Test func viaNamesWhatANodeWasExpandedFrom() async throws {
+  /// @see docs/building/planning.md § "The run order" - a custom instruction's use is a run,
+  /// its body's statements runs in it
+  @Test func aUseInAnotherUsesBodyRunsInIt() async throws {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION inner
@@ -159,8 +163,12 @@ struct FlowCase {
       """)
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
-    #expect(plan.steps.map(\.via) == [["OUTER", "INNER"], []])
-    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["at"]?["via"] == [])
+    // Statements: RUN 1, REGISTER 2, INNER 3, REGISTER 4, APP 5, OUTER 6, RUN 7, LAUNCH 8.
+    let runs = plan.json["run-order"]?.arrayValue ?? []
+    #expect(runs.map { $0["statement"] } == [2, 4, 5, 6, 3, 1, 7, 8])
+    // OUTER's run (4) holds INNER's (5), which holds its RUN; the last RUN is at the top.
+    #expect(runs[4]["in"] == 4 && runs[5]["in"] == 5)
+    #expect(runs[3]["in"] == nil && runs[6]["in"] == nil)
   }
 
   /// @see docs/wrapp/instructions.md § "PARAM" - a default must be of its kind, and a

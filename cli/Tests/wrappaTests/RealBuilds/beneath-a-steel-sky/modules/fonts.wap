@@ -1,0 +1,7 @@
+# Fonts for the game.
+
+REGISTER INSTRUCTION install-fonts
+  PARAM source --kind=host-relative-path
+  ADD ${param.source} Resources/fonts/
+  RUN ls Resources/fonts
+END

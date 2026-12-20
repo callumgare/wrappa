@@ -1,3 +1,20 @@
-{"target": "s", "stages": [{"name": "s", "from": null, "statements": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "b", "quoted": "none"}]}], "at": {"file": "app.wap", "line": 8}}
-]}]}
+{
+  "target": "s",
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 7, "stage": "s", "from": null},
+    {"run": 6, "statement": 6, "values": ["b"]}
+  ],
+  "statements": {
+    "$includes": [
+      {
+        "id": 6,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo ${state.mode}", "at": {"file": "app.wap", "line": 8}}]
+      }
+    ]
+  }
+}

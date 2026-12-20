@@ -1,9 +1,25 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - a MOUNT isn't a step, but the build runs it: when is built, its outcome ran",
-    "docs/swift-api.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it"
+    "docs/swift-api.md § \"Runs reached and ended\" - a MOUNT isn't a step, but the build runs it: it's ended as a step is, its outcome ran; so are an UNMOUNT",
+    "docs/swift-api.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached, a statement worked out while planning with ends false"
   ],
-  "about": "A MOUNT has its own events, unnumbered, and a statement written before it is reported before it, not after.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+  "about": "A MOUNT is reached and ended as a step is, between the CONST worked out while planning before it and the RUN after it; the UNMOUNT too.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
 }

@@ -43,7 +43,8 @@ actor StepSignalHooks: StepSignals {
       }
       // A START's are armed while its process is alive, at most.
       await bus.arm(
-        signal, process: process, owner: owner, contents: contents, endsWithProcess: isStart)
+        signal, process: process, owner: owner, contents: contents, endsWithProcess: isStart,
+        run: step.run)
     }
   }
 
@@ -87,7 +88,8 @@ actor StepSignalHooks: StepSignals {
       await bus.failOnTrigger(
         signal.key, signal: signal.name, step: step, process: process, stop: stop)
       await bus.arm(
-        signal, process: process, owner: owner, contents: contents, endsWithProcess: true)
+        signal, process: process, owner: owner, contents: contents, endsWithProcess: true,
+        run: step.run)
     }
   }
 

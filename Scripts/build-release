@@ -93,7 +93,7 @@ check_builds() {
   print -r -- 'APP --name="Release Check" --default-id=cafe.cals.wrappa.release-check
 LAUNCH /usr/bin/true' >$work/app.wap
   if ! (cd $work && $stage/wrappa build app.wap --out $work/Check.app --cache off \
-    --progress quiet >/dev/null); then
+    --reporter none); then
     rm -rf $work
     fail "the built wrappa couldn't build an app"
   fi

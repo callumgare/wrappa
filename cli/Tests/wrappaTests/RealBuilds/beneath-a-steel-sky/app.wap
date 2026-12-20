@@ -1,0 +1,43 @@
+INPUT edition --default=cd   # "cd" or "floppy"
+INPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+STORE saves --key=com.example.beneath-a-steel-sky.saves
+SIGNAL patched
+  ON MANUAL TRIGGER
+  FIELD patch --kind=text
+END
+SIGNAL announced
+  ON MANUAL TRIGGER
+  FIELD patch --kind=text
+END
+LAUNCH
+  RUN Resources/scummvm/scummvm --path=Resources/bass-cd-1.2 \
+      --savepath=${store.saves} --auto-detect
+END
+USE ./modules/fonts.wap
+
+STAGE scummvm
+  CONST scummvm-version = "2026.4.0"
+  ADD scummvm-${const.scummvm-version} Resources/scummvm
+END
+
+STAGE game FROM scummvm
+  ADD bass-cd-1.2 Resources/bass-cd-1.2
+  IF ${input.edition} == "floppy"
+    ADD icon-floppy.icns Resources/icon.icns
+  ELSE IF ${input.edition} == "cd"
+    ADD icon.icns Resources/icon.icns
+  ELSE
+    ADD icon-other.icns Resources/icon.icns
+  END
+  ON SIGNAL patched
+    TRIGGER announced --patch=${signal.patched.patch}
+  END
+  FOR patch IN ${input.patches}
+    ADD patches/${const.patch}.diff Resources/patches/
+    RUN patch -d Resources/bass-cd-1.2 -p1 \
+        -i ../patches/${const.patch}.diff
+    TRIGGER patched --patch=${const.patch}
+  END
+  FONTS::INSTALL-FONTS fonts/
+END

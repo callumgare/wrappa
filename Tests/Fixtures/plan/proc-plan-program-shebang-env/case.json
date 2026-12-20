@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"How one is resolved\" - a script's shebang names its interpreter, which is resolved the same way, env's name looked up on the search path",
-    "docs/building/planning.md § \"Its schema\" - its interpreter (a program in the same shape)"
+    "docs/building/planning.md § \"A step's run\" - its interpreter (a program in the same shape)"
   ],
   "about": "A script whose shebang is #!/usr/bin/env fakepy has its interpreter resolved by looking fakepy up on the search path, given in the program's shape with its own installation.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

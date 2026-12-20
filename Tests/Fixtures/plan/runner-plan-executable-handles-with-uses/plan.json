@@ -1,37 +1,39 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
+      "run": 4,
+      "statement": 4,
+      "rewritten-by": {"$absent": true},
+      "handled-by": [
         {
-          "keyword": "RUN",
-          "rewritten-by": {"$absent": true},
-          "handled-by": [
+          "point": "command-runner",
+          "by": "wine:1",
+          "handler": {
+            "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
+            "sha256": {"$matches": "^[0-9a-f]{64}$"}
+          },
+          "statements": [
             {
-              "point": "command-runner",
-              "by": "wine:1",
-              "handler": {
-                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
-                "sha256": {"$matches": "^[0-9a-f]{64}$"}
-              },
-              "statements": [
-                {
-                  "execute": {"exe": "C:\\Drift\\drift.exe", "until": "window", "mode": "640x480"},
-                  "label": "run drift.exe until its window opens",
-                  "needs": {"fs-access": [{"program": "osascript"}]},
-                  "process": false,
-                  "key": {"$any": true}
-                }
-              ]
+              "execute": {"exe": "C:\\Drift\\drift.exe", "until": "window", "mode": "640x480"},
+              "label": "run drift.exe until its window opens",
+              "needs": {"fs-access": [{"program": "osascript"}]},
+              "process": false,
+              "key": {"$any": true}
             }
-          ],
-          "at": {"file": "app.wap", "line": 3}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          ]
+        }
       ]
-    }
+    },
+    {"run": 5, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 3}}]},
+    {"id": 5, "instruction": "LAUNCH"}
   ]
 }

@@ -1,6 +1,32 @@
-{"build-end": {"statements": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo cleanup"]}], "at": {"file": "app.wap", "line": 31, "via": []}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo pack"]}], "at": {"file": "app.wap", "line": 5, "via": ["MAKE-PREFIX"]}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo base"]}], "at": {"file": "app.wap", "line": 23, "via": []}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo top-level"]}], "at": {"file": "app.wap", "line": 9, "via": []}}
-]}}
+{
+  "build-end": [
+    {"run": 17, "statement": 19, "in": {"$absent": true}},
+    {"run": 18, "statement": 3, "in": {"$absent": true}},
+    {"run": 19, "statement": 14, "in": {"$absent": true}},
+    {"run": 20, "statement": 6, "in": {"$absent": true}}
+  ],
+  "statements": {
+    "$includes": [
+      {
+        "id": 3,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo pack", "at": {"file": "app.wap", "line": 5}}]
+      },
+      {
+        "id": 6,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo top-level", "at": {"file": "app.wap", "line": 9}}]
+      },
+      {
+        "id": 14,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo base", "at": {"file": "app.wap", "line": 23}}]
+      },
+      {
+        "id": 19,
+        "instruction": "RUN",
+        "content": [{"display": "RUN echo cleanup", "at": {"file": "app.wap", "line": 31}}]
+      }
+    ]
+  }
+}

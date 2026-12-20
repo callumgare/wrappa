@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\"",
+    "docs/building/planning.md § \"The run order\"",
     "docs/wrapp/states-and-signals.md § \"The run order\"",
     "docs/wrapp/instructions.md § \"STAGE\"",
     "docs/execution-model.md § \"With a target\""

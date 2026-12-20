@@ -1,8 +1,8 @@
 [
   {"$inOrder": [
-    {"kind": "trigger", "signal": "installed", "replayed": false},
-    {"kind": "statement-finished", "statement": {"number": 3, "keyword": "RUN"}, "outcome": "ran"},
-    {"kind": "statement-finished", "statement": {"number": 4}, "outcome": "ran"},
+    {"kind": "signal-triggered", "signal": "installed", "replayed": false},
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 8, "outcome": "ran"},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]}
 ]

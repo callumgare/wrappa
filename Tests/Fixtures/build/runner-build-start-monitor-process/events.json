@@ -1,1 +1,5 @@
-[{"$inOrder": [{"kind": "trigger", "signal": "copying", "data": {"done": 5}, "replayed": false}], "$only": {"kind": "trigger"}}]
+[
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "copying", "data": {"done": 5}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered"}}
+]

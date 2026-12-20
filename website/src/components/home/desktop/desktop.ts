@@ -1,5 +1,5 @@
-// The hero's desktop (Desktop.astro): Build plays the demo's build in a terminal, then the
-// app's icon appears and a cursor opens it.
+// The hero's desktop (Desktop.astro): Build plays a recording of a real build of the demo in a
+// terminal, then the app's icon appears and a cursor opens it.
 import { AppIcon } from './app-icon';
 import { Dock } from './dock';
 import { Cancelled, duration, Run, sleep } from './motion';
@@ -126,24 +126,11 @@ class HomeDesktop extends HTMLElement {
     this.placeTerminal();
     await run.finish(this.windows.open(this.term));
 
-    const appName = this.dataset.app!;
     const prompt = this.term.querySelector('.title')!.textContent!.replace(/^Terminal — /, '') + ' $';
     await terminal.type(prompt, this.dataset.command!, run);
     await run.sleep(300);
-    terminal.line('Checking app.wap … <span class="ok">ok</span>', 'dim');
-    await run.sleep(380);
-    const statements = this.preview.lines.map((line) => line.querySelector('.text')!.textContent!);
-    terminal.line(`Planning … ${statements.length} steps`, 'dim');
-    await run.sleep(420);
-    for (const [i, statement] of statements.entries()) {
-      const [, keyword, rest] = statement.match(/^([A-Z][A-Z:-]*)(.*)$/)!;
-      const step = `[${i + 1}/${statements.length}] <span class="k">${keyword}</span>${escape(rest)}`;
-      await terminal.step(step, 850, run);
-      await run.sleep(650);
-    }
-    terminal.line(`Signing ${appName}.app (ad hoc) … <span class="ok">ok</span>`, 'dim');
-    await run.sleep(420);
-    terminal.line(`<span class="ok">✓ Built ${appName}.app</span> in 2.4s`);
+    // A real build of the demo, recorded by Scripts/build-website
+    await terminal.play(this.dataset.recording!, run);
     terminal.line(`<span class="prompt">${prompt}</span> <span class="caret"></span>`);
     await run.sleep(700);
 
@@ -214,7 +201,5 @@ class HomeDesktop extends HTMLElement {
     this.dock.shrink('app');
   }
 }
-
-const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 customElements.define('home-desktop', HomeDesktop);

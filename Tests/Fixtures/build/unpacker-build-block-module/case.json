@@ -2,10 +2,10 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - ${handler.source} is the archive and ${handler.destination} the folder to unpack all of it into, paths a block's RUN can use as they are; a block's steps are part of the step that unpacks",
     "docs/extensions/extension-points.md § \"Which one is used\" - the build's output says which was used: ADD … # unpacked by zstd:2, a module's named by the module's name and the line",
-    "docs/swift-api.md § \"The builder's events\" - a step a handler takes part in has, in statement-started, handled-by: the names of those handlers (zstd:2)",
+    "docs/swift-api.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by, in statement-reached those known before it runs: the names of those handlers (zstd:2)",
     "docs/wrapp/instructions.md § \"ADD\" - zstd isn't one of wrappa's own: it takes a registered unpacker"
   ],
-  "about": "The spec's zstd module, with gzip standing in for zstd (not on a stock Mac): its block unpacks data.tar.zst into the ADD's destination, as part of the ADD's step, whose statement-started names zstd:2.",
+  "about": "The spec's zstd module, with gzip standing in for zstd (not on a stock Mac): its block unpacks data.tar.zst into the ADD's destination, as part of the ADD's step, whose statement-reached names zstd:2.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

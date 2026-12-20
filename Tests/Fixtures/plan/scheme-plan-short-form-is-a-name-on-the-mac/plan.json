@@ -1,13 +1,18 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3, "values": ["$CASE_DIR/C:\\x.txt", "Resources/x.txt"]},
+    {"run": 4, "statement": 4}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/C:\\x.txt", "Resources/x.txt"]},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "id": 3,
+      "instruction": "ADD",
+      "content": [{"display": "ADD \"C:\\x.txt\" Resources/x.txt"}]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
   ]
 }

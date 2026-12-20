@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Every start has its finish\" - every *-started has its *-finished, whatever happens; its outcome failed, with error",
+    "docs/swift-api.md § \"The builder's events\" - layer-keeping-started, layer-keeping-finished: on a finish, outcome, duration, error",
+    "docs/swift-api.md § \"An error\" - a failed *-finished carries error"
+  ],
+  "about": "A layer that can't be kept (the first RUN leaves a folder no one may read, which can't be cloned) has its layer-keeping-finished failed, with an error; the build goes on, as a cache only saves work, and keeps the next RUN's layer once the folder can be read again.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

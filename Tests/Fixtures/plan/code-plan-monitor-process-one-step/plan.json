@@ -1,25 +1,26 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 5},
+    {"run": 3, "statement": 6},
+    {"run": 4, "statement": 7},
+    {"run": 5, "statement": 2, "in": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "SIGNAL", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN-INSTALLER",
-          "statements": [
-            {"keyword": "PARAM", "written": "PARAM installer --kind=process"},
-            {
-              "execute": {"run": "setup"},
-              "label": "run the installer",
-              "process": true,
-              "at": {"file": "app.wap", "line": 8, "via": ["RUN-INSTALLER"]}
-            }
-          ]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+      "run": 6,
+      "statement": 9,
+      "work": {"input": {"run": "setup"}, "label": "run the installer", "process": true},
+      "in": 4
+    },
+    {"run": 7, "statement": 8}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM installer --kind=process"}]},
+      {"id": 5, "instruction": "SIGNAL"},
+      {"id": 6, "instruction": "APP"},
+      {"id": 7, "instruction": {"keyword": "RUN-INSTALLER", "registered-by": 1}},
+      {"id": 8, "instruction": "LAUNCH"}
+    ]
+  }
 }

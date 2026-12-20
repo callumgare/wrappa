@@ -1,6 +1,8 @@
-[{"$inOrder": [
-  {"kind": "statement-started", "statement": {"keyword": "START"}},
-  {"kind": "trigger", "signal": "up", "data": {"port": 8123}},
-  {"kind": "statement-finished", "statement": {"keyword": "START"}},
-  {"kind": "statement-started", "statement": {"keyword": "RUN", "at": {"line": 9}}}
-]}]
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "signal-triggered", "signal": "up", "data": {"port": 8123}},
+    {"kind": "statement-ended", "run": 6},
+    {"kind": "statement-reached", "run": 8, "ends": true}
+  ]}
+]

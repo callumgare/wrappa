@@ -257,13 +257,17 @@ a stage, and watches that stage's tree
 
 ## Following a build
 
-Whoever runs a build (the person running `wrappa build --progress plain`, or a
-program using the Swift API) follows it through its signals, not its states.
+Whoever runs a build (the person running `wrappa build`, or a program
+using the Swift API) follows it through its signals, not its states.
 Each [trigger](glossary.md#trigger) is reported as it happens, with its
-data, and a progress bar keeps the last trigger's data. The builder's own
-events (a step starting and ending, a layer restored) are reported beside
-them ([wrapp/states-and-signals.md](wrapp/states-and-signals.md),
-[cli.md](cli.md)).
+data. In `wrappa build`'s table, a run of one signal's triggers is one line
+holding the latest trigger's data
+([cli.md § "Progress"](cli.md#progress)), and a caller may keep a progress
+bar the same way. The builder's own
+events (a statement reached and ended, a layer restored or kept) are
+reported beside them
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md),
+[swift-api.md § "The builder's events"](swift-api.md#the-builders-events)).
 
 - **In a build, an `ON`'s body may only trigger signals**: `TRIGGER
   <signal>`, its data given as options, with `IF`s around them and nothing

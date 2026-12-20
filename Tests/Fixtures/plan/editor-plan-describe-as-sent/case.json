@@ -3,7 +3,7 @@
     "docs/extensions/executable-handlers.md § \"Editors\" - once chosen, it's asked for the steps, given the target, its options in the order written, whether --create was given, and what's alive; describe's target is the path in the app as a plan writes one, from Contents/; an option given bare has no value; an editor's requests carry no name",
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - --option=<name> are the options it's chosen by; an option may be given more than once, and the editor gets them in the order written; its steps are part of the EDIT's step",
     "docs/extensions/extension-protocol.md § \"The actions\" - an editor's describe, in plan, with target, options, create and context, answering steps; context has used-in, stage, folder, platform and alive in a build's plan phase",
-    "docs/building/planning.md § \"Its schema\" - a step a handler takes part in has handled-by: point editor, by named as the text form names a registration, its handler, and the steps its describe answered"
+    "docs/building/planning.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point editor, by named as the text form names a registration, its handler, and the steps its describe answered"
   ],
   "about": "An EDIT of a registered editor's options is described to its program with its target normalised (Resources/user.reg), its options in the order written with the repeat kept and the bare one valueless, create true, and the build's context, then planned with the execute step it answers under handled-by naming app.wap:1.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

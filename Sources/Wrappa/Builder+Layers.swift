@@ -15,7 +15,9 @@ extension Builder {
     let downloads = work.appending(path: "fetched", directoryHint: .isDirectory)
     var access = try wrappa.planningRequest(request).access
     access.requests += plan.inputAccess.requests
-    let downloader = makeDownloader(access: access, at: nil)
+    // docs/building/planning.md § "The run order" - what's downloaded while looking for a
+    // layer is no run's, so it reports nothing.
+    let downloader = makeDownloader(access: access, at: nil, run: nil, held: nil)
     let keys = wrappa.keyWorker(
       plan, request: request, session: buildID, building: true,
       fetch: { url in
@@ -31,42 +33,19 @@ extension Builder {
       })
     await keys.workOut()
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
-    built.slotBase = [
-      "file": .string(
-        Access.realPath(request.file).path(percentEncoded: false)),
+    // docs/building/layers.md § "The record of run keys" - a build with --cache off neither
+    // reads nor writes it.
+    let store = request.cache == .all ? wrappa.layerStore : nil
+    let build: JSONValue = [
+      "file": .string(Access.realPath(request.file).path(percentEncoded: false)),
       "target": plan.target.map(JSONValue.string) ?? .null,
     ]
+    let earlier = EarlierBuilds(
+      plan: plan, keys: keys, store: store, build: build,
+      read: await EarlierBuilds.read(store, build: build))
+    built.earlier = earlier
+    cursor.decideUnchanged { earlier.unchanged($0) }
     return built
-  }
-
-  /// What downloads a step's, or the build's, URLs, its progress and warnings reported as
-  /// the builder's events.
-  func makeDownloader(access: Access, at: SourceLocation?) -> Downloader {
-    let onEvent = self.onEvent
-    let buildID = self.buildID
-    let providers = wrappa.configuration.downloadProviders.map { provider in
-      { @Sendable (checksum: Checksum) async throws -> URL? in
-        try await provider.file(for: checksum)
-      }
-    }
-    return Downloader(
-      cache: wrappa.configuration.downloadCache, providers: providers, access: access,
-      userAgent: "wrappa/\(Wrappa.version)",
-      onProgress: { url, received, total in
-        onEvent(
-          BuildEvent(
-            kind: .downloadProgress, build: buildID, time: Date(),
-            fields: [
-              "url": .string(url), "received": .number(Double(received)),
-              "total": total.map { .number(Double($0)) } ?? .null,
-            ]))
-      },
-      onWarning: { message in
-        onEvent(
-          BuildEvent(
-            kind: .warning, build: buildID, time: Date(),
-            fields: BuildEvent.warningFields(message, at: at)))
-      })
   }
 
   /// The deepest layer a stage has kept, from `from` on, held so it isn't pruned: its
@@ -90,9 +69,55 @@ extension Builder {
     return nil
   }
 
-  /// Restores a layer as a stage's app folder, logging a copy across volumes.
-  func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages) throws {
-    let placed = try built.store.restore(lease.key, to: app)
+  /// Restores a layer as a stage's app folder, between its `layer-restoring-*` events on
+  /// `run` (docs/swift-api.md § "Runs reached and ended" - the restore itself is on the run
+  /// of the step whose layer is restored). It's restored beside the folder, and swapped in
+  /// with the folder there set aside, which is put back if the swap fails, so a restore
+  /// that fails leaves the folder as it was: true when it was restored. One that fails is
+  /// a warning, and the build runs the steps instead. A cancelled build throws once the
+  /// restore has ended `cancelled`.
+  /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed
+  func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages, run: Int?)
+    async throws -> Bool
+  {
+    let runJSON: JSONValue = run.map { .number(Double($0)) } ?? .null
+    if run != nil { emit(.layerRestoringStarted, ["run": runJSON]) }
+    let started = Date()
+    func finished(_ outcome: String, error: (any Error)? = nil) {
+      guard run != nil else { return }
+      var fields: [String: JSONValue] = [
+        "run": runJSON, "outcome": .string(outcome),
+        "duration": .number(Date().timeIntervalSince(started)),
+      ]
+      if let error { fields["error"] = Self.errorJSON(Self.layerError(error)) }
+      emit(.layerRestoringFinished, fields)
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    let placed: LayerStore.Placed
+    do {
+      let (store, key) = (built.store, lease.key)
+      placed = try await offThePool { try Self.swapIn(key, from: store, at: app) }
+    } catch {
+      finished("failed", error: error)
+      let message =
+        "the layer \(lease.key) couldn't be restored, so its steps run instead: \(error)"
+      // On its run once that's reached: a restore covering more than one step comes before
+      // its run's statement-reached.
+      emit(
+        .warning,
+        BuildEvent.warningFields(
+          message, at: nil, run: run.flatMap { cursor.isReached($0) ? $0 : nil }))
+      wrappa.log(.warning, "layers", message, build: buildID)
+      return false
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    finished("succeeded")
     wrappa.log(.debug, "layers", "restored the layer \(lease.key)", build: buildID)
     if placed == .copied {
       wrappa.log(
@@ -100,11 +125,51 @@ extension Builder {
         "the layer \(lease.key) is on another volume from the build, so it was copied, not cloned",
         build: buildID)
     }
+    return true
   }
 
-  /// Keeps a stage's app folder as a layer. One that can't be kept is logged, and the
-  /// build carries on: a cache only saves work.
-  func keepLayer(_ app: URL, key: String, stage: String?, built: BuiltStages) {
+  /// A layer restored beside `app`, then put in its place: what's there is set aside
+  /// first, removed once the layer is in place, and put back when it can't be, so a
+  /// failure anywhere leaves `app` as it was.
+  static func swapIn(_ key: String, from store: LayerStore, at app: URL) throws
+    -> LayerStore.Placed
+  {
+    let manager = FileManager.default
+    let folder = app.deletingLastPathComponent()
+    let beside = folder.appending(
+      path: ".restoring-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let aside = folder.appending(
+      path: ".replaced-\(UUID().uuidString)", directoryHint: .isDirectory)
+    var setAside = false
+    do {
+      let placed = try store.restore(key, to: beside)
+      if manager.fileExists(atPath: app.path(percentEncoded: false)) {
+        try manager.moveItem(at: app, to: aside)
+        setAside = true
+      }
+      try manager.moveItem(at: beside, to: app)
+      if setAside { try? AppTree.removeTree(aside) }
+      return placed
+    } catch {
+      try? AppTree.removeTree(beside)
+      if setAside {
+        if manager.fileExists(atPath: app.path(percentEncoded: false)) {
+          try? AppTree.removeTree(app)
+        }
+        try? manager.moveItem(at: aside, to: app)
+      }
+      throw error
+    }
+  }
+
+  /// Keeps a stage's app folder as a layer, between its `layer-keeping-*` events on `run`,
+  /// `after` naming the step whose result it holds when that's another
+  /// (docs/swift-api.md § "Runs reached and ended"). One that can't be kept ends failed,
+  /// and the build carries on: a cache only saves work. A cancelled build throws once the
+  /// keep has ended `cancelled`.
+  func keepLayer(
+    _ app: URL, key: String, stage: String?, built: BuiltStages, run: Int?, after: Int? = nil
+  ) async throws {
     // docs/building/layers.md § "Build layers" - a key holding this build's session is
     // never worked out again, so its layer would never be restored.
     guard !built.keys.perBuild.contains(key) else {
@@ -114,13 +179,30 @@ extension Builder {
         build: buildID)
       return
     }
+    var place: [String: JSONValue] = ["run": run.map { .number(Double($0)) } ?? .null]
+    if let after, after != run { place["after"] = .number(Double(after)) }
+    // A layer kept where there's no run to report it on is kept quietly.
+    if run != nil { emit(.layerKeepingStarted, place) }
+    let started = Date()
+    func finished(_ outcome: String, error: (any Error)? = nil) {
+      guard run != nil else { return }
+      var fields = place
+      fields["outcome"] = .string(outcome)
+      fields["duration"] = .number(Date().timeIntervalSince(started))
+      if let error { fields["error"] = Self.errorJSON(Self.layerError(error)) }
+      emit(.layerKeepingFinished, fields)
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
     do {
-      let placed = try built.store.keep(
-        app, key: key,
-        record: [
-          "stage": stage.map(JSONValue.string) ?? .null,
-          "inputs": built.inputs(for: key) ?? .null, "wrappa": .string(Wrappa.version),
-        ])
+      let record: JSONValue = [
+        "stage": stage.map(JSONValue.string) ?? .null,
+        "inputs": built.inputs(for: key) ?? .null, "wrappa": .string(Wrappa.version),
+      ]
+      let store = built.store
+      let placed = try await offThePool { try store.keep(app, key: key, record: record) }
       wrappa.log(.debug, "layers", "kept the layer \(key)", build: buildID)
       if placed == .copied {
         wrappa.log(
@@ -129,44 +211,34 @@ extension Builder {
       }
     } catch {
       wrappa.log(.warning, "layers", "couldn't keep the layer \(key): \(error)", build: buildID)
+      finished("failed", error: error)
+      return
     }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    finished("succeeded")
   }
 
-  /// A `LAYER-HINT` not followed, as something's alive at its end: a warning at it, and
-  /// logged (docs/building/layers.md § "Build layers" - logs the reason, as a warning
-  /// event at the LAYER-HINT).
-  func hintNotFollowed(at hint: SourceLocation) {
+  /// A layer's failure as an error an event carries.
+  static func layerError(_ error: any Error) -> WrappaError {
+    if let error = error as? WrappaError { return error }
+    return WrappaError(code: .stepFailed, summary: "\(error)")
+  }
+
+  /// A `LAYER-HINT` not followed, as something's alive at its end: a warning at it, on its
+  /// run, and logged (docs/building/layers.md § "Build layers" - logs the reason, as a
+  /// warning event at the LAYER-HINT).
+  func hintNotFollowed(at hint: SourceLocation, run: Int?) {
     let message =
       "the LAYER-HINT isn't followed: something is still alive at its end (a process started "
       + "or a mount in place), so its layer is kept at the first point after where nothing is"
-    emit(.warning, BuildEvent.warningFields(message, at: hint))
+    emit(
+      .warning,
+      BuildEvent.warningFields(
+        message, at: hint, statement: run.flatMap { plan.run($0)?.statement }, run: run))
     wrappa.log(.notice, "layers", "\(hint.file):\(hint.line): \(message)", build: buildID)
-  }
-
-  /// A miss explained: which inputs differ from those last recorded for the same slot,
-  /// each named, logged in the `layers` category.
-  /// docs/building/layers.md § "Build layers" - every layer keeps its key's inputs, so a
-  /// miss is explained
-  func explainMiss(
-    _ planned: PlannedStatement, step: BuildStep, key: String?, inputs: JSONValue?,
-    built: BuiltStages
-  ) {
-    if let session = inputs?["session"], session != .null {
-      wrappa.log(
-        .info, "layers",
-        "\(step.label) (\(planned.at.file):\(planned.at.line)) runs on every build: it writes a "
-          + "session store, which is new with each build", build: buildID)
-      return
-    }
-    guard let key, let inputs, let last = built.store.slot(built.slot(planned, stage: step.stage)),
-      let lastKey = last["key"]?.stringValue, lastKey != key, let before = last["inputs"]
-    else { return }
-    let differences = Self.differences(before, inputs, naming: inputName(of:))
-    wrappa.log(
-      .info, "layers",
-      "\(step.label) (\(planned.at.file):\(planned.at.line)) has no layer: since it was last "
-        + "built, \(differences.isEmpty ? "its key" : differences.joined(separator: "; ")) changed",
-      build: buildID)
   }
 
   /// The input whose path gives a path, or that's in it, as `the input <name>`.
@@ -223,12 +295,13 @@ extension Builder {
   /// since the last check.
   func checkLinks(in app: URL, since steps: [String] = []) throws {
     let tree = AppTree(contents: app.appending(path: "Contents", directoryHint: .isDirectory))
-    guard
-      let enumerator = FileManager.default.enumerator(
-        at: app, includingPropertiesForKeys: [.isSymbolicLinkKey])
+    // Paths from the app's folder, as the enumerator gives them, so a link is named the same
+    // whether the app's path has `/private` or not (AGENTS.md: a path keeps `/private`).
+    guard let enumerator = FileManager.default.enumerator(atPath: app.path(percentEncoded: false))
     else { return }
-    for case let url as URL in enumerator {
-      guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true,
+    while let inApp = enumerator.nextObject() as? String {
+      let url = app.appending(path: inApp)
+      guard enumerator.fileAttributes?[.type] as? FileAttributeType == .typeSymbolicLink,
         let destination = try? FileManager.default.destinationOfSymbolicLink(
           atPath: url.path(percentEncoded: false))
       else { continue }
@@ -236,12 +309,7 @@ extension Builder {
         destination.hasPrefix("/")
         ? URL(fileURLWithPath: destination)
         : url.deletingLastPathComponent().appending(path: destination)
-      let base = app.appending(path: "Contents").path(percentEncoded: false)
-      let path = url.path(percentEncoded: false)
-      let relative =
-        path.hasPrefix(base + "/")
-        ? String(path.dropFirst(base.count + 1))
-        : String(path.dropFirst(app.path(percentEncoded: false).count))
+      let relative = inApp.hasPrefix("Contents/") ? String(inApp.dropFirst(9)) : inApp
       do {
         _ = try tree.placeable(Access.realPath(target))
       } catch {
@@ -253,131 +321,5 @@ extension Builder {
           path: relative)
       }
     }
-  }
-}
-
-/// A layer a build holds, by its key, so no pruner removes it while the build uses it.
-final class LayerLease: @unchecked Sendable {
-  let key: String
-  let lock: LayerStore.Lock
-
-  init(key: String, lock: LayerStore.Lock) {
-    self.key = key
-    self.lock = lock
-  }
-}
-
-/// The stages a build has built so far, and what it knows of their layers: each tree's
-/// `Contents/`, by its place in the plan, its keys, and the layers it holds. Only the
-/// build's own task uses it, one step at a time.
-final class BuiltStages {
-  var trees: [Int: URL] = [:]
-  /// The trees of the stages being built, by name (empty for the default build's top
-  /// level), where what they arm watches.
-  var inProgress: [String: URL] = [:]
-  /// The stages a restored layer covers, which aren't built, their triggers replayed.
-  var covered: Set<Int> = []
-  /// Whether a step has run, rather than being restored.
-  var ranAny = false
-  let keys: KeyWorker
-  let store: LayerStore
-  /// The stages another is built `FROM` or copies from, which keep a layer at their end.
-  let readByOthers: Set<Int>
-  /// Each step's number, as planned: its place in the run order
-  /// (docs/swift-api.md § "The builder's events").
-  private let numbers: [Int: [Int]]
-  private let stepCount: Int
-  private var leases: [String: LayerLease] = [:]
-  /// What every slot of this build has in common: the `.wap` file's real path, the target.
-  var slotBase: [String: JSONValue] = [:]
-
-  init(keys: KeyWorker, store: LayerStore, plan: Plan) {
-    self.keys = keys
-    self.store = store
-    var numbers: [Int: [Int]] = [:]
-    let order = plan.runOrder
-    for (offset, run) in order.enumerated() {
-      numbers[run.stage, default: []].append(offset + 1)
-    }
-    self.numbers = numbers
-    stepCount = order.count
-    var read: Set<Int> = []
-    for stage in plan.stages {
-      if case .stage(let parent)? = stage.from,
-        let parentIndex = plan.stages.firstIndex(where: { $0.name == parent })
-      {
-        read.insert(parentIndex)
-      }
-      for step in stage.steps.flatMap(\.executed) {
-        for needed in step.stagesNeeded {
-          if let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) {
-            read.insert(neededIndex)
-          }
-        }
-      }
-    }
-    readByOthers = read
-  }
-
-  /// A step's number, by its stage and its place among the stage's steps.
-  func number(stage: Int, position: Int) -> Int {
-    guard let list = numbers[stage], position < list.count else { return 0 }
-    return list[position]
-  }
-
-  /// An end step's number: on from the target's.
-  func endNumber(_ position: Int) -> Int { stepCount + position + 1 }
-
-  /// Takes hold of a layer if it's kept, so it isn't pruned while the build uses it; nil
-  /// with the cache off or without one.
-  func lease(_ key: String?, cache: BuildRequest.Cache) throws -> LayerLease? {
-    guard cache == .all, let key, store.has(key) else { return nil }
-    if let held = leases[key] { return held }
-    guard let lock = try store.lock(key, exclusive: false), store.has(key) else { return nil }
-    let lease = LayerLease(key: key, lock: lock)
-    leases[key] = lease
-    return lease
-  }
-
-  func releaseLeases() {
-    for lease in leases.values { lease.lock.release() }
-    leases = [:]
-  }
-
-  /// The inputs of a key, from the stage it's in.
-  func inputs(for key: String) -> JSONValue? {
-    for stage in keys.stages.values {
-      if let index = stage.keys.firstIndex(of: key) { return stage.inputs[index] }
-      if stage.last.map(LayerKey.stageEnd) == key || keys.endLayer == key {
-        return ["last": stage.last.map(JSONValue.string) ?? .null]
-      }
-    }
-    return nil
-  }
-
-  /// A step's slot: the same step of the same build, by the built `.wap` file's real path,
-  /// the target, the stage, and the step's `at` with its `via`.
-  func slot(_ step: PlannedStatement, stage: String?) -> JSONValue {
-    var slot = slotBase
-    slot["stage"] = stage.map(JSONValue.string) ?? .null
-    slot["at"] = [
-      "file": .string(step.at.file), "line": .number(Double(step.at.line)),
-      "column": .number(Double(step.at.column)), "via": .array(step.via.map(JSONValue.string)),
-    ]
-    return .object(slot)
-  }
-
-  /// Records a step's key and inputs for its slot, to explain the next build's miss.
-  func recordSlot(_ step: PlannedStatement, key: String?, inputs: JSONValue? = nil, stage: String?)
-  {
-    guard let key, let inputs = inputs ?? self.inputs(for: key) else { return }
-    store.recordSlot(slot(step, stage: stage), key: key, inputs: inputs)
-  }
-
-  /// The trees built, by their stages' names, for a step adding from one.
-  func byName(_ plan: Plan) -> [String: URL] {
-    var found: [String: URL] = [:]
-    for (index, tree) in trees { if let name = plan.stages[index].name { found[name] = tree } }
-    return found
   }
 }

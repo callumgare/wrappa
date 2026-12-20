@@ -1,0 +1,6 @@
+# Tools for the app.
+CONST greeting = "hello"
+REGISTER INSTRUCTION greet
+  PARAM who
+  RUN echo ${param.who}
+END

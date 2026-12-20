@@ -203,19 +203,21 @@ SharedSupport/fonts/`), in order.
 
   ```text
   STAGE game FROM install
-    INSTALL-FONTS --fonts=["arial", "times"]    # app.wap:6
-      › ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
-      › ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
-      › install-fonts: rewrite font table   reads /Library/Fonts/fonts.table
-        › RUN fc-cache -f SharedSupport/fonts
+    INSTALL-FONTS --fonts=["arial", "times"]
+      ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
+      ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
+      install-fonts: rewrite font table
+        # needs {"fs-access":[{"checksum":"sha256:…","path":"/Library/Fonts/fonts.table"}]}
+        RUN fc-cache -f SharedSupport/fonts
+  END
   ```
 
 - **Its statements are where the use is**: a relative path of the Mac's in
   them is read from the folder of the file the use is written in, as if
-  written at the use, whoever registered the instruction. In the plan,
-  each statement's place is the use's line, through the instruction, as a
-  block custom instruction's statements are
-  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
+  written at the use, whoever registered the instruction. In the plan's
+  JSON, each is among its `statements` with `origin`, the use it came from
+  and the handler, in place of a place in a file, and its runs are `in` the
+  use's ([building/planning.md § "Statements"](../building/planning.md#statements)).
 - **Its statements can't depend on the tree**, which doesn't exist yet when
   the build is planned. Its work, when it's built, can read the tree; which
   statements it has and which instructions it calls can't change because of it.
@@ -302,8 +304,11 @@ written out; an execute step asks the handler to do its work in the stage's tree
   every step a handler of any kind takes part in: a command runner's,
   editor's, path scheme's or unpacker's implementation changing builds the
   step again.
-- **Its calls show in the build's report under it** (`INSTALL-FONTS › RUN
-  fc-cache …`). What it writes to standard error is its log, kept with the
+- **Its statements show in the build's report under its use**, as a
+  custom instruction's body does, and its calls are part of its execute
+  step, with no runs of their own: what they write is the step's output
+  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  What it writes to standard error is its log, kept with the
   step's output, and, for a use run as a process, is the process's
   `stderr` and `output`.
 - **Each request stands alone.** One process may be sent many requests, or

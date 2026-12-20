@@ -48,13 +48,13 @@ private struct LinkedProject {
   /// The source of the plan's one `ADD`, as the plan writes it.
   func addedSource(_ request: BuildRequest) async throws -> String? {
     let plan = try testJSON(try await wrappa.plan(request).json)
-    guard case .array(let stages)? = plan["stages"],
-      case .array(let statements)? = stages.first?["statements"]
+    // docs/building/planning.md § "Values" - a path span's value is the path in full.
+    guard case .array(let statements)? = plan["statements"],
+      case .array(let runs)? = plan["run-order"]
     else { return nil }
-    for statement in statements where statement["keyword"] == .string("ADD") {
-      if case .array(let arguments)? = statement["arguments"],
-        case .string(let source)? = arguments.first
-      {
+    let adds = statements.filter { $0["instruction"] == .string("ADD") }.compactMap { $0["id"] }
+    for run in runs where adds.contains(run["statement"] ?? .null) {
+      if case .array(let values)? = run["values"], case .string(let source)? = values.first {
         return source
       }
     }

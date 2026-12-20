@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"At launch\" - only a launch's use is sent unknowns: in a build every value is known, and an object of that shape in a step is the handler's own data, kept as it is",
-    "docs/building/planning.md § \"Its schema\" - unknowns are [] in a build, where every value is known"
+    "docs/building/planning.md § \"A launch's nodes\" - unknowns pair each {\"unknown\"} its input holds with the value it stands for"
   ],
   "about": "A build use's execute step holds objects shaped like {\"unknown\": …} in its input and stop, its own data: the plan keeps them as they are, with no unknowns, rather than refusing them as values only a launch knows.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

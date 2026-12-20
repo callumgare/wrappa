@@ -1,0 +1,4 @@
+APP --default-id=com.example.why
+RUN mkdir Resources
+RUN echo two > Resources/two.txt
+LAUNCH /usr/bin/true

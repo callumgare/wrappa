@@ -1,9 +1,26 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - a PARAM is reported where it's given its value, with that value as its result",
-    "docs/wrapp/instructions.md § \"PARAM\""
+    "docs/building/planning.md § \"The run order\" - a PARAM runs where it's given its value: the built file's own first, a custom instruction's in each use, a module's in its first USE, a SIGNAL's in each step that arms it, with its result",
+    "docs/swift-api.md § \"Runs reached and ended\" - a SIGNAL's PARAMs come after the statement-reached of the step that arms it, before its statement-ended",
+    "docs/swift-api.md § \"Runs reached and ended\" - a USE whose module's statements run in it brackets them"
   ],
-  "about": "PARAMs are reported where they're given their values: the built file's own as its top level starts, a module's at its first USE only, a custom instruction's after the use's events and before its body's, and a SIGNAL's just before the step that arms it starts, null for a RUN's own process.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+  "about": "Every PARAM is reached where it's given its value: the file's own first; the module's in its first USE, which brackets it, the second USE having nothing in it; the custom instruction's in its use, before its body's RUN; the signal's in the RUN that arms it, after that RUN is reached. Each value is in the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
 }

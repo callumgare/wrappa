@@ -1,0 +1,28 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+     0.1s │  scummvm › ADD scummvm-2026.4.0 Resources/scummvm
+     0.1s │  game › ADD bass-cd-1.2 Resources/bass-cd-1.2
+     0.1s │  game › ADD icon.icns Resources/icon.icns
+     0.1s │  game › ADD patches/subtitles.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
+          │    │ patching file sky.dnr
+     0.1s │    ╰─
+     0.1s │  game › ADD patches/music-fix.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/music-fix.diff
+          │    │ patching file sky.dnr
+     0.1s │    ╰─
+     0.1s │  game › ADD patches/widescreen.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/widescreen.diff
+          │    │ patching file sky.dnr
+     0.1s │    ╰─
+     0.1s │  game › ADD /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
+          │  game › RUN ls Resources/fonts
+          │    │ sky.ttf
+     0.1s │    ╰─
+          │
+     0.1s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 7.7s (11 steps ran, 0 restored from cache)

@@ -60,8 +60,8 @@ import WrappaTestSupport
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))
     let build = wrappa.startBuild(request)
-    for try await event in build.events where event.kind == .statementStarted {
-      if event.statement?.isStep == true, !fileExists(edited) {
+    for try await event in build.events where event.kind == .statementReached {
+      if event.fields["ends"] == true, !fileExists(edited) {
         let handle = try FileHandle(forWritingTo: folder.appending(path: changed))
         try handle.seekToEnd()
         try handle.write(contentsOf: Data("\n".utf8))
@@ -89,7 +89,7 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """, changing: "bin/later", in: "handler-changed")
     #expect(error?.code == .stepFailed, "\(String(describing: error))")
-    #expect(error?.statement?.at.line == 4)
+    #expect(error?.at?.line == 4)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }
@@ -128,7 +128,7 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """, changing: "bin/watch", in: "handler-changed-watch")
     #expect(error?.code == .stepFailed)
-    #expect(error?.statement?.at.line == 8)
+    #expect(error?.at?.line == 8)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }

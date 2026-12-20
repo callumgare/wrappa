@@ -1,33 +1,33 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6},
+    {"run": 7, "statement": 7},
+    {"run": 8, "statement": 8, "values": ["MacOS/tool", "direct", "--fast"]},
+    {"run": 9, "statement": 9}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "CONST"},
+    {"id": 3, "instruction": "STATE"},
+    {"id": 4, "instruction": "USE"},
+    {"id": 5, "instruction": "CONST"},
+    {"id": 6, "instruction": "APP"},
+    {"id": 7, "instruction": "CONST"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "STATE", "when": "planned"},
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
+      "id": 8,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [
-            {
-              "command": [
-                "echo ",
-                {"read": "MacOS/tool", "quoted": "none"},
-                " ",
-                {"read": "direct", "quoted": "none"},
-                " ",
-                {"read": "--fast", "quoted": "none"}
-              ]
-            }
-          ],
+          "display": "RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}",
           "at": {"file": "app.wap", "line": 5}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

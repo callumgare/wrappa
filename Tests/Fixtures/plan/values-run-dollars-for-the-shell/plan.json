@@ -1,14 +1,21 @@
 {
-  "stages": [
-    {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ${USER} $USER $PATH ", {"read": "arm64", "quoted": "none"}, " > env.txt"]}]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["arm64"]},
+    {"run": 3, "statement": 3}
+  ],
+  "statements": {
+    "$includes": [
+      {
+        "id": 2,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN echo $${USER} $USER $$PATH ${platform.arch} > env.txt",
+            "spans": [{"start": 31, "end": 47, "kind": "expression"}]
+          }
+        ]
+      }
+    ]
+  }
 }

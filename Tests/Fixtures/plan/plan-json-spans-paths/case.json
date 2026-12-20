@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Content and spans\" - a quoted word's path span includes its quotes; a path with a ${…} in it is a path span with an expression span inside it, and a path that's one ${…} a path span with an expression span of the same extent; a span before one inside it",
+    "docs/building/planning.md § \"Values\" - values are one for each of the statement's spans, in order: an expression span's what the ${…} came to, a path span's the path in full"
+  ],
+  "about": "A quoted ADD source with a ${…} inside is a path span from quote to quote with an expression span inside; a source that's one ${…} is a path span and an expression span of the same extent, the path first; each run has a value per span, the paths in full.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

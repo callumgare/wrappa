@@ -1,0 +1,8 @@
+APP --default-id=com.example.events
+ADD --chmod=755 $HELPER MacOS/helper
+LAYER-HINT
+  RUN mkdir Resources
+  START MacOS/helper --tag=events-warning-run-$RUN sleep 300 AS server
+END
+STOP server
+LAUNCH /usr/bin/true

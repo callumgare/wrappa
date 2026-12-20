@@ -1,0 +1,15 @@
+\e[2m──────────┬─\e[0m Building \e]8;;file:///Users/you/beneath-a-steel-sky/app.wap\e\\e[1mapp.wap\e[0m\e]8;;\e\
+          \e[2m│\e[0m  \e[2mTarget \e[0mgame
+          \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
+          \e[2m│\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mscummvm › 1 step\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mgame › 6 steps\e[0m
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m patches/widescreen.diff Resources/patches/
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m patch -d Resources/bass-cd-1.2 -p1 -i ../patches/widescreen.diff
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m ls Resources/fonts
+          \e[2m│\e[0m
+     0.1s \e[2m│\e[0m  Signed (ad hoc)
+     0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\
+          \e[2m│\e[0m
+\e[2m──────────┴─\e[0m \e[1mBuilt in 7.1s\e[0m\e[2m (4 steps ran, 7 restored from cache)\e[0m

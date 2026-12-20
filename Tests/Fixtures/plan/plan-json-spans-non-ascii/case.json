@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Content and spans\" - start and end are offsets in display, in Unicode scalars, end exclusive",
+    "docs/wrapp/syntax.md § \"Places in a file\" - a column counts Unicode scalar values, not bytes, UTF-16 code units or characters as a person sees them"
+  ],
+  "about": "A span after an emoji (one scalar, two UTF-16 units) and an e with a combining accent (two scalars, one character) starts at 19, counted in scalars: not 20 (UTF-16), 18 (characters) or a byte offset.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

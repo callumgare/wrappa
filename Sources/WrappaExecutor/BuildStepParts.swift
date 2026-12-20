@@ -40,3 +40,18 @@ package struct StepHandling: Sendable {
 
   package init() {}
 }
+
+/// What a process a `START` began reports, for the builder's events: each line it writes,
+/// and how it ended (docs/swift-api.md § "The builder's events").
+package struct StartedProcessEvents: Sendable {
+  package var output: @Sendable (OutputStream, String) -> Void
+  package var ended: @Sendable (ProcessEnding) -> Void
+
+  package init(
+    output: @escaping @Sendable (OutputStream, String) -> Void,
+    ended: @escaping @Sendable (ProcessEnding) -> Void
+  ) {
+    self.output = output
+    self.ended = ended
+  }
+}

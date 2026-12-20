@@ -1,18 +1,18 @@
 [
   {"$inOrder": [
-    {"kind": "trigger", "signal": "copying", "data": {"done": 1, "total": 4}, "replayed": false},
-    {"kind": "trigger", "signal": "copying", "data": {"done": 2, "total": 4}, "replayed": false},
-    {"kind": "trigger", "signal": "copying", "data": {"done": 4, "total": 4}, "replayed": false}
-  ], "$only": {"kind": "trigger", "signal": "copying"}},
+    {"kind": "signal-triggered", "signal": "copying", "data": {"done": 1, "total": 4}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "copying", "data": {"done": 2, "total": 4}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "copying", "data": {"done": 4, "total": 4}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered", "signal": "copying"}},
   {"$inOrder": [
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 25}, "replayed": false},
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 50}, "replayed": false},
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}, "replayed": false}
-  ], "$only": {"kind": "trigger", "signal": "progress"}},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 25}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 50}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 100}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered", "signal": "progress"}},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 1}},
-    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}},
-    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
-    {"kind": "statement-started", "statement": {"number": 2}}
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"percent": 100}},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"},
+    {"kind": "statement-reached", "run": 7, "ends": true}
   ]}
 ]

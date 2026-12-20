@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - in a build's stages, a node is a step as it will run, with key: its layer key, in hex",
+    "docs/building/planning.md § \"A step's run\" - key: its layer key, in hex",
     "docs/building/layers.md § \"Build layers\" - every step has a key",
     "docs/wrapp/instructions.md § \"TRIGGER\" - it isn't a step"
   ],

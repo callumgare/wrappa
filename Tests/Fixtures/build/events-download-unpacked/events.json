@@ -1,0 +1,10 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "ends": true, "handled-by": []},
+    {"kind": "download-started", "run": 2, "url": "$SERVER/drift.zip"},
+    {"kind": "download-finished", "run": 2, "url": "$SERVER/drift.zip", "outcome": "succeeded", "size": 228,
+     "duration": {"$not": null}, "from-cache": false, "unpacked": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "statement-ended", "run": 2, "outcome": "ran", "handled-by": []},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]}
+]

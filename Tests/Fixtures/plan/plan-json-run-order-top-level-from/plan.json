@@ -1,0 +1,19 @@
+{
+  "target": null,
+  "statements": [
+    {"id": 1, "instruction": "RUN"},
+    {"id": 2, "instruction": "STAGE", "bodies": [[1], null]},
+    {"id": 3, "instruction": "FROM", "bodies": {"$absent": true}},
+    {"id": 4, "instruction": "APP"},
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 2, "in": {"$absent": true}, "stage": "base", "from": null},
+    {"run": 2, "statement": 1, "in": 1},
+    {"run": 3, "statement": 3, "from": {"stage": "base"}, "in": {"$absent": true}, "stage": {"$absent": true}},
+    {"run": 4, "statement": 4, "in": {"$absent": true}},
+    {"run": 5, "statement": 5, "in": {"$absent": true}},
+    {"run": 6, "statement": 6, "in": {"$absent": true}}
+  ]
+}

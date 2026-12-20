@@ -1,0 +1,6 @@
+APP --default-id=com.example.paths
+CONST sub = "data"
+CONST whole = "whole.txt"
+ADD "my files/${const.sub}.txt" Resources/
+ADD ${const.whole} Resources/
+LAUNCH /usr/bin/true

@@ -3,7 +3,7 @@
     "docs/extensions/extension-protocol.md § \"An unpacker that recognises its own archives\" - the archive is only there once the build has downloaded it, so match and describe are sent in the build phase, then execute",
     "docs/extensions/executable-handlers.md § \"Unpackers\" - asked whether each archive is its own, while building for a download not yet in the cache; once chosen, asked for the steps, its execute steps run as a code instruction's do, part of the step that unpacks",
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - a block's steps share the step's temporary folder and what it's allowed to reach (an ADD's source)",
-    "docs/swift-api.md § \"The builder's events\" - a step a handler takes part in has, in statement-started, handled-by"
+    "docs/swift-api.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by, in statement-reached those known before it runs"
   ],
   "about": "An unpinned download from the local server can only be read once fetched: the executable unpacker is asked match, then describe, in the build phase, and its execute step reads the archive in the step's temporary folder and writes the tree; the file is fetched once.",
   "mac": {

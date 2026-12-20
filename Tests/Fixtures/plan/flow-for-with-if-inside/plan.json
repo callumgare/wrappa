@@ -1,26 +1,30 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 3, "values": ["small"]},
+    {"run": 6, "statement": 4},
+    {"run": 7, "statement": 4},
+    {"run": 8, "statement": 3, "values": ["large"]},
+    {"run": 9, "statement": 6}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "CONST"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "FOR", "when": "planned"},
-        {"keyword": "IF", "when": "planned"},
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "small", "quoted": "none"}]}],
+          "display": "RUN echo ${const.size}",
           "at": {"file": "app.wap", "line": 5, "column": 5}
-        },
-        {"keyword": "IF", "when": "planned"},
-        {"keyword": "IF", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "large", "quoted": "none"}]}],
-          "at": {"file": "app.wap", "line": 5, "column": 5}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {"id": 4, "instruction": "IF"},
+    {"id": 5, "instruction": "FOR"},
+    {"id": 6, "instruction": "LAUNCH"}
   ]
 }

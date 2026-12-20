@@ -31,7 +31,7 @@ func buildWatching(
   let build = wrappa.startBuild(request)
   var events: [BuildEvent] = []
   for try await event in build.events {
-    if let signal, event.kind == .trigger, event.signal == signal {
+    if let signal, event.kind == .signalTriggered, event.signal == signal {
       FileManager.default.createFile(atPath: seen.path(percentEncoded: false), contents: nil)
     }
     onEvent(event, folder)
@@ -46,13 +46,15 @@ func buildWatching(
 }
 
 func triggers(_ events: [BuildEvent], of signal: String) -> [BuildEvent] {
-  events.filter { $0.kind == .trigger && $0.signal == signal }
+  events.filter { $0.kind == .signalTriggered && $0.signal == signal }
 }
 
-private func stageEnds(_ events: [BuildEvent]) -> [JSONValue] {
-  events.filter { $0.kind == .stageFinished }.map {
-    ["stage": $0.fields["stage"] ?? .null, "outcome": $0.fields["outcome"] ?? .null]
-  }
+private func endedOutcomes(_ events: [BuildEvent]) -> [JSONValue] {
+  events.filter { $0.kind == .statementEnded }.map { $0.fields["outcome"] ?? .null }
+}
+
+private func buildOutcome(_ events: [BuildEvent]) -> JSONValue? {
+  events.last { $0.kind == .buildFinished }?.fields["outcome"]
 }
 
 /// The test helper, as `swift test` built it, allowed to be added.
@@ -117,7 +119,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
         request.access.paths.append(folder)
       },
       onEvent: { event, folder in
-        guard event.kind == .statementStarted, event.statement?.isStep == true, !written.isSet
+        guard event.kind == .statementReached, event.fields["ends"] == true, !written.isSet
         else { return }
         written.set()
         let handle = try? FileHandle(forWritingTo: folder.appending(path: "said.log"))
@@ -177,8 +179,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.statement?.number == 4)
-    #expect(failure.statement?.keyword == "START")
+    // The second START, on line 9.
+    #expect(failure.at?.line == 9)
     #expect(failure.summary.contains("broken"))
   }
 
@@ -207,9 +209,10 @@ private func helper(_ request: inout BuildRequest) throws -> String {
         try wapFile.write(to: request.file, atomically: true, encoding: .utf8)
       })
     let failure = try #require(error)
-    #expect(failure.statement?.keyword == "START")
+    // The START, on line 8.
+    #expect(failure.at?.line == 8)
     #expect(failure.summary.contains("broken"))
-    #expect(stageEnds(events) == [["stage": nil, "outcome": "failed"]])
+    #expect(buildOutcome(events) == "failed")
     #expect(!events.contains { $0.kind == .signingStarted })
   }
 
@@ -230,7 +233,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.statement?.number == 1)
+    #expect(failure.at?.line == 6)
     #expect(failure.summary.contains("--fail-when signal bad"))
   }
 
@@ -290,8 +293,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "appeared").count == 1)
   }
 
-  /// @see docs/swift-api.md § "The builder's events" - stage-finished:
-  /// failed
+  /// @see docs/swift-api.md § "Every start has its finish" - each block still open ends,
+  /// innermost first
   @Test func aStageNeedingOneThatFailsHasItsEnd() async throws {
     let (events, error) = try await buildWatching(
       """
@@ -304,10 +307,9 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       LAUNCH /usr/bin/true
       """)
     #expect(error != nil)
-    #expect(
-      stageEnds(events) == [
-        ["stage": "helper", "outcome": "failed"], ["stage": nil, "outcome": "failed"],
-      ])
+    // RUN mkdir ran; then RUN exit 1, the STAGE helper it's in, and the ADD that needs
+    // it, failed.
+    #expect(endedOutcomes(events) == ["ran", "failed", "failed", "failed"])
   }
 }
 

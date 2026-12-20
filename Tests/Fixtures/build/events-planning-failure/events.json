@@ -1,0 +1,9 @@
+[
+  {"$inOrder": [
+    {"kind": "build-started"},
+    {"kind": "build-finished", "outcome": "failed", "duration": {"$not": null},
+     "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0},
+     "error": {"code": "problems", "message": {"$matches": "."}, "run": {"$absent": true}, "statement": {"$absent": true},
+               "problems": [{"check": "unknown-instruction", "severity": "error", "at": {"file": "app.wap", "line": 2, "column": 1}, "message": {"$matches": "."}}]}}
+  ], "$only": {}}
+]

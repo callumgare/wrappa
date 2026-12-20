@@ -1,14 +1,32 @@
-{"signals": [
-  {"name": "progress",
-   "schema": {"type": "object",
-              "properties": {"done": {"type": "number"},
-                             "total": {"type": "number", "minimum": 1},
-                             "phase": {"type": "string", "enum": ["copying", "patching"], "default": "copying"}},
-              "required": ["done", "total"]},
-   "triggers": [{"data": {"done": 3, "total": 12, "phase": "copying"}, "after-step": 1, "at": {"file": "app.wap", "line": 19}}]},
-  {"name": "copying",
-   "schema": {"type": "object",
-              "properties": {"done": {"type": "number"}, "total": {"type": "number"}, "file": {"type": "string"}}},
-   "triggers": null},
-  {"name": "stuck", "schema": {"type": "object"}, "triggers": null}
-]}
+{
+  "signals": [
+    {
+      "name": "progress",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "done": {"type": "number"},
+          "total": {"type": "number", "minimum": 1},
+          "phase": {"type": "string", "enum": ["copying", "patching"], "default": "copying"}
+        },
+        "required": ["done", "total"]
+      },
+      "triggers": [
+        {
+          "data": {"done": 3, "total": 12, "phase": "copying"},
+          "after-step": 6,
+          "at": {"file": "app.wap", "line": 19}
+        }
+      ]
+    },
+    {
+      "name": "copying",
+      "schema": {
+        "type": "object",
+        "properties": {"done": {"type": "number"}, "total": {"type": "number"}, "file": {"type": "string"}}
+      },
+      "triggers": null
+    },
+    {"name": "stuck", "schema": {"type": "object"}, "triggers": null}
+  ]
+}

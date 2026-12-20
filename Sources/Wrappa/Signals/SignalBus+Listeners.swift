@@ -82,17 +82,18 @@ extension SignalBus {
   /// build, naming the watcher's line.
   /// See docs/wrapp/states-and-signals.md § "Declaring a signal" - a regex group is
   /// text, converted by its `FIELD`, or an error naming the line when it isn't one.
-  func moment(_ key: String, _ found: Found, at location: SourceLocation) {
+  func moment(_ key: String, _ found: Found, at place: WatcherPlace) {
+    let cause = watcherCause(place)
     guard let signal = signals[key] else {
       // An `ON`'s watcher written in place: its data can't be read.
-      enqueueMoment(key, [:])
+      enqueueMoment(key, [:], cause: cause)
       return
     }
-    switch SignalWatchers<ArmOwner, SourceLocation>.data(
+    switch SignalWatchers<ArmOwner, WatcherPlace>.data(
       found, kinds: signal.fieldKinds, defaults: signal.fieldDefaults, schema: signal.schema)
     {
-    case .success(let data): enqueueMoment(key, data)
-    case .failure(let mismatch): wrongData(signal, at: location, mismatch.message)
+    case .success(let data): enqueueMoment(key, data, cause: cause)
+    case .failure(let mismatch): wrongData(signal, at: place.at, mismatch.message)
     }
   }
 
@@ -106,7 +107,7 @@ extension SignalBus {
   /// Why a trigger's data doesn't fit its signal's schema (its fields' kinds, `--one-of`,
   /// the fields with no default), or isn't a value at all (a number that isn't finite).
   static func dataProblem(_ data: JSONValue, of signal: PlannedSignal) -> String? {
-    SignalWatchers<ArmOwner, SourceLocation>.problem(data, schema: signal.schema)
+    SignalWatchers<ArmOwner, WatcherPlace>.problem(data, schema: signal.schema)
   }
 
   // MARK: `ON`s
@@ -115,7 +116,9 @@ extension SignalBus {
   /// `TRIGGER`s queued (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   /// One that can't run (a value of the wrong kind, a `TRIGGER`'s data that doesn't fit its
   /// signal) fails the build, naming its line, as it would have failed the plan.
-  func hear(_ listener: PlannedListener, _ data: JSONValue) {
+  /// What it triggers is caused by it and the `TRIGGER` in its body, in the run of what it
+  /// heard (docs/swift-api.md § "Triggers").
+  func hear(_ listener: PlannedListener, _ data: JSONValue, cause: TriggerCause?) {
     let states = listener.states.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
     let resolve = { (name: String) in self.resolve(name, params: [:], states: states, data: data) }
     do {
@@ -123,7 +126,7 @@ extension SignalBus {
         guard try ReachedValues.evaluate(when, at: listener.at, resolve: resolve) == .bool(true)
         else { return }
       }
-      try run(listener.body, at: listener.at, resolve: resolve)
+      try run(listener.body, at: listener.at, heard: cause?.run, resolve: resolve)
     } catch {
       let at = error.location ?? listener.at
       fail(
@@ -134,7 +137,8 @@ extension SignalBus {
   }
 
   func run(
-    _ nodes: [ListenerNode], at location: SourceLocation, resolve: (String) -> JSONValue?
+    _ nodes: [ListenerNode], at location: SourceLocation, heard: Int?,
+    resolve: (String) -> JSONValue?
   ) throws(Problem) {
     for node in nodes {
       switch node {
@@ -149,10 +153,16 @@ extension SignalBus {
         }
         // docs/wrapp/types.md § "Kinds" - a record's field left out is its default.
         let filled = signals[key].map { Schema(json: $0.schema).filled(.object(data)) }
-        queue.append(Queued(key: key, data: filled ?? .object(data), moment: current))
-      case .statement(let statement):
-        reportStatement?(statement)
-      case .branches(let branches, let decision):
+        var by: [String: JSONValue] = [:]
+        by["on"] = statementID(location)
+        by["trigger"] = statementID(at)
+        let cause = TriggerCause(by: .object(by), run: heard)
+        queue.append(
+          Queued(key: key, data: filled ?? .object(data), moment: current, cause: cause))
+      case .statement:
+        // docs/building/planning.md § "The run order" - an ON's body has no runs.
+        continue
+      case .branches(let branches, _):
         var taken: ListenerBranch?
         for branch in branches {
           guard let condition = branch.condition else {
@@ -164,8 +174,7 @@ extension SignalBus {
             break
           }
         }
-        reportStatement?(decision.decided(taken: taken?.index))
-        if let taken { try run(taken.body, at: location, resolve: resolve) }
+        if let taken { try run(taken.body, at: location, heard: heard, resolve: resolve) }
       }
     }
   }

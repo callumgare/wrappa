@@ -1,27 +1,6 @@
 {
   "target": "other",
-  "top-level": {
-    "statements": [
-      {
-        "keyword": "APP",
-        "when": "planned"
-      }
-    ]
-  },
-  "stages": [
-    {
-      "name": "other",
-      "from": null
-    }
-  ],
-  "launch": {
-    "program": {
-      "path": "/usr/bin/true",
-      "arguments": [
-        {
-          "value": "from-other"
-        }
-      ]
-    }
-  }
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-other"}]}},
+  "run-order": {"$includes": [{"run": 2, "statement": 7, "stage": "other", "from": null}]},
+  "statements": {"$includes": [{"id": 1, "instruction": "APP"}]}
 }

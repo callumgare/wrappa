@@ -1,0 +1,37 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │  Input  fullscreen = "true"  (Warning: --input fullscreen is given, but the target never reads input.fullscreen [unread-input])
+          │
+   cached │  scummvm › 1 step
+     3.0s │  game › ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" Resources/
+     0.1s │  game › ADD icon.icns Resources/icon.icns
+     0.1s │  game › ADD patches/subtitles.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.1s │  game › ADD patches/music-fix.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/music-fix.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.1s │  game › ADD patches/widescreen.diff Resources/patches/
+          │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/widescreen.diff
+          │    │ patching file sky.dnr
+          │    │ patching file sky.cpt
+     1.4s │    ╰─
+     0.2s │  game › ADD /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
+          │  game › RUN fc-cache Resources/fonts
+          │    │ Resources/fonts: caching, new cache contents: 3 fonts, 0 dirs
+          │    │ fc-cache: succeeded
+    22.4s │    ╰─
+          │  (Warning: modules/fonts.wap:6: the step left a process that couldn't be ended, still running: 5121 (/opt/homebrew/bin/fc-cache))
+          │  game › RUN ./verify.sh Resources/bass-cd-1.2
+          │    │ bass-cd-1.2: 26 files, every checksum matches
+     0.3s │    ╰─
+          │
+     2.2s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 37.7s (11 steps ran, 1 restored from cache)

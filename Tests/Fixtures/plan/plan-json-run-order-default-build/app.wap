@@ -1,0 +1,4 @@
+APP --default-id=com.example.order
+CONST greeting = "hi"
+RUN echo ${const.greeting}
+LAUNCH /usr/bin/true

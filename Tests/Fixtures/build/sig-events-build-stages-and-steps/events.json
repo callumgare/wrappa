@@ -1,27 +1,29 @@
 [
   {"$inOrder": [
     {"kind": "build-started", "format": "wrappa-events/1", "target": "game"},
-    {"kind": "stage-started", "stage": "base"},
-    {"kind": "statement-started", "statement": {"number": 1, "stage": "base", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "app.wap", "line": 9}}},
-    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
-    {"kind": "stage-finished", "stage": "base", "outcome": "built"},
-    {"kind": "stage-started", "stage": "game"},
-    {"kind": "trigger", "signal": "phase", "data": {"name": "installing"}, "replayed": false},
-    {"kind": "statement-started", "statement": {"number": 2, "stage": "game", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "app.wap", "line": 14}}},
-    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "ran"},
-    {"kind": "trigger", "signal": "phase", "data": {"name": "done"}, "replayed": false},
-    {"kind": "stage-finished", "stage": "game", "outcome": "built"},
+    {"kind": "statement-reached", "run": 4, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"},
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "signal-triggered", "signal": "phase", "data": {"name": "installing"}, "replayed": false},
+    {"kind": "statement-reached", "run": 8, "ends": true},
+    {"kind": "statement-ended", "run": 8, "outcome": "ran"},
+    {"kind": "signal-triggered", "signal": "phase", "data": {"name": "done"}, "replayed": false},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"},
     {"kind": "signing-started", "identity": "ad hoc"},
-    {"kind": "signing-finished", "identity": "ad hoc"},
-    {"kind": "installed", "replaced": false},
+    {"kind": "signing-finished"},
+    {"kind": "installing-started", "replaced": false},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 1}},
-    {"kind": "statement-started", "statement": {"number": 2}}
-  ], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}},
+    {"kind": "statement-reached", "run": 4},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "statement-reached", "run": 6},
+    {"kind": "statement-reached", "run": 8, "ends": true}
+  ], "$only": {"kind": "statement-reached", "ends": true}},
   {"$inOrder": [
-    {"kind": "trigger", "data": {"name": "installing"}},
-    {"kind": "trigger", "data": {"name": "done"}}
-  ], "$only": {"kind": "trigger"}}
+    {"kind": "signal-triggered", "data": {"name": "installing"}},
+    {"kind": "signal-triggered", "data": {"name": "done"}}
+  ], "$only": {"kind": "signal-triggered"}}
 ]

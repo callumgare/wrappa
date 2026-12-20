@@ -1695,3 +1695,108 @@ loudly, not silently: the lock's file is checked to be the lock's (its
 device and inode) when it's taken, and a mismatch refuses it. Resolving
 both paths' existing folders with `realpath` first would fix it, if a Mac
 set up that way is found.
+
+## The build's output, drawn from its events
+
+*Agreed. Callum and Claude, 2026-12-20*, in the build output plan; the spec
+is [cli.md § "Progress"](cli.md#progress) and
+[swift-api.md § "The builder's events"](swift-api.md#the-builders-events).
+
+- **The CLI draws only what the builder's events say.** `wrappa build`'s
+  table (`--reporter pretty` and `plain`) is a function of the events and
+  the time alone: the CLI never reads the builder's state, the plan's Swift
+  types or the `.wap` file to draw it. So a caller of the Swift API, or a
+  program reading `--reporter json`, can draw the same table, and the table
+  is the test of whether the events say enough.
+- **The plan carries what drawing needs**: each statement's display text
+  (`fmt`'s layout, comments removed) and the spans its values go in, so no
+  reader needs a formatter or the instructions' signatures.
+- **The drawing is tested by golden files**: event streams, each a
+  scenario (nothing changed, a step that fails, a cancelled build, …),
+  drawn at each detail level, plain and coloured, narrow and ASCII,
+  through `wrappa replay`'s code (below). The scenarios a test can build
+  are built for real, from a copy of the example that builds with no
+  network (`cli/Tests/wrappaTests/RealBuilds/`), with a fixed clock: each
+  tells the story its hand-written stream does, and draws what its
+  checked-in copy (`real-<scenario>`) does. The hand-written streams stay
+  beside them, as the spec's own build of the example, with the downloads,
+  other volumes and other builds' locks a test doesn't make.
+
+## Run keys
+
+*Agreed. Callum and Claude, 2026-12-20*, in the build output plan; the spec
+is [building/layers.md § "Statements unchanged since an earlier build"](building/layers.md#statements-unchanged-since-an-earlier-build).
+
+- **A statement worked out while planning has no layer key**, so it gets a
+  run key. That's a hash of the key of the last step before it in its chain
+  (its stage's base for the first), and of the planned forms, in order, of
+  every statement worked out while planning since that step, its own last. A
+  planned form is the statement's display text with its run's values, the
+  branch an `IF` took, a `FOR`'s rounds' values and its result.
+- **Worked out beside the step keys** (`KeyWorker`, with `StageKeys`), and
+  recorded in `LayerStore`. `unchanged` and `cache-miss-reason` are set in
+  the builder's statement and stage walk: the restore point `openStage`
+  chooses decides what's restored before the stage starts, and a deeper
+  restore only turns a step that would run into one restored, so a
+  statement's `unchanged` is known when it's reported.
+- **No extra rule for which statements change later ones**: a statement
+  whose change reaches a step's key makes that step run, and the steps'
+  keys carry it on.
+- *Leaning*: each record a file named by its hash, its modification time
+  when a build last reached it, pruned by that time as the records that
+  explain misses are.
+
+## `wrappa replay`
+
+*Agreed. Callum and Claude, 2026-12-20*, in the build output plan.
+
+- **A hidden command, `wrappa replay <events.jsonl>`**, draws a recorded
+  `--reporter json` log as `--reporter`, `-v` and `--width` say, at the
+  events' own times. It isn't in `--help` or the CLI reference.
+- **`--cast <file>` writes an asciicast v2 recording instead**: what
+  `pretty` writes, with its colours, and when.
+- **For a bug report's log, the golden tests and the website**: the home
+  page's terminal plays a cast of a real build of `website/demo/`
+  ([documentation-tooling.md § "The demo's build"](documentation-tooling.md#the-demos-build)).
+
+## A secret input kind
+
+*Idea. Callum and Claude, 2026-12-20*, from the build output plan.
+
+- **What happens now**: the build's output shows each value beneath its
+  `${…}`, and the plan and the events hold every input's value. An input
+  that holds a secret, such as a token for a download's headers, is
+  printed with the rest.
+- **The idea**: an input kind for a secret, whose value is shown as `***`
+  wherever wrappa shows values: the table, the events, the plan and
+  `launch.json`.
+- **Open questions**: whether its value may reach a step's key (only as a
+  hash), the layers log and the record that explains a miss, and how a
+  value derived from it is marked.
+
+## Stages built at once
+
+*Idea. Callum and Claude, 2026-12-20*, from the build output plan.
+
+- **What happens now**: a build runs one step at a time, so the table has
+  one live group: the running step.
+- **The idea**: stages that don't depend on each other built at once, the
+  table drawing a live group for each running stage. The plan's flat
+  `run-order`, each run nested by its `in` and never by its place in the
+  list, already allows it, as do events that name their run.
+- **Open questions**: the order finished rows are written in (as they
+  finish, so the table stays append-only, or held back so a stage's rows
+  stay together), and how `plain` interleaves two steps' output.
+
+## `plain` for screen readers
+
+*Idea. Callum and Claude, 2026-12-20*, from the build output plan.
+
+- **What happens now**: `--reporter plain` is the table without redrawing,
+  with the same gutter, rules and box-drawing characters as `pretty`.
+- **The idea**: a form for screen readers, without the gutter's rules and
+  with a status said in words, as a screen reader reads each `│` and `╰─`
+  aloud.
+- **When to reconsider**: when someone using one reports it. `plain` was
+  kept to the same layout so it could change later for media that can't be
+  redrawn.

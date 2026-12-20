@@ -1,19 +1,24 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "result": "alice"},
+    {"run": 3, "statement": 3, "result": "eu"},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6, "values": ["com.example.eu.alice"]},
+    {"run": 7, "statement": 7}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM account"}]},
+    {"id": 3, "instruction": "PARAM", "content": [{"text": "PARAM region --default=eu"}]},
+    {"id": 4, "instruction": "CONST"},
+    {"id": 5, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "USE", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM account", "result": "alice"},
-        {"keyword": "PARAM", "written": "PARAM region --default=eu", "result": "eu"},
-        {"keyword": "CONST", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "com.example.eu.alice", "quoted": "none"}]}]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
+      "id": 6,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo ${platform::const.key}"}]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
   ]
 }

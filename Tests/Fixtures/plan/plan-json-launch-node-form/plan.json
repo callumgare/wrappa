@@ -1,0 +1,48 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "ON"},
+    {"id": 3, "instruction": "SIGNAL", "bodies": [[2], null]},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "ON", "bodies": [[5], null]},
+    {"id": 7, "instruction": "LAUNCH", "bodies": [[6], null]}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 7}
+  ],
+  "launch": {
+    "statements": [
+      {
+        "keyword": "ON",
+        "written": "ON SIGNAL ready",
+        "as": null,
+        "content": {"$absent": true},
+        "statement": {"$absent": true},
+        "at": {"file": "app.wap", "line": 7, "column": 3, "via": []},
+        "body": [
+          {
+            "keyword": "RUN",
+            "written": "RUN /usr/bin/true",
+            "options": [],
+            "arguments": [{"command": ["/usr/bin/true"]}],
+            "as": null,
+            "body": null,
+            "at": {"file": "app.wap", "line": 8, "column": 5, "via": []}
+          }
+        ]
+      }
+    ],
+    "states": {},
+    "signals": [
+      {
+        "keyword": "SIGNAL",
+        "at": {"file": "app.wap", "line": 2, "column": 1},
+        "body": [{"keyword": "ON", "at": {"file": "app.wap", "line": 3}}]
+      }
+    ]
+  }
+}

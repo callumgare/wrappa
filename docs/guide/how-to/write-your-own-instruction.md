@@ -109,15 +109,15 @@ LAUNCH
 END
 ```
 
-`wrappa plan` shows each use expanded into its statements, with the value
-each `PARAM` was given:
+`wrappa plan` shows each use with the statements it expands into under
+it, each `PARAM`'s value in place where it's read (shortened here):
 
 ```text
-ADD-GAME "https://downloads.scummvm.org/…/bass-cd-1.2.zip" --checksum=sha256:5320…    # app.wap:21
-PARAM url    # app.wap:5, "https://downloads.scummvm.org/…/bass-cd-1.2.zip"
-PARAM checksum --option    # app.wap:6, "sha256:5320…"
-PARAM folder --option --default=Resources/games    # app.wap:7, "Resources/games"
-ADD --checksum=sha256:5320… --unpack=true https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/    # app.wap:8
+ADD-GAME "https://downloads.scummvm.org/…/bass-cd-1.2.zip" \
+    --checksum=sha256:5320…
+  ADD --checksum=sha256:5320… --unpack https://downloads.scummvm.org/…/bass-cd-1.2.zip Resources/games/
+GAME-SAVES beneath-a-steel-sky AS saves
+  RETURN STORE --key=com.example.scummvm.beneath-a-steel-sky.saves
 ```
 
 ## Good to know

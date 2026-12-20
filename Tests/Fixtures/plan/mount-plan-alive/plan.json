@@ -1,32 +1,55 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3, "alive": [{"mount": "answers", "run": 2}]},
+    {"run": 4, "statement": 4},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "MOUNT", "as": "answers", "at": {"file": "app.wap", "line": 2, "column": 1}},
+      "run": 5,
+      "statement": 5,
+      "alive": [{"mount": null, "run": 4}, {"mount": "answers", "run": 2}]
+    },
+    {"run": 6, "statement": 6},
+    {"run": 7, "statement": 7, "alive": [{"mount": null, "run": 4}]},
+    {"run": 8, "statement": 8}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "MOUNT",
+      "content": [
         {
-          "keyword": "RUN",
-          "alive": [{"mount": "answers", "at": {"file": "app.wap", "line": 2, "column": 1}}],
-          "at": {"file": "app.wap", "line": 3, "column": 1}
-        },
-        {"keyword": "MOUNT", "as": null, "at": {"file": "app.wap", "line": 4, "column": 1}},
-        {
-          "keyword": "RUN",
-          "alive": [
-            {"mount": null, "at": {"file": "app.wap", "line": 4, "column": 1}},
-            {"mount": "answers", "at": {"file": "app.wap", "line": 2, "column": 1}}
-          ],
-          "at": {"file": "app.wap", "line": 5, "column": 1}
-        },
-        {"keyword": "UNMOUNT", "at": {"file": "app.wap", "line": 6, "column": 1}},
-        {
-          "keyword": "RUN",
-          "alive": [{"mount": null, "at": {"file": "app.wap", "line": 4, "column": 1}}],
-          "at": {"file": "app.wap", "line": 7, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "display": "MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers",
+          "at": {"file": "app.wap", "line": 2, "column": 1}
+        }
       ]
-    }
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
+    },
+    {
+      "id": 4,
+      "instruction": "MOUNT",
+      "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
+    },
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 5, "column": 1}}]
+    },
+    {
+      "id": 6,
+      "instruction": "UNMOUNT",
+      "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {
+      "id": 7,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+    },
+    {"id": 8, "instruction": "LAUNCH"}
   ]
 }

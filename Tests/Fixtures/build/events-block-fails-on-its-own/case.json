@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"An error\" - a failed statement-ended carries error; a block that failed because a run in it did carries none",
+    "docs/swift-api.md § \"An error\" - where it happened, when it happened somewhere: run, statement and at",
+    "docs/swift-api.md § \"Every start has its finish\""
+  ],
+  "about": "With --target game, the link the RUN leaves leading out of the app fails the build where the stage's layer would be kept, after the RUN has ended ran: the STAGE, which failed on its own, ends failed with the error, placed at the STAGE, and build-finished has the same error.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

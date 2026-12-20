@@ -22,9 +22,10 @@ Swift API alike.
 | [Core module](#core-module) | modules | A module that comes with wrappa, imported by its name |
 | [Custom instruction](#custom-instruction) | Wrapp language | An instruction a `.wap` file or module defines |
 | [Default build](#default-build) | building | What a `.wap` file builds with no target: its top level |
+| [Detail level](#detail-level) | building | How much of a build `wrappa build`'s table shows: compact, full or debug |
 | [Editor](#editor) | extensions | A kind of change `EDIT` makes, registered with `REGISTER EDITOR` |
 | [Error window](#error-window) | launching | The alert the launcher shows when a launch fails |
-| [Event](#event) | building | Something the builder reports doing: a step starting, a layer restored |
+| [Event](#event) | building | Something the builder reports doing: a statement reached, a layer restored |
 | [Executable handler](#executable-handler) | extensions | A handler implemented by a program |
 | [Expression](#expression) | Wrapp language | What works a value out: names, values and operators |
 | [Extension point](#extension-point) | extensions | A place wrappa looks something up, which `REGISTER` adds a handler to |
@@ -60,6 +61,8 @@ Swift API alike.
 | [Process](#process) | Wrapp language | A program a step or `START` runs |
 | [Record](#record) | Wrapp language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
 | [Registry layer](#registry-layer) | modules | A `.reg` file in a store, laid over a Wine prefix's registry for the keys it owns |
+| [Run](#run) | building | One time a build reaches a statement, with an id of its own |
+| [Run key](#run-key) | building | What says whether a statement worked out while planning is unchanged since an earlier build |
 | [Run order](#run-order) | building | The order a build runs its statements in, fixed by the target |
 | [Schema language](#schema-language) | Wrapp language | The one way kinds are written, as `--kind=` or as JSON |
 | [Scope](#scope) | Wrapp language | Where something declared can be used |
@@ -227,6 +230,15 @@ What a `.wap` file builds when no [target](#target) is given: its
 build is its own: its top-level `APP`s and `LAUNCH`es are never the
 importer's ([execution-model.md](execution-model.md#the-top-level-and-the-tree)).
 
+### Detail level
+
+How much of a build `wrappa build`'s table of the [run order](#run-order)
+shows: **compact**, a row for each [step](#step) (the default); **full**
+(`-v`), every [statement](#statement) the build reaches, as `wrappa fmt`
+writes it; or **debug** (`-vv`), full with each step's output kept and the
+notes only debugging needs
+([cli.md § "Detail levels"](cli.md#detail-levels)).
+
 ### Editor
 
 A kind of change `EDIT` makes, chosen by the options it's given (`--ini`,
@@ -242,10 +254,11 @@ what happened, with Show Log and Quit
 
 ### Event
 
-Something the builder reports doing, as it happens: a step starting and
-ending, a layer restored, a wait for a store's lock. A [caller](#caller)
-follows a build's events beside its signals' [triggers](#trigger)
-([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
+Something the builder reports doing, as it happens: a statement reached
+and ended, a layer restored, a wait for a [lock](#lock), a signal's
+[trigger](#trigger). A [caller](#caller) follows a build by its events,
+and `wrappa build` draws its table from them alone
+([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)).
 
 ### Executable handler
 
@@ -542,6 +555,23 @@ for the keys it owns, by a `wine::registry` [mount](#mount): composed in
 before Wine starts, and split back out after it stops, so a game's
 settings or a sign-in outlive the [shadow](#shadow)
 ([modules/wine.md § "Registry layers"](modules/wine.md#registry-layers)).
+
+### Run
+
+One time a build reaches a [statement](#statement), in the
+[run order](#run-order). A statement in a `FOR`'s body has a run for each
+round, each with values of its own. Each run has an id, numbered in the run
+order, which the plan's `run-order` and the builder's [events](#event) name
+it by ([building/planning.md § "The run order"](building/planning.md#the-run-order)).
+
+### Run key
+
+A hash a [run](#run) of a statement worked out while planning has: of the
+key of the last [step](#step) before it in its chain, and the planned forms
+of the statements worked out since. A statement whose run key an earlier
+build recorded, after steps that were all restored, is unchanged, and
+`wrappa build`'s table mutes it
+([building/layers.md § "A run key"](building/layers.md#a-run-key)).
 
 ### Run order
 

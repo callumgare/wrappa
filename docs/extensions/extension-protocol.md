@@ -326,11 +326,14 @@ Every message is an object with a `type`.
     stops the process itself.
 - **Each is a statement of the plan**, a step among them kept as a layer.
   Statements given for an unpacker are part of the step that unpacks.
-- **Each is where the use is**: its `at` in the plan is the use's line,
-  its `via` gaining the instruction, as a block custom instruction's
-  statements' does ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
-  and a relative path of the Mac's in it is read from the use's file's
-  folder, `context.folder`.
+- **Each is where the use is**: a relative path of the Mac's in it is
+  read from the use's file's folder, `context.folder`. In a build's plan,
+  it has `origin`, naming the use and the handler, and no `at`, and its
+  runs are `in` the use's
+  ([building/planning.md § "Statements"](../building/planning.md#statements)).
+  In a launch, its node's `at` is the use's line, its `via` gaining the
+  instruction, as a block custom instruction's statements' does
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
 
 ### Signatures
 

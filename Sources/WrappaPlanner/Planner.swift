@@ -22,8 +22,8 @@ package struct PlanningRequest: Sendable {
   package var mac: Mac
   /// The launcher's revision, recorded as the app's executable.
   package var launcherRevision: String
-  /// wrappa's own revision.
-  package var wrappaRevision: String
+  /// The version of wrappa that plans it, which the plan records as its `wrappa`.
+  package var wrappaVersion: String
   /// The inputs' values, by name (docs/wrapp/input.md § "Giving one").
   package var inputs: [String: GivenInput]
   /// The folder a relative path given as an input is in: the current directory, as on the
@@ -52,7 +52,7 @@ package struct PlanningRequest: Sendable {
 
   package init(
     file: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
-    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String,
+    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaVersion: String,
     inputs: [String: GivenInput] = [:],
     currentDirectory: String = FileManager.default.currentDirectoryPath,
     searchPath: [String] = ProgramResolver.macOSFolders
@@ -67,7 +67,7 @@ package struct PlanningRequest: Sendable {
     self.icon = icon
     self.mac = mac
     self.launcherRevision = launcherRevision
-    self.wrappaRevision = wrappaRevision
+    self.wrappaVersion = wrappaVersion
   }
 }
 
@@ -145,8 +145,8 @@ struct Planning {
   var hasTree = true
   /// The stage being planned; nil for a file's top level.
   var stage: StageKey?
-  /// With a target, the top level's statements (docs/building/planning.md § "Its schema"
-  /// - `top-level`).
+  /// With a target, the top level's statements
+  /// (docs/execution-model.md § "The top level and the tree").
   var topLevel: [PlannedPoint]?
   /// What reads as written but may not be what was meant.
   var warnings: [Problem] = []
@@ -170,7 +170,7 @@ struct Planning {
   var stageResults: [StageKey: StageResult] = [:]
   var running: Set<StageKey> = []
   /// The stages planned, in the order they finish: one another needs first
-  /// (docs/building/planning.md § "Its schema" - `stages`).
+  /// (docs/building/planning.md § "The run order" - a stage it's built FROM is run before it).
   var planned: [PlannedStage] = []
   /// The built `.wap` file's top level as it stands where the stage being planned runs.
   var topNames: NameTable = [:]
@@ -196,6 +196,8 @@ struct Planning {
   var armings: [PlannedArming] = []
   /// The `ON BUILD END` blocks the stage being planned has reached, its parent's included.
   var endBlocks: [EndBlock] = []
+  /// The statements numbered, and the runs planning reaches.
+  var recorder = RunRecorder()
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet {
@@ -212,7 +214,7 @@ struct Planning {
   }
 
   /// The `.wap` file's path as `at.file` gives it: from the folder of the `.wap` file the
-  /// build was given (docs/building/planning.md § "Its schema").
+  /// build was given (docs/building/planning.md § "Content and spans").
   var fileName: String { request.file.lastPathComponent }
   /// The folder a relative path is in: that of the file whose line is being planned
   /// (docs/wrapp/paths.md § "Paths without a scheme").
@@ -285,8 +287,8 @@ struct Planning {
     if let target {
       // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
       await planTopLevel(hasTree: false)
-      // docs/building/planning.md § "Its schema" - top-level: its statements, reported
-      // before the target's first stage.
+      // docs/building/planning.md § "The run order" - with a target, the top level's
+      // statements that have an effect come first.
       topLevel = takePendingStatements()
       topNames = scope.names
       topRecords = (app, launch)
@@ -356,13 +358,14 @@ struct Planning {
         launcherRevision: request.launcherRevision,
         entitlements: Array(Set(app.entitlements)).sorted(), executable: app.executable),
       inputs: scope.inputsRead, stages: stages,
-      launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaRevision,
+      launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaVersion,
       inputAccess: Access(
         paths: access.paths.filter { !request.access.paths.contains($0) },
         requests: access.requests.filter { !request.access.requests.contains($0) }),
       stores: plannedStores, signals: plannedSignals, buildEnd: buildEnd,
       buildEndAfter: signals.pending, listeners: signals.listeners)
     plan.topLevel = topLevel
+    addRuns(to: &plan)
     return plan
   }
 }

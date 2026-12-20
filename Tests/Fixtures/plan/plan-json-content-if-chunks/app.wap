@@ -1,0 +1,11 @@
+APP --default-id=com.example.chunks
+STAGE game   # the target
+  IF ${platform.arch} == "x86_64"
+    RUN echo intel
+  else if ${platform.arch} == "arm64"
+    RUN echo arm
+  ELSE
+    RUN echo other
+  end
+END
+LAUNCH /usr/bin/true

@@ -7,6 +7,36 @@ import WrappaRuntime
 // What a step's failure fails the build with, and what the builder waits for off the
 // threads tasks share.
 extension Builder {
+  /// Ends every run still open as the build fails, the failure's `error` on the run it's
+  /// the failure of: the one it names, while that's open, or else the innermost open,
+  /// which failed on its own (a stage's signals, a link out of the app), the error placed
+  /// there when it names none. None carries it when the run it names carried it already.
+  /// docs/swift-api.md § "An error" - a failed statement-ended carries error
+  func endOpen(failing failure: inout WrappaError) -> WrappaError {
+    if let run = failure.run, cursor.endedWithError(run) {
+      cursor.endAll("failed")
+      return failure
+    }
+    guard
+      let carrier = failure.run.flatMap({ cursor.isOpen($0) ? $0 : nil }) ?? cursor.innermostOpen
+    else {
+      cursor.endAll("failed")
+      return failure
+    }
+    if failure.run == nil { failure.place(place(of: carrier)) }
+    cursor.endAll("failed", error: failure.json, on: carrier)
+    return failure
+  }
+
+  /// A run's place, as an error has it: the run, its statement, and where that's written.
+  func place(of run: Int) -> ErrorPlace {
+    let statement = plan.run(run)?.statement
+    let at = statement.flatMap { id in
+      plan.statements.first { $0.id == id }?.content.first { $0.at != nil }?.at
+    }
+    return ErrorPlace(run: run, statement: statement, at: at)
+  }
+
   /// What a step's failure fails the build with (docs/swift-api.md § "Failing").
   func failure(_ error: any Error, step: BuildStep, lastLines: [String])
     -> WrappaError
@@ -32,27 +62,27 @@ extension Builder {
           key: timedOut.location.key, sharedBy: timedOut.location.declaration.sharedBy)
       let stores = plan.stores.filter { $0.lock == lock }.flatMap(\.names).sorted()
       return WrappaError(
-        code: .lockTimedOut, summary: "\(step.label) failed: \(timedOut)", step: step,
+        code: .lockTimedOut, step: step, failed: timedOut,
         lock: .init(lock: lock, stores: stores, holder: timedOut.holder))
     case let ended as EndedBySignal:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(ended)", step: step,
+        code: .stepFailed, step: step, failed: ended,
         lastLines: lastLines)
     case let exit as StepExit:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
+        code: .stepFailed, step: step, failed: exit,
         exitCode: exit.status, lastLines: lastLines)
     case let error as WrappaError:
       return error
     case let failed as DownloadFailed:
       // Each URL, and why it failed.
       return WrappaError(
-        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
+        code: .downloadFailed, step: step, failed: failed,
         lastLines: lastLines,
         failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
     default:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,
+        code: .stepFailed, step: step, failed: error,
         lastLines: lastLines)
     }
   }

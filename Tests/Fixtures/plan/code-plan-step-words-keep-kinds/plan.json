@@ -1,31 +1,42 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "SHOW", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM v --option --kind=any", "result": "123"},
-        {"keyword": "PARAM", "written": "PARAM w --kind=any", "result": "="},
-        {"keyword": "PARAM", "written": "PARAM x --kind=any", "result": "true"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "123"}, " ", {"read": "="}, " ", {"read": "true"}]}],
-          "at": {"file": "app.wap", "line": 5, "via": ["CHOOSE", "SHOW"]}
-        },
-        {"keyword": "SHOW", "when": "planned"},
-        {"keyword": "PARAM", "written": "PARAM v --option --kind=any", "result": "{\"a\": \"$x}\"}"},
-        {"keyword": "PARAM", "written": "PARAM w --kind=any", "result": 42},
-        {"keyword": "PARAM", "written": "PARAM x --kind=any", "result": "=x"},
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["echo ", {"read": "{\"a\": \"$x}\"}"}, " ", {"read": 42}, " ", {"read": "=x"}]}],
-          "at": {"file": "app.wap", "line": 5, "via": ["CHOOSE", "SHOW"]}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 5, "in": {"$absent": true}},
+    {"run": 2, "statement": 6, "in": {"$absent": true}},
+    {"run": 3, "statement": 7, "in": {"$absent": true}},
+    {"run": 4, "statement": 8, "in": {"$absent": true}},
+    {"run": 5, "statement": 10, "in": 4},
+    {"run": 6, "statement": 1, "in": 5, "result": "123"},
+    {"run": 7, "statement": 2, "in": 5, "result": "="},
+    {"run": 8, "statement": 3, "in": 5, "result": "true"},
+    {"run": 9, "statement": 4, "in": 5, "values": ["123", "=", "true"]},
+    {"run": 10, "statement": 11, "in": 4},
+    {"run": 11, "statement": 1, "in": 10, "result": "{\"a\": \"$x}\"}"},
+    {"run": 12, "statement": 2, "in": 10, "result": 42},
+    {"run": 13, "statement": 3, "in": 10, "result": "=x"},
+    {"run": 14, "statement": 4, "in": 10, "values": ["{\"a\": \"$x}\"}", 42, "=x"]},
+    {"run": 15, "statement": 9, "in": {"$absent": true}}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM v --option --kind=any"}]},
+      {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM w --kind=any"}]},
+      {"id": 3, "instruction": "PARAM", "content": [{"text": "PARAM x --kind=any"}]},
+      {
+        "id": 4,
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN echo ${param.v} ${param.w} ${param.x}",
+            "at": {"file": "app.wap", "line": 5}
+          }
+        ]
+      },
+      {"id": 5, "instruction": "REGISTER"},
+      {"id": 6, "instruction": "REGISTER"},
+      {"id": 7, "instruction": "APP"},
+      {"id": 9, "instruction": "LAUNCH"},
+      {"id": 10, "origin": {"handler": "bin/choose", "use": 8}, "instruction": {"keyword": "SHOW", "registered-by": 5}},
+      {"id": 11, "origin": {"handler": "bin/choose", "use": 8}, "instruction": {"keyword": "SHOW", "registered-by": 5}}
+    ]
+  }
 }

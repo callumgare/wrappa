@@ -1,4 +1,10 @@
 [
-  {"$inOrder": [{"kind": "output", "stream": "stderr", "line": {"$matches": "fonts: looking for times"}}, {"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "failed"}]},
-  {"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 3}}}], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}
+  {"$inOrder": [
+    {"kind": "output", "stream": "stderr", "line": {"$matches": "fonts: looking for times"}},
+    {"kind": "statement-ended", "run": 3, "outcome": "failed"}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 3, "ends": true},
+    {"kind": "statement-reached", "run": 4}
+  ], "$only": {"kind": "statement-reached", "ends": true}}
 ]

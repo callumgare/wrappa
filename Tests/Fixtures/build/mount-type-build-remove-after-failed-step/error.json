@@ -1,12 +1,13 @@
 {
   "code": "step-failed",
   "statement": {
-    "keyword": "RUN",
-    "at": {
-      "line": 3
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 3
   },
   "message-contains": [
+    "RUN",
     "exited with status 3"
   ]
 }

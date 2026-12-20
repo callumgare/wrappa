@@ -18,7 +18,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
-| `wrappa lsp`, and `--progress tty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]` and `Wrappa.lintSyntax(_:file:)`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
+| `wrappa lsp`, and `--reporter pretty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]` and `Wrappa.lintSyntax(_:file:)`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
 
 Every call that reads files, runs a [handler](glossary.md#handler) or waits
 is `async`, and none blocks the main actor. Reading a built app
@@ -222,11 +222,15 @@ let plan = try await wrappa.plan(request)
   schemas, what it records (the app's id, name, icon, entitlements and
   executable, and its [launch](glossary.md#launch), none for an app with
   `APP --executable`), its space estimate, and its warnings. Problems are
-  thrown. `Plan` is `Decodable`, for reading a recorded one, from its JSON
-  form (`wrappa-plan/1`, [building/planning.md § "Its schema"](building/planning.md#its-schema)),
-  and never made by a caller. A decoded plan has what the JSON holds but
-  a step's `programs`, which aren't read back, and is for reading, not
-  building; the JSON doesn't record where the `LAUNCH` is written.
+  thrown. Its JSON form (`wrappa-plan/1`,
+  [building/planning.md § "Its schema"](building/planning.md#its-schema))
+  lists each statement once, as written and as `fmt` lays it out, and
+  each run of one in the run order, with its values. `Plan` is
+  `Decodable`, for reading a recorded one, from that form, and never made
+  by a caller. A decoded plan has what the JSON holds, as the JSON has
+  it: its files, statements and runs, each step's own fields as JSON on its
+  run. It has no stages or steps, which only planning makes, so it's for
+  reading, not building.
 - **`format(_:file:access:)`** is `wrappa fmt`. `file` is the file's path,
   absolute or from the current folder, as the CLI shows it: the notes'
   locations carry it as given, and a relative `REGISTER INSTRUCTION` or
@@ -249,9 +253,9 @@ and cancelling the task that called it cancels the build.
 ```swift
 let app = try await wrappa.build(request) { event in
   switch event.kind {
-  case .statementStarted: show(event.statement!)
-  case .trigger:     follow(event.signal!, event.data!)
-  default:           break
+  case .statementReached: show(event.run!)
+  case .signalTriggered:  follow(event.signal!, event.data!)
+  default:                break
   }
 }
 ```
@@ -267,10 +271,12 @@ let staged = try await build.result
 
 - **The events are the builder's, in one stream, in order**
   ([§ "The builder's events"](#the-builders-events)):
-  the same `wrappa build --progress json` prints, each a `BuildEvent` with
-  its `kind`, its build's id and its time. A statement's events carry its
-  `BuildEvent.Statement`: its keyword, as written, `when`, and its
-  `number` and `position`, `nil` for a statement that isn't a step.
+  the same `wrappa build --reporter json` prints, each a `BuildEvent` with
+  its `kind`, its build's id and its time. The first after
+  `build-started` is `build-planned`, which carries the plan's JSON, a
+  `JSONValue`, as `wrappa plan --format json` prints it. Every event about
+  a statement after it carries its `run`, the id of a run in that JSON's
+  run order, where a caller looks up its statement and values.
 - **`events` has one consumer.** A typed view of one signal is a
   transformation of it, chosen instead of the plain stream:
   `build.events.triggers(of: "progress", as: Progress.self)` decodes each
@@ -293,156 +299,430 @@ let staged = try await build.result
 
 ### The builder's events
 
-The builder reports what it's doing, each as it happens: each
-[statement](glossary.md#statement) the run order reaches, starting and
-finishing, a layer restored, a wait for a store's lock. A statement is
-named by its stage, its place among the stage's steps if it's a
-[step](glossary.md#step), and its line in the `.wap` file, as Docker's
-output names one (`#5 [game 3/7] RUN ./install.sh`).
+The builder reports what happens to each part of its
+[plan](glossary.md#plan), as it happens. Planning sends the plan once
+(`build-planned`). After it, each event about a statement names the run
+it's about by its id, `run`, which the plan's `run-order` lists with its
+[statement](glossary.md#statement), the block it's in and its values
+([building/planning.md § "The run order"](building/planning.md#the-run-order)).
+A reader draws a row when the build reaches a run, looking the run and its
+statement up in the plan, so rows come in run order, live.
 
 These, and the build's [triggers](glossary.md#trigger), are one stream,
-in the order they happen: what `wrappa build --progress json` prints
+in the order they happen: what `wrappa build --reporter json` prints
 ([cli.md § "Progress"](cli.md#progress)) and a caller reads from a
-build's `events`.
+build's `events`. The format is `wrappa-events/1`, and every event fits
+its JSON Schema,
+[`wrappa-events-1.schema.json`](building/wrappa-events-1.schema.json).
 
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |
 | --- | --- | --- |
-| `build-started` | the build begins, after planning | `format` (`wrappa-events/1`), `target` (a stage's name, or `null` for the default build) |
-| `build-finished` | it ends | `outcome` (`succeeded`, `failed` or `cancelled`), `duration` |
-| `stage-started` | a stage begins | `stage` |
-| `stage-finished` | it ends | `stage`, `outcome` (`built`, `restored`: every step from a layer, `failed` or `cancelled`) |
-| `statement-started` | the run order reaches a statement | `statement` (below), `handled-by` (below) |
-| `statement-finished` | it's done | `statement`, `outcome` (`ran`, `restored` from a layer, `failed` or `cancelled` for one the build runs; `planned` for one worked out while planning), `decided`, `result`, `duration`, `handled-by` (below) |
-| `trigger` | a signal is triggered | `signal` (its name as the target's `.wap` file names it, a module's with its namespace: `wine::busy`), `data` (an object of its fields), `replayed` (`true` for a lasting trigger reported again for a restored layer) |
-| `lock-waiting` | a lock is taken by another, and the step waits | `lock` (below), `holder` (as the lock file records it, [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)) |
-| `lock-taken` | the lock it waited for is its | `lock` |
-| `download-progress` | a download goes on, at most once a second for each | `url`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
-| `output` | a statement or started process writes a line | `source` (`{"statement": <statement>}`, or `{"process": <its AS name, or null>}`), `stream` (`stdout` or `stderr`), `line` |
-| `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `source`, `count` |
-| `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `check` (the id of the check that found it, [check-ids.md](check-ids.md); `null` for one the build came across as it ran, such as a hint not followed), `at` (where in a `.wap` file, if anywhere: `file`, `line` and `column`) |
-| `signing-started`, `signing-finished` | the app is signed | `identity` (`ad hoc`, or the identity's name) |
-| `installed` | a build given a destination put the app there | `path`, `replaced` (`true` when an app was there) |
+| `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
+| `build-planned` | planning is done | `plan`: the plan's JSON, as `wrappa plan --format json` prints it ([building/planning.md § "Its schema"](building/planning.md#its-schema)), in Swift too, a `JSONValue` |
+| `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
+| `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
+| `layer-restoring-started`, `layer-restoring-finished` | a [layer](glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
+| `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step, or once nothing is alive after it, or at a block's end | as restoring's, and `after` (the run of the step whose result it holds, when it's kept later than that step's end) |
+| `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
+| `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `run`, `process`, `count` |
+| `process-ended` | a process a `START` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
+| `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `message` |
+| `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
+| `download-started` | a step starts a download | `run`, `url` (the first it tries, when it has several) |
+| `download-progress` | it goes on, at most once a second for each | `run`, `url` (the one it's downloading from), `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
+| `download-finished` | it ends | `run`, `url` (the one that served it, or, when it failed, the last tried), `outcome`, `size` (when it succeeded), `duration`, `from-cache`, `unpacked` (the seconds unpacking took, when it unpacked), `error` |
+| `lock-waiting` | a [lock](glossary.md#lock) another holds: a store's, or a download another build is making | `run`, `lock`, `holder` ([Locks](#locks)) |
+| `lock-taken`, `lock-given-up` | the wait ends | `run`, `lock`; on giving up, `reason` (`timed-out` or `cancelled`) |
+| `signing-started`, `signing-finished` | the app is signed, after the last step | on a start, `identity` (`ad hoc`, or the identity's name); on a finish, `outcome`, `duration`, `error` |
+| `installing-started`, `installing-finished` | a build given a destination puts the app there: moved beside it (a copy, on another volume), then renamed into place | on a start, `path`, `copies` (whether it's copied to another volume), `replaced` (`true` when an app is there); on a finish, `outcome`, `duration` (both parts), `error` |
+| `build-finished` | last; at once when planning fails | `outcome` (`succeeded`, `failed` or `cancelled`), `duration`, `steps` (how many `ran`, were `restored`, `failed` and were `cancelled`), `error` |
 
 - **`build`** is the build's id, the same in every event of one build and in
   its log entries; **`time`** an ISO 8601 time with its offset.
-- **A `statement`** is `{"keyword": "RUN", "written": "RUN ./install.sh",
-  "when": "built", "number": 5, "position": 3, "stage": "game", "of": 7,
-  "at": {"file": "app.wap", "line": 12}, "via": [], "planned": "RUN
-  ./install.sh"}`, as the plain form writes it: `#5 [game 3/7] RUN
-  ./install.sh`, the same fields as a statement in the plan
-  ([building/planning.md § "Its schema"](building/planning.md#its-schema)).
-  - **`written`** is its line as written, continuation lines joined (a
-    block's, its first line); for one a handler's answer made, the line the
-    handler gave.
-  - **`when`** is `built` for a statement the build runs (a step, a
-    `MOUNT`), and `planned` for one worked out while planning: a
-    declaration, a `SET`, an `IF`, a `FOR`, an `APP`, a `LAUNCH`, a `USE`,
-    a `REGISTER`, a `SIGNAL`, an `ON`, a `TRIGGER`, a `LAYER-HINT`, a
-    custom instruction's use.
-  - **`number`** counts the build's steps in the run order, from 1, on
-    through the [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps, as
-    planned, so a step has the same number whether or not layers were
-    restored. **`position`** is its place among its stage's steps, of
-    **`of`**. A statement that isn't a step has `null` for `number` and
-    `position`, and one at the top level with a target, which has no steps,
-    `null` for `of` too.
-  - **`via`** names the custom instructions it was expanded from,
-    outermost first, as the plan's does.
-  - **`planned`** is a step's line as planned, its values filled in and
-    its paths in full; `null` for a statement that isn't a step.
-- **A statement is reported each time the run order reaches it**, but a
-  `STAGE`, which has `stage-started` and `stage-finished`, and a step at the
-  top level with a target, skipped there as there's no tree, which has no
-  effect at all
-  ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree)).
-  A branch not taken isn't reached.
-  A statement's closing words (`END`, `ELSE`) belong to it, and have no
-  events of their own.
-- **A definition's statements are reached only through what uses it**: a
-  `SIGNAL`'s body where a step arms the signal, a `REGISTER INSTRUCTION`'s
-  where a use expands it, a `REGISTER KIND`'s never (it's a kind's schema).
-  A handler block's statements (an unpacker's, a path scheme's, an
-  editor's, a command runner's, a mount type's) are part of the step they
-  take part in, listed under its `handled-by` in the plan, with no events of
-  their own.
-- **A `PARAM` is reported where it's given its value**, with that value as
-  its `result`, as an `INPUT`'s is. The built file's own are reported as its
-  top level starts, each with its default. A custom instruction's are
-  reported at each use, after the use's own events and before its body's
-  statements. A module's are reported at its first `USE`, with the value the
-  `USE` gives or its default. A `SIGNAL`'s are reported just before the
-  `statement-started` of the step that arms it, once each time it's armed,
-  its `result` the handle's name, or `null` for a `RUN`'s own process. A
-  `SIGNAL`'s are never reported for a step restored from a layer, which doesn't run,
-  so arms nothing. A command runner's `PARAM`s are listed first
-  among its statements in the `RUN`'s `handled-by`, with their values, and
-  have no events of their own. A `PARAM` given no value has its default.
-- **A statement worked out while planning** has its two events one after
-  the other, its outcome `planned`: nothing runs, and they say where in the
-  run order it took effect. **`decided`** is what an `IF` decided
-  (`taken`, `not taken`, and with more than one branch `branch 2 taken`,
-  `ELSE taken` or `no branch taken`) or a `FOR`'s rounds (`2 rounds`).
-  **`result`** is what a `CONST`, `STATE` or `SET` came to, when it isn't
-  what its expression says as written, and an `INPUT`'s value. Both are
-  `null` where they don't apply. An `IF`'s events come before its taken
-  branch's statements, which follow them; a branch not taken has none. A
-  `FOR`'s body's statements are reported for each round.
-- **An `ON`'s body's statements are reported each time it runs**, the
-  build's watchers' and code instructions' triggers' included.
-- **A custom instruction's use** is reported, then its body's statements,
-  each with `via`. **A code instruction's execute step** is a step of its
-  own, its `keyword` its statement's instruction as the statement's line
-  names it (`INSTALL-FONTS`, `FONTS::INSTALL`), and its `at` the
-  statement's line; its use isn't reported apart from its steps. The calls
-  its work makes are part of it, with no events of their own: their output
-  is the step's
-  ([extensions/executable-handlers.md § "When it's built"](extensions/executable-handlers.md#when-its-built)).
-- **A statement a handler takes part in** (an unpacker, a path scheme's
-  download, a command runner, an editor, a mount type) has, in
-  `statement-started`, **`handled-by`**: the names of those handlers as
-  [extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)
-  writes them (`["zstd:2"]`). The plain form shows them after the step as
-  `# unpacked by zstd:2`. A statement no handler takes part in has none.
-  `handled-by` is a key of the event itself, a list of names. A path
-  scheme is named only for a download it makes: one that only resolves a
-  path to another, or to a file, takes no part. wrappa's own, its `https`
-  and its unpacking, are never named.
-- **`statement-finished` has `handled-by` too**, for one that was run (one
-  restored from a layer has none): every handler that took part, named the
-  same way. `statement-started`'s come first, then those chosen only as it
-  ran, which `statement-started` can't name: the unpacker of an archive inside
-  another, or of one a registered scheme downloads, read only as the step
-  unpacks it
-  ([extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)).
-- **An end step is named by the stage whose `ON BUILD END` registered it**
-  (`null` for a top level's), and positioned among the end steps:
-  `position` and `of` count the end steps, in the order they run, not its
-  stage's. The end steps have no `stage-started` or `stage-finished` of
-  their own.
-- **A `TRIGGER`'s `trigger` event follows its `statement-finished`.**
-- **A `MOUNT` isn't a step, but the build runs it**: `when` is `built`, and
-  its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
-  fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions.md#mount)).
-- **The plan's warnings** (an input given that the target never reads) are
-  reported as `warning` events right after `build-started`, before the
-  first stage starts.
-- **A restored statement is reported as any is**: each step and `MOUNT` a
-  restored layer covers has its own events, with the outcome `restored`,
-  and a statement worked out while planning among them is `planned` as
-  ever. A stage a restored layer covers, which isn't built as nothing
-  still to run reads it ([building/layers.md](building/layers.md)), is
-  reported the same way, where the run order would have built it: its
-  `stage-started`, its statements, each step and `MOUNT` `restored`, and
-  its `stage-finished`, `restored`. So a build reports every step in the
-  run order, whether it ran or not.
-- **A `lock`** is `{"key": "com.example.beneath-a-steel-sky.saves", "shared-by":
-  "app-bundle-id", "stores": ["saves"]}`: the lock's key and sharing, which
-  say which lock it is ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)),
-  with the names of the stores in this build that use it.
+  **`duration`** is in seconds.
+- **A field that doesn't apply is absent**, never `null`. `null` is a
+  value meaning none where a field has it: `target`, `out`, `total`, a
+  `signal-triggered`'s `run`.
+- **`steps`** counts each step once, by how it ended: `ran` (and
+  succeeded), `restored`, `failed` or `cancelled`. A `MOUNT`, `START` or
+  the like isn't counted, as it isn't a step.
 - **The list grows**: a reader ignores a `kind` it doesn't know and a field
   it doesn't know, so a later wrappa can add both. A field is never removed
   or given another meaning within one `wrappa-events/1`, which
   `build-started` carries as its `format`.
+
+#### Runs reached and ended
+
+- **Every run in the plan's `run-order` gets `statement-reached`** when the
+  build reaches it, and `build-end`'s runs too, in the order the build
+  reaches them. **`ends`** is `true` when the run runs something or has
+  runs in its body, and then its `statement-ended` follows. One with
+  `ends: false` has nothing to run, and nothing follows it: a statement
+  worked out while planning, an `ON` (it starts listening), a block with
+  no run in it (an `IF` with no branch taken, an empty `FOR`).
+- **Nesting is the plan's**: each run's `in`. The run `in` names has had
+  its `statement-reached` already, and its `statement-ended`, if it has
+  one, comes after. So a block's `statement-reached` and `statement-ended`
+  bracket its body's events, and its end and its time are its
+  `statement-ended`. A `USE` whose module's statements run in it brackets
+  them so, and a `SIGNAL`'s `PARAM`s come after the `statement-reached` of
+  the step that arms it, before its `statement-ended`.
+- **`unchanged`** is `true` when an earlier build reached the run in the
+  same planned form, after the same statements worked out while planning,
+  and every step before it in its chain (its stage, and the stages it's
+  built `FROM`) was restored; a step is `unchanged` when it's restored
+  ([building/layers.md](building/layers.md)). With `--cache off`, nothing
+  is.
+- **A restored step has `statement-ended` too**, its outcome `restored`
+  and its duration 0. Each step and `MOUNT` a restored layer covers is
+  reached and ended so. The restore itself (`layer-restoring-*`) is on the
+  run of the step whose layer is restored. It comes as the build reaches
+  that step's stage, before the stage it's built `FROM` and the statements
+  written before it, so before every run it restores is reached; one found
+  partway through a stage, as a key is worked out when built, comes before
+  the `statement-reached` of the first step it covers. Only a layer that's
+  restored makes its runs `restored` and its lasting triggers `replayed`. A restore
+  that fails ends `failed`, the steps it covered then run instead, and a
+  `warning` says the layer couldn't be restored. A stage a restored layer
+  covers, which isn't built as nothing still to run reads it
+  ([building/layers.md](building/layers.md)), is reported where the run
+  order would have built it, its runs reached and ended `restored`, with
+  no layer events of its own. So a build reports every run in the plan,
+  whether it ran or not.
+- **A block's `outcome`** is `failed` when a run in it failed,
+  `cancelled` when the build was cancelled while it ran, `restored` when
+  every step in it was restored, and `ran`
+  otherwise, a block with no step that ran or was restored included (an
+  `IF` whose branch holds only a `TRIGGER`).
+- **A step's `duration` is its run alone**, waiting for what it left
+  running included
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
+  Keeping its layer is reported apart (`layer-keeping-*`, on the step's
+  run), and counts toward its block's `duration`, as restoring a layer
+  found partway through the block does (a stage's layer is restored before
+  its `STAGE` is reached, so not in its `duration`). A layer that can't be kept as the step ends, as a process is alive
+  or a mount in place ([building/layers.md](building/layers.md)), is kept
+  once nothing is, with `after` naming the step. It's reported on the run
+  at whose end that is: the `STOP`, `WAIT` or `UNMOUNT`, after its
+  `statement-ended`, or the block, before its.
+- **A `MOUNT` isn't a step, but the build runs it**: it's ended as a step
+  is, its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
+  fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions.md#mount)).
+  Its `handled-by` names its mount type when that's a registered handler's
+  ([Handlers a step uses](#handlers-a-step-uses)).
+  So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
+  its process has started (with `--ready-when`, once it's ready). The
+  process's own end is its `process-ended`, which every started process
+  has, as wrappa stops what's still alive at its stage's end, at a failure
+  and when the build is cancelled.
+- **The plan's warnings are in the plan**, not reported again. A
+  `warning` event is one the build comes across as it runs. Its
+  `statement` is the statement it's about, when it's about one, and `run`
+  the run too, when it's about one run rather than what's written; `at` is
+  where that's written, if anywhere. It has no check id: only planning's
+  warnings, the plan's, have one ([check-ids.md](check-ids.md)).
+
+#### Every run is in the plan
+
+The build reports nothing the plan doesn't hold, so a reader never meets
+a run it can't look up.
+
+- **An unpacker chosen while building is part of its step**, named in its
+  `handled-by` ([Handlers a step uses](#handlers-a-step-uses)).
+- **A step whose key is worked out when built** is reached when its key is
+  known. When that key lets the build restore a later layer than it found
+  before, the restore is reported on the run of the step that layer was
+  kept after, and the steps it covers are `restored`.
+- **What the build's processes do** is reported on the run that started
+  them: a `START`'s, for a started process's output and the triggers of
+  the signals watching it. What a mount type's remove steps write is
+  reported on the `UNMOUNT`'s run, or, for a mount removed at its stage's
+  end, on its `MOUNT`'s.
+
+#### Why a step ran
+
+`cache-miss-reason` says why a step ran rather than being restored. It's on
+the first step of its chain that ran (a step after it ran because it did).
+That's past any that ran with their own key unchanged and keep no layer,
+such as an `ADD` ([building/layers.md § "Why a step ran"](building/layers.md#why-a-step-ran)).
+It's also on a stage's first step that ran because the stage or folder it's
+built `FROM` changed. It's never on a restored step, a statement worked out while
+planning, a build with `--cache off`, or a build with nothing to compare
+to. How it's found is in [building/layers.md](building/layers.md).
+
+| `kind` | When |
+| --- | --- |
+| `changed`, with `differs` | an earlier build ran another key after the same key before it: the step, or something it reads, changed |
+| `new` | no earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a different step |
+| `pruned` | its key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer |
+| `from`, with `stage` or `folder` | a stage's first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` holds something else |
+| `always`, with `reason` (`session-store`, `known-when-built`) | it can never be restored: it writes a session store, or what it downloads is known only when built |
+
+Each of `differs` is `{"input", "name"?, "before"?, "after"?}`. `input` is the
+part of the key that differs: `text`, `source`, `store`, `program`, `path`,
+`alive`, `unpacker` or `revision`. `name` is what it is, where there's one
+to give: a path, an input's or store's name, a `${…}`'s expression.
+`before` and `after` are its values where there are values to read (text,
+a `${…}`'s value), never a hash. Each is absent where there's
+nothing to give.
+
+#### Every start has its finish
+
+Every `*-started` has its `*-finished`, whatever happens, so a reader never
+leaves a note of something going on. Its `outcome` is `succeeded`, `failed`
+(with `error`) or `cancelled`. A wait for a lock ends with `lock-taken` or
+`lock-given-up`. A cancelled build ends what it had started, then each
+block still open, innermost first, each `cancelled`, then itself.
+
+#### An error
+
+A failed `statement-ended`, a failed `*-finished` and a failed
+`build-finished` carry `error`, the [`WrappaError`](#failing) as JSON. A
+block that failed because a run in it did carries none: that run's
+`statement-ended` has it.
+
+```json
+{
+  "code": "step-failed",
+  "message": "Exited with status 1",
+  "run": 28,
+  "statement": 31,
+  "at": {"file": "app.wap", "line": 46, "column": 5},
+  "exit-code": 1,
+  "last-lines": ["Hunk #1 FAILED at 214.", "1 out of 1 hunk FAILED -- saving rejects to file sky.dnr.rej"]
+}
+```
+
+- **`code`** is its [code](#failing), **`check`** the id of the check it
+  has, when it has one ([check-ids.md](check-ids.md)), most step failures
+  having none, and **`message`** what went wrong there
+  (`Exited with status 1`), which doesn't name the step, as its place says
+  where. `WrappaError`'s `summary`, which the CLI prints, does, by its
+  keyword and where it's written: `RUN (app.wap:46) failed: exited with status 1`.
+- **Where it happened**, when it happened somewhere: `run`, `statement`
+  and `at`, so a reader needs no plan to say where.
+- **What else it knows**, where it applies: `problems` (planning's, each
+  `{"check", "severity", "at"?, "message"}`, printed as `lint` prints
+  them; `at` is absent for one about no place in a file), `failures` (a download's, each `{"url", "reason"}`, in the order
+  tried), `exit-code`, `last-lines`, and `lock` and `holder` (the lock it
+  waited for and its holder, as `lock-waiting` has them). What else a
+  [code](#failing) has beyond these is in its `message` only.
+- **A planning failure** has no plan: `build-finished` follows
+  `build-started` at once, its `error` the `problems`.
+
+#### Triggers
+
+`signal-triggered` is a [signal](glossary.md#signal) triggered
+([wrapp/states-and-signals.md § "Following a build"](wrapp/states-and-signals.md#following-a-build)):
+
+- **`signal`** is its name as the target's `.wap` file names it, a module's
+  with its namespace (`wine::busy`). **`data`** is an object of its fields.
+- **`run`** is where it happened: the `TRIGGER`'s run, or, for one an
+  `ON` made, the run of what the `ON` heard (a `TRIGGER`, a `SET`). A
+  watcher's is the run whose process it watches, otherwise the step
+  running, or `null` when nothing is.
+- **`by`** says what caused it:
+  - `{"trigger": <id>}`, a `TRIGGER`, by its statement's id;
+  - `{"on": <id>, "trigger": <id>}`, an `ON` that heard another trigger or
+    a state's change (a `SET`), and the `TRIGGER` in its body;
+  - `{"watcher": <id>}`, a watcher: the `SIGNAL` it's declared in, or the
+    `ON` it's written in place in;
+  - `{"handler": <run>}`, a code instruction's handler, sending `trigger`
+    as it works, by the run of its use.
+- **`replayed`** is `true` for a lasting trigger reported again for a
+  restored layer, and for what an `ON` triggered on hearing it.
+- **A `TRIGGER`'s `signal-triggered` follows its `statement-reached`.**
+
+#### Locks
+
+- **A `lock`** is the lock's `kind`, `store` or `download`, and its `key`.
+  A store's lock has its sharing (`shared-by`) and the names of the
+  stores in this build that use it (`stores`), which say which lock it is
+  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+  A download's key is its checksum
+  ([building/caching.md § "The download cache"](building/caching.md#the-download-cache)).
+- **A `holder`** is the holder the lock's file records,
+  `{"pid", "kind", "app", "name"?, "since"}`: the process holding it, `build`
+  or `app`, the id of the app being built or run, the app's name when the
+  holder knows it, and when it took the lock
+  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+  It's absent when the file records none.
+
+#### Handlers a step uses
+
+- **A step a handler takes part in** (an unpacker, a path scheme's
+  download, a command runner, an editor, a mount type) has
+  **`handled-by`**: the names of those handlers as
+  [extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)
+  writes them (`["zstd:2"]`). It's a list of names, where the plan's
+  `handled-by` is a list of objects. A step no handler takes part in has
+  `[]`.
+  A path scheme is named only for a download it makes: one that only
+  resolves a path to another, or to a file, takes no part. wrappa's own,
+  its `https` and its unpacking, are never named.
+- **`statement-reached`'s are those known before it runs.**
+  `statement-ended`'s, for one that was run (a restored one has none), are
+  every handler that took part: `statement-reached`'s first, then those
+  chosen only as it ran. Those are the unpacker of an archive inside
+  another, or of one a registered scheme downloads, read only as the step
+  unpacks it
+  ([extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)).
+- **A code instruction's calls are part of its execute step**, with no
+  runs of their own: their output is the step's
+  ([extensions/executable-handlers.md § "When it's built"](extensions/executable-handlers.md#when-its-built)).
+
+#### Examples
+
+From a build of the example in
+[building/planning.md § "An example"](building/planning.md#an-example),
+whose runs these name, with only its icon changed since the build before,
+except where an example says otherwise. Every event has `build` and `time`,
+left out here after the first.
+
+**The start.** `build-planned`'s `plan` is that example's.
+
+```json
+{
+  "kind": "build-started",
+  "build": "6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70",
+  "time": "2026-12-19T10:42:00.000+11:00",
+  "format": "wrappa-events/1",
+  "wrappa": {"version": "0.4.0", "revision": "3f9ac21e"},
+  "file": "app.wap",
+  "target": "game",
+  "inputs": {"edition": "cd"},
+  "cache": "all",
+  "out": "/Users/you/Games/Beneath a Steel Sky.app"
+}
+```
+
+**A statement with nothing to run, the restore, and a step run again with
+its key unchanged.** Stage `scummvm`'s layer, kept after run 14 at its end
+as `game` is built `FROM` it, is restored as the build reaches that stage,
+before any of the runs it restores is reached.
+Run 16, an `ADD`, which keeps no layer, runs again, with no reason, its
+download from the download cache:
+
+```jsonl
+{"kind": "statement-reached", "run": 10, "ends": false, "unchanged": true}
+{"kind": "layer-restoring-started", "run": 14}
+{"kind": "layer-restoring-finished", "run": 14, "outcome": "succeeded", "duration": 0.41}
+{"kind": "statement-reached", "run": 11, "ends": true, "unchanged": true}
+{"kind": "statement-reached", "run": 12, "ends": false, "unchanged": true}
+{"kind": "statement-reached", "run": 13, "ends": false, "unchanged": true}
+{"kind": "statement-reached", "run": 14, "ends": true, "unchanged": true}
+{"kind": "statement-ended", "run": 14, "outcome": "restored", "duration": 0}
+{"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0.002}
+{"kind": "statement-reached", "run": 15, "ends": true, "unchanged": true}
+{"kind": "statement-reached", "run": 16, "ends": true, "unchanged": false, "handled-by": []}
+{"kind": "download-started", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"}
+{"kind": "download-finished", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip", "outcome": "succeeded", "size": 41600000, "duration": 0.0, "from-cache": true, "unpacked": 3.02}
+{"kind": "statement-ended", "run": 16, "outcome": "ran", "duration": 3.02, "handled-by": []}
+```
+
+**The step that changed, in an `IF`'s branch**, with why it ran. The `IF`
+comes after run 16 ran in its chain, so it isn't unchanged:
+
+```jsonl
+{"kind": "statement-reached", "run": 17, "ends": true, "unchanged": false}
+{"kind": "statement-reached", "run": 18, "ends": true, "unchanged": false, "handled-by": [], "cache-miss-reason": {"kind": "changed", "differs": [{"input": "source", "name": "icon.icns"}]}}
+{"kind": "statement-ended", "run": 18, "outcome": "ran", "duration": 0.061, "handled-by": []}
+{"kind": "statement-ended", "run": 17, "outcome": "ran", "duration": 0.063}
+```
+
+**An `ON` reached, a `FOR`'s first round, a step's output, keeping its
+layer, and triggers.** The second trigger is the `ON`'s, hearing the
+first:
+
+```jsonl
+{"kind": "statement-reached", "run": 19, "ends": false, "unchanged": false}
+{"kind": "statement-reached", "run": 20, "ends": true, "unchanged": false}
+{"kind": "statement-reached", "run": 21, "ends": true, "unchanged": false, "handled-by": []}
+{"kind": "statement-ended", "run": 21, "outcome": "ran", "duration": 0.052, "handled-by": []}
+{"kind": "statement-reached", "run": 22, "ends": true, "unchanged": false, "handled-by": []}
+{"kind": "output", "run": 22, "stream": "stdout", "line": "patching file sky.dnr"}
+{"kind": "statement-ended", "run": 22, "outcome": "ran", "duration": 1.381, "handled-by": []}
+{"kind": "layer-keeping-started", "run": 22}
+{"kind": "layer-keeping-finished", "run": 22, "outcome": "succeeded", "duration": 0.9, "size": 1048576}
+{"kind": "statement-reached", "run": 23, "ends": false, "unchanged": false}
+{"kind": "signal-triggered", "run": 23, "signal": "patched", "data": {"patch": "subtitles"}, "by": {"trigger": 32}, "replayed": false}
+{"kind": "signal-triggered", "run": 23, "signal": "announced", "data": {"patch": "subtitles"}, "by": {"on": 29, "trigger": 28}, "replayed": false}
+```
+
+**A code instruction's use**, a block whose statement runs in it:
+
+```jsonl
+{"kind": "statement-reached", "run": 34, "ends": true, "unchanged": false}
+{"kind": "statement-reached", "run": 35, "ends": true, "unchanged": false, "handled-by": []}
+{"kind": "statement-ended", "run": 35, "outcome": "ran", "duration": 0.3, "handled-by": []}
+{"kind": "statement-ended", "run": 34, "outcome": "ran", "duration": 0.31}
+```
+
+**A download, in a first build, waiting for another build making it:**
+
+```jsonl
+{"kind": "download-started", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"}
+{"kind": "lock-waiting", "run": 16, "lock": {"kind": "download", "key": "sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593"}, "holder": {"pid": 4121, "kind": "build", "app": "com.example.beneath-a-steel-sky", "since": "2026-12-19T10:41:12+11:00"}}
+{"kind": "lock-taken", "run": 16, "lock": {"kind": "download", "key": "sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593"}}
+{"kind": "download-finished", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip", "outcome": "succeeded", "size": 41600000, "duration": 2.5, "from-cache": true, "unpacked": 3.02}
+```
+
+**A store's lock, given up** when the build is cancelled, were `fc-cache`
+(run 33) to mount a cache store, `font-cache`, while the app holds it:
+
+```jsonl
+{"kind": "lock-waiting", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.font-cache", "shared-by": "app-bundle-id", "stores": ["font-cache"]}, "holder": {"pid": 3870, "kind": "app", "app": "com.example.beneath-a-steel-sky", "name": "Beneath a Steel Sky", "since": "2026-12-19T09:15:40+11:00"}}
+{"kind": "lock-given-up", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.font-cache", "shared-by": "app-bundle-id", "stores": ["font-cache"]}, "reason": "cancelled"}
+```
+
+**A step that fails**, its block, then the build:
+
+```jsonl
+{"kind": "statement-ended", "run": 28, "outcome": "failed", "duration": 0.31, "handled-by": [], "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
+{"kind": "statement-ended", "run": 20, "outcome": "failed", "duration": 5.03}
+{"kind": "statement-ended", "run": 15, "outcome": "failed", "duration": 11.31}
+{"kind": "build-finished", "outcome": "failed", "duration": 11.92, "steps": {"ran": 7, "restored": 1, "failed": 1, "cancelled": 0}, "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
+```
+
+**A build cancelled while a step's layer is kept**, the step having
+ended `ran`: what it had started, each open block, then the build.
+
+```jsonl
+{"kind": "layer-keeping-finished", "run": 22, "outcome": "cancelled", "duration": 0.4}
+{"kind": "statement-ended", "run": 20, "outcome": "cancelled", "duration": 1.83}
+{"kind": "statement-ended", "run": 15, "outcome": "cancelled", "duration": 4.92}
+{"kind": "build-finished", "outcome": "cancelled", "duration": 5.53, "steps": {"ran": 4, "restored": 1, "failed": 0, "cancelled": 0}}
+```
+
+**A started process's output, its end, and a layer kept once it has
+ended**, were stage `game` to run `START ./serve-music.sh AS server`
+(run 36), a step beside it (run 38), then `STOP server` (run 40). The
+layer holding run 38's result is kept once the server is stopped:
+
+```jsonl
+{"kind": "output", "run": 36, "process": "server", "stream": "stdout", "line": "GET /music/track01.ogg 200"}
+{"kind": "statement-reached", "run": 40, "ends": true, "unchanged": false}
+{"kind": "process-ended", "run": 36, "process": "server", "outcome": "stopped", "duration": 6.15}
+{"kind": "statement-ended", "run": 40, "outcome": "ran", "duration": 0.21}
+{"kind": "layer-keeping-started", "run": 40, "after": 38}
+{"kind": "layer-keeping-finished", "run": 40, "after": 38, "outcome": "succeeded", "duration": 0.9, "size": 42991616}
+```
+
+**Signing, installing on another volume, and the end:**
+
+```jsonl
+{"kind": "signing-started", "identity": "ad hoc"}
+{"kind": "signing-finished", "outcome": "succeeded", "duration": 2.2}
+{"kind": "installing-started", "path": "/Volumes/Games/Beneath a Steel Sky.app", "copies": true, "replaced": true}
+{"kind": "installing-finished", "outcome": "succeeded", "duration": 41.3}
+{"kind": "build-finished", "outcome": "succeeded", "duration": 58.94, "steps": {"ran": 11, "restored": 1, "failed": 0, "cancelled": 0}}
+```
+
+**A planning failure**: no plan, and every problem, each placed.
+
+```json
+{"kind": "build-finished", "outcome": "failed", "duration": 0.21, "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"code": "problems", "message": "app.wap:37:5: /Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input", "problems": [{"check": "path-not-allowed", "severity": "error", "at": {"file": "app.wap", "line": 37, "column": 5}, "message": "/Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input"}]}}
+```
 
 ## Staging
 
@@ -563,7 +843,7 @@ A failure is a `WrappaError`:
 | `code` | When | Also has |
 | --- | --- | --- |
 | `problems` | `lint` or `plan` found errors in the `.wap` file, or in what it was given | the problems, with their locations |
-| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)) | the step (its `statement`), its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
+| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)) | its place (the step's), its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
 | `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
 | `download-failed` | a download failed, or didn't match its checksum, at every URL it has | `failures`: each URL tried, in order, and why it failed |
 | `no-space` | the disk filled | the volume |
@@ -586,6 +866,16 @@ A failure is a `WrappaError`:
   caller's reports to group by; a caller handling codes keeps a `default`.
 - **Every error has a `summary`**, the failure summary the CLI prints, for a
   report to attach.
+- **A failure that happened somewhere has its place**: `run`, the id of
+  the run in the plan's run order, `statement`, the id of its statement,
+  and `at`, where that's written (a `SourceLocation`), each `nil` when
+  there's none, as for a failure to sign or install. A failure while
+  planning has none, its problems each placed instead.
+- **The builder's events carry it as `error`**: `code`, `check`,
+  `message`, its place, and what else it knows (`problems`, `failures`,
+  `exit-code`, `last-lines`, `lock`, `holder`), so a reader of the JSON
+  needs no plan to say where it happened
+  ([§ "An error"](#an-error)).
 - **Event kinds are extensible the same way.**
 
 ## WrappaRuntime
@@ -743,12 +1033,12 @@ none, as a core module's are part of wrappa. It's `wrappa module`'s
 
 ```swift
 let spans = Wrappa.highlight(text, as: .file)        // a whole .wap file
-let line = Wrappa.highlight(event.written, as: .statement)
+let line = Wrappa.highlight(chunk.display, as: .statement)   // a chunk of a statement in the plan
 for span in spans { colour(span.line, span.column, span.length, as: span.scope.rawValue) }
 ```
 
 `Wrappa.highlight(_:as:)` is how wrappa colours Wrapp, in `wrappa build
---progress tty` and its language server: the text's parts, each a
+--reporter pretty` and its language server: the text's parts, each a
 `HighlightSpan` (its `line` and `column`, a
 [place](glossary.md#place) counted in Unicode scalars, its `length`, in
 scalars too, and its `scope`), in order, none overlapping and none spanning
@@ -758,8 +1048,10 @@ Text no span covers isn't coloured.
 
 - **`.file`** reads a whole `.wap` file, each statement in its context, by
   its own `REGISTER INSTRUCTION` blocks' signatures.
-- **`.statement`** reads one statement as an event gives it (`written`): a
-  block's first line alone, with no body or `END`, isn't a problem.
+- **`.statement`** reads one chunk of a statement as the plan gives it
+  (`display`, [building/planning.md § "Content and spans"](building/planning.md#content-and-spans)):
+  a block's first line alone, with no body or `END`, or an `ELSE` or `END`
+  alone, isn't a problem.
 - **It reads the text alone**: no file, module or handler, so it's
   synchronous and never runs a program. Text that doesn't parse is
   coloured as far as it does.

@@ -1,0 +1,4 @@
+APP --default-id=com.example.why
+CONST a = "1"
+RUN mkdir Resources
+LAUNCH /usr/bin/true

@@ -29,7 +29,7 @@ private func built(_ text: String) async throws -> (events: [BuildEvent], error:
 }
 
 private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
-  events.filter { $0.kind == .trigger && $0.signal == signal }.compactMap(\.data)
+  events.filter { $0.kind == .signalTriggered && $0.signal == signal }.compactMap(\.data)
 }
 
 /// A signal's data with a field of a kind a `REGISTER KIND` declares: its schema a document

@@ -25,8 +25,10 @@ Each case has a `case.json`:
 An expected JSON file states only what its case is about, and is compared as a
 subset of the output (`JSONSubset`): other keys are ignored, arrays match by
 element and length, `null` means present and null, `{"$absent": true}`
-means the key mustn't be there, and `{"$not": null}` that it's there and not
-`null`. `$CASE_DIR` (the case's folder) and `$HOME`
+means the key mustn't be there, `{"$not": null}` that it's there and not
+`null`, and `{"$includes": [ … ]}` that an array has an element matching
+each, in that order, with any others between them (a plan's `statements`,
+whose ids the case doesn't list all of). `$CASE_DIR` (the case's folder) and `$HOME`
 (its `mac.home`) are replaced before comparing.
 
 `_runner/` holds the runner's own cases.
@@ -56,14 +58,15 @@ An `app.wap` and what it reads, and a `case.json` with a `request` as
   message, or one of its problems', must hold: what the spec says a failure
   names; `"message-lacks"`, texts none of them may hold. `plan/`'s `error.json` takes it too. A `download-failed` error has
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
-  failed step's error has `step`, as the builder's events name one
-  (`{"keyword": "RUN", "at": {"line": 4}}`), `null` for a failure that isn't a
-  step's.
+  failed step's error has its place, as the builder's events give it: `at`
+  (`{"line": 4}`), and `statement` and `run`, the ids the plan gives the
+  statement and its run; each is absent for a failure that's no statement's
+  (signing, installing: `{"$absent": true}`).
 
 ### Events
 
 A case may also have `events.json`, checked against the build's events as
-`wrappa build --progress json` prints them (a list of objects, each with its
+`wrappa build --reporter json` prints them (a list of objects, each with its
 `kind`), whether the build succeeds or fails. It's a list of expectations,
 each checked against the whole list of events on its own:
 
@@ -74,9 +77,23 @@ each checked against the whole list of events on its own:
   more, none fewer.
 
 ```json
-[{"$inOrder": [{"kind": "statement-finished", "statement": {"number": 1}}, {"kind": "trigger", "signal": "phase"}]},
- {"$inOrder": [{"kind": "trigger", "data": {"name": "a"}}], "$only": {"kind": "trigger"}}]
+[{"$inOrder": [{"kind": "statement-ended", "run": 2, "outcome": "ran"}, {"kind": "signal-triggered", "signal": "phase"}]},
+ {"$inOrder": [{"kind": "signal-triggered", "data": {"name": "a"}}], "$only": {"kind": "signal-triggered"}}]
 ```
+
+Every event of a case's build is also checked against
+[`wrappa-events-1.schema.json`](../../docs/building/wrappa-events-1.schema.json),
+strict (no field the schema doesn't list, but in a plan), whether or not the
+case has an `events.json` (a `stores/` case's build too).
+
+`case.json`'s `cancel-at`, an event as a subset (`{"kind":
+"layer-keeping-started", "run": 4}`), cancels the build from its own event
+handler at the first event it matches, so the builder sees it before it goes
+on; the build must then end in `CancellationError`. A `builds` entry takes it
+too, for that build alone.
+
+`request`'s `signing`: `"ad-hoc"` or `{"identity": "<name>"}`, as
+`BuildRequest.signing` takes it.
 
 ### Downloads and archives
 
@@ -181,7 +198,11 @@ entry building the case again, in order.
 - **Each entry may have**:
   - `before`, done before that build, in this order: `layers`
     (`"prune"`: `wrappa.layers.prune(.standard)`; `"remove-all"`:
-    `wrappa.layers.removeAll()`), `copy` (`{"<path>": "<case file>"}`: the
+    `wrappa.layers.removeAll()`; `"unrestorable"`: each layer's `tree/`
+    removed, its record kept, so restoring it fails, and the interpreter
+    record removed, so a script's interpreter is found only as the build
+    reaches its step; `"pruned"`: every layer removed, as pruning removes
+    one, what's recorded of earlier builds kept), `copy` (`{"<path>": "<case file>"}`: the
     case's file copied over the path, such as `{"app.wap":
     "app-step-two-changed.wap"}`, a name saying what changed), `write` (`{"<path>": "<text>"}`, its folders made, a
     file already there keeping its mode, and its modification time moved

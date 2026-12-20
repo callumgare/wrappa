@@ -1,0 +1,4 @@
+APP --default-id=com.example.null
+CONST nothing --kind=text = null
+RUN echo ${const.nothing}
+LAUNCH /usr/bin/true

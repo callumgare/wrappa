@@ -1,0 +1,12 @@
+\e[2m──────────┬─\e[0m Building \e]8;;file:///Users/you/beneath-a-steel-sky/app.wap\e\\e[1mapp.wap\e[0m\e]8;;\e\
+          \e[2m│\e[0m  \e[2mTarget \e[0mgame
+          \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
+          \e[2m│\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mscummvm › 1 step\e[0m
+     3.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b94…4593 \e[36m--unpack\e[0m \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-c…\e[0m
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m icon.icns Resources/icon.icns
+     0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m patches/subtitles.diff Resources/patches/
+     1.4s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
+          \e[2m│\e[0m    \e[2m╰─\e[0m \e[33mCancelled while keeping a layer\e[0m
+          \e[2m│\e[0m
+\e[2m──────────┴─\e[0m \e[1;33mCancelled after 5.5s\e[0m\e[2m (4 steps ran, 1 restored from cache)\e[0m

@@ -1,0 +1,24 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 1, "ends": false},
+    {"kind": "statement-reached", "run": 2, "ends": false},
+    {"kind": "statement-reached", "run": 3, "ends": false},
+    {"kind": "statement-reached", "run": 4, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": false},
+    {"kind": "statement-reached", "run": 6, "ends": false}
+  ], "$only": {"kind": "statement-reached"}},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 4, "outcome": "ran", "duration": {"$not": null}, "handled-by": [], "error": {"$absent": true}}
+  ], "$only": {"kind": "statement-ended"}},
+  {"$inOrder": [
+    {"kind": "build-planned", "plan": {"run-order": [
+      {"run": 1, "statement": 1}, {"run": 2, "statement": 2}, {"run": 3, "statement": 4},
+      {"run": 4, "statement": 5}, {"run": 5, "statement": 7}, {"run": 6, "statement": 8}
+    ]}},
+    {"kind": "statement-reached", "run": 4},
+    {"kind": "output", "run": 4, "line": "hi"},
+    {"kind": "statement-ended", "run": 4},
+    {"kind": "statement-reached", "run": 5},
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 1, "restored": 0, "failed": 0, "cancelled": 0}}
+  ]}
+]

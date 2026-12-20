@@ -1,43 +1,61 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "alive": []},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4, "alive": [{"process": "first", "run": 3}]},
+    {"run": 5, "statement": 5},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "alive": [], "at": {"file": "app.wap", "line": 2, "column": 1}},
+      "run": 6,
+      "statement": 6,
+      "alive": [{"process": null, "run": 5}, {"process": "first", "run": 3}]
+    },
+    {"run": 7, "statement": 7},
+    {"run": 8, "statement": 8, "alive": [{"process": null, "run": 5}]},
+    {"run": 9, "statement": 9}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+    },
+    {
+      "id": 3,
+      "instruction": "START",
+      "content": [
         {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 5"]}],
-          "as": "first",
+          "display": "START /bin/sleep 5 AS first",
           "at": {"file": "app.wap", "line": 3, "column": 1}
-        },
-        {
-          "keyword": "RUN",
-          "alive": [{"process": "first", "at": {"file": "app.wap", "line": 3, "column": 1}}],
-          "at": {"file": "app.wap", "line": 4, "column": 1}
-        },
-        {
-          "keyword": "START",
-          "arguments": [{"command": ["/bin/sleep 5"]}],
-          "as": null,
-          "at": {"file": "app.wap", "line": 5, "column": 1}
-        },
-        {
-          "keyword": "RUN",
-          "alive": [
-            {"process": null, "at": {"file": "app.wap", "line": 5, "column": 1}},
-            {"process": "first", "at": {"file": "app.wap", "line": 3, "column": 1}}
-          ],
-          "at": {"file": "app.wap", "line": 6, "column": 1}
-        },
-        {"keyword": "STOP", "at": {"file": "app.wap", "line": 7, "column": 1}},
-        {
-          "keyword": "RUN",
-          "alive": [{"process": null, "at": {"file": "app.wap", "line": 5, "column": 1}}],
-          "at": {"file": "app.wap", "line": 8, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
+    },
+    {
+      "id": 5,
+      "instruction": "START",
+      "content": [{"display": "START /bin/sleep 5", "at": {"file": "app.wap", "line": 5, "column": 1}}]
+    },
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {
+      "id": 7,
+      "instruction": "STOP",
+      "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+    },
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 8, "column": 1}}]
+    },
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

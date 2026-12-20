@@ -1,22 +1,20 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "values": ["https://example.com/p.zip", "Resources/"]},
+    {"run": 3, "statement": 3}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
         {
-          "keyword": "ADD",
-          "options": [
-            {
-              "name": "checksum",
-              "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-            },
-            {"name": "mirror", "value": "https://b.example.org/p.zip"},
-            {"name": "mirror", "value": "https://a.example.net/p.zip"}
-          ],
-          "arguments": ["https://example.com/p.zip", "Resources/"]
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "display": "ADD --checksum=sha256:1111111111111111111111111111111111111111111111111111111111111111 --mirror=https://b.example.org/p.zip --mirror=https://a.example.net/p.zip \\\n    https://example.com/p.zip Resources/"
+        }
       ]
-    }
+    },
+    {"id": 3, "instruction": "LAUNCH"}
   ]
 }

@@ -1,23 +1,26 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 3, "values": ["taffy-sort"]},
+    {"run": 5, "statement": 3, "values": ["widescreen"]},
+    {"run": 6, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "INPUT"},
+    {"id": 2, "instruction": "APP"},
     {
-      "name": null,
-      "statements": [
-        {"keyword": "INPUT", "when": "planned"},
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "FOR", "when": "planned"},
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
         {
-          "keyword": "RUN",
-          "arguments": [{"command": ["./patch.sh \"", {"read": "taffy-sort", "quoted": "double"}, "\""]}],
+          "display": "RUN ./patch.sh \"${const.patch}\"",
           "at": {"file": "app.wap", "line": 4, "column": 3}
-        },
-        {
-          "keyword": "RUN",
-          "arguments": [{"command": ["./patch.sh \"", {"read": "widescreen", "quoted": "double"}, "\""]}],
-          "at": {"file": "app.wap", "line": 4, "column": 3}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+        }
       ]
-    }
+    },
+    {"id": 4, "instruction": "FOR"},
+    {"id": 5, "instruction": "LAUNCH"}
   ]
 }

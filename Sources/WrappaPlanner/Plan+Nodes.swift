@@ -29,7 +29,7 @@ extension PlannedStatement {
   }
 
   /// `at`, with `via`, the custom instructions it was expanded from
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A launch's nodes").
   var atJSON: JSONValue {
     var json = at.json.objectValue ?? [:]
     json["via"] = .array(via.map(JSONValue.string))
@@ -38,7 +38,7 @@ extension PlannedStatement {
 
   /// A node in the generic shape every line has; a block's nodes as `body`, or its
   /// `branches` in its place; a loop's `condition`, or `name` and `list`; what follows `=`
-  /// as `value` (docs/building/planning.md § "Its schema").
+  /// as `value` (docs/building/planning.md § "A launch's nodes").
   var json: JSONValue {
     if let execute { return executeJSON(execute) }
     var json: [String: JSONValue] = [
@@ -68,13 +68,9 @@ extension PlannedStatement {
     if let handler { json["handler"] = handler.json }
     if let codeSteps { json["statements"] = .array(codeSteps.map(\.json)) }
     if let written { json["written"] = .string(written) }
-    // One worked out while planning says so, with what it came to: a command runner's
-    // PARAM among its statements, with what it was given (docs/building/planning.md
-    // § "Its schema").
-    if when == .planned {
-      json["when"] = .string(when.rawValue)
-      json["result"] = result ?? .null
-    }
+    // docs/building/planning.md § "A launch's nodes" - result is on a node in a build that
+    // was given a value: a command runner's PARAM in a step's handled-by.
+    if when == .planned, keyword == "PARAM" { json["result"] = result ?? .null }
     if keyed {
       json["key"] = key.map(JSONValue.string) ?? .null
     } else if keyWorkedOutWhenBuilt {
@@ -85,20 +81,10 @@ extension PlannedStatement {
     if let schema { json["schema"] = schema }
     for (field, value) in launchFields { json[field] = value }
     if let searchPath { json["search-path"] = .array(searchPath.map(JSONValue.string)) }
-    if let alive {
-      json["alive"] = .array(
-        alive.map { entry in
-          var at = entry.at.json.objectValue ?? [:]
-          at["via"] = .array(entry.via.map(JSONValue.string))
-          return [
-            entry.kind.rawValue: entry.name.map(JSONValue.string) ?? .null, "at": .object(at),
-          ]
-        })
-    }
     return .object(json)
   }
 
-  /// An execute step's JSON (docs/building/planning.md § "Its schema"): its input, label,
+  /// An execute step's JSON (docs/building/planning.md § "A launch's nodes"): its input, label,
   /// needs, calls, whether it's the process, `ready`, `stop`, its unknowns, its key (null
   /// when it's worked out when built, and always in a launch) and where it is.
   private func executeJSON(_ execute: PlannedExecute) -> JSONValue {
@@ -134,7 +120,7 @@ extension PlannedStatement {
   /// - docs/extensions/extension-points.md § "Which one is used"
   /// - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - a command a runner
   ///   rewrote or runs shows which.
-  private func handlingLines(indent inner: String) -> [String] {
+  func handlingLines(indent inner: String) -> [String] {
     var lines = rewrittenBy.map { inner + "# rewritten by \($0)" }
     for handling in handledBy {
       let what =
@@ -149,11 +135,14 @@ extension PlannedStatement {
       lines.append(inner + "# \(what) by \(handling.by)")
       if [.commandRunner, .editor, .mountType].contains(handling.point) {
         for step in handling.allSteps {
-          // A runner's PARAM as written, with what it was given.
-          let written =
-            step.when == .planned && step.body == nil && step.arguments.isEmpty
-            ? [inner + "  " + step.plannedText] : step.lines(indent: inner + "  ")
-          lines += written.map { Self.marked($0, indent: inner + "  ") }
+          // A runner's PARAM as written, with what the RUN gave it under it, as an INPUT's
+          // value is (docs/cli.md § "wrappa plan").
+          if step.when == .planned, step.keyword == "PARAM" {
+            lines.append(inner + "  › " + (step.written ?? step.keyword))
+            lines.append(inner + "    # is " + (step.result ?? .null).jsonText)
+            continue
+          }
+          lines += step.lines(indent: inner + "  ").map { Self.marked($0, indent: inner + "  ") }
         }
       }
     }
@@ -234,12 +223,23 @@ extension PlannedStatement {
   /// when it's written as one), then its
   /// installation and its interpreter, where it has them.
   static func programText(_ program: ResolvedProgram) -> String {
-    var text = program.name == program.path ? program.path : "\(program.name) \(program.path)"
-    if let installation = program.installation { text += ", installation \(installation)" }
-    switch program.interpreter {
-    case .none: break
-    case .decidedWhenBuilt: text += ", interpreter decided when built"
-    case .program(let interpreter): text += ", interpreter (" + programText(interpreter) + ")"
+    programText(program.json)
+  }
+
+  /// A program as its JSON in a plan gives it (docs/building/planning.md § "A step's run" -
+  /// programs), as `wrappa plan` shows it.
+  static func programText(_ program: JSONValue) -> String {
+    let name = program["name"]?.stringValue ?? ""
+    let path = program["path"]?.stringValue ?? ""
+    var text = name == path ? path : "\(name) \(path)"
+    if let installation = program["installation"]?.stringValue {
+      text += ", installation \(installation)"
+    }
+    switch program["interpreter"] {
+    case .string(let decided)?: text += ", interpreter \(decided)"
+    case .object(let interpreter)?:
+      text += ", interpreter (" + programText(.object(interpreter)) + ")"
+    default: break
     }
     return text
   }
@@ -289,7 +289,7 @@ extension PlannedStatement {
   }
 
   /// An expression known when reached, as it would be written
-  /// (docs/building/planning.md § "Its schema" - the expression table).
+  /// (docs/building/planning.md § "A launch's nodes" - the expression table).
   static func expressionText(_ expression: JSONValue) -> String {
     if let name = expression["read"]?.stringValue { return name }
     if let value = expression["value"] { return value.jsonText }

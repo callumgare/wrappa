@@ -1,14 +1,31 @@
 {
-  "stages": [
-    {
-      "name": null,
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
-        {"keyword": "START", "as": "server", "at": {"file": "app.wap", "line": 2, "column": 1}},
-        {"keyword": "IF", "when": "planned"},
-        {"keyword": "STOP", "at": {"file": "app.wap", "line": 6, "column": 1}},
-        {"keyword": "LAUNCH", "when": "planned"}
-      ]
-    }
-  ]
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 4},
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 6}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "APP"},
+      {
+        "id": 2,
+        "instruction": "START",
+        "content": [
+          {
+            "display": "START /bin/sleep 5 AS server",
+            "at": {"file": "app.wap", "line": 2, "column": 1}
+          }
+        ]
+      },
+      {"id": 4, "instruction": "IF"},
+      {
+        "id": 5,
+        "instruction": "STOP",
+        "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+      },
+      {"id": 6, "instruction": "LAUNCH"}
+    ]
+  }
 }

@@ -1,23 +1,31 @@
 {
-  "stages": [
+  "run-order": [
+    {"run": 1, "statement": 1},
     {
-      "statements": [
-        {"keyword": "APP", "when": "planned"},
+      "run": 2,
+      "statement": 2,
+      "programs": [
         {
-          "keyword": "RUN",
-          "options": [{"name": "uses", "value": "node"}],
-          "arguments": [{"command": ["cd Resources && node build.js"]}],
-          "programs": [
-            {
-              "name": "node",
-              "path": "$CASE_DIR/opt/node-23/bin/node",
-              "installation": "$CASE_DIR/opt/node-23"
-            }
-          ],
-          "at": {"file": "app.wap", "line": 2, "column": 1}
-        },
-        {"keyword": "LAUNCH", "when": "planned"}
+          "name": "node",
+          "path": "$CASE_DIR/opt/node-23/bin/node",
+          "installation": "$CASE_DIR/opt/node-23"
+        }
       ]
-    }
+    },
+    {"run": 3, "statement": 3}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN --uses=node cd Resources && node build.js",
+          "at": {"file": "app.wap", "line": 2, "column": 1}
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
   ]
 }

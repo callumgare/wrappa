@@ -1,0 +1,8 @@
+APP --default-id=com.example.events
+STAGE game
+  IF ${platform.arch} != "nothing"
+    RUN echo inside
+  END
+  RUN echo after
+END
+LAUNCH /usr/bin/true

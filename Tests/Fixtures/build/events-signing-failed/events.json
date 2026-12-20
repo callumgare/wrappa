@@ -1,0 +1,11 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"},
+    {"kind": "signing-started", "identity": "wrappa fixtures: no such identity"},
+    {"kind": "signing-finished", "outcome": "failed", "duration": {"$not": null},
+     "error": {"code": "signing-failed", "message": {"$matches": "."}, "run": {"$absent": true}, "statement": {"$absent": true}, "at": {"$absent": true}}},
+    {"kind": "build-finished", "outcome": "failed", "steps": {"ran": 1, "restored": 0, "failed": 0, "cancelled": 0},
+     "error": {"code": "signing-failed", "run": {"$absent": true}, "statement": {"$absent": true}, "at": {"$absent": true}}}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "installing-started"}}
+]

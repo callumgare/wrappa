@@ -1,11 +1,11 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - build-started (format wrappa-events/1, target), stage-started and stage-finished, statement-started and statement-finished, signing, installed, build-finished; a step is its number, stage, position, of, keyword and at",
-    "docs/swift-api.md § \"The builder's events\" - a TRIGGER isn't counted among the steps: it has no step events, and its trigger is reported between the events of the steps around it",
+    "docs/swift-api.md § \"The builder's events\" - build-started (format wrappa-events/1, target), statement-reached and statement-ended for each run, a STAGE's bracketing its body's, signing, installing, build-finished",
+    "docs/swift-api.md § \"Runs reached and ended\" - one with ends: false has nothing to run, and nothing follows it; docs/swift-api.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it, before the line after it",
     "docs/swift-api.md § \"Building\" - the events are the builder's, in one stream, in order"
   ],
-  "about": "A build of a stage FROM another reports each stage and step in order, the steps numbered across the build and positioned in their stage, TRIGGERs not counted, each trigger with its data where the run order reaches it, then signing, installing and the build's end.",
+  "about": "A build of a stage FROM another reports each stage's run and each step's in order, a stage's bracketing its steps', each TRIGGER reached with nothing to end and its trigger with its data where the run order reaches it, then signing, installing and the build's end.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }
