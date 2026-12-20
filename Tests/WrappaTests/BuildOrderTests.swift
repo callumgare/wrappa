@@ -43,12 +43,17 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
     _ = try await build(flow, events: events)
     let plan = try #require(try await flow.plan().plan)
     let steps = plan.stepsByRun
-    // docs/swift-api.md § "Runs reached and ended" - each run reached in the order the
-    // build reaches it.
-    let started = events.all.filter { $0.kind == .statementReached }.compactMap { event in
+    // docs/building/planning.md § "The run order" - a stage another needs partway
+    // through runs in the step that needs it, the step's run numbered before the stage's:
+    // so the ADD is reached, then the stage's step, which ends before the ADD does.
+    let reached = events.all.filter { $0.kind == .statementReached }.compactMap { event in
       event.run.flatMap { steps[$0] }.flatMap { $0.isStep ? $0 : nil }
     }
-    #expect(started.map(\.at.line) == [2, 6, 3, 4])
+    #expect(reached.map(\.at.line) == [2, 3, 6, 4])
+    let ended = events.all.filter { $0.kind == .statementEnded }.compactMap { event in
+      event.run.flatMap { steps[$0] }.flatMap { $0.isStep ? $0 : nil }
+    }
+    #expect(ended.map(\.at.line) == [2, 6, 3, 4])
     #expect(plan.runOrder.map(\.step.at.line) == [2, 6, 3, 4])
   }
 }

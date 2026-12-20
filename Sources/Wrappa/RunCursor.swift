@@ -229,8 +229,8 @@ final class RunCursor: @unchecked Sendable {
   }
 
   /// Ends every run open, innermost first, as the build fails or is cancelled: `failed`
-  /// or `cancelled`, with no error of their own (docs/swift-api.md § "Every start has its
-  /// finish").
+  /// or `cancelled`, with no error of their own.
+  /// docs/swift-api.md § "Every start has its finish"
   func endAll(_ outcome: String) {
     lock.lock()
     defer { lock.unlock() }

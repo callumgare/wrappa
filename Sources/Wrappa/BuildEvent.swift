@@ -25,8 +25,9 @@ public struct BuildEvent: Sendable {
   }
 
   /// The run it's about, by its id in the plan's run order, for an event about one: where
-  /// a reader looks up its statement and values (docs/swift-api.md § "The builder's
-  /// events"). Nil for an event about no run, and for a trigger nothing was running for.
+  /// a reader looks up its statement and values. Nil for an event about no run, and for a
+  /// trigger nothing was running for.
+  /// docs/swift-api.md § "The builder's events"
   public var run: Int? { fields["run"]?.intValue }
 
   /// The signal triggered, for a `signal-triggered`: its name as the target's `.wap` file

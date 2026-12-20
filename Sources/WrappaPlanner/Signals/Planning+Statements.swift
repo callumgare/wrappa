@@ -54,8 +54,8 @@ extension Planning {
       } else {
         run = recordRun(at: param.syntax.location, result: nil)
       }
-      // The builder reaches its run where it's noted (docs/swift-api.md § "Runs reached
-      // and ended").
+      // The builder reaches its run where it's noted.
+      // docs/swift-api.md § "Runs reached and ended"
       if let noted, case .statement(var statement) = signals.pending[noted] {
         statement.run = run
         signals.pending[noted] = .statement(statement)
