@@ -164,7 +164,7 @@ there's nothing):
 ```json
 {
   "format": "wrappa-plan/1",
-  "wrappa": "<the revision that planned it>",
+  "wrappa": "<the version of wrappa that planned it>",
   "target": "game",
   "app": {
     "id": "com.example.beneath-a-steel-sky", "name": "Beneath a Steel Sky", "icon": "Resources/beneath-a-steel-sky.icns",
@@ -676,7 +676,7 @@ fields ([A step's run](#a-steps-run)):
 ```json
 {
   "format": "wrappa-plan/1",
-  "wrappa": "3f9ac21e",
+  "wrappa": "0.4.0",
   "target": "game",
   "app": {
     "id": "com.example.beneath-a-steel-sky",

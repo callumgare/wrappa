@@ -350,7 +350,7 @@ it as `statement-reached`'s `cache-miss-reason`
 | `changed` | An earlier build ran another key after the same key before it: the step, or something it reads, changed | A row for each input that differs: `(Changed: icon.icns)`, `(Changed: const.scummvm-version, "2026.4.0" → "2026.5.0")`, `(Changed: its text, "RUN make" → "RUN make install")` |
 | `new` | No earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a [different step](#a-different-step) | `(New: no earlier build had a step here)` |
 | `pruned` | The step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer | `(Unchanged, but its layer was pruned)` |
-| `from`, with `stage` or `folder` | A [stage](../glossary.md#stage)'s first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` (`FROM <path>`) holds something else | `(Built FROM scummvm, which changed)`, `(Built FROM ../base, which changed)` |
+| `from`, with `stage` or `folder` | A [stage](../glossary.md#stage)'s first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` (`FROM <path>`) holds something else | `(Built FROM scummvm, which changed)`, `(Built FROM ~/base, which changed)` |
 | `always` | The step can never be restored: it writes a [session store](../wrapp/stores.md#where-each-lives) (`session-store`), or what it downloads is only known when it's built (`known-when-built`) | `(Runs on every build: it writes a session store)`, `(Runs on every build: what it downloads is only known when built)` |
 
 **Good to know**

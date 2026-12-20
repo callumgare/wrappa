@@ -717,7 +717,8 @@ such as a `LAUNCH`'s, though the build doesn't run it.
 | `cancelled`, yellow | The step running when the build was cancelled |
 
 A statement worked out while planning has none. A block's status is on its
-`END`, and its time includes keeping and restoring its layers. A step's
+`END`, and its time includes keeping its layers, and restoring those found
+partway through it (a stage's own layer is restored before it). A step's
 time is its run alone ([Layers in the table](#layers-in-the-table)). A time
 under a minute has one decimal (`0.0s` to `59.9s`); then it's minutes and
 seconds (`1m 2s`), and from an hour, hours and minutes (`1h 2m`). A block
@@ -867,7 +868,7 @@ download cache: a step after it ran because it did.
 
 | Label | When |
 | --- | --- |
-| `(Changed: icon.icns)`, `(Changed: const.scummvm-version, "2026.4.0" → "2026.5.0")`, `(Changed: its --checksum, …)` | What it reads differs from the last build's, a row for each input that differs, named as [building/layers.md](building/layers.md) names it |
+| `(Changed: icon.icns)`, `(Changed: const.scummvm-version, "2026.4.0" → "2026.5.0")`, `(Changed: its text, "RUN make" → "RUN make install")` | What it reads differs from the last build's, a row for each input that differs, named as [building/layers.md](building/layers.md) names it |
 | `(New: no earlier build had a step here)` | No earlier build had this step after the step before it |
 | `(Unchanged, but its layer was pruned)` | Nothing changed, but the layer it would restore is gone |
 | `(Built FROM scummvm, which changed)` | It's the first step of its stage that ran, because the stage it's built `FROM` changed |
@@ -1019,8 +1020,9 @@ When the locale's character set isn't UTF-8, the table is drawn in ASCII:
 **A failure is said where it happened, and nothing is printed after the
 footer.**
 
-- **A step that fails** is shown in full at any detail level: its rows, why
-  it ran, and its output, capped with what went wrong, in red and never
+- **A step that fails** is shown in full at any detail level, except in
+  `plain` once it has written a line ([The table as a log](#the-table-as-a-log)):
+  its rows, why it ran, and its output, capped with what went wrong, in red and never
   shortened: `╰─ Exited with status 1`,
   `╰─ Couldn't download: the connection was lost after 25.9 MB`. A failure
   that has a [check id](#check-ids) has it after the message,
@@ -1060,8 +1062,9 @@ redraws one, so a CI log or a file holds the table as it was built:
 
 - **A step's rows are written when it ends**, with its status, or at its
   first line of output, with no status, its time then on its cap:
-  `1.4s │ ╰─`. A block's first row is written when it's reached, its body
-  after it.
+  `1.4s │ ╰─`. A step that fails after writing a line keeps the rows
+  written then, so in compact it stays one row, not drawn as full draws it.
+  A block's first row is written when it's reached, its body after it.
 - **A step's output and triggers are written as they arrive**, and never
   removed, so a CI log shows a step that hangs. Only a run of one signal's
   triggers is held back, and written once it ends.

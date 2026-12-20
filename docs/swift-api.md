@@ -399,7 +399,8 @@ its JSON Schema,
   ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
   Keeping its layer is reported apart (`layer-keeping-*`, on the step's
   run), and counts toward its block's `duration`, as restoring a layer
-  does. A layer that can't be kept as the step ends, as a process is alive
+  found partway through the block does (a stage's layer is restored before
+  its `STAGE` is reached, so not in its `duration`). A layer that can't be kept as the step ends, as a process is alive
   or a mount in place ([building/layers.md](building/layers.md)), is kept
   once nothing is, with `after` naming the step. It's reported on the run
   at whose end that is: the `STOP`, `WAIT` or `UNMOUNT`, after its
@@ -597,20 +598,21 @@ left out here after the first.
 
 **A statement with nothing to run, the restore, and a step run again with
 its key unchanged.** Stage `scummvm`'s layer, kept after run 14 at its end
-as `game` is built `FROM` it, is restored as the build reaches that step.
+as `game` is built `FROM` it, is restored as the build reaches that stage,
+before any of the runs it restores is reached.
 Run 16, an `ADD`, which keeps no layer, runs again, with no reason, its
 download from the download cache:
 
 ```jsonl
 {"kind": "statement-reached", "run": 10, "ends": false, "unchanged": true}
-{"kind": "statement-reached", "run": 11, "ends": true, "unchanged": true}
 {"kind": "layer-restoring-started", "run": 14}
 {"kind": "layer-restoring-finished", "run": 14, "outcome": "succeeded", "duration": 0.41}
+{"kind": "statement-reached", "run": 11, "ends": true, "unchanged": true}
 {"kind": "statement-reached", "run": 12, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 13, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 14, "ends": true, "unchanged": true}
 {"kind": "statement-ended", "run": 14, "outcome": "restored", "duration": 0}
-{"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0.412}
+{"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0.002}
 {"kind": "statement-reached", "run": 15, "ends": true, "unchanged": true}
 {"kind": "statement-reached", "run": 16, "ends": true, "unchanged": false, "handled-by": []}
 {"kind": "download-started", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"}
@@ -662,7 +664,7 @@ first:
 {"kind": "download-started", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"}
 {"kind": "lock-waiting", "run": 16, "lock": {"kind": "download", "key": "sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593"}, "holder": {"pid": 4121, "kind": "build", "app": "com.example.beneath-a-steel-sky", "since": "2026-12-19T10:41:12+11:00"}}
 {"kind": "lock-taken", "run": 16, "lock": {"kind": "download", "key": "sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593"}}
-{"kind": "download-finished", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip", "outcome": "succeeded", "size": 124151398, "duration": 0.0, "from-cache": true, "unpacked": 3.02}
+{"kind": "download-finished", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip", "outcome": "succeeded", "size": 41600000, "duration": 2.5, "from-cache": true, "unpacked": 3.02}
 ```
 
 **A store's lock, given up** when the build is cancelled, were `fc-cache`
@@ -719,7 +721,7 @@ layer holding run 38's result is kept once the server is stopped:
 **A planning failure**: no plan, and every problem, each placed.
 
 ```json
-{"kind": "build-finished", "outcome": "failed", "duration": 0.21, "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"code": "problems", "message": "app.wap has 1 problem", "problems": [{"check": "path-not-allowed", "severity": "error", "at": {"file": "app.wap", "line": 37, "column": 9}, "message": "/Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it"}]}}
+{"kind": "build-finished", "outcome": "failed", "duration": 0.21, "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"code": "problems", "message": "app.wap:37:5: /Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input", "problems": [{"check": "path-not-allowed", "severity": "error", "at": {"file": "app.wap", "line": 37, "column": 5}, "message": "/Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input"}]}}
 ```
 
 ## Staging
