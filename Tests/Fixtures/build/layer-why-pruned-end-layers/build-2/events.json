@@ -1,0 +1,9 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 3, "unchanged": false, "cache-miss-reason": {"kind": "pruned"}},
+    {"kind": "statement-reached", "run": 4, "unchanged": false, "cache-miss-reason": {"$absent": true}},
+    {"kind": "statement-reached", "run": 6, "unchanged": false, "cache-miss-reason": {"kind": "pruned"}},
+    {"kind": "layer-keeping-started", "run": 5},
+    {"kind": "statement-reached", "run": 9, "unchanged": false, "cache-miss-reason": {"kind": "pruned"}}
+  ]}
+]

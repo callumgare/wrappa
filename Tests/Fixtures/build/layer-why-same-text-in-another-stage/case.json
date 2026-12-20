@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"A different step\" - its planned text is that of a step after it in its stage: a step was inserted before it"
+  ],
+  "about": "Built twice, the second with the assets stage's RUN changed. Its record's text is that of a step in the game stage, later in the run order, but not after it in its own stage: it says changed, with its texts, never new.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
+  "builds": [
+    {},
+    {"before": {"copy": {"app.wap": "app-changed.wap"}}}
+  ]
+}

@@ -35,7 +35,13 @@ extension Builder {
     }
     guard let before = stageKeys.key(before: position.position) else { return }
     guard let key, let inputs else {
-      if earlier.comparable {
+      // A key that reads a stage not built yet, whose own key is known only once it's
+      // built: that stage's step has the reason.
+      let readsUnknown = planned.stagesNeeded.contains { name in
+        plan.stages.firstIndex { $0.name == name }.map { built.keys.stages[$0]?.last == nil }
+          ?? false
+      }
+      if earlier.comparable, !readsUnknown {
         built.missReasons[run] = ["kind": "always", "reason": "known-when-built"]
       }
       return
@@ -66,13 +72,12 @@ extension Builder {
     if record["key"]?.stringValue == key {
       // docs/building/layers.md § "The record of the step after each key" - it ran though
       // unchanged: pruned when a layer is kept after it and the cache holds none.
-      // The build's end steps keep no layer of their own: only the end layer.
-      guard position.stage < plan.stages.count else { return nil }
-      let keeps = StageLayout(plan.stages[position.stage].steps).keepAfter
-      return position.position < keeps.count && keeps[position.position] && !store.has(key)
-        ? ["kind": "pruned"] : nil
+      let kept = layersKept(after: position, key: key, built: built)
+      return kept.contains { !store.has($0) } ? ["kind": "pruned"] : nil
     }
-    if isDifferentStep(record, planned, run: run, nodes: earlier.places.nodeRuns) {
+    if isDifferentStep(
+      record, planned, run: run, steps: earlier.places.stepRuns[position.stage] ?? [])
+    {
       return ["kind": "new"]
     }
     if let old = record["inputs"] {
@@ -84,6 +89,33 @@ extension Builder {
           + "changed", build: buildID)
     }
     return ["kind": "changed", "differs": .array(differs(record, inputs, planned, run: run))]
+  }
+
+  /// The keys of the layers kept after a step: its own, where one's kept after it; its
+  /// stage's end layer, after its stage's last step, where another stage reads it or one is
+  /// owed; and the build's end layer, after the last end step, or the target's last step
+  /// with none (docs/building/layers.md § "Build layers").
+  private func layersKept(
+    after position: (stage: Int, position: Int), key: String, built: BuiltStages
+  ) -> [String] {
+    guard let stageKeys = built.keys.stages[position.stage] else { return [] }
+    var kept: [String] = []
+    let isLast = stageKeys.nodes.lastIndex(where: \.isStep) == position.position
+    if position.stage < plan.stages.count {
+      let layout = StageLayout(plan.stages[position.stage].steps)
+      if position.position < layout.keepAfter.count, layout.keepAfter[position.position] {
+        kept.append(key)
+      }
+      if isLast, built.readByOthers.contains(position.stage) || layout.owedAtEnd {
+        kept.append(layout.aliveAtEnd ? LayerKey.stageEnd(key) : key)
+      }
+    }
+    let endsBuild =
+      position.stage == plan.stages.count
+      || (position.stage == plan.stages.count - 1
+        && !plan.buildEnd.flatMap(\.executed).contains(where: \.isStep))
+    if isLast, endsBuild { kept.append(LayerKey.buildEnd(key)) }
+    return kept
   }
 
   /// Why a step ran with no record after the key before it: new when an earlier build
@@ -151,19 +183,18 @@ extension Builder {
   }
 
   /// Whether the record after the key before a step is of a different step: another
-  /// instruction, or the planned text of a step later in the run order, one inserted
+  /// instruction, or the planned text of a step after it in its stage, one inserted
   /// before it (docs/building/layers.md § "A different step").
   private func isDifferentStep(
-    _ record: JSONValue, _ planned: PlannedStatement, run: Int, nodes: Set<Int>
+    _ record: JSONValue, _ planned: PlannedStatement, run: Int, steps: [Int]
   ) -> Bool {
     if let instruction = record["instruction"]?.stringValue, instruction != planned.keyword {
       return true
     }
     guard let text = record["text"]?.stringValue else { return false }
-    for later in plan.runs where later.run > run && nodes.contains(later.run) {
-      if plan.plannedText(of: later) == text { return true }
+    return steps.contains { later in
+      later > run && plan.run(later).flatMap { plan.plannedText(of: $0) } == text
     }
-    return false
   }
 
   /// Each input of a step's key that differs from its record's, as `differs` gives it: the

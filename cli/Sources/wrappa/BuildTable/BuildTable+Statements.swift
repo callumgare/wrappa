@@ -71,6 +71,9 @@ extension BuildTable {
       state.firstRow = rowCount
       runs[id] = state
       blockHead(id, statement, run, state)
+      if let text = restoredLater.removeValue(forKey: id) {
+        append([bodyLabelRow(text, depth: state.depth + 1, muted: false)])
+      }
     } else if ends {
       running.append(id)
     } else {

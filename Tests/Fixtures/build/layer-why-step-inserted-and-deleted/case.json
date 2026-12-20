@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/building/layers.md § \"A different step\" - the step is new, never changed with its text, when the record's step is a different one: its instruction isn't the step's; or its planned text is that of a step later in the run order",
+    "docs/building/layers.md § \"A different step\" - the step is new, never changed with its text, when the record's step is a different one: its instruction isn't the step's; or its planned text is that of a step after it in its stage",
     "docs/building/layers.md § \"Why a step ran\" - a comment or a blank line added above a step changes nothing: the reason is found by the key before the step, never by its place in the file"
   ],
-  "about": "Built four times. Second: a step inserted before RUN echo one, which finds the record of a different step (its text is later in the run order), so it's new, and the step after it has no reason. Third: a comment added above RUN echo one, and its text changed: it says changed, never new. Fourth: that RUN deleted, so the ADD finds that RUN's record, a different instruction, and is new.",
+  "about": "Built four times. Second: a step inserted before RUN echo one, which finds the record of a different step (its text is that of a step after it), so it's new, and the step after it has no reason. Third: a comment added above RUN echo one, and its text changed: it says changed, never new. Fourth: that RUN deleted, so the ADD finds that RUN's record, a different instruction, and is new.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

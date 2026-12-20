@@ -106,3 +106,31 @@ struct Timed {
     events.send(finished, fields)
   }
 }
+
+// A tree checked before it's cloned or becomes the app.
+extension Builder {
+  /// A special file (a FIFO, a socket, a device) left in a tree fails the build where the
+  /// tree is cloned, or becomes the app, naming the stage and the file: nothing can copy
+  /// one, and an app can't hold one.
+  static func checkSpecialFiles(in tree: URL, stage: String) throws {
+    let keys: [URLResourceKey] = [.fileResourceTypeKey]
+    let special: Set<URLFileResourceType> = [.namedPipe, .socket, .characterSpecial, .blockSpecial]
+    guard
+      let enumerator = FileManager.default.enumerator(at: tree, includingPropertiesForKeys: keys)
+    else { return }
+    let base = Access.realPath(tree).path(percentEncoded: false)
+    for case let url as URL in enumerator {
+      guard let type = try? url.resourceValues(forKeys: Set(keys)).fileResourceType,
+        special.contains(type)
+      else { continue }
+      let path = Access.realPath(url).path(percentEncoded: false)
+      let relative = String(path.hasPrefix(base) ? path.dropFirst(base.count) : Substring(path))
+        .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+      let named = stage.isEmpty ? "the build's tree" : "the stage \(stage)'s tree"
+      throw WrappaError(
+        code: .specialFile,
+        summary: "\(named) holds \(relative), a special file (a FIFO, socket or device), which "
+          + "a tree can't keep: remove it in the step that made it", path: relative)
+    }
+  }
+}

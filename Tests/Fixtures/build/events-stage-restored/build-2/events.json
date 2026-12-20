@@ -1,8 +1,8 @@
 [
   {"$inOrder": [
-    {"kind": "statement-reached", "run": 3, "ends": true},
     {"kind": "layer-restoring-started", "run": 5},
     {"kind": "layer-restoring-finished", "run": 5, "outcome": "succeeded", "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "statement-reached", "run": 3, "ends": true},
     {"kind": "statement-reached", "run": 4, "ends": true, "unchanged": true},
     {"kind": "statement-ended", "run": 4, "outcome": "restored", "duration": 0, "handled-by": {"$absent": true}},
     {"kind": "statement-reached", "run": 5, "ends": true, "unchanged": true},

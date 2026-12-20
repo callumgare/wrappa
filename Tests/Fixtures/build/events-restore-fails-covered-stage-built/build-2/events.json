@@ -1,21 +1,19 @@
 [
   {"$inOrder": [
-    {"kind": "statement-reached", "run": 2, "ends": true},
-    {"kind": "statement-reached", "run": 3, "ends": true},
-    {"kind": "statement-ended", "run": 3, "outcome": "restored"},
-    {"kind": "statement-ended", "run": 2, "outcome": "restored"},
-    {"kind": "statement-reached", "run": 4, "ends": true},
     {"kind": "layer-restoring-started", "run": 6},
     {"kind": "layer-restoring-finished", "run": 6, "outcome": "failed"},
     {"kind": "warning", "message": {"$matches": "couldn't be restored, so its steps run instead"}},
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "statement-reached", "run": 3, "ends": true, "unchanged": false},
+    {"kind": "statement-ended", "run": 3, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"},
+    {"kind": "statement-reached", "run": 4, "ends": true},
     {"kind": "statement-reached", "run": 5, "ends": true, "unchanged": false},
     {"kind": "statement-ended", "run": 5, "outcome": "ran"},
     {"kind": "statement-reached", "run": 6, "ends": true},
     {"kind": "statement-ended", "run": 6, "outcome": "ran"},
     {"kind": "statement-ended", "run": 4, "outcome": "ran"},
-    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 2, "restored": 1, "failed": 0, "cancelled": 0}}
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 3, "restored": 0, "failed": 0, "cancelled": 0}}
   ]},
-  {"$inOrder": [{"kind": "statement-reached", "run": 2}], "$only": {"kind": "statement-reached", "run": 2}},
-  {"$inOrder": [{"kind": "statement-reached", "run": 3}], "$only": {"kind": "statement-reached", "run": 3}},
-  {"$inOrder": [], "$only": {"kind": "output"}}
+  {"$inOrder": [], "$only": {"kind": "statement-ended", "outcome": "restored"}}
 ]

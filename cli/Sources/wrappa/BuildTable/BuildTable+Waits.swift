@@ -108,8 +108,8 @@ extension BuildTable {
     runs[id] = state
   }
 
-  /// A layer restored: it comes as the build reaches the first step its layer covers, perhaps
-  /// before the step whose layer it is, so it hangs from its stage's row.
+  /// A layer restored: it comes before anything it covers is reached, its stage's row
+  /// perhaps included, so it hangs from its stage's row, once that's drawn.
   /// docs/cli.md § "Layers in the table"
   mutating func restored(
     _ kind: String, _ id: Int, outcome: String, duration: String, at time: Date
@@ -119,10 +119,14 @@ extension BuildTable {
       return
     }
     restoring = nil
-    if isDebug, outcome == "succeeded" {
-      flushPending()
-      append([labelRestored(id, "Restored a layer in \(duration)")])
+    guard isDebug, outcome == "succeeded" else { return }
+    let text = "Restored a layer in \(duration)"
+    if let stage = plan?.stageRun(of: id), runs[stage] == nil {
+      restoredLater[stage] = text
+      return
     }
+    flushPending()
+    append([labelRestored(id, text)])
   }
 
   /// A layer kept after a step, or restored for a stage: a note while it's going on, kept by

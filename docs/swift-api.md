@@ -377,10 +377,11 @@ its JSON Schema,
   and its duration 0. Each step and `MOUNT` a restored layer covers is
   reached and ended so. The restore itself (`layer-restoring-*`) is on the
   run of the step whose layer is restored. It comes as the build reaches
-  the first step of that step's stage the layer covers, before that step's
-  `statement-reached` and those of the statements written just before it,
-  so before every run it restores is reached. Only a layer that's restored
-  makes its runs `restored` and its lasting triggers `replayed`. A restore
+  that step's stage, before the stage it's built `FROM` and the statements
+  written before it, so before every run it restores is reached; one found
+  partway through a stage, as a key is worked out when built, comes before
+  the `statement-reached` of the first step it covers. Only a layer that's
+  restored makes its runs `restored` and its lasting triggers `replayed`. A restore
   that fails ends `failed`, the steps it covered then run instead, and a
   `warning` says the layer couldn't be restored. A stage a restored layer
   covers, which isn't built as nothing still to run reads it
@@ -459,9 +460,9 @@ to. How it's found is in [building/layers.md](building/layers.md).
 Each of `differs` is `{"input", "name"?, "before"?, "after"?}`. `input` is the
 part of the key that differs: `text`, `source`, `store`, `program`, `path`,
 `alive`, `unpacker` or `revision`. `name` is what it is, where there's one
-to give: a path, an input's or store's name, a `${…}`'s expression, an
-option. `before` and `after` are its values where there are values to read
-(text, a `${…}`'s value), never a hash. Each is absent where there's
+to give: a path, an input's or store's name, a `${…}`'s expression.
+`before` and `after` are its values where there are values to read (text,
+a `${…}`'s value), never a hash. Each is absent where there's
 nothing to give.
 
 #### Every start has its finish

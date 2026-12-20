@@ -386,9 +386,8 @@ it as `statement-reached`'s `cache-miss-reason`
   - one with another key: `changed`, with each input that differs (the
     step's text, a source, a store, a program, its `PATH`, what's alive
     beside it, its unpacker, wrappa's revision). A source is named by its
-    path, an input by its name, a store by its name, a value by its
-    expression, and an option by its name; text and values are shown before
-    and after, a hash never;
+    path, an input by its name, a store by its name, and a value by its
+    expression; text and values are shown before and after, a hash never;
   - none, where the key before it is one an earlier build reached (the step
     before it was restored, or ran with its record's key, or the stage is
     built from nothing): `new`;
@@ -410,7 +409,7 @@ when the record's step is a different one:
 
 - its instruction isn't the step's; or
 - its planned text (its `display` with its run's values in place) is that
-  of a step later in the run order: a step was inserted before it.
+  of a step after it in its stage: a step was inserted before it.
 
 A deleted step leaves the step after it finding the deleted one's record:
 the same test says `new` when the two have different instructions, and
@@ -466,7 +465,8 @@ column) isn't in it, so a comment added above it changes nothing.
 ### The record of run keys
 
 - **A build records the run key of every statement worked out while
-  planning that it reaches**, with when it last reached it. A statement is
+  planning that it reaches**, with when it last reached it, as it ends, so
+  two builds of a file at once never count each other's. A statement is
   unchanged when its run key is in the record and every step before it in
   its chain was restored.
 - **The record is kept beside the layer cache**, and pruned with it: a run

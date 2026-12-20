@@ -281,6 +281,8 @@ package struct LayerStore: Sendable {
     }
     try? AppTree.removeTree(root.appending(path: "runs"))
     try? AppTree.removeTree(root.appending(path: "steps"))
+    // An older cache's records of the step after each key.
+    try? AppTree.removeTree(root.appending(path: "slots"))
     removeLeftovers(olderThan: nil, now: Date())
     removeFreeLocks()
     return busy

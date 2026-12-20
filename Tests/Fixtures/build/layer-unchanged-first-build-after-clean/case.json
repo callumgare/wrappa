@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"The record of run keys\" - wrappa clean layers removes every one",
+    "docs/building/layers.md § \"Why a step ran\" - no reason is given in the first build of a .wap file and target, which has nothing to compare with"
+  ],
+  "about": "Built twice, every layer and record removed before the second, as wrappa clean layers does: the second is a first build again, with no statement unchanged and no reason given.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"before": {"layers": "remove-all"}}
+  ]
+}

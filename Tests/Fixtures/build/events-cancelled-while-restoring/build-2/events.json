@@ -1,11 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "statement-reached", "run": 3, "ends": true},
     {"kind": "layer-restoring-started", "run": 5},
     {"kind": "layer-restoring-finished", "run": 5, "outcome": "cancelled", "duration": {"$not": null}, "error": {"$absent": true}},
-    {"kind": "statement-ended", "run": 3, "outcome": "cancelled"},
     {"kind": "build-finished", "outcome": "cancelled", "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"$absent": true}}
   ]},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "run": 3}},
   {"$inOrder": [], "$only": {"kind": "statement-reached", "run": 4}},
   {"$inOrder": [], "$only": {"kind": "statement-reached", "run": 5}},
   {"$inOrder": [], "$only": {"kind": "layer-keeping-started"}}

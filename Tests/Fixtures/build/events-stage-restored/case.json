@@ -1,12 +1,12 @@
 {
   "cites": [
     "docs/swift-api.md § \"Runs reached and ended\" - a restored step has statement-ended too, its outcome restored and its duration 0",
-    "docs/swift-api.md § \"Runs reached and ended\" - the restore itself is on the run of the step whose layer is restored, and comes as the build reaches the first step of that step's stage the layer covers, before that step's statement-reached",
+    "docs/swift-api.md § \"Runs reached and ended\" - the restore itself is on the run of the step whose layer is restored, and comes as the build reaches that step's stage, before the stage it's built FROM and the statements written before it, so before every run it restores is reached",
     "docs/swift-api.md § \"Runs reached and ended\" - a block's outcome is restored when every step in it was restored",
     "docs/swift-api.md § \"Every start has its finish\" - every *-started has its *-finished; its outcome succeeded, failed or cancelled",
     "docs/swift-api.md § \"The builder's events\" - steps counts each step once, by how it ended"
   ],
-  "about": "Built twice with --target game: the first keeps a layer after each RUN, each keep started and finished; the second restores the last RUN's layer before it reaches the stage's first step, then reaches and ends both RUNs restored with duration 0 and no handled-by, then the STAGE restored, with both steps counted restored.",
+  "about": "Built twice with --target game: the first keeps a layer after each RUN, each keep started and finished; the second restores the last RUN's layer before it reaches the stage, then reaches and ends both RUNs restored with duration 0 and no handled-by, then the STAGE restored, with both steps counted restored.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [

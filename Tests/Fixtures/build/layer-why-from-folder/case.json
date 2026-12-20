@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Why a step ran\" - from, with folder: a stage's first step that ran because the folder it's built FROM holds something else"
+  ],
+  "about": "Built twice with --target update, a file in the folder the stage is built FROM changed before the second: its first step runs, saying the folder it's built FROM changed, by its path.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "update"},
+  "builds": [
+    {},
+    {"before": {"write": {"previous/Resources/log.txt": "changed\n"}}}
+  ]
+}

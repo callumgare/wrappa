@@ -13,6 +13,14 @@ extension LayerStore {
     FileManager.default.fileExists(atPath: runFile(key).path(percentEncoded: false))
   }
 
+  /// Every run key an earlier build reached, as the record holds them now.
+  package func reachedRuns() -> Set<String> {
+    let folder = root.appending(path: "runs", directoryHint: .isDirectory)
+    return Set(
+      (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)))
+        ?? [])
+  }
+
   /// Records a run key as reached now: its file made, or its modification time moved on.
   package func noteRun(_ key: String) {
     let path = runFile(key).path(percentEncoded: false)
@@ -38,14 +46,19 @@ extension LayerStore {
     return try? JSONDecoder().decode(JSONValue.self, from: data)
   }
 
-  /// Records the step after a key, replacing the record there.
+  /// Records the step after a key, replacing the record there. A pruner may remove the
+  /// folder, emptied, as it's made: then it's made again, so the record isn't lost.
   package func recordStep(_ build: JSONValue, stage: String?, before: String, _ record: JSONValue) {
     let file = stepFile(build, stage: stage, before: before)
-    try? FileManager.default.createDirectory(
-      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let temporary = file.deletingLastPathComponent().appending(path: ".\(UUID().uuidString)")
-    guard (try? Data(record.jsonText.utf8).write(to: temporary)) != nil else { return }
-    if rename(temporary.path(percentEncoded: false), file.path(percentEncoded: false)) != 0 {
+    let folder = file.deletingLastPathComponent()
+    let data = Data(record.jsonText.utf8)
+    for _ in 0..<3 {
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let temporary = folder.appending(path: ".\(UUID().uuidString)")
+      guard (try? data.write(to: temporary)) != nil else { continue }
+      if rename(temporary.path(percentEncoded: false), file.path(percentEncoded: false)) == 0 {
+        return
+      }
       try? FileManager.default.removeItem(at: temporary)
     }
   }
@@ -91,7 +104,8 @@ extension LayerStore {
       for file in contents(folder) where now.timeIntervalSince(modified(file)) > maxAge {
         try? manager.removeItem(at: file)
       }
-      if contents(folder).isEmpty { try? manager.removeItem(at: folder) }
+      // Only while empty: a record being written in it keeps it.
+      _ = rmdir(folder.path(percentEncoded: false))
     }
   }
 }

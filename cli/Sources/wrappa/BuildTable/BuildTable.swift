@@ -122,6 +122,8 @@ struct BuildTable {
   var cached: (stage: String?, count: Int)?
   var processes: [Int: ProcessState] = [:]
   var restoring: (run: Int, since: Date)?
+  /// debug's notes of layers restored before their stage's row is drawn, by its run.
+  var restoredLater: [Int: String] = [:]
   /// Layers kept after a step whose rows are written already.
   var keeping: [Int: Date] = [:]
   var phase: Phase?

@@ -22,16 +22,26 @@ struct RunPlaces {
   let places: [Int: Place]
   /// The runs of the nodes, which a layer restores.
   let nodeRuns: Set<Int>
+  /// The runs of each stage's steps, in order, by its place in the plan (the build's end
+  /// at `plan.stages.count`): nodes, less `MOUNT`s.
+  let stepRuns: [Int: [Int]]
 
   init(plan: Plan) {
     let endIndex = plan.stages.count
     var nodeRunsOf: [Int: [Int]] = [:]
-    for (index, stage) in plan.stages.enumerated() {
-      nodeRunsOf[index] = stage.steps.flatMap(\.executed).compactMap(\.run)
+    var stepRunsOf: [Int: [Int]] = [:]
+    func note(_ nodes: [PlannedStatement], at index: Int) {
+      nodeRunsOf[index] = nodes.compactMap(\.run)
+      stepRunsOf[index] = nodes.filter(\.isStep).compactMap(\.run)
     }
-    nodeRunsOf[endIndex] = plan.buildEnd.flatMap(\.executed).compactMap(\.run)
+    for (index, stage) in plan.stages.enumerated() {
+      note(stage.steps.flatMap(\.executed), at: index)
+    }
+    note(plan.buildEnd.flatMap(\.executed), at: endIndex)
     let nodeRuns = Set(nodeRunsOf.values.flatMap { $0 })
+    let steps = Set(stepRunsOf.values.flatMap { $0 })
     self.nodeRuns = nodeRuns
+    stepRuns = stepRunsOf
     var stageRuns: [Int: Int] = [:]
     var parent: [Int: Int] = [:]
     for run in plan.runs {
@@ -82,9 +92,11 @@ struct RunPlaces {
         let other = plan.runs[back]
         let otherStage = stages[back]
         let ours = otherStage.map { inChain.contains($0) } ?? true
+        // Back to the last step, as its base is that step's key: past a `MOUNT`, which
+        // isn't worked out while planning, so has no planned form in it.
         if ours {
-          if nodeRuns.contains(other.run) { break }
-          forms.append(other.run)
+          if steps.contains(other.run) { break }
+          if !nodeRuns.contains(other.run) { forms.append(other.run) }
         }
         back -= 1
       }
@@ -111,24 +123,47 @@ final class EarlierBuilds {
   let places: RunPlaces
   /// Whether an earlier build of this file and target recorded a step, to compare with.
   let comparable: Bool
+  /// The run keys earlier builds reached, as the record held them as this build started:
+  /// a build at the same time records its own as it ends, so neither counts the other's.
+  let seenRuns: Set<String>
   /// The stages in which a step has run, rather than being restored.
   var ranIn: Set<Int> = []
   /// Keys an earlier build reached: an empty tree's, a step's restored, a step's that ran
   /// with its record's key, a folder's whose `STAGE` was unchanged.
   var reachedKeys: Set<String> = [LayerKey.emptyTree]
-  /// Run keys this build recorded first, which aren't an earlier build's.
-  private var notedFirst: Set<String> = []
+  /// The run keys this build reached, recorded as it ends.
+  private var reachedRuns: Set<String> = []
   private var forms: [Int: JSONValue] = [:]
   private let runsByID: [Int: PlanRun]
 
-  init(plan: Plan, keys: KeyWorker, store: LayerStore?, build: JSONValue) {
+  /// What's recorded of earlier builds, read off the pool: whether one of this file and
+  /// target recorded a step, and the run keys they reached.
+  static func read(_ store: LayerStore?, build: JSONValue) async -> (Bool, Set<String>) {
+    guard let store else { return (false, []) }
+    return (try? await offThePool { (store.hasStepRecords(build), store.reachedRuns()) })
+      ?? (false, [])
+  }
+
+  init(
+    plan: Plan, keys: KeyWorker, store: LayerStore?, build: JSONValue,
+    read: (comparable: Bool, seen: Set<String>)
+  ) {
     self.plan = plan
     self.keys = keys
     self.store = store
     self.build = build
     places = RunPlaces(plan: plan)
-    comparable = store?.hasStepRecords(build) ?? false
+    comparable = read.comparable
+    seenRuns = read.seen
     runsByID = Dictionary(plan.runs.map { ($0.run, $0) }, uniquingKeysWith: { first, _ in first })
+  }
+
+  /// Records the run keys this build reached, each as reached now, off the pool.
+  func recordReached() async {
+    guard let store, !reachedRuns.isEmpty else { return }
+    let keys = reachedRuns
+    reachedRuns = []
+    _ = try? await offThePool { for key in keys { store.noteRun(key) } }
   }
 
   /// A run's planned form: its text as the plan shows it, its run's values, the branch an
@@ -160,15 +195,13 @@ final class EarlierBuilds {
   }
 
   /// Whether a run that isn't a node is unchanged: its run key an earlier build's, and no
-  /// step before it in its chain run; its run key recorded as reached.
+  /// step before it in its chain run; its run key noted, to record as reached.
   /// docs/building/layers.md § "The record of run keys" - a statement is unchanged when its
   /// run key is in the record and every step before it in its chain was restored
   func unchanged(_ id: Int) -> Bool {
-    guard let store, let place = places.places[id], let key = runKey(id) else { return false }
-    let earlier = store.reachedRun(key) && !notedFirst.contains(key)
-    if !earlier { notedFirst.insert(key) }
-    store.noteRun(key)
-    let unchanged = earlier && !place.chain.contains { ranIn.contains($0) }
+    guard store != nil, let place = places.places[id], let key = runKey(id) else { return false }
+    reachedRuns.insert(key)
+    let unchanged = seenRuns.contains(key) && !place.chain.contains { ranIn.contains($0) }
     // A stage built FROM a folder unchanged since: its fingerprint reached before.
     if unchanged, let stage = place.stage, stage < plan.stages.count,
       runsByID[id]?.stage != nil, case .path? = plan.stages[stage].from,

@@ -14,8 +14,9 @@ struct StageWalk {
   let app: URL
   /// Its `STAGE`'s run; nil for the default build's top level, which has none.
   let run: Int?
-  /// The layer to restore as the build reaches its first node it covers, and the last node
-  /// it covers; -1 for none.
+  /// A deeper layer, found as a key known when built is worked out, to restore as the build
+  /// reaches the first node it covers; and the last node a restored layer covers, -1 for
+  /// none.
   var restoring: LayerLease?
   var restoredThrough: Int
   /// Whether its tree is made: restored, or started from what it's built `FROM`.
@@ -51,9 +52,8 @@ extension Builder {
 
   /// One stage, once, and what it needs first: from the deepest layer it has kept, or
   /// `whole`, the build's end layer, for the target, restoring it all. A stage a restored
-  /// layer covered, reported already, that a restore that failed needs after all is built
-  /// with its events dropped (docs/swift-api.md § "Runs reached and ended" - the steps it
-  /// covered then run instead).
+  /// layer covered, reported restored already, that a step run later needs after all (one
+  /// that adds from it, or the app's icon in it) is built with its events dropped.
   func buildStage(_ index: Int, run: StageRun, built: BuiltStages, whole: LayerLease? = nil)
     async throws
   {
@@ -94,10 +94,12 @@ extension Builder {
     if whole != nil { built.wholeRestored = walk.restoredAll }
   }
 
-  /// A stage as it starts: what it's built `FROM` built first, or, when a layer will be
-  /// restored, reported as restored; then what the run order reaches before it, and its
-  /// `STAGE`'s run. Its tree is made here unless a layer is to be restored, which is
-  /// restored as the build reaches the first node it covers.
+  /// A stage as it starts: the layer it restores, if any, restored first; then what it's
+  /// built `FROM` built, or, when a layer was restored, reported as restored; then what the
+  /// run order reaches before it, and its `STAGE`'s run. Its tree is made here when no
+  /// layer was restored.
+  /// docs/swift-api.md § "Runs reached and ended" - only a layer that's restored makes its
+  /// runs restored and its lasting triggers replayed
   private func openStage(_ index: Int, run: StageRun, built: BuiltStages, whole: LayerLease?)
     async throws -> StageWalk
   {
@@ -109,6 +111,18 @@ extension Builder {
       restore = (layout.nodes.count - 1, whole)
     } else if let found = try restorePoint(index, keys: keys, layout: layout, built: built) {
       restore = found
+    }
+    let folder = run.work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let app = folder.appending(path: run.appName, directoryHint: .isDirectory)
+    // The restore comes before any run it covers is reached, a parent stage's included, so
+    // one that fails leaves them to be built and reported as they run.
+    if let found = restore {
+      let covered = layout.nodes[...found.through]
+      let restoreRun = covered.last(where: \.isStep)?.run ?? covered.last?.run
+      if try await !restoreLayer(found.lease, to: app, built: built, run: restoreRun) {
+        restore = nil
+      }
     }
     // docs/building/planning.md § "The run order" - a stage it's built FROM is run before
     // it.
@@ -125,12 +139,9 @@ extension Builder {
       stage.before, bus: run.bus, built: built, replayed: restore != nil)
     let stageRun = stageRun(stage)
     cursor.reach(through: stageRun)
-    let folder = run.work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let app = folder.appending(path: run.appName, directoryHint: .isDirectory)
     var walk = StageWalk(
       index: index, stage: stage, layout: layout, app: app, run: stageRun,
-      restoring: restore?.lease, restoredThrough: restore?.through ?? -1, started: false,
+      restoring: nil, restoredThrough: restore?.through ?? -1, started: restore != nil,
       deferred: deferred)
     if restore == nil { try await startTree(&walk, run: run, built: built) }
     return walk
@@ -174,6 +185,8 @@ extension Builder {
     if !planned.stagesNeeded.isEmpty {
       await reach(planned.before, bus: run.bus, built: built)
       planned.before = []
+      // Its key worked out in its tree first, so why it ran is found from it.
+      await reachKey(walk, built: built)
       noteWhy(planned, step: step, keys: (walk.index, walk.offset), built: built)
       reachStep(planned, step: step, built: built)
     }
@@ -183,6 +196,8 @@ extension Builder {
       }
       try await buildStage(neededIndex, run: run, built: built)
     }
+    // A key that reads a stage whose own is known only once built is known now.
+    if !planned.stagesNeeded.isEmpty { await reachKey(walk, built: built) }
     // What a restored layer's steps armed is armed where a step runs again.
     await armDeferred(&walk, run: run)
     if planned.stagesNeeded.isEmpty {
@@ -206,14 +221,20 @@ extension Builder {
     walk.offset += 1
   }
 
+  /// A node's key, not known when planned, worked out in the tree it runs in.
+  private func reachKey(_ walk: StageWalk, built: BuiltStages) async {
+    guard built.keys.stages[walk.index]?.inputs[walk.offset] == nil else { return }
+    await built.keys.reach(walk.index, walk.offset, contents: walk.contents)
+  }
+
   /// What a restored layer's steps armed, armed where a step runs again.
   private func armDeferred(_ walk: inout StageWalk, run: StageRun) async {
     for arming in walk.deferred { await run.bus.arm(arming, contents: walk.contents) }
     walk.deferred = []
   }
 
-  /// A node a restored layer covers: reported restored, the layer restored before the
-  /// first it covers is reached. True when it was; false when the restore failed, and the
+  /// A node a restored layer covers: reported restored, a deeper layer restored before the
+  /// first it covers is reached. True when it was; false when that restore failed, and the
   /// steps it covered run instead, this one first, not reached yet, the tree as it was.
   /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed, and
   /// the steps it covered then run instead
@@ -350,31 +371,6 @@ extension Builder {
       try manager.copyItem(at: source, to: contents)
     case nil:
       try manager.createDirectory(at: contents, withIntermediateDirectories: true)
-    }
-  }
-
-  /// A special file (a FIFO, a socket, a device) left in a tree fails the build where the
-  /// tree is cloned, or becomes the app, naming the stage and the file: nothing can copy
-  /// one, and an app can't hold one.
-  static func checkSpecialFiles(in tree: URL, stage: String) throws {
-    let keys: [URLResourceKey] = [.fileResourceTypeKey]
-    let special: Set<URLFileResourceType> = [.namedPipe, .socket, .characterSpecial, .blockSpecial]
-    guard
-      let enumerator = FileManager.default.enumerator(at: tree, includingPropertiesForKeys: keys)
-    else { return }
-    let base = Access.realPath(tree).path(percentEncoded: false)
-    for case let url as URL in enumerator {
-      guard let type = try? url.resourceValues(forKeys: Set(keys)).fileResourceType,
-        special.contains(type)
-      else { continue }
-      let path = Access.realPath(url).path(percentEncoded: false)
-      let relative = String(path.hasPrefix(base) ? path.dropFirst(base.count) : Substring(path))
-        .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-      let named = stage.isEmpty ? "the build's tree" : "the stage \(stage)'s tree"
-      throw WrappaError(
-        code: .specialFile,
-        summary: "\(named) holds \(relative), a special file (a FIFO, socket or device), which "
-          + "a tree can't keep: remove it in the step that made it", path: relative)
     }
   }
 }

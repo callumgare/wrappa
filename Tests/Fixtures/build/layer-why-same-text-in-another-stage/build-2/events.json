@@ -1,0 +1,7 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 6, "unchanged": true},
+    {"kind": "statement-reached", "run": 7, "unchanged": false, "cache-miss-reason": {"kind": "changed", "differs": [{"input": "text", "before": "RUN echo hi > Resources/hi.txt", "after": "RUN echo hi there > Resources/hi.txt"}]}},
+    {"kind": "statement-reached", "run": 8, "unchanged": false, "cache-miss-reason": {"$absent": true}}
+  ]}
+]

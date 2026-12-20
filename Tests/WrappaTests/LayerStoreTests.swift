@@ -198,6 +198,9 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     try keep(store, app, "a")
     store.recordStep(["file": "/a.wap"], stage: nil, before: "k", ["key": "a"])
     store.noteRun("r")
+    // An older cache's records, in a folder of their own.
+    let slots = store.root.appending(path: "slots/a")
+    try FileManager.default.createDirectory(at: slots, withIntermediateDirectories: true)
     let locks = store.root.appending(path: ".locks")
     #expect(
       FileManager.default.fileExists(atPath: locks.appending(path: "a").path(percentEncoded: false))
@@ -210,6 +213,10 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(store.stepRecord(["file": "/a.wap"], stage: nil, before: "k") == nil)
     #expect(!store.hasStepRecords(["file": "/a.wap"]))
     #expect(!store.reachedRun("r"))
+    #expect(store.reachedRuns().isEmpty)
+    #expect(
+      !FileManager.default.fileExists(
+        atPath: store.root.appending(path: "slots").path(percentEncoded: false)))
   }
 
   /// docs/building/layers.md § "The record of run keys" - a run key no build has reached for
@@ -248,6 +255,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     try store.prune(maxAge: 30 * 86_400, maxSize: nil, now: now)
     #expect(!store.reachedRun("old"))
     #expect(store.reachedRun("recent"))
+    #expect(store.reachedRuns() == ["recent"])
     #expect(store.stepRecord(build, stage: "game", before: "old") == nil)
     #expect(store.stepRecord(build, stage: "game", before: "recent")?["key"] == "y")
     // A build whose every record is pruned has nothing left to compare with.

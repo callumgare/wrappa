@@ -1,0 +1,12 @@
+APP --default-id=com.example.why
+STAGE assets
+  ADD data.txt Resources/data.txt
+END
+STAGE game
+  RUN mkdir Resources
+  ADD stage://assets/Resources/data.txt Resources/data.txt
+  ON BUILD END
+    ADD data.txt Resources/end.txt
+  END
+  LAUNCH /usr/bin/true
+END

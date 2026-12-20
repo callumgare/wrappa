@@ -35,12 +35,14 @@ extension Builder {
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
     // docs/building/layers.md § "The record of run keys" - a build with --cache off neither
     // reads nor writes it.
+    let store = request.cache == .all ? wrappa.layerStore : nil
+    let build: JSONValue = [
+      "file": .string(Access.realPath(request.file).path(percentEncoded: false)),
+      "target": plan.target.map(JSONValue.string) ?? .null,
+    ]
     let earlier = EarlierBuilds(
-      plan: plan, keys: keys, store: request.cache == .all ? wrappa.layerStore : nil,
-      build: [
-        "file": .string(Access.realPath(request.file).path(percentEncoded: false)),
-        "target": plan.target.map(JSONValue.string) ?? .null,
-      ])
+      plan: plan, keys: keys, store: store, build: build,
+      read: await EarlierBuilds.read(store, build: build))
     built.earlier = earlier
     cursor.decideUnchanged { earlier.unchanged($0) }
     return built

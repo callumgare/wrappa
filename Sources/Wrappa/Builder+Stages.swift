@@ -59,6 +59,7 @@ extension Builder {
       try await buildEnd(contents: built.trees[last]!, run: run, built: built)
       try await checkSignals(bus)
     } catch {
+      await built.earlier?.recordReached()
       await bus.close()
       await bus.endWatches()
       await endAlive(stage: nil, processes: session.processes, mounts: mounts)
@@ -67,6 +68,12 @@ extension Builder {
     await bus.close()
     await bus.endWatches()
     await endAlive(stage: nil, processes: session.processes, mounts: mounts)
+    // docs/swift-api.md § "Every start has its finish" - every run reached ends before the
+    // build goes on to sign.
+    cursor.reachAll()
+    // docs/building/layers.md § "The record of run keys" - a build records the run key of
+    // every statement worked out while planning that it reaches
+    await built.earlier?.recordReached()
     return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
   }
 

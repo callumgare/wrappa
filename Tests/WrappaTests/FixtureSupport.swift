@@ -96,7 +96,8 @@ func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: Fix
 /// block it's in, and each reached with `ends: true` ended once, after what's in it; on a
 /// successful build, every run reached; no event about a run before it's reached, but a
 /// restore (reported on the run of the last step it covers); a run's own output not after
-/// its end; each process a `START` started ended once; a `TRIGGER`'s trigger sent once.
+/// its end; each process a `START` started ended once; a `TRIGGER`'s trigger sent once;
+/// nothing restored or replayed before a layer is restored.
 /// docs/swift-api.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
 /// docs/swift-api.md § "Every start has its finish"
 func checkRunsEnd(_ events: [WrappaExtensionKit.JSONValue]) {
@@ -127,6 +128,8 @@ private struct RunsCheck {
   var startsRan: Set<Int> = []
   var processEnds: [Int: Int] = [:]
   var triggers: Set<String> = []
+  /// Whether a layer has been restored yet: only one that is makes runs `restored`.
+  var restoredALayer = false
 
   init(plan: WrappaExtensionKit.JSONValue?) {
     guard let plan else { return }
@@ -161,6 +164,16 @@ private struct RunsCheck {
       processEnds[run, default: 0] += 1
     }
     if kind == "signal-triggered" { seeTrigger(event) }
+    if kind == "layer-restoring-finished", event["outcome"] == .string("succeeded") {
+      restoredALayer = true
+    }
+    // docs/swift-api.md § "Runs reached and ended" - only a layer that's restored makes its runs restored and its lasting triggers replayed
+    if !restoredALayer,
+      kind == "statement-ended" && event["outcome"] == .string("restored")
+        || kind == "signal-triggered" && event["replayed"] == .bool(true)
+    {
+      Issue.record("\(kind) is restored or replayed before any layer is restored: \(event)")
+    }
     guard case .number(let number)? = event["run"] else { return }
     let run = Int(number)
     if !order.isEmpty, place[run] == nil { Issue.record("run \(run) isn't in the plan: \(kind)") }

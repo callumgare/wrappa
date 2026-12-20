@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Why a step ran\" - pruned: the step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer"
+  ],
+  "about": "Built twice, every layer removed before the second, what's recorded of the first kept. Each step runs with its key unchanged. The assets stage's ADD and the end step's ADD keep no layer of their own, but one is kept after each: the stage another reads keeps one at its end, and the build's end layer is kept after its last end step. Both say their layer was pruned, as the RUN with a layer of its own does; the ADD from assets, after which none is kept, has no reason.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR/data.txt"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
+  "builds": [
+    {},
+    {"before": {"layers": "pruned"}}
+  ]
+}
