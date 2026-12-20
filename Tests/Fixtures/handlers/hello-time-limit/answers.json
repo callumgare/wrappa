@@ -10,8 +10,7 @@
       "message-contains": [
         "bin/handler",
         "hello",
-        "macOS checks it",
-        "warming up the font catalogue"
+        "macOS checks it"
       ]
     }
   }

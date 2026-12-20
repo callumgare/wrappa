@@ -1,0 +1,17 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "handler-failed"
+        }
+      ],
+      "message-contains": [
+        "bin/handler",
+        "before it answered hello",
+        "warming up the font catalogue"
+      ]
+    }
+  }
+]
