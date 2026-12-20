@@ -307,7 +307,6 @@
         "statement": {"$ref": "#/$defs/statement"},
         "run": {"$ref": "#/$defs/run"},
         "at": {"$ref": "#/$defs/at"},
-        "check": {"type": "string"},
         "message": {"type": "string"}
       },
       "required": ["kind", "build", "time", "message"]

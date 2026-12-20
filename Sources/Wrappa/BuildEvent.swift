@@ -160,16 +160,13 @@ extension Plan {
 }
 
 extension BuildEvent {
-  /// A `warning` event's fields: its message, the id of the check that found it when one
-  /// did, the statement and run it's about when it's about one, and where it's written,
-  /// if anywhere (docs/swift-api.md § "Runs reached and ended" - the plan's warnings are
+  /// A `warning` event's fields: its message, the statement and run it's about when it's
+  /// about one, and where it's written, if anywhere (docs/swift-api.md § "Runs reached and ended" - the plan's warnings are
   /// in the plan).
   static func warningFields(
-    _ message: String, check: String? = nil, at location: SourceLocation?,
-    statement: Int? = nil, run: Int? = nil
+    _ message: String, at location: SourceLocation?, statement: Int? = nil, run: Int? = nil
   ) -> [String: JSONValue] {
     var fields: [String: JSONValue] = ["message": .string(message)]
-    if let check { fields["check"] = .string(check) }
     if let location { fields["at"] = location.eventJSON }
     if let statement { fields["statement"] = .number(Double(statement)) }
     if let run { fields["run"] = .number(Double(run)) }

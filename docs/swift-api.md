@@ -326,7 +326,7 @@ its JSON Schema,
 | `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `run`, `process`, `count` |
 | `process-ended` | a process a `START` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
-| `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `check`, `message` |
+| `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `message` |
 | `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
 | `download-started` | a step starts a download | `run`, `url` (the first it tries, when it has several) |
 | `download-progress` | it goes on, at most once a second for each | `run`, `url` (the one it's downloading from), `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
@@ -419,8 +419,8 @@ its JSON Schema,
   `warning` event is one the build comes across as it runs. Its
   `statement` is the statement it's about, when it's about one, and `run`
   the run too, when it's about one run rather than what's written; `at` is
-  where that's written, if anywhere; `check` is the id of the check that
-  found it ([check-ids.md](check-ids.md)), when one did.
+  where that's written, if anywhere. It has no check id: only planning's
+  warnings, the plan's, have one ([check-ids.md](check-ids.md)).
 
 #### Every run is in the plan
 

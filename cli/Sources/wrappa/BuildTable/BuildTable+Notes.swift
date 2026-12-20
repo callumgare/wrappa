@@ -180,10 +180,9 @@ extension BuildTable {
   // MARK: Warnings
 
   /// A warning the build came across: under its run's statement, or, in compact, a row saying
-  /// where it's written (docs/cli.md § "Warnings in the table").
+  /// where it's written, with no check id (docs/cli.md § "Warnings in the table").
   mutating func warned(_ event: JSONValue) {
     let message = event["message"]?.stringValue ?? ""
-    let check = event["check"]?.stringValue
     let at = TablePlan.place(event["at"])
     let id = event["run"]?.intValue
     guard let id, var state = runs[id], state.visible, !state.written else {
@@ -192,17 +191,17 @@ extension BuildTable {
       if let id, let state = runs[id], state.visible, isFull {
         append([
           labelRow(
-            warningSpans(message, check: check, at: nil), depth: depth(state), grouped: false)
+            warningSpans(message, check: nil, at: nil), depth: depth(state), grouped: false)
         ])
       } else {
-        append([row(warningSpans(message, check: check, at: at))])
+        append([row(warningSpans(message, check: nil, at: at))])
       }
       return
     }
     if isFull {
-      state.endLabels.append(warningSpans(message, check: check, at: nil))
+      state.endLabels.append(warningSpans(message, check: nil, at: nil))
     } else {
-      state.warningRows.append(warningSpans(message, check: check, at: at))
+      state.warningRows.append(warningSpans(message, check: nil, at: at))
     }
     runs[id] = state
   }
