@@ -12,9 +12,14 @@ pages are published and the checks that keep them current.
 | Reader | Someone new to wrappa, maybe new to Docker too | Someone looking up an exact rule |
 | Kinds of page | Tutorials, how-tos, concepts, troubleshooting | Reference |
 | Voice | "you" | Plain third person |
-| Says | Less than the Reference, and links to it | Everything: it's the spec |
+| Says | Less than the Reference, and links to it | Every public contract: it's the spec for them |
 | Tests cite it | Never | Yes |
 
+- **The Reference specifies public contracts**: the language, what a built
+  app does, the formats other programs read, the CLI, the Swift API and the
+  check ids (AGENTS.md § "Docs and code"). How wrappa does something
+  internally isn't spec: the code is the truth for it, and it's explained,
+  where that helps, in a DocC article of the target or a code comment.
 - **A rule is stated in the Reference first.** A Guide page never states one the
   Reference doesn't. When you find one, add it to the Reference.
 - **Each page is one kind** ([Diátaxis](https://diataxis.fr)): a tutorial teaches

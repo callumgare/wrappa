@@ -9,8 +9,9 @@ it can be depended on by URL), the `wrappa` CLI (`cli/`), and the website
 [docs/implementation-notes.md § "The package's layers"](docs/implementation-notes.md#the-packages-layers),
 and the order of the work was the implementation strategy plan, whose
 milestones M0–M7 are built
-([docs/historical-plans/2026-12-04-implementation-strategy.md](docs/historical-plans/2026-12-04-implementation-strategy.md)). The specs in `docs/` come
-first; the code implements them.
+([docs/historical-plans/2026-12-04-implementation-strategy.md](docs/historical-plans/2026-12-04-implementation-strategy.md)). The docs are the
+contract for what others rely on, and the code is the truth for the rest
+([Docs and code](#docs-and-code)).
 
 ## Working on wrappa
 
@@ -61,7 +62,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `examples/` | The examples gallery: an app each (`examples/<name>/app.wap`, its files, and a README whose `wrappa build` command gives its `--target` and `--allow-path`). `DocExampleTests` lints and plans each, and checks that a doc's `<!-- example: <path> -->` block equals its file |
 | `Tests/LauncherGUI/` | The apps `Scripts/check-launcher-gui` builds and opens (a `.wap` file each), its window program and its probe, compiled by the script; never run by `swift test` |
 | `Tests/WineHostCheck/` | A small host app (a package of its own, on `WineHostKit`) for checking a Wine program's windows in the app's own by hand, in a Screen Slots login only; `make-app.zsh` bundles it; never run by `swift test` |
-| `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
+| `Tests/Fixtures/<area>/<case>/` | Fixture cases, a boundary's behaviour as data ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 | `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
 | `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, a job for each part (`--part`) so they run at once, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request, and the real disk images' tests (`--part disk-images`) on each push to `main`, and as `release.yml`'s first job; `deploy-website.yml` builds the website on macOS and deploys it to wrappa.cals.cafe from Linux once `check.yml` passes on `main`, with the `website` environment's secrets ([docs/documentation-tooling.md](docs/documentation-tooling.md#deploying)); `publish-vscode-extension.yml` publishes the VS Code extension when a tag `wrapp-vscode-v<version>` is pushed ([Releasing the VS Code extension](#releasing-the-vs-code-extension)); `release.yml`, run by hand on `main`, releases wrappa: the version commit and its tag, the signed and notarised download on a GitHub release, and the Homebrew tap's bump, with the `release` environment's secrets ([docs/releasing.md](docs/releasing.md)); `retry-runner-shortage.yml` re-runs a `check` or `release` run's failed jobs, at most twice, when every one of them failed for want of a macOS runner |
@@ -110,9 +111,11 @@ Command Line Tools alone); wrappa's users need neither.
   both packages with `-Xswiftc -warnings-as-errors` (and the root package,
   which has C targets, with `-Xcc -Werror` too), so a change leaves no
   compiler warning behind.
-- **Spec-first fixtures** are written before the code they test, in a pass
-  of their own, and compare outputs as a subset (only what the case is
-  about). Each cites the requirement it tests.
+- **Tests are written with the code**, in the same commit. Fixtures
+  compare outputs as a subset (only what the case is about), and cite the
+  requirement they test when the docs state one. A pass of fixtures of its
+  own, before the code, is only for a new public format or a redesign
+  ([Docs and code](#docs-and-code)).
 - **A citation is one line**, `docs/<path>.md § "<heading>"` (or, for a
   library's contract kept in DocC, `Sources/<Target>/<Target>.docc/<Article>.md
   § "<heading>"`), the heading verbatim (backticks included), or the citation
@@ -217,6 +220,9 @@ Principles:
    that only looks familiar gets a name of its own.
 2. **Isolate where it can, to prevent accidents.** Best effort, not a security
    boundary. What reaches outside the app is written down in the `.wap` file.
+3. **Keep simple cases simple, and add help as cases grow.** No boilerplate
+   a simple app doesn't need; defaults for the common case; each feature
+   adopted alone, when it's needed, without rewriting what's there.
 
 ## Documentation
 
@@ -227,7 +233,7 @@ Principles:
 | Doc | Read it when |
 | --- | --- |
 | [docs/guide/](docs/guide) | Writing for beginners, or wanting the gentle version of a concept: the Guide layer, in "you" (install; tutorials: the first app, a game with saves, a Windows program; concepts: how wrappa works, syntax basics, for Docker users, app bundles and paths, stages (`STAGE` and `FROM`), values, stores, the sandbox, layers, signals, modules; how-tos: downloads, unpacking, settings, files from the Mac, saves, Windows installers, x86 programs, progress, a hanging installer, faster builds, signing, sharing steps with modules, your own instruction; troubleshooting a build and an app; the examples gallery). It says less than the Reference, links to it, and is never cited by tests |
-| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
+| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents; keep simple cases simple, and add help as cases grow |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a `.wap` file may compute where: how a `.wap` file is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached), what may be computed when, the top level and the tree, following a build |
 | [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (statement, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
 | [docs/architecture-glossary.md](docs/architecture-glossary.md) | Using a term only wrappa's architecture docs need (node), or adding one: it extends docs/glossary.md, for the Architecture topic's pages and any other page using such a term |
@@ -302,12 +308,42 @@ leaning.
 
 Make sure you only cite a stated requirement. A test for something the docs do not claim needs no reference, and inventing one to fill the slot makes the docs look more prescriptive than they are.
 
+### Docs and code
+
+The docs are the contract for what people and programs outside the code rely
+on; for everything else, the code is the truth and the docs only explain it.
+
+- **Public contracts** are: the Wrapp language (syntax, every instruction and
+  its options, values, types, paths, scope, modules, stores, signals,
+  processes and mounts, what's known when); what a built app does that a
+  person or a `.wap` author can see; the formats other programs read
+  (`wrappa-plan/1`, `wrappa-events/1`, `launch.json`, the extension
+  protocol); the CLI's commands, flags, exit codes and machine-readable
+  output (`--reporter json`); the Swift API's public products, errors and
+  codes; the check ids; core modules' instructions. Not contracts (yet):
+  the pretty build output (described, not specified: a consumer uses
+  `json`), `store.json`, a lock's record, `wine-prefix.json`, the caches'
+  layouts.
+- **A contract is documented before or with its code**, in the same
+  commit. When the docs and the code disagree, it's a bug, and which one is
+  wrong is decided, not assumed: the code doesn't win by default. A
+  difference that looks accidental is fixed in the code, with a test; one
+  that looks deliberate (a comment, a commit or a test saying why) is
+  raised with Callum.
+- **Internal behaviour** (how the builder schedules, the sandbox profile's
+  text, process containment, the launcher's internals, caches' mechanics):
+  the code is the truth. Explain it where that helps someone working on
+  wrappa (a DocC article of the target, a code comment), not as spec text.
+- **Tests are written with the code.** A separate spec-first pass (docs,
+  then fixtures, then code) is for a new public format or a redesign, where
+  writing it first catches design gaps.
+
 ### Maintenance
 
-- A change should not be considered finished if there is wrong/out-of-date info in `docs/`.
-- The spec stays the source of truth. When code has to disagree with it
-  (implementing it shows the spec is wrong, unclear or can't be done), the
-  doc is fixed in the same commit as the code, never left for later.
+- A change should not be considered finished if there is wrong/out-of-date info about a contract in `docs/`.
+- When code has to disagree with the docs about a contract (implementing it
+  shows the doc is wrong, unclear or can't be done), the doc is fixed in the
+  same commit as the code, never left for later.
 - A change that adds a concept someone would need explained — a new dialect, a
   new attribute namespace, a new output style — gets it documented in the
   relevant doc, not only in code comments.
@@ -336,7 +372,8 @@ If the file `.local/AGENTS.md` exists please read that and follow any instructio
 
 Unless the user explicitly indicates otherwise the plan or major change should include:
 
-- [ ] Adding full tests for all requirements.
+- [ ] Adding full tests for all requirements, written with the code (a spec-first fixture pass only for a new public format or a redesign).
+- [ ] The docs of any public contract it adds or changes, in the same commit as the code ([Docs and code](#docs-and-code)).
 - [ ] The plan file created in (or an exact copy put into) the `docs/historical-plans` directory with the filename `YYYY-MM-DD-title.md`.
 - [ ] A docs/*.md file should be added when working on a feature that isn't covered by the existing docs, or if there is already an existing relevant doc it should be updated. If adding new feature that is a superset of an existing feature with an existing doc file consider renaming the existing file under the new superset feature name and placing its existing contents into a new section dedicated to that subfeature.
 - [ ] If the `docs/` file structure or any filenames in it have changed, AGENTS.md is updated so that every file is listed in the docs table and optionally if useful it's also linked in relevant sections elsewhere in the document (no more than 2 times).

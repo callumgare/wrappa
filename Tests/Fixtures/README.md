@@ -1,7 +1,8 @@
 # Fixtures
 
-Spec-first test cases: what the spec says a boundary of wrappa does, written
-before the code, as data. One folder per case, under the area it tests:
+Test cases for a boundary of wrappa, as data: what the docs say it does,
+where they state it, written with the code (or before it, for a new public
+format or a redesign). One folder per case, under the area it tests:
 `Tests/Fixtures/<area>/<case>/`.
 
 Each case has a `case.json`:

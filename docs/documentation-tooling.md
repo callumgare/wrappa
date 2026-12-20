@@ -202,8 +202,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
 - **The docs are in two layers.** The Guide (`docs/guide/`) teaches, in
   "you": getting started, concepts, how-tos and troubleshooting. It says less
   than the Reference and links to it, and tests never cite it. Every other
-  published page is Reference, the spec, in the third person, and what tests
-  cite. The exceptions are the notes in the Architecture topic (the goals
+  published page is Reference, the spec of wrappa's public contracts, in
+  the third person, and what tests cite. The exceptions are the notes in the Architecture topic (the goals
   and principles, the implementation notes and this file) and the tutorial
   that opens the Creating Modules & Extensions topic
   (`docs/extensions/first-handler.md`), which teaches as the Guide does.
