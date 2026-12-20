@@ -45,6 +45,29 @@ func expectError(_ error: Error, as expected: WrappaTestSupport.JSONValue) {
   for text in lacks {
     #expect(!messages.contains { $0.contains(text) }, "a message has \(text): \(messages)")
   }
+  if let error = error as? WrappaError { expectStepNamedInSummaryOnly(error) }
+}
+
+/// Every failure fixture's error: its `message` doesn't name the step it happened in, and its
+/// summary names a step only as its keyword and where it's written.
+/// docs/swift-api.md § "An error" - message doesn't name the step, as its place says where; summary does, as its keyword and file:line
+func expectStepNamedInSummaryOnly(_ error: WrappaError) {
+  let message: String
+  if case .object(let json) = errorJSON(error), case .string(let text)? = json["message"] {
+    message = text
+  } else {
+    message = ""
+  }
+  // A step named as `RUN (app.wap:3) failed: `, the summary's prefix.
+  let naming = #/[A-Z][A-Z-]* \([^()]+:\d+\) failed: /#
+  // The numbering nothing shows: `#5 [game 3/7] RUN`.
+  let numbered = #/#[0-9-]+ \[[^\]]*\] [A-Z]/#
+  #expect(
+    message.firstMatch(of: naming) == nil && message.firstMatch(of: numbered) == nil,
+    "the message names the step: \(message)")
+  #expect(
+    error.summary.firstMatch(of: numbered) == nil,
+    "the summary names the step by a number: \(error.summary)")
 }
 
 /// The kit's JSON as the test support's, to compare.

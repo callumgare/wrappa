@@ -26,7 +26,7 @@ extension Builder {
     if let session = inputs?["session"], session != .null {
       wrappa.log(
         .info, "layers",
-        "\(step.label) (\(planned.at.file):\(planned.at.line)) runs on every build: it writes a "
+        "\(step.label) runs on every build: it writes a "
           + "session store, which is new with each build", build: buildID)
       if earlier.comparable {
         built.missReasons[run] = ["kind": "always", "reason": "session-store"]
@@ -84,7 +84,7 @@ extension Builder {
       let differences = Self.differences(old, inputs, naming: inputName(of:))
       wrappa.log(
         .info, "layers",
-        "\(step.label) (\(planned.at.file):\(planned.at.line)) has no layer: since it was "
+        "\(step.label) has no layer: since it was "
           + "last built, \(differences.isEmpty ? "its key" : differences.joined(separator: "; ")) "
           + "changed", build: buildID)
     }

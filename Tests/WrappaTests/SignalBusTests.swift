@@ -65,7 +65,7 @@ extension SignalBus {
       name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
     let step = BuildStep(
-      number: 1, stage: nil, position: 1, of: 1, keyword: "START",
+      number: 1, stage: nil, keyword: "START",
       at: SourceLocation(file: "app.wap", line: 6, column: 1))
     await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
     await bus.add(

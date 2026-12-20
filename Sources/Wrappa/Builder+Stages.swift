@@ -250,7 +250,6 @@ extension Builder {
     guard built.trees[index] == nil, built.covered.insert(index).inserted else { return }
     let stage = plan.stages[index]
     let layout = StageLayout(stage.steps)
-    let steps = layout.nodes.filter(\.isStep).count
     if case .stage(let parent)? = stage.from,
       let parentIndex = plan.stages.firstIndex(where: { $0.name == parent })
     {
@@ -263,7 +262,7 @@ extension Builder {
     for (offset, node) in layout.nodes.enumerated() {
       let step = BuildStep(
         node, plan: plan, number: built.number(stage: index, position: position),
-        stage: stage.name, position: position + 1, of: steps)
+        stage: stage.name)
       await restoredNode(node, step: step, run: run, built: built)
       noteRestored(index, position: offset, step: step, built: built)
       if node.isStep { position += 1 }
@@ -297,12 +296,10 @@ extension Builder {
     }
     var position = 0
     var sinceCheck: [String] = []
-    let count = plan.buildEnd.flatMap(\.runnable).count
     for (offset, planned) in nodes.enumerated() {
       try await checkSignals(run.bus)
       let step = BuildStep(
-        planned, plan: plan, number: built.endNumber(position), stage: planned.end?.stage,
-        position: position + 1, of: count)
+        planned, plan: plan, number: built.endNumber(position), stage: planned.end?.stage)
       if planned.isStep { position += 1 }
       if let lease = restoring, offset == 0 {
         restoring = nil

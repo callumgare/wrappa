@@ -7,7 +7,7 @@
     "line": 5
   },
   "message-contains": [
-    "WAIT failed",
+    "WAIT (app.wap:5) failed",
     "exited with status 3"
   ]
 }

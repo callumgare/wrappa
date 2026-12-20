@@ -114,9 +114,13 @@ extension Builder {
           stage: tree.stage, prefetched: [:], bus: run.bus)
       }
     } catch var error as WrappaError {
-      error.summary =
-        "\(planned.keyword) (\(planned.at.file):\(planned.at.line)) failed: "
-        + error.summary.replacingOccurrences(of: "\(step.label) failed: ", with: "")
+      // docs/swift-api.md § "An error" - the summary names the step; the message doesn't.
+      let prefix = "\(step.label) failed: "
+      let reason =
+        error.summary.hasPrefix(prefix)
+        ? String(error.summary.dropFirst(prefix.count)) : error.summary
+      if error.message == nil { error.message = reason.prefix(1).uppercased() + reason.dropFirst() }
+      error.summary = prefix + reason
       error.place(step.place)
       endNode(step, outcome: "failed", started: started, handledBy: handledBy, error: error)
       throw error

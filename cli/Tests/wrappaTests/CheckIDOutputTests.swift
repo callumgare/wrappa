@@ -103,6 +103,7 @@ private func appFolder(_ text: String) throws -> URL {
   }
 
   /// A failure that isn't a problem in a `.wap` file has no id.
+  /// @see docs/swift-api.md § "An error" - the summary names the step by its keyword and where it's written
   @Test func aFailedStepHasNoID() async throws {
     let folder = try appFolder(
       "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")
@@ -110,6 +111,6 @@ private func appFolder(_ text: String) throws -> URL {
     let ran = try await runWrappa(
       ["build", "app.wap", "--out", "Fails.app", "--reporter", "none"], in: folder)
     #expect(ran.status == 1)
-    #expect(ran.errorOutput == "error: #1 [1/1] RUN failed: exited with status 1\n")
+    #expect(ran.errorOutput == "error: RUN (app.wap:2) failed: exited with status 1\n")
   }
 }

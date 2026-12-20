@@ -111,51 +111,41 @@ public struct BuildEvent: Sendable {
 }
 
 /// A step, or another node the builder runs, as the builder runs it: its run, what its
-/// failures' summaries call it (`#5 [game 3/7] RUN`), and its temporary folders' names.
+/// failures' summaries call it (`RUN (app.wap:46)`), and its temporary folders' names.
 struct BuildStep: Sendable, Hashable {
-  /// Its number among the build's steps, in the run order, from 1.
+  /// Its number among the build's steps, in the run order, from 1, which its temporary
+  /// folders' names start with.
   var number: Int
+  /// Its stage's name, which its records of layers are kept under.
   var stage: String?
-  var position: Int
-  var of: Int
   var keyword: String
   var at: SourceLocation
   /// Its run's id in the plan's run order, and its statement's id.
   var run: Int?
   var statement: Int?
-  /// Whether it's a step; a `MOUNT`, which the builder runs too, isn't, and has no number
-  /// or position.
-  var isStep = true
 
   init(
-    number: Int, stage: String?, position: Int, of: Int, keyword: String, at: SourceLocation,
-    run: Int? = nil, statement: Int? = nil
+    number: Int, stage: String?, keyword: String, at: SourceLocation, run: Int? = nil,
+    statement: Int? = nil
   ) {
     self.number = number
     self.stage = stage
-    self.position = position
-    self.of = of
     self.keyword = keyword
     self.at = at
     self.run = run
     self.statement = statement
   }
 
-  /// A planned node's, numbered and positioned as the builder runs it.
-  init(_ node: PlannedStatement, plan: Plan, number: Int, stage: String?, position: Int, of: Int) {
+  /// A planned node's, numbered as the builder runs it.
+  init(_ node: PlannedStatement, plan: Plan, number: Int, stage: String?) {
     self.init(
-      number: number, stage: stage, position: position, of: of, keyword: node.keyword,
-      at: node.at, run: node.run, statement: node.run.flatMap { plan.run($0)?.statement })
-    isStep = node.isStep
+      number: number, stage: stage, keyword: node.keyword, at: node.at, run: node.run,
+      statement: node.run.flatMap { plan.run($0)?.statement })
   }
 
-  /// As a failure's summary names it: `#5 [game 3/7] RUN`, or `#- [game -/7] MOUNT` for
-  /// one that isn't a step.
-  var label: String {
-    let number = isStep ? String(self.number) : "-"
-    let position = isStep ? String(self.position) : "-"
-    return "#\(number) [\(stage.map { "\($0) " } ?? "")\(position)/\(of)] \(keyword)"
-  }
+  /// As a failure's summary names it, its keyword and where it's written: `RUN (app.wap:46)`
+  /// (docs/swift-api.md § "An error").
+  var label: String { "\(keyword) (\(at.file):\(at.line))" }
 
   /// Its place, as an error has it (docs/swift-api.md § "An error").
   var place: ErrorPlace { ErrorPlace(run: run, statement: statement, at: at) }

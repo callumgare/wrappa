@@ -295,12 +295,13 @@ extension Builder {
   /// since the last check.
   func checkLinks(in app: URL, since steps: [String] = []) throws {
     let tree = AppTree(contents: app.appending(path: "Contents", directoryHint: .isDirectory))
-    guard
-      let enumerator = FileManager.default.enumerator(
-        at: app, includingPropertiesForKeys: [.isSymbolicLinkKey])
+    // Paths from the app's folder, as the enumerator gives them, so a link is named the same
+    // whether the app's path has `/private` or not (AGENTS.md: a path keeps `/private`).
+    guard let enumerator = FileManager.default.enumerator(atPath: app.path(percentEncoded: false))
     else { return }
-    for case let url as URL in enumerator {
-      guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true,
+    while let inApp = enumerator.nextObject() as? String {
+      let url = app.appending(path: inApp)
+      guard enumerator.fileAttributes?[.type] as? FileAttributeType == .typeSymbolicLink,
         let destination = try? FileManager.default.destinationOfSymbolicLink(
           atPath: url.path(percentEncoded: false))
       else { continue }
@@ -308,12 +309,7 @@ extension Builder {
         destination.hasPrefix("/")
         ? URL(fileURLWithPath: destination)
         : url.deletingLastPathComponent().appending(path: destination)
-      let base = app.appending(path: "Contents").path(percentEncoded: false)
-      let path = url.path(percentEncoded: false)
-      let relative =
-        path.hasPrefix(base + "/")
-        ? String(path.dropFirst(base.count + 1))
-        : String(path.dropFirst(app.path(percentEncoded: false).count))
+      let relative = inApp.hasPrefix("Contents/") ? String(inApp.dropFirst(9)) : inApp
       do {
         _ = try tree.placeable(Access.realPath(target))
       } catch {

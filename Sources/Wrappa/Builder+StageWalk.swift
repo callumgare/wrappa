@@ -31,7 +31,6 @@ struct StageWalk {
 
   var nodes: [PlannedStatement] { layout.nodes }
   var contents: URL { app.appending(path: "Contents", directoryHint: .isDirectory) }
-  var steps: Int { nodes.filter(\.isStep).count }
   /// Whether every node came from a layer.
   var restoredAll: Bool { restoredThrough >= nodes.count - 1 && !nodes.isEmpty }
 }
@@ -173,7 +172,7 @@ extension Builder {
     var planned = walk.nodes[walk.offset]
     let step = BuildStep(
       planned, plan: plan, number: built.number(stage: walk.index, position: walk.position),
-      stage: walk.stage.name, position: walk.position + 1, of: walk.steps)
+      stage: walk.stage.name)
     // A node a restored layer covers; when the restore fails, it runs instead.
     if walk.offset <= walk.restoredThrough,
       try await walkRestored(&walk, planned, step: step, run: run, built: built)
