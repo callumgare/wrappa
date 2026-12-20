@@ -154,7 +154,7 @@ import WrappaExtensionKit
       .appending(path: "wrappa-real-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
     defer { removeFolder(temporary) }
-    let base = temporary.resolvingSymlinksInPath()
+    let base = URL(fileURLWithPath: realPath(temporary), isDirectory: true)
     let folder = base.appending(path: "beneath-a-steel-sky", directoryHint: .isDirectory)
     try FileManager.default.copyItem(at: source, to: folder)
     let root = base.appending(path: "root", directoryHint: .isDirectory)
