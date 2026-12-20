@@ -41,7 +41,7 @@ func bundledLauncher() throws -> URL {
     let hash = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
     #expect(
       hash == LauncherResource.expectedRevision,
-      "the launcher's sources changed: run Scripts/rebuild-launcher")
+      "the launcher's sources changed: run Scripts/regenerate")
   }
 
   /// Catches a bundled binary that doesn't match the library.

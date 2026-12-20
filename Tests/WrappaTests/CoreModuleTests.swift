@@ -20,7 +20,7 @@ import WrappaWine
     let script = Repo.root.appending(path: "Scripts/rebuild-core-modules")
     let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
     #expect(
-      result.status == 0, "\(result.errorOutput): run Scripts/rebuild-core-modules")
+      result.status == 0, "\(result.errorOutput)")
   }
 
   /// A core module's `.wap` file is compiled in as its file has it, whatever a raw string

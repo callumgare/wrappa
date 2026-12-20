@@ -1,0 +1,197 @@
+#!/bin/zsh
+# Runs whichever of the checked-in generated files' rebuilds apply, in the order they
+# depend on each other. Each generated file has a test that fails when it's stale; this
+# is the one command to run when one does, or after changing what any is made from.
+#
+#   Scripts/regenerate             every rebuild whose inputs changed
+#   Scripts/regenerate --all       every rebuild
+#   Scripts/regenerate <name>...   those rebuilds, whether or not their inputs changed
+#
+# The rebuilds, in the order they run (a later one may read what an earlier one writes):
+#   rosetta-helper  Scripts/rebuild-rosetta-helper: the rosetta module's x86_64 helper app,
+#                   which the core modules embed. Stale by its own --check.
+#   icon            Scripts/rebuild-icon: the generic app icon. Stale by its own --check.
+#   core-modules    Scripts/rebuild-core-modules: the core modules' generated Swift, which
+#                   the launcher is built from. Stale by its own --check.
+#   launcher        Scripts/format, then Scripts/rebuild-launcher: the checked-in launcher
+#                   (a universal release build, so minutes). Formatted first, as its
+#                   revision hashes its sources as they are. Stale by its own --check.
+#   revision        Scripts/rebuild-revision: the builder's revision, a hash of Sources/,
+#                   which everything above writes into. Stale by its own --check.
+#   grammar         Scripts/rebuild-grammar: the grammar's JSON and wrappa's highlighting
+#                   spans (needs Node, and runs HighlightSpansTests).
+#   cli-snapshot    the shape of `wrappa --experimental-dump-help`'s JSON that
+#                   cli/Tests/GenCLIDocsTests keeps (cli/Tests/GenCLIDocsTests/dump-help-shape.json):
+#                   it follows swift-argument-parser's version, so it's judged by
+#                   cli/Package.resolved alone. Read its difference before committing it.
+#
+# grammar and cli-snapshot have no cheap check: each is judged by a hash of what it's made
+# from, stale when that differs both from the hash at the last commit that changed its output
+# and from the hash when this script last ran it (kept in .build/regenerate/). An input
+# changed since without changing the output (a refactor of the highlighter) runs it once.
+set -euo pipefail
+cd "${0:A:h}/.."
+
+all=(rosetta-helper icon core-modules launcher revision grammar cli-snapshot)
+chosen=()
+forced=false
+while (( $# )); do
+  case $1 in
+    --all) chosen=($all); forced=true ;;
+    -h | --help)
+      sed -n '2,/^set -euo/p' $0 | sed '$d' | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *)
+      if (( ! ${all[(Ie)$1]} )); then
+        print -u2 "error: unknown rebuild $1: one of $all, or --all"
+        exit 2
+      fi
+      chosen+=($1)
+      forced=true ;;
+  esac
+  shift
+done
+(( ${#chosen} )) || chosen=($all)
+
+stamps=.build/regenerate
+ran=()
+
+# Hashes of what a file list holds, each path and its contents, sorted by path; the list
+# is read one path a line.
+hash_files() {
+  LC_ALL=C sort | tr '\n' '\0' | xargs -0 shasum -a 256 2>/dev/null || true
+}
+
+# What wrappa's highlighting spans and the grammar's JSON are made from, as one hash, from
+# the current folder: the grammar's YAML and its build, the highlighter and the parser, the
+# test that writes the spans, and its corpus (the docs' `wrapp` blocks with the heading
+# each is under, and the .wap files of Modules/, Tests/LauncherGUI, Tests/CoreModules and
+# Tests/Fixtures; HighlightSpansTests.corpus()).
+grammar_hash() {
+  {
+    {
+      find editors/grammar/wrapp.tmLanguage.yaml editors/grammar/build.mjs \
+        Tests/WrappaPlannerTests/HighlightSpansTests.swift Tests/WrappaTestSupport/DocExamples.swift \
+        Sources/WrappaSyntax Sources/WrappaPlanner/Highlighting -type f ! -name '.*' 2>/dev/null || true
+      find Modules Tests/LauncherGUI Tests/CoreModules Tests/Fixtures -type f -name '*.wap' 2>/dev/null || true
+    } | hash_files
+    { find docs -type f -name '*.md' ! -path 'docs/historical-plans/*' 2>/dev/null || true } |
+      LC_ALL=C sort | tr '\n' '\0' | xargs -0 awk '
+        FNR == 1 { fence = ""; heading = "" }
+        {
+          line = $0; sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
+          if (fence != "") {
+            if (line == "```") fence = ""
+            else if (fence == "wrapp") print
+            next
+          }
+          if (line ~ /^```/) { fence = (line == "```wrapp") ? "wrapp" : "other"; if (fence == "wrapp") print "== " FILENAME " " heading; next }
+          if ($0 ~ /^#+ /) heading = $0
+        }' 2>/dev/null || true
+  } | shasum -a 256 | cut -c1-16
+}
+grammar_inputs=(
+  editors/grammar Sources/WrappaSyntax Sources/WrappaPlanner/Highlighting
+  Tests/WrappaPlannerTests/HighlightSpansTests.swift Tests/WrappaTestSupport/DocExamples.swift
+  docs ':(glob)Modules/**/*.wap' ':(glob)Tests/LauncherGUI/**/*.wap'
+  ':(glob)Tests/CoreModules/**/*.wap' ':(glob)Tests/Fixtures/**/*.wap'
+)
+grammar_outputs=(editors/grammar/wrapp.tmLanguage.json editors/grammar/tests/expected-spans.json)
+
+# What the dump-help JSON's shape is made from: swift-argument-parser's version. (A change
+# to the CLI that changes it, rarer, the test reports: Scripts/regenerate cli-snapshot.)
+cli_snapshot_hash() {
+  { find cli/Package.resolved -type f 2>/dev/null || true } |
+    hash_files | shasum -a 256 | cut -c1-16
+}
+cli_snapshot_inputs=(cli/Package.resolved)
+cli_snapshot_outputs=(cli/Tests/GenCLIDocsTests/dump-help-shape.json)
+
+# Whether a rebuild with no check of its own is stale: what it's made from hashes neither
+# as at the last commit that changed its output (whose output is taken as current, as CI
+# checks it), nor as when this script last ran it. An output with uncommitted changes this
+# script didn't make is stale too.
+stale_by_hash() {
+  local name=$1 base=${1//-/_} current stamp commit scratch committed
+  local hasher=${base}_hash inputs_var=${base}_inputs outputs_var=${base}_outputs
+  local -a inputs outputs
+  inputs=(${(P)inputs_var})
+  outputs=(${(P)outputs_var})
+  current=$($hasher)
+  stamp=$(cat $stamps/$name 2>/dev/null || true)
+  [[ $current == $stamp ]] && return 1
+  git diff --quiet HEAD -- $outputs 2>/dev/null || return 0
+  commit=$(git log -1 --format=%H -- $outputs 2>/dev/null || true)
+  [[ -n $commit ]] || return 0
+  scratch=$(mktemp -d)
+  git archive $commit -- $inputs 2>/dev/null | tar -x -C $scratch 2>/dev/null || true
+  committed=$(cd $scratch && $hasher)
+  rm -rf -- "${scratch:?}"
+  [[ $current != $committed ]]
+}
+
+record() {
+  mkdir -p $stamps
+  ${1//-/_}_hash >$stamps/$1
+}
+
+# Whether a script's --check passes, quietly.
+current_by_check() {
+  $1 --check >/dev/null 2>&1
+}
+
+wanted() { (( ${chosen[(Ie)$1]} )) }
+
+run() {
+  print "== regenerate: $1"
+  ran+=($1)
+}
+
+if wanted rosetta-helper && { $forced || ! current_by_check Scripts/rebuild-rosetta-helper; }; then
+  run rosetta-helper
+  Scripts/rebuild-rosetta-helper
+fi
+
+if wanted icon && { $forced || ! current_by_check Scripts/rebuild-icon; }; then
+  run icon
+  Scripts/rebuild-icon
+fi
+
+if wanted core-modules && { $forced || ! current_by_check Scripts/rebuild-core-modules; }; then
+  run core-modules
+  Scripts/rebuild-core-modules
+fi
+
+if wanted launcher && { $forced || ! current_by_check Scripts/rebuild-launcher; }; then
+  run launcher
+  # Formatting may change the launcher's sources, and so its revision: formatted first, it's
+  # built once. Scripts/format writes the core modules and the builder's revision too.
+  Scripts/format
+  if $forced || ! current_by_check Scripts/rebuild-launcher; then
+    Scripts/rebuild-launcher
+  fi
+fi
+
+if wanted revision && { $forced || ! current_by_check Scripts/rebuild-revision; }; then
+  run revision
+  Scripts/rebuild-revision
+fi
+
+if wanted grammar && { $forced || stale_by_hash grammar; }; then
+  run grammar
+  Scripts/rebuild-grammar
+  record grammar
+fi
+
+if wanted cli-snapshot && { $forced || stale_by_hash cli-snapshot; }; then
+  run cli-snapshot
+  (cd cli && WRAPPA_UPDATE_SNAPSHOTS=1 swift test --filter DumpHelpShapeTests)
+  record cli-snapshot
+  git diff --stat -- $cli_snapshot_outputs
+fi
+
+if (( ${#ran} )); then
+  print "regenerated: $ran"
+else
+  print "every generated file is current"
+fi

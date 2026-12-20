@@ -17,7 +17,9 @@ import WrappaTestSupport
   @Test func theHelperIsCurrent() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-rosetta-helper")
     let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
-    #expect(result.status == 0, "\(result.errorOutput)")
+    #expect(
+      result.status == 0,
+      "\(result.errorOutput)(Scripts/regenerate runs it, and the rebuilds after it)")
   }
 
   /// macOS offers Rosetta only for an app whose code is all x86_64.

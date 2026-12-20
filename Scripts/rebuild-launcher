@@ -60,7 +60,7 @@ case "${1:-}" in
     current=$(source_hash)
     recorded=$(recorded_revision)
     if [[ "$current" != "$recorded" ]]; then
-      print -u2 "error: the launcher's sources are at $current, but it was built at $recorded: run Scripts/rebuild-launcher"
+      print -u2 "error: the launcher's sources are at $current, but it was built at $recorded: run Scripts/regenerate"
       exit 1
     fi
     print "launcher is current at $current"

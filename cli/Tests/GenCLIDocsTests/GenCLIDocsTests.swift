@@ -113,8 +113,8 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
     return String(decoding: data, as: UTF8.self) + "\n"
   }
 
-  /// To update the snapshot after a deliberate change, run with
-  /// `WRAPPA_UPDATE_SNAPSHOTS=1`, then read the difference before committing it.
+  /// To update the snapshot after a deliberate change, run `Scripts/regenerate cli-snapshot`
+  /// (this test with `WRAPPA_UPDATE_SNAPSHOTS=1`), then read the difference before committing it.
   @Test func theShapeIsTheSnapshot() async throws {
     let json = try JSONSerialization.jsonObject(with: try await dumpedHelp.value)
     let shape = try Self.text(Self.shape(json))
@@ -123,7 +123,10 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
       try shape.write(to: snapshot, atomically: true, encoding: .utf8)
     }
     let kept = try String(contentsOf: snapshot, encoding: .utf8)
-    #expect(shape == kept, "the dump-help JSON's shape changed:\n\(shape)")
+    #expect(
+      shape == kept,
+      "the dump-help JSON's shape changed (if deliberately, run Scripts/regenerate cli-snapshot):\n\(shape)"
+    )
   }
 
   @Test func shapesMergeAcrossElements() throws {

@@ -18,6 +18,6 @@ import WrappaTestSupport
     let hash = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
     #expect(
       hash == BuilderRevision.value,
-      "wrappa's sources changed: run Scripts/rebuild-revision (Scripts/format runs it)")
+      "wrappa's sources changed: run Scripts/regenerate")
   }
 }

@@ -53,7 +53,7 @@ if (process.argv.includes('--check')) {
     current = readFileSync(target, 'utf8');
   } catch {}
   if (current !== json) {
-    console.error('editors/grammar/wrapp.tmLanguage.json is stale: run Scripts/rebuild-grammar');
+    console.error('editors/grammar/wrapp.tmLanguage.json is stale: run Scripts/regenerate grammar');
     process.exit(1);
   }
 } else {

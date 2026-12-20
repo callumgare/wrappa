@@ -29,7 +29,7 @@ import WrappaTestSupport
     #expect(
       changed.isEmpty && added.isEmpty && gone.isEmpty,
       """
-      editors/grammar/tests/expected-spans.json is stale: run Scripts/rebuild-grammar
+      editors/grammar/tests/expected-spans.json is stale: run Scripts/regenerate grammar
       changed: \(changed)
       new: \(added)
       gone: \(gone)
