@@ -11,7 +11,7 @@ LAUNCH
     RUN echo "copying ${signal.copying.done}" > "$HOME/copying.txt"
   END
   START --monitor-process=copying wine server AS wineserver
-  RUN until [ -e "$HOME/copying.txt" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/copying.txt" ] && break; sleep 0.05; done
   STOP wineserver
   RUN cp "$HOME/copying.txt" "$HOME/seen.txt"
 END

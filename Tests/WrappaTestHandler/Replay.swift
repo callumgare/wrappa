@@ -16,7 +16,8 @@ import WrappaExtensionKit
 /// - `{"stdout": "<text>"}`, `{"stderr": "<text>"}`: a line written to either.
 /// - `{"→end": true}`: wrappa must close its end here.
 /// - `{"none-within": <seconds>}`: wrappa must send nothing for that long.
-/// - `{"hang": true}`: nothing more is read or sent until the process is ended.
+/// - `{"hang": true}`: nothing more is read or sent until the process is ended, or until
+///   wrappa, its parent, is gone, when it exits 1.
 /// - `{"exit": <status>}`: exits at once.
 ///
 /// It writes `replay: done` to standard error once its last `→` line has matched (before
@@ -69,11 +70,19 @@ struct Replay {
       }
       return nil
     } else if line["hang"] != nil {
-      while true { pause() }
+      Self.hang()
     } else if let status = line["exit"]?.intValue {
       return Int32(status)
     }
     return send(line, number: number)
+  }
+
+  /// Waits to be ended. Its parent is wrappa, which never runs as launchd's pid 1: once
+  /// the parent is 1, wrappa has gone without ending it (a test process that died), and
+  /// no one else will (docs/implementation-notes.md § "What a test run leaves running").
+  private static func hang() -> Never {
+    while getppid() != 1 { sleep(1) }
+    exit(1)
   }
 
   /// Reads wrappa's next message and matches it.

@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import WineHostProtocol
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WineHostKit
 
 /// What a driver in another process can make the host hold or let go of: its rights are
@@ -101,7 +103,7 @@ import WineHostProtocol
   @Test func anOutsideProcessOutsideTheWineFolderIsRefused() async throws {
     let elsewhere = try WineHostService(
       name: uniqueServiceName(),
-      wineFolder: FileManager.default.temporaryDirectory.appending(path: "no-wine-here"))
+      wineFolder: testTemporaryDirectory.appending(path: "no-wine-here"))
     let other = RecordingHost()
     elsewhere.start(delegate: other)
     defer { elsewhere.stop() }

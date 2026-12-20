@@ -1,6 +1,6 @@
 APP --default-id=com.example.proc
 ADD --chmod=755 $HELPER MacOS/helper
 START MacOS/helper --ready=quick.ready exit 4 AS quick
-RUN until [ -e quick.ready ]; do sleep 0.05; done && rm quick.ready && sleep 1 && mkdir Resources && echo after > Resources/after.txt
+RUN for i in $(seq 12000); do [ -e quick.ready ] && break; sleep 0.05; done && rm quick.ready && sleep 1 && mkdir Resources && echo after > Resources/after.txt
 STOP quick
 LAUNCH /usr/bin/true

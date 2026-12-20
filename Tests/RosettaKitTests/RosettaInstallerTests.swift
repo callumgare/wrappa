@@ -3,18 +3,22 @@ import RosettaKit
 import Synchronization
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 /// RosettaKit: the check, opening the helper, and the wait, with each part stood in for,
 /// as no test may open an app or depend on whether this Mac has Rosetta.
 @Suite final class RosettaInstallerTests {
   /// Each test's helper apps, removed when it ends.
-  private let root = FileManager.default.temporaryDirectory
+  private let root =
+    testTemporaryDirectory
     .appending(path: "rosetta-kit-\(UUID().uuidString)", directoryHint: .isDirectory)
 
   deinit { try? FileManager.default.removeItem(at: root) }
 
   /// A fake `arch`: a script exiting with `status`.
   private func fakeArch(exiting status: Int32) throws -> (URL, URL) {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "rosetta-kit-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let arch = folder.appending(path: "arch")

@@ -136,9 +136,16 @@ A case that starts processes may also have:
   [`stores/`](stores/README.md)).
   `--tag` puts a name in its arguments to find it by; `--on-term` makes `SIGTERM` append the tag and a line break to a file,
   then exit 143; `--ready` creates a file once that's in place, for a step
-  to wait for (`until [ -e a.ready ]; do sleep 0.05; done`) rather than for a
-  while. The file holds the process's id and a line break (a daemon's own,
-  with `daemonize`), so a handler's work can say which program it started.
+  to wait for rather than for a while. The file holds the process's id and a
+  line break (a daemon's own, with `daemonize`), so a handler's work can say
+  which program it started. Each of its processes exits 142 fifteen minutes
+  after it started its command, whatever it's doing (`--lifetime=<seconds>`
+  sets another time).
+- A step that waits for a file gives up after 12,000 tries, ten minutes or
+  more: `for i in $(seq 12000); do [ -e a.ready ] && break; sleep 0.05; done`,
+  never an `until` loop, which runs on for ever under launchd if the test
+  process dies
+  ([docs/implementation-notes.md § "What a test run leaves running"](../../docs/implementation-notes.md#what-a-test-run-leaves-running)).
 - `$RUN`, replaced wherever `$HELPER` is by an id of the run's own. A tag
   is written `--tag=<name>-$RUN` (and so in `not-running` and any expected
   file the tag ends up in), so it's this run's alone: another checkout
@@ -429,7 +436,8 @@ handler:
   The one wait a transcript has, to show something isn't sent, never to
   wait for something to happen.
 - `{"hang": true}`: nothing more is read or sent until the process is
-  ended (a signal at its default ends it).
+  ended (a signal at its default ends it), or until wrappa, its parent, is
+  gone, when it exits 1.
 - `{"exit": <status>}`: exits at once.
 
 Once the last `→` (or `→end`) line has matched, before what follows it is
@@ -606,7 +614,7 @@ of:
   output is kept as the variable `NAME` instead, a line break at its end
   taken off (a process it started in the background, with its own output
   sent elsewhere: `"$HELPER" --ready="$TEMP/s.ready" sleep 300 >/dev/null
-  2>&1 & until [ -s "$TEMP/s.ready" ]; do sleep 0.05; done; cat
+  2>&1 & for i in $(seq 12000); do [ -s "$TEMP/s.ready" ] && break; sleep 0.05; done; cat
   "$TEMP/s.ready"`). It's given `TREE`, `TEMP` and
   `INPUT` (the request's, `INPUT` as JSON), `INPUT_<NAME>` for each of the
   input's top-level text properties (`file` as `INPUT_FILE`),

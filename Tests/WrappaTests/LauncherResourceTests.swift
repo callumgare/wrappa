@@ -95,7 +95,8 @@ func bundledLauncher() throws -> URL {
 
   /// wrappa throws a typed error when it can't find the resource bundle.
   @Test func aMissingResourceBundleIsATypedErrorNamingWhereItLooked() throws {
-    let empty = FileManager.default.temporaryDirectory
+    let empty =
+      testTemporaryDirectory
       .appending(path: "wrappa-no-launcher-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: empty) }

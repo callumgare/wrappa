@@ -25,9 +25,11 @@ private enum RealWine {
     return rosetta && FileManager.default.fileExists(atPath: archive.path(percentEncoded: false))
   }
 
+  // swiftlint:disable tests_use_their_runs_folder
   /// The caches every test of the suite shares, so Wine is downloaded and unpacked once.
   static let caches = FileManager.default.temporaryDirectory.appending(
     path: "wrappa-real-wine-caches", directoryHint: .isDirectory)
+  // swiftlint:enable tests_use_their_runs_folder
 }
 
 /// Builds with a real Wine, laid in by `WINE::INSTALL` from a local archive a test server

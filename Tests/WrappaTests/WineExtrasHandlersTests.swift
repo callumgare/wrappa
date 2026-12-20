@@ -12,7 +12,7 @@ import WrappaTestSupport
 @Suite struct WineExtrasHandlersTests {
   /// @see docs/modules/wine.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadFromItsLineInTheScript() throws {
-    let folder = FileManager.default.temporaryDirectory.appending(
+    let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -36,7 +36,7 @@ import WrappaTestSupport
   /// checksum: the URL is matched as a whole word.
   /// @see docs/modules/wine.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadOnlyForTheWholeURL() throws {
-    let folder = FileManager.default.temporaryDirectory.appending(
+    let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -53,7 +53,7 @@ import WrappaTestSupport
   /// @see docs/modules/wine.md § "Winetricks" - exactly: the stand-in curl takes curl's own options as winetricks passes them
   @Test(arguments: [(0, Int32(0)), (22, Int32(22))])
   func theStandInCurlHandsOverItsURLAndFile(answer: Int, exits: Int32) async throws {
-    let folder = FileManager.default.temporaryDirectory.appending(
+    let folder = testTemporaryDirectory.appending(
       path: "wrappa-curl-\(UUID().uuidString)", directoryHint: .isDirectory)
     let requests = folder.appending(path: "requests", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: requests, withIntermediateDirectories: true)

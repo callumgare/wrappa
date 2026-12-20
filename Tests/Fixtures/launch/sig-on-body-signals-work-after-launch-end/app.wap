@@ -13,5 +13,5 @@ LAUNCH
     RUN echo ready > "$HOME/body.txt"
   END
   TRIGGER go
-  RUN until [ -e "$HOME/body.started" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/body.started" ] && break; sleep 0.05; done
 END

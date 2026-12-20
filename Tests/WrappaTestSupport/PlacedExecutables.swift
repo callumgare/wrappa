@@ -68,6 +68,8 @@ enum PlacedExecutables {
   /// Where each test process keeps its copies and lists the folders it kept placed links
   /// in: a folder named `<pid>-<start time>`.
   static var records: URL {
+    // Shared by every test process, unlike their own folders.
+    // swiftlint:disable:next tests_use_their_runs_folder
     FileManager.default.temporaryDirectory
       .appending(path: "wrappa-placed-executables", directoryHint: .isDirectory)
   }
@@ -124,6 +126,9 @@ enum PlacedExecutables {
   /// Removes, once a process, the folders test processes that have ended kept placed
   /// links in (with what's left in them), and their records.
   static func removeLeftByEndedProcesses() {
+    // What those processes left running is stopped first, so none is started from a link
+    // as it's deleted.
+    _ = testTemporaryDirectory
     let first = state.withLock { state in
       defer { state.swept = true }
       return !state.swept

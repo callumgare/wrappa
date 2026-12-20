@@ -89,7 +89,7 @@ import WrappaTestSupport
   func aSiblingChildOfTheTestProcessIsntAMember() async throws {
     let sibling = try SpawnedProcess.spawn(
       "/bin/sleep", arguments: ["30"], environment: ["PATH": "/usr/bin:/bin"],
-      workingDirectory: FileManager.default.temporaryDirectory, output: STDERR_FILENO)
+      workingDirectory: testTemporaryDirectory, output: STDERR_FILENO)
     defer { sibling.signalGroup(SIGKILL) }
     let launch = LaunchProcesses(launch: UUID().uuidString, responsible: nil)
     #expect(!launch.members().contains(sibling.pid))
@@ -114,7 +114,8 @@ import WrappaTestSupport
   @Test(.timeLimit(.minutes(1)))
   func aDaemonKeepingItsEnvironmentIsFoundByItsMarker() async throws {
     let tag = "launch-processes-\(UUID().uuidString)"
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-launch-processes-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer {
@@ -157,7 +158,7 @@ import WrappaTestSupport
     if marker { environment[LaunchProcesses.variable] = launch.marker(step: 1) }
     return try SpawnedProcess.spawn(
       try testHelper().path(percentEncoded: false), arguments: arguments,
-      environment: environment, workingDirectory: FileManager.default.temporaryDirectory,
+      environment: environment, workingDirectory: testTemporaryDirectory,
       output: STDERR_FILENO)
   }
 
@@ -211,7 +212,8 @@ import WrappaTestSupport
   @Test(.timeLimit(.minutes(1)))
   func aDaemonThatClearedItsEnvironmentIsMissedHeadless() async throws {
     let tag = "launch-cleared-\(UUID().uuidString)"
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-launch-cleared-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer {
@@ -343,7 +345,7 @@ import WrappaTestSupport
   func onlyARunningProgramIsSignalled() async throws {
     let running = try SpawnedProcess.spawn(
       "/bin/sleep", arguments: ["30"], environment: ["PATH": "/usr/bin:/bin"],
-      workingDirectory: FileManager.default.temporaryDirectory, output: STDERR_FILENO)
+      workingDirectory: testTemporaryDirectory, output: STDERR_FILENO)
     defer { running.signalGroup(SIGKILL) }
     #expect(running.signalGroupIfRunning(SIGTERM))
     #expect(await running.exit() == 128 + SIGTERM)

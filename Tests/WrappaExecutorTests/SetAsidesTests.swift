@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// What a launch sets aside is recorded in its store's journal before it's moved, and a
@@ -18,7 +20,8 @@ import Testing
 
   /// A store's folder holding `contents/config/original.txt`, and a session folder.
   private func store() throws -> Folders {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-set-asides-\(UUID().uuidString)", directoryHint: .isDirectory)
     let contents = root.appending(path: "store/contents", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(

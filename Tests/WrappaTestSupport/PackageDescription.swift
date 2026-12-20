@@ -16,7 +16,8 @@ public struct DescribedPackage: Sendable {
   /// Describes the root package. It's run with a scratch folder of its own, as the
   /// package's `.build` lock is held by `swift test` while the tests run.
   private static func describeRoot() async throws -> DescribedPackage {
-    let scratch = FileManager.default.temporaryDirectory
+    let scratch =
+      testTemporaryDirectory
       .appending(path: "wrappa-describe-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: scratch) }
     let result = try await runProgram(

@@ -1238,6 +1238,45 @@ handler as a case's `bin/patcher`, the launcher in an app's
   to that file deleted or replaced during the run. syspolicyd's own log hides
   the path it couldn't read; the deletion just before the kill names it.
 
+## What a test run leaves running
+
+*Agreed, Callum, 2026-12-20*: how the tests make sure that what a test
+process started can't run on for days after the process dies partway (an
+interrupted `swift test`, a tool's timeout killing it).
+
+- **Why it can.** wrappa starts a step's processes in sessions of their own
+  and stops them itself
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)), so
+  a signal sent to the test process's group never reaches them, and nothing
+  stops them once the test process is gone: they run on under launchd. On
+  2026-12-20 a Mac had 14 left from runs a week old: handlers waiting for a
+  `hello` that never came, lock holders, headless launchers, and two
+  `START until [ -e Resources/go ]; do sleep 0.05; done` loops. Each loop
+  started a `sleep` 20 times a second; under load one waited for the CPU
+  partway through `execve`, and the kernel's process lookup waited on it,
+  so `ps`, and everything else that lists processes, took up to 33 s.
+- **Each test process makes its files in a folder of its own**,
+  `$TMPDIR/wrappa-test-run-<pid>-<start time>` (`testTemporaryDirectory` in
+  `Tests/WrappaTestSupport/TestRun.swift`), never in `$TMPDIR` itself:
+  SwiftLint's `tests_use_their_runs_folder` keeps it so. A folder every run
+  shares (the real-Wine tests' caches, the placed executables' records) is
+  made in `$TMPDIR`, saying why.
+- **A test process's first use of that folder stops what ended ones left
+  running**: every process of this account whose program, working folder or
+  an argument is in the folder of a test process that has ended (no running
+  process has its pid and start time). Each is stopped, then all are
+  killed. A test process running now, this checkout's or another's, is never
+  touched, nor is anything outside the tests' folders, such as a real app's
+  `$TMPDIR/wrappa-<id>`. It doesn't delete those folders, as one may hold a
+  mounted disk image; macOS clears `$TMPDIR` of what's old.
+- **And what the tests start ends by itself**, for the time until another
+  test process runs: `wrappa-test-helper` exits after 15 minutes whatever it
+  was doing; the test handler's `{"hang": true}` exits once wrappa, its
+  parent, is gone; and a fixture's shell loop that waits for a file gives up
+  after 12,000 tries (ten minutes or more), as
+  `for i in $(seq 12000); do [ -e … ] && break; sleep 0.05; done`.
+  No test runs that long.
+
 ## Running the launcher headless
 
 *Agreed, 2026-12-10, for M4 (the M4 plan's D6, written down by the M4a

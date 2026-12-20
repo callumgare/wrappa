@@ -2,13 +2,16 @@ import Foundation
 import Testing
 import WrappaExtensionKit
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaPlanner
 
 /// @see docs/wrapp/input.md § "Its value" - a relative one given on the command line is
 /// from the current directory
 @Suite struct RelativeInputPathTests {
   @Test func aRelativePathGivenAsTextIsFromTheCurrentDirectory() async throws {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-inputs-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: root) }
     let here = root.appending(path: "here", directoryHint: .isDirectory)

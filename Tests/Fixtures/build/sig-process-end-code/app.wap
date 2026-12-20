@@ -5,6 +5,6 @@ SIGNAL ended
   ON PROCESS p --end
 END
 START --monitor-process=ended MacOS/helper --ready=quitter.ready exit 3 AS quitter
-RUN until [ -e quitter.ready ]; do sleep 0.05; done && rm quitter.ready && sleep 1
+RUN for i in $(seq 12000); do [ -e quitter.ready ] && break; sleep 0.05; done && rm quitter.ready && sleep 1
 STOP quitter
 LAUNCH /usr/bin/true

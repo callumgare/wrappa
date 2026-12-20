@@ -8,7 +8,8 @@ import Testing
 /// @see docs/implementation-notes.md § "Hard-linked executables in tests"
 @Suite struct PlacedExecutablesTests {
   func folder(_ name: String) throws -> URL {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-placed-\(name)-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     return folder

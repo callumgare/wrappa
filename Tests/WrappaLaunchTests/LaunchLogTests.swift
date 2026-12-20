@@ -16,7 +16,8 @@ func localDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int
 
 /// A temporary folder of a test's own.
 func testFolder(_ name: String) throws -> URL {
-  let folder = FileManager.default.temporaryDirectory
+  let folder =
+    testTemporaryDirectory
     .appending(path: "wrappa-\(name)-\(UUID().uuidString)", directoryHint: .isDirectory)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   return folder

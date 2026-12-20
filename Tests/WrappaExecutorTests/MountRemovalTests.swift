@@ -14,7 +14,8 @@ import WrappaTestSupport
   /// A `MOUNT` at `dir/m`, then a step replaces `dir` with a link to a folder outside the
   /// app holding its own `m`: the stage's end leaves that `m` alone, and warns.
   @Test func aLinkMadeAboveAMountIsntFollowedWhenItsRemoved() async throws {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-mount-removal-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? AppTree.removeTree(root) }
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
@@ -63,7 +64,8 @@ import WrappaTestSupport
 
   /// With nothing changed, the mount and the folders made for it go at the stage's end.
   @Test func aMountAndTheFoldersMadeForItAreRemoved() async throws {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-mount-removal-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? AppTree.removeTree(root) }
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
@@ -97,7 +99,8 @@ import WrappaTestSupport
   @Test(.timeLimit(.minutes(1))) func anUnmountedStoresLockIsHeldUntilAProcessThatReachesItEnds()
     async throws
   {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-mount-lock-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? AppTree.removeTree(root) }
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)

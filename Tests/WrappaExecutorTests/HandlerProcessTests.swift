@@ -13,7 +13,8 @@ import WrappaTestSupport
 @Suite struct HandlerProcessTests {
   /// A test folder, and a handler script in it.
   static func handler(_ body: String) throws -> (folder: URL, script: URL) {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-handler-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let script = folder.appending(path: "handler.sh")

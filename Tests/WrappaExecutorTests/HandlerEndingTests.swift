@@ -81,7 +81,8 @@ import WrappaTestSupport
       let process = HandlerProcess(
         pid: getpid(), socket: ends[0],
         implementation: .executable(URL(fileURLWithPath: "/bin/true")),
-        temporary: FileManager.default.temporaryDirectory
+        temporary:
+          testTemporaryDirectory
           .appending(path: "wrappa-handler-\(UUID().uuidString)"),
         log: { _ in })
       defer { process.closeSocket() }

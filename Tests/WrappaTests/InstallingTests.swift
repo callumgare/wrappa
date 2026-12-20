@@ -212,7 +212,7 @@ private func makeApp(at app: URL, id: String) throws {
   /// docs/swift-api.md § "Failing" - no-space: the disk filled, naming the volume.
   @Test func aFullDiskIsNoSpace() {
     let mapped = WrappaError.mapped(
-      POSIXError(.ENOSPC), on: FileManager.default.temporaryDirectory)
+      POSIXError(.ENOSPC), on: testTemporaryDirectory)
     let error = mapped as? WrappaError
     #expect(error?.code == .noSpace)
     #expect(error?.volume?.isEmpty == false)

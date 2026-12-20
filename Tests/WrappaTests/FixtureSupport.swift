@@ -72,7 +72,8 @@ func testJSON(_ value: WrappaExtensionKit.JSONValue) throws -> WrappaTestSupport
 }
 
 func temporaryFolder(_ name: String) throws -> URL {
-  let url = FileManager.default.temporaryDirectory
+  let url =
+    testTemporaryDirectory
     .appending(path: "wrappa-\(name)-\(UUID().uuidString)", directoryHint: .isDirectory)
   try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
   return url

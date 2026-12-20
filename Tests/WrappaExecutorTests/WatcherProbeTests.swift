@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// A file in a folder of its own, removed when the test ends.
@@ -9,7 +11,8 @@ private final class LogFile {
   let url: URL
 
   init(_ contents: [UInt8] = []) throws {
-    folder = FileManager.default.temporaryDirectory
+    folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-probe-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     url = folder.appending(path: "log")

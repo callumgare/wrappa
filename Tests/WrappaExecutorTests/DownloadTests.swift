@@ -18,7 +18,8 @@ func checksum(of text: String) -> Checksum {
   let scratch: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-cache-\(UUID().uuidString)", directoryHint: .isDirectory)
     scratch = root.appending(path: "scratch", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -188,7 +189,8 @@ func checksum(of text: String) -> Checksum {
   let root: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-dl-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(
       at: root.appending(path: "server"), withIntermediateDirectories: true)

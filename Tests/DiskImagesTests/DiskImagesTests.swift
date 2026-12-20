@@ -72,7 +72,8 @@ import WrappaTestSupport
   /// @see docs/implementation-notes.md § "Attaching disk images" - an escalation that
   /// only unmounts isn't a detach
   @Test func aDetachSucceedsOnlyOnceTheDeviceIsGone() throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)
@@ -101,7 +102,8 @@ import WrappaTestSupport
 
   /// `hdiutil info` failing is "can't tell", never "nothing attached".
   @Test func aFailedInfoIsUnknown() throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)

@@ -142,7 +142,8 @@ import WrappaTestSupport
   }
 
   @Test func aHandlerOutsideThePackageCompilesAgainstTheKitAlone() async throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "kit-public-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }

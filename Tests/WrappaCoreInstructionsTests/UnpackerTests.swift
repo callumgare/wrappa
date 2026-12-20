@@ -12,7 +12,8 @@ import WrappaTestSupport
   let source: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-unpack-\(UUID().uuidString)", directoryHint: .isDirectory)
     source = root.appending(path: "src", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(

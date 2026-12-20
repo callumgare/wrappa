@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import WrappaExtensionKit
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// @see docs/isolation.md § "RUN's sandbox"
@@ -11,7 +13,8 @@ import WrappaExtensionKit
   let temporary: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-sandbox-\(UUID().uuidString)", directoryHint: .isDirectory)
     tree = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     temporary = root.appending(path: "tmp", directoryHint: .isDirectory)
@@ -92,7 +95,8 @@ final class Lines: @unchecked Sendable {
 /// @see docs/isolation.md § "RUN's sandbox" - it may read what the build may read outside
 /// the app: its allowed paths.
 @Test func aRunMayReadTheAllowedPaths() async throws {
-  let root = FileManager.default.temporaryDirectory
+  let root =
+    testTemporaryDirectory
     .appending(path: "wrappa-allowed-\(UUID().uuidString)", directoryHint: .isDirectory)
   defer { try? FileManager.default.removeItem(at: root) }
   let allowed = root.appending(path: "allowed", directoryHint: .isDirectory)

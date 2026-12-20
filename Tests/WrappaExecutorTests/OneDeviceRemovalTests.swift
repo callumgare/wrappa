@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// Removing what's at a set-aside path's original place never crosses onto another
@@ -12,7 +14,8 @@ import Testing
   /// A folder holding `a.txt` and `inner/mnt/b.txt`, and a device lookup that puts
   /// `inner/mnt` and what's in it on another device.
   private func tree() throws -> (root: URL, top: String, device: OneDeviceRemoval.Device) {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-one-device-\(UUID().uuidString)", directoryHint: .isDirectory)
     let top = root.appending(path: "top")
     try FileManager.default.createDirectory(

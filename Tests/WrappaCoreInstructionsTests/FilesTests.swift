@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaCoreInstructions
 
 /// @see docs/wrapp/paths.md § "Paths without a scheme"
@@ -25,7 +27,8 @@ import Testing
   let contents: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-copy-\(UUID().uuidString)", directoryHint: .isDirectory)
     contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
@@ -97,7 +100,8 @@ import Testing
 /// @see docs/isolation.md § "Paths outside the app"
 @Suite struct AppTreeFileTests {
   @Test func aFileWhoseLinkLeadsOutOfTheAppIsRefused() throws {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-tree-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: root) }
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)

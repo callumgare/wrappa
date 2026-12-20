@@ -17,7 +17,8 @@ public func runProgram(
   environment: [String: String]? = nil
 ) async throws -> ProgramResult {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
-  let folder = FileManager.default.temporaryDirectory
+  let folder =
+    testTemporaryDirectory
     .appending(path: "wrappa-run-\(UUID().uuidString)", directoryHint: .isDirectory)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: folder) }
@@ -173,23 +174,15 @@ public func testHelper() throws -> URL {
 /// name first), read in-process from the kernel: no `pgrep` is run, so it's quick enough
 /// for a `defer`, and an argument is matched whole, never as a pattern.
 public func processes(where matches: ([String]) -> Bool) -> [pid_t] {
-  let count = proc_listallpids(nil, 0)
-  guard count > 0 else { return [] }
-  // Room for processes started since it was counted.
-  var pids = [pid_t](repeating: 0, count: Int(count) + 64)
-  let found = pids.withUnsafeMutableBytes {
-    proc_listallpids($0.baseAddress, Int32($0.count))
-  }
-  guard found > 0 else { return [] }
   let me = getpid()
-  return pids.prefix(Int(found)).filter { pid in
+  return allPIDs().filter { pid in
     pid > 0 && pid != me && (arguments(of: pid).map(matches) ?? false)
   }
 }
 
 /// A process's arguments, its program's name first, or nil when they can't be read (it's
 /// gone, or another user's).
-private func arguments(of pid: pid_t) -> [String]? {
+func arguments(of pid: pid_t) -> [String]? {
   var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
   var size = 0
   guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {

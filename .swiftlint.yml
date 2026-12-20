@@ -72,6 +72,16 @@ custom_rules:
     excluded: ['/Tests/(WrappaTestHandler|WrappaTestcoreHandlers|WineHostCheck)/']
     message: "Wait with waitForExit, runProgram or Task.sleep: a blocked thread is one of the cooperative pool's few"
     severity: error
+  # A test makes its files in its test process's own folder, so a later test process can
+  # stop what one that died left running (docs/implementation-notes.md § "What a test
+  # run leaves running"). A folder every run shares (a cache) says why where it's made.
+  tests_use_their_runs_folder:
+    name: "Tests use their run's folder"
+    regex: '\bFileManager\.default\.temporaryDirectory\b|\bNSTemporaryDirectory\s*\('
+    included: ['/Tests/']
+    excluded: ['/cli/Tests/', '/Tests/(WrappaTestHandler|WrappaTestcoreHandlers|WineHostCheck|WineHostTestDriver|LauncherGUI)/', '/Tests/WrappaTestSupport/TestRun\.swift$']
+    message: "Use testTemporaryDirectory: a later test process stops what this one leaves running only in its folder"
+    severity: error
   # Foundation's standardizedFileURL, standardizingPath and resolvingSymlinksInPath() take
   # a leading /private off a path that exists under /private/tmp, /private/var or
   # /private/etc, and not off one that doesn't, so paths in one folder come out written two

@@ -33,7 +33,8 @@ import WrappaTestSupport
 
   /// A `Wrappa` over caches it never makes, its handlers' pids (which they log) in `pids`.
   static func wrappa(_ pids: Pids) throws -> Wrappa {
-    let caches = FileManager.default.temporaryDirectory
+    let caches =
+      testTemporaryDirectory
       .appending(path: "wrappa-host-\(UUID().uuidString)", directoryHint: .isDirectory)
     return try Wrappa(
       configuration: .init(

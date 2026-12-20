@@ -3,5 +3,5 @@ ADD --chmod=755 $HELPER MacOS/helper
 RUN mkdir Resources
 START MacOS/helper --tag=proc-stage-end-older-$RUN --on-term=Resources/stopped.txt --ready=older.ready sleep 300s
 START MacOS/helper --tag=proc-stage-end-newer-$RUN --on-term=Resources/stopped.txt --ready=newer.ready sleep 300s
-RUN until [ -e older.ready ] && [ -e newer.ready ]; do sleep 0.05; done && rm older.ready newer.ready
+RUN for i in $(seq 12000); do [ -e older.ready ] && [ -e newer.ready ] && break; sleep 0.05; done && rm older.ready newer.ready
 LAUNCH /usr/bin/true

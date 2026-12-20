@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import WineHostProtocol
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WineHostKit
 
 /// The service Wine's Mac driver connects to, against a fake driver over Mach ports.
@@ -30,7 +32,7 @@ import WineHostProtocol
   }
 
   @Test func aProcessRunningABinaryOutsideTheWineFolderIsRefused() async throws {
-    let elsewhere = FileManager.default.temporaryDirectory.appending(path: "no-wine-here")
+    let elsewhere = testTemporaryDirectory.appending(path: "no-wine-here")
     let service = try WineHostService(name: uniqueServiceName(), wineFolder: elsewhere)
     let host = RecordingHost()
     service.start(delegate: host)

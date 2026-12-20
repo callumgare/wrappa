@@ -3,7 +3,7 @@ RUN true
 LAUNCH
   SIGNAL go ON MANUAL TRIGGER
   ON SIGNAL go
-    RUN : --tag=body-$RUN; until [ -e "$HOME/main.ready" ]; do sleep 0.05; done; trap 'echo signalled >> "$HOME/body-quit.txt"; exit 143' TERM INT HUP; touch "$HOME/body.ready"; until [ -e "$HOME/main-quit.txt" ]; do sleep 0.05; done; echo finished >> "$HOME/body.txt"
+    RUN : --tag=body-$RUN; for i in $(seq 12000); do [ -e "$HOME/main.ready" ] && break; sleep 0.05; done; trap 'echo signalled >> "$HOME/body-quit.txt"; exit 143' TERM INT HUP; touch "$HOME/body.ready"; for i in $(seq 12000); do [ -e "$HOME/main-quit.txt" ] && break; sleep 0.05; done; echo finished >> "$HOME/body.txt"
     RUN echo next >> "$HOME/body.txt"
   END
   TRIGGER go
