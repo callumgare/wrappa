@@ -1,0 +1,9 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "statement-reached", "run": 3, "ends": true},
+    {"kind": "statement-ended", "run": 3, "outcome": "ran", "error": {"$absent": true}},
+    {"kind": "statement-ended", "run": 2, "outcome": "failed", "error": {"code": "link-out-of-app", "run": 2, "statement": 4, "at": {"file": "app.wap", "line": 2, "column": 1}}},
+    {"kind": "build-finished", "outcome": "failed", "error": {"code": "link-out-of-app", "run": 2, "statement": 4}}
+  ]}
+]

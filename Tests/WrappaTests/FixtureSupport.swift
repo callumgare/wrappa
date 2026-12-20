@@ -91,25 +91,140 @@ func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: Fix
   }
 }
 
-/// Each run reached once, and each one reached with `ends: true` ended once after it, and
-/// no other, whatever the build's outcome.
+/// A build's runs as its events report them, checked against its plan, whatever the
+/// build's outcome: each run in the plan, reached once, in the plan's order, after the
+/// block it's in, and each reached with `ends: true` ended once, after what's in it; on a
+/// successful build, every run reached; no event about a run before it's reached, but a
+/// restore (reported on the run of the last step it covers); a run's own output not after
+/// its end; each process a `START` started ended once; a `TRIGGER`'s trigger sent once.
 /// docs/swift-api.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
 /// docs/swift-api.md § "Every start has its finish"
 func checkRunsEnd(_ events: [WrappaExtensionKit.JSONValue]) {
+  var check = RunsCheck(
+    plan: events.lazy.compactMap { event -> WrappaExtensionKit.JSONValue? in
+      guard case .string("build-planned")? = event["kind"] else { return nil }
+      return event["plan"]
+    }.first)
+  for case .object(let event) in events { check.see(event) }
+  check.finish(
+    succeeded: events.contains {
+      $0["kind"] == .string("build-finished") && $0["outcome"] == .string("succeeded")
+    })
+}
+
+/// What ``checkRunsEnd`` keeps as it reads a build's events.
+private struct RunsCheck {
+  /// The plan's runs in order (`run-order`, then `build-end`), each's place in it, its
+  /// block, and its statement's keyword; empty without a plan.
+  var order: [Int] = []
+  var place: [Int: Int] = [:]
+  var parent: [Int: Int] = [:]
+  var keyword: [Int: String] = [:]
   var reached: Set<Int> = []
   var open: Set<Int> = []
-  for case .object(let event) in events {
-    guard case .string(let kind)? = event["kind"], case .number(let number)? = event["run"]
-    else { continue }
-    let run = Int(number)
-    if kind == "statement-reached" {
-      if !reached.insert(run).inserted { Issue.record("run \(run) is reached twice") }
-      if case .bool(true)? = event["ends"] { open.insert(run) }
-    } else if kind == "statement-ended", open.remove(run) == nil {
-      Issue.record("run \(run) ends without being reached with ends: true, or ends twice")
+  var ended: Set<Int> = []
+  var last = -1
+  var startsRan: Set<Int> = []
+  var processEnds: [Int: Int] = [:]
+  var triggers: Set<String> = []
+
+  init(plan: WrappaExtensionKit.JSONValue?) {
+    guard let plan else { return }
+    var keywords: [Int: String] = [:]
+    for statement in plan["statements"]?.arrayValue ?? [] {
+      guard let id = statement["id"]?.intValue else { continue }
+      keywords[id] =
+        statement["instruction"]?.stringValue ?? statement["instruction"]?["keyword"]?.stringValue
+    }
+    let runs = (plan["run-order"]?.arrayValue ?? []) + (plan["build-end"]?.arrayValue ?? [])
+    for run in runs {
+      guard let id = run["run"]?.intValue else { continue }
+      place[id] = order.count
+      order.append(id)
+      if let up = run["in"]?.intValue { parent[id] = up }
+      if let statement = run["statement"]?.intValue { keyword[id] = keywords[statement] }
     }
   }
-  if !open.isEmpty { Issue.record("runs reached that never end: \(open.sorted())") }
+
+  func within(_ run: Int, _ block: Int) -> Bool {
+    var current = parent[run]
+    while let id = current {
+      if id == block { return true }
+      current = parent[id]
+    }
+    return false
+  }
+
+  mutating func see(_ event: [String: WrappaExtensionKit.JSONValue]) {
+    guard case .string(let kind)? = event["kind"] else { return }
+    if kind == "process-ended", let run = event["run"]?.intValue {
+      processEnds[run, default: 0] += 1
+    }
+    if kind == "signal-triggered" { seeTrigger(event) }
+    guard case .number(let number)? = event["run"] else { return }
+    let run = Int(number)
+    if !order.isEmpty, place[run] == nil { Issue.record("run \(run) isn't in the plan: \(kind)") }
+    switch kind {
+    case "statement-reached": reach(run, ends: event["ends"] == .bool(true))
+    case "statement-ended": end(run, outcome: event["outcome"])
+    case "layer-restoring-started", "layer-restoring-finished":
+      // docs/swift-api.md § "Runs reached and ended" - before its own run's statement-reached when it covers more than one step
+      break
+    default:
+      if !reached.contains(run) { Issue.record("\(kind) is about run \(run) before it's reached") }
+      // docs/swift-api.md § "Every run is in the plan" - what a mount type's remove steps write is reported on the UNMOUNT's run, or, for a mount removed at its stage's end, on its MOUNT's
+      if kind == "output", event["process"] == nil, ended.contains(run), keyword[run] != "MOUNT" {
+        Issue.record("run \(run)'s output comes after its end")
+      }
+    }
+  }
+
+  /// A `TRIGGER`'s trigger, by its run, its statement and whether it's replayed.
+  mutating func seeTrigger(_ event: [String: WrappaExtensionKit.JSONValue]) {
+    guard let run = event["run"]?.intValue, case .object(let by)? = event["by"],
+      by.keys.sorted() == ["trigger"]
+    else { return }
+    let key = "\(run) \(by["trigger"].map(\.jsonText) ?? "") \(event["replayed"]?.jsonText ?? "")"
+    if !triggers.insert(key).inserted { Issue.record("a TRIGGER's trigger is sent twice: \(key)") }
+  }
+
+  mutating func reach(_ run: Int, ends: Bool) {
+    if !reached.insert(run).inserted { Issue.record("run \(run) is reached twice") }
+    if let at = place[run] {
+      if at < last { Issue.record("run \(run) is reached out of the plan's order") }
+      last = max(last, at)
+    }
+    if let up = parent[run], !reached.contains(up) || ended.contains(up) {
+      Issue.record("run \(run) is reached outside its block \(up)")
+    }
+    if ends { open.insert(run) }
+  }
+
+  mutating func end(_ run: Int, outcome: WrappaExtensionKit.JSONValue?) {
+    if open.remove(run) == nil {
+      Issue.record("run \(run) ends without being reached with ends: true, or ends twice")
+    }
+    ended.insert(run)
+    if let inside = open.first(where: { within($0, run) }) {
+      Issue.record("run \(run) ends before run \(inside), which is in it")
+    }
+    if keyword[run] == "START", outcome == .string("ran") { startsRan.insert(run) }
+  }
+
+  func finish(succeeded: Bool) {
+    if !open.isEmpty { Issue.record("runs reached that never end: \(open.sorted())") }
+    if succeeded {
+      let missed = order.filter { !reached.contains($0) }
+      if !missed.isEmpty { Issue.record("runs never reached in a build that succeeded: \(missed)") }
+    }
+    for (run, count) in processEnds where count > 1 {
+      Issue.record("run \(run)'s process ends \(count) times")
+    }
+    // docs/swift-api.md § "Runs reached and ended" - the process's own end is its process-ended, which every started process has
+    for run in startsRan.sorted() where processEnds[run] == nil {
+      Issue.record("run \(run)'s started process has no process-ended")
+    }
+  }
 }
 
 /// Builds, cancelling the build from its own event handler at the first event that

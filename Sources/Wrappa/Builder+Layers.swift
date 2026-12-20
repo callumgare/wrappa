@@ -64,13 +64,14 @@ extension Builder {
 
   /// Restores a layer as a stage's app folder, between its `layer-restoring-*` events on
   /// `run` (docs/swift-api.md § "Runs reached and ended" - the restore itself is on the run
-  /// of the step whose layer is restored). It's restored beside the folder and put in its
-  /// place, so a restore that fails leaves the folder as it was: true when it was
-  /// restored. One that fails is a warning, and the build runs the steps instead
-  /// (docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed).
-  /// A cancelled build throws once the restore has ended `cancelled`.
+  /// of the step whose layer is restored). It's restored beside the folder, and swapped in
+  /// with the folder there set aside, which is put back if the swap fails, so a restore
+  /// that fails leaves the folder as it was: true when it was restored. One that fails is
+  /// a warning, and the build runs the steps instead. A cancelled build throws once the
+  /// restore has ended `cancelled`.
+  /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed
   func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages, run: Int?)
-    throws -> Bool
+    async throws -> Bool
   {
     let runJSON: JSONValue = run.map { .number(Double($0)) } ?? .null
     if run != nil { emit(.layerRestoringStarted, ["run": runJSON]) }
@@ -88,21 +89,20 @@ extension Builder {
       finished("cancelled")
       throw CancellationError()
     }
-    let beside = app.deletingLastPathComponent().appending(
-      path: ".restoring-\(UUID().uuidString)", directoryHint: .isDirectory)
     let placed: LayerStore.Placed
     do {
-      placed = try built.store.restore(lease.key, to: beside)
-      if FileManager.default.fileExists(atPath: app.path(percentEncoded: false)) {
-        try AppTree.removeTree(app)
-      }
-      try FileManager.default.moveItem(at: beside, to: app)
+      let (store, key) = (built.store, lease.key)
+      placed = try await offThePool { try Self.swapIn(key, from: store, at: app) }
     } catch {
-      try? AppTree.removeTree(beside)
       finished("failed", error: error)
       let message =
         "the layer \(lease.key) couldn't be restored, so its steps run instead: \(error)"
-      emit(.warning, BuildEvent.warningFields(message, at: nil, run: run))
+      // On its run once that's reached: a restore covering more than one step comes before
+      // its run's statement-reached.
+      emit(
+        .warning,
+        BuildEvent.warningFields(
+          message, at: nil, run: run.flatMap { cursor.isReached($0) ? $0 : nil }))
       wrappa.log(.warning, "layers", message, build: buildID)
       return false
     }
@@ -121,6 +121,40 @@ extension Builder {
     return true
   }
 
+  /// A layer restored beside `app`, then put in its place: what's there is set aside
+  /// first, removed once the layer is in place, and put back when it can't be, so a
+  /// failure anywhere leaves `app` as it was.
+  static func swapIn(_ key: String, from store: LayerStore, at app: URL) throws
+    -> LayerStore.Placed
+  {
+    let manager = FileManager.default
+    let folder = app.deletingLastPathComponent()
+    let beside = folder.appending(
+      path: ".restoring-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let aside = folder.appending(
+      path: ".replaced-\(UUID().uuidString)", directoryHint: .isDirectory)
+    var setAside = false
+    do {
+      let placed = try store.restore(key, to: beside)
+      if manager.fileExists(atPath: app.path(percentEncoded: false)) {
+        try manager.moveItem(at: app, to: aside)
+        setAside = true
+      }
+      try manager.moveItem(at: beside, to: app)
+      if setAside { try? AppTree.removeTree(aside) }
+      return placed
+    } catch {
+      try? AppTree.removeTree(beside)
+      if setAside {
+        if manager.fileExists(atPath: app.path(percentEncoded: false)) {
+          try? AppTree.removeTree(app)
+        }
+        try? manager.moveItem(at: aside, to: app)
+      }
+      throw error
+    }
+  }
+
   /// Keeps a stage's app folder as a layer, between its `layer-keeping-*` events on `run`,
   /// `after` naming the step whose result it holds when that's another
   /// (docs/swift-api.md § "Runs reached and ended"). One that can't be kept ends failed,
@@ -128,7 +162,7 @@ extension Builder {
   /// keep has ended `cancelled`.
   func keepLayer(
     _ app: URL, key: String, stage: String?, built: BuiltStages, run: Int?, after: Int? = nil
-  ) throws {
+  ) async throws {
     // docs/building/layers.md § "Build layers" - a key holding this build's session is
     // never worked out again, so its layer would never be restored.
     guard !built.keys.perBuild.contains(key) else {
@@ -156,12 +190,12 @@ extension Builder {
       throw CancellationError()
     }
     do {
-      let placed = try built.store.keep(
-        app, key: key,
-        record: [
-          "stage": stage.map(JSONValue.string) ?? .null,
-          "inputs": built.inputs(for: key) ?? .null, "wrappa": .string(Wrappa.version),
-        ])
+      let record: JSONValue = [
+        "stage": stage.map(JSONValue.string) ?? .null,
+        "inputs": built.inputs(for: key) ?? .null, "wrappa": .string(Wrappa.version),
+      ]
+      let store = built.store
+      let placed = try await offThePool { try store.keep(app, key: key, record: record) }
       wrappa.log(.debug, "layers", "kept the layer \(key)", build: buildID)
       if placed == .copied {
         wrappa.log(

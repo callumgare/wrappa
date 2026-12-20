@@ -3,12 +3,15 @@ import WrappaExtensionKit
 import WrappaPlanner
 
 /// Where the builder's events go: each one stamped with the build's id and its time, and
-/// dropped while the build is muted (a stage built again, its runs reported already).
+/// dropped while it's about a run in a block muted (a stage built again, its runs reported
+/// already as restored).
 final class EventSink: @unchecked Sendable {
   let buildID: String
   private let deliver: @Sendable (BuildEvent) -> Void
   private let lock = NSLock()
-  private var mutes = 0
+  /// The blocks muted, each as often as it's muted, and the plan's runs' parents.
+  private var muted: [Int] = []
+  private var parents: [Int: Int] = [:]
   /// Told each time the build starts a step.
   var onStepStarted: @Sendable () -> Void = {}
 
@@ -17,24 +20,50 @@ final class EventSink: @unchecked Sendable {
     self.deliver = deliver
   }
 
-  /// Whether events are dropped.
-  var muted: Bool { lock.withLock { mutes > 0 } }
+  /// The plan's runs' parents, which say what's in a block muted.
+  func know(parents: [Int: Int]) { lock.withLock { self.parents = parents } }
 
-  /// Runs `body` with every event dropped.
-  func muting<T>(_ body: () async throws -> T) async rethrows -> T {
-    lock.withLock { mutes += 1 }
-    defer { lock.withLock { mutes -= 1 } }
+  /// Runs `body` with every event about `block`, or a run in it, dropped: only those, so
+  /// what else happens meanwhile (another run's output, a watcher's trigger, a process's
+  /// end) is still reported, whichever task or thread sends it.
+  func muting<T>(_ block: Int, _ body: () async throws -> T) async rethrows -> T {
+    lock.withLock { muted.append(block) }
+    defer {
+      lock.withLock {
+        if let index = muted.lastIndex(of: block) { muted.remove(at: index) }
+      }
+    }
     return try await body()
   }
 
-  func send(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue] = [:]) {
-    guard !muted else { return }
-    deliver(BuildEvent(kind: kind, build: buildID, time: Date(), fields: fields))
+  /// Whether an event about `run` is dropped.
+  private func isMuted(_ run: Int) -> Bool {
+    lock.withLock {
+      guard !muted.isEmpty else { return false }
+      var current: Int? = run
+      while let id = current {
+        if muted.contains(id) { return true }
+        current = parents[id]
+      }
+      return false
+    }
   }
 
-  /// An event made elsewhere, unless muted.
+  func send(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue] = [:]) {
+    send(BuildEvent(kind: kind, build: buildID, time: Date(), fields: fields))
+  }
+
+  /// An event made elsewhere, unless it's about a run muted, or about no run where its
+  /// kind must be: an event that would be about a run has nowhere to be reported without
+  /// one (docs/swift-api.md § "The builder's events" - a field that doesn't apply is
+  /// absent, never null).
   func send(_ event: BuildEvent) {
-    guard !muted else { return }
+    var event = event
+    if event.fields["run"] == .null, event.kind != .signalTriggered {
+      guard event.kind == .warning else { return }
+      event.fields["run"] = nil
+    }
+    if case .number(let run)? = event.fields["run"], isMuted(Int(run)) { return }
     deliver(event)
   }
 }
@@ -96,6 +125,8 @@ final class RunCursor: @unchecked Sendable {
   private var reached: Set<Int> = []
   private var open: [Open] = []
   private var steps = Steps()
+  /// The runs whose `statement-ended` carried an error.
+  private var errored: Set<Int> = []
 
   init(plan: Plan, sink: EventSink) {
     self.sink = sink
@@ -109,6 +140,7 @@ final class RunCursor: @unchecked Sendable {
       }
     }
     self.parent = parent
+    sink.know(parents: parent)
     var ends = withBody
     var counted: Set<Int> = []
     for (id, node) in plan.stepsByRun where node.isStep || node.keyword == "MOUNT" {
@@ -229,12 +261,38 @@ final class RunCursor: @unchecked Sendable {
   }
 
   /// Ends every run open, innermost first, as the build fails or is cancelled: `failed`
-  /// or `cancelled`, with no error of their own.
+  /// or `cancelled`, with no error of their own but `error` on `carrier`'s, the run whose
+  /// failure it is.
   /// docs/swift-api.md § "Every start has its finish"
-  func endAll(_ outcome: String) {
+  /// docs/swift-api.md § "An error" - a block that failed because a run in it did carries none
+  func endAll(_ outcome: String, error: JSONValue? = nil, on carrier: Int? = nil) {
     lock.lock()
     defer { lock.unlock() }
-    while !open.isEmpty { endTop(outcome: outcome, duration: nil, fields: [:]) }
+    while let top = open.last {
+      let fields: [String: JSONValue] =
+        top.run == carrier ? (error.map { ["error": $0] } ?? [:]) : [:]
+      endTop(outcome: outcome, duration: nil, fields: fields)
+    }
+  }
+
+  /// The innermost run open, if any.
+  var innermostOpen: Int? { lock.withLock { open.last?.run } }
+
+  /// Whether a run is open: reached, its `statement-ended` to come.
+  func isOpen(_ run: Int) -> Bool { lock.withLock { open.contains { $0.run == run } } }
+
+  /// Whether a run's `statement-ended` carried an error.
+  func endedWithError(_ run: Int) -> Bool { lock.withLock { errored.contains(run) } }
+
+  /// A step ended, counted by how.
+  private func count(_ ended: Open, _ outcome: String) {
+    guard countedSteps.contains(ended.run) else { return }
+    switch outcome {
+    case "ran": steps.ran += 1
+    case "restored": steps.restored += 1
+    case "failed": steps.failed += 1
+    default: steps.cancelled += 1
+    }
   }
 
   /// Ends the innermost run open. With no outcome given, a block's is worked out: failed
@@ -254,14 +312,7 @@ final class RunCursor: @unchecked Sendable {
     } else {
       outcome = "ran"
     }
-    if countedSteps.contains(top.run) {
-      switch outcome {
-      case "ran": steps.ran += 1
-      case "restored": steps.restored += 1
-      case "failed": steps.failed += 1
-      default: steps.cancelled += 1
-      }
-    }
+    count(top, outcome)
     if !open.isEmpty {
       let index = open.count - 1
       let counted = countedSteps.contains(top.run)
@@ -277,6 +328,7 @@ final class RunCursor: @unchecked Sendable {
       }
     }
     var event = fields
+    if fields["error"] != nil { errored.insert(top.run) }
     event["run"] = .number(Double(top.run))
     event["outcome"] = .string(outcome)
     event["duration"] = .number(duration ?? Date().timeIntervalSince(top.reached))

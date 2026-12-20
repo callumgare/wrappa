@@ -146,14 +146,18 @@ extension Builder {
     // it's among the handlers its statement-reached names
     // (docs/swift-api.md § "Handlers a step uses").
     let planned: PlannedStatement
+    let held = events.holding()
     do {
-      planned = try await decidedFirst(given, step: step, work: run.work, built: built)
+      planned = try await decidedFirst(
+        given, step: step, work: run.work, built: built, held: held)
     } catch let cancelled as CancellationError {
       reachStep(given, step: step)
+      held.release()
       endNode(step, outcome: "cancelled", started: started, handledBy: given.handledBy.map(\.by))
       throw cancelled
     } catch {
       reachStep(given, step: step)
+      held.release()
       await bus.stepStarted(step.number)
       let failed = failure(error, step: step, lastLines: [])
       endNode(
@@ -162,6 +166,7 @@ extension Builder {
       throw failed
     }
     reachStep(planned, step: step)
+    held.release()
     // docs/swift-api.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
     // statement-reached of the step that arms it.
     for param in given.signals.flatMap(\.params) { cursor.reach(through: param.run) }
@@ -292,7 +297,7 @@ extension Builder {
         restoring = nil
         var placed = false
         try await restoredNode(planned, step: step, run: run, built: built) {
-          placed = try self.restoreLayer(lease, to: app, built: built, run: layerRun)
+          placed = try await self.restoreLayer(lease, to: app, built: built, run: layerRun)
           return placed
         }
         if placed {
@@ -321,7 +326,7 @@ extension Builder {
     await reach(
       layout.trailing + plan.buildEndAfter, bus: run.bus, built: built, replayed: restored)
     if !restored, request.cache == .all, let key = built.keys.endLayer {
-      try keepLayer(app, key: key, stage: nil, built: built, run: layerRun)
+      try await keepLayer(app, key: key, stage: nil, built: built, run: layerRun)
     }
   }
 }

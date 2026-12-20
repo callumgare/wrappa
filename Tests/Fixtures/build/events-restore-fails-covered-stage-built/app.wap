@@ -1,0 +1,9 @@
+APP --default-id=com.example.events
+STAGE base
+  RUN mkdir Resources && echo base > Resources/base.txt
+END
+STAGE game FROM base
+  RUN echo one > Resources/one.txt
+  RUN echo two > Resources/two.txt
+  LAUNCH /usr/bin/true
+END

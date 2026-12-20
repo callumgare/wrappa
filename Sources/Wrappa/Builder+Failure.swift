@@ -7,6 +7,36 @@ import WrappaRuntime
 // What a step's failure fails the build with, and what the builder waits for off the
 // threads tasks share.
 extension Builder {
+  /// Ends every run still open as the build fails, the failure's `error` on the run it's
+  /// the failure of: the one it names, while that's open, or else the innermost open,
+  /// which failed on its own (a stage's signals, a link out of the app), the error placed
+  /// there when it names none. None carries it when the run it names carried it already.
+  /// docs/swift-api.md § "An error" - a failed statement-ended carries error
+  func endOpen(failing failure: inout WrappaError) -> WrappaError {
+    if let run = failure.run, cursor.endedWithError(run) {
+      cursor.endAll("failed")
+      return failure
+    }
+    guard
+      let carrier = failure.run.flatMap({ cursor.isOpen($0) ? $0 : nil }) ?? cursor.innermostOpen
+    else {
+      cursor.endAll("failed")
+      return failure
+    }
+    if failure.run == nil { failure.place(place(of: carrier)) }
+    cursor.endAll("failed", error: failure.json, on: carrier)
+    return failure
+  }
+
+  /// A run's place, as an error has it: the run, its statement, and where that's written.
+  func place(of run: Int) -> ErrorPlace {
+    let statement = plan.run(run)?.statement
+    let at = statement.flatMap { id in
+      plan.statements.first { $0.id == id }?.content.first { $0.at != nil }?.at
+    }
+    return ErrorPlace(run: run, statement: statement, at: at)
+  }
+
   /// What a step's failure fails the build with (docs/swift-api.md § "Failing").
   func failure(_ error: any Error, step: BuildStep, lastLines: [String])
     -> WrappaError

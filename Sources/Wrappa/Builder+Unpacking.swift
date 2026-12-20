@@ -192,10 +192,11 @@ extension Builder {
   /// built and the archive can be had: one fetched while looking for a layer, one a
   /// checksum pins (downloaded now into the download cache, where the step finds it), a
   /// file of the Mac's, or another stage's. The step is given it, so `statement-reached` names
-  /// it.
-  func decidedFirst(_ planned: PlannedStatement, step: BuildStep, work: URL, built: BuiltStages)
-    async throws -> PlannedStatement
-  {
+  /// it; what downloading the archive reports is held in `held` until then.
+  func decidedFirst(
+    _ planned: PlannedStatement, step: BuildStep, work: URL, built: BuiltStages,
+    held: HeldEvents
+  ) async throws -> PlannedStatement {
     guard var candidates = planned.candidates,
       candidates.contains(where: { $0.levels.contains(0) }),
       let source = planned.arguments.first?.stringValue
@@ -217,8 +218,11 @@ extension Builder {
       } else {
         // docs/swift-api.md § "Every run is in the plan" - an unpacker chosen while building
         // is part of its step, its archive's download the step's.
+        // Its events are held until the step is reached, as it's decided first.
+        let downloads = StepDownloads(events: held.sink, run: step.run)
+        defer { downloads.flush() }
         let downloader = makeDownloader(
-          access: try stepAccess(), at: step.at, run: step.run, held: nil)
+          access: try stepAccess(), at: step.at, run: step.run, held: downloads, to: held.sink)
         let mirrors = planned.options.filter { $0.name == "mirror" }.compactMap(
           \.value?
             .stringValue)

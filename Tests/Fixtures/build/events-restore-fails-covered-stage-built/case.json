@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Runs reached and ended\" - a stage a restored layer covers, which isn't built as nothing still to run reads it, is reported where the run order would have built it, its runs reached and ended restored, with no layer events of its own",
+    "docs/swift-api.md § \"Runs reached and ended\" - a restore that fails ends failed, the steps it covered then run instead, the first of them reached already, and a warning says the layer couldn't be restored",
+    "docs/swift-api.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached"
+  ],
+  "about": "Built twice with --target game; before the second, every layer's tree is gone. The second reports base restored, as game's layer covers it, then game's layer fails to restore, so game's steps run and base, which they're built FROM, is built after all: quietly, as its runs were reported already, so none of them is reached or ended again and its RUN's work reports nothing.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
+  "builds": [
+    {},
+    {"before": {"layers": "unrestorable"}}
+  ]
+}

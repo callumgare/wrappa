@@ -153,8 +153,10 @@ extension SignalBus {
         }
         // docs/wrapp/types.md § "Kinds" - a record's field left out is its default.
         let filled = signals[key].map { Schema(json: $0.schema).filled(.object(data)) }
-        let cause = TriggerCause(
-          by: ["on": statementID(location), "trigger": statementID(at)], run: heard)
+        var by: [String: JSONValue] = [:]
+        by["on"] = statementID(location)
+        by["trigger"] = statementID(at)
+        let cause = TriggerCause(by: .object(by), run: heard)
         queue.append(
           Queued(key: key, data: filled ?? .object(data), moment: current, cause: cause))
       case .statement:

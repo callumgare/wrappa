@@ -58,11 +58,19 @@ struct Builder {
         ])
       return app
     } catch {
-      let mapped = WrappaError.mapped(error, on: wrappa.configuration.cachesFolder)
+      var mapped = WrappaError.mapped(error, on: wrappa.configuration.cachesFolder)
       let cancelled = mapped is CancellationError
+      // docs/swift-api.md § "Failing" - a failure is a WrappaError.
+      if !cancelled, !(mapped is WrappaError) {
+        mapped = WrappaError(code: .stepFailed, summary: "\(mapped)")
+      }
       // docs/swift-api.md § "Every start has its finish" - each block still open ends,
       // innermost first, then the build.
-      cursor.endAll(cancelled ? "cancelled" : "failed")
+      if var failure = mapped as? WrappaError {
+        mapped = endOpen(failing: &failure)
+      } else {
+        cursor.endAll("cancelled")
+      }
       var fields: [String: JSONValue] = [
         "outcome": cancelled ? "cancelled" : "failed",
         "duration": .number(Date().timeIntervalSince(started)),

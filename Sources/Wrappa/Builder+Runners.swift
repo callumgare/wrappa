@@ -221,10 +221,14 @@ extension Builder {
       throw ExecuteFailed("its command runner \(handling.by)'s handler wasn't read")
     }
     let onWarning = warning(at: place.execute.step.at, run: place.execute.step.run)
+    // docs/swift-api.md § "Every run is in the plan" - a started process's output is on
+    // its START's run, by its name.
+    let processName = Self.processName(planned)
     let stop = RunnerStop(
       implementation: implementation, tree: place.execute.contents, temporary: temporary,
       containment: folder, helloTimeLimit: wrappa.handlers.limits.hello,
-      output: stepOutput(place.execute.step, lines: place.lines), onWarning: onWarning)
+      output: stepOutput(place.execute.step, lines: place.lines, process: processName),
+      onWarning: onWarning)
     let runner = RunnerProcess(
       stopInput: execute.stop, stopLimit: wrappa.handlers.limits.stop, container: container,
       askStop: { input, pid in
@@ -239,7 +243,7 @@ extension Builder {
         },
         ready: { runner.ready() }),
       temporary: temporary, made: { made.set(($0, $1)) },
-      outputFiles: try ProcessOutputFiles(folder: folder))
+      outputFiles: try ProcessOutputFiles(folder: folder), process: processName)
     let (context, at, lines) = (place.context, place.execute, place.lines)
     let task = Task {
       do {
@@ -274,6 +278,9 @@ extension Builder {
   ) async throws {
     let session = place.execute.session
     let signals = await place.context.signals
+    // docs/swift-api.md § "Runs reached and ended" - every started process has its
+    // process-ended, a runner's too.
+    let startedEvents = self.startedEvents(planned, step: place.execute.step)
     let monitored = MonitoredProcess(
       name: planned.asName, pid: pid, path: path, folder: folder,
       exitStatus: { runner.exitStatus })
@@ -281,7 +288,8 @@ extension Builder {
       name: planned.asName, stage: place.execute.stage, runner: runner,
       origin: Self.origin(planned.at, via: planned.via),
       onWarning: warning(at: place.execute.step.at, run: place.execute.step.run),
-      onEnd: { await signals?.processEnded(monitored) })
+      onEnd: { await signals?.processEnded(monitored) },
+      onEnded: { ending in startedEvents?.ended(ending) })
     await session.processes.add(started)
     let table = session.processes
     if let signals {
@@ -371,18 +379,6 @@ extension Builder {
   /// Where a `START` was planned, as what's alive beside a later step names it.
   static func origin(_ at: SourceLocation, via: [String]) -> String {
     ([at.description] + via).joined(separator: "\u{0}")
-  }
-
-  /// What a step's handler writes, as the step's output.
-  private func stepOutput(_ step: BuildStep, lines: LastLines)
-    -> @Sendable (WrappaExecutor.OutputStream, String) -> Void
-  {
-    let events = self.events
-    return { stream, line in
-      lines.append(line)
-      events.send(
-        .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
-    }
   }
 
   /// A folder of its own for a runner's work's marker and control files.

@@ -1,0 +1,5 @@
+APP --default-id=com.example.events
+STAGE game
+  RUN mkdir -p MacOS && ln -s /bin/sh MacOS/sh
+  LAUNCH MacOS/sh
+END

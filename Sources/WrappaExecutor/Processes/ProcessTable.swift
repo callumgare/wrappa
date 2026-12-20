@@ -85,6 +85,13 @@ package final class StartedProcess: Sendable {
     self.temporary = nil
     self.onWarning = onWarning
     self.onEnd = onEnd
+    // Its end is told as it happens, when it ends by itself: once its work has ended and
+    // its program with it (docs/swift-api.md § "The builder's events" - process-ended).
+    Task { [self] in
+      let status = await runner.wait()
+      while runner.isAlive { await pause(0.1) }
+      tellEnded(status: status, signal: nil)
+    }
   }
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
@@ -94,7 +101,8 @@ package final class StartedProcess: Sendable {
   @discardableResult
   package func stop() async -> Int32 {
     guard let process, let container else {
-      endState.withLock { $0.stopping = true }
+      // One that has ended by itself ended so; one still running is stopped.
+      if runner?.exitStatus == nil { endState.withLock { $0.stopping = true } }
       let status = await runner?.stop() ?? 0
       tellEnded(status: status, signal: nil)
       await finish()

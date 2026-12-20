@@ -47,11 +47,10 @@ extension Builder {
   /// what caused it, a `TRIGGER`, or an `ON` that heard another trigger and the `TRIGGER`
   /// in its body (docs/swift-api.md § "Triggers").
   func triggerFields(_ trigger: PlannedTrigger, replayed: Bool) -> [String: JSONValue] {
-    func id(_ at: SourceLocation) -> JSONValue {
-      plan.statementID(at: at).map { .number(Double($0)) } ?? .null
-    }
-    var by: [String: JSONValue] = ["trigger": id(trigger.at)]
-    if let on = trigger.on { by["on"] = id(on) }
+    // docs/swift-api.md § "The builder's events" - a field that doesn't apply is absent.
+    var by: [String: JSONValue] = [:]
+    by["trigger"] = plan.statementID(at: trigger.at).map { .number(Double($0)) }
+    by["on"] = trigger.on.flatMap { plan.statementID(at: $0) }.map { .number(Double($0)) }
     return [
       "run": trigger.run.map { .number(Double($0)) } ?? .null,
       "signal": .string(trigger.signal), "data": trigger.data, "by": .object(by),
@@ -148,7 +147,7 @@ extension Builder {
   @discardableResult
   func restoredNode(
     _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages,
-    restoring: () throws -> Bool
+    restoring: () async throws -> Bool
   ) async throws -> [PlannedArming] {
     let deferred = await reach(planned.before, bus: run.bus, built: built, replayed: true)
     if planned.isStep { await run.bus.stepStarted(step.number) }
@@ -158,7 +157,7 @@ extension Builder {
         await replayCovered(index, run: run, built: built)
       }
     }
-    guard try restoring() else { return deferred }
+    guard try await restoring() else { return deferred }
     cursor.reachRest(of: step.run)
     cursor.end(step.run, outcome: "restored", duration: 0)
     if planned.isStep { await run.bus.stepFinished(step.number) }

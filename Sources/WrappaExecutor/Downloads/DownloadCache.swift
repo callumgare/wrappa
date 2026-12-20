@@ -225,6 +225,9 @@ package struct DownloadCache: Sendable {
     if info.st_uid == geteuid() { fchmod(descriptor, 0o644) }
     let deadline = ContinuousClock.now + lockTimeout
     var told = false
+    // A holder writes itself into the file just after it takes the lock, so a waiter that
+    // finds none reads it again a few times before it tells without one.
+    var unnamed = 0
     while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
       guard errno == EWOULDBLOCK || errno == EINTR else {
         close(descriptor)
@@ -237,8 +240,12 @@ package struct DownloadCache: Sendable {
         )
       }
       if !told {
-        told = true
-        onWaiting(Self.runningHolder(descriptor))
+        let holder = Self.runningHolder(descriptor)
+        if holder != nil || unnamed >= Self.holderReads {
+          told = true
+          onWaiting(holder)
+        }
+        unnamed += 1
       }
       do {
         try await Task.sleep(for: .milliseconds(100))
@@ -253,6 +260,10 @@ package struct DownloadCache: Sendable {
     }
     return HeldLock(descriptor: descriptor)
   }
+
+  /// How many times a waiter reads a lock's file for its holder, 100 ms apart, before it
+  /// tells its wait without one.
+  static let holderReads = 3
 
   /// The holder a lock's file records, while its process is running; nil otherwise.
   static func runningHolder(_ descriptor: Int32) -> LockHolder? {

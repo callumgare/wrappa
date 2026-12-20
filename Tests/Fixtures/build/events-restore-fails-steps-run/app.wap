@@ -1,0 +1,9 @@
+APP --default-id=com.example.events
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+RUN mkdir MacOS && printf '#!/bin/sh\nmkdir -p Resources && echo hi > Resources/hi.txt\n' > MacOS/hi && chmod 755 MacOS/hi
+TRIGGER progress --name=between
+RUN MacOS/hi
+LAUNCH /usr/bin/true

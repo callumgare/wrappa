@@ -289,7 +289,7 @@ actor SignalBus {
       enqueueMoment(
         key, [:],
         cause: at.map { watcherCause(WatcherPlace(at: $0, run: nil)) }
-          ?? TriggerCause(by: ["watcher": .null], run: nil))
+          ?? TriggerCause(by: [:], run: nil))
     }
     drain()
     for id in endedBefore { failHandlers[id] = nil }
@@ -301,7 +301,8 @@ actor SignalBus {
   /// It's caused by the handler of the use whose run is `use`, and happens in the execute
   /// step's `run` (docs/swift-api.md § "Triggers").
   func codeTriggered(_ key: String, _ data: JSONValue, use: Int?, run: Int?) {
-    let by: JSONValue = ["handler": use.map { .number(Double($0)) } ?? .null]
+    // docs/swift-api.md § "The builder's events" - a field that doesn't apply is absent.
+    let by: JSONValue = use.map { ["handler": .number(Double($0))] } ?? [:]
     enqueueMoment(key, data, cause: TriggerCause(by: by, run: run))
     drain()
   }
@@ -312,16 +313,16 @@ actor SignalBus {
     queue.append(Queued(key: key, data: data, moment: moments, cause: cause))
   }
 
-  /// A statement's id, as a trigger's `by` names it.
-  func statementID(_ at: SourceLocation) -> JSONValue {
-    plan.statementID(at: at).map { .number(Double($0)) } ?? .null
+  /// A statement's id, as a trigger's `by` names it; nil, and absent, when it has none.
+  func statementID(_ at: SourceLocation) -> JSONValue? {
+    plan.statementID(at: at).map { .number(Double($0)) }
   }
 
   /// What a watcher's trigger is caused by: the `SIGNAL` it's declared in, or the `ON` it's
   /// written in place in (docs/swift-api.md § "Triggers" - by).
   func watcherCause(_ place: WatcherPlace) -> TriggerCause {
     guard let id = plan.statementID(at: place.at) else {
-      return TriggerCause(by: ["watcher": .null], run: place.run)
+      return TriggerCause(by: [:], run: place.run)
     }
     // A watcher written in a SIGNAL's body is the SIGNAL's.
     let declaring = plan.statements.first { statement in

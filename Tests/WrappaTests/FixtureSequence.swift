@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
+import WrappaCoreInstructions
 import WrappaRuntime
 import WrappaTestSupport
 
@@ -115,7 +116,15 @@ struct FixtureSequence {
       switch layers {
       case "prune": _ = try await wrappa.layers.prune(.standard)
       case "remove-all": try await wrappa.layers.removeAll()
-      default: Issue.record("before.layers is prune or remove-all, not \(layers)")
+      case "unrestorable":
+        // Each layer's tree removed, its record kept, so restoring it fails; and the
+        // interpreter record, so a script's interpreter is found as the build reaches it.
+        let store = wrappa.layerStore
+        for entry in store.entries() {
+          try AppTree.removeTree(store.folder(entry.key).appending(path: "tree"))
+        }
+        try? AppTree.removeTree(caches.appending(path: "layers-interpreters"))
+      default: Issue.record("before.layers is prune, remove-all or unrestorable, not \(layers)")
       }
     }
     let manager = FileManager.default

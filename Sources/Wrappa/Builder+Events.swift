@@ -81,6 +81,20 @@ extension Builder {
     SIGXFSZ: "SIGXFSZ",
   ]
 
+  /// What a step's handler writes, as the step's output.
+  func stepOutput(_ step: BuildStep, lines: LastLines, process: String? = nil)
+    -> @Sendable (WrappaExecutor.OutputStream, String) -> Void
+  {
+    let events = self.events
+    return { stream, line in
+      lines.append(line)
+      events.send(
+        .output,
+        BuildEvent.outputFields(
+          run: step.run, process: process, stream: stream.rawValue, line: line))
+    }
+  }
+
   /// A step's warnings, as the builder's `warning` events at its line, on its run.
   func warning(at location: SourceLocation, run: Int?) -> @Sendable (String) -> Void {
     let events = self.events
@@ -95,10 +109,11 @@ extension Builder {
   /// What downloads a step's URLs, its downloads, waits for their locks and warnings
   /// reported as the builder's events, on its run; nil `held` reports nothing (a download
   /// while the build looks for a layer, which is no run's).
-  func makeDownloader(access: Access, at: SourceLocation?, run: Int?, held: StepDownloads?)
-    -> Downloader
-  {
-    let events = self.events
+  func makeDownloader(
+    access: Access, at: SourceLocation?, run: Int?, held: StepDownloads?,
+    to sink: EventSink? = nil
+  ) -> Downloader {
+    let events = sink ?? self.events
     let providers = wrappa.configuration.downloadProviders.map { provider in
       { @Sendable (checksum: Checksum) async throws -> URL? in
         try await provider.file(for: checksum)
@@ -210,5 +225,36 @@ final class StepDownloads: @unchecked Sendable {
     return WrappaError(
       code: .downloadFailed, summary: "\(failed)",
       failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
+  }
+}
+
+extension EventSink {
+  /// A sink that keeps what it's sent, as this one's, until `release()` hands it on: for
+  /// what a step does before its `statement-reached`, which must come first
+  /// (docs/swift-api.md § "Every run is in the plan").
+  func holding() -> HeldEvents { HeldEvents(on: self) }
+}
+
+/// Events kept for a sink until they can be sent, in the order they came.
+final class HeldEvents: @unchecked Sendable {
+  private let target: EventSink
+  private let lock = NSLock()
+  private var kept: [BuildEvent] = []
+  private(set) var sink: EventSink!
+
+  init(on target: EventSink) {
+    self.target = target
+    sink = EventSink(buildID: target.buildID) { [weak self] event in
+      self?.lock.withLock { self?.kept.append(event) }
+    }
+  }
+
+  /// Hands on what's kept.
+  func release() {
+    let events = lock.withLock {
+      defer { kept = [] }
+      return kept
+    }
+    for event in events { target.send(event) }
   }
 }

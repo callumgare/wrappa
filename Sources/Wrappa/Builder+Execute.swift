@@ -58,6 +58,7 @@ extension Builder {
     // docs/extensions/executable-handlers.md § "As a process" - its standard output and
     // standard error are the process's stdout and stderr, and so its output.
     let outputFiles = runner?.outputFiles
+    let process = runner?.process
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let container = runner?.container {
       sparing = { Set(container.handedMembers()) }
@@ -80,7 +81,9 @@ extension Builder {
           lines.append(line)
           outputFiles?.write(stream, line)
           events.send(
-            .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
+            .output,
+            BuildEvent.outputFields(
+              run: step.run, process: process, stream: stream.rawValue, line: line))
         }, helloTimeLimit: wrappa.handlers.limits.hello,
         sparing: sparing)
     } catch {
@@ -382,6 +385,9 @@ struct RunnerWork: Sendable {
   /// For work run as a process, the process's `stdout`, `stderr` and `output`, which its
   /// work's lines are written to.
   var outputFiles: ProcessOutputFiles?
+  /// For a `START`'s process, its name as its events give it: its work's lines are the
+  /// process's (docs/swift-api.md § "Every run is in the plan").
+  var process: String?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

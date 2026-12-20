@@ -433,7 +433,9 @@ a run it can't look up.
   kept after, and the steps it covers are `restored`.
 - **What the build's processes do** is reported on the run that started
   them: a `START`'s, for a started process's output and the triggers of
-  the signals watching it.
+  the signals watching it. What a mount type's remove steps write is
+  reported on the `UNMOUNT`'s run, or, for a mount removed at its stage's
+  end, on its `MOUNT`'s.
 
 #### Why a step ran
 
