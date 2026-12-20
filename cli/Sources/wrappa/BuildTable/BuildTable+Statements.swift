@@ -172,8 +172,8 @@ extension BuildTable {
     if !state.ends { blockTail(id) }
   }
 
-  /// A module's stage named as the run order names it (docs/cli.md § "Custom instructions and
-  /// modules in the table").
+  /// A module's stage named as the run order names it.
+  /// docs/cli.md § "Custom instructions and modules in the table"
   func renamed(_ chunk: TablePlan.Chunk, stage: String) -> TablePlan.Chunk {
     var words = chunk.display.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: false)
       .map(String.init)
@@ -251,8 +251,8 @@ extension BuildTable {
           TableSpan(" (of \(statement.keyword))", style: TableStyle.added(muted: muted)))
       }
       result += chunkRows
-      // The plan's warnings about it, under its first line (docs/cli.md § "Warnings in the
-      // table").
+      // The plan's warnings about it, under its first line.
+      // docs/cli.md § "Warnings in the table"
       if index == 0 {
         result += planWarnings(for: id).map {
           labelRow(

@@ -9,8 +9,8 @@ extension BuildTable {
     .glyph(String(repeating: "─", count: TableRow.statusWidth + 1) + corner + "─")
   }
 
-  /// The header: the file built, then what it was given (docs/cli.md § "The header and the
-  /// footer").
+  /// The header: the file built, then what it was given.
+  /// docs/cli.md § "The header and the footer"
   func headerRows(_ plan: TablePlan) -> [TableRow] {
     var rows = [
       TableRow(

@@ -109,8 +109,8 @@ extension BuildTable {
   }
 
   /// A layer restored: it comes as the build reaches the first step its layer covers, perhaps
-  /// before the step whose layer it is, so it hangs from its stage's row (docs/cli.md § "Layers
-  /// in the table").
+  /// before the step whose layer it is, so it hangs from its stage's row.
+  /// docs/cli.md § "Layers in the table"
   mutating func restored(
     _ kind: String, _ id: Int, outcome: String, duration: String, at time: Date
   ) {

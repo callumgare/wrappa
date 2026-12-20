@@ -33,8 +33,9 @@ protocol ProgressPrinter: Sendable {
 
 /// The printer for `reporter`, showing `verbosity` (`-v`'s count) of the build.
 func makeProgressPrinter(_ reporter: Reporter, verbosity: Int) -> any ProgressPrinter {
-  // later: the build table shows more of the build at each `-v` (docs/cli.md § "Detail
-  // levels"); until then every level prints alike.
+  // later: the build table shows more of the build at each `-v`; until then every level
+  // prints alike.
+  // docs/cli.md § "Detail levels"
   _ = verbosity
   return switch reporter {
   case .auto, .pretty: TTYProgress(colour: Styled.enabled())
