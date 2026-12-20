@@ -11,12 +11,10 @@
     },
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {"id": 3, "instruction": "RUN"},
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

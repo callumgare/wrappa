@@ -7,22 +7,20 @@
     {"run": 5, "statement": 3, "values": ["widescreen"]},
     {"run": 6, "statement": 5}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "INPUT"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN ./patch.sh \"${const.patch}\"",
-            "at": {"file": "app.wap", "line": 4, "column": 3}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "FOR"},
-      {"id": 5, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "INPUT"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN ./patch.sh \"${const.patch}\"",
+          "at": {"file": "app.wap", "line": 4, "column": 3}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "FOR"},
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
 }

@@ -1,0 +1,23 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": {"keyword": "SAY", "registered-by": 1}},
+    {"id": 4, "instruction": "FOR", "bodies": [[3], null]},
+    {"id": 5, "instruction": "LAUNCH"},
+    {"id": 6, "instruction": "RUN", "origin": {"use": 3, "handler": "bin/say"}, "content": [{"text": "RUN echo hi"}]},
+    {"id": 7, "instruction": "RUN", "origin": {"use": 3, "handler": "bin/say"}, "content": [{"text": "RUN echo hi"}]}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 4, "in": {"$absent": true}, "rounds": [1, 2]},
+    {"run": 4, "statement": 3, "in": 3, "round": 0},
+    {"run": 5, "statement": 6, "in": 4},
+    {"run": 6, "statement": 7, "in": 4},
+    {"run": 7, "statement": 3, "in": 3, "round": 1},
+    {"run": 8, "statement": 6, "in": 7},
+    {"run": 9, "statement": 7, "in": 7},
+    {"run": 10, "statement": 5, "in": {"$absent": true}}
+  ]
+}

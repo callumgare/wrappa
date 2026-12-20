@@ -4,19 +4,17 @@
     {"run": 2, "statement": 2, "values": ["https://example.com/p.zip", "Resources/"]},
     {"run": 3, "statement": 3}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --checksum=sha256:1111111111111111111111111111111111111111111111111111111111111111 --mirror=https://b.example.org/p.zip --mirror=https://a.example.net/p.zip \\\n    https://example.com/p.zip Resources/"
-          }
-        ]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --checksum=sha256:1111111111111111111111111111111111111111111111111111111111111111 --mirror=https://b.example.org/p.zip --mirror=https://a.example.net/p.zip \\\n    https://example.com/p.zip Resources/"
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

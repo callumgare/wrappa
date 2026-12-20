@@ -48,8 +48,10 @@ public struct PlannedSpace: Sendable, Hashable {
     var parts = volumes.filter { $0.atLeast > 0 }.map {
       "\(formatter.string(fromByteCount: $0.atLeast)) on \($0.name)"
     }
-    if !unknown.isEmpty {
-      parts.append("what \(unknown.count) step\(unknown.count == 1 ? " writes" : "s write")")
+    // A plan read back counts the steps its JSON lists.
+    let count = unknownRead?.count ?? unknown.count
+    if count > 0 {
+      parts.append("what \(count) step\(count == 1 ? " writes" : "s write")")
     }
     guard !parts.isEmpty else { return "needs no space for steps" }
     return "needs at least " + parts.joined(separator: ", and ")

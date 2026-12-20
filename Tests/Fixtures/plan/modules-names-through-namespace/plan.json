@@ -10,26 +10,24 @@
     {"run": 8, "statement": 8, "values": ["MacOS/tool", "direct", "--fast"]},
     {"run": 9, "statement": 9}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "CONST"},
-      {"id": 3, "instruction": "STATE"},
-      {"id": 4, "instruction": "USE"},
-      {"id": 5, "instruction": "CONST"},
-      {"id": 6, "instruction": "APP"},
-      {"id": 7, "instruction": "CONST"},
-      {
-        "id": 8,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}",
-            "at": {"file": "app.wap", "line": 5}
-          }
-        ]
-      },
-      {"id": 9, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "CONST"},
+    {"id": 3, "instruction": "STATE"},
+    {"id": 4, "instruction": "USE"},
+    {"id": 5, "instruction": "CONST"},
+    {"id": 6, "instruction": "APP"},
+    {"id": 7, "instruction": "CONST"},
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}",
+          "at": {"file": "app.wap", "line": 5}
+        }
+      ]
+    },
+    {"id": 9, "instruction": "LAUNCH"}
+  ]
 }

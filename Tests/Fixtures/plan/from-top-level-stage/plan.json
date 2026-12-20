@@ -2,25 +2,25 @@
   "target": null,
   "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-base"}]}},
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 5, "stage": "base", "from": null},
-    {"run": 3, "statement": 2},
-    {"run": 4, "statement": 3},
-    {"run": 5, "statement": 4},
-    {"run": 6, "statement": 6},
-    {"run": 7, "statement": 7, "values": ["Resources/base"]}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 5, "in": {"$absent": true}, "stage": "base", "from": null},
+    {"run": 3, "statement": 2, "in": 2},
+    {"run": 4, "statement": 3, "in": 2},
+    {"run": 5, "statement": 4, "in": 2},
+    {"run": 6, "statement": 6, "in": {"$absent": true}, "from": {"stage": "base"}},
+    {"run": 7, "statement": 7, "in": {"$absent": true}, "values": ["Resources/base"]}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {"id": 2, "instruction": "CONST"},
-      {"id": 3, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
-      {"id": 4, "instruction": "LAUNCH"},
-      {
-        "id": 7,
-        "instruction": "RUN",
-        "content": [{"display": "RUN echo ${const.dir}", "at": {"file": "app.wap", "line": 8}}]
-      }
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "CONST"},
+    {"id": 3, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
+    {"id": 4, "instruction": "LAUNCH"},
+    {"id": 5, "instruction": "STAGE", "bodies": [[2, 3, 4], null]},
+    {"id": 6, "instruction": "FROM", "content": [{"display": "FROM base", "spans": {"$absent": true}}]},
+    {
+      "id": 7,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo ${const.dir}", "at": {"file": "app.wap", "line": 8}}]
+    }
+  ]
 }

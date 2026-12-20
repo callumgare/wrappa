@@ -2,9 +2,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 import WrappaValues
 
-// `IF`, `FOR` and `LAYER-HINT` in a build, planned away into the steps they come to
-// (docs/building/planning.md § "Its schema" - in a build, an IF and a FOR are planned away
-// into the steps they come to; a LAYER-HINT is kept as a node with its body).
+// `IF`, `FOR` and `LAYER-HINT` in a build, each a run, the runs of what it comes to in it
+// (docs/building/planning.md § "The run order" - an IF's taken branch has runs, in the
+// IF's; a FOR's body has runs for each round).
 extension Planning {
   /// A declaration made here: by where it's written, and which use of a custom instruction
   /// made it, as each use declares its own.
@@ -47,7 +47,7 @@ extension Planning {
     }
     // docs/building/planning.md § "The run order" - branch-taken; § "Values" - a span in a
     // chunk after it wasn't worked out.
-    if decided, let run = recorder.current, recordsRuns {
+    if decided, let run = recorder.reachedRun, recordsRuns {
       recorder.set("branch-taken", taken.map { .number(Double($0)) } ?? .null, on: run)
       workOutValues(of: run, chunks: taken)
     }
@@ -201,7 +201,7 @@ extension Planning {
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
     // docs/building/planning.md § "The run order" - rounds, and each run in a round's.
-    let run = recordsRuns ? recorder.current : nil
+    let run = recordsRuns ? recorder.reachedRun : nil
     recorder.set("rounds", .array(items), on: run)
     for (round, item) in items.enumerated() {
       scope.names[key] = NameEntry(id: id)
@@ -259,7 +259,7 @@ extension Planning {
     hint.written = writtenLine(node)
     hint.when = .planned
     hint.before = reached
-    hint.run = recorder.current
+    hint.run = recorder.reachedRun
     steps.append(hint)
   }
 }

@@ -5,20 +5,18 @@
     {"run": 2, "statement": 2, "values": ["$CASE_DIR/my file.sh", "MacOS/hello"]},
     {"run": 3, "statement": 3}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --chmod=755 my\" \"file.sh \\\n    MacOS/hello",
-            "at": {"file": "app.wap", "line": 3, "column": 1}
-          }
-        ]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --chmod=755 my\" \"file.sh \\\n    MacOS/hello",
+          "at": {"file": "app.wap", "line": 3, "column": 1}
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

@@ -1,79 +1,77 @@
 {
   "run-order": [
-    {"run": 1, "statement": 8},
-    {"run": 2, "statement": 9},
-    {"run": 3, "statement": 10},
-    {"run": 4, "statement": 1, "result": "a"},
-    {"run": 5, "statement": 2, "result": true},
-    {"run": 6, "statement": 3, "result": true},
-    {"run": 7, "statement": 5},
-    {"run": 8, "statement": 4, "values": ["a"]},
-    {"run": 9, "statement": 7},
-    {"run": 10, "statement": 6, "values": ["a"]},
-    {"run": 11, "statement": 11},
-    {"run": 12, "statement": 1, "result": "b"},
-    {"run": 13, "statement": 2, "result": false},
-    {"run": 14, "statement": 3, "result": true},
-    {"run": 15, "statement": 5},
-    {"run": 16, "statement": 7},
-    {"run": 17, "statement": 6, "values": ["b"]},
-    {"run": 18, "statement": 12},
-    {"run": 19, "statement": 1, "result": "c"},
-    {"run": 20, "statement": 2, "result": false},
-    {"run": 21, "statement": 3, "result": false},
-    {"run": 22, "statement": 5},
-    {"run": 23, "statement": 7},
-    {"run": 24, "statement": 13},
-    {"run": 25, "statement": 1, "result": "d"},
-    {"run": 26, "statement": 2, "result": false},
-    {"run": 27, "statement": 3, "result": true},
-    {"run": 28, "statement": 5},
-    {"run": 29, "statement": 7},
-    {"run": 30, "statement": 6, "values": ["d"]},
-    {"run": 31, "statement": 14}
+    {"run": 1, "statement": 8, "in": {"$absent": true}},
+    {"run": 2, "statement": 9, "in": {"$absent": true}},
+    {"run": 3, "statement": 10, "in": {"$absent": true}},
+    {"run": 4, "statement": 1, "in": 3, "result": "a"},
+    {"run": 5, "statement": 2, "in": 3, "result": true},
+    {"run": 6, "statement": 3, "in": 3, "result": true},
+    {"run": 7, "statement": 5, "in": 3},
+    {"run": 8, "statement": 4, "in": 7, "values": ["a"]},
+    {"run": 9, "statement": 7, "in": 3},
+    {"run": 10, "statement": 6, "in": 9, "values": ["a"]},
+    {"run": 11, "statement": 11, "in": {"$absent": true}},
+    {"run": 12, "statement": 1, "in": 11, "result": "b"},
+    {"run": 13, "statement": 2, "in": 11, "result": false},
+    {"run": 14, "statement": 3, "in": 11, "result": true},
+    {"run": 15, "statement": 5, "in": 11},
+    {"run": 16, "statement": 7, "in": 11},
+    {"run": 17, "statement": 6, "in": 16, "values": ["b"]},
+    {"run": 18, "statement": 12, "in": {"$absent": true}},
+    {"run": 19, "statement": 1, "in": 18, "result": "c"},
+    {"run": 20, "statement": 2, "in": 18, "result": false},
+    {"run": 21, "statement": 3, "in": 18, "result": false},
+    {"run": 22, "statement": 5, "in": 18},
+    {"run": 23, "statement": 7, "in": 18},
+    {"run": 24, "statement": 13, "in": {"$absent": true}},
+    {"run": 25, "statement": 1, "in": 24, "result": "d"},
+    {"run": 26, "statement": 2, "in": 24, "result": false},
+    {"run": 27, "statement": 3, "in": 24, "result": true},
+    {"run": 28, "statement": 5, "in": 24},
+    {"run": 29, "statement": 7, "in": 24},
+    {"run": 30, "statement": 6, "in": 29, "values": ["d"]},
+    {"run": 31, "statement": 14, "in": {"$absent": true}}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM name"}]},
-      {
-        "id": 2,
-        "instruction": "PARAM",
-        "content": [{"text": "PARAM compress --option --kind=bool"}]
-      },
-      {
-        "id": 3,
-        "instruction": "PARAM",
-        "content": [{"text": "PARAM verify --option --kind=bool --default=true"}]
-      },
-      {
-        "id": 4,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo compress ${param.name}",
-            "at": {"file": "app.wap", "line": 6, "column": 5}
-          }
-        ]
-      },
-      {"id": 5, "instruction": "IF"},
-      {
-        "id": 6,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo verify ${param.name}",
-            "at": {"file": "app.wap", "line": 9, "column": 5}
-          }
-        ]
-      },
-      {"id": 7, "instruction": "IF"},
-      {"id": 8, "instruction": "REGISTER"},
-      {"id": 9, "instruction": "APP"},
-      {"id": 10, "instruction": {"keyword": "PACK", "registered-by": 8}},
-      {"id": 11, "instruction": {"keyword": "PACK", "registered-by": 8}},
-      {"id": 12, "instruction": {"keyword": "PACK", "registered-by": 8}},
-      {"id": 13, "instruction": {"keyword": "PACK", "registered-by": 8}},
-      {"id": 14, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM name"}]},
+    {
+      "id": 2,
+      "instruction": "PARAM",
+      "content": [{"text": "PARAM compress --option --kind=bool"}]
+    },
+    {
+      "id": 3,
+      "instruction": "PARAM",
+      "content": [{"text": "PARAM verify --option --kind=bool --default=true"}]
+    },
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo compress ${param.name}",
+          "at": {"file": "app.wap", "line": 6, "column": 5}
+        }
+      ]
+    },
+    {"id": 5, "instruction": "IF"},
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo verify ${param.name}",
+          "at": {"file": "app.wap", "line": 9, "column": 5}
+        }
+      ]
+    },
+    {"id": 7, "instruction": "IF"},
+    {"id": 8, "instruction": "REGISTER"},
+    {"id": 9, "instruction": "APP"},
+    {"id": 10, "instruction": {"keyword": "PACK", "registered-by": 8}},
+    {"id": 11, "instruction": {"keyword": "PACK", "registered-by": 8}},
+    {"id": 12, "instruction": {"keyword": "PACK", "registered-by": 8}},
+    {"id": 13, "instruction": {"keyword": "PACK", "registered-by": 8}},
+    {"id": 14, "instruction": "LAUNCH"}
+  ]
 }

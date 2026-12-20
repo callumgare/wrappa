@@ -1,5 +1,6 @@
 import Foundation
 import WrappaExtensionKit
+import WrappaSyntax
 
 // The plan as `wrappa plan` prints it: each statement the run order reaches as its chunks'
 // `display`, each value in place where it's known (docs/cli.md § "wrappa plan",
@@ -73,7 +74,11 @@ private struct PlanTextWriter {
     let shown = shownChunks(statement, run: run)
     let inner = indent + "  "
     var lines = Self.indented(shown.first ?? "", indent)
-    if let step = steps[run.run] { lines += step.stepNotes(indent: inner) }
+    if let step = steps[run.run] {
+      lines += step.stepNotes(indent: inner)
+    } else {
+      lines += Self.decodedNotes(run, indent: inner)
+    }
     // An input's value as it was read: given, or its default (docs/cli.md § "wrappa plan").
     if keyword == "INPUT", let result = run.fields["result"] {
       lines.append(inner + "# is " + result.jsonText)
@@ -107,14 +112,21 @@ private struct PlanTextWriter {
   /// module's through the module's name.
   func shownChunks(_ statement: PlanStatement, run: PlanRun) -> [String] {
     var shown = displays(statement, values: run.values)
-    guard statement.instruction.keyword == "STAGE",
-      let name = run.fields["stage"]?.stringValue, let first = shown.first
-    else { return shown }
-    var words = first.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: false)
-    if words.count >= 2 {
-      words[1] = Substring(name)
-      shown[0] = words.joined(separator: " ")
+    let keyword = statement.instruction.keyword
+    guard ["STAGE", "FROM"].contains(keyword), let first = shown.first else { return shown }
+    var words = first.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+    if keyword == "STAGE", let name = run.fields["stage"]?.stringValue, words.count >= 2 {
+      words[1] = name
     }
+    // A folder FROM names, in full, as every path in a plan is (docs/building/planning.md
+    // § "Its schema" - the top level's FROM).
+    if let folder = run.fields["from"]?["folder"]?.stringValue,
+      let from = words.firstIndex(where: { $0.uppercased() == "FROM" }), from + 1 < words.count
+    {
+      words.replaceSubrange(
+        (from + 1)..., with: [PlannedStatement.wordText(.string(folder))])
+    }
+    shown[0] = words.joined(separator: " ")
     return shown
   }
 
@@ -202,6 +214,38 @@ private struct PlanTextWriter {
       && (span.end == scalars.count || scalars[span.end] == " " || scalars[span.end] == "\n")
     if whole && !["RUN", "START"].contains(keyword) { return PlannedStatement.wordText(value) }
     return value.stringValue ?? value.jsonText
+  }
+
+  /// What's under a step of a decoded plan, which has no steps: the same notes, from the
+  /// fields its run keeps (docs/swift-api.md § "Checking and planning" - a decoded plan is
+  /// for reading).
+  static func decodedNotes(_ run: PlanRun, indent: String) -> [String] {
+    let fields = run.stepFields
+    guard !fields.isEmpty else { return [] }
+    let reader = PlanReader(codingPath: [])
+    if let work = fields["work"] {
+      var lines: [String] = []
+      if let needs = work["needs"], needs.objectValue?.isEmpty == false {
+        lines.append(indent + "# needs " + needs.jsonText)
+      }
+      let calls = (try? reader.array(work["calls"], "calls").map(reader.step)) ?? []
+      return lines + calls.flatMap { $0.unplacedLines(indent: indent) }
+    }
+    var node = PlannedStatement(
+      keyword: "", options: [], arguments: [],
+      at: SourceLocation(file: "", line: 0, column: 0), via: [])
+    node.handledBy = (try? reader.handlings(.object(fields))) ?? []
+    node.rewrittenBy = fields["rewritten-by"]?.arrayValue?.compactMap(\.stringValue) ?? []
+    if fields["unpacker"] == .null, let candidates = fields["candidates"]?.arrayValue {
+      node.candidates = candidates.compactMap(\.stringValue).map {
+        UnpackCandidate(by: $0, extensions: [], magic: [], handler: nil)
+      }
+    }
+    var lines = node.handlingLines(indent: indent)
+    for program in fields["programs"]?.arrayValue ?? [] {
+      lines.append(indent + "# uses " + PlannedStatement.programText(program))
+    }
+    return lines
   }
 
   /// Text indented, each of its lines.

@@ -10,23 +10,21 @@
     {"run": 8, "statement": 3, "values": ["large"]},
     {"run": 9, "statement": 6}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {"id": 2, "instruction": "CONST"},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo ${const.size}",
-            "at": {"file": "app.wap", "line": 5, "column": 5}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "IF"},
-      {"id": 5, "instruction": "FOR"},
-      {"id": 6, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "CONST"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${const.size}",
+          "at": {"file": "app.wap", "line": 5, "column": 5}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "IF"},
+    {"id": 5, "instruction": "FOR"},
+    {"id": 6, "instruction": "LAUNCH"}
+  ]
 }

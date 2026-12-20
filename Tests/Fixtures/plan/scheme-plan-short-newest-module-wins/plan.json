@@ -9,20 +9,18 @@
     {"run": 7, "statement": 7, "values": ["$CASE_DIR/x.txt", "Resources/alpha/two.txt"]},
     {"run": 8, "statement": 8}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "USE"},
-      {"id": 4, "instruction": "REGISTER"},
-      {"id": 5, "instruction": "APP"},
-      {"id": 6, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\one.txt\""}]},
-      {
-        "id": 7,
-        "instruction": "ADD",
-        "content": [{"display": "ADD x.txt \"alpha://C:\\two.txt\""}]
-      },
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "USE"},
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\one.txt\""}]},
+    {
+      "id": 7,
+      "instruction": "ADD",
+      "content": [{"display": "ADD x.txt \"alpha://C:\\two.txt\""}]
+    },
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }

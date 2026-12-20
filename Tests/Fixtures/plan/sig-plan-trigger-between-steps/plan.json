@@ -17,15 +17,13 @@
     {"run": 6, "statement": 6},
     {"run": 7, "statement": 7}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {"id": 2, "instruction": "SIGNAL"},
-      {"id": 3, "instruction": "TRIGGER", "content": [{"at": {"file": "app.wap", "line": 3}}]},
-      {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
-      {"id": 5, "instruction": "TRIGGER", "content": [{"at": {"file": "app.wap", "line": 5}}]},
-      {"id": 6, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 6}}]},
-      {"id": 7, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "SIGNAL"},
+    {"id": 3, "instruction": "TRIGGER", "content": [{"at": {"file": "app.wap", "line": 3}}]},
+    {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
+    {"id": 5, "instruction": "TRIGGER", "content": [{"at": {"file": "app.wap", "line": 5}}]},
+    {"id": 6, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 6}}]},
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
 }

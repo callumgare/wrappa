@@ -17,31 +17,29 @@
     },
     {"run": 5, "statement": 5}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD setup.exe \"wine://C:\\Program Files\\Drift\\setup.exe\"",
-            "at": {"file": "app.wap", "line": 3}
-          }
-        ]
-      },
-      {
-        "id": 4,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD setup.exe \"C:\\Program Files\\Drift\\setup2.exe\"",
-            "at": {"file": "app.wap", "line": 4}
-          }
-        ]
-      },
-      {"id": 5, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD setup.exe \"wine://C:\\Program Files\\Drift\\setup.exe\"",
+          "at": {"file": "app.wap", "line": 3}
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD setup.exe \"C:\\Program Files\\Drift\\setup2.exe\"",
+          "at": {"file": "app.wap", "line": 4}
+        }
+      ]
+    },
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
 }

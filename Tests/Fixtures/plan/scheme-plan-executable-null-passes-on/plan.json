@@ -7,14 +7,12 @@
     {"run": 5, "statement": 5, "values": ["$CASE_DIR/x.txt", "Resources/beta/two.txt"]},
     {"run": 6, "statement": 6}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "APP"},
-      {"id": 4, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\one.txt\""}]},
-      {"id": 5, "instruction": "ADD", "content": [{"display": "ADD x.txt \"D:\\two.txt\""}]},
-      {"id": 6, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "ADD", "content": [{"display": "ADD x.txt \"C:\\one.txt\""}]},
+    {"id": 5, "instruction": "ADD", "content": [{"display": "ADD x.txt \"D:\\two.txt\""}]},
+    {"id": 6, "instruction": "LAUNCH"}
+  ]
 }

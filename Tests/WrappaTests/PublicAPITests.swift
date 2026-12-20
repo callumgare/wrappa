@@ -87,15 +87,3 @@ import WrappaTestSupport
     }
   }
 }
-
-extension WrappaTestSupport.JSONValue {
-  /// The value with a key removed from every object in it, however deep.
-  func removingKey(_ key: String) -> Self {
-    switch self {
-    case .object(let fields):
-      .object(fields.filter { $0.key != key }.mapValues { $0.removingKey(key) })
-    case .array(let items): .array(items.map { $0.removingKey(key) })
-    default: self
-    }
-  }
-}

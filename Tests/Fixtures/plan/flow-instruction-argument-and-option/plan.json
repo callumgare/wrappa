@@ -1,40 +1,38 @@
 {
   "run-order": [
-    {"run": 1, "statement": 4},
-    {"run": 2, "statement": 5},
-    {"run": 3, "statement": 6},
-    {"run": 4, "statement": 1, "result": "world"},
-    {"run": 5, "statement": 2, "result": "hello"},
-    {"run": 6, "statement": 3, "values": ["hello", "world"]},
-    {"run": 7, "statement": 7},
-    {"run": 8, "statement": 1, "result": "moon"},
-    {"run": 9, "statement": 2, "result": "hi"},
-    {"run": 10, "statement": 3, "values": ["hi", "moon"]},
-    {"run": 11, "statement": 8}
+    {"run": 1, "statement": 4, "in": {"$absent": true}},
+    {"run": 2, "statement": 5, "in": {"$absent": true}},
+    {"run": 3, "statement": 6, "in": {"$absent": true}},
+    {"run": 4, "statement": 1, "in": 3, "result": "world"},
+    {"run": 5, "statement": 2, "in": 3, "result": "hello"},
+    {"run": 6, "statement": 3, "in": 3, "values": ["hello", "world"]},
+    {"run": 7, "statement": 7, "in": {"$absent": true}},
+    {"run": 8, "statement": 1, "in": 7, "result": "moon"},
+    {"run": 9, "statement": 2, "in": 7, "result": "hi"},
+    {"run": 10, "statement": 3, "in": 7, "values": ["hi", "moon"]},
+    {"run": 11, "statement": 8, "in": {"$absent": true}}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM who"}]},
-      {
-        "id": 2,
-        "instruction": "PARAM",
-        "content": [{"text": "PARAM greeting --option --default=hello"}]
-      },
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo ${param.greeting} ${param.who}",
-            "at": {"file": "app.wap", "line": 4, "column": 3}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "REGISTER"},
-      {"id": 5, "instruction": "APP"},
-      {"id": 6, "instruction": {"keyword": "GREET", "registered-by": 4}},
-      {"id": 7, "instruction": {"keyword": "GREET", "registered-by": 4}},
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "PARAM", "content": [{"text": "PARAM who"}]},
+    {
+      "id": 2,
+      "instruction": "PARAM",
+      "content": [{"text": "PARAM greeting --option --default=hello"}]
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${param.greeting} ${param.who}",
+          "at": {"file": "app.wap", "line": 4, "column": 3}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": {"keyword": "GREET", "registered-by": 4}},
+    {"id": 7, "instruction": {"keyword": "GREET", "registered-by": 4}},
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }

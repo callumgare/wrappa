@@ -389,8 +389,12 @@ planned for the launch, the handlers that take part in each under it. An
 `INPUT` has the value it was read as under it, as `# is` and its JSON. Any
 other body that has no runs (a `SIGNAL`'s, an `ON`'s, a `REGISTER`'s) is
 shown as written, and a `PARAM` isn't shown, its value being in place
-where it's read. Under an execute step are what its work needs, as
-`# needs` and their JSON, then its calls. The text doesn't
+where it's read. A command runner's is, under the step it runs, with the
+value the `RUN` gave it under it as `# is`. Under an execute step are what its work needs, as
+`# needs` and their JSON, then its calls. A stage another needs partway
+through (`ADD stage://builder/…`) is shown under the step that needs it.
+Without a target, the top level's `FROM` is shown after the stage it
+names, and a folder a `FROM` names is shown in full. The text doesn't
 say where a statement is written. As JSON, it's the plan
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)).
 

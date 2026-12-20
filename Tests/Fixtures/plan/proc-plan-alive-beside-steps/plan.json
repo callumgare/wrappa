@@ -14,50 +14,48 @@
     {"run": 8, "statement": 8, "alive": [{"process": null, "run": 5}]},
     {"run": 9, "statement": 9}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
-      },
-      {
-        "id": 3,
-        "instruction": "START",
-        "content": [
-          {
-            "display": "START /bin/sleep 5 AS first",
-            "at": {"file": "app.wap", "line": 3, "column": 1}
-          }
-        ]
-      },
-      {
-        "id": 4,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
-      },
-      {
-        "id": 5,
-        "instruction": "START",
-        "content": [{"display": "START /bin/sleep 5", "at": {"file": "app.wap", "line": 5, "column": 1}}]
-      },
-      {
-        "id": 6,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
-      },
-      {
-        "id": 7,
-        "instruction": "STOP",
-        "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
-      },
-      {
-        "id": 8,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 8, "column": 1}}]
-      },
-      {"id": 9, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+    },
+    {
+      "id": 3,
+      "instruction": "START",
+      "content": [
+        {
+          "display": "START /bin/sleep 5 AS first",
+          "at": {"file": "app.wap", "line": 3, "column": 1}
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
+    },
+    {
+      "id": 5,
+      "instruction": "START",
+      "content": [{"display": "START /bin/sleep 5", "at": {"file": "app.wap", "line": 5, "column": 1}}]
+    },
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {
+      "id": 7,
+      "instruction": "STOP",
+      "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+    },
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 8, "column": 1}}]
+    },
+    {"id": 9, "instruction": "LAUNCH"}
+  ]
 }

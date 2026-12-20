@@ -25,10 +25,13 @@ The `LAUNCH` the target records has its steps as planned for the launch,
 the handlers that take part in each under it. An `INPUT` has the value it
 was read as under it (`# is`). Any other body that has no runs (a
 `SIGNAL`'s, an `ON`'s, a `REGISTER`'s) is shown as written, and a `PARAM`
-isn't shown, its value being in place where it's read. Under an execute
+isn't shown, its value being in place where it's read, but for a command
+runner's, under the step it runs (`# is`). Under an execute
 step are what its work needs (`# needs`) and its calls, and under a step
 that runs a command the programs it uses
 ([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved)).
+A stage another needs partway through is shown under the step that needs
+it, as its runs are `in` that step's ([The run order](#the-run-order)).
 With a target, the top level's statements come first, under `TOP LEVEL`,
 then the stages it builds:
 
@@ -42,7 +45,7 @@ STAGE download
   ELSE
     (Not taken)
   END
-  INSTALL-ICON assets/beneath-a-steel-sky.icns
+  INSTALL-ICON /Users/me/beneath-a-steel-sky/assets/beneath-a-steel-sky.icns
     ADD /Users/me/beneath-a-steel-sky/assets/beneath-a-steel-sky.icns Resources/beneath-a-steel-sky.icns
   RUN node build.js
     # uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation /opt/homebrew/Cellar/node/23.1.0
@@ -243,7 +246,9 @@ there's nothing):
   `after-step` and `from`, and the top level's fields above.
 - **The top level's [`FROM`](../wrapp/instructions.md#from)**, in the
   default build, is a run of its own, just after the runs of the stage it
-  names. That stage runs where the `FROM` is reached: after the
+  names, with `from` as a `STAGE`'s run has it
+  ([The run order](#the-run-order)). In text, a folder it names is shown in
+  full, as one a `STAGE`'s `FROM` names is. That stage runs where the `FROM` is reached: after the
   declarations above it (a `USE` that imports the stage, an `APP`), and
   before the top level's first step. With a target, the
   top level runs without a tree, so its `FROM` and its steps have no runs
@@ -336,7 +341,9 @@ statements, in order. Each statement is:
   block statement, its steps its body.
 - **`registers`** is on a `REGISTER INSTRUCTION`: the `keyword` it
   registers, as the file that uses it names it, and the `context` it's
-  used in, `"stage"` or `"launch"`. It has its `signature`: its arguments'
+  used in: `"stage"` or `"launch"`. It's `"any"` for one either takes: a
+  body with nothing only one of them takes, or a code instruction whose
+  signature's `used-in` holds both. It has its `signature`: its arguments'
   and options' names and
   schemas, and whether it takes a `block`. A code instruction's has its
   `handler` too, the program's path as the `REGISTER` names it.
@@ -345,7 +352,8 @@ statements, in order. Each statement is:
   instruction's). It's `{"use": <id>, "handler": "<path>"}`, the id of the
   use it came from and the handler's path as registered. Each run of the
   use has the statements its answer gave, so a use in a `FOR`'s body has
-  statements for each round, where they differ.
+  statements for each round, where they differ. Two alike in one answer
+  are two statements, as two alike in a file are.
 - **An execute step** is a statement with `origin` and `"execute": true`,
   its `instruction` the use's. Its one chunk has only `display`: the
   handler's name for it and its label, as the plan's text writes it
@@ -416,7 +424,8 @@ reaches them, as one flat list:
   target's `.wap` file calls it (`engine::base`). A module imported through several chains of
   `USE`s has a name through each (`wine::engine::base`, `engine::base`),
   any of which `--target` takes. It's shown by the shortest, the first in
-  order among those as short. **`from`** is always beside it:
+  order among those as short. **`from`** is always beside it, and on the
+  top level's `FROM`'s run:
   `{"stage": "<name>"}`, `{"folder": "<absolute path>"}`, a link followed
   to the folder it leads to, or `null`.
 - **`branch-taken`** is on an `IF`'s run: the index in `content` of the
@@ -429,7 +438,8 @@ reaches them, as one flat list:
 the order its steps run; a stage it's built `FROM` is run before it. With
 a target, the top level's statements that have an effect come first, and
 then the target's stages. A top-level step is left out, as there's no
-tree for it
+tree for it; an `IF` or `FOR` there is reached all the same, as what it
+reads is worked out, with runs only for what's in it that isn't a step
 ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 Without a target, the top level is the default build's stage, its runs at
 the top level, with no `STAGE` run. Every statement the run order reaches
@@ -469,9 +479,11 @@ alike, what it records (`APP`, `LAUNCH`), its declarations (`INPUT`,
   of its chunks and each chunk's spans, each a JSON value. An
   `expression` span's is what the `${…}` came to, of its own kind, `null`
   included. A `path` span's is the path in full, as every path in a plan
-  is. On an `IF`'s run, a span in a chunk after `branch-taken` wasn't
-  worked out, and its value is `null`; with no branch taken, every
-  condition was. A run of a statement with no spans has no `values`.
+  is, but for a path on the Mac a core module's file gives relative to
+  itself, which is in no folder of the Mac's: that one is as written
+  (`./Handlers/`), as its use's `handler` names it. On an `IF`'s run, a
+  span in a chunk after `branch-taken` wasn't worked out, and its value
+  is `null`; with no branch taken, every condition was. A run of a statement with no spans has no `values`.
 - **`result`** is what a declaration or `SET` came to: an `INPUT`'s
   value, a `CONST`'s, a `STATE`'s or a `SET`'s, a `PARAM`'s. It's absent
   where it doesn't apply.
@@ -652,7 +664,9 @@ END
 ```
 
 `VERIFY`'s handler answers with one statement, `RUN ./verify.sh
-Resources/bass-cd-1.2`, which is statement 37 below. The plan, as
+Resources/bass-cd-1.2`, which is statement 37 below. The game's zip is in
+the download cache and ScummVM's disk image isn't, so `space` counts what
+the zip unpacks to and lists the disk image's `ADD`. The plan, as
 `wrappa plan --format json` prints it, leaves out here each step's own
 fields ([A step's run](#a-steps-run)):
 
@@ -1352,6 +1366,7 @@ fields ([A step's run](#a-steps-run)):
   "space": {
     "volumes": [{"volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 130500000}],
     "unknown": [
+      {"run": 14, "stage": "scummvm", "keyword": "ADD"},
       {"run": 22, "stage": "game", "keyword": "RUN"},
       {"run": 25, "stage": "game", "keyword": "RUN"},
       {"run": 28, "stage": "game", "keyword": "RUN"},
@@ -1421,7 +1436,8 @@ calls and a handler's statements in `handled-by`:
   key, and what they read is worked out when reached.
 - **`result`** is on a node in a build that was given a value: a command
   runner's `PARAM` in a step's `handled-by`, with the value the `RUN` gave
-  it.
+  it. A node has no `alive`: what's alive beside a step is on its run
+  ([A step's run](#a-steps-run)).
 - **`keyword`** is the node's, in upper case, a module's with its namespace
   (`WINE::DRIVE`). **`options`** are those written, in their order and with
   their repeats, each a `name` and, when given one, a `value`, read by the

@@ -40,8 +40,11 @@ extension Planning {
             continue
           }
           value = .string(resolved)
-          // docs/building/planning.md § "Values" - a path span's value is the path in full.
-          if recordsRuns { recorder.plannedPaths[option.location] = value }
+          // docs/building/planning.md § "Values" - a path span's value is the path in full;
+          // only a path's kind has a span (a mirror's URL has none).
+          if recordsRuns, Formatter.isPath(schema) {
+            recorder.plannedPaths[option.location] = value
+          }
         }
       }
       options.append(.init(name: option.name, value: value))
@@ -76,10 +79,7 @@ extension Planning {
       let full = fullForm(written, schema: schema, at: argument.location)
       // docs/building/planning.md § "Values" - a path span's value is the path in full, as
       // planned.
-      if recordsRuns,
-        written != value
-          || [.appRelativePath, .anyPath, .hostRelativePath].contains(schema.meaning)
-      {
+      if recordsRuns, Formatter.isPath(schema) {
         recorder.plannedPaths[argument.location] = full
       }
       arguments.append(full)

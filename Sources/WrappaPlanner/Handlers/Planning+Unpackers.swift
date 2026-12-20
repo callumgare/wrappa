@@ -100,7 +100,7 @@ extension Planning {
     // docs/building/layers.md § "Build layers" - keyed on the unpackers that could, not
     // on which does, so it's the same key whether that's decided now or when built.
     step.unpackKey = .array(keyed)
-    // docs/building/planning.md § "Its schema" - decided when built: no unpacker yet.
+    // docs/building/planning.md § "A step's run" - decided when built: no unpacker yet.
     if undecided {
       step.unpacker = nil
     } else {

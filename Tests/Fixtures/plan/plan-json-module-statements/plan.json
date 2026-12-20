@@ -49,7 +49,7 @@
       "bodies": [[4, 5], null],
       "registers": {
         "keyword": "TOOLS::GREET",
-        "context": "stage",
+        "context": "any",
         "handler": {"$absent": true},
         "signature": {"arguments": [{"name": "who"}], "options": [], "block": false}
       }

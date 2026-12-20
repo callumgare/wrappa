@@ -40,7 +40,7 @@ extension Planning {
       arguments: [.string(decl.name)], at: syntax.location, via: expansion.via)
     step.written = writtenLine(node)
     step.when = .planned
-    step.run = recordsRuns ? recorder.current : nil
+    step.run = recordsRuns ? recorder.reachedRun : nil
     step.before = signals.pending
     signals.pending = []
     steps.append(step)

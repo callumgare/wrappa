@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION say bin/say
+APP --default-id=com.example.code
+FOR n IN [1, 2]
+  SAY
+END
+LAUNCH /usr/bin/true

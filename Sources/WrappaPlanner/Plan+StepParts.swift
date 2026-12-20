@@ -127,7 +127,7 @@ public struct PlannedBranch: Sendable, Hashable {
 
 /// A registered handler that does part of a step, besides its own instruction: an
 /// unpacker that unpacks what it adds, or a path scheme that downloads what it reads
-/// (docs/building/planning.md § "Its schema" - `handled-by`).
+/// (docs/building/planning.md § "Handlers a step uses" - `handled-by`).
 public struct PlannedHandling: Sendable, Hashable {
   public enum Point: String, Sendable, Hashable {
     case unpacker
@@ -146,7 +146,7 @@ public struct PlannedHandling: Sendable, Hashable {
   public var handler: PlannedHandler?
   /// The steps it takes part with, as its block or its `describe` gave them, part of this
   /// step. Their paths in the step's temporary folder start `/<step-temp>`, filled in when
-  /// it runs (docs/building/planning.md § "Its schema" - `handled-by`).
+  /// it runs (docs/building/planning.md § "Handlers a step uses" - `handled-by`).
   public var steps: [PlannedStatement]
   /// A path scheme's download: the path in full, and what its handler said it needs.
   package var url: String?
@@ -211,7 +211,7 @@ public struct PlannedHandling: Sendable, Hashable {
       "point": .string(point.rawValue), "by": .string(by),
       "handler": handler?.json ?? .null,
     ]
-    // docs/building/planning.md § "Its schema" - a mount type's has place and remove in
+    // docs/building/planning.md § "Handlers a step uses" - a mount type's has place and remove in
     // place of steps.
     if point == .mountType {
       json["place"] = .array(place.map(\.json))
@@ -290,7 +290,7 @@ public struct UnpackCandidate: Sendable, Hashable {
 
 extension PlannedStatement {
   /// The step as it runs, its temporary folder's place in the plan, `/<step-temp>`, given
-  /// as the folder it is (docs/building/planning.md § "Its schema" - `handled-by`).
+  /// as the folder it is (docs/building/planning.md § "Handlers a step uses" - `handled-by`).
   package func replacingStepTemp(with folder: String) -> PlannedStatement {
     func swap(_ value: JSONValue) -> JSONValue {
       switch value {

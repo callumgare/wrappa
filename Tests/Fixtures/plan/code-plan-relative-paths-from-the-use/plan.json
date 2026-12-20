@@ -4,7 +4,7 @@
     {"run": 2, "statement": 2},
     {"run": 3, "statement": 3},
     {"run": 4, "statement": 4},
-    {"run": 5, "statement": 6, "values": [null, null], "in": 4},
+    {"run": 5, "statement": 6, "values": ["$CASE_DIR/data/readme.txt", "Resources/readme.txt"], "in": 4},
     {
       "run": 6,
       "statement": 7,

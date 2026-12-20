@@ -99,10 +99,6 @@ public struct PlannedStage: Sendable {
   package var before: [PlannedPoint] = []
   package var after: [PlannedPoint] = []
 
-  /// Its statements in the run order: its nodes, and those worked out while planning
-  /// where they were reached (docs/building/planning.md § "The run order").
-  public var statements: [PlannedStatement] { PlannedStatement.listed(steps, after: after) }
-
   /// What a stage starts from (docs/wrapp/instructions.md § "STAGE").
   public enum From: Sendable, Hashable {
     /// Another stage, by its name as `name` gives one.
@@ -128,7 +124,7 @@ public struct PlannedStage: Sendable {
 }
 
 /// A node as planned: in a build's stages a step as it will run, every value known; in a
-/// launch, every value tagged (docs/building/planning.md § "Its schema").
+/// launch, every value tagged (docs/building/planning.md § "A launch's nodes").
 public struct PlannedStatement: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
@@ -174,7 +170,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
   public var value: JSONValue?
   /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own; nil, with
-  /// `candidates`, when it's decided when built (docs/building/planning.md § "Its schema").
+  /// `candidates`, when it's decided when built (docs/building/planning.md § "A step's run").
   public var unpacker: String?
   /// The unpackers that could, newest first, when which does is decided when built.
   public var candidates: [UnpackCandidate]?
@@ -199,7 +195,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// (docs/building/layers.md § "Build layers" - every step has a key).
   public var key: String?
   /// Whether it's a step of a build that has a key: its JSON has `key`, hex or null
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   package var keyed = false
   /// The name its `AS` gives what it makes: a `START`'s process.
   public var asName: String?
@@ -212,10 +208,10 @@ public struct PlannedStatement: Sendable, Hashable {
   /// A step running a command: its `PATH` (docs/isolation.md § "The search path").
   public var searchPath: [String]?
   /// In a launch, a `RUN`'s programs as written, each `{"name", "path"}`, which the
-  /// launcher looks for when the app is opened (docs/building/planning.md § "Its schema").
+  /// launcher looks for when the app is opened (docs/building/planning.md § "A launch's nodes").
   package var launchPrograms: [JSONValue]?
   /// In a launch, what only some nodes have, by its field: an `ON`'s `listens`, a
-  /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "Its schema").
+  /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "A launch's nodes").
   package var launchFields: [String: JSONValue] = [:]
   /// In a launch, the programs of the path schemes its `path-schemes` names, which the
   /// app holds, as it does the handlers of `handled-by`
@@ -223,7 +219,7 @@ public struct PlannedStatement: Sendable, Hashable {
   package var launchHandlers: [PlannedHandler] = []
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
-  /// docs/building/planning.md § "Its schema".
+  /// docs/building/planning.md § "A launch's nodes".
   package var schema: JSONValue?
   /// The stores the step reaches, by the name it writes each under: its store mounts' and
   /// its `store://` paths' (docs/wrapp/stores.md § "Stores").
@@ -241,7 +237,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// For an end step, the stage that registered it and the body it's in.
   package var end: EndPlace?
   /// A code instruction's use, not expanded: its program, as the app holds it, and its
-  /// steps (docs/building/planning.md § "Its schema" - a code instruction's use).
+  /// steps (docs/building/planning.md § "A step's run" - a code instruction's use).
   public var handler: PlannedHandler?
   public var codeSteps: [PlannedStatement]?
   /// An execute step of a code instruction's use: what it asks the handler to do

@@ -37,20 +37,44 @@ struct RunRecorder {
   var values: [Int: [JSONValue?]] = [:]
   /// The run of each step, by its count among the steps started (a trigger's `after-step`).
   var stepRuns: [Int: Int] = [:]
-  /// The code instructions' uses being planned: the use's statement and its handler's path
-  /// as registered.
-  var codeUses: [(use: Int, handler: String)] = []
+  /// The code instructions' uses being planned, innermost last.
+  var codeUses: [CodeUse] = []
+  /// The statements a handler answered with, by their use and text (an execute step's by
+  /// its display), each text's in the order they were first listed.
+  var answered: [AnswerKey: [Int]] = [:]
   /// Where each registered instruction's `REGISTER` is, while statements are numbered.
   var registerLocations: [SourceLocation] = []
 
+  /// The runs of the nodes being planned, innermost last: nil for one with no run.
+  var reached: [Int?] = []
+
   /// The run being planned.
   var current: Int? { stack.last }
+  /// The run of the node being planned, nil where it has none: what planning works out
+  /// for it goes there, never on the run around it.
+  var reachedRun: Int? { reached.last.flatMap { $0 } }
 
   /// A run's field set.
   mutating func set(_ field: String, _ value: JSONValue, on run: Int?) {
     guard let run, runs.indices.contains(run - 1) else { return }
     runs[run - 1].fields[field] = value
   }
+}
+
+/// A code instruction's use being planned: the use's statement, its handler's path as
+/// registered, and the answered statements this run of it has listed so far.
+struct CodeUse {
+  var use: Int
+  var handler: String
+  var listed: Set<Int> = []
+}
+
+/// What finds a handler's answered statement again: its use, whether it's an execute step,
+/// and its text.
+struct AnswerKey: Hashable {
+  var use: Int
+  var execute: Bool
+  var text: String
 }
 
 /// What a path span holds: the word or option that gives it, read by its slot's kind.
@@ -102,11 +126,13 @@ extension Planning {
       values += Array(repeating: nil, count: spans.count - values.count)
     }
     // A path's value as its use was planned, where it was.
+    // A core module's file's paths stay as written (docs/building/planning.md § "Values").
+    let core = isCoreModuleFile(run.statement)
     var sources = recorder.pathSources[run.statement] ?? []
     for (index, span) in spans.enumerated() where span.kind == "path" && !sources.isEmpty {
       let source = sources.removeFirst()
       if index < statement.content[0].spans.count,
-        let planned = recorder.plannedPaths.removeValue(forKey: source.location)
+        let planned = recorder.plannedPaths.removeValue(forKey: source.location), !core
       {
         values[index] = planned
       }
@@ -210,7 +236,8 @@ extension Planning {
   mutating func beginCodeUseRun(handler: PlannedHandler) -> Int? {
     guard recordsRuns, let useRun = recorder.current else { return nil }
     recorder.set("handler", handler.json, on: useRun)
-    recorder.codeUses.append((recorder.runs[useRun - 1].statement, registeredHandler(useRun)))
+    recorder.codeUses.append(
+      CodeUse(use: recorder.runs[useRun - 1].statement, handler: registeredHandler(useRun)))
     return useRun
   }
 

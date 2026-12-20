@@ -10,20 +10,18 @@
     },
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa gog://1207658924/setup.exe tmp/"
-          }
-        ]
-      },
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa gog://1207658924/setup.exe tmp/"
+        }
+      ]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

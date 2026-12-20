@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Statements\" - origin: each run of the use has the statements its answer gave, so a use in a FOR's body has statements for each round, where they differ; two alike in one answer are two statements"
+  ],
+  "about": "A code instruction's describe answers the same RUN twice: they're two statements, each with origin; the use's second round, in a FOR, answers the same, and its runs are of the same two statements.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/say": "rules.json"}
+}

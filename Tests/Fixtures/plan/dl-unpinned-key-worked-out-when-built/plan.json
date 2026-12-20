@@ -9,15 +9,13 @@
     },
     {"run": 3, "statement": 3}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "ADD",
-        "content": [{"display": "ADD https://example.com/downloads/notes.txt Resources/"}]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [{"display": "ADD https://example.com/downloads/notes.txt Resources/"}]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

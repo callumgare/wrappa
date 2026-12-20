@@ -6,20 +6,18 @@
     {"run": 2, "statement": 2, "values": ["$CASE_DIR/hello.sh", "MacOS/h#llo"]},
     {"run": 3, "statement": 3}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD hello.sh MacOS/h#llo",
-            "at": {"file": "app.wap", "line": 5, "column": 1}
-          }
-        ]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD hello.sh MacOS/h#llo",
+          "at": {"file": "app.wap", "line": 5, "column": 1}
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

@@ -14,21 +14,19 @@
     },
     {"run": 5, "statement": 5}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "ADD",
-        "content": [{"display": "ADD game.txt dosbox://D:\\GAME\\GAME.TXT"}]
-      },
-      {
-        "id": 4,
-        "instruction": "ADD",
-        "content": [{"display": "ADD game.txt dosbox://C:\\SAVE.TXT"}]
-      },
-      {"id": 5, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "ADD",
+      "content": [{"display": "ADD game.txt dosbox://D:\\GAME\\GAME.TXT"}]
+    },
+    {
+      "id": 4,
+      "instruction": "ADD",
+      "content": [{"display": "ADD game.txt dosbox://C:\\SAVE.TXT"}]
+    },
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
 }

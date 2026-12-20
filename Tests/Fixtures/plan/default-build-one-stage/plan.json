@@ -10,30 +10,28 @@
     {"run": 3, "statement": 3},
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD hello.sh MacOS/hello",
-            "at": {"file": "app.wap", "line": 2, "column": 1}
-          }
-        ]
-      },
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN chmod 755 MacOS/hello",
-            "at": {"file": "app.wap", "line": 3, "column": 1}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD hello.sh MacOS/hello",
+          "at": {"file": "app.wap", "line": 2, "column": 1}
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN chmod 755 MacOS/hello",
+          "at": {"file": "app.wap", "line": 3, "column": 1}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

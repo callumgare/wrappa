@@ -1,22 +1,22 @@
 {
   "inputs": {"size": {"width": 800, "height": 600, "title": "Drift"}},
   "run-order": [
-    {"run": 1, "statement": 4},
-    {"run": 2, "statement": 5},
-    {"run": 3, "statement": 6},
-    {"run": 4, "statement": 7},
-    {"run": 5, "statement": 10},
-    {"run": 6, "statement": 11},
-    {"run": 7, "statement": 12},
-    {"run": 8, "statement": 8, "result": {"height": 600, "title": "Drift", "width": 800}},
-    {"run": 9, "statement": 9, "values": [800, 600, "Drift"]},
-    {"run": 10, "statement": 13},
-    {"run": 11, "statement": 8, "result": {"height": 720, "title": "Big", "width": 1280}},
-    {"run": 12, "statement": 9, "values": [1280, 720, "Big"]},
-    {"run": 13, "statement": 14},
-    {"run": 14, "statement": 8, "result": {"height": 600, "title": "Drift", "width": 320}},
-    {"run": 15, "statement": 9, "values": [320, 600, "Drift"]},
-    {"run": 16, "statement": 15}
+    {"run": 1, "statement": 4, "in": {"$absent": true}},
+    {"run": 2, "statement": 5, "in": {"$absent": true}},
+    {"run": 3, "statement": 6, "in": {"$absent": true}},
+    {"run": 4, "statement": 7, "in": {"$absent": true}},
+    {"run": 5, "statement": 10, "in": {"$absent": true}},
+    {"run": 6, "statement": 11, "in": {"$absent": true}},
+    {"run": 7, "statement": 12, "in": {"$absent": true}},
+    {"run": 8, "statement": 8, "in": 7, "result": {"height": 600, "title": "Drift", "width": 800}},
+    {"run": 9, "statement": 9, "in": 7, "values": [800, 600, "Drift"]},
+    {"run": 10, "statement": 13, "in": {"$absent": true}},
+    {"run": 11, "statement": 8, "in": 10, "result": {"height": 720, "title": "Big", "width": 1280}},
+    {"run": 12, "statement": 9, "in": 10, "values": [1280, 720, "Big"]},
+    {"run": 13, "statement": 14, "in": {"$absent": true}},
+    {"run": 14, "statement": 8, "in": 13, "result": {"height": 600, "title": "Drift", "width": 320}},
+    {"run": 15, "statement": 9, "in": 13, "values": [320, 600, "Drift"]},
+    {"run": 16, "statement": 15, "in": {"$absent": true}}
   ],
   "statements": {
     "$includes": [

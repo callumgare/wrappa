@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, the first of the top level's, after the runs of the stage it names, which is built first",
+    "docs/building/planning.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, just after the runs of the stage it names, with from as a STAGE's run has it; that stage runs where the FROM is reached, after the declarations above it and before the top level's first step",
     "docs/building/planning.md § \"The run order\" - stage is on a STAGE's run, and from always beside it"
   ],
-  "about": "In the default build, the stage the top level's FROM names runs first (its STAGE's run, then its RUN in it), then FROM is a run of its own at the top level, then the top level's statements below it.",
+  "about": "In the default build, the stage the top level's FROM names runs first (its STAGE's run, then its RUN in it), then FROM is a run of its own at the top level, its from naming the stage, then the top level's statements below it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

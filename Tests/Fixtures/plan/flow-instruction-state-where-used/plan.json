@@ -1,36 +1,34 @@
 {
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 2},
-    {"run": 3, "statement": 4},
-    {"run": 4, "statement": 5},
-    {"run": 5, "statement": 6},
-    {"run": 6, "statement": 3, "values": ["defined", "a"]},
-    {"run": 7, "statement": 7},
-    {"run": 8, "statement": 8},
-    {"run": 9, "statement": 3, "values": ["defined", "b"]},
-    {"run": 10, "statement": 9}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 4, "in": {"$absent": true}},
+    {"run": 4, "statement": 5, "in": {"$absent": true}},
+    {"run": 5, "statement": 6, "in": {"$absent": true}},
+    {"run": 6, "statement": 3, "in": 5, "values": ["defined", "a"]},
+    {"run": 7, "statement": 7, "in": {"$absent": true}},
+    {"run": 8, "statement": 8, "in": {"$absent": true}},
+    {"run": 9, "statement": 3, "in": 8, "values": ["defined", "b"]},
+    {"run": 10, "statement": 9, "in": {"$absent": true}}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "STATE"},
-      {"id": 2, "instruction": "CONST"},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo ${const.label} ${state.mode}",
-            "at": {"file": "app.wap", "line": 4, "column": 3}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "REGISTER"},
-      {"id": 5, "instruction": "APP"},
-      {"id": 6, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
-      {"id": 7, "instruction": "SET"},
-      {"id": 8, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
-      {"id": 9, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "STATE"},
+    {"id": 2, "instruction": "CONST"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${const.label} ${state.mode}",
+          "at": {"file": "app.wap", "line": 4, "column": 3}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
+    {"id": 7, "instruction": "SET"},
+    {"id": 8, "instruction": {"keyword": "SHOW-MODE", "registered-by": 4}},
+    {"id": 9, "instruction": "LAUNCH"}
+  ]
 }

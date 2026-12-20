@@ -1,16 +1,15 @@
 {
   "target": null,
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 2},
-    {"run": 3, "statement": 3},
-    {"run": 4, "statement": 4}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}, "from": {"folder": "$CASE_DIR/previous"}},
+    {"run": 3, "statement": 3, "in": {"$absent": true}},
+    {"run": 4, "statement": 4, "in": {"$absent": true}}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {"id": 3, "instruction": "RUN"},
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "FROM", "content": [{"display": "FROM ./previous", "spans": {"$absent": true}}]},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

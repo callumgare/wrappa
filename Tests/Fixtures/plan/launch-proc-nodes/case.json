@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions.md § \"The block form\" - its body is the launch context: RUN, START, STOP and WAIT among them; it's planned when the app is built, and the build records it, planned",
     "docs/building/planning.md § \"A launch's nodes\" - in a launch, a RUN or START node has programs: each program its command uses, as written",
-    "docs/building/planning.md § \"Its schema\" - a raw command (RUN's, START's) is one argument, {\"command\": [ <part>, … ]}; as is the name after AS, or null",
+    "docs/building/planning.md § \"A launch's nodes\" - a raw command (RUN's, START's) is one argument, {\"command\": [ <part>, … ]}; as is the name after AS, or null",
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive at a line is known only as the launch runs; a STOP of a process that isn't alive does nothing",
     "docs/building/planning.md § \"Its schema\" - a block's signals are the SIGNALs declared outside the launch that it names; [] with none"
   ],

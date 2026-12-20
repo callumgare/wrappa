@@ -48,7 +48,7 @@
     {"run": 39, "statement": 64},
     {"run": 40, "statement": 79},
     {"run": 41, "statement": 80},
-    {"run": 42, "statement": 82, "values": [null, null], "in": 41},
+    {"run": 42, "statement": 82, "values": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "in": 41},
     {"run": 43, "statement": 83, "in": 41},
     {"run": 44, "statement": 84},
     {"run": 45, "statement": 85, "in": 41},

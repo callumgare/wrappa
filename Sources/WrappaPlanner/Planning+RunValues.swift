@@ -15,6 +15,7 @@ extension Planning {
     let folder =
       recorder.fileOf[statement.id].map { program.files[$0].folder }
       ?? request.file.deletingLastPathComponent()
+    let core = isCoreModuleFile(statement.id)
     var values: [JSONValue?] = []
     for (index, chunk) in statement.content.enumerated() {
       let scalars = Array(chunk.display.unicodeScalars)
@@ -26,7 +27,8 @@ extension Planning {
             continue
           }
           values.append(
-            chunks.map { index <= $0 } ?? true ? pathValue(source, folder: folder) : nil)
+            chunks.map { index <= $0 } ?? true
+              ? pathValue(source, folder: folder, asWritten: core) : nil)
           continue
         }
         guard chunks.map({ index <= $0 }) ?? true, span.start + 2 < span.end,
@@ -74,9 +76,22 @@ extension Planning {
     return read()
   }
 
+  /// Whether a statement is a core module's file's, which is in no folder of the Mac's.
+  func isCoreModuleFile(_ statement: Int) -> Bool {
+    guard let file = recorder.fileOf[statement] else { return false }
+    let folder = HostPath.normalized(program.files[file].folder)
+    return program.cores.keys.contains {
+      HostPath.normalized(CoreModuleText.folder(of: $0)) == folder
+    }
+  }
+
   /// A path's value in full, as every path in a plan is: one of the Mac's absolute, one in
-  /// the app normalized, one with a scheme as written.
-  mutating func pathValue(_ source: PathSource, folder: URL) -> JSONValue? {
+  /// the app normalized, one with a scheme as written. A core module's file's relative
+  /// paths are in no folder of the Mac's, so they're as written
+  /// (docs/building/planning.md § "Values").
+  mutating func pathValue(_ source: PathSource, folder: URL, asWritten: Bool = false)
+    -> JSONValue?
+  {
     let value: JSONValue?
     switch source.value {
     case .literal(let literal)?: value = literal
@@ -89,6 +104,9 @@ extension Planning {
     case .expression?, nil: value = nil
     }
     guard let value, let text = value.stringValue else { return value }
+    if asWritten && !text.hasPrefix("/") && (source.isUse || source.meaning == .hostRelativePath) {
+      return value
+    }
     if source.isUse { return .string(HostPath.full(text, folder: folder)) }
     return GivenPaths.fullForm(value, meaning: source.meaning, folder: folder) { _ in }
   }

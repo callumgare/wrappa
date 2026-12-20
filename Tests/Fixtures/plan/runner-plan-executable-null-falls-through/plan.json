@@ -18,14 +18,12 @@
     },
     {"run": 6, "statement": 6}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "APP"},
-      {"id": 4, "instruction": "RUN"},
-      {"id": 5, "instruction": "RUN", "content": [{"display": "RUN /bin/echo plain"}]},
-      {"id": 6, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "RUN", "content": [{"display": "RUN /bin/echo plain"}]},
+    {"id": 6, "instruction": "LAUNCH"}
+  ]
 }

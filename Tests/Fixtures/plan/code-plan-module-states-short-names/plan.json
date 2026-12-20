@@ -1,13 +1,13 @@
 {
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 2},
-    {"run": 3, "statement": 3},
-    {"run": 4, "statement": 4},
-    {"run": 5, "statement": 5},
-    {"run": 6, "statement": 8},
-    {"run": 7, "statement": 6, "values": ["d"]},
-    {"run": 8, "statement": 7}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": 1},
+    {"run": 3, "statement": 3, "in": 1},
+    {"run": 4, "statement": 4, "in": {"$absent": true}},
+    {"run": 5, "statement": 5, "in": {"$absent": true}},
+    {"run": 6, "statement": 8, "in": 5},
+    {"run": 7, "statement": 6, "in": {"$absent": true}, "values": ["d"]},
+    {"run": 8, "statement": 7, "in": {"$absent": true}}
   ],
   "statements": {
     "$includes": [
@@ -26,7 +26,7 @@
         ]
       },
       {"id": 7, "instruction": "LAUNCH"},
-      {"id": 8, "instruction": "RUN", "content": [{"display": "RUN echo adding d"}]}
+      {"id": 8, "origin": {"handler": "bin/drives", "use": 5}, "instruction": "RUN", "content": [{"display": "RUN echo adding d"}]}
     ]
   }
 }

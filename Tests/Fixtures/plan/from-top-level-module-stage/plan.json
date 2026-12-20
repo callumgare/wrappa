@@ -2,31 +2,31 @@
   "target": null,
   "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-module"}]}},
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 6},
-    {"run": 3, "statement": 5, "from": null},
-    {"run": 4, "statement": 2},
-    {"run": 5, "statement": 3},
-    {"run": 6, "statement": 4},
-    {"run": 7, "statement": 7},
-    {"run": 8, "statement": 8, "values": ["Resources/engine"]}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 6, "in": {"$absent": true}},
+    {"run": 3, "statement": 5, "in": {"$absent": true}, "stage": "engine::base", "from": null},
+    {"run": 4, "statement": 2, "in": 3},
+    {"run": 5, "statement": 3, "in": 3},
+    {"run": 6, "statement": 4, "in": 3},
+    {"run": 7, "statement": 7, "in": {"$absent": true}, "from": {"stage": "engine::base"}},
+    {"run": 8, "statement": 8, "in": {"$absent": true}, "values": ["Resources/engine"]}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "CONST"},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "modules/engine.wap", "line": 3}}]
-      },
-      {"id": 4, "instruction": "LAUNCH"},
-      {"id": 6, "instruction": "APP"},
-      {
-        "id": 8,
-        "instruction": "RUN",
-        "content": [{"display": "RUN echo ${engine::const.dir}", "at": {"file": "app.wap", "line": 4}}]
-      }
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "CONST"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "modules/engine.wap", "line": 3}}]
+    },
+    {"id": 4, "instruction": "LAUNCH"},
+    {"id": 5, "instruction": "STAGE", "bodies": [[2, 3, 4], null]},
+    {"id": 6, "instruction": "APP"},
+    {"id": 7, "instruction": "FROM", "content": [{"display": "FROM engine::base"}]},
+    {
+      "id": 8,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo ${engine::const.dir}", "at": {"file": "app.wap", "line": 4}}]
+    }
+  ]
 }

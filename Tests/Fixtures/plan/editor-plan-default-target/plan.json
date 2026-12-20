@@ -18,19 +18,17 @@
     },
     {"run": 7, "statement": 7}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "CONST"},
-      {"id": 3, "instruction": "REGISTER"},
-      {"id": 4, "instruction": "APP"},
-      {"id": 5, "instruction": "RUN"},
-      {
-        "id": 6,
-        "instruction": "EDIT",
-        "content": [{"display": "EDIT --registry=drift.mode=fast", "at": {"file": "app.wap", "line": 4}}]
-      },
-      {"id": 7, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "CONST"},
+    {"id": 3, "instruction": "REGISTER"},
+    {"id": 4, "instruction": "APP"},
+    {"id": 5, "instruction": "RUN"},
+    {
+      "id": 6,
+      "instruction": "EDIT",
+      "content": [{"display": "EDIT --registry=drift.mode=fast", "at": {"file": "app.wap", "line": 4}}]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
 }

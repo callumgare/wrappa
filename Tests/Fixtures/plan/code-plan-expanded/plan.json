@@ -1,12 +1,12 @@
 {
   "run-order": [
-    {"run": 1, "statement": 1},
-    {"run": 2, "statement": 2},
-    {"run": 3, "statement": 3},
-    {"run": 4, "statement": 6, "handler": {"$absent": true}},
-    {"run": 5, "statement": 7},
-    {"run": 6, "statement": 4},
-    {"run": 7, "statement": 5}
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}},
+    {"run": 3, "statement": 3, "in": {"$absent": true}},
+    {"run": 4, "statement": 6, "in": 3, "handler": {"$absent": true}},
+    {"run": 5, "statement": 7, "in": 3},
+    {"run": 6, "statement": 4, "in": {"$absent": true}},
+    {"run": 7, "statement": 5, "in": {"$absent": true}}
   ],
   "statements": {
     "$includes": [
@@ -18,9 +18,9 @@
         "content": [{"display": "RUN echo done", "at": {"file": "app.wap", "line": 4, "column": 1}}]
       },
       {"id": 5, "instruction": "LAUNCH"},
-      {"id": 6, "instruction": "RUN", "content": [{"display": "RUN mkdir -p Resources/drift"}]},
+      {"id": 6, "origin": {"handler": "bin/dirs", "use": 3}, "instruction": "RUN", "content": [{"display": "RUN mkdir -p Resources/drift"}]},
       {
-        "id": 7,
+        "id": 7, "origin": {"handler": "bin/dirs", "use": 3},
         "instruction": "RUN",
         "content": [{"display": "RUN touch Resources/drift/made"}]
       }

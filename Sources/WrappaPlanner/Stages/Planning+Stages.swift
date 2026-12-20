@@ -236,8 +236,10 @@ extension Planning {
     }
     topFrom.from = await planFrom(node.syntax.firstPlainWord)
     // docs/building/planning.md § "Its schema" - the top level's FROM is a run of its own,
-    // after the runs of the stage it names.
-    statementID(at: node.syntax.location).map { recordRun($0) }
+    // after the runs of the stage it names, with what it names as a STAGE's run has it.
+    statementID(at: node.syntax.location).map {
+      recordRun($0, fields: ["from": topFrom.from?.runJSON ?? .null])
+    }
   }
 
   /// A top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces, as records

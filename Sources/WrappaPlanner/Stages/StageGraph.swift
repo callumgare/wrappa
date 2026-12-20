@@ -93,7 +93,7 @@ struct StageInfo {
   /// The word after `FROM`, if it has one.
   var from: Word?
   /// Its name as the built `.wap` file calls it: a module's through the module's name
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "The run order").
   var display: String
   /// Every name the built `.wap` file can call it by, through each chain of imports.
   var names: [String] = []

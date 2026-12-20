@@ -145,9 +145,9 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
 @Suite struct ExpansionTests {
-  /// @see docs/building/planning.md § "A launch's nodes" - `via` the custom instructions it was
-  /// expanded from, outermost first, `[]` for a node written where it is
-  @Test func viaNamesWhatANodeWasExpandedFrom() async throws {
+  /// @see docs/building/planning.md § "The run order" - a custom instruction's use is a run,
+  /// its body's statements runs in it
+  @Test func aUseInAnotherUsesBodyRunsInIt() async throws {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION inner
@@ -163,7 +163,12 @@ struct FlowCase {
       """)
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
-    #expect(plan.steps.map(\.via) == [["OUTER", "INNER"], []])
+    // Statements: RUN 1, REGISTER 2, INNER 3, REGISTER 4, APP 5, OUTER 6, RUN 7, LAUNCH 8.
+    let runs = plan.json["run-order"]?.arrayValue ?? []
+    #expect(runs.map { $0["statement"] } == [2, 4, 5, 6, 3, 1, 7, 8])
+    // OUTER's run (4) holds INNER's (5), which holds its RUN; the last RUN is at the top.
+    #expect(runs[4]["in"] == 4 && runs[5]["in"] == 5)
+    #expect(runs[3]["in"] == nil && runs[6]["in"] == nil)
   }
 
   /// @see docs/wrapp/instructions.md § "PARAM" - a default must be of its kind, and a

@@ -4,7 +4,7 @@
     "docs/wrapp/instructions.md § \"The block form\" - it's planned when the app is built: what's known when planned worked out, what's known only when reached left for the app",
     "docs/wrapp/instructions.md § \"WHILE\"",
     "docs/wrapp/instructions.md § \"FOR\" - over a list known where it's reached: known when reached, at launch",
-    "docs/building/planning.md § \"Its schema\" - a loop has its condition (WHILE) or its name and list (FOR) as condition, name and list"
+    "docs/building/planning.md § \"A launch's nodes\" - a loop has its condition (WHILE) or its name and list (FOR) as condition, name and list"
   ],
   "about": "A WHILE in a launch keeps its condition as an expression, and a FOR over a list known only when reached keeps its name and list, its item read as an expression.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

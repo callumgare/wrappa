@@ -25,18 +25,16 @@
     {"run": 5, "statement": 5},
     {"run": 6, "statement": 6}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "START",
-        "content": [{"display": "START wine server --foreground AS wineserver"}]
-      },
-      {"id": 4, "instruction": "RUN"},
-      {"id": 5, "instruction": "STOP"},
-      {"id": 6, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "START",
+      "content": [{"display": "START wine server --foreground AS wineserver"}]
+    },
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "STOP"},
+    {"id": 6, "instruction": "LAUNCH"}
+  ]
 }

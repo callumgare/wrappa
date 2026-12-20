@@ -182,7 +182,7 @@ extension Planning {
       if let (value, at) = given[name] {
         // docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where
         // it's given: one known only when reached as it's worked out
-        // (docs/building/planning.md § "Its schema" - `given`).
+        // (docs/building/planning.md § "A launch's nodes" - `given`).
         if case .reached(let expression) = value, let schema {
           var tagged: JSONValue = [
             "given": expression, "schema": schema.json,

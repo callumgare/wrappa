@@ -18,8 +18,8 @@
         "sha256": {"$matches": "^[0-9a-f]{64}$"}
       }
     },
-    {"run": 4, "statement": 5, "values": [null, null], "key": {"$any": true}, "in": 3},
-    {"run": 5, "statement": 6, "values": [null, null], "key": {"$any": true}, "in": 3},
+    {"run": 4, "statement": 5, "values": ["https://fonts.example.com/arial.zip", "SharedSupport/fonts/"], "key": {"$any": true}, "in": 3},
+    {"run": 5, "statement": 6, "values": ["https://fonts.example.com/times.zip", "SharedSupport/fonts/"], "key": {"$any": true}, "in": 3},
     {
       "run": 6,
       "statement": 7,

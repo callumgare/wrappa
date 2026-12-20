@@ -6,21 +6,19 @@
     {"run": 4, "statement": 4},
     {"run": 5, "statement": 5}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "MOUNT",
-        "content": [
-          {
-            "display": "MOUNT = {type: \"bind\", source: \"assets/setup.iss\", target: \"setup.iss\"} AS answers"
-          }
-        ]
-      },
-      {"id": 3, "instruction": "RUN"},
-      {"id": 4, "instruction": "UNMOUNT"},
-      {"id": 5, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "MOUNT",
+      "content": [
+        {
+          "display": "MOUNT = {type: \"bind\", source: \"assets/setup.iss\", target: \"setup.iss\"} AS answers"
+        }
+      ]
+    },
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "UNMOUNT"},
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
 }

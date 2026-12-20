@@ -8,24 +8,22 @@
     {"run": 6, "statement": 3, "values": ["drift"]},
     {"run": 7, "statement": 7}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM name"}]},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo installing ${param.name}",
-            "at": {"file": "modules/tools.wap", "line": 3}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "REGISTER"},
-      {"id": 5, "instruction": "APP"},
-      {"id": 6, "instruction": {"keyword": "TOOLS::INSTALL", "registered-by": 4}},
-      {"id": 7, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM name"}]},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo installing ${param.name}",
+          "at": {"file": "modules/tools.wap", "line": 3}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "REGISTER"},
+    {"id": 5, "instruction": "APP"},
+    {"id": 6, "instruction": {"keyword": "TOOLS::INSTALL", "registered-by": 4}},
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
 }

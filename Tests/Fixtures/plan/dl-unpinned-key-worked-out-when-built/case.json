@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/planning.md § \"Its schema\"", "docs/building/layers.md § \"What a source adds to a key\"", "docs/isolation.md § \"Allowed requests\""],
+  "cites": ["docs/building/planning.md § \"A step's run\"", "docs/building/layers.md § \"What a source adds to a key\"", "docs/isolation.md § \"Allowed requests\""],
   "about": "An allowed URL without a checksum plans, its key null as it's worked out when built (from the hash of what's downloaded).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["https://example.com/downloads/"], "inputs": {}}

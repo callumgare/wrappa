@@ -5,16 +5,14 @@
     {"run": 3, "statement": 3},
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [{"display": "RUN echo C:\\x.txt wine://C:\\y.txt"}]
-      },
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo C:\\x.txt wine://C:\\y.txt"}]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

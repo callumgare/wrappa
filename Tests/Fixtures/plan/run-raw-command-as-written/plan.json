@@ -1,19 +1,17 @@
 {
   "run-order": [{"run": 1, "statement": 1}, {"run": 2, "statement": 2}, {"run": 3, "statement": 3}],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo $TMPDIR > tmpdir.txt # the shell's comment",
-            "at": {"file": "app.wap", "line": 2, "column": 1}
-          }
-        ]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo $TMPDIR > tmpdir.txt # the shell's comment",
+          "at": {"file": "app.wap", "line": 2, "column": 1}
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

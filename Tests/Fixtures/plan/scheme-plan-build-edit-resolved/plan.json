@@ -5,21 +5,19 @@
     {"run": 3, "statement": 3, "values": ["Resources/a.ini"]},
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {
-        "id": 3,
-        "instruction": "EDIT",
-        "content": [
-          {
-            "display": "EDIT cfg://a.ini --create --ini=Video.Width=1280",
-            "at": {"file": "app.wap", "line": 3}
-          }
-        ]
-      },
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": "EDIT",
+      "content": [
+        {
+          "display": "EDIT cfg://a.ini --create --ini=Video.Width=1280",
+          "at": {"file": "app.wap", "line": 3}
+        }
+      ]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

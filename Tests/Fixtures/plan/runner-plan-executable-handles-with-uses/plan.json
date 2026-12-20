@@ -29,13 +29,11 @@
     },
     {"run": 5, "statement": 5}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "APP"},
-      {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 3}}]},
-      {"id": 5, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 3}}]},
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
 }

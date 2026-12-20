@@ -10,33 +10,31 @@
     {"run": 8, "statement": 6, "values": ["ab"]},
     {"run": 9, "statement": 7}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "STATE"},
-      {"id": 2, "instruction": "APP"},
-      {"id": 3, "instruction": "SET"},
-      {
-        "id": 4,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo ${state.trail}",
-            "at": {"file": "app.wap", "line": 5, "column": 3}
-          }
-        ]
-      },
-      {"id": 5, "instruction": "FOR"},
-      {
-        "id": 6,
-        "instruction": "RUN",
-        "content": [
-          {
-            "display": "RUN echo final ${state.trail}",
-            "at": {"file": "app.wap", "line": 7, "column": 1}
-          }
-        ]
-      },
-      {"id": 7, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "STATE"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "SET"},
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${state.trail}",
+          "at": {"file": "app.wap", "line": 5, "column": 3}
+        }
+      ]
+    },
+    {"id": 5, "instruction": "FOR"},
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo final ${state.trail}",
+          "at": {"file": "app.wap", "line": 7, "column": 1}
+        }
+      ]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
 }

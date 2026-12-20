@@ -13,45 +13,43 @@
     {"run": 7, "statement": 7, "alive": [{"mount": null, "run": 4}]},
     {"run": 8, "statement": 8}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "MOUNT",
-        "content": [
-          {
-            "display": "MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers",
-            "at": {"file": "app.wap", "line": 2, "column": 1}
-          }
-        ]
-      },
-      {
-        "id": 3,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
-      },
-      {
-        "id": 4,
-        "instruction": "MOUNT",
-        "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
-      },
-      {
-        "id": 5,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 5, "column": 1}}]
-      },
-      {
-        "id": 6,
-        "instruction": "UNMOUNT",
-        "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
-      },
-      {
-        "id": 7,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
-      },
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "MOUNT",
+      "content": [
+        {
+          "display": "MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers",
+          "at": {"file": "app.wap", "line": 2, "column": 1}
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 3, "column": 1}}]
+    },
+    {
+      "id": 4,
+      "instruction": "MOUNT",
+      "content": [{"at": {"file": "app.wap", "line": 4, "column": 1}}]
+    },
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 5, "column": 1}}]
+    },
+    {
+      "id": 6,
+      "instruction": "UNMOUNT",
+      "content": [{"at": {"file": "app.wap", "line": 6, "column": 1}}]
+    },
+    {
+      "id": 7,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 7, "column": 1}}]
+    },
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }

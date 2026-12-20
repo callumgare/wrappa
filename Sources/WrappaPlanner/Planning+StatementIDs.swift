@@ -124,9 +124,16 @@ extension Planning {
       let instruction = loaded.instructions[name]
     else { return nil }
     let prefix = loaded.isModule ? loaded.prefix.uppercased() : ""
+    // docs/building/planning.md § "Statements" - registers: "any" where either context
+    // takes it.
+    let context: String =
+      switch instruction.mode {
+      case .build?: "stage"
+      case .launch?: "launch"
+      case nil: "any"
+      }
     var json: [String: JSONValue] = [
-      "keyword": .string(prefix + name),
-      "context": .string(instruction.mode == .launch ? "launch" : "stage"),
+      "keyword": .string(prefix + name), "context": .string(context),
     ]
     let own = Set(CodeSignature.wrappasOptions.map(\.name))
     let slots = (instruction.slots ?? []).filter { !($0.role == .option && own.contains($0.name)) }
@@ -179,12 +186,10 @@ extension Planning {
   /// A statement a handler answered with, listed once for each use it came from and each
   /// text it has (docs/building/planning.md § "Statements" - origin).
   mutating func originStatement(_ node: BoundStatement, written: String) -> Int? {
-    guard let (use, handler) = recorder.codeUses.last else { return nil }
-    if let found = recorder.statements.first(where: {
-      $0.origin?.use == use && $0.content.first?.text == written && !$0.execute
-    }) {
-      return found.id
-    }
+    guard let code = recorder.codeUses.last else { return nil }
+    let (use, handler) = (code.use, code.handler)
+    let key = AnswerKey(use: use, execute: false, text: written)
+    if let found = reuseAnswered(key) { return found }
     let file = recorder.fileOf[use] ?? scope.file
     let shown = try? Formatter.displays(
       of: written + "\n", file: "", instructions: program.files[file].instructions)
@@ -210,19 +215,22 @@ extension Planning {
     }
     recorder.statements.append(statement)
     recorder.fileOf[id] = file
+    noteAnswered(id, key)
+    // docs/building/planning.md § "Values" - a path span's value is the path in full, an
+    // answered statement's as a file's: its paths read from the node it was planned as.
+    recorder.pathSources[id] = pathSources(
+      node.syntax, node, Formatter.pathWords(in: [node])[node.syntax.location])
     return id
   }
 
   /// An execute step's statement: the use's instruction, its display the handler's name
   /// for it and its label (docs/building/planning.md § "Statements" - an execute step).
   mutating func executeStatement(name: String, label: String?) -> Int? {
-    guard let (use, handler) = recorder.codeUses.last else { return nil }
+    guard let code = recorder.codeUses.last else { return nil }
+    let (use, handler) = (code.use, code.handler)
     let display = name.lowercased() + (label.map { ": " + $0 } ?? "")
-    if let found = recorder.statements.first(where: {
-      $0.origin?.use == use && $0.execute && $0.content.first?.display == display
-    }) {
-      return found.id
-    }
+    let key = AnswerKey(use: use, execute: true, text: display)
+    if let found = reuseAnswered(key) { return found }
     let id = recorder.statements.count + 1
     var statement = PlanStatement(
       id: id, instruction: recorder.statements[use - 1].instruction,
@@ -231,7 +239,26 @@ extension Planning {
     statement.execute = true
     recorder.statements.append(statement)
     recorder.fileOf[id] = recorder.fileOf[use]
+    noteAnswered(id, key)
     return id
+  }
+
+  /// An answered statement listed for an earlier run of the use, with the same text, that
+  /// this run hasn't listed yet: two alike in one answer are two statements
+  /// (docs/building/planning.md § "Statements" - origin).
+  private mutating func reuseAnswered(_ key: AnswerKey) -> Int? {
+    guard let last = recorder.codeUses.indices.last,
+      let found = recorder.answered[key]?.first(where: {
+        !recorder.codeUses[last].listed.contains($0)
+      })
+    else { return nil }
+    recorder.codeUses[last].listed.insert(found)
+    return found
+  }
+
+  private mutating func noteAnswered(_ id: Int, _ key: AnswerKey) {
+    recorder.answered[key, default: []].append(id)
+    if let last = recorder.codeUses.indices.last { recorder.codeUses[last].listed.insert(id) }
   }
 
   // MARK: Runs

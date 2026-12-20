@@ -19,16 +19,14 @@
     {"run": 7, "statement": 7, "rewritten-by": {"$absent": true}},
     {"run": 8, "statement": 8}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "APP"},
-      {"id": 4, "instruction": "RUN"},
-      {"id": 5, "instruction": "RUN"},
-      {"id": 6, "instruction": "RUN"},
-      {"id": 7, "instruction": "RUN", "content": [{"display": "RUN true && echo done"}]},
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "RUN"},
+    {"id": 7, "instruction": "RUN", "content": [{"display": "RUN true && echo done"}]},
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }

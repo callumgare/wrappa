@@ -6,19 +6,6 @@ import WrappaSyntax
 // planning, in the run order (docs/building/planning.md § "The run order").
 
 extension PlannedStatement {
-  /// A build's statements as the plan lists them: each node after the statements reached
-  /// before it, then those after the last (docs/building/planning.md § "The run order").
-  static func listed(_ nodes: [PlannedStatement], after: [PlannedPoint]) -> [PlannedStatement] {
-    var list: [PlannedStatement] = []
-    for node in nodes {
-      list += node.before.compactMap(\.statement)
-      // A signal's PARAMs where the step arms it (docs/building/planning.md § "The run order").
-      list += node.signals.flatMap(\.params)
-      list.append(node)
-    }
-    return list + after.compactMap(\.statement)
-  }
-
   /// A statement worked out while planning, as its point and the plan carry it: no
   /// options, arguments or body (docs/building/planning.md § "Its schema").
   package static func planned(
@@ -39,14 +26,6 @@ extension PlannedStatement {
     guard let taken else { return "no branch taken" }
     if lastIsElse, taken == branches - 1 { return "ELSE taken" }
     return "branch \(taken + 1) taken"
-  }
-
-  /// A statement worked out while planning, as the plan's text writes it: as written,
-  /// with where, and what it decided or came to (docs/building/planning.md).
-  var plannedText: String {
-    let outcome = decided ?? result.map { $0.stringValue.map { "\"\($0)\"" } ?? $0.jsonText }
-    let line = written ?? keyword
-    return "\(line)    # \(at.file):\(at.line)" + (outcome.map { ", \($0)" } ?? "")
   }
 }
 
@@ -99,41 +78,5 @@ extension Plan {
     if let last = stages.indices.last { visit(last) }
     for stage in stages.indices { visit(stage) }
     return order
-  }
-}
-
-extension PlanReader {
-  /// A build's statements in a launch's node form (docs/building/planning.md § "A launch's nodes"): its
-  /// nodes, each with the statements worked out while planning before it, as the points
-  /// it reaches before it, and those after the last.
-  func statements(_ value: JSONValue?, _ what: String) throws -> (
-    steps: [PlannedStatement], after: [PlannedPoint]
-  ) {
-    var steps: [PlannedStatement] = []
-    var pending: [PlannedPoint] = []
-    for entry in try array(value, what) {
-      // A TRIGGER or LAYER-HINT the plan keeps as a node has its own; one an ON's body ran
-      // doesn't.
-      if entry["when"]?.stringValue == "planned", let keyword = entry["keyword"]?.stringValue,
-        !(keyword == "TRIGGER" && entry["arguments"]?.arrayValue?.isEmpty == false),
-        !(keyword == "LAYER-HINT" && entry["body"] != .null)
-      {
-        let (at, via) = try location(entry["at"])
-        pending.append(
-          .statement(
-            .planned(
-              keyword: keyword, written: entry["written"]?.stringValue ?? keyword, at: at,
-              via: via, decided: entry["decided"]?.stringValue,
-              result: entry["result"] == .null ? nil : entry["result"])))
-        continue
-      }
-      var node = try step(entry)
-      // A node's when, as listed.
-      if entry["when"]?.stringValue == "planned" { node.when = .planned }
-      node.before = pending
-      pending = []
-      steps.append(node)
-    }
-    return (steps, pending)
   }
 }

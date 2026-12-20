@@ -1,14 +1,14 @@
 {
   "run-order": [
-    {"run": 1, "statement": 4},
-    {"run": 2, "statement": 5},
-    {"run": 3, "statement": 6},
-    {"run": 4, "statement": 7},
-    {"run": 5, "statement": 9},
-    {"run": 6, "statement": 1, "result": ["a b", 1, {"k": "$x \"q\""}]},
-    {"run": 7, "statement": 2, "result": {"n": null, "t": true}},
-    {"run": 8, "statement": 3, "values": ["a b", 1, "$x \"q\"", true, true]},
-    {"run": 9, "statement": 8}
+    {"run": 1, "statement": 4, "in": {"$absent": true}},
+    {"run": 2, "statement": 5, "in": {"$absent": true}},
+    {"run": 3, "statement": 6, "in": {"$absent": true}},
+    {"run": 4, "statement": 7, "in": {"$absent": true}},
+    {"run": 5, "statement": 9, "in": 4},
+    {"run": 6, "statement": 1, "in": 5, "result": ["a b", 1, {"k": "$x \"q\""}]},
+    {"run": 7, "statement": 2, "in": 5, "result": {"n": null, "t": true}},
+    {"run": 8, "statement": 3, "in": 5, "values": ["a b", 1, "$x \"q\"", true, true]},
+    {"run": 9, "statement": 8, "in": {"$absent": true}}
   ],
   "statements": {
     "$includes": [
@@ -28,7 +28,7 @@
       {"id": 5, "instruction": "REGISTER"},
       {"id": 6, "instruction": "APP"},
       {"id": 8, "instruction": "LAUNCH"},
-      {"id": 9, "instruction": {"keyword": "SHOW", "registered-by": 4}}
+      {"id": 9, "origin": {"handler": "bin/choose", "use": 7}, "instruction": {"keyword": "SHOW", "registered-by": 4}}
     ]
   }
 }

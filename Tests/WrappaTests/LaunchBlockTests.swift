@@ -155,7 +155,7 @@ import WrappaExtensionKit
     #expect(steps[2].schema == count)
   }
 
-  /// @see docs/building/planning.md § "Its schema" - a first word that reads a value known
+  /// @see docs/building/planning.md § "A launch's nodes" - a first word that reads a value known
   /// only when reached isn't among a launch's programs: the launcher looks for it when it
   /// reaches the step
   @Test func aFirstWordKnownOnlyWhenReachedIsNotAmongItsPrograms() async throws {

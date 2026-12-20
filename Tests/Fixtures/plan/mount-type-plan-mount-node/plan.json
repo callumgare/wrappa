@@ -31,25 +31,23 @@
     {"run": 8, "statement": 8, "handled-by": {"$absent": true}},
     {"run": 9, "statement": 9}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "APP"},
-      {
-        "id": 4,
-        "instruction": "MOUNT",
-        "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS d"}]
-      },
-      {"id": 5, "instruction": "RUN"},
-      {"id": 6, "instruction": "UNMOUNT"},
-      {
-        "id": 7,
-        "instruction": "MOUNT",
-        "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-2 AS d2"}]
-      },
-      {"id": 8, "instruction": "UNMOUNT"},
-      {"id": 9, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "APP"},
+    {
+      "id": 4,
+      "instruction": "MOUNT",
+      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS d"}]
+    },
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "UNMOUNT"},
+    {
+      "id": 7,
+      "instruction": "MOUNT",
+      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-2 AS d2"}]
+    },
+    {"id": 8, "instruction": "UNMOUNT"},
+    {"id": 9, "instruction": "LAUNCH"}
+  ]
 }

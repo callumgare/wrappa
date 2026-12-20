@@ -113,13 +113,6 @@ struct PlanReader {
       executable: executable?["program"]?.stringValue)
   }
 
-  func from(_ value: JSONValue?) throws -> PlannedStage.From? {
-    guard let value, value != .null else { return nil }
-    if let stage = value["stage"]?.stringValue { return .stage(stage) }
-    if let path = value["path"]?.stringValue { return .path(path) }
-    throw error("a stage's from is neither a stage nor a path")
-  }
-
   /// Who's sent a registration's execute steps: its extension point's provider.
   static func provider(_ point: PlannedHandling.Point) -> Provider? {
     switch point {
@@ -186,11 +179,11 @@ struct PlanReader {
   }
 
   /// An execute step: its use's keyword is the last of its via
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A launch's nodes").
   func executeStep(_ value: JSONValue, input: JSONValue, at: SourceLocation, via: [String])
     throws -> PlannedStatement
   {
-    // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
+    // docs/building/planning.md § "A launch's nodes" - an execute step: its use's keyword is
     // the last of its via.
     var step = PlannedStatement(
       keyword: via.last ?? "",
@@ -246,13 +239,15 @@ struct PlanReader {
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
     step.written = value["written"]?.stringValue
-    if value["when"]?.stringValue == "planned" {
+    // A node given a value while planning (docs/building/planning.md § "A launch's nodes" -
+    // result).
+    if let result = value["result"] {
       step.when = .planned
-      step.result = value["result"].nonNull
+      step.result = result == .null ? nil : result
     }
     if let body = value["body"], body != .null {
       // A build's LAYER-HINT lists its body as statements; a launch's blocks as nodes.
-      step.body = try statements(body, "body").steps
+      step.body = try array(body, "body").map(self.step)
     }
     if let branches = value["branches"] {
       step.branches = try array(branches, "branches").map {
@@ -277,9 +272,9 @@ struct PlanReader {
     }
     step.handledBy = try handlings(value)
     if let inner = value["statements"], inner != .null, value["keyword"] != nil {
-      // docs/building/planning.md § "Its schema" - the use names its implementation, which
+      // docs/building/planning.md § "A launch's nodes" - the use names its implementation, which
       // each execute step under it runs, so a step's key covers it as when planned.
-      step.codeSteps = try statements(inner, "statements").steps.map { inner in
+      step.codeSteps = try array(inner, "statements").map(self.step).map { inner in
         var inner = inner
         if inner.execute != nil { inner.handler = step.handler }
         return inner
@@ -293,13 +288,6 @@ struct PlanReader {
     }
     if let searchPath = value["search-path"] {
       step.searchPath = try array(searchPath, "search-path").compactMap(\.stringValue)
-    }
-    if let alive = value["alive"] {
-      step.alive = try array(alive, "alive").map { entry in
-        let (at, via) = try location(entry["at"])
-        let kind: AliveEntry.Kind = entry["process"] != nil ? .process : .mount
-        return AliveEntry(kind: kind, name: entry[kind.rawValue]?.stringValue, at: at, via: via)
-      }
     }
     return step
   }

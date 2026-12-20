@@ -141,14 +141,13 @@ extension WrappaTestSupport.JSONValue {
           expected: try fixture.expectedJSON("plan.json"), actual: actual)
         #expect(difference == nil, "\(difference!)\nplan: \(actual)")
         // docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading
-        // a recorded one: read back from its JSON, it has the same JSON, but for what a
-        // step's programs resolved to, which a decoded plan leaves out.
+        // a recorded one: read back from its JSON, it has the same JSON, a step's fields
+        // (its programs among them) kept on its run as read.
         let decoded = try JSONDecoder().decode(Plan.self, from: plan.jsonData())
-        let readBack = try testJSON(decoded.json).removingKey("programs")
-        let written = actual.removingKey("programs")
-        let changed = JSONSubset.difference(expected: written, actual: readBack)
+        let readBack = try testJSON(decoded.json)
+        let changed = JSONSubset.difference(expected: actual, actual: readBack)
         #expect(
-          readBack == written,
+          readBack == actual,
           "a plan read back from its JSON differs: \(changed.map { "\($0)" } ?? "")")
         try expectLaunchReadersAgree(plan, fixture.name)
       }

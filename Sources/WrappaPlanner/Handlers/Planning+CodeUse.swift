@@ -145,7 +145,7 @@ extension Planning {
   /// The statements pending before a build's code instruction's use that will have a
   /// node of its own (one with an execute step): its statements are those its describe
   /// answered, so these are listed before it, not among them
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   private mutating func heldBeforeUse(_ answered: [JSONValue]) -> [PlannedPoint] {
     guard !flow.inLaunch, hasTree, answered.contains(where: { $0["execute"] != nil }) else {
       return []
@@ -155,7 +155,7 @@ extension Planning {
 
   /// A build's code instruction's use, once its node is made: the statements held from
   /// before it in its `before`, and its line as written
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   private mutating func placeUseNode(_ node: BoundStatement, held: [PlannedPoint], from before: Int)
   {
     guard !flow.inLaunch, steps.count > before else { return }

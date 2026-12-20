@@ -5,12 +5,10 @@
     {"run": 3, "statement": 3},
     {"run": 4, "statement": 4}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {"id": 2, "instruction": "ADD"},
-      {"id": 3, "instruction": "ADD"},
-      {"id": 4, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "ADD"},
+    {"id": 3, "instruction": "ADD"},
+    {"id": 4, "instruction": "LAUNCH"}
+  ]
 }

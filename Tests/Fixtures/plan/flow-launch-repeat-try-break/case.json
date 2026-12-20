@@ -5,7 +5,7 @@
     "docs/wrapp/instructions.md § \"REPEAT\"",
     "docs/wrapp/instructions.md § \"TRY\"",
     "docs/wrapp/instructions.md § \"BREAK\"",
-    "docs/building/planning.md § \"Its schema\" - a node whose block has branches (TRY and its ELSE) has branches in its place; a loop has its condition (UNTIL) as condition"
+    "docs/building/planning.md § \"A launch's nodes\" - a node whose block has branches (TRY and its ELSE) has branches in its place; a loop has its condition (UNTIL) as condition"
   ],
   "about": "A REPEAT in a launch keeps its UNTIL condition as an expression; a TRY keeps its body and ELSE as branches; BREAK is a node; error.message in the ELSE is read when reached.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -8,19 +8,17 @@
     {"run": 6, "statement": 6, "values": ["com.example.eu.alice"]},
     {"run": 7, "statement": 7}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM account"}]},
-      {"id": 3, "instruction": "PARAM", "content": [{"text": "PARAM region --default=eu"}]},
-      {"id": 4, "instruction": "CONST"},
-      {"id": 5, "instruction": "APP"},
-      {
-        "id": 6,
-        "instruction": "RUN",
-        "content": [{"display": "RUN echo ${platform::const.key}"}]
-      },
-      {"id": 7, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "PARAM", "content": [{"text": "PARAM account"}]},
+    {"id": 3, "instruction": "PARAM", "content": [{"text": "PARAM region --default=eu"}]},
+    {"id": 4, "instruction": "CONST"},
+    {"id": 5, "instruction": "APP"},
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [{"display": "RUN echo ${platform::const.key}"}]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
 }

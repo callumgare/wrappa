@@ -272,7 +272,7 @@ final class KeyWorker {
   }
 
   /// Puts the keys in the plan: each step's `key`, and a script's interpreter where it was
-  /// found (docs/building/planning.md § "Its schema").
+  /// found (docs/building/planning.md § "A step's run").
   func fill(_ plan: inout Plan) {
     for index in plan.stages.indices {
       guard let keys = stages[index] else { continue }

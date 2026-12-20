@@ -42,40 +42,38 @@
     },
     {"run": 8, "statement": 8}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "REGISTER"},
-      {"id": 3, "instruction": "REGISTER"},
-      {"id": 4, "instruction": "APP"},
-      {
-        "id": 5,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --checksum=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://cdn.own.example/a.zip Resources/"
-          }
-        ]
-      },
-      {
-        "id": 6,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --checksum=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb https://files.signin.example/b.zip Resources/"
-          }
-        ]
-      },
-      {
-        "id": 7,
-        "instruction": "ADD",
-        "content": [
-          {
-            "display": "ADD --checksum=sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc https://elsewhere.example/c.zip Resources/"
-          }
-        ]
-      },
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "USE"},
+    {"id": 2, "instruction": "REGISTER"},
+    {"id": 3, "instruction": "REGISTER"},
+    {"id": 4, "instruction": "APP"},
+    {
+      "id": 5,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --checksum=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://cdn.own.example/a.zip Resources/"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --checksum=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb https://files.signin.example/b.zip Resources/"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD --checksum=sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc https://elsewhere.example/c.zip Resources/"
+        }
+      ]
+    },
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }

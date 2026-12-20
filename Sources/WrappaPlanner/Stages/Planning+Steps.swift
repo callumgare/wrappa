@@ -72,6 +72,8 @@ extension Planning {
   }
 
   mutating func planReached(_ node: BoundStatement, run: Int?) async {
+    recorder.reached.append(run)
+    defer { recorder.reached.removeLast() }
     // docs/wrapp/instructions.md § "FROM" - a top-level statement that takes effect with a
     // target uses nothing only FROM gives; a step may.
     let restricted = scope.fromOnly
@@ -189,7 +191,7 @@ extension Planning {
   }
 
   /// A use planned as a step: with what planning found for it
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   mutating func recordStep(
     _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
     mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
@@ -199,9 +201,9 @@ extension Planning {
       keyword: keyword,
       options: use.options.map { .init(name: $0.name, value: $0.value) },
       arguments: use.arguments, at: node.location, via: expansion.via)
-    step.run = recordsRuns ? recorder.current : nil
+    step.run = recordsRuns ? recorder.reachedRun : nil
     if keyword == "ADD" {
-      // docs/building/planning.md § "Its schema" - a download no checksum pins has its
+      // docs/building/planning.md § "A step's run" - a download no checksum pins has its
       // key worked out when built, from what it got; and which unpacker unpacks it
       // (docs/extensions/extension-points.md § "Which one is used").
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload

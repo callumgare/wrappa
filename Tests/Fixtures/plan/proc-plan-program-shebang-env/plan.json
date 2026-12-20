@@ -15,15 +15,13 @@
     },
     {"run": 3, "statement": 3}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "APP"},
-      {
-        "id": 2,
-        "instruction": "RUN",
-        "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
-      },
-      {"id": 3, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {
+      "id": 2,
+      "instruction": "RUN",
+      "content": [{"at": {"file": "app.wap", "line": 2, "column": 1}}]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ]
 }

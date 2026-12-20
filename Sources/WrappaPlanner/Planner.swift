@@ -214,7 +214,7 @@ struct Planning {
   }
 
   /// The `.wap` file's path as `at.file` gives it: from the folder of the `.wap` file the
-  /// build was given (docs/building/planning.md § "Its schema").
+  /// build was given (docs/building/planning.md § "Content and spans").
   var fileName: String { request.file.lastPathComponent }
   /// The folder a relative path is in: that of the file whose line is being planned
   /// (docs/wrapp/paths.md § "Paths without a scheme").

@@ -33,16 +33,14 @@
     {"run": 7, "statement": 7},
     {"run": 8, "statement": 8}
   ],
-  "statements": {
-    "$includes": [
-      {"id": 1, "instruction": "REGISTER"},
-      {"id": 2, "instruction": "APP"},
-      {"id": 3, "instruction": "RUN"},
-      {"id": 4, "instruction": "EDIT", "content": [{"at": {"line": 4}}]},
-      {"id": 5, "instruction": "START"},
-      {"id": 6, "instruction": "EDIT", "content": [{"at": {"line": 6}}]},
-      {"id": 7, "instruction": "STOP"},
-      {"id": 8, "instruction": "LAUNCH"}
-    ]
-  }
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "EDIT", "content": [{"at": {"line": 4}}]},
+    {"id": 5, "instruction": "START"},
+    {"id": 6, "instruction": "EDIT", "content": [{"at": {"line": 6}}]},
+    {"id": 7, "instruction": "STOP"},
+    {"id": 8, "instruction": "LAUNCH"}
+  ]
 }
