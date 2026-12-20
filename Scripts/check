@@ -21,6 +21,9 @@
 # each handler a test saw exit before it answered hello. Use it only when hunting a
 # handler killed before hello: nothing else names its killer.
 # It needs sudo, jq and gtimeout (brew install jq coreutils).
+# To remove after 2027-02-20 if no handler has been killed before hello since 2026-12-20
+# (the option, its code here, AGENTS.md's line and documentation-tooling.md's paragraph);
+# the hunt it served is docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md.
 #
 # --clean removes both packages' .build folders after. --per-target runs the root
 # package's test targets one at a time, as Swift 6.4's `swift test` does by itself: CI's
