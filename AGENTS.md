@@ -62,7 +62,8 @@ it fails again, it's reported, not ignored.
   `resolvingSymlinksInPath()` drop `/private` only when the path exists, so two paths in
   one folder stop comparing alike. Use the kit's `HostPath.normalized` (by text) and
   `Access.realPath` (links followed), `MacPath` beneath `WineKit`, the CLI's own
-  `normalized()`/`realPath()` (SwiftLint's `paths_keep_private`).
+  `normalized()`/`realPath()`, and in tests `WrappaTestSupport`'s `realPath`
+  (SwiftLint's `paths_keep_private`, over `Sources/` and `Tests/`).
 - **A built executable a test runs from a path of its own** is placed with
   `placeExecutable` (a hard link to the test process's copy) and its folder removed with
   `FixtureTree.remove`, never `FileManager.removeItem`: deleting a link while a process of

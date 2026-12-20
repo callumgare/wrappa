@@ -94,13 +94,9 @@ struct LaunchDrive: Sendable {
   }
 
   /// Places it in the open session, as `WineLaunchDrive.place(in:)` does.
-  func place(in session: WineLaunchSession, store: URL?, _ step: any StepContext) throws {
+  func place(in session: WineLaunchSession, store: URL?, _ step: any StepContext) async throws {
     let drive = try kit(store: store, step)
-    do {
-      try drive.place(in: session)
-    } catch let error as WineError {
-      throw step.refuse(error.message)
-    }
+    try await LaunchMounts.refusing(step) { try drive.place(in: session) }
   }
 }
 
@@ -123,7 +119,7 @@ extension Drive {
     _ = try await drive.storeFolder(step)
     try await step.work("drive \(letter.uppercased()):") {
       let session = try await WineLaunch.hold("drive \(letter)", step)
-      try drive.place(in: session, store: try await drive.storeFolder(step), step)
+      try await drive.place(in: session, store: try await drive.storeFolder(step), step)
     }
   }
 

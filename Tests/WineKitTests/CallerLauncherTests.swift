@@ -2,6 +2,7 @@ import Darwin
 import Foundation
 import Synchronization
 import Testing
+import WrappaTestSupport
 
 @_spi(Testing) @testable import WineKit
 
@@ -242,8 +243,7 @@ import Testing
       try String(contentsOf: saves.appending(path: ".windows-label"), encoding: .utf8) == "SAVES")
     let link = session.place.prefix.appending(path: "dosdevices/a:")
     #expect(
-      URL(fileURLWithPath: link.path).resolvingSymlinksInPath().path
-        == saves.resolvingSymlinksInPath().path)
+      realPath(link) == realPath(saves))
     try drive.remove(from: session)
     try await session.close(server: app.server(session), log: app.log)
   }

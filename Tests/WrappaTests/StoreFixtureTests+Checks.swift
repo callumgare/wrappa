@@ -92,8 +92,7 @@ extension StoreFixtureRun {
           retention: recorded.retention, sharedBy: recorded.sharedBy, lock: recorded.lock,
           roots: roots, session: nil)
         #expect(
-          location.folder.standardizedFileURL.path(percentEncoded: false).trimmingTrailingSlash
-            == folder.standardizedFileURL.path(percentEncoded: false).trimmingTrailingSlash)
+          realPath(location.folder) == realPath(folder))
         #expect(throws: Never.self) { try location.checkDeclaration() }
       }
     }
@@ -116,11 +115,9 @@ extension StoreFixtureRun {
       #expect(!text.hasPrefix("/") == relative, "\(link) is \(text)")
     }
     if case .string(let target)? = wanted["resolves-to"] {
-      let resolved =
-        (text.hasPrefix("/") ? URL(fileURLWithPath: text) : folder.appending(path: text))
-        .standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
-      let wantedPath = URL(fileURLWithPath: target).standardizedFileURL.resolvingSymlinksInPath()
-        .path(percentEncoded: false)
+      let resolved = realPath(
+        text.hasPrefix("/") ? URL(fileURLWithPath: text) : folder.appending(path: text))
+      let wantedPath = realPath(target)
       #expect(resolved == wantedPath, "\(link) resolves to \(resolved)")
     }
   }
@@ -160,11 +157,5 @@ extension StoreFixtureRun {
     if text.hasSuffix("s"), let value = Double(text.dropLast()) { return .seconds(value) }
     if text.hasSuffix("m"), let value = Double(text.dropLast()) { return .seconds(value * 60) }
     return nil
-  }
-}
-
-extension String {
-  fileprivate var trimmingTrailingSlash: String {
-    count > 1 && hasSuffix("/") ? String(dropLast()) : self
   }
 }
