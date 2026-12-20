@@ -26,15 +26,18 @@ import WrappaTestSupport
     #expect(!citations.isEmpty)
   }
 
-  /// The Swift files of both packages, the DocC catalogs' articles, and every fixture's
-  /// `case.json`, read as JSON so an escaped quote is a quote.
+  /// The Swift files of both packages, the DocC catalogs' articles, the core modules'
+  /// sources, the scripts (a script in `Scripts/` has no extension), the website's
+  /// configuration and scripts, and every fixture's `case.json`, read as JSON so an
+  /// escaped quote is a quote.
   private func citingFiles() throws -> [(String, String)] {
     let manager = FileManager.default
     var files: [(String, String)] = []
     let rootPath = Repo.root.path(percentEncoded: false)
     for top in [
       "Package.swift", "Sources", "Tests", "cli/Package.swift", "cli/Sources", "cli/Tests",
-      "cli/Tools", "editors/grammar", "editors/vscode/src",
+      "cli/Tools", "editors/grammar", "editors/vscode/src", "Modules", "Scripts",
+      "website/scripts", "website/astro.config.mjs",
     ] {
       let url = Repo.root.appending(path: top)
       guard manager.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
@@ -46,8 +49,9 @@ import WrappaTestSupport
       for file in urls {
         let relative = String(file.path(percentEncoded: false).dropFirst(rootPath.count))
         let inCatalog = file.deletingLastPathComponent().pathExtension == "docc"
-        if ["swift", "yaml", "wap", "mjs", "ts"].contains(file.pathExtension)
-          || (inCatalog && file.pathExtension == "md")
+        let isScript = relative.hasPrefix("Scripts/") && file.pathExtension.isEmpty
+        if ["swift", "yaml", "wap", "mjs", "ts", "c", "h"].contains(file.pathExtension)
+          || (inCatalog && file.pathExtension == "md") || isScript
         {
           files.append((relative, try String(contentsOf: file, encoding: .utf8)))
         } else if file.lastPathComponent == "case.json" {
