@@ -233,9 +233,12 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
   @Test func everyCommandAndOptionIsDocumented() async throws {
     let help = try JSONDecoder().decode(DumpHelp.self, from: try await dumpedHelp.value)
     let sections = try Self.sections()
-    // A group with no options of its own (`wrappa clean`) is documented by its commands'.
+    // A group with no options of its own (`wrappa clean`) is documented by its commands',
+    // and a hidden command (`wrappa replay`) isn't in the reference.
     for command in help.commands.dropFirst()
-    where command.subcommands?.isEmpty ?? true || !Self.longOptions(command).isEmpty {
+    where command.shown
+      && (command.subcommands?.isEmpty ?? true || !Self.longOptions(command).isEmpty)
+    {
       let name = command.path.joined(separator: " ")
       guard let section = Self.section(for: command, in: sections) else {
         Issue.record("\(name) has no section in docs/cli.md")

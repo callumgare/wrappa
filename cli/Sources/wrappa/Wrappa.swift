@@ -12,7 +12,7 @@ struct WrappaCommand: ParsableCommand {
     version: "wrappa \(Wrappa.version) (builder revision \(Wrappa.builderRevision))",
     subcommands: [
       Lint.self, Plan.self, Build.self, Fmt.self, Store.self, Clean.self, Hash.self, Module.self,
-      Lsp.self,
+      Lsp.self, Replay.self,
     ]
   )
 }

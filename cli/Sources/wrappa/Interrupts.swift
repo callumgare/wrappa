@@ -71,6 +71,8 @@ final class Interrupts: @unchecked Sendable {
 
   /// A second signal while cleaning up: stops without waiting for it.
   private static func exitAtOnce(_ number: Int32) -> Never {
+    // `_exit` runs no `atexit` handler: the cursor `pretty` hid is shown here.
+    TerminalCursor.showIfHidden()
     FileHandle.standardError.write(
       Data(
         ("error: stopped before cleaning up: processes the build started may still be "
