@@ -44,6 +44,20 @@ import WrappaTestSupport
     return process
   }
 
+  /// Waits until the sleep is in its container's sandbox. Its `--tag` alone isn't enough:
+  /// `sandbox-exec`'s own arguments hold it before the sandbox is applied, and a watcher
+  /// that looks then finds nothing to stop.
+  func waitUntilInItsSandbox() async throws {
+    let folder = folders.work.appending(path: "containment/1", directoryHint: .isDirectory)
+    let clock = ContinuousClock()
+    let deadline = clock.now + .seconds(10)
+    func inside() -> Bool { !(Container(existing: folder)?.members().isEmpty ?? true) }
+    while !inside() && clock.now < deadline {
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    try #require(inside())
+  }
+
   /// A pipe that holds `text` and then ends, as wrappa leaves it.
   func pipe(saying text: String) -> Int32 {
     var ends: [Int32] = [0, 0]
@@ -75,12 +89,7 @@ import WrappaTestSupport
     let tag = "watch-ended-\(UUID().uuidString.prefix(8))"
     defer { killTagged(tag) }
     let sleep = try sandboxedSleep(tag: tag)
-    let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(10)
-    while tagged(tag).isEmpty && clock.now < deadline {
-      try await Task.sleep(for: .milliseconds(50))
-    }
-    try #require(!tagged(tag).isEmpty)
+    try await waitUntilInItsSandbox()
 
     let input = pipe(saying: "")
     defer { close(input) }
@@ -94,12 +103,7 @@ import WrappaTestSupport
     let tag = "watch-done-\(UUID().uuidString.prefix(8))"
     defer { killTagged(tag) }
     let sleep = try sandboxedSleep(tag: tag)
-    let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(10)
-    while tagged(tag).isEmpty && clock.now < deadline {
-      try await Task.sleep(for: .milliseconds(50))
-    }
-    try #require(!tagged(tag).isEmpty)
+    try await waitUntilInItsSandbox()
     let input = pipe(saying: "done\n")
     defer { close(input) }
     await BuildWatch.watch(folders, input: input)
