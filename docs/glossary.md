@@ -202,8 +202,10 @@ instructions; a [signature](#signature) takes `PARAM`; a `REGISTER KIND`'s
 body takes `FIELD`; a `SIGNAL`'s body takes `PARAM`, its watcher's `ON` and
 `FIELD`. Each instruction belongs to the contexts that take it, so `FIELD` in
 a stage is an error, and an extension can add a context with instructions of
-its own. Within a context its own instructions come first; outside it their
-names are free for custom instructions, but `PARAM`
+its own. A custom instruction may share a name with one of the language's:
+in a context that takes the language's instruction, the name means the
+language's, and in any other, the custom one. `PARAM` and `RETURN` are the
+exceptions, which no custom instruction may be named
 ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md),
 [execution-model.md](execution-model.md#when-a-value-is-known)).
 
