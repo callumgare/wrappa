@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/building/layers.md § \"Build layers\" - LAYER-HINT is a hint, not a promise: wrappa follows it unless it has a reason not to, such as a process still alive at its end (the layer is then kept at the first point after where nothing is), and logs the reason, as a warning event at the LAYER-HINT",
-    "docs/swift-api.md § \"The builder's events\" - check: null for a warning the build came across as it ran, such as a hint not followed",
+    "docs/swift-api.md § \"Runs reached and ended\" - a warning the build comes across as it runs names its statement, its run and where it's written, and has a check only when a check found it",
     "docs/wrapp/processes-and-mounts.md § \"Layers\" - no layer is kept while a process is alive; everything from a START to its STOP is in one layer, kept at the first point after where nothing is alive"
   ],
   "about": "A LAYER-HINT ending with a process alive isn't followed: the build warns at the LAYER-HINT, and keeps the layer at the STOP instead, which the second build restores.",

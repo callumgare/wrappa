@@ -232,6 +232,7 @@ struct FixtureSequence {
       events.json, file: checks.appending(path: "events.json"), placeholders: placeholders,
       context: log())
     checkEventsSchema(events.kitJSON, of: fixture)
+    checkRunsEnd(events.kitJSON)
   }
 }
 

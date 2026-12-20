@@ -92,7 +92,8 @@ package actor BuildStepContext: CoreStepContext {
     folder: URL? = nil, stageSources: [String: String] = [:],
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
-    started: StartedProcessEvents? = nil, onUnpacked: @escaping @Sendable (Double) -> Void = { _ in },
+    started: StartedProcessEvents? = nil,
+    onUnpacked: @escaping @Sendable (Double) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
     self.startedEvents = started

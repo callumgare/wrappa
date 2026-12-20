@@ -1,3 +1,6 @@
 [
-  {"$inOrder": [{"kind": "statement-finished", "statement": {"at": {"line": 4}}, "outcome": "ran"}], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}}
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 5},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

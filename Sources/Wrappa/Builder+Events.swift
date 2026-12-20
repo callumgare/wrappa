@@ -23,7 +23,8 @@ extension Builder {
             run: step.run, process: name, stream: stream.rawValue, line: line))
       },
       ended: { ending in
-        events.send(.processEnded, Self.processEndedFields(ending, run: step.run, name: name, at: place))
+        events.send(
+          .processEnded, Self.processEndedFields(ending, run: step.run, name: name, at: place))
       })
   }
 

@@ -4,7 +4,7 @@
     "docs/swift-api.md § \"Triggers\" - a watcher's run is the run whose process it watches, otherwise the step running, or null when nothing is",
     "docs/swift-api.md § \"The builder's events\" - null is a value meaning none where a field has it: a signal-triggered's run"
   ],
-  "about": "Two FILE signals declared in the target's stage (a top-level one can't read the tree), each watched by the watcher its SIGNAL declares: the first file is made while the RUN (run 5) is running, so its trigger is on that run; the second by a started process while the build waits for it (a WAIT, which isn't a step), so its run is null. Each is by its SIGNAL's watcher, and neither is replayed.",
+  "about": "Two FILE signals declared in the target's stage (a top-level one can't read the tree), each watched by the watcher its SIGNAL declares: the first file is made while the RUN (run 5) is running, so its trigger is on that run; the second by a started process after it's started, while the build is at its START or its WAIT (neither counted as a step), so its run is null. Each is by its SIGNAL's watcher, and neither is replayed.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

@@ -195,6 +195,9 @@ struct Builder {
   /// plan records written in, then signed (docs/cli.md § "Signing").
   private func finish(work: URL, appName: String, appID: String) async throws -> URL {
     let (app, stages) = try await buildStages(work: work, appName: appName, appID: appID)
+    // docs/swift-api.md § "Every start has its finish" - every run reached ends before the
+    // build goes on to sign.
+    cursor.reachAll()
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     try Self.checkSpecialFiles(in: contents, stage: plan.stages.last?.name ?? "")
     let tree = AppTree(contents: contents)

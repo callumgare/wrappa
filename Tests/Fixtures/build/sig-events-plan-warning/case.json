@@ -1,10 +1,25 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - warning: something worth knowing that isn't an error (an input given that isn't read), with its message and where in a .wap file",
-    "docs/swift-api.md § \"The builder's events\" - check: the id of the check that found it",
-    "docs/swift-api.md § \"The builder's events\" - the plan's warnings are reported as warning events right after build-started, before the first stage starts"
+    "docs/swift-api.md § \"Runs reached and ended\" - the plan's warnings are in the plan, not reported again: a warning event is one the build comes across as it runs",
+    "docs/building/planning.md § \"Its schema\" - warnings"
   ],
-  "about": "An input given that the target never reads is reported as a warning event at its INPUT, after build-started and before the first stage.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {"edition": "deluxe"}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+  "about": "An input given that the target never reads is a warning of the plan, at its INPUT: build-planned's plan holds it, with its check, and no warning event reports it again.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {
+      "edition": "deluxe"
+    },
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
 }

@@ -210,14 +210,6 @@ package struct IfDecision: Sendable, Hashable {
   package var statement: PlannedStatement
   package var branches: Int
   package var lastIsElse: Bool
-
-  /// Its statement, with the branch taken, or none.
-  package func decided(taken: Int?) -> PlannedStatement {
-    var statement = statement
-    statement.decided = PlannedStatement.ifDecided(
-      taken: taken, branches: branches, lastIsElse: lastIsElse)
-    return statement
-  }
 }
 
 /// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's

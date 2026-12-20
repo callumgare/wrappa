@@ -16,6 +16,14 @@ public struct BuildEvent: Sendable {
   /// The kind's own fields, as the JSON form has them.
   public var fields: [String: JSONValue]
 
+  /// An event as a reader reads one back: from a `--reporter json` log, say.
+  public init(kind: Kind, build: String, time: Date, fields: [String: JSONValue]) {
+    self.kind = kind
+    self.build = build
+    self.time = time
+    self.fields = fields
+  }
+
   /// The run it's about, by its id in the plan's run order, for an event about one: where
   /// a reader looks up its statement and values (docs/swift-api.md § "The builder's
   /// events"). Nil for an event about no run, and for a trigger nothing was running for.
@@ -133,8 +141,7 @@ struct BuildStep: Sendable, Hashable {
   }
 
   /// A planned node's, numbered and positioned as the builder runs it.
-  init(_ node: PlannedStatement, plan: Plan, number: Int, stage: String?, position: Int, of: Int)
-  {
+  init(_ node: PlannedStatement, plan: Plan, number: Int, stage: String?, position: Int, of: Int) {
     self.init(
       number: number, stage: stage, position: position, of: of, keyword: node.keyword,
       at: node.at, run: node.run, statement: node.run.flatMap { plan.run($0)?.statement })

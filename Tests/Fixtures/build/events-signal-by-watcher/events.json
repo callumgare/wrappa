@@ -7,7 +7,7 @@
     {"kind": "statement-reached", "run": 5},
     {"kind": "signal-triggered", "signal": "appeared"},
     {"kind": "statement-ended", "run": 5},
-    {"kind": "statement-reached", "run": 7},
+    {"kind": "statement-reached", "run": 6},
     {"kind": "signal-triggered", "signal": "later"},
     {"kind": "statement-ended", "run": 7}
   ]}

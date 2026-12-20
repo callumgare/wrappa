@@ -1,1 +1,10 @@
-[{"$inOrder": [{"kind": "output", "line": "stamped Resources/a.txt"}, {"kind": "output", "line": "called Resources/a.txt"}, {"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "ran"}]}, {"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 3}}}], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}]
+[
+  {"$inOrder": [
+    {"kind": "output", "run": 15, "line": "stamped Resources/a.txt"},
+    {"kind": "output", "run": 15, "line": "called Resources/a.txt"},
+    {"kind": "statement-ended", "run": 15, "outcome": "ran"}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 15}
+  ], "$only": {"kind": "statement-reached", "handled-by": {"$not": null}}}
+]

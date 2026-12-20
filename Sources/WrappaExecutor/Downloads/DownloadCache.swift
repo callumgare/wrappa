@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
-import WrappaRuntime
 import WrappaCoreInstructions
+import WrappaRuntime
 
 /// The download cache: files pinned by their SHA-256, kept by it, shared by every account
 /// where it can be (docs/building/caching.md § "The download cache").

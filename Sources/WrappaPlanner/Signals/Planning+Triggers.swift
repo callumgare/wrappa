@@ -213,10 +213,7 @@ extension Planning {
         // docs/swift-api.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs.
         guard decided else { break }
-        noteStatement(
-          node,
-          decided: PlannedStatement.ifDecided(
-            taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
+        noteStatement(node)
         if let taken { lastingNodes(bodies[taken]) }
       case "TRIGGER":
         guard let word = node.syntax.firstPlainWord, let name = word.literal,

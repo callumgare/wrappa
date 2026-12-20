@@ -38,8 +38,9 @@ func makeProgressPrinter(_ reporter: Reporter, verbosity: Int) -> any ProgressPr
   // docs/cli.md § "Detail levels"
   _ = verbosity
   return switch reporter {
-  case .auto, .pretty: TTYProgress(colour: Styled.enabled())
-  case .plain: LineProgress { PlainProgress.line($0.kind, $0.fields, labeller: &$1) }
+  case .auto, .pretty: LegacyProgress(TTYProgress(colour: Styled.enabled()))
+  case .plain:
+    LegacyProgress(LineProgress { PlainProgress.line($0.kind, $0.fields, labeller: &$1) })
   case .json: LineProgress { event, _ in event.json.jsonText }
   case .none: LineProgress { _, _ in nil }
   }

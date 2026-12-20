@@ -80,4 +80,6 @@ another; it can still inspect, lint, plan and format.
 
 Every failure is a ``WrappaError`` with a stable code, and the problems in a
 `.wap` file each carry a ``SourceLocation``, so a caller can show them at their
-line or match on the code.
+line or match on the code. A build's failure has its place too, when it has
+one: the run it happened in, its statement in the plan, and where that's
+written (``WrappaError/run``, ``WrappaError/statement``, ``WrappaError/at``).

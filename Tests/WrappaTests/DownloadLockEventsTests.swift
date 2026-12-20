@@ -50,10 +50,7 @@ import WrappaTestSupport
     deinit { finish() }
   }
 
-  @Test(
-    .disabled(
-      "pending: the builder reports a wait for a download's lock (the build-output plan's M4b)"),
-    .timeLimit(.minutes(1)))
+  @Test(.timeLimit(.minutes(1)))
   func aBuildWaitingForAnotherBuildsDownloadSaysWhoHoldsIt() async throws {
     let (wrappa, request, folder) = try building(
       """

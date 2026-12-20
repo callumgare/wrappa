@@ -169,10 +169,10 @@ extension Planning {
             via: expansion.via),
           branches: conditions.count, lastIsElse: conditions.last! == nil)
         if branches.count == 1, branches[0].condition == nil {
-          compiled.append(.statement(decision.decided(taken: branches[0].index)))
+          compiled.append(.statement(decision.statement))
           compiled += branches[0].body
         } else if branches.isEmpty {
-          compiled.append(.statement(decision.decided(taken: nil)))
+          compiled.append(.statement(decision.statement))
         } else {
           compiled.append(.branches(branches, decision: decision))
         }

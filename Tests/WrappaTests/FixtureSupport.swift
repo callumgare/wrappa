@@ -74,11 +74,9 @@ final class EventLog: @unchecked Sendable {
   var kitJSON: [WrappaExtensionKit.JSONValue] { lock.withLock { events }.map(\.json) }
 }
 
-/// Each of a build's events checked against wrappa-events/1's JSON Schema, strict, for a
-/// case that's checked so (`checksEventsSchema`).
+/// Each of a build's events checked against wrappa-events/1's JSON Schema, strict.
 /// docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
 func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: FixtureCase) {
-  guard checksEventsSchema(fixture) else { return }
   let schema: EventsSchema
   do {
     schema = try EventsSchema.load()
@@ -91,6 +89,27 @@ func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: Fix
       Issue.record("event \(index) doesn't fit wrappa-events/1: \(problem)\n\(event.jsonText)")
     }
   }
+}
+
+/// Each run reached once, and each one reached with `ends: true` ended once after it, and
+/// no other, whatever the build's outcome.
+/// docs/swift-api.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
+/// docs/swift-api.md § "Every start has its finish"
+func checkRunsEnd(_ events: [WrappaExtensionKit.JSONValue]) {
+  var reached: Set<Int> = []
+  var open: Set<Int> = []
+  for case .object(let event) in events {
+    guard case .string(let kind)? = event["kind"], case .number(let number)? = event["run"]
+    else { continue }
+    let run = Int(number)
+    if kind == "statement-reached" {
+      if !reached.insert(run).inserted { Issue.record("run \(run) is reached twice") }
+      if case .bool(true)? = event["ends"] { open.insert(run) }
+    } else if kind == "statement-ended", open.remove(run) == nil {
+      Issue.record("run \(run) ends without being reached with ends: true, or ends twice")
+    }
+  }
+  if !open.isEmpty { Issue.record("runs reached that never end: \(open.sorted())") }
 }
 
 /// Builds, cancelling the build from its own event handler at the first event that

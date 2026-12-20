@@ -1,41 +1,9 @@
-// Pending until M4b's code lands: move to Tests/WrappaExecutorTests/DownloadLockHolderTests.swift
-// to compile it (SwiftPM refuses a stray file in a target's folder, so it waits here). It
-// imports WrappaRuntime, for LockHolder: WrappaExecutorTests reaches it through
-// WrappaExecutor; add it to the target's dependencies if the import isn't found.
-//
-// Written against the API M4b is expected to add:
-//
-//   // WrappaRuntime: the holder gains the app's name, as docs/wrapp/stores.md § "How a lock
-//   // is held" writes it, and writes and reads it.
-//   public struct LockHolder {
-//     public var name: String?
-//     public init(pid: Int32, kind: Kind, app: String, name: String? = nil, since: String)
-//     public static func build(_ app: String, name: String? = nil) -> LockHolder
-//   }
-//
-//   // WrappaExecutor: a hash's lock writes its holder into its file once taken (unless the
-//   // file can only be read: another account's), and tells a waiter who holds it, once,
-//   // when it's first refused, naming a holder only while its process is running.
-//   extension DownloadCache {
-//     package func lock(
-//       _ checksum: Checksum, in root: URL, holder: LockHolder?,
-//       onWaiting: @escaping @Sendable (LockHolder?) -> Void = { _ in }
-//     ) async throws -> HeldLock
-//   }
-//
-//   // WrappaExecutor: what the builder turns into lock-waiting and lock-taken, with
-//   // {"kind": "download", "key": "sha256:<hex>"} as their lock.
-//   extension Downloader {
-//     package var holder: LockHolder?
-//     package var onLockWaiting: @Sendable (Checksum, LockHolder?) -> Void
-//     package var onLockTaken: @Sendable (Checksum) -> Void
-//   }
-
 import Darwin
 import Foundation
 import Synchronization
 import Testing
 import WrappaCoreInstructions
+import WrappaExtensionKit
 import WrappaRuntime
 import WrappaTestSupport
 

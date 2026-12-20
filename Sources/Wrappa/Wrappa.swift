@@ -155,7 +155,10 @@ public final class Wrappa: Sendable {
 
   /// `wrappa build`: plans the target, builds it, signs the app and, given a
   /// destination, installs it there, reporting its events as they happen
-  /// (docs/swift-api.md § "Building").
+  /// (docs/swift-api.md § "Building"), as wrappa-events/1 has them: `build-started`
+  /// first, then `build-planned` with the plan's JSON, each run reached and ended by its id
+  /// in that plan, and `build-finished` last, however the build ends. A failure throws a
+  /// ``WrappaError`` with its place, when it has one, after `build-finished` carries it.
   @discardableResult
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }

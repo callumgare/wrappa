@@ -1,10 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "trigger", "signal": "appeared", "data": {"path": "Resources/done.flag"}, "replayed": false}
-  ], "$only": {"kind": "trigger"}},
+    {"kind": "signal-triggered", "signal": "appeared", "data": {"path": "Resources/done.flag"}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered"}},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 2}},
-    {"kind": "trigger", "signal": "appeared"},
-    {"kind": "statement-finished", "statement": {"number": 2}}
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "signal-triggered", "signal": "appeared"},
+    {"kind": "statement-ended", "run": 6}
   ]}
 ]

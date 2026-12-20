@@ -37,14 +37,8 @@ extension Planning {
         break
       }
     }
-    // docs/swift-api.md § "The builder's events" - what it decided,
-    // reported before its branch's statements.
-    if decided {
-      noteStatement(
-        node,
-        decided: PlannedStatement.ifDecided(
-          taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
-    }
+    // Reached before its branch's statements.
+    if decided { noteStatement(node) }
     // docs/building/planning.md § "The run order" - branch-taken; § "Values" - a span in a
     // chunk after it wasn't worked out.
     if decided, let run = recorder.reachedRun, recordsRuns {
@@ -197,7 +191,7 @@ extension Planning {
     case .unknown:
       return
     }
-    noteStatement(node, decided: items.count == 1 ? "1 round" : "\(items.count) rounds")
+    noteStatement(node)
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
     // docs/building/planning.md § "The run order" - rounds, and each run in a round's.

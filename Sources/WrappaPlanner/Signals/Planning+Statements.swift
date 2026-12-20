@@ -12,13 +12,13 @@ extension Planning {
   /// among the points pending, to fill in what it came to once it's planned. Nil in a
   /// launch, which reports nothing.
   @discardableResult
-  mutating func noteStatement(_ node: BoundStatement, decided: String? = nil) -> Int? {
+  mutating func noteStatement(_ node: BoundStatement) -> Int? {
     guard !flow.inLaunch else { return nil }
     signals.pending.append(
       .statement(
         .planned(
           keyword: node.syntax.keyword.uppercased(), written: writtenLine(node),
-          at: node.syntax.location, via: expansion.via, decided: decided,
+          at: node.syntax.location, via: expansion.via,
           run: recordsRuns ? recorder.reachedRun : nil)))
     return signals.pending.count - 1
   }

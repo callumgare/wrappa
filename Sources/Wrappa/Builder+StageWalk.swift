@@ -292,7 +292,8 @@ extension Builder {
       let key = built.keys.stages[walk.index]?.last
     {
       if walk.layout.aliveAtEnd { try checkLinks(in: walk.app, since: walk.sinceCheck) }
-      let owing = walk.layout.owedAtEnd ? walk.layout.owedAtEndBy.flatMap { walk.nodes[$0].run } : nil
+      let owing =
+        walk.layout.owedAtEnd ? walk.layout.owedAtEndBy.flatMap { walk.nodes[$0].run } : nil
       try keepLayer(
         walk.app, key: walk.layout.aliveAtEnd ? LayerKey.stageEnd(key) : key,
         stage: walk.stage.name, built: built,
@@ -315,7 +316,8 @@ extension Builder {
       }
       try await buildStage(parentIndex, run: run, built: built)
       guard let tree = built.trees[parentIndex] else {
-        throw WrappaError(code: .stepFailed, summary: "the stage \(parent) wasn't built, to build on")
+        throw WrappaError(
+          code: .stepFailed, summary: "the stage \(parent) wasn't built, to build on")
       }
       try Self.checkSpecialFiles(in: tree, stage: parent)
       try manager.copyItem(at: tree.deletingLastPathComponent(), to: app)

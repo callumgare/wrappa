@@ -140,23 +140,20 @@ extension Builder {
     // starts no other step.
     try Task.checkCancellation()
     await reach(given.before, bus: bus, built: built)
-    reachStep(given, step: step)
-    // docs/swift-api.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
-    // statement-reached of the step that arms it.
-    for param in given.signals.flatMap(\.params) { cursor.reach(through: param.run) }
-    try await checkSignals(bus)
     let started = Date()
     // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided
-    // when built is decided before the step starts, where its archive can be had.
+    // when built is decided before the step starts, where its archive can be had, so
+    // it's among the handlers its statement-reached names
+    // (docs/swift-api.md § "Handlers a step uses").
     let planned: PlannedStatement
     do {
-      planned = try await RunningNow.$run.withValue(step.run) {
-        try await decidedFirst(given, step: step, work: run.work, built: built)
-      }
+      planned = try await decidedFirst(given, step: step, work: run.work, built: built)
     } catch let cancelled as CancellationError {
+      reachStep(given, step: step)
       endNode(step, outcome: "cancelled", started: started, handledBy: given.handledBy.map(\.by))
       throw cancelled
     } catch {
+      reachStep(given, step: step)
       await bus.stepStarted(step.number)
       let failed = failure(error, step: step, lastLines: [])
       endNode(
@@ -164,6 +161,11 @@ extension Builder {
         error: failed)
       throw failed
     }
+    reachStep(planned, step: step)
+    // docs/swift-api.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
+    // statement-reached of the step that arms it.
+    for param in given.signals.flatMap(\.params) { cursor.reach(through: param.run) }
+    try await checkSignals(bus)
     await bus.stepStarted(step.number)
     events.onStepStarted()
     let handledAsItRan = Locked<[String]>([])

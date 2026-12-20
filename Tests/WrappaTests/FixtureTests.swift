@@ -198,6 +198,7 @@ extension WrappaTestSupport.JSONValue {
       checkEvents(
         events.json, file: fixture.file("events.json"), placeholders: install.placeholders)
       checkEventsSchema(events.kitJSON, of: fixture)
+      checkRunsEnd(events.kitJSON)
     }
     if install.info["staged"] != nil {
       if let app = try await install.runStaged(
@@ -268,17 +269,6 @@ extension WrappaTestSupport.JSONValue {
     _ events: [WrappaTestSupport.JSONValue], file: URL, placeholders: [String: String],
     context: String = ""
   ) {
-    // For moving a case's events.json to a new shape: each case's events, written where
-    // WRAPPA_DUMP_EVENTS names.
-    if let dump = ProcessInfo.processInfo.environment["WRAPPA_DUMP_EVENTS"] {
-      let name = file.deletingLastPathComponent().lastPathComponent
-      let text = events.map { "\($0)" }.joined(separator: "\n")
-      try? FileManager.default.createDirectory(
-        atPath: dump, withIntermediateDirectories: true)
-      try? text.write(
-        toFile: "\(dump)/\(name)\(context.isEmpty ? "" : "-" + String(context.hashValue)).jsonl",
-        atomically: true, encoding: .utf8)
-    }
     guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
       let expected = try? WrappaTestSupport.JSONValue(data: Data(contentsOf: file))
         .replacing(placeholders)

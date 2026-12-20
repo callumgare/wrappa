@@ -1,2 +1,8 @@
-[{"$inOrder": [{"kind": "statement-started", "statement": {"keyword": "RUN", "at": {"line": 3}}}], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}},
- {"$inOrder": [{"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "ran"}], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}}]
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 3, "ends": true}
+  ], "$only": {"kind": "statement-reached", "ends": true}},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 3, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
+]

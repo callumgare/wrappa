@@ -100,7 +100,8 @@ extension Builder {
     } catch {
       try? AppTree.removeTree(beside)
       finished("failed", error: error)
-      let message = "the layer \(lease.key) couldn't be restored, so its steps run instead: \(error)"
+      let message =
+        "the layer \(lease.key) couldn't be restored, so its steps run instead: \(error)"
       emit(.warning, BuildEvent.warningFields(message, at: nil, run: run))
       wrappa.log(.warning, "layers", message, build: buildID)
       return false

@@ -1,10 +1,24 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it",
-    "docs/swift-api.md § \"The builder's events\" - a statement worked out while planning has its two events one after the other, its outcome planned, with decided and result",
-    "docs/swift-api.md § \"The builder's events\" - a statement is its keyword, written, when, number, position, stage, of, at, via and planned; number and position are null for one that isn't a step"
+    "docs/swift-api.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached; ends is false for one with nothing to run: a statement worked out while planning, a block with no run in it (an IF with no branch taken)",
+    "docs/swift-api.md § \"Runs reached and ended\" - a block's statement-reached and statement-ended bracket its body's events",
+    "docs/building/planning.md § \"The run order\" - branch-taken on an IF's run, rounds on a FOR's, a run for each round of its body; result"
   ],
-  "about": "Each statement worked out while planning is reported where the run order reaches it, between the steps around it: what an IF decided, a FOR's rounds, what a value came to; a branch not taken has none.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+  "about": "Each statement worked out while planning is reached where the run order reaches it, between the steps around it, with ends false; the IF that's taken and the FOR bracket their bodies' runs, a run per round; the IF not taken has no run in it. What each came to is in the plan: what an IF took, a FOR's rounds, what a value came to.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
 }

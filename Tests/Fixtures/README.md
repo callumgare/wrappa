@@ -84,9 +84,7 @@ each checked against the whole list of events on its own:
 Every event of a case's build is also checked against
 [`wrappa-events-1.schema.json`](../../docs/building/wrappa-events-1.schema.json),
 strict (no field the schema doesn't list, but in a plan), whether or not the
-case has an `events.json`: the `events-` cases always, the rest once
-`Tests/WrappaTests/PendingFixtures.swift`'s `eventsSchemaPending` lets them
-(a `stores/` case's build too).
+case has an `events.json` (a `stores/` case's build too).
 
 `case.json`'s `cancel-at`, an event as a subset (`{"kind":
 "layer-keeping-started", "run": 4}`), cancels the build from its own event

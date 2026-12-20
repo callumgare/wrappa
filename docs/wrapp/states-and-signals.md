@@ -128,8 +128,8 @@ The builder reports what it's doing as it happens, in one stream with the
 build's triggers: what `wrappa build --reporter json` prints and a caller
 of the Swift API reads. Each trigger is a `signal-triggered` event, with
 its data, the run it happened in, and what caused it (`by`): a `TRIGGER`,
-an `ON` that heard another trigger and the `TRIGGER` in its body, a `SET`,
-a watcher, or a code instruction's handler. The events and their JSON are in
+an `ON` that heard another trigger or a state's change and the `TRIGGER`
+in its body, a watcher, or a code instruction's handler. The events and their JSON are in
 [swift-api.md § "The builder's events"](../swift-api.md#the-builders-events).
 
 ### Its signals

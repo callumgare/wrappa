@@ -10,23 +10,14 @@ extension PlannedStatement {
   /// options, arguments or body (docs/building/planning.md § "Its schema").
   package static func planned(
     keyword: String, written: String, at: SourceLocation, via: [String] = [],
-    decided: String? = nil, result: JSONValue? = nil, run: Int? = nil
+    result: JSONValue? = nil, run: Int? = nil
   ) -> PlannedStatement {
     var statement = PlannedStatement(keyword: keyword, options: [], arguments: [], at: at, via: via)
     statement.run = run
     statement.written = written
     statement.when = .planned
-    statement.decided = decided
     statement.result = result
     return statement
-  }
-
-  /// What an `IF` decided: which branch it took, of how many.
-  package static func ifDecided(taken: Int?, branches: Int, lastIsElse: Bool) -> String {
-    guard branches > 1 else { return taken == nil ? "not taken" : "taken" }
-    guard let taken else { return "no branch taken" }
-    if lastIsElse, taken == branches - 1 { return "ELSE taken" }
-    return "branch \(taken + 1) taken"
   }
 }
 

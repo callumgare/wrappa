@@ -1,7 +1,7 @@
 import Foundation
 import WrappaExtensionKit
-import WrappaSyntax
 import WrappaRuntime
+import WrappaSyntax
 
 /// A failure (docs/swift-api.md § "Failing").
 public struct WrappaError: Error, Sendable, CustomStringConvertible {

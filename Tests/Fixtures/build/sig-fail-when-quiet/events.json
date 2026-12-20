@@ -1,11 +1,13 @@
 [
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"number": 2}},
-    {"kind": "trigger", "signal": "logged", "replayed": false},
-    {"kind": "trigger", "signal": "stuck", "replayed": false},
-    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "failed"},
-    {"kind": "stage-finished", "stage": "game", "outcome": "failed"},
+    {"kind": "statement-reached", "run": 8, "ends": true},
+    {"kind": "signal-triggered", "signal": "logged", "replayed": false},
+    {"kind": "signal-triggered", "signal": "stuck", "replayed": false},
+    {"kind": "statement-ended", "run": 8, "outcome": "failed"},
+    {"kind": "statement-ended", "run": 3, "outcome": "failed"},
     {"kind": "build-finished", "outcome": "failed"}
   ]},
-  {"$inOrder": [{"kind": "trigger", "signal": "stuck"}], "$only": {"kind": "trigger", "signal": "stuck"}}
+  {"$inOrder": [
+    {"kind": "signal-triggered", "signal": "stuck"}
+  ], "$only": {"kind": "signal-triggered", "signal": "stuck"}}
 ]

@@ -516,9 +516,8 @@ block that failed because a run in it did carries none: that run's
   running, or `null` when nothing is.
 - **`by`** says what caused it:
   - `{"trigger": <id>}`, a `TRIGGER`, by its statement's id;
-  - `{"on": <id>, "trigger": <id>}`, an `ON` that heard another trigger and
-    the `TRIGGER` in its body;
-  - `{"set": <id>}`, a `SET` that changed a state the signal follows;
+  - `{"on": <id>, "trigger": <id>}`, an `ON` that heard another trigger or
+    a state's change (a `SET`), and the `TRIGGER` in its body;
   - `{"watcher": <id>}`, a watcher: the `SIGNAL` it's declared in, or the
     `ON` it's written in place in;
   - `{"handler": <run>}`, a code instruction's handler, sending `trigger`

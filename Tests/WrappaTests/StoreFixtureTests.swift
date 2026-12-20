@@ -283,6 +283,7 @@ struct StoreFixtureRun {
     }
     try checkEvents(events.withLock { $0 })
     checkEventsSchema(events.withLock { $0 }.map(\.json), of: fixture)
+    checkRunsEnd(events.withLock { $0 }.map(\.json))
   }
 
   /// `events.json`: each a subset of one of the build's events, found in this order.

@@ -1,12 +1,15 @@
 [
   {"$inOrder": [
-    {"kind": "trigger", "signal": "progress", "data": {"name": "made"}, "replayed": true},
-    {"kind": "trigger", "signal": "progress", "data": {"name": "installed"}, "replayed": false},
-    {"kind": "trigger", "signal": "progress", "data": {"name": "finished"}, "replayed": false}
-  ], "$only": {"kind": "trigger"}},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"name": "made"}, "replayed": true},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"name": "installed"}, "replayed": false},
+    {"kind": "signal-triggered", "signal": "progress", "data": {"name": "finished"}, "replayed": false}
+  ], "$only": {"kind": "signal-triggered"}},
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 15}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 18}}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 21}}, "outcome": "ran"}
-  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}, "keyword": "RUN"}}}
+    {"kind": "statement-ended", "run": 2},
+    {"kind": "statement-ended", "run": 7, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 9},
+    {"kind": "statement-ended", "run": 11, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 12},
+    {"kind": "statement-ended", "run": 14, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

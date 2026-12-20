@@ -120,8 +120,8 @@ private func fixture(_ path: String) -> URL {
     }
     #expect(kinds.first == "build-started")
     #expect(kinds.last == "build-finished")
-    #expect(kinds.contains("statement-started"))
-    #expect(kinds.contains("installed"))
+    #expect(kinds.contains("statement-reached"))
+    #expect(kinds.contains("installing-finished"))
   }
 
   /// @see docs/swift-api.md § "The builder's events" - triggers are in
@@ -140,7 +140,7 @@ private func fixture(_ path: String) -> URL {
     let events = ran.errorOutput.split(separator: "\n").compactMap { line in
       try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
     }
-    let triggers = events.filter { $0["kind"] as? String == "trigger" }
+    let triggers = events.filter { $0["kind"] as? String == "signal-triggered" }
     #expect(triggers.map { $0["signal"] as? String } == ["phase", "phase"])
     #expect(
       triggers.map { ($0["data"] as? [String: Any])?["name"] as? String } == [

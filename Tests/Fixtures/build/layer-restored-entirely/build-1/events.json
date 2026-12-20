@@ -1,9 +1,13 @@
 [
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
-    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "ran"},
-    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "ran"}
-  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}},
-  {"$inOrder": [{"kind": "output", "line": "built"}], "$only": {"kind": "output"}},
-  {"$inOrder": [{"kind": "stage-finished", "outcome": "built"}, {"kind": "build-finished", "outcome": "succeeded"}]}
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 3, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}},
+  {"$inOrder": [
+    {"kind": "output", "line": "built"}
+  ], "$only": {"kind": "output"}},
+  {"$inOrder": [
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]}
 ]

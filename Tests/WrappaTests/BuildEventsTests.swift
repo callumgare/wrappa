@@ -123,7 +123,8 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
   }
 
   private func output(_ line: String, from process: String = "p") -> BuildEvent {
-    event(.output, ["run": 1, "process": .string(process), "stream": "stdout", "line": .string(line)])
+    event(
+      .output, ["run": 1, "process": .string(process), "stream": "stdout", "line": .string(line)])
   }
 
   private func drain(_ buffer: EventBuffer) async -> [BuildEvent] {

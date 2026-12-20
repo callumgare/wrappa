@@ -131,7 +131,6 @@
       "properties": {
         "trigger": {"$ref": "#/$defs/statement"},
         "on": {"$ref": "#/$defs/statement"},
-        "set": {"$ref": "#/$defs/statement"},
         "watcher": {"$ref": "#/$defs/statement"},
         "handler": {"$ref": "#/$defs/run"}
       }

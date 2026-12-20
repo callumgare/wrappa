@@ -1,26 +1,28 @@
 [
   {"$inOrder": [
-    {"kind": "build-started"},
-    {"kind": "statement-started", "statement": {"keyword": "APP", "stage": null, "at": {"line": 1}}},
-    {"kind": "statement-started", "statement": {"keyword": "CONST", "stage": null, "at": {"line": 2}}},
-    {"kind": "statement-started", "statement": {"keyword": "SIGNAL", "written": "SIGNAL phase", "stage": null, "at": {"line": 4}}},
-    {"kind": "statement-started", "statement": {"keyword": "LAUNCH", "stage": null, "at": {"line": 8}}},
-    {"kind": "stage-started", "stage": "game"},
-    {"kind": "statement-started", "statement": {"keyword": "CONST", "stage": "game", "at": {"line": 15}}},
-    {"kind": "stage-started", "stage": "assets"},
-    {"kind": "statement-started", "statement": {"keyword": "RUN", "stage": "assets", "number": 1, "position": 1, "of": 1}},
-    {"kind": "stage-finished", "stage": "assets"},
-    {"kind": "statement-started", "statement": {"keyword": "ADD", "stage": "game", "number": 2, "position": 1, "of": 1}},
-    {"kind": "statement-started", "statement": {"keyword": "TRIGGER", "written": "TRIGGER phase --name=done", "when": "planned", "stage": "game", "at": {"line": 17}}},
-    {"kind": "statement-finished", "statement": {"keyword": "TRIGGER"}, "outcome": "planned"},
-    {"kind": "trigger", "signal": "phase", "data": {"name": "done"}},
-    {"kind": "stage-finished", "stage": "game"},
-    {"kind": "build-finished", "outcome": "succeeded"}
+    {"kind": "build-planned", "plan": {"run-order": {"$includes": [{"run": 2, "result": "hi"}, {"run": 6, "result": "before the add", "in": 5}]}}}
   ]},
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"at": {"line": 1}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 2}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 4}}},
-    {"kind": "statement-started", "statement": {"at": {"line": 8}}}
-  ], "$only": {"kind": "statement-started", "statement": {"stage": null}}}
+    {"kind": "statement-reached", "run": 1, "ends": false},
+    {"kind": "statement-reached", "run": 2, "ends": false},
+    {"kind": "statement-reached", "run": 3, "ends": false},
+    {"kind": "statement-reached", "run": 4, "ends": false},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "statement-reached", "run": 6, "ends": false},
+    {"kind": "statement-reached", "run": 7, "ends": true},
+    {"kind": "statement-reached", "run": 8, "ends": true},
+    {"kind": "statement-reached", "run": 9, "ends": true},
+    {"kind": "statement-reached", "run": 10, "ends": false}
+  ], "$only": {"kind": "statement-reached"}},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 9, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 8, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 10},
+    {"kind": "signal-triggered", "run": 10, "signal": "phase", "data": {"name": "done"}, "by": {"trigger": 12}, "replayed": false},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]}
 ]

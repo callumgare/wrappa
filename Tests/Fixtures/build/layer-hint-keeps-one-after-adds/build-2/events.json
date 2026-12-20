@@ -1,7 +1,8 @@
 [
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "restored"},
-    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "ran"}
-  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}}
+    {"kind": "statement-ended", "run": 3, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 4, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 2},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]

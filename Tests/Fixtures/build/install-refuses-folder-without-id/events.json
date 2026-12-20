@@ -1,1 +1,3 @@
-[{"$inOrder": [], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}]
+[
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "ends": true}}
+]

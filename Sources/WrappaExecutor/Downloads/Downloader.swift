@@ -1,8 +1,8 @@
 import Foundation
 import Synchronization
-import WrappaRuntime
 import WrappaCoreInstructions
 import WrappaExtensionKit
+import WrappaRuntime
 
 /// Downloads for a build's steps: `ADD` of an `http` or `https` URL.
 /// docs/wrapp/instructions.md § "ADD"

@@ -128,14 +128,12 @@ public struct PlannedStage: Sendable {
 public struct PlannedStatement: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
-  /// Its line as written, continuation lines joined; a block's first line. The plan's JSON
-  /// has its statement's chunks instead; the builder's events still name a step by it.
+  /// Its line as written, continuation lines joined; a block's first line: the plan's text
+  /// form shows a runner's `PARAM` by it. The plan's JSON has its statement's chunks.
   public var written: String?
   /// When it takes effect: worked out while planning, run by the build, or run at
   /// launch (docs/execution-model.md § "When a value is known").
   public var when: When = .built
-  /// What an `IF` decided, or a `FOR`'s rounds, for one worked out while planning.
-  public var decided: String?
   /// What a declaration or `SET` came to, when it isn't its expression as written, for
   /// one worked out while planning; a `PARAM`'s value.
   public var result: JSONValue?

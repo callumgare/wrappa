@@ -1,1 +1,6 @@
-[{"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 6}}, "handled-by": ["app.wap:1"]}, {"kind": "statement-started", "statement": {"at": {"line": 7}}, "handled-by": ["app.wap:4"]}]}]
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 4, "ends": true, "handled-by": ["app.wap:1"]},
+    {"kind": "statement-reached", "run": 5, "ends": true, "handled-by": ["app.wap:4"]}
+  ]}
+]

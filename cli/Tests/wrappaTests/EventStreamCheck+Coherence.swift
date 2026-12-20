@@ -42,18 +42,15 @@ extension EventStreamCheck {
 
   // MARK: - The rules
 
-  /// What caused a trigger is one shape: `{"trigger"}`, `{"on", "trigger"}`, `{"set"}`,
-  /// `{"watcher"}` or `{"handler"}`; `set` names a `SET`, `handler` a code instruction's use.
+  /// What caused a trigger is one shape: `{"trigger"}`, `{"on", "trigger"}`, `{"watcher"}`
+  /// or `{"handler"}`; `handler` names a code instruction's use.
   /// (docs/swift-api.md § "Triggers" - by)
   mutating func checkCause(_ index: Int, _ by: JSONValue) {
     let keys = Set(by.objectValue?.keys.map { $0 } ?? [])
     let shapes: [Set<String>] = [
-      ["trigger"], ["on", "trigger"], ["set"], ["watcher"], ["handler"],
+      ["trigger"], ["on", "trigger"], ["watcher"], ["handler"],
     ]
     if !shapes.contains(keys) { fail(index, "by is \(keys.sorted()), not one of its shapes") }
-    if let set = by["set"]?.intValue, instruction(of: set) != "SET" {
-      fail(index, "by.set \(set) isn't a SET")
-    }
     if let handler = by["handler"]?.intValue, runs[handler]?["handler"] == nil {
       fail(index, "by.handler \(handler) isn't a code instruction's use")
     }

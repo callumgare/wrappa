@@ -1,12 +1,20 @@
 [
   {"$inOrder": [
-    {"kind": "statement-finished", "statement": {"keyword": "RUN", "number": 1}, "outcome": "ran"},
-    {"kind": "statement-started", "statement": {"keyword": "CONST", "at": {"line": 3}}},
-    {"kind": "statement-finished", "statement": {"keyword": "CONST"}, "outcome": "planned"},
-    {"kind": "statement-started", "statement": {"keyword": "MOUNT", "written": "MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers", "when": "built", "number": null, "position": null, "of": 3, "at": {"line": 4}}},
-    {"kind": "statement-finished", "statement": {"keyword": "MOUNT"}, "outcome": "ran"},
-    {"kind": "statement-started", "statement": {"keyword": "RUN", "number": 2, "position": 2, "at": {"line": 5}}},
-    {"kind": "statement-started", "statement": {"keyword": "UNMOUNT", "number": 3, "position": 3, "at": {"line": 6}}},
-    {"kind": "build-finished", "outcome": "succeeded"}
-  ]}
+    {"kind": "build-planned", "plan": {"run-order": {"$includes": [{"run": 3, "result": "first.iss"}]}}}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 1, "ends": false},
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "statement-reached", "run": 3, "ends": false},
+    {"kind": "statement-reached", "run": 4, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "statement-reached", "run": 7, "ends": false}
+  ], "$only": {"kind": "statement-reached"}},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"}
+  ], "$only": {"kind": "statement-ended"}}
 ]
