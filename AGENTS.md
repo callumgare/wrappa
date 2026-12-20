@@ -24,7 +24,7 @@ Scripts/check --part root-unit   # one part: root-unit, root-build-fixtures, roo
 Scripts/check                    # every part, as CI runs it: before merging a branch and at a milestone's end
 Scripts/check --record-signals   # also records every SIGKILL/SIGTERM and its sender (sudo eslogger): only when a handler is killed before hello
 Scripts/check --clean            # then remove both .build folders (disk space)
-Scripts/regenerate               # rewrite whichever checked-in generated files are stale (--all for every one)
+Scripts/regenerate               # rewrite whichever checked-in generated files are stale, in order (--all for every one, or name one: grammar, cli-snapshot, …)
 Scripts/format                   # format every Swift file, then write the core modules' Swift and the builder's revision
 Scripts/check-docs               # the docs' forbidden text (fails) and long sentences (warns)
 Scripts/check-grammar            # the grammar and the VS Code extension (needs Node): not part of Scripts/check, a CI job of its own
@@ -69,7 +69,8 @@ it fails again, it's reported, not ignored.
   the same file starts gets that process killed by syspolicyd
   ([docs/implementation-notes.md § "Hard-linked executables in tests"](docs/implementation-notes.md#hard-linked-executables-in-tests)).
 - **Generated files are checked in**, each with a test that fails when it's stale
-  (`Scripts/regenerate`'s header lists them). Run `Scripts/regenerate`. Anything under the
+  (`Scripts/regenerate`'s header lists them). Run `Scripts/regenerate`, or the form a
+  failing test names; it formats before rebuilding the launcher. Anything under the
   launcher's sources, comments included, changes its revision and needs it rebuilt.
 - **The launcher never depends on the parser or planner**, and only it and `WineHostKit`
   may use AppKit (tests enforce both).
