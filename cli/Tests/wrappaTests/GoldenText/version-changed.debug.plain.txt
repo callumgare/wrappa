@@ -46,7 +46,6 @@
           │        Resources/
           │        (Built FROM scummvm, which changed)
           │        (From the download cache)
-          │        (Kept a layer of 19.9 MB in 0.9s)
           │    IF ${input.edition} == "floppy"
           │       └ "cd"
           │      (Not taken)
@@ -123,7 +122,7 @@
           │        │ bass-cd-1.2: 26 files, every checksum matches
           │        │ (Kept a layer of 39.8 MB in 0.9s)
      0.3s │        ╰─
-    15.7s │  END (of stage game)
+    14.8s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
@@ -133,4 +132,4 @@
      3.0s │    ADD bass-cd-1.2.zip
      2.4s │    RUN fc-cache
           │
-──────────┴─ Built in 27.5s (12 steps ran, 0 restored from cache)
+──────────┴─ Built in 26.6s (12 steps ran, 0 restored from cache)

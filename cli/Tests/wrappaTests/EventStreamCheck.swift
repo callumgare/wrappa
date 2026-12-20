@@ -6,20 +6,23 @@ import WrappaExtensionKit
 /// docs/swift-api.md § "The builder's events" and the sections under it.
 struct EventStreamCheck {
   let events: [JSONValue]
-  private(set) var problems: [String] = []
+  var problems: [String] = []
 
-  private var runs: [Int: JSONValue] = [:]
-  private var statements: [Int: JSONValue] = [:]
-  private var signals: [String: JSONValue] = [:]
-  private var bodies: Set<Int> = []
+  var runs: [Int: JSONValue] = [:]
+  var statements: [Int: JSONValue] = [:]
+  var signals: [String: JSONValue] = [:]
+  var bodies: Set<Int> = []
   /// How each run that has a `statement-ended` ended.
-  private var outcomes: [Int: String] = [:]
+  var outcomes: [Int: String] = [:]
+  /// The build's cache policy, as `build-started` gives it.
+  var cache = "all"
 
   /// Steps are what change the tree (docs/glossary.md § "Step"), and an execute step.
   static let stepInstructions: Set<String> = ["ADD", "RUN", "EDIT"]
 
   init(events: [JSONValue]) {
     self.events = events
+    cache = events.first?["cache"]?.stringValue ?? "all"
     if let plan = events.first(where: { $0["kind"] == "build-planned" })?["plan"] {
       let order = (plan["run-order"]?.arrayValue ?? []) + (plan["build-end"]?.arrayValue ?? [])
       for run in order {
@@ -49,6 +52,13 @@ struct EventStreamCheck {
       check.checkCaching()
       check.checkTriggers()
       check.checkProcesses()
+      check.checkBlockOutcomes()
+      check.checkUnchangedChains()
+      check.checkReasons()
+      check.checkLayers()
+      check.checkStepEvents()
+      check.checkDownloads()
+      check.checkWarnings()
     }
     check.checkPairs()
     check.checkErrors()
@@ -56,7 +66,7 @@ struct EventStreamCheck {
     return check.problems
   }
 
-  private mutating func fail(_ index: Int, _ message: String) {
+  mutating func fail(_ index: Int, _ message: String) {
     problems.append("event \(index + 1) (\(events[index]["kind"]?.stringValue ?? "?")): \(message)")
   }
 
@@ -143,6 +153,9 @@ struct EventStreamCheck {
         }
       case "build-finished":
         if !open.isEmpty { fail(index, "runs \(open) are still open") }
+      // A restore comes as the build reaches the first step of its stage it covers, which may
+      // be before the step whose layer it is (checkLayers).
+      case "layer-restoring-started", "layer-restoring-finished": break
       default:
         if let run = event["run"]?.intValue, !reached.contains(run) {
           fail(index, "about run \(run), which isn't reached")
@@ -159,13 +172,19 @@ struct EventStreamCheck {
       let kind = event["kind"]?.stringValue ?? ""
       let run = event["run"]?.intValue.map(String.init) ?? ""
       let (key, starts) = Self.pair(of: event)
-      if kind == "download-progress" && !open.contains("download \(run)") {
+      if kind == "download-progress" && !open.contains(where: { $0.hasPrefix("download \(run) ") }) {
         fail(index, "progress of a download that isn't going on")
       }
       if kind == "build-finished" && !open.isEmpty {
         fail(index, "\(open.sorted()) never finished")
       }
-      guard let key else { continue }
+      guard var key else { continue }
+      // A download is keyed by its run and URL; one served by a mirror finishes with the
+      // mirror's URL, closing its run's one download.
+      if kind == "download-finished", !open.contains(key) {
+        let ofRun = open.filter { $0.hasPrefix("download \(run) ") }
+        if ofRun.count == 1, let only = ofRun.first { key = only }
+      }
       if starts {
         if !open.insert(key).inserted { fail(index, "\(key) started again before it finished") }
       } else if open.remove(key) == nil {
@@ -184,7 +203,8 @@ struct EventStreamCheck {
     for suffix in ["-started", "-finished"]
     where kind.hasSuffix(suffix) && !kind.hasPrefix("build-") {
       let what = kind.dropLast(suffix.count)
-      let key = what == "signing" || what == "installing" ? String(what) : "\(what) \(run)"
+      let url = event["url"]?.stringValue.map { " \($0)" } ?? ""
+      let key = what == "signing" || what == "installing" ? String(what) : "\(what) \(run)\(url)"
       return (key, suffix == "-started")
     }
     return switch kind {
@@ -239,8 +259,13 @@ struct EventStreamCheck {
         let run = event["run"]?.intValue
       else { continue }
       let ran = isStep(run) && outcomes[run] != nil && outcomes[run] != "restored"
-      if (event["handled-by"] != nil) != ran {
-        fail(index, "run \(run) has handled-by\(ran ? " missing" : ", but didn't run a step")")
+      let mounted = instruction(ofRun: run) == "MOUNT" && outcomes[run] != nil
+        && outcomes[run] != "restored"
+      if (event["handled-by"] != nil) != (ran || mounted) {
+        fail(
+          index,
+          "run \(run) has handled-by\(ran || mounted ? " missing" : ", but didn't run a step or a MOUNT")"
+        )
       }
       guard kind == "statement-reached" else { continue }
       if event["cache-miss-reason"] != nil && !ran {
@@ -271,6 +296,7 @@ struct EventStreamCheck {
         fail(index, "its data doesn't fit \(name)'s schema: \(problem)")
       }
       let by = event["by"] ?? [:]
+      checkCause(index, by)
       if let trigger = by["trigger"]?.intValue, instruction(of: trigger) != "TRIGGER" {
         fail(index, "by.trigger \(trigger) isn't a TRIGGER")
       }
@@ -302,6 +328,12 @@ struct EventStreamCheck {
       switch event["kind"]?.stringValue {
       case "statement-ended" where instruction(ofRun: run) == "START":
         if event["outcome"] == "ran" { alive.insert(run) }
+      case "statement-ended" where runs[run]?["stage"] != nil:
+        // A process ends at the latest at its stage's end.
+        let stage = runs[run]?["stage"]
+        for start in alive where stageRun(of: start).flatMap({ runs[$0]?["stage"] }) == stage {
+          fail(index, "stage \(stage ?? "?") ends while run \(start)'s process is alive")
+        }
       case "process-ended":
         if instruction(ofRun: run) != "START" { fail(index, "run \(run) isn't a START") }
         if alive.remove(run) == nil { fail(index, "run \(run)'s process isn't alive") }
@@ -316,16 +348,16 @@ struct EventStreamCheck {
 
   // MARK: - The plan
 
-  private func instruction(ofRun run: Int) -> String? {
+  func instruction(ofRun run: Int) -> String? {
     runs[run]?["statement"]?.intValue.flatMap { instruction(of: $0) }
   }
 
-  private func instruction(of statement: Int) -> String? {
+  func instruction(of statement: Int) -> String? {
     let found = statements[statement]?["instruction"]
     return found?.stringValue ?? found?["keyword"]?.stringValue
   }
 
-  private func isStep(_ run: Int) -> Bool {
+  func isStep(_ run: Int) -> Bool {
     guard let id = runs[run]?["statement"]?.intValue, let statement = statements[id] else {
       return false
     }
@@ -334,7 +366,7 @@ struct EventStreamCheck {
   }
 
   /// A statement that runs something without being a step: ended as a step is.
-  private func runsSomething(_ run: Int) -> Bool {
+  func runsSomething(_ run: Int) -> Bool {
     guard let id = runs[run]?["statement"]?.intValue else { return false }
     return ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"].contains(instruction(of: id) ?? "")
   }

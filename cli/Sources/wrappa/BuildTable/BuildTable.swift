@@ -77,12 +77,16 @@ struct BuildTable {
     var warningRows: [[TableSpan]] = []
     var waiting: String?
     var waitingSince: Date?
-    var downloading: String?
+    /// Its downloads going on, by URL, each its progress, in the order they started.
+    var downloading: [(url: String, text: String)] = []
     var keepingSince: Date?
     /// A cap said once it's ended: a layer's keeping cancelled.
     var cap: [TableSpan]?
     /// Whether all its rows are written.
     var written = false
+    /// Whether it's left out of compact only as it isn't a step (a `START`, a `MOUNT`), so
+    /// drawn after all should it fail.
+    var hiddenInCompact = false
   }
 
   /// A process a `START` began, while it lives (docs/cli.md § "A started process's output").
@@ -106,6 +110,8 @@ struct BuildTable {
   var file = ""
   var target: String?
   var inputs: [String: JSONValue] = [:]
+  /// Whether the build restores and keeps layers (`build-started`'s `cache`).
+  var cacheOn = true
   var runs: [Int: RunState] = [:]
   /// Runs ended (or reached, with nothing to run) whose rows aren't written yet, as a layer
   /// may still be kept after one, in the run order.
@@ -125,10 +131,20 @@ struct BuildTable {
   /// Each step that ran and how long it took, for debug's `Slowest steps`.
   var stepTimes: [(run: Int, duration: Double)] = []
   var signedOrInstalled = false
+  /// Where the app is installed, as `installing-started` says.
+  var installPath: String?
+  /// The identity signing uses, as `signing-started` says: `nil` is ad hoc.
+  var signingIdentity: String?
   /// A failure no table holds, printed as `wrappa lint` prints problems.
   var problemLines: [String] = []
   var isFinished = false
+  /// The plan's warnings shown, by their index in it.
   var planWarningsShown = Set<Int>()
+  /// The stages with a step restored, by their runs, and those with a step reached.
+  var stagesRestored = Set<Int>()
+  var stagesStepped = Set<Int>()
+  /// Each run's statement rows, highlighted once, as `pretty` redraws them each frame.
+  let rowCache = RowCache()
 
   init(options: Options) {
     self.options = options
@@ -137,6 +153,9 @@ struct BuildTable {
   var isFull: Bool { options.detail >= .full }
   var isDebug: Bool { options.detail == .debug }
   var isPlain: Bool { options.reporter == .plain }
+  /// How many lines a run keeps: every one, for debug's pretty table, which shows them all
+  /// once it ends; otherwise as many as a failure shows. plain writes them as they come.
+  var lineLimit: Int? { isDebug && !isPlain ? nil : Self.failureLines }
   var shortening: TableRow.Shortening {
     switch options.detail {
     case .compact: .always
@@ -155,7 +174,10 @@ struct BuildTable {
   /// (docs/swift-api.md § "The builder's events"). A kind it doesn't know is ignored.
   mutating func apply(_ event: JSONValue) {
     guard let kind = event["kind"]?.stringValue, !isFinished else { return }
-    let time = Self.date(event["time"]?.stringValue) ?? Date(timeIntervalSince1970: 0)
+    let time =
+      Self.timed.contains(kind)
+      ? Self.date(event["time"]?.stringValue) ?? Date(timeIntervalSince1970: 0)
+      : Date(timeIntervalSince1970: 0)
     switch kind {
     case "build-started": started(event)
     case "build-planned": planned(event)
@@ -170,6 +192,12 @@ struct BuildTable {
     default: applyNote(kind, event, at: time)
     }
   }
+
+  /// The kinds whose time the table reads: when something it times started.
+  static let timed: Set<String> = [
+    "statement-reached", "layer-restoring-started", "layer-keeping-started", "lock-waiting",
+    "lock-taken", "signing-started", "installing-started",
+  ]
 
   /// What happens around a step, and after the last: layers, downloads, waits, signing and
   /// installing.
@@ -225,6 +253,8 @@ struct BuildTable {
     }
     if !isFull { append(state.warningRows.map { row($0) }) }
     state.written = true
+    // Its lines are drawn: none is read again.
+    state.log = OutputLog(limit: 0)
     runs[id] = state
   }
 
@@ -233,4 +263,20 @@ struct BuildTable {
   }
 
   var blankRow: TableRow { TableRow() }
+}
+
+/// Rows worked out once and drawn again: a run's statement rows, by run and how they're drawn.
+/// A reference, so the table's value semantics hold what it holds whatever copy fills it.
+final class RowCache: @unchecked Sendable {
+  private var rows: [String: [TableRow]] = [:]
+  private let lock = NSLock()
+
+  func rows(_ key: String, _ make: () -> [TableRow]) -> [TableRow] {
+    lock.lock()
+    defer { lock.unlock() }
+    if let found = rows[key] { return found }
+    let made = make()
+    rows[key] = made
+    return made
+  }
 }

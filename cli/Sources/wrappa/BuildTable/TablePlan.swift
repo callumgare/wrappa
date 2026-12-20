@@ -45,6 +45,8 @@ struct TablePlan {
     var round: Int?
     /// A `STAGE`'s run's name for its stage.
     var stage: String?
+    /// A `STAGE`'s run's stage it's built `FROM`, when that's a stage.
+    var fromStage: String?
     /// An `IF`'s run: the chunk whose body ran, or nil for none.
     var branchTaken: Int?
     /// A `FOR`'s run: its name's value in each round.
@@ -70,11 +72,14 @@ struct TablePlan {
     for statement in plan["statements"]?.arrayValue ?? [] {
       guard let id = statement["id"]?.intValue else { continue }
       let instruction = statement["instruction"]
+      let keyword = instruction?.stringValue ?? instruction?["keyword"]?.stringValue ?? ""
+      // A plan from a file replayed may be anything: a statement has a chunk at least.
+      var content = (statement["content"]?.arrayValue ?? []).map(Self.chunk)
+      if content.isEmpty { content = [Chunk(display: keyword, at: nil, spans: [])] }
       statements[id] = Statement(
-        id: id,
-        keyword: instruction?.stringValue ?? instruction?["keyword"]?.stringValue ?? "",
+        id: id, keyword: keyword,
         registeredBy: instruction?["registered-by"]?.intValue,
-        content: (statement["content"]?.arrayValue ?? []).map(Self.chunk),
+        content: content,
         bodies: statement["bodies"]?.arrayValue?.map { $0.arrayValue?.compactMap(\.intValue) },
         handler: statement["registers"]?["handler"]?.stringValue)
     }
@@ -84,8 +89,17 @@ struct TablePlan {
       }
       runs[id] = Run(
         id: id, statement: statement, parent: run["in"]?.intValue, round: run["round"]?.intValue,
-        stage: run["stage"]?.stringValue, branchTaken: run["branch-taken"]?.intValue,
+        stage: run["stage"]?.stringValue, fromStage: run["from"]?["stage"]?.stringValue,
+        branchTaken: run["branch-taken"]?.intValue,
         rounds: run["rounds"]?.arrayValue, values: run["values"]?.arrayValue ?? [])
+    }
+    // An `IF`'s branch taken is one of its chunks.
+    for (id, run) in runs {
+      if let taken = run.branchTaken,
+        !(0..<(statements[run.statement]?.content.count ?? 0)).contains(taken)
+      {
+        runs[id]?.branchTaken = nil
+      }
     }
     warnings = (plan["warnings"]?.arrayValue ?? []).map { warning in
       Warning(
@@ -106,16 +120,18 @@ struct TablePlan {
     return Place(file: file, line: line)
   }
 
+  /// A chunk. A span that isn't inside its text, from a plan replayed from a file, is kept
+  /// empty and of no kind, so the values after it still match theirs.
   private static func chunk(_ json: JSONValue) -> Chunk {
-    Chunk(
-      display: json["display"]?.stringValue ?? json["text"]?.stringValue ?? "",
-      at: place(json["at"]),
-      spans: (json["spans"]?.arrayValue ?? []).compactMap { span in
-        guard let start = span["start"]?.intValue, let end = span["end"]?.intValue else {
-          return nil
-        }
-        return Span(start: start, end: end, kind: span["kind"]?.stringValue ?? "")
-      })
+    let display = json["display"]?.stringValue ?? json["text"]?.stringValue ?? ""
+    let length = display.unicodeScalars.count
+    let spans = (json["spans"]?.arrayValue ?? []).map { span in
+      guard let start = span["start"]?.intValue, let end = span["end"]?.intValue,
+        start >= 0, start <= end, end <= length
+      else { return Span(start: 0, end: 0, kind: "") }
+      return Span(start: start, end: end, kind: span["kind"]?.stringValue ?? "")
+    }
+    return Chunk(display: display, at: place(json["at"]), spans: spans)
   }
 
   func statement(of run: Int) -> Statement? {
@@ -152,6 +168,27 @@ struct TablePlan {
       current = found.parent.flatMap { runs[$0] }
     }
     return nil
+  }
+
+  /// The run of the `STAGE` a run is in.
+  func stageRun(of run: Int) -> Int? {
+    var current = runs[run]
+    while let found = current {
+      if found.stage != nil { return found.id }
+      current = found.parent.flatMap { runs[$0] }
+    }
+    return nil
+  }
+
+  /// A stage's chain: its run, then those of the stages it's built `FROM`.
+  func chain(ofStage stage: Int) -> [Int] {
+    var found: [Int] = []
+    var current: Int? = stage
+    while let id = current, !found.contains(id), let run = runs[id] {
+      found.append(id)
+      current = run.fromStage.flatMap { name in runs.values.first { $0.stage == name }?.id }
+    }
+    return found
   }
 
   /// A `FOR`'s name: its first line's second word.

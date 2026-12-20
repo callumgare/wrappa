@@ -9,6 +9,7 @@ extension BuildTable {
     file = event["file"]?.stringValue ?? ""
     target = event["target"]?.stringValue
     inputs = event["inputs"]?.objectValue ?? [:]
+    cacheOn = event["cache"]?.stringValue != "off"
   }
 
   /// The plan: the table starts, with its header (docs/cli.md § "The header and the footer").
@@ -17,6 +18,11 @@ extension BuildTable {
     let plan = TablePlan(json: json)
     self.plan = plan
     append(headerRows(plan))
+    // The header shows those about no statement and no place.
+    for (index, warning) in plan.warnings.enumerated()
+    where warning.statement == nil && warning.at == nil {
+      planWarningsShown.insert(index)
+    }
   }
 
   // MARK: Reached
@@ -27,22 +33,32 @@ extension BuildTable {
     else { return }
     flushPending()
     let parentState = run.parent.flatMap { runs[$0] }
-    if let parent = run.parent, let state = parentState, !state.block, !state.headed, state.visible
+    let block = plan.isBlock(statement)
+    let ends = event["ends"]?.boolValue ?? false
+    // A SIGNAL's PARAMs, run in the step that arms it, aren't drawn; nor, in compact, what
+    // isn't a step (docs/cli.md § "Detail levels").
+    let inLeaf = parentState.map { !$0.block } ?? false
+    let notStep = Self.notSteps.contains(statement.keyword)
+    let visible = isFull ? !(inLeaf && !ends) : !block && ends && !notStep
+    // A step that has a stage built in it (one it needs) has its first rows written first.
+    if visible, let parent = run.parent, let state = parentState, !state.block, !state.headed,
+      state.visible
     {
       head(parent, forChild: true)
     }
     if let parent = run.parent { headRound(of: parent, for: run) }
-    let block = plan.isBlock(statement)
-    let ends = event["ends"]?.boolValue ?? false
-    // A SIGNAL's PARAMs, run in the step that arms it, aren't drawn.
-    let inLeaf = parentState.map { !$0.block } ?? false
-    let visible = isFull ? !(inLeaf && !ends) : !block && ends
     var state = RunState(
       reachedAt: time, ends: ends, muted: event["unchanged"]?.boolValue ?? false,
       depth: parentState.map { $0.depth + 1 } ?? 0, visible: visible, block: block,
-      log: OutputLog(limit: isDebug ? nil : Self.failureLines))
+      log: OutputLog(limit: lineLimit))
+    state.hiddenInCompact = !isFull && !block && ends && notStep
     // Why it ran: full shows it, and compact for a step that fails.
     if let reason = event["cache-miss-reason"] { state.startLabels += whyLabels(reason) }
+    if isDebug, nothingToRestore(id, event) {
+      state.startLabels.append([
+        TableSpan("(Nothing to restore: no earlier build)", style: TableStyle.added)
+      ])
+    }
     let warnings = planWarnings(for: run.statement)
     if isFull {
       state.startLabels += warnings.map { warningSpans($0.message, check: $0.check, at: nil) }
@@ -62,11 +78,35 @@ extension BuildTable {
     }
   }
 
-  /// The plan's warnings about a statement, the first time it's reached.
+  /// What isn't a step though the build runs it: compact draws no row for it.
+  static let notSteps: Set<String> = ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"]
+
+  /// Whether a step reached is a stage's first that runs with no reason, the cache on and no
+  /// step before it in its chain restored: debug says there was nothing to restore
+  /// (docs/cli.md § "Notes in debug").
+  mutating func nothingToRestore(_ id: Int, _ event: JSONValue) -> Bool {
+    guard let plan, event["ends"]?.boolValue == true, let stage = plan.stageRun(of: id),
+      let statement = plan.statement(of: id), !plan.isBlock(statement),
+      !Self.notSteps.contains(statement.keyword)
+    else { return false }
+    let first = stagesStepped.insert(stage).inserted
+    let runs = event["handled-by"] != nil
+    let chain = plan.chain(ofStage: stage)
+    let restoredBefore = !stagesRestored.isDisjoint(with: chain)
+    if !runs { stagesRestored.insert(stage) }
+    return first && runs && cacheOn && event["cache-miss-reason"] == nil && !restoredBefore
+  }
+
+  /// The plan's warnings about a statement not yet shown, marked shown.
   mutating func planWarnings(for statement: Int) -> [TablePlan.Warning] {
-    guard let plan, !planWarningsShown.contains(statement) else { return [] }
-    planWarningsShown.insert(statement)
-    return plan.warnings.filter { $0.statement == statement }
+    guard let plan else { return [] }
+    var found: [TablePlan.Warning] = []
+    for (index, warning) in plan.warnings.enumerated()
+    where warning.statement == statement && !planWarningsShown.contains(index) {
+      planWarningsShown.insert(index)
+      found.append(warning)
+    }
+    return found
   }
 
   /// A `FOR`'s round headed as its first run is reached: `(Loop 1/3, patch = "subtitles")`.
@@ -198,7 +238,7 @@ extension BuildTable {
 
   /// A definition's rows, its body under it, though the build doesn't run it: no status and
   /// no values (docs/cli.md § "Blocks in the table").
-  func definitionRows(_ id: Int, depth: Int, muted: Bool) -> [TableRow] {
+  mutating func definitionRows(_ id: Int, depth: Int, muted: Bool) -> [TableRow] {
     guard let plan, let statement = plan.statements[id] else { return [] }
     let rows = StatementRows(depth: depth, muted: muted, grouped: false, shortening: shortening)
     var result: [TableRow] = []
@@ -211,7 +251,15 @@ extension BuildTable {
           TableSpan(" (of \(statement.keyword))", style: TableStyle.added(muted: muted)))
       }
       result += chunkRows
-      for body in statement.bodies?[index] ?? [] {
+      // The plan's warnings about it, under its first line (docs/cli.md § "Warnings in the
+      // table").
+      if index == 0 {
+        result += planWarnings(for: id).map {
+          labelRow(
+            warningSpans($0.message, check: $0.check, at: nil), depth: depth, grouped: false)
+        }
+      }
+      for body in statement.bodies.flatMap({ index < $0.count ? $0[index] : nil }) ?? [] {
         result += definitionRows(body, depth: depth + 1, muted: muted)
       }
     }
@@ -239,6 +287,11 @@ extension BuildTable {
     running.removeAll { $0 == id }
     if state.outcome == "ran", isStep(id) { stepTimes.append((id, state.duration)) }
     if state.outcome == "ran", let process = startedProcess(id, state) { processes[id] = process }
+    // compact's MOUNT or WAIT that fails is drawn after all, as a step that fails is.
+    if state.hiddenInCompact, state.outcome == "failed" || state.outcome == "cancelled" {
+      state.visible = true
+      runs[id] = state
+    }
     guard state.visible else { return }
     if state.outcome == "restored", !isFull, !state.headed {
       flushPending()
@@ -262,6 +315,6 @@ extension BuildTable {
   /// `START` or the like (docs/swift-api.md § "The builder's events").
   func isStep(_ id: Int) -> Bool {
     guard let statement = plan?.statement(of: id) else { return false }
-    return !["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"].contains(statement.keyword)
+    return !Self.notSteps.contains(statement.keyword)
   }
 }

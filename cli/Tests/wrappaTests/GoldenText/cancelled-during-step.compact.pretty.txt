@@ -3,11 +3,11 @@
           \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
           \e[2m│\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m  \e[2mscummvm › 1 step\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mgame › 1 step\e[0m
+     3.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b94…4593 \e[36m--unpack\e[0m \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-c…\e[0m
      0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m icon.icns Resources/icon.icns
      0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m patches/subtitles.diff Resources/patches/
 \e[33mcancelled\e[0m \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
           \e[2m│\e[0m    \e[2m│\e[0m patching file sky.dnr
           \e[2m│\e[0m    \e[2m╰─\e[0m \e[33mCancelled\e[0m
           \e[2m│\e[0m
-\e[2m──────────┴─\e[0m \e[1;33mCancelled after 2.3s\e[0m\e[2m (2 steps ran, 2 restored from cache, 1 cancelled)\e[0m
+\e[2m──────────┴─\e[0m \e[1;33mCancelled after 5.3s\e[0m\e[2m (3 steps ran, 1 restored from cache, 1 cancelled)\e[0m

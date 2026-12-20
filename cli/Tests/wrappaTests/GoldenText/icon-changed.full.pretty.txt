@@ -36,20 +36,20 @@
           \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
           \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \\e[0m
-          \e[2m│\e[0m        \e[2m--unpack \\e[0m
-          \e[2m│\e[0m        \e[2m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \\e[0m
-          \e[2m│\e[0m        \e[2mResources/\e[0m
-          \e[2m│\e[0m    \e[2mIF ${input.edition} == "floppy"\e[0m
-          \e[2m│\e[0m       \e[3;2m└ "cd"\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-          \e[2m│\e[0m    \e[2mELSE IF ${input.edition} == "cd"\e[0m
-          \e[2m│\e[0m            \e[3;2m└ "cd"\e[0m
+     3.0s \e[2m│\e[0m    \e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \e[90m\\e[0m
+          \e[2m│\e[0m        \e[36m--unpack\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        Resources/
+          \e[2m│\e[0m    \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m \e[35m==\e[0m \e[32m"floppy"\e[0m
+          \e[2m│\e[0m       \e[3;2;36m└ "cd"\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m == \e[32m"cd"\e[0m
+          \e[2m│\e[0m            \e[3;2;36m└ "cd"\e[0m
      0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m icon.icns Resources/icon.icns
           \e[2m│\e[0m          \e[3;2;36m(Changed: icon.icns)\e[0m
-          \e[2m│\e[0m    \e[2mELSE\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-     0.1s \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+     0.1s \e[2m│\e[0m    \e[1;34mEND\e[0m
           \e[2m│\e[0m    \e[1;34mON\e[0m \e[1;34mSIGNAL\e[0m patched
           \e[2m│\e[0m      \e[1;34mTRIGGER\e[0m announced \e[36m--patch=\e[0m\e[35m${\e[0m\e[36msignal\e[0m.patched.patch\e[35m}\e[0m
           \e[2m│\e[0m    \e[1;34mEND\e[0m
@@ -98,9 +98,9 @@
           \e[2m│\e[0m    \e[1;34mVERIFY\e[0m Resources/bass-cd-1.2
           \e[2m│\e[0m      \e[3;2;36m(From handlers/verify)\e[0m
      0.3s \e[2m│\e[0m      \e[1;34mRUN\e[0m ./verify.sh Resources/bass-cd-1.2
-    12.2s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
+    14.8s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)
      0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\
           \e[2m│\e[0m
-\e[2m──────────┴─\e[0m \e[1mBuilt in 14.7s\e[0m\e[2m (10 steps ran, 2 restored from cache)\e[0m
+\e[2m──────────┴─\e[0m \e[1mBuilt in 17.7s\e[0m\e[2m (11 steps ran, 1 restored from cache)\e[0m

@@ -436,7 +436,7 @@ $ wrappa build app.wap --target game --input edition=cd --out ~/Games/"Beneath a
           │  Input  edition = "cd"
           │
    cached │  scummvm › 1 step
-   cached │  game › 1 step
+     3.0s │  game › ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-c…
      0.1s │  game › ADD icon.icns Resources/icon.icns
      0.1s │  game › ADD patches/subtitles.diff Resources/patches/
      1.4s │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
@@ -448,7 +448,7 @@ $ wrappa build app.wap --target game --input edition=cd --out ~/Games/"Beneath a
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
-──────────┴─ Built in 6.9s (7 steps ran, 2 restored from cache)
+──────────┴─ Built in 9.9s (8 steps ran, 1 restored from cache)
 ```
 
 The same build with `-v` shows every statement, each value beneath its
@@ -482,7 +482,7 @@ The same build with `-v` shows every statement, each value beneath its
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
-   cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+     3.0s │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │        Resources/
@@ -517,12 +517,12 @@ The same build with `-v` shows every statement, each value beneath its
           │          -i ../patches/${const.patch}.diff
           │                        └ "widescreen"
      4.5s │    END (of FOR patch)
-     4.6s │  END (of stage game)
+     7.6s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
-──────────┴─ Built in 6.9s (7 steps ran, 2 restored from cache)
+──────────┴─ Built in 9.9s (8 steps ran, 1 restored from cache)
 ```
 
 </details>
@@ -544,6 +544,18 @@ same table.
 
 `json` and `none` ignore `-v`. With either, a failure is printed after the
 events, or alone, as `error:` and its reason ([Failures in the table](#failures-in-the-table)).
+
+`pretty` keeps the terminal as it found it:
+
+- **It redraws at most 20 times a second**, each redraw inside synchronized
+  output where the terminal has it, so a burst of output is drawn once and
+  never seen half drawn.
+- **The cursor is hidden while it draws**, and shown again however wrappa
+  ends: a build that succeeds, fails or is stopped, and a crash.
+- **When the terminal is resized**, the running rows are redrawn at its new
+  width; the rows already written are left as they were.
+- **Running rows taller than the terminal** are cut to its height, keeping
+  the bottom ones.
 
 > **Coming from Docker?** `docker build --progress` chooses how its
 > progress is written; `--reporter` does here, `pretty` being Docker's
@@ -604,9 +616,9 @@ muted:
 
 | Outcome | Footer |
 | --- | --- |
-| Built | `──────────┴─ Built in 6.9s (7 steps ran, 2 restored from cache)` |
-| Failed | `──────────┴─ Failed after 4.6s (6 steps ran, 2 restored from cache, 1 failed)`, its outcome red |
-| Cancelled | `──────────┴─ Cancelled after 2.4s (0 steps ran, 2 restored from cache, 1 cancelled)`, its outcome yellow |
+| Built | `──────────┴─ Built in 9.9s (8 steps ran, 1 restored from cache)` |
+| Failed | `──────────┴─ Failed after 7.6s (7 steps ran, 1 restored from cache, 1 failed)`, its outcome red |
+| Cancelled | `──────────┴─ Cancelled after 5.4s (1 step ran, 1 restored from cache, 1 cancelled)`, its outcome yellow |
 
 The counts are the build's steps, each counted once, by how it ended: one
 that ran, one restored from a layer, one that failed, one cancelled. A step
@@ -627,7 +639,10 @@ which may be given twice:
 | debug | `-vv` | full, with each step's output kept, the notes only debug shows, and the slowest steps |
 
 **compact** is a row for each step, `<stage> › <statement>`, the stage's
-name and `›` muted. The default build's steps have no stage name before
+name and `›` muted. `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT` aren't
+steps, so they have no row, though a started process's output and its end
+are drawn at every level
+([A started process's output](#a-started-processs-output)). The default build's steps have no stage name before
 them. The statement is on one row, each `${…}` replaced by its value, its
 checksums shortened ([Checksums in the table](#checksums-in-the-table)), and
 `pretty` cuts the row at the terminal's width with `…`. A stage's steps
@@ -761,6 +776,11 @@ statement's continued lines move onto the rule:
   in red ([Failures in the table](#failures-in-the-table)).
 - **A cap's message starts with a capital letter**: `╰─ Exited with status 1`,
   `╰─ Couldn't download: …`, `╰─ Cancelled`.
+- **Lines the builder dropped**, when the table fell behind a step or a
+  started process writing faster than it could be drawn
+  ([swift-api.md § "Building"](swift-api.md#building)), are one line where
+  they would have been, in wrappa's italic faint cyan:
+  `│ (3184 lines dropped)`.
 
 **A step's output is cleaned before it's drawn**, so each line it wrote is
 one row:
@@ -811,7 +831,8 @@ command, `server › ./server.sh`, a spinner and its time, and its last 6
 lines, its triggers among them. Its name is the one `START … AS` gives it,
 or, without one, its command's first word.
 
-When it ends (at its `STOP` or `WAIT`, or at the build's end), a finished
+When it ends (by itself, at its `STOP` or `WAIT`, or at its stage's or the
+build's end), a finished
 row takes its place, saying how it ended, from its `process-ended` event
 ([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)):
 `2m 4s │ server › ./server.sh (Stopped)`, `(Exited)`, or, `failed`,
@@ -821,8 +842,9 @@ when it didn't. debug keeps them, muted.
 #### Why a step ran
 
 A step that ran says why, as a label under it, from when it starts, in full
-and debug. The label is on the first step of its chain that ran: a step
-after it ran because it did.
+and debug. The label is on the first step of its chain that ran, past any
+that ran with nothing changed and keep no layer, such as an `ADD` from the
+download cache: a step after it ran because it did.
 
 | Label | When |
 | --- | --- |
@@ -871,7 +893,9 @@ While a step downloads, its progress hangs from it:
 
 While a layer is kept after a step, or restored, a note hangs from its
 statement: `Keeping a layer...` under the step, `Restoring a layer...`
-under the stage's row. It's gone when done; debug keeps it as
+under the stage's row. A layer kept once a process has ended or a mount
+been removed, rather than as its step ended, hangs from the row of the
+statement that ended it (its `STOP`, `WAIT` or `UNMOUNT`). It's gone when done; debug keeps it as
 `(Kept a layer of 1.2 GB in 9.0s)` or `(Restored a layer in 0.4s)`. A
 step's time is its run alone. A block's time, on its `END`, includes its
 layers'.
@@ -881,7 +905,9 @@ layers'.
 debug alone shows, under the step they're about:
 
 - `(From the download cache)`, for a download the cache already had;
-- `(Nothing to restore: no earlier build)`;
+- `(Nothing to restore: no earlier build)`, on a stage's first step that
+  ran with no reason ([Why a step ran](#why-a-step-ran)) when the cache is
+  on and no step before it in its chain was restored;
 - `(Downloaded 118.4 MB in 2.0s, unpacked in 3.0s)`, or
   `(Downloaded 118.4 MB)` when nothing's unpacked;
 - the layers' notes ([Layers in the table](#layers-in-the-table)).
@@ -906,7 +932,7 @@ A checksum is `<kind>:<hex>`, 32 or more hexadecimal digits, with no letter
 or digit on either side. It's shortened to its first 8 digits and last 4:
 `sha256:5614527f…4598`.
 
-- in compact, always;
+- in compact, always, except in a step that fails, drawn as full draws it;
 - in full, only on a row, or in a value, that wouldn't otherwise fit the
   terminal;
 - in debug, never;
@@ -951,7 +977,7 @@ When the locale's character set isn't UTF-8, the table is drawn in ASCII:
           |  Input  edition = "cd"
           |
    cached |  scummvm > 1 step
-   cached |  game > 1 step
+     3.0s |  game > ADD --checksum=sha256:53209b94...4593 --unpack "https://d...
      0.1s |  game > ADD icon.icns Resources/icon.icns
      0.1s |  game > ADD patches/subtitles.diff Resources/patches/
      1.4s |  game > RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subt...
@@ -966,7 +992,7 @@ When the locale's character set isn't UTF-8, the table is drawn in ASCII:
           |    | 1 out of 1 hunk FAILED -- saving rejects to file sky.dnr.rej
           |    -- Exited with status 1
           |
-----------+- Failed after 4.6s (6 steps ran, 2 restored from cache, 1 failed)
+----------+- Failed after 7.6s (7 steps ran, 1 restored from cache, 1 failed)
 ```
 
 #### Failures in the table
@@ -1001,7 +1027,7 @@ footer.**
           │    │ 1 out of 1 hunk FAILED -- saving rejects to file sky.dnr.rej
           │    ╰─ Exited with status 1
           │
-──────────┴─ Failed after 4.6s (6 steps ran, 2 restored from cache, 1 failed)
+──────────┴─ Failed after 7.6s (7 steps ran, 1 restored from cache, 1 failed)
 ```
 
 #### The table as a log
@@ -1032,7 +1058,7 @@ redraws one, so a CI log or a file holds the table as it was built:
           │  Input  edition = "cd"
           │
    cached │  scummvm › 1 step
-   cached │  game › 1 step
+     3.0s │  game › ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" Resources/
      0.1s │  game › ADD icon.icns Resources/icon.icns
      0.1s │  game › ADD patches/subtitles.diff Resources/patches/
           │  game › RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/subtitles.diff
@@ -1053,7 +1079,7 @@ redraws one, so a CI log or a file holds the table as it was built:
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
-──────────┴─ Built in 6.9s (7 steps ran, 2 restored from cache)
+──────────┴─ Built in 9.9s (8 steps ran, 1 restored from cache)
 ```
 
 ### Stopping a build
@@ -1074,11 +1100,11 @@ it, and the build.
 
 ```text
    cached │  scummvm › 1 step
-   cached │  game › 1 step
+     3.0s │  game › ADD --checksum=sha256:53209b94…4593 --unpack "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-c…
 cancelled │  game › ADD icon.icns Resources/icon.icns
           │    ╰─ Cancelled
           │
-──────────┴─ Cancelled after 2.4s (0 steps ran, 2 restored from cache, 1 cancelled)
+──────────┴─ Cancelled after 5.4s (1 step ran, 1 restored from cache, 1 cancelled)
 ```
 
 A second signal while it's cleaning up ends the CLI at once, with 128 plus

@@ -28,29 +28,30 @@
           \e[2m│\e[0m  \e[2mSTAGE scummvm\e[0m
           \e[2m│\e[0m    \e[2mCONST scummvm-version = "2026.4.0"\e[0m
           \e[2m│\e[0m    \e[2mCONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
+          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=${const.scummvm-checksum} \\e[0m
           \e[2m│\e[0m                   \e[3;2m└ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
           \e[2m│\e[0m        \e[2m--unpack=ScummVM.app \\e[0m
           \e[2m│\e[0m        \e[2mhttps://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \\e[0m
           \e[2m│\e[0m                                                  \e[3;2m└ "2026.4.0"\e[0m                     \e[3;2m└ "2026.4.0"\e[0m
           \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage scummvm)\e[0m
           \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
-          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \\e[0m
-          \e[2m│\e[0m        \e[2m--unpack \\e[0m
-          \e[2m│\e[0m        \e[2m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \\e[0m
-          \e[2m│\e[0m        \e[2mResources/\e[0m
-          \e[2m│\e[0m    \e[2mIF ${input.edition} == "floppy"\e[0m
-          \e[2m│\e[0m       \e[3;2m└ "cd"\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-          \e[2m│\e[0m    \e[2mELSE IF ${input.edition} == "cd"\e[0m
-          \e[2m│\e[0m            \e[3;2m└ "cd"\e[0m
+     3.0s \e[2m│\e[0m    \e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \e[90m\\e[0m
+          \e[2m│\e[0m        \e[36m--unpack\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        Resources/
+          \e[2m│\e[0m        \e[3;2;36m(From the download cache)\e[0m
+          \e[2m│\e[0m    \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m \e[35m==\e[0m \e[32m"floppy"\e[0m
+          \e[2m│\e[0m       \e[3;2;36m└ "cd"\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m == \e[32m"cd"\e[0m
+          \e[2m│\e[0m            \e[3;2;36m└ "cd"\e[0m
      0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m icon.icns Resources/icon.icns
           \e[2m│\e[0m          \e[3;2;36m(Changed: icon.icns)\e[0m
-          \e[2m│\e[0m    \e[2mELSE\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-     0.1s \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+     0.1s \e[2m│\e[0m    \e[1;34mEND\e[0m
           \e[2m│\e[0m    \e[1;34mON\e[0m \e[1;34mSIGNAL\e[0m patched
           \e[2m│\e[0m      \e[1;34mTRIGGER\e[0m announced \e[36m--patch=\e[0m\e[35m${\e[0m\e[36msignal\e[0m.patched.patch\e[35m}\e[0m
           \e[2m│\e[0m    \e[1;34mEND\e[0m
@@ -116,6 +117,7 @@
           \e[2m│\e[0m      \e[3;2;36m(From handlers/verify)\e[0m
      0.3s \e[2m│\e[0m      \e[1;34mRUN\e[0m ./verify.sh Resources/bass-cd-1.2
           \e[2m│\e[0m        \e[2m│\e[0m \e[2mbass-cd-1.2: 26 files, every checksum matches\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m \e[3;2;36m(Kept a layer of 39.8 MB in 0.9s)\e[0m
           \e[2m│\e[0m        \e[2m╰─\e[0m
      0.0s \e[2m│\e[0m    \e[1;34mSTART\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m copying
@@ -124,13 +126,13 @@
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m done \e[36m--kind=\e[0mnumber
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m total \e[36m--kind=\e[0mnumber
           \e[2m│\e[0m    \e[1;34mEND\e[0m
-          \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--monitor-process=\e[0mcopying ./install-music.sh
+     6.0s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--monitor-process=\e[0mcopying ./install-music.sh
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mInstalling the HD music pack\e[0m
           \e[2m│\e[0m      \e[2m├\e[0m \e[1;2;3mcopying\e[0m\e[3;2m signal triggered ×60 (done = 420, total = 1024)\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mVerifying tracks 1-17\e[0m
           \e[2m│\e[0m      \e[2m├\e[0m \e[1;2;3mcopying\e[0m\e[3;2m signal triggered ×87 (done = 1024, total = 1024)\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mInstalled 17 tracks\e[0m
-     6.0s \e[2m│\e[0m      \e[2m╰─\e[0m
+          \e[2m│\e[0m      \e[2m╰─\e[0m
      6.3s \e[2m│\e[0m    \e[2mserver › \e[0m./serve-music.sh\e[3;2;36m (Stopped)\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mserving music/ on 127.0.0.1:8123\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mGET /music/track01.ogg 200\e[0m
@@ -142,14 +144,14 @@
           \e[2m│\e[0m      \e[2m╰─\e[0m
      0.2s \e[2m│\e[0m    \e[1;34mSTOP\e[0m server
           \e[2m│\e[0m        \e[3;2;36m(Kept a layer of 43.0 MB in 0.9s)\e[0m
-    18.5s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
+    22.0s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)
      0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\
           \e[2m│\e[0m
           \e[2m│\e[0m  Slowest steps
      6.0s \e[2m│\e[0m    RUN ./install-music.sh
+     3.0s \e[2m│\e[0m    ADD bass-cd-1.2.zip
      2.4s \e[2m│\e[0m    RUN fc-cache
-     1.4s \e[2m│\e[0m    RUN patch\e[3;2;36m (patch = "subtitles")\e[0m
           \e[2m│\e[0m
-\e[2m──────────┴─\e[0m \e[1mBuilt in 21.0s\e[0m\e[2m (11 steps ran, 2 restored from cache)\e[0m
+\e[2m──────────┴─\e[0m \e[1mBuilt in 24.9s\e[0m\e[2m (12 steps ran, 1 restored from cache)\e[0m

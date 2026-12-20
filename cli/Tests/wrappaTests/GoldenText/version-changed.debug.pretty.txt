@@ -46,7 +46,6 @@
           \e[2m│\e[0m        Resources/
           \e[2m│\e[0m        \e[3;2;36m(Built FROM scummvm, which changed)\e[0m
           \e[2m│\e[0m        \e[3;2;36m(From the download cache)\e[0m
-          \e[2m│\e[0m        \e[3;2;36m(Kept a layer of 19.9 MB in 0.9s)\e[0m
           \e[2m│\e[0m    \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m \e[35m==\e[0m \e[32m"floppy"\e[0m
           \e[2m│\e[0m       \e[3;2;36m└ "cd"\e[0m
           \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
@@ -123,7 +122,7 @@
           \e[2m│\e[0m        \e[2m│\e[0m \e[2mbass-cd-1.2: 26 files, every checksum matches\e[0m
           \e[2m│\e[0m        \e[2m│\e[0m \e[3;2;36m(Kept a layer of 39.8 MB in 0.9s)\e[0m
           \e[2m│\e[0m        \e[2m╰─\e[0m
-    15.7s \e[2m│\e[0m  \e[1;34mEND\e[0m\e[3;2;36m (of stage game)\e[0m
+    14.8s \e[2m│\e[0m  \e[1;34mEND\e[0m\e[3;2;36m (of stage game)\e[0m
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)
      0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\
@@ -133,4 +132,4 @@
      3.0s \e[2m│\e[0m    ADD bass-cd-1.2.zip
      2.4s \e[2m│\e[0m    RUN fc-cache
           \e[2m│\e[0m
-\e[2m──────────┴─\e[0m \e[1mBuilt in 27.5s\e[0m\e[2m (12 steps ran, 0 restored from cache)\e[0m
+\e[2m──────────┴─\e[0m \e[1mBuilt in 26.6s\e[0m\e[2m (12 steps ran, 0 restored from cache)\e[0m

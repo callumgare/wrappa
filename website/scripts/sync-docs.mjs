@@ -218,6 +218,10 @@ export async function syncDocs() {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, await readFile(path.join(docs, picture)));
   }
+  // Those copied by an earlier run go first, so one no longer published isn't served.
+  for (const file of await readdir(publicFolder, { recursive: true })) {
+    if (served.test(file)) await rm(path.join(publicFolder, file), { force: true });
+  }
   const filesToServe = await publishedFiles();
   for (const file of filesToServe) {
     const destination = path.join(publicFolder, file);

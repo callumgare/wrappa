@@ -28,19 +28,20 @@
           │  STAGE scummvm
           │    CONST scummvm-version = "2026.4.0"
           │    CONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+          │    (Restored a layer in 0.4s)
    cached │    ADD --checksum=${const.scummvm-checksum} \
           │                   └ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
           │        --unpack=ScummVM.app \
           │        https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \
           │                                                  └ "2026.4.0"                     └ "2026.4.0"
           │        Resources/ScummVM.app
-   cached │  END
+   cached │  END (of stage scummvm)
           │  STAGE game FROM scummvm
-          │    (Restored a layer in 0.4s)
-   cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+     6.2s │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │        Resources/
+          │        (Downloaded 41.6 MB in 3.2s, unpacked in 3.0s)
           │    IF ${input.edition} == "floppy"
           │       └ "cd"
           │      (Not taken)
@@ -98,8 +99,8 @@
    failed │        ╰─ Exited with status 1
           │
           │  Slowest steps
+     6.2s │    ADD bass-cd-1.2.zip
      1.4s │    RUN patch (patch = "subtitles")
      1.4s │    RUN patch (patch = "music-fix")
-     0.1s │    ADD icon.icns
           │
-──────────┴─ Failed after 5.7s (6 steps ran, 2 restored from cache, 1 failed)
+──────────┴─ Failed after 11.9s (7 steps ran, 1 restored from cache, 1 failed)

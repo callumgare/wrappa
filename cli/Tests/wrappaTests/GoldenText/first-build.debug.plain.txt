@@ -34,6 +34,7 @@
           │        https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \
           │                                                  └ "2026.4.0"                     └ "2026.4.0"
           │        Resources/ScummVM.app
+          │        (Nothing to restore: no earlier build)
           │        (Downloaded 118.4 MB in 4.6s, unpacked in 3.8s)
           │        (Kept a layer of 17.8 MB in 0.9s)
      9.3s │  END (of stage scummvm)
@@ -42,8 +43,8 @@
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │        Resources/
+          │        (Nothing to restore: no earlier build)
           │        (Downloaded 41.6 MB in 3.2s, unpacked in 3.0s)
-          │        (Kept a layer of 19.9 MB in 0.9s)
           │    IF ${input.edition} == "floppy"
           │       └ "cd"
           │      (Not taken)
@@ -120,7 +121,7 @@
           │        │ bass-cd-1.2: 26 files, every checksum matches
           │        │ (Kept a layer of 39.8 MB in 0.9s)
      0.3s │        ╰─
-    18.9s │  END (of stage game)
+    18.0s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
@@ -130,4 +131,4 @@
      6.2s │    ADD bass-cd-1.2.zip
      2.4s │    RUN fc-cache
           │
-──────────┴─ Built in 30.7s (12 steps ran, 0 restored from cache)
+──────────┴─ Built in 29.8s (12 steps ran, 0 restored from cache)

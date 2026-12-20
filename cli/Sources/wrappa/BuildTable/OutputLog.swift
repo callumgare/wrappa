@@ -23,8 +23,14 @@ struct OutputLog: Equatable, Sendable {
     case updated
   }
 
-  /// The lines kept: the last `limit`, or every one.
-  private(set) var lines: [Line] = []
+  /// The longest a line is kept, in bytes of UTF-8, the rest cut with `…`: a program may
+  /// write one without end.
+  static let longestLine = 64 * 1024
+
+  /// The lines kept, oldest first: the last `limit`, or every one. With a limit, a ring of
+  /// that many, `start` its oldest.
+  private var buffer: [Line] = []
+  private var start = 0
   /// How many lines came before those kept.
   private(set) var earlier = 0
   let limit: Int?
@@ -33,28 +39,55 @@ struct OutputLog: Equatable, Sendable {
     self.limit = limit
   }
 
-  var isEmpty: Bool { lines.isEmpty && earlier == 0 }
-  var total: Int { lines.count + earlier }
+  /// The lines kept, oldest first.
+  var lines: [Line] {
+    start == 0 ? buffer : Array(buffer[start...] + buffer[..<start])
+  }
+
+  /// The newest line kept.
+  var last: Line? {
+    buffer.isEmpty ? nil : buffer[(start + buffer.count - 1) % buffer.count]
+  }
+
+  var isEmpty: Bool { buffer.isEmpty && earlier == 0 }
+  var total: Int { buffer.count + earlier }
 
   @discardableResult
   mutating func add(_ line: Line) -> Change {
     if case .trigger(let signal, let data, _) = line,
-      case .trigger(signal, _, let count)? = lines.last
+      case .trigger(signal, _, let count)? = last
     {
-      lines[lines.count - 1] = .trigger(signal: signal, data: data, count: count + 1)
+      buffer[(start + buffer.count - 1) % buffer.count] = .trigger(
+        signal: signal, data: data, count: count + 1)
       return .updated
     }
-    lines.append(line)
-    if let limit, lines.count > limit {
-      lines.removeFirst(lines.count - limit)
+    let line = Self.capped(line)
+    if let limit, buffer.count >= limit {
+      guard limit > 0 else {
+        earlier += 1
+        return .added
+      }
+      buffer[start] = line
+      start = (start + 1) % limit
       earlier += 1
+    } else {
+      buffer.append(line)
     }
     return .added
+  }
+
+  /// A line cut to the longest kept.
+  static func capped(_ line: Line) -> Line {
+    guard case .text(let text) = line, text.utf8.count > longestLine else { return line }
+    var cut = text.utf8.prefix(longestLine)
+    // Not in the middle of a character.
+    while !cut.isEmpty, String(cut) == nil { cut = cut.dropLast() }
+    return .text((String(cut) ?? "") + "…")
   }
 
   /// The last `count` lines, and how many came before them.
   func last(_ count: Int) -> (lines: ArraySlice<Line>, earlier: Int) {
     let shown = lines.suffix(count)
-    return (shown, earlier + lines.count - shown.count)
+    return (shown, earlier + buffer.count - shown.count)
   }
 }

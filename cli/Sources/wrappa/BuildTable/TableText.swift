@@ -103,7 +103,8 @@ enum TableText {
   /// (`1m 2s`), and from an hour, hours and minutes (`1h 2m`)
   /// (docs/cli.md § "The status column").
   static func time(_ seconds: Double) -> String {
-    let seconds = max(seconds, 0)
+    // A time from a file replayed may be anything: none is under 0 or over a year.
+    let seconds = seconds.isFinite ? min(max(seconds, 0), 366 * 24 * 3600) : 0
     let tenths = (seconds * 10).rounded()
     if tenths < 600 { return String(format: "%.1fs", tenths / 10) }
     let whole = Int(seconds.rounded())
@@ -114,6 +115,7 @@ enum TableText {
 
   /// A size, in decimal units with one decimal: `25.9 MB`, `1.2 GB`.
   static func bytes(_ count: Double) -> String {
+    let count = count.isFinite ? count : 0
     let units = ["kB", "MB", "GB", "TB"]
     guard count >= 1000 else { return "\(Int(max(count, 0))) B" }
     var value = count / 1000
@@ -237,7 +239,7 @@ enum TableText {
         switch scalars[index + 1] {
         case "[": index = afterControlSequence(scalars, from: index + 2)
         case "]", "P", "X", "^", "_": index = afterString(scalars, from: index + 2)
-        default: index += 2
+        default: index = afterEscape(scalars, from: index + 1)
         }
       }
     }
@@ -253,6 +255,46 @@ enum TableText {
       if (0x40...0x7E).contains(value) { break }
     }
     return index
+  }
+
+  /// After any other escape: its intermediates (0x20–0x2F), then one final byte
+  /// (0x30–0x7E), as `ESC ( B` (`tput sgr0`'s) has.
+  private static func afterEscape(_ scalars: [Unicode.Scalar], from start: Int) -> Int {
+    var index = start
+    while index < scalars.count, (0x20...0x2F).contains(scalars[index].value) { index += 1 }
+    if index < scalars.count, (0x30...0x7E).contains(scalars[index].value) { index += 1 }
+    return index
+  }
+
+  /// A statement's words, split at spaces outside quotes, its quotes kept:
+  /// `START "./my server.sh" AS server` is 4.
+  static func words(_ text: String) -> [String] {
+    var words: [String] = []
+    var word = ""
+    var quote: Character?
+    var escaped = false
+    for character in text {
+      if escaped {
+        word.append(character)
+        escaped = false
+      } else if character == "\\", quote != "'" {
+        word.append(character)
+        escaped = true
+      } else if let open = quote {
+        word.append(character)
+        if character == open { quote = nil }
+      } else if character == "\"" || character == "'" {
+        word.append(character)
+        quote = character
+      } else if character == " " {
+        if !word.isEmpty { words.append(word) }
+        word = ""
+      } else {
+        word.append(character)
+      }
+    }
+    if !word.isEmpty { words.append(word) }
+    return words
   }
 
   /// After `ESC ]` and the like: up to a BEL or a string terminator (`ESC \`).

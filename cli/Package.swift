@@ -31,11 +31,12 @@ let package = Package(
       ],
       path: "Sources/wrappa"
     ),
-    // Golden/ holds the golden event streams, read from the source tree.
+    // Golden/ holds the golden event streams, GoldenText/ and GoldenCasts/ what they draw,
+    // read from the source tree.
     .testTarget(
       name: "wrappaTests",
       dependencies: ["WrappaCLI", .product(name: "WrappaExtensionKit", package: "wrappa")],
-      exclude: ["Golden", "GoldenText"]),
+      exclude: ["Golden", "GoldenText", "GoldenCasts"]),
     // `wrappa lsp`, a library so it's tested in-process; its JSON-RPC is written by hand
     // (docs/implementation-notes.md § "Highlighting").
     .target(

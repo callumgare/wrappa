@@ -18,4 +18,4 @@
      2.2s |  Signed (ad hoc)
      0.1s |  Moved to ~/"Games/Beneath a Steel Sky.app"
           |
-----------+- Built in 30.0s (12 steps ran, 0 restored from cache)
+----------+- Built in 29.1s (12 steps ran, 0 restored from cache)

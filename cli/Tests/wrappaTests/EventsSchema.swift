@@ -5,6 +5,9 @@ import WrappaExtensionKit
 /// with `WrappaExtensionKit`'s `Schema`: each of its `$defs` keeps to the subset of JSON
 /// Schema wrappa's kinds take (docs/wrapp/types.md § "The JSON form"), and its top level is
 /// a `oneOf` naming each event's, which is checked against the one its `kind` names.
+/// The published schema is open, as a later wrappa may add fields; `load(strict: true)` closes
+/// each object it describes (but a plan's, which docs/building/planning.md describes), so a
+/// test finds a field the spec doesn't have.
 /// (See docs/swift-api.md § "The builder's events".)
 struct EventsSchema {
   /// The `$defs`, by name.
@@ -23,10 +26,11 @@ struct EventsSchema {
     let description: String
   }
 
-  static func load() throws -> EventsSchema {
+  static func load(strict: Bool = true) throws -> EventsSchema {
     let document = try JSONValue(json: String(contentsOf: file, encoding: .utf8))
-    guard let defs = document["$defs"]?.objectValue, let oneOf = document["oneOf"]?.arrayValue
+    guard var defs = document["$defs"]?.objectValue, let oneOf = document["oneOf"]?.arrayValue
     else { throw Malformed(description: "the schema has no $defs or no oneOf") }
+    if strict { defs = defs.mapValues(closed) }
     let kinds = try oneOf.map { branch in
       guard let ref = branch["$ref"]?.stringValue, ref.hasPrefix("#/$defs/"),
         defs[String(ref.dropFirst("#/$defs/".count))] != nil
@@ -34,6 +38,20 @@ struct EventsSchema {
       return String(ref.dropFirst("#/$defs/".count))
     }
     return EventsSchema(defs: defs, kinds: kinds)
+  }
+
+  /// A schema with every object it describes closed to the properties it lists, but a plan.
+  static func closed(_ schema: JSONValue) -> JSONValue {
+    guard var object = schema.objectValue else { return schema }
+    if var properties = object["properties"]?.objectValue {
+      for (name, property) in properties where name != "plan" {
+        properties[name] = closed(property)
+      }
+      object["properties"] = .object(properties)
+      object["additionalProperties"] = false
+    }
+    if let items = object["items"] { object["items"] = closed(items) }
+    return .object(object)
   }
 
   /// One of the `$defs`, as a schema of its own whose `$ref`s reach the rest.

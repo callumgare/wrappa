@@ -3,11 +3,10 @@
           │  Input  edition = "cd"
           │
    cached │  scummvm › 1 step
-   failed │  game › ADD --checksum=sha256:53209b94…4593 \
+   failed │  game › ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │    │ --unpack \
           │    │ "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │    │ Resources/
-          │    │ (Unchanged, but its layer was pruned)
           │    ╰─ Couldn't download: the connection was lost after 25.9 MB
           │
 ──────────┴─ Failed after 3.1s (0 steps ran, 1 restored from cache, 1 failed)

@@ -36,6 +36,7 @@
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
+          │    (Restored a layer in 0.4s)
    cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
@@ -96,7 +97,6 @@
    cached │      RUN fc-cache Resources/fonts
           │    VERIFY Resources/bass-cd-1.2
           │      (From handlers/verify)
-          │    (Restored a layer in 0.4s)
    cached │      RUN ./verify.sh Resources/bass-cd-1.2
    cached │  END (of stage game)
           │

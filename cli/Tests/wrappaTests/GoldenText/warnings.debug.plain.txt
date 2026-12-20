@@ -29,19 +29,20 @@
           │  STAGE scummvm
           │    CONST scummvm-version = "2026.4.0"
           │    CONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+          │    (Restored a layer in 0.4s)
    cached │    ADD --checksum=${const.scummvm-checksum} \
           │                   └ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
           │        --unpack=ScummVM.app \
           │        https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \
           │                                                  └ "2026.4.0"                     └ "2026.4.0"
           │        Resources/ScummVM.app
-   cached │  END
+   cached │  END (of stage scummvm)
           │  STAGE game FROM scummvm
-          │    (Restored a layer in 0.4s)
-   cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+     3.0s │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │        Resources/
+          │        (From the download cache)
           │    IF ${input.edition} == "floppy"
           │       └ "cd"
           │      (Not taken)
@@ -113,21 +114,21 @@
           │        │ fc-cache: succeeded
           │        │ (Warning: the step left a process that couldn't be ended, still running: 5121 (/opt/homebrew/bin/fc-cache))
           │        │ (Kept a layer of 37.7 MB in 0.9s)
-     2.4s │        ╰─
+    22.4s │        ╰─
           │    VERIFY Resources/bass-cd-1.2
           │      (From handlers/verify)
           │      RUN ./verify.sh Resources/bass-cd-1.2
           │        │ bass-cd-1.2: 26 files, every checksum matches
           │        │ (Kept a layer of 39.8 MB in 0.9s)
      0.3s │        ╰─
-    12.2s │  END (of stage game)
+    34.8s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
           │  Slowest steps
-     2.4s │    RUN fc-cache
+    22.4s │    RUN fc-cache
+     3.0s │    ADD bass-cd-1.2.zip
      1.4s │    RUN patch (patch = "subtitles")
-     1.4s │    RUN patch (patch = "music-fix")
           │
-──────────┴─ Built in 14.7s (10 steps ran, 2 restored from cache)
+──────────┴─ Built in 37.7s (11 steps ran, 1 restored from cache)

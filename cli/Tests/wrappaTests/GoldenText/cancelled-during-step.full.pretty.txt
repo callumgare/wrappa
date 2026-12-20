@@ -36,20 +36,20 @@
           \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
           \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \\e[0m
-          \e[2m│\e[0m        \e[2m--unpack \\e[0m
-          \e[2m│\e[0m        \e[2m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \\e[0m
-          \e[2m│\e[0m        \e[2mResources/\e[0m
-          \e[2m│\e[0m    \e[2mIF ${input.edition} == "floppy"\e[0m
-          \e[2m│\e[0m       \e[3;2m└ "cd"\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-          \e[2m│\e[0m    \e[2mELSE IF ${input.edition} == "cd"\e[0m
-          \e[2m│\e[0m            \e[3;2m└ "cd"\e[0m
+     3.0s \e[2m│\e[0m    \e[1;34mADD\e[0m \e[36m--checksum=\e[0msha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \e[90m\\e[0m
+          \e[2m│\e[0m        \e[36m--unpack\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"\e[0m \e[90m\\e[0m
+          \e[2m│\e[0m        Resources/
+          \e[2m│\e[0m    \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m \e[35m==\e[0m \e[32m"floppy"\e[0m
+          \e[2m│\e[0m       \e[3;2;36m└ "cd"\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m \e[1;34mIF\e[0m \e[35m${\e[0m\e[36minput\e[0m.edition\e[35m}\e[0m == \e[32m"cd"\e[0m
+          \e[2m│\e[0m            \e[3;2;36m└ "cd"\e[0m
      0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m icon.icns Resources/icon.icns
           \e[2m│\e[0m          \e[3;2;36m(Changed: icon.icns)\e[0m
-          \e[2m│\e[0m    \e[2mELSE\e[0m
-          \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
-     0.1s \e[2m│\e[0m    \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mELSE\e[0m
+          \e[2m│\e[0m      \e[3;2;36m(Not taken)\e[0m
+     0.1s \e[2m│\e[0m    \e[1;34mEND\e[0m
           \e[2m│\e[0m    \e[1;34mON\e[0m \e[1;34mSIGNAL\e[0m patched
           \e[2m│\e[0m      \e[1;34mTRIGGER\e[0m announced \e[36m--patch=\e[0m\e[35m${\e[0m\e[36msignal\e[0m.patched.patch\e[35m}\e[0m
           \e[2m│\e[0m    \e[1;34mEND\e[0m
@@ -64,4 +64,4 @@
           \e[2m│\e[0m        \e[2m│\e[0m patching file sky.dnr
           \e[2m│\e[0m        \e[2m╰─\e[0m \e[33mCancelled\e[0m
           \e[2m│\e[0m
-\e[2m──────────┴─\e[0m \e[1;33mCancelled after 2.3s\e[0m\e[2m (2 steps ran, 2 restored from cache, 1 cancelled)\e[0m
+\e[2m──────────┴─\e[0m \e[1;33mCancelled after 5.3s\e[0m\e[2m (3 steps ran, 1 restored from cache, 1 cancelled)\e[0m

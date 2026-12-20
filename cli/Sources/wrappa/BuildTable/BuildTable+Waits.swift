@@ -35,7 +35,7 @@ extension BuildTable {
       }
       state.waitingSince = time
       runs[id] = state
-      if isPlain, state.visible { plainNote(id, state.waiting ?? "") }
+      if isPlain, state.visible || state.hiddenInCompact { plainNote(id, state.waiting ?? "") }
     case "lock-taken":
       let waited = TableText.time(time.timeIntervalSince(state.waitingSince ?? time))
       let label =
@@ -45,7 +45,7 @@ extension BuildTable {
       state.waiting = nil
       if !isPlain { state.endLabels.append([TableSpan("(\(label))", style: TableStyle.added)]) }
       runs[id] = state
-      if isPlain, state.visible { plainNote(id, "(\(label))") }
+      if isPlain, state.visible || state.hiddenInCompact { plainNote(id, "(\(label))") }
     default:
       state.waiting = nil
       runs[id] = state
@@ -54,8 +54,13 @@ extension BuildTable {
 
   /// `plain`'s note under a step, written once, at every detail level.
   mutating func plainNote(_ id: Int, _ text: String) {
-    head(id)
     guard let state = runs[id] else { return }
+    guard state.visible else {
+      // compact's MOUNT, which has no row: the note alone.
+      append([row([TableSpan(text, style: TableStyle.added)])], counted: 0)
+      return
+    }
+    head(id)
     append(
       [labelRow([TableSpan(text, style: TableStyle.added)], depth: depth(state), grouped: true)],
       counted: 0)
@@ -67,11 +72,24 @@ extension BuildTable {
     switch kind {
     case "download-progress":
       let received = TableText.bytes(event["received"]?.numberValue ?? 0)
-      state.downloading =
+      let text =
         event["total"]?.numberValue.map { "Downloading \(received) of \(TableText.bytes($0))" }
         ?? "Downloading \(received)"
+      // Each download of the step a note of its own, by the URL it's downloading from.
+      let url = event["url"]?.stringValue ?? ""
+      if let index = state.downloading.firstIndex(where: { $0.url == url }) {
+        state.downloading[index].text = text
+      } else {
+        state.downloading.append((url, text))
+      }
     case "download-finished":
-      state.downloading = nil
+      // A mirror that served it finishes with its own URL: with one download, that's it.
+      let url = event["url"]?.stringValue ?? ""
+      if state.downloading.contains(where: { $0.url == url }) {
+        state.downloading.removeAll { $0.url == url }
+      } else if state.downloading.count == 1 {
+        state.downloading = []
+      }
       if isDebug, event["outcome"]?.stringValue == "succeeded" {
         let size = TableText.bytes(event["size"]?.numberValue ?? 0)
         let text: String
@@ -85,26 +103,45 @@ extension BuildTable {
         }
         state.endLabels.append([TableSpan("(\(text))", style: TableStyle.added)])
       }
-    default:
-      state.downloading = nil
+    default: break
     }
     runs[id] = state
+  }
+
+  /// A layer restored: it comes as the build reaches the first step its layer covers, perhaps
+  /// before the step whose layer it is, so it hangs from its stage's row (docs/cli.md § "Layers
+  /// in the table").
+  mutating func restored(
+    _ kind: String, _ id: Int, outcome: String, duration: String, at time: Date
+  ) {
+    guard kind == "layer-restoring-finished" else {
+      restoring = (id, time)
+      return
+    }
+    restoring = nil
+    if isDebug, outcome == "succeeded" {
+      flushPending()
+      append([labelRestored(id, "Restored a layer in \(duration)")])
+    }
   }
 
   /// A layer kept after a step, or restored for a stage: a note while it's going on, kept by
   /// debug (docs/cli.md § "Layers in the table").
   mutating func layer(_ kind: String, _ event: JSONValue, at time: Date) {
-    guard let id = event["run"]?.intValue, var state = runs[id] else { return }
+    guard var id = event["run"]?.intValue else { return }
     let outcome = event["outcome"]?.stringValue ?? "succeeded"
     let duration = TableText.time(event["duration"]?.numberValue ?? 0)
+    if kind.hasPrefix("layer-restoring") {
+      restored(kind, id, outcome: outcome, duration: duration, at: time)
+      return
+    }
+    // A layer kept once nothing is alive hangs from the run at whose end it's kept, or, when
+    // that has no row (compact's STOP), from the step whose result it holds.
+    if let after = event["after"]?.intValue, runs[id]?.visible != true, runs[after] != nil {
+      id = after
+    }
+    guard var state = runs[id] else { return }
     switch kind {
-    case "layer-restoring-started":
-      restoring = (id, time)
-    case "layer-restoring-finished":
-      restoring = nil
-      if isDebug, outcome == "succeeded" {
-        append([labelRestored(id, "(Restored a layer in \(duration))")])
-      }
     case "layer-keeping-started":
       if state.written { keeping[id] = time } else { state.keepingSince = time }
     default:
@@ -136,7 +173,7 @@ extension BuildTable {
       default:
         cap =
           [TableSpan("Couldn't keep a layer: ", style: TableStyle.failure)]
-          + failureSpans(event["error"])
+          + failureSpans(event["error"], capitalised: false)
       }
       if let cap {
         if state.written {
@@ -150,11 +187,9 @@ extension BuildTable {
     runs[id] = state
   }
 
-  /// debug's note of a layer restored, under its stage's row.
+  /// debug's note of a layer restored, under its stage's row: `(<text>)`.
   func labelRestored(_ id: Int, _ text: String) -> TableRow {
-    var stage = plan?.runs[id]?.parent
-    while let found = stage, plan?.runs[found]?.stage == nil { stage = plan?.runs[found]?.parent }
-    let depth = stage.flatMap { runs[$0]?.depth }.map { $0 + 1 } ?? 0
-    return bodyLabelRow(String(text.dropFirst().dropLast()), depth: depth, muted: false)
+    let depth = plan?.stageRun(of: id).flatMap { runs[$0]?.depth }.map { $0 + 1 } ?? 0
+    return bodyLabelRow(text, depth: depth, muted: false)
   }
 }

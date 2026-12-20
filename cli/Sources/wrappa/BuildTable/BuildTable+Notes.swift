@@ -8,7 +8,8 @@ extension BuildTable {
   mutating func output(_ event: JSONValue) {
     guard let id = event["run"]?.intValue, let line = event["line"]?.stringValue else { return }
     let text = TableText.cleaned(line)
-    if event["process"] != nil, processes[id] != nil {
+    if let name = event["process"]?.stringValue, processes[id] != nil {
+      processes[id]?.name = name
       processLine(id, .text(text))
       return
     }
@@ -54,11 +55,11 @@ extension BuildTable {
 
   /// A line hanging from a run: kept, and written at once by `plain` for a step running.
   mutating func hang(_ id: Int, _ line: OutputLog.Line) {
-    guard var state = runs[id] else { return }
-    let previous = state.log.lines.last
-    let change = state.log.add(line)
-    runs[id] = state
-    guard isPlain, state.ends, state.visible, state.outcome == nil else { return }
+    guard runs[id] != nil else { return }
+    // In place: a copy of the run's state would copy its lines, for each line.
+    let previous = runs[id]?.log.last
+    let change = runs[id]?.log.add(line)
+    guard let state = runs[id], isPlain, state.ends, state.visible, state.outcome == nil else { return }
     head(id)
     let depth = depth(state)
     // A run of one signal's triggers is written once it ends.
@@ -72,7 +73,7 @@ extension BuildTable {
 
   /// `plain`'s last trigger of a step, held back until its run of them ends.
   mutating func flushHeldTrigger(_ id: Int) {
-    guard let state = runs[id], let last = state.log.lines.last, last.isTrigger else { return }
+    guard let state = runs[id], let last = state.log.last, last.isTrigger else { return }
     append([groupRow(last, depth: depth(state), style: "", muted: false)], counted: 0)
   }
 
@@ -87,8 +88,7 @@ extension BuildTable {
     let text = StatementRows.substituted(
       statement.content.first ?? .init(display: "", at: nil, spans: []),
       values: plan.values(of: run, chunk: 0))
-    var words = text.split(separator: " ").map(String.init).dropFirst().drop { $0.hasPrefix("--") }
-      .map { $0 }
+    var words = TableText.words(text).dropFirst().drop { $0.hasPrefix("--") }.map { $0 }
     var name: String?
     if words.count >= 2, words[words.count - 2] == "AS" {
       name = words.last
@@ -97,15 +97,14 @@ extension BuildTable {
     let command = words.joined(separator: " ")
     return ProcessState(
       run: id, name: name ?? (words.first ?? ""), command: command, since: state.reachedAt,
-      depth: depth(state), log: OutputLog(limit: isDebug ? nil : Self.failureLines))
+      depth: depth(state), log: OutputLog(limit: lineLimit))
   }
 
   mutating func processLine(_ id: Int, _ line: OutputLog.Line) {
-    guard var process = processes[id] else { return }
-    let previous = process.log.lines.last
-    let change = process.log.add(line)
-    processes[id] = process
-    guard isPlain else { return }
+    guard processes[id] != nil else { return }
+    let previous = processes[id]?.log.last
+    let change = processes[id]?.log.add(line)
+    guard let process = processes[id], isPlain else { return }
     flushPending()
     if change == .added, let previous, previous.isTrigger {
       append([processLineRow(process, previous)], counted: 0)
@@ -144,9 +143,10 @@ extension BuildTable {
   /// A started process's end: a finished row in its live group's place, its lines kept when
   /// it didn't end as it should, or in debug.
   mutating func processEnded(_ event: JSONValue) {
-    guard let id = event["run"]?.intValue, let process = processes.removeValue(forKey: id) else {
+    guard let id = event["run"]?.intValue, var process = processes.removeValue(forKey: id) else {
       return
     }
+    if let name = event["process"]?.stringValue { process.name = name }
     flushPending()
     let outcome = event["outcome"]?.stringValue ?? "stopped"
     let ending: String

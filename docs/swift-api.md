@@ -314,24 +314,24 @@ its JSON Schema,
 
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |
 | --- | --- | --- |
-| `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `out` (the destination's path, or `null`) |
+| `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
 | `build-planned` | planning is done | `plan`: the plan's JSON, as `wrappa plan --format json` prints it ([building/planning.md § "Its schema"](building/planning.md#its-schema)), in Swift too, a `JSONValue` |
-| `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step that runs: those known before it runs) |
-| `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step that ran: every handler that took part), `error` |
+| `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
+| `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
-| `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step or at a block's end | as restoring's |
+| `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step, or once nothing is alive after it, or at a block's end | as restoring's, and `after` (the run of the step whose result it holds, when it's kept later than that step's end) |
 | `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](#building)) | `run`, `process`, `count` |
-| `process-ended` | a process a `START` began ends: before the `statement-ended` of the `STOP` or `WAIT` that ended it, or before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
+| `process-ended` | a process a `START` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
 | `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `check`, `message` |
 | `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
-| `download-started` | a step starts a download | `run`, `url` |
-| `download-progress` | it goes on, at most once a second for each | `run`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
-| `download-finished` | it ends | `run`, `url`, `outcome`, `size`, `duration`, `from-cache`, `unpacked` (the seconds unpacking took, when it unpacked), `error` |
+| `download-started` | a step starts a download | `run`, `url` (the first it tries, when it has several) |
+| `download-progress` | it goes on, at most once a second for each | `run`, `url` (the one it's downloading from), `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
+| `download-finished` | it ends | `run`, `url` (the one that served it, or, when it failed, the last tried), `outcome`, `size` (when it succeeded), `duration`, `from-cache`, `unpacked` (the seconds unpacking took, when it unpacked), `error` |
 | `lock-waiting` | a [lock](glossary.md#lock) another holds: a store's, or a download another build is making | `run`, `lock`, `holder` ([Locks](#locks)) |
 | `lock-taken`, `lock-given-up` | the wait ends | `run`, `lock`; on giving up, `reason` (`timed-out` or `cancelled`) |
-| `signing-started`, `signing-finished` | the app is signed, after the last step | `identity` (`ad hoc`, or the identity's name); on a finish, `outcome`, `duration`, `error` |
-| `installing-started`, `installing-finished` | a build given a destination puts the app there: moved beside it (a copy, on another volume), then renamed into place | `path`, `copies` (whether it's copied to another volume); on a finish, `outcome`, `replaced` (`true` when an app was there), `duration` (both parts), `error` |
+| `signing-started`, `signing-finished` | the app is signed, after the last step | on a start, `identity` (`ad hoc`, or the identity's name); on a finish, `outcome`, `duration`, `error` |
+| `installing-started`, `installing-finished` | a build given a destination puts the app there: moved beside it (a copy, on another volume), then renamed into place | on a start, `path`, `copies` (whether it's copied to another volume), `replaced` (`true` when an app is there); on a finish, `outcome`, `duration` (both parts), `error` |
 | `build-finished` | last; at once when planning fails | `outcome` (`succeeded`, `failed` or `cancelled`), `duration`, `steps` (how many `ran`, were `restored`, `failed` and were `cancelled`), `error` |
 
 - **`build`** is the build's id, the same in every event of one build and in
@@ -373,22 +373,38 @@ its JSON Schema,
 - **A restored step has `statement-ended` too**, its outcome `restored`
   and its duration 0. Each step and `MOUNT` a restored layer covers is
   reached and ended so. The restore itself (`layer-restoring-*`) is on the
-  run of the step whose layer is restored. A stage a restored layer
+  run of the step whose layer is restored, and comes as the build reaches
+  the first step of that step's stage the layer covers, before that step's
+  `statement-ended`: so before the `statement-ended` of each run of the
+  stage it restores, and before its own run's `statement-reached` when it
+  covers more than one step. A restore that fails ends `failed`, the steps
+  it covered then run instead, the first of them reached already, and a
+  `warning` says the layer couldn't be restored. A stage a restored layer
   covers, which isn't built as nothing still to run reads it
   ([building/layers.md](building/layers.md)), is reported where the run
   order would have built it, its runs reached and ended `restored`, with
   no layer events of its own. So a build reports every run in the plan,
   whether it ran or not.
-- **A block's `outcome`** is `failed` or `cancelled` when a step in it
-  was, `restored` when every step in it was restored, and `ran`
+- **A block's `outcome`** is `failed` when a run in it failed,
+  `cancelled` when the build was cancelled while it ran, `restored` when
+  every step in it was restored, and `ran`
   otherwise, a block with no step that ran or was restored included (an
   `IF` whose branch holds only a `TRIGGER`).
-- **A step's `duration` is its run alone.** Keeping its layer is reported
-  apart (`layer-keeping-*`, on the step's run), and counts toward its
-  block's `duration`, as restoring a layer does.
+- **A step's `duration` is its run alone**, waiting for what it left
+  running included
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
+  Keeping its layer is reported apart (`layer-keeping-*`, on the step's
+  run), and counts toward its block's `duration`, as restoring a layer
+  does. A layer that can't be kept as the step ends, as a process is alive
+  or a mount in place ([building/layers.md](building/layers.md)), is kept
+  once nothing is, with `after` naming the step. It's reported on the run
+  at whose end that is: the `STOP`, `WAIT` or `UNMOUNT`, after its
+  `statement-ended`, or the block, before its.
 - **A `MOUNT` isn't a step, but the build runs it**: it's ended as a step
   is, its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
   fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions.md#mount)).
+  Its `handled-by` names its mount type when that's a registered handler's
+  ([Handlers a step uses](#handlers-a-step-uses)).
   So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
   its process has started (with `--ready-when`, once it's ready). The
   process's own end is its `process-ended`, which every started process
@@ -419,8 +435,10 @@ a run it can't look up.
 #### Why a step ran
 
 `cache-miss-reason` says why a step ran rather than being restored. It's on
-the first step of its chain that ran (a step after it ran because it did),
-and on a stage's first step that ran because the stage or folder it's
+the first step of its chain that ran (a step after it ran because it did).
+That's past any that ran with their own key unchanged and keep no layer,
+such as an `ADD` ([building/layers.md § "Why a step ran"](building/layers.md#why-a-step-ran)).
+It's also on a stage's first step that ran because the stage or folder it's
 built `FROM` changed. It's never on a restored step, a statement worked out while
 planning, a build with `--cache off`, or a build with nothing to compare
 to. How it's found is in [building/layers.md](building/layers.md).
@@ -474,10 +492,11 @@ block that failed because a run in it did carries none: that run's
 - **Where it happened**, when it happened somewhere: `run`, `statement`
   and `at`, so a reader needs no plan to say where.
 - **What else it knows**, where it applies: `problems` (planning's, each
-  `{"check", "severity", "at", "message"}`, so they print as `lint` prints
-  them), `failures` (a download's, each `{"url", "reason"}`, in the order
+  `{"check", "severity", "at"?, "message"}`, printed as `lint` prints
+  them; `at` is absent for one about no place in a file), `failures` (a download's, each `{"url", "reason"}`, in the order
   tried), `exit-code`, `last-lines`, and `lock` and `holder` (the lock it
-  waited for and its holder, as `lock-waiting` has them).
+  waited for and its holder, as `lock-waiting` has them). What else a
+  [code](#failing) has beyond these is in its `message` only.
 - **A planning failure** has no plan: `build-finished` follows
   `build-started` at once, its `error` the `problems`.
 
@@ -563,13 +582,16 @@ left out here after the first.
   "file": "app.wap",
   "target": "game",
   "inputs": {"edition": "cd"},
+  "cache": "all",
   "out": "/Users/you/Games/Beneath a Steel Sky.app"
 }
 ```
 
-**A statement with nothing to run, a stage a restored layer covers, and
-the restore.** Stage `scummvm` isn't built, as the layer kept after run 16,
-in `game`, is restored:
+**A statement with nothing to run, the restore, and a step run again with
+its key unchanged.** Stage `scummvm`'s layer, kept after run 14 at its end
+as `game` is built `FROM` it, is restored as the build reaches that step.
+Run 16, an `ADD`, which keeps no layer, runs again, with no reason, its
+download from the download cache:
 
 ```jsonl
 {"kind": "statement-reached", "run": 10, "ends": false, "unchanged": true}
@@ -577,23 +599,25 @@ in `game`, is restored:
 {"kind": "statement-reached", "run": 12, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 13, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 14, "ends": true, "unchanged": true}
+{"kind": "layer-restoring-started", "run": 14}
+{"kind": "layer-restoring-finished", "run": 14, "outcome": "succeeded", "duration": 0.41}
 {"kind": "statement-ended", "run": 14, "outcome": "restored", "duration": 0}
-{"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0}
+{"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0.412}
 {"kind": "statement-reached", "run": 15, "ends": true, "unchanged": true}
-{"kind": "statement-reached", "run": 16, "ends": true, "unchanged": true}
-{"kind": "layer-restoring-started", "run": 16}
-{"kind": "layer-restoring-finished", "run": 16, "outcome": "succeeded", "duration": 0.41}
-{"kind": "statement-ended", "run": 16, "outcome": "restored", "duration": 0}
+{"kind": "statement-reached", "run": 16, "ends": true, "unchanged": false, "handled-by": []}
+{"kind": "download-started", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"}
+{"kind": "download-finished", "run": 16, "url": "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip", "outcome": "succeeded", "size": 41600000, "duration": 0.0, "from-cache": true, "unpacked": 3.02}
+{"kind": "statement-ended", "run": 16, "outcome": "ran", "duration": 3.02, "handled-by": []}
 ```
 
 **The step that changed, in an `IF`'s branch**, with why it ran. The `IF`
-itself is unchanged:
+comes after run 16 ran in its chain, so it isn't unchanged:
 
 ```jsonl
-{"kind": "statement-reached", "run": 17, "ends": true, "unchanged": true}
+{"kind": "statement-reached", "run": 17, "ends": true, "unchanged": false}
 {"kind": "statement-reached", "run": 18, "ends": true, "unchanged": false, "handled-by": [], "cache-miss-reason": {"kind": "changed", "differs": [{"input": "source", "name": "icon.icns"}]}}
 {"kind": "statement-ended", "run": 18, "outcome": "ran", "duration": 0.061, "handled-by": []}
-{"kind": "statement-ended", "run": 17, "outcome": "ran", "duration": 0.065}
+{"kind": "statement-ended", "run": 17, "outcome": "ran", "duration": 0.063}
 ```
 
 **An `ON` reached, a `FOR`'s first round, a step's output, keeping its
@@ -634,20 +658,20 @@ first:
 ```
 
 **A store's lock, given up** when the build is cancelled, were `fc-cache`
-(run 33) to mount `saves` while the app holds it:
+(run 33) to mount a cache store, `font-cache`, while the app holds it:
 
 ```jsonl
-{"kind": "lock-waiting", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.saves", "shared-by": "app-bundle-id", "stores": ["saves"]}, "holder": {"pid": 3870, "kind": "app", "app": "com.example.beneath-a-steel-sky", "name": "Beneath a Steel Sky", "since": "2026-12-19T09:15:40+11:00"}}
-{"kind": "lock-given-up", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.saves", "shared-by": "app-bundle-id", "stores": ["saves"]}, "reason": "cancelled"}
+{"kind": "lock-waiting", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.font-cache", "shared-by": "app-bundle-id", "stores": ["font-cache"]}, "holder": {"pid": 3870, "kind": "app", "app": "com.example.beneath-a-steel-sky", "name": "Beneath a Steel Sky", "since": "2026-12-19T09:15:40+11:00"}}
+{"kind": "lock-given-up", "run": 33, "lock": {"kind": "store", "key": "com.example.beneath-a-steel-sky.font-cache", "shared-by": "app-bundle-id", "stores": ["font-cache"]}, "reason": "cancelled"}
 ```
 
 **A step that fails**, its block, then the build:
 
 ```jsonl
 {"kind": "statement-ended", "run": 28, "outcome": "failed", "duration": 0.31, "handled-by": [], "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
-{"kind": "statement-ended", "run": 20, "outcome": "failed", "duration": 6.1}
-{"kind": "statement-ended", "run": 15, "outcome": "failed", "duration": 6.9}
-{"kind": "build-finished", "outcome": "failed", "duration": 7.4, "steps": {"ran": 6, "restored": 2, "failed": 1, "cancelled": 0}, "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
+{"kind": "statement-ended", "run": 20, "outcome": "failed", "duration": 5.03}
+{"kind": "statement-ended", "run": 15, "outcome": "failed", "duration": 11.31}
+{"kind": "build-finished", "outcome": "failed", "duration": 11.92, "steps": {"ran": 7, "restored": 1, "failed": 1, "cancelled": 0}, "error": {"code": "step-failed", "message": "Exited with status 1", "run": 28, "statement": 31, "at": {"file": "app.wap", "line": 46, "column": 5}, "exit-code": 1, "last-lines": ["Hunk #1 FAILED at 214."]}}
 ```
 
 **A build cancelled while a step's layer is kept**, the step having
@@ -655,30 +679,33 @@ ended `ran`: what it had started, each open block, then the build.
 
 ```jsonl
 {"kind": "layer-keeping-finished", "run": 22, "outcome": "cancelled", "duration": 0.4}
-{"kind": "statement-ended", "run": 20, "outcome": "cancelled", "duration": 1.7}
-{"kind": "statement-ended", "run": 15, "outcome": "cancelled", "duration": 8.01}
-{"kind": "build-finished", "outcome": "cancelled", "duration": 8.02, "steps": {"ran": 3, "restored": 2, "failed": 0, "cancelled": 0}}
+{"kind": "statement-ended", "run": 20, "outcome": "cancelled", "duration": 1.83}
+{"kind": "statement-ended", "run": 15, "outcome": "cancelled", "duration": 4.92}
+{"kind": "build-finished", "outcome": "cancelled", "duration": 5.53, "steps": {"ran": 4, "restored": 1, "failed": 0, "cancelled": 0}}
 ```
 
-**A started process's output, and its end**, were stage `game` to run
-`START ./serve-music.sh AS server` (run 36) and, later, `STOP server`
-(run 40):
+**A started process's output, its end, and a layer kept once it has
+ended**, were stage `game` to run `START ./serve-music.sh AS server`
+(run 36), a step beside it (run 38), then `STOP server` (run 40). The
+layer holding run 38's result is kept once the server is stopped:
 
 ```jsonl
 {"kind": "output", "run": 36, "process": "server", "stream": "stdout", "line": "GET /music/track01.ogg 200"}
 {"kind": "statement-reached", "run": 40, "ends": true, "unchanged": false}
-{"kind": "process-ended", "run": 36, "process": "server", "outcome": "stopped", "duration": 6.41}
+{"kind": "process-ended", "run": 36, "process": "server", "outcome": "stopped", "duration": 6.15}
 {"kind": "statement-ended", "run": 40, "outcome": "ran", "duration": 0.21}
+{"kind": "layer-keeping-started", "run": 40, "after": 38}
+{"kind": "layer-keeping-finished", "run": 40, "after": 38, "outcome": "succeeded", "duration": 0.9, "size": 42991616}
 ```
 
 **Signing, installing on another volume, and the end:**
 
 ```jsonl
 {"kind": "signing-started", "identity": "ad hoc"}
-{"kind": "signing-finished", "identity": "ad hoc", "outcome": "succeeded", "duration": 2.2}
-{"kind": "installing-started", "path": "/Volumes/Games/Beneath a Steel Sky.app", "copies": true}
-{"kind": "installing-finished", "path": "/Volumes/Games/Beneath a Steel Sky.app", "outcome": "succeeded", "replaced": true, "duration": 41.3}
-{"kind": "build-finished", "outcome": "succeeded", "duration": 52.6, "steps": {"ran": 10, "restored": 2, "failed": 0, "cancelled": 0}}
+{"kind": "signing-finished", "outcome": "succeeded", "duration": 2.2}
+{"kind": "installing-started", "path": "/Volumes/Games/Beneath a Steel Sky.app", "copies": true, "replaced": true}
+{"kind": "installing-finished", "outcome": "succeeded", "duration": 41.3}
+{"kind": "build-finished", "outcome": "succeeded", "duration": 58.94, "steps": {"ran": 11, "restored": 1, "failed": 0, "cancelled": 0}}
 ```
 
 **A planning failure**: no plan, and every problem, each placed.

@@ -430,10 +430,12 @@ as `statement-reached`'s `unchanged`
   same planned form**, after the same statements worked out while planning,
   and every step before it in its chain was restored. Its chain is its stage
   and the stages it's built `FROM`.
-- **A change reaches later statements only through what it changes**: a
-  value a later statement reads, a step's key. A statement whose change
-  reaches a step's key makes that step run, and every statement after it in
-  its chain is then changed.
+- **A statement worked out while planning that changes** changes every
+  statement the run order reaches after it until the next step, as their
+  [run keys](#a-run-key) hold it. It reaches a step only
+  through what it changes in the step's key, such as a value the step
+  reads; a step whose key changes runs, and every statement after it in its
+  chain is then changed.
 
 `--cache off` reads and writes no record, so with it no statement is
 unchanged.
@@ -448,7 +450,8 @@ Each run of a statement worked out while planning has a run key: a hash of
 - the key of the last step before it in its chain, or its stage's base (the
   parent's key a first step has) when no step comes before it; and
 - the planned form, in order, of every statement worked out while planning
-  since that step, its own last.
+  the run order reaches since that step (or, with none before it, since the
+  build's start, the top level's included), its own last.
 
 A statement's planned form is its text as the plan shows it (as `fmt`
 writes it, comments removed), its run's values, the branch an `IF` took, a

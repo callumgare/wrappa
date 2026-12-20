@@ -26,7 +26,7 @@ import WrappaExtensionKit
   }
 
   @Test func theStreamsAreFound() throws {
-    #expect(try Self.streams.count >= 16)
+    #expect(try Self.streams.count >= 21)
   }
 
   /// @see docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
@@ -42,6 +42,21 @@ import WrappaExtensionKit
       #expect(schema.defs[kind]?["properties"]?["kind"]?["enum"] == [.string(kind)], "\(kind)")
     }
     #expect(schema.kinds.first == "build-started" && schema.kinds.last == "build-finished")
+  }
+
+  /// The published schema is open: a reader ignores a field it doesn't know, so no object in
+  /// it refuses one; the tests close it.
+  /// @see docs/swift-api.md § "The builder's events" - the list grows
+  @Test func thePublishedSchemaIsOpen() throws {
+    let text = try String(contentsOf: EventsSchema.file, encoding: .utf8)
+    #expect(!text.contains("additionalProperties"))
+    let open = try EventsSchema.load(strict: false)
+    let event: JSONValue = [
+      "kind": "output", "build": "b", "time": "2026-12-19T10:42:00.000+11:00", "run": 22,
+      "stream": "stdout", "line": "patching file sky.dnr", "colour": "red",
+    ]
+    #expect(open.problem(with: event) == nil)
+    #expect(try EventsSchema.load().problem(with: event) != nil)
   }
 
   /// The schema refuses what the spec rules out: a field that doesn't apply given as `null`,
@@ -98,6 +113,50 @@ import WrappaExtensionKit
     #expect(problems.contains { $0.contains("ends, but") })
     #expect(problems.contains { $0.contains("never finished") })
     #expect(problems.contains { $0.contains("steps.restored") })
+  }
+
+  /// Each rule tying events together finds a stream that breaks it: one change at a time to
+  /// a golden stream, and the problem it makes.
+  /// @see docs/swift-api.md § "Runs reached and ended"
+  /// @see docs/swift-api.md § "Why a step ran"
+  /// @see docs/swift-api.md § "Triggers"
+  @Test(arguments: [
+    // A block's outcome is its runs'.
+    BrokenRule(
+      "icon-changed", "statement-ended", 17, "outcome", JSONValue.string("restored"), "not ran"),
+    // Nothing after a step that ran in its chain is unchanged.
+    BrokenRule(
+      "icon-changed", "statement-reached", 19, "unchanged", true, "after a step of its chain ran"),
+    // A reason has its kind's fields, and a stage one reason.
+    BrokenRule(
+      "icon-changed", "statement-reached", 18, "cache-miss-reason", ["kind": "from"],
+      "a from reason"),
+    BrokenRule(
+      "icon-changed", "statement-reached", 21, "cache-miss-reason", ["kind": "new"],
+      "a second reason"),
+    // A trigger's cause is one shape.
+    BrokenRule(
+      "triggers", "signal-triggered", 23, "by", ["trigger": 32, "set": 3], "not one of its shapes"),
+    // A restored step takes no time.
+    BrokenRule("nothing-changed", "statement-ended", 16, "duration", 1, "took time"),
+    // A download from the cache has no progress, and a failed one no size.
+    BrokenRule("wait", "download-finished", 14, "from-cache", true, "with progress"),
+    BrokenRule("download-fails", "download-finished", 16, "size", 1, "a size for a download"),
+    // A layer kept later is on a run that has ended.
+    BrokenRule("triggers", "layer-keeping-started", 40, "after", 36, "isn't a step that ran"),
+  ])
+  func theCheckFindsAStreamThatBreaksARule(_ rule: BrokenRule) throws {
+    var events = try Self.events("\(rule.stream).events.jsonl")
+    let index = try #require(
+      events.firstIndex {
+        $0["kind"]?.stringValue == rule.kind && $0["run"]?.intValue == rule.run
+      })
+    var event = try #require(events[index].objectValue)
+    event[rule.field] = rule.value
+    events[index] = .object(event)
+    #expect(EventStreamCheck.problems(of: try Self.events("\(rule.stream).events.jsonl")).isEmpty)
+    let problems = EventStreamCheck.problems(of: events)
+    #expect(problems.contains { $0.contains(rule.problem) }, "\(problems)")
   }
 
   /// A started process with no process-ended is found too.
@@ -157,4 +216,29 @@ import WrappaExtensionKit
     }
     return values
   }
+}
+
+/// A golden stream broken in one field: its event, by kind and run, the field's new value, and
+/// what the check should then say.
+struct BrokenRule: Sendable, CustomTestStringConvertible {
+  let stream: String
+  let kind: String
+  let run: Int
+  let field: String
+  let value: JSONValue
+  let problem: String
+
+  init(
+    _ stream: String, _ kind: String, _ run: Int, _ field: String, _ value: JSONValue,
+    _ problem: String
+  ) {
+    self.stream = stream
+    self.kind = kind
+    self.run = run
+    self.field = field
+    self.value = value
+    self.problem = problem
+  }
+
+  var testDescription: String { "\(stream): \(kind) \(run)'s \(field), \(problem)" }
 }

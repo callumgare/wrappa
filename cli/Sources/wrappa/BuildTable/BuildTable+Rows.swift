@@ -9,10 +9,23 @@ extension BuildTable {
 
   // MARK: A statement's rows
 
-  /// A statement's first rows: its first chunk as full writes it, or compact's one row.
+  /// A statement's first rows: its first chunk as full writes it, or compact's one row. A
+  /// failed step's, in compact, is drawn whole, as full draws it, its checksums shortened only
+  /// when it doesn't fit (docs/cli.md § "Failures in the table").
   func statementRows(
     _ id: Int, _ state: RunState, status: TableRow.Status, grouped: Bool, whole: Bool = false
   ) -> [TableRow] {
+    var rows = rowCache.rows("\(id) \(grouped) \(whole)") {
+      statementRows(id, state, grouped: grouped, whole: whole)
+    }
+    if !rows.isEmpty { rows[0].status = status }
+    return rows
+  }
+
+  private func statementRows(_ id: Int, _ state: RunState, grouped: Bool, whole: Bool)
+    -> [TableRow]
+  {
+    let status = TableRow.Status.none
     guard let plan, let run = plan.runs[id], let statement = plan.statements[run.statement],
       let chunk = statement.content.first
     else { return [] }
@@ -32,7 +45,7 @@ extension BuildTable {
     }
     let rows = StatementRows(
       depth: isFull ? state.depth : 0, muted: state.muted, grouped: grouped, prefix: prefix,
-      shortening: shortening)
+      shortening: isFull ? shortening : .whenTooWide)
     return rows.rows(chunk, values: plan.values(of: run, chunk: 0), status: status)
   }
 
@@ -155,7 +168,7 @@ extension BuildTable {
 
   /// A failure's message, never shortened, with its check id, linked
   /// (docs/cli.md § "Failures in the table").
-  func failureSpans(_ error: JSONValue?) -> [TableSpan] {
+  func failureSpans(_ error: JSONValue?, capitalised: Bool = true) -> [TableSpan] {
     var message = error?["message"]?.stringValue ?? "Failed"
     if error?["code"]?.stringValue == "download-failed",
       let failures = error?["failures"]?.arrayValue,
@@ -164,7 +177,9 @@ extension BuildTable {
       message = "Couldn't download: \(reason)"
     }
     var spans = [
-      TableSpan(TableText.capitalised(message), style: TableStyle.failure, mayShorten: false)
+      TableSpan(
+        capitalised ? TableText.capitalised(message) : message, style: TableStyle.failure,
+        mayShorten: false)
     ]
     if let check = error?["check"]?.stringValue {
       spans += [
@@ -202,11 +217,11 @@ extension BuildTable {
 
   /// Its rows as pretty's table holds them once it's ended, with what's still going on after
   /// it (a layer kept) when `live`.
-  func finalRows(_ id: Int, _ state: RunState, live: Date? = nil) -> [TableRow] {
+  func finalRows(_ id: Int, _ state: RunState, live: Bool = false) -> [TableRow] {
     let kept = keptLines(id, state).flatMap { $0.lines.isEmpty && $0.earlier == 0 ? nil : $0 }
     let cap = capMessage(state)
     var notes: [[TableSpan]] = []
-    if live != nil, state.keepingSince != nil {
+    if live, state.keepingSince != nil {
       notes.append([TableSpan("Keeping a layer...", style: TableStyle.added)])
     }
     let grouped = kept != nil || cap != nil || !notes.isEmpty
@@ -243,7 +258,10 @@ extension BuildTable {
         kept.lines, earlier: kept.earlier, depth: depth, style: kept.style,
         muted: state.muted || kept.style == TableStyle.muted)
     }
-    rows += labels(state, failed: failed).end.map { labelRow($0, depth: depth, grouped: true) }
+    let labels = labels(state, failed: failed)
+    // compact's head has no labels: a failed step's why is said with its end's.
+    let said = failed && !isFull ? labels.start + labels.end : labels.end
+    rows += said.map { labelRow($0, depth: depth, grouped: true) }
     rows.append(capRow(capMessage(state) ?? [], depth: depth, status: status(state)))
     return rows
   }

@@ -93,7 +93,7 @@
           │        ├ patched signal triggered (patch = "hd-music")
           │        ├ announced signal triggered (patch = "hd-music")
           │        ╰─
-     2.7s │    END (of FOR patch)
+     2.3s │    END (of FOR patch)
           │    FONTS::INSTALL-FONTS fonts/
           │      (From modules/fonts.wap:3)
           │      PARAM source --kind=host-relative-path

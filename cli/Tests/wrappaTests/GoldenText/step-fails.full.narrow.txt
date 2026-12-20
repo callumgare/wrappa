@@ -36,7 +36,7 @@
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
-   cached │    ADD --checksum=sha256:53209b94…4593 \
+     6.2s │    ADD --checksum=sha256:53209b94…4593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extra…
           │        Resources/
@@ -88,4 +88,4 @@
           │        │ 1 out of 1 hunk FAILED -- saving rejec…
           │        ╰─ Exited with status 1
           │
-──────────┴─ Failed after 5.7s (6 steps ran, 2 restored fro…
+──────────┴─ Failed after 11.9s (7 steps ran, 1 restored fr…

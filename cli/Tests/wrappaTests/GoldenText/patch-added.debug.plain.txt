@@ -36,6 +36,7 @@
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
+          │    (Restored a layer in 0.4s)
    cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
@@ -79,7 +80,6 @@
           │      (Loop 3/4, patch = "widescreen")
    cached │      ADD patches/${const.patch}.diff Resources/patches/
           │                  └ "widescreen"
-          │    (Restored a layer in 0.4s)
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
           │          -i ../patches/${const.patch}.diff
           │                        └ "widescreen"
@@ -104,7 +104,7 @@
           │        ├ patched signal triggered (patch = "hd-music")
           │        ├ announced signal triggered (patch = "hd-music")
           │        ╰─
-     2.7s │    END (of FOR patch)
+     2.3s │    END (of FOR patch)
           │    FONTS::INSTALL-FONTS fonts/
           │      (From modules/fonts.wap:3)
           │      PARAM source --kind=host-relative-path

@@ -1,0 +1,11 @@
+\e[2m──────────┬─\e[0m Building \e]8;;file:///Users/you/beneath-a-steel-sky/app.wap\e\\e[1mapp.wap\e[0m\e]8;;\e\
+          \e[2m│\e[0m  \e[2mTarget \e[0mgame
+          \e[2m│\e[0m  \e[2mInput  \e[0medition = "cd"
+          \e[2m│\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mscummvm › 1 step\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m  \e[2mgame › 12 steps\e[0m
+     0.8s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
+   \e[1;31mfailed\e[0m \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mMOUNT\e[0m type=store,source=font-cache,target=Resources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
+          \e[2m│\e[0m    \e[2m╰─\e[0m \e[31mStore font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it\e[0m
+          \e[2m│\e[0m
+\e[2m──────────┴─\e[0m \e[1;31mFailed after 32.3s\e[0m\e[2m (1 step ran, 13 restored from cache)\e[0m

@@ -36,7 +36,7 @@
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
-   cached │    ADD --checksum=sha256:53209b94…4593 \
+     3.0s │    ADD --checksum=sha256:53209b94…4593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extra…
           │        Resources/
@@ -105,13 +105,12 @@
           │      FIELD done --kind=number
           │      FIELD total --kind=number
           │    END
-          │    RUN --monitor-process=copying ./install-musi…
-     6.0s │      ╰─
+     6.0s │    RUN --monitor-process=copying ./install-musi…
      6.3s │    server › ./serve-music.sh (Stopped)
      0.2s │    STOP server
-    18.5s │  END (of stage game)
+    22.0s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
-──────────┴─ Built in 21.0s (11 steps ran, 2 restored from …
+──────────┴─ Built in 24.9s (12 steps ran, 1 restored from …

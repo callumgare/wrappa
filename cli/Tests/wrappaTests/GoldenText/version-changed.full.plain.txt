@@ -114,9 +114,9 @@
           │      RUN ./verify.sh Resources/bass-cd-1.2
           │        │ bass-cd-1.2: 26 files, every checksum matches
      0.3s │        ╰─
-    15.7s │  END (of stage game)
+    14.8s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
      0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
           │
-──────────┴─ Built in 27.5s (12 steps ran, 0 restored from cache)
+──────────┴─ Built in 26.6s (12 steps ran, 0 restored from cache)

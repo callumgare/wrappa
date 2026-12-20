@@ -40,7 +40,6 @@
           \e[2m│\e[0m      \e[2m│\e[0m \e[36m--unpack\e[0m \e[90m\\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[32m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip"\e[0m \e[90m\\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m Resources/
-          \e[2m│\e[0m      \e[2m│\e[0m \e[3;2;36m(Unchanged, but its layer was pruned)\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m \e[31mCouldn't download: the connection was lost after 25.9 MB\e[0m
           \e[2m│\e[0m
 \e[2m──────────┴─\e[0m \e[1;31mFailed after 3.1s\e[0m\e[2m (0 steps ran, 1 restored from cache, 1 failed)\e[0m

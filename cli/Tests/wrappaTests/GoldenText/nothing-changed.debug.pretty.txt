@@ -36,6 +36,7 @@
           \e[2m│\e[0m        \e[2mResources/ScummVM.app\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m
           \e[2m│\e[0m  \e[2mSTAGE game FROM scummvm\e[0m
+          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \\e[0m
           \e[2m│\e[0m        \e[2m--unpack \\e[0m
           \e[2m│\e[0m        \e[2m"https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \\e[0m
@@ -96,7 +97,6 @@
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN fc-cache Resources/fonts\e[0m
           \e[2m│\e[0m    \e[2mVERIFY Resources/bass-cd-1.2\e[0m
           \e[2m│\e[0m      \e[3;2m(From handlers/verify)\e[0m
-          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN ./verify.sh Resources/bass-cd-1.2\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
           \e[2m│\e[0m

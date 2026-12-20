@@ -36,7 +36,7 @@
           │        Resources/ScummVM.app
    cached │  END
           │  STAGE game FROM scummvm
-   cached │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+     3.0s │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
           │        --unpack \
           │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
           │        Resources/
@@ -112,10 +112,10 @@
           │      RUN ./verify.sh Resources/bass-cd-1.2
           │        │ bass-cd-1.2: 26 files, every checksum matches
      0.3s │        ╰─
-    12.2s │  END (of stage game)
+    14.8s │  END (of stage game)
           │
      2.2s │  Signed (ad hoc)
    failed │  Moving to ~/"Games/Beneath a Steel Sky.app"
           │    ╰─ Beneath a Steel Sky is running (pid 4410, scummvm): quit it and build again
           │
-──────────┴─ Failed after 14.6s (10 steps ran, 2 restored from cache)
+──────────┴─ Failed after 17.6s (11 steps ran, 1 restored from cache)

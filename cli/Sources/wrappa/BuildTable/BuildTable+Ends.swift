@@ -75,9 +75,12 @@ extension BuildTable {
       signedOrInstalled = true
       append([blankRow])
     }
-    let shown = event["path"]?.stringValue.map { TableText.path($0, home: options.home) } ?? ""
-    let pathLink = event["path"]?.stringValue.map { URL(fileURLWithPath: $0).absoluteString }
-    let identity = event["identity"]?.stringValue ?? "ad hoc"
+    // Only the start names the path: the finish says how it went.
+    if let path = event["path"]?.stringValue { installPath = path }
+    let shown = installPath.map { TableText.path($0, home: options.home) } ?? ""
+    let pathLink = installPath.map { URL(fileURLWithPath: $0).absoluteString }
+    if kind == "signing-started" { signingIdentity = event["identity"]?.stringValue }
+    let identity = signingIdentity ?? "ad hoc"
     switch kind {
     case "signing-started": phase = Phase(text: "Signing (\(identity))...", since: time)
     case "installing-started":
@@ -135,6 +138,22 @@ extension BuildTable {
     for id in running { writeFinal(id) }
     running = []
     flushCached()
+    // Nothing is going on once the build has finished: a process still alive is written as
+    // it was last seen.
+    for process in processes.values.sorted(by: { $0.run < $1.run }) {
+      append([processRow(process, status: .none, ending: nil)])
+    }
+    processes = [:]
+    keeping = [:]
+    restoring = nil
+    phase = nil
+    // The plan's warnings no row has shown, each a row saying where it's written.
+    if let plan {
+      for (index, warning) in plan.warnings.enumerated() where !planWarningsShown.contains(index) {
+        planWarningsShown.insert(index)
+        append([row(warningSpans(warning.message, check: warning.check, at: warning.at))])
+      }
+    }
     if isDebug, !stepTimes.isEmpty { append(slowestRows()) }
     append([blankRow, footerRow(event)])
   }
@@ -145,7 +164,7 @@ extension BuildTable {
     let (text, style): (String, String) =
       switch event["outcome"]?.stringValue {
       case "succeeded": ("Built in \(duration)", TableStyle.bold)
-      case "cancelled": ("Cancelled after \(duration)", "1;33")
+      case "cancelled": ("Cancelled after \(duration)", TableStyle.cancelledOutcome)
       default: ("Failed after \(duration)", TableStyle.failedStatus)
       }
     let steps = event["steps"]
@@ -182,9 +201,9 @@ extension BuildTable {
     guard let plan, let run = plan.runs[id], let statement = plan.statements[run.statement],
       let chunk = statement.content.first
     else { return [] }
-    let words = StatementRows.substituted(chunk, values: plan.values(of: run, chunk: 0)).split(
-      separator: " ")
-    var word = words.dropFirst().first { !$0.hasPrefix("--") && $0 != "\\" }.map(String.init) ?? ""
+    let words = TableText.words(
+      StatementRows.substituted(chunk, values: plan.values(of: run, chunk: 0)))
+    var word = words.dropFirst().first { !$0.hasPrefix("--") && $0 != "\\" } ?? ""
     if word.hasPrefix("\""), word.hasSuffix("\""), word.count >= 2 {
       word = String(word.dropFirst().dropLast())
     }
@@ -202,7 +221,7 @@ extension BuildTable {
       }
       child = parent
     }
-    let keyword = words.first.map(String.init) ?? statement.keyword
+    let keyword = words.first ?? statement.keyword
     var spans = [TableSpan("\(keyword) \(word)", column: 2)]
     if !bindings.isEmpty {
       spans.append(TableSpan(" (\(bindings.joined(separator: ", ")))", style: TableStyle.added))
@@ -217,7 +236,7 @@ extension BuildTable {
   func liveRows() -> [TableRow] {
     var rows: [TableRow] = []
     for id in pending {
-      if let state = runs[id] { rows += finalRows(id, state, live: state.reachedAt) }
+      if let state = runs[id] { rows += finalRows(id, state, live: true) }
     }
     if let cached { rows.append(cachedRow(cached)) }
     for (id, _) in keeping.sorted(by: { $0.key < $1.key }) {
@@ -239,7 +258,19 @@ extension BuildTable {
       }
     }
     for id in running {
-      if let state = runs[id], !state.headed, state.visible { rows += runningRows(id, state) }
+      guard let state = runs[id] else { continue }
+      if state.visible && !state.headed {
+        rows += runningRows(id, state)
+      } else if state.visible {
+        // Its first rows are written, a stage it needs built under them: its open cap.
+        rows.append(capRow([], depth: depth(state), status: .running(since: state.reachedAt)))
+      } else if let waiting = state.waiting {
+        // compact's MOUNT, which has no row of its own, waiting for a lock.
+        rows.append(
+          row(
+            [TableSpan(waiting, style: TableStyle.added)],
+            status: .running(since: state.reachedAt)))
+      }
     }
     if let restoring { rows.append(restoringRow(restoring.run)) }
     if let phase { rows.append(row([TableSpan(phase.text)], status: .running(since: phase.since))) }
@@ -249,7 +280,7 @@ extension BuildTable {
   /// A running step: its spinner and time, why it ran, what it's waiting for or downloading,
   /// and its last lines (docs/cli.md § "A step's output").
   func runningRows(_ id: Int, _ state: RunState) -> [TableRow] {
-    let notes = [state.waiting ?? state.downloading].compactMap { $0 }
+    let notes = state.waiting.map { [$0] } ?? state.downloading.map(\.text)
     let tail = state.log.last(Self.tail)
     let grouped = !notes.isEmpty || !tail.lines.isEmpty
     let depth = depth(state)

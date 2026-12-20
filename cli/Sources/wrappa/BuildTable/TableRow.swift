@@ -48,6 +48,8 @@ enum TableStyle {
   static let running = "33"
   static let failedStatus = "1;31"
   static let cancelled = "33"
+  /// A cancelled build's outcome, in the footer: bold yellow.
+  static let cancelledOutcome = "1;33"
   /// A trigger's signal's name: bold, in what wrappa adds' colour, or muted.
   static let signal = "1;3;2;36"
   static let signalMuted = "1;2;3"
@@ -268,7 +270,8 @@ extension TableRow {
     case .failed: (text, style) = ("failed", TableStyle.failedStatus)
     case .cancelled: (text, style) = ("cancelled", TableStyle.cancelled)
     case .running(let since):
-      let elapsed = max(now.timeIntervalSince(since), 0)
+      let since = now.timeIntervalSince(since)
+      let elapsed = since.isFinite ? min(max(since, 0), 366 * 24 * 3600) : 0
       let frames = drawing.ascii ? Self.asciiSpinner : Self.spinner
       let frame = frames[Int(elapsed * 10) % frames.count]
       (text, style) = ("\(frame) \(TableText.time(elapsed))", TableStyle.running)

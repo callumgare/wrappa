@@ -1,0 +1,151 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+          │  INPUT edition --default=cd
+          │  INPUT patches --kind=list --of=text --default=["subtitles", "music-fix", "widescreen"]
+          │  APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+          │  STORE saves --key=com.example.beneath-a-steel-sky.saves
+          │  SIGNAL patched
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  SIGNAL announced
+          │    ON MANUAL TRIGGER
+          │    FIELD patch --kind=text
+          │  END
+          │  LAUNCH
+          │    RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
+          │        --savepath=${store.saves} --auto-detect
+          │  END
+          │  USE modules/fonts.wap
+          │    REGISTER INSTRUCTION install-fonts
+          │      PARAM source --kind=host-relative-path
+          │      ADD ${param.source} Resources/fonts/
+          │      RUN fc-cache Resources/fonts
+          │    END
+          │  REGISTER INSTRUCTION verify handlers/verify
+          │  STAGE scummvm
+          │    CONST scummvm-version = "2026.4.0"
+          │    CONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+          │    (Restored a layer in 0.4s)
+   cached │    ADD --checksum=${const.scummvm-checksum} \
+          │                   └ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
+          │        --unpack=ScummVM.app \
+          │        https://downloads.scummvm.org/frs/scummvm/${const.scummvm-version}/scummvm-${const.scummvm-version}-macosx.dmg \
+          │                                                  └ "2026.4.0"                     └ "2026.4.0"
+          │        Resources/ScummVM.app
+   cached │  END (of stage scummvm)
+          │  STAGE game FROM scummvm
+     3.0s │    ADD --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
+          │        --unpack \
+          │        "https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip" \
+          │        Resources/
+          │        (From the download cache)
+          │    IF ${input.edition} == "floppy"
+          │       └ "cd"
+          │      (Not taken)
+          │    ELSE IF ${input.edition} == "cd"
+          │            └ "cd"
+     0.1s │      ADD icon.icns Resources/icon.icns
+          │          (Changed: icon.icns)
+          │    ELSE
+          │      (Not taken)
+     0.1s │    END
+          │    ON SIGNAL patched
+          │      TRIGGER announced --patch=${signal.patched.patch}
+          │    END
+          │    FOR patch IN ${input.patches}
+          │                 └ ["subtitles", "music-fix", "widescreen"]
+          │      (Loop 1/3, patch = "subtitles")
+     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "subtitles"
+          │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │        │ -i ../patches/${const.patch}.diff
+          │        │               └ "subtitles"
+          │        │ patching file sky.dnr
+          │        │ patching file sky.cpt
+          │        │ (Kept a layer of 26.2 MB in 0.9s)
+     1.4s │        ╰─
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "subtitles"
+          │        ├ patched signal triggered (patch = "subtitles")
+          │        ├ announced signal triggered (patch = "subtitles")
+          │        ╰─
+          │      (Loop 2/3, patch = "music-fix")
+     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "music-fix"
+          │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │        │ -i ../patches/${const.patch}.diff
+          │        │               └ "music-fix"
+          │        │ patching file sky.dnr
+          │        │ patching file sky.cpt
+          │        │ (Kept a layer of 29.4 MB in 0.9s)
+     1.4s │        ╰─
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "music-fix"
+          │        ├ patched signal triggered (patch = "music-fix")
+          │        ├ announced signal triggered (patch = "music-fix")
+          │        ╰─
+          │      (Loop 3/3, patch = "widescreen")
+     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+          │                  └ "widescreen"
+          │      RUN patch -d Resources/bass-cd-1.2 -p1 \
+          │        │ -i ../patches/${const.patch}.diff
+          │        │               └ "widescreen"
+          │        │ patching file sky.dnr
+          │        │ patching file sky.cpt
+          │        │ (Kept a layer of 32.5 MB in 0.9s)
+     1.4s │        ╰─
+          │      TRIGGER patched --patch=${const.patch}
+          │        │                     └ "widescreen"
+          │        ├ patched signal triggered (patch = "widescreen")
+          │        ├ announced signal triggered (patch = "widescreen")
+          │        ╰─
+     7.0s │    END (of FOR patch)
+          │    FONTS::INSTALL-FONTS fonts/
+          │      (From modules/fonts.wap:3)
+          │      PARAM source --kind=host-relative-path
+     0.2s │      ADD ${param.source} Resources/fonts/
+          │          └ "/Users/you/beneath-a-steel-sky/fonts/"
+          │      RUN fc-cache Resources/fonts
+          │        │ Resources/fonts: caching, new cache contents: 3 fonts, 0 dirs
+          │        │ fc-cache: succeeded
+          │        │ (Kept a layer of 37.7 MB in 0.9s)
+     2.4s │        ╰─
+          │    VERIFY Resources/bass-cd-1.2
+          │      (From handlers/verify)
+          │      RUN ./verify.sh Resources/bass-cd-1.2
+          │        │ bass-cd-1.2: 26 files, every checksum matches
+          │        │ (Kept a layer of 39.8 MB in 0.9s)
+     0.3s │        ╰─
+     0.0s │    START ./serve-music.sh AS server
+          │    server │ serving music/ on 127.0.0.1:8123
+          │    SIGNAL copying
+          │      PARAM installer --kind=process
+          │      ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │      FIELD done --kind=number
+          │      FIELD total --kind=number
+          │    END
+          │    RUN --monitor-process=copying ./install-music.sh
+          │      │ Installing the HD music pack
+          │    server │ GET /music/track01.ogg 200
+          │    server │ GET /music/track02.ogg 200
+          │      ├ copying signal triggered ×60 (done = 420, total = 1024)
+          │      │ Verifying tracks 1-17
+          │    server │ GET /music/track03.ogg 200
+          │    server │ fatal: out of file descriptors
+   failed │    server › ./serve-music.sh (Exited with status 1)
+          │      ├ copying signal triggered ×87 (done = 1024, total = 1024)
+          │      │ Installed 17 tracks
+          │      │ (Kept a layer of 43.0 MB in 0.9s)
+     6.0s │      ╰─
+   failed │    WAIT server
+          │      ╰─ Server exited with status 1
+          │
+          │  Slowest steps
+     6.0s │    RUN ./install-music.sh
+     3.0s │    ADD bass-cd-1.2.zip
+     2.4s │    RUN fc-cache
+          │
+──────────┴─ Failed after 22.4s (12 steps ran, 1 restored from cache)
