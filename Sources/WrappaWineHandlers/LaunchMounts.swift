@@ -9,19 +9,18 @@ enum LaunchMounts {
   /// writes the registry is done only while nothing of Wine's is alive.
   static func refuseWhileWineRuns(
     _ session: WineLaunchSession, _ what: String, _ step: any StepContext
-  ) throws {
-    do {
-      try session.refuseWhileWineRuns(what)
-    } catch let error as WineError {
-      throw step.refuse(error.message)
-    }
+  ) async throws {
+    try await refusing(step) { try session.refuseWhileWineRuns(what) }
   }
 
-  /// Runs `body`, a `WineError` failing the step with its message.
+  /// Runs `body` on a thread of its own, as the session's work waits on its lock, on
+  /// files and on programs, a `WineError` failing the step with its message.
   @discardableResult
-  static func refusing<T>(_ step: any StepContext, _ body: () throws -> T) throws -> T {
+  static func refusing<T: Sendable>(
+    _ step: any StepContext, _ body: @escaping @Sendable () throws -> T
+  ) async throws -> T {
     do {
-      return try body()
+      return try await offThePool(body)
     } catch let error as WineError {
       throw step.refuse(error.message)
     }
@@ -47,7 +46,7 @@ extension LinkMount {
         } else {
           try step.tree().appending(path: source, directoryHint: .isDirectory)
         }
-      try LaunchMounts.refusing(step) {
+      try await LaunchMounts.refusing(step) {
         try session.placeLink(from: linked, to: target, fromStore: store != nil)
       }
     }
@@ -60,7 +59,7 @@ extension LinkMount {
     let (target, holder) = (target, holder)
     try await step.work("unlink \(target)") {
       let session = try await WineLaunch.session(step)
-      try LaunchMounts.refusing(step) { try session.removeLink(at: target) }
+      try await LaunchMounts.refusing(step) { try session.removeLink(at: target) }
       try await WineLaunch.release(holder, session, step)
     }
   }
@@ -77,9 +76,9 @@ extension RegistryMount {
     let (source, holder) = (source, holder)
     try await step.work("compose the registry layer \(source)") {
       let session = try await WineLaunch.hold(holder, step)
-      try LaunchMounts.refuseWhileWineRuns(session, "placing a wine::registry mount", step)
+      try await LaunchMounts.refuseWhileWineRuns(session, "placing a wine::registry mount", step)
       let core = step as? any CoreModuleStepContext
-      try LaunchMounts.refusing(step) { try session.addLayer(layer) { core?.log($0) } }
+      try await LaunchMounts.refusing(step) { try session.addLayer(layer) { core?.log($0) } }
     }
   }
 
@@ -90,9 +89,11 @@ extension RegistryMount {
     try await step.work("split the registry layer \(source)") {
       let session = try await WineLaunch.session(step)
       if await WineLaunchSessions.shared.isOpen(session) {
-        try LaunchMounts.refuseWhileWineRuns(session, "removing a wine::registry mount", step)
+        try await LaunchMounts.refuseWhileWineRuns(session, "removing a wine::registry mount", step)
         let core = step as? any CoreModuleStepContext
-        try LaunchMounts.refusing(step) { try session.removeLayer(file: file) { core?.log($0) } }
+        try await LaunchMounts.refusing(step) {
+          try session.removeLayer(file: file) { core?.log($0) }
+        }
       }
       try await WineLaunch.release(holder, session, step)
     }
@@ -137,7 +138,7 @@ extension DriveMount {
     let holder = holder
     try await step.work("drive \(letter.uppercased()):") {
       let session = try await WineLaunch.hold(holder, step)
-      try drive.place(in: session, store: try await drive.storeFolder(step), step)
+      try await drive.place(in: session, store: try await drive.storeFolder(step), step)
     }
   }
 
@@ -149,8 +150,8 @@ extension DriveMount {
     try await step.work("remove drive \(letter.uppercased()):") {
       let session = try await WineLaunch.session(step)
       if await WineLaunchSessions.shared.isOpen(session) {
-        try LaunchMounts.refuseWhileWineRuns(session, "removing a wine::drive mount", step)
-        try LaunchMounts.refusing(step) { try session.removeDrive(letter) }
+        try await LaunchMounts.refuseWhileWineRuns(session, "removing a wine::drive mount", step)
+        try await LaunchMounts.refusing(step) { try session.removeDrive(letter) }
       }
       try await WineLaunch.release(holder, session, step)
     }
