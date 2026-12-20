@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import WrappaCoreInstructions
+import WrappaExecutor
 
 /// Where a build's work and its staging go, in the caches folder
 /// (docs/swift-api.md § "Staging"):
@@ -12,6 +13,9 @@ import WrappaCoreInstructions
 ///   which is also its lock: `flock`ed while the build or its `StagedApp` lives.
 struct StagingPlaces: Sendable {
   let caches: URL
+  /// The roots' temporary folder, where builds' session folders are: an abandoned build's
+  /// is looked in for what it left running. Nil, only the caches are.
+  var temporary: URL?
 
   var index: URL { caches.appending(path: "staging-index", directoryHint: .isDirectory) }
   var staging: URL { caches.appending(path: "staging", directoryHint: .isDirectory) }
@@ -62,7 +66,7 @@ struct StagingPlaces: Sendable {
   func removeAbandoned() {
     let manager = FileManager.default
     let now = Date()
-    var beside: [(descriptor: Int32, entry: URL, folder: URL?)] = []
+    var beside: [Abandoned] = []
     let entries =
       (try? manager.contentsOfDirectory(atPath: index.path(percentEncoded: false))) ?? []
     for id in entries where !id.hasPrefix(".") {
@@ -86,8 +90,7 @@ struct StagingPlaces: Sendable {
         if named.lastPathComponent.contains(Self.besideMarker) { folder = named }
       }
       putAside(stagingFolder(id))
-      putAside(work(id))
-      beside.append((descriptor, entry, folder))
+      beside.append(Abandoned(id: id, descriptor: descriptor, entry: entry, folder: folder))
     }
     // A folder with no index entry was never locked, or its entry is gone: its build has
     // ended. A live build writes its entry before it makes either folder; only a folder
@@ -113,8 +116,16 @@ struct StagingPlaces: Sendable {
         || !((try? manager.contentsOfDirectory(atPath: removing.path(percentEncoded: false)))?
           .isEmpty ?? true)
     else { return }
+    let places = self
     BackgroundRemoval.start {
-      for (descriptor, entry, folder) in pending {
+      for abandoned in pending {
+        let (id, descriptor, entry) = (abandoned.id, abandoned.descriptor, abandoned.entry)
+        let folder = abandoned.folder
+        // docs/swift-api.md § "Staging" - what a build that ended mid-way left running is
+        // stopped, and what it attached detached, before its work folder is moved: once
+        // moved, its containers' markers aren't where its processes' sandboxes name them.
+        await BuildWatch.stopAll(places.folders(of: id))
+        places.putAside(places.work(id))
         if let folder { try? AppTree.removeTree(folder) }
         unlink(entry.path(percentEncoded: false))
         close(descriptor)
@@ -124,8 +135,25 @@ struct StagingPlaces: Sendable {
     }
   }
 
+  /// A build found abandoned: its id, its index entry, open and locked, and the staging
+  /// folder beside a destination it names, if any.
+  struct Abandoned: Sendable {
+    var id: String
+    var descriptor: Int32
+    var entry: URL
+    var folder: URL?
+  }
+
+  /// Where a build kept what it started and attached.
+  func folders(of id: String) -> BuildWatch.Folders {
+    BuildWatch.Folders(
+      work: work(id),
+      session: temporary.map { BuildSession.folder(temporary: $0, build: id) }
+        ?? work(id).appending(path: "no-session", directoryHint: .isDirectory))
+  }
+
   /// Renames a folder into `removing/`, under a name of its own, to be removed there.
-  private func putAside(_ folder: URL) {
+  func putAside(_ folder: URL) {
     let path = folder.path(percentEncoded: false).trimmingSlash
     var info = stat()
     guard lstat(path, &info) == 0 else { return }
@@ -146,11 +174,11 @@ struct StagingPlaces: Sendable {
 enum BackgroundRemoval {
   private static let pending = Mutex<[UUID: Task<Void, Never>]>([:])
 
-  static func start(_ work: @escaping @Sendable () -> Void) {
+  static func start(_ work: @escaping @Sendable () async -> Void) {
     let id = UUID()
     pending.withLock { tasks in
       tasks[id] = Task.detached(priority: .utility) {
-        work()
+        await work()
         _ = pending.withLock { $0.removeValue(forKey: id) }
       }
     }

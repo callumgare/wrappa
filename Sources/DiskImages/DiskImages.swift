@@ -215,6 +215,24 @@ package enum DiskImages {
     }
   }
 
+  /// `hdiutil info -plist`'s whole devices whose image file, or a volume's mount point,
+  /// is in one of `folders`: what a build attached, as it attaches images only from its
+  /// work folders, or mounts them there.
+  package static func attachedDevices(within folders: [URL], in output: String) -> [String] {
+    let roots = folders.flatMap { folder in
+      [MacPath.text(folder), MacPath.realText(folder)].map { $0.hasSuffix("/") ? $0 : $0 + "/" }
+    }
+    func isIn(_ path: String) -> Bool {
+      let forms = [MacPath.normalized(path), MacPath.realText(URL(fileURLWithPath: path))]
+      return forms.contains { form in roots.contains { (form + "/").hasPrefix($0) } }
+    }
+    return devices(in: output) { entry in
+      if let image = entry["image-path"] as? String, isIn(image) { return true }
+      let entities = entry["system-entities"] as? [[String: Any]] ?? []
+      return entities.contains { ($0["mount-point"] as? String).map(isIn) ?? false }
+    }
+  }
+
   /// The whole devices of the images in `hdiutil info`'s output that `matches` picks.
   static func devices(in output: String, where matches: ([String: Any]) -> Bool) -> [String] {
     var devices: [String] = []

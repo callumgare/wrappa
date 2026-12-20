@@ -117,3 +117,117 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
       !FileManager.default.fileExists(atPath: folder.appending(path: "Interrupted.app").path()))
   }
 }
+
+/// The processes, other than this one, with an argument that contains `text`.
+private func processes(withArgumentContaining text: String) -> [pid_t] {
+  let count = proc_listallpids(nil, 0)
+  guard count > 0 else { return [] }
+  var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+  let found = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
+  guard found > 0 else { return [] }
+  return pids.prefix(Int(found)).filter { pid in
+    pid > 0 && pid != getpid()
+      && (arguments(of: pid)?.contains { $0.contains(text) } ?? false)
+  }
+}
+
+/// A build whose process ends mid-build without cancelling it (`SIGKILL`, a crash) still
+/// has what it started stopped: by its watcher, or, if that's gone too, by the next
+/// `Wrappa.init` over the same caches.
+/// @see docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
+@Suite struct KilledBuildTests {
+  /// A build in `folder` whose `RUN` sleeps with `tag` as its length, started once the
+  /// sleep has.
+  static func startBuild(in folder: URL, tag: String) async throws -> Process {
+    try """
+    APP --default-id=com.example.killed --name=Killed
+    RUN /bin/sleep \(tag) & echo started; wait
+    LAUNCH /bin/echo
+
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
+    let build = Process()
+    build.executableURL = try wrappaBinary()
+    build.arguments = [
+      "build", "app.wap", "--cache", "off", "--out",
+      folder.appending(path: "Killed.app").path(percentEncoded: false),
+    ]
+    build.currentDirectoryURL = folder
+    build.environment = testEnvironment(root: folder.appending(path: "root"))
+    build.standardOutput = FileHandle.nullDevice
+    build.standardError = FileHandle.nullDevice
+    build.standardInput = FileHandle.nullDevice
+    try build.run()
+    let started = await eventually(within: .seconds(120)) { !sleeps(tagged: tag).isEmpty }
+    try #require(started, "the RUN's process never started")
+    return build
+  }
+
+  static func folder() throws -> URL {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-killed-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    return folder
+  }
+
+  static func tag() -> String { "86400.\(UInt32.random(in: 100_000_000...999_999_999))" }
+
+  @Test func itsWatcherStopsWhatAKilledBuildStarted() async throws {
+    let folder = try Self.folder()
+    defer { removeFolder(folder) }
+    let tag = Self.tag()
+    let build = try await Self.startBuild(in: folder, tag: tag)
+    defer { for pid in sleeps(tagged: tag) { kill(pid, SIGKILL) } }
+
+    kill(build.processIdentifier, SIGKILL)
+    _ = await waitForExit(build, timeout: .seconds(10))
+    // SIGTERM ends a sleep at once; the grace is ten seconds more.
+    #expect(await eventually(within: .seconds(60)) { sleeps(tagged: tag).isEmpty })
+    // The watcher exits once it has.
+    let root = folder.appending(path: "root").path(percentEncoded: false)
+    #expect(
+      await eventually(within: .seconds(30)) {
+        processes(withArgumentContaining: root).filter {
+          arguments(of: $0)?.contains("--watch-build") ?? false
+        }.isEmpty
+      })
+  }
+
+  @Test func theNextBuildStopsWhatAKilledWatcherLeft() async throws {
+    let folder = try Self.folder()
+    defer { removeFolder(folder) }
+    let tag = Self.tag()
+    let build = try await Self.startBuild(in: folder, tag: tag)
+    defer { for pid in sleeps(tagged: tag) { kill(pid, SIGKILL) } }
+    let root = folder.appending(path: "root").path(percentEncoded: false)
+    let watchers = processes(withArgumentContaining: root).filter {
+      arguments(of: $0)?.contains("--watch-build") ?? false
+    }
+    try #require(watchers.count == 1, "\(watchers)")
+
+    // The watcher first, so it never sees the build end.
+    for pid in watchers { kill(pid, SIGKILL) }
+    kill(build.processIdentifier, SIGKILL)
+    _ = await waitForExit(build, timeout: .seconds(10))
+    try await Task.sleep(for: .seconds(1))
+    #expect(!sleeps(tagged: tag).isEmpty, "nothing was left for the next build to stop")
+    // A build's lock is taken as abandoned only once it's a few seconds old.
+    try await Task.sleep(for: .seconds(6))
+
+    let next = Process()
+    next.executableURL = try wrappaBinary()
+    next.arguments = [
+      "build", "next.wap", "--cache", "off", "--out",
+      folder.appending(path: "Next.app").path(percentEncoded: false),
+    ]
+    try "APP --default-id=com.example.next\nLAUNCH /bin/echo\n".write(
+      to: folder.appending(path: "next.wap"), atomically: true, encoding: .utf8)
+    next.currentDirectoryURL = folder
+    next.environment = testEnvironment(root: folder.appending(path: "root"))
+    next.standardOutput = FileHandle.nullDevice
+    next.standardError = FileHandle.nullDevice
+    next.standardInput = FileHandle.nullDevice
+    try next.run()
+    _ = await waitForExit(next, timeout: .seconds(120))
+    #expect(await eventually(within: .seconds(30)) { sleeps(tagged: tag).isEmpty })
+  }
+}

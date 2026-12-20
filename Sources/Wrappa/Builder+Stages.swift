@@ -25,8 +25,7 @@ extension Builder {
     // its session's folder, removed when it ends.
     let roots = wrappa.configuration.roots
     let session = BuildSession(
-      folder: roots.temporary.appending(
-        path: "wrappa/sessions/\(buildID)", directoryHint: .isDirectory),
+      folder: BuildSession.folder(temporary: roots.temporary, build: buildID),
       searchPath: wrappa.configuration.searchPath.folders,
       onProcessOutput: { [onEvent, buildID] name, stream, line in
         onEvent(
@@ -38,6 +37,11 @@ extension Builder {
             ]))
       })
     defer { try? AppTree.removeTree(session.folder) }
+    // docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - what the build starts,
+    // and the images it attaches, are stopped and detached even if wrappa ends mid-build.
+    // Told `done` once the build has stopped them itself, before its folders go.
+    let watcher = startWatcher(work: work, session: session.folder)
+    defer { watcher?.done() }
     let built = try await prepareLayers(work: work)
     // Every layer the build restores is held until it ends, so it isn't pruned meanwhile.
     defer { built.releaseLeases() }
@@ -74,6 +78,25 @@ extension Builder {
     await bus.endWatches()
     await endAlive(stage: nil, processes: session.processes, mounts: mounts)
     return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
+  }
+
+  /// Starts the build's watcher; one that can't be started is a warning, and the build
+  /// goes on.
+  /// docs/implementation-notes.md § "When wrappa ends mid-build"
+  func startWatcher(work: URL, session: URL) -> BuildWatch.Watcher? {
+    do {
+      let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
+      return try BuildWatch.Watcher.start(
+        launcher: launcher, folders: BuildWatch.Folders(work: work, session: session))
+    } catch {
+      onEvent(
+        BuildEvent(
+          kind: .warning, build: buildID, time: Date(),
+          fields: BuildEvent.warningFields(
+            "what this build starts won't be stopped if wrappa ends mid-build: its watcher "
+              + "couldn't be started: \(error)", at: nil)))
+      return nil
+    }
   }
 
   /// The build's signals: each named signal's trigger reported as the builder's event

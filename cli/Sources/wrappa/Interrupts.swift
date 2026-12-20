@@ -8,8 +8,8 @@ struct Interrupted: Error {
 }
 
 /// Runs a command's work so that SIGINT, SIGTERM or SIGHUP cancel it rather than kill the
-/// CLI outright, which would leave the processes it started (in sessions of their own)
-/// running, and its mounts, locks and session folders behind.
+/// CLI outright, which would leave its mounts and session folders behind, and its
+/// processes (in sessions of their own) for its watcher to stop.
 /// docs/cli.md § "Stopping a build"
 ///
 /// The first signal cancels the work and waits for its cleanup; a second exits at once,
@@ -73,8 +73,8 @@ final class Interrupts: @unchecked Sendable {
   private static func exitAtOnce(_ number: Int32) -> Never {
     FileHandle.standardError.write(
       Data(
-        ("error: stopped before cleaning up: processes the build started may still be "
-          + "running, and its mounts, locks and session folders may be left behind\n").utf8))
+        ("error: stopped before cleaning up: the build's mounts and session folders may "
+          + "be left behind\n").utf8))
     _exit(128 + number)
   }
 }

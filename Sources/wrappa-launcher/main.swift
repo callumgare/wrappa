@@ -11,11 +11,15 @@ import WrappaLauncherRevision
 //
 //   wrappa-launcher                      what LaunchServices runs
 //   wrappa-launcher --revision           prints its revision
+//   wrappa-launcher --watch-build <work> <session>
+//                                        a build's watcher, started by wrappa: stops
+//                                        what the build left if wrappa ends mid-build
 //   wrappa-launcher --headless [--record-ui=<file>]
 //                                        how wrappa's tests run it: no window, what the UI
 //                                        would show recorded a JSON object a line
 //
-// The flags are wrappa's own, for testing, and no app passes them
+// The flags are wrappa's own (--headless and --record-ui for testing), and no app passes
+// them
 // (docs/implementation-notes.md § "Running the launcher headless"). Headless, the launch
 // runs on `dispatchMain()` with no window; otherwise the launcher is an `NSApplication`,
 // its windows `AppKitUI`'s, `--record-ui` recording what they were asked too.
@@ -40,6 +44,18 @@ let arguments = CommandLine.arguments.dropFirst()
 if arguments.first == "--revision" {
   print(LauncherRevision.value)
   exit(0)
+}
+// docs/implementation-notes.md § "When wrappa ends mid-build" - the build's watcher: no
+// app, no window.
+if arguments.first == "--watch-build", arguments.count == 3 {
+  let folders = BuildWatch.Folders(
+    work: URL(fileURLWithPath: arguments[arguments.startIndex + 1], isDirectory: true),
+    session: URL(fileURLWithPath: arguments[arguments.startIndex + 2], isDirectory: true))
+  Task {
+    await BuildWatch.watch(folders)
+    exit(0)
+  }
+  dispatchMain()
 }
 var recordUI: URL?
 for argument in arguments where argument.hasPrefix("--record-ui=") {

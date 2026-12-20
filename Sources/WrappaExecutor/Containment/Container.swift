@@ -95,16 +95,31 @@ package final class Container: Sendable {
   }
 
   /// Makes the marker and control files, in a folder of their own.
-  package init(folder: URL) throws {
-    self.folder = folder
+  package convenience init(folder: URL) throws {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let (marker, control) = (folder.appending(path: "marker"), folder.appending(path: "control"))
-    (self.marker, self.control) = (marker, control)
-    handing = Handing { _ in Self.rawMembers(marker: marker, control: control) }
+    self.init(files: folder)
     for file in [marker, control] {
       guard FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
       else { throw ContainerError(message: "can't make \(file.path(percentEncoded: false))") }
     }
+  }
+
+  /// The container whose marker and control files are already in `folder`, made by a
+  /// process that may have ended: nil when either is missing, as then nothing can be
+  /// told to be in it. Nothing is handed over in it.
+  package convenience init?(existing folder: URL) {
+    self.init(files: folder)
+    let manager = FileManager.default
+    guard manager.fileExists(atPath: marker.path(percentEncoded: false)),
+      manager.fileExists(atPath: control.path(percentEncoded: false))
+    else { return nil }
+  }
+
+  private init(files folder: URL) {
+    self.folder = folder
+    let (marker, control) = (folder.appending(path: "marker"), folder.appending(path: "control"))
+    (self.marker, self.control) = (marker, control)
+    handing = Handing { _ in Self.rawMembers(marker: marker, control: control) }
   }
 
   /// The rules a step's profile ends with: the marker denied, the control allowed. They

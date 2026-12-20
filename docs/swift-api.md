@@ -482,6 +482,10 @@ build had a destination, its `url` the destination's.
   when it's named as wrappa names a build's (its id, a lowercase UUID) and
   is at least a minute old. An entry that's empty or only a few seconds
   old is left alone, as it may be a build's that hasn't locked it yet.
+  Before an abandoned build's folders go, what it left running is stopped
+  and the disk images it attached are detached
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)),
+  in the background too.
 - **`init` removes nothing itself**: the abandoned folders in the caches
   are renamed aside (into `removing/`) and removed in the background. One
   beside a destination is removed in the background with its entry's lock
