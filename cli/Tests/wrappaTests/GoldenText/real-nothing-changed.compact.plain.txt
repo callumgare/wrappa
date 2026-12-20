@@ -1,0 +1,11 @@
+──────────┬─ Building app.wap
+          │  Target game
+          │  Input  edition = "cd"
+          │
+   cached │  scummvm › 1 step
+   cached │  game › 10 steps
+          │
+     0.1s │  Signed (ad hoc)
+     0.1s │  Moved to ~/"Games/Beneath a Steel Sky.app"
+          │
+──────────┴─ Built in 6.3s (0 steps ran, 11 restored from cache)

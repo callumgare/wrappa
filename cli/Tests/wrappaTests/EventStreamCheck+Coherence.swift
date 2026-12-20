@@ -143,8 +143,9 @@ extension EventStreamCheck {
     return shapes.contains(fields) ? nil : "a \(kind) reason with \(fields.sorted())"
   }
 
-  /// A layer kept is on a step that ran, after its end, or, kept later as something was
-  /// alive, on the run at whose end it is, `after` naming that step. A restore is on a step
+  /// A layer kept is on a step that ran, after its end; at a block's end, on the block before
+  /// it ends; or, kept later as something was alive, on the run at whose end it is, `after`
+  /// naming that step. A restore is on a step
   /// not yet ended, which then ends `restored`, as its restore succeeded.
   /// (docs/swift-api.md § "Runs reached and ended" - a restored step; § "The builder's events")
   mutating func checkLayers() {
@@ -154,6 +155,10 @@ extension EventStreamCheck {
       switch event["kind"]?.stringValue {
       case "statement-ended": ended.insert(run)
       case "layer-keeping-started":
+        // At a block's end, before it ends: a stage another is built from.
+        if event["after"] == nil, bodies.contains(run), !isStep(run), !ended.contains(run) {
+          continue
+        }
         let step = event["after"]?.intValue ?? run
         if !isStep(step) || outcomes[step] != "ran" || !ended.contains(step) {
           fail(index, "a layer kept after run \(step), which isn't a step that ran and ended")
@@ -175,13 +180,23 @@ extension EventStreamCheck {
   }
 
   /// A restored step's duration is 0; a run's own output is between its reached and its
-  /// ended; ended's `handled-by` starts with reached's; a trigger is `replayed` when the step
-  /// before it was restored, and a watcher's never is.
+  /// ended; ended's `handled-by` starts with reached's; a trigger is `replayed` when a restored
+  /// layer covers the step after it (or, with none after it in its stage, the step before
+  /// it), and a watcher's never is: one between the last step a layer covers and a step that
+  /// runs is reached, not replayed.
   /// (docs/swift-api.md § "Runs reached and ended", § "Handlers a step uses", § "Triggers")
   mutating func checkStepEvents() {
     var open: Set<Int> = []
     var handlers: [Int: [JSONValue]] = [:]
     var lastStep: String?
+    // Triggers that follow the run order, settled by the step after them.
+    var pending: [(index: Int, replayed: Bool)] = []
+    func settle(restored: Bool, _ fail: (Int, String) -> Void) {
+      for trigger in pending where trigger.replayed != restored {
+        fail(trigger.index, "replayed is \(trigger.replayed)")
+      }
+      pending = []
+    }
     for (index, event) in events.enumerated() {
       let run = event["run"]?.intValue ?? 0
       switch event["kind"]?.stringValue {
@@ -198,15 +213,24 @@ extension EventStreamCheck {
         {
           fail(index, "run \(run)'s handled-by doesn't start with its reached's")
         }
-        if isStep(run) { lastStep = event["outcome"]?.stringValue }
+        if isStep(run) {
+          lastStep = event["outcome"]?.stringValue
+          settle(restored: lastStep == "restored") { fail($0, $1) }
+        } else if runs[run]?["stage"] != nil {
+          // A stage's end: those after its last step, by that step.
+          settle(restored: lastStep == "restored") { fail($0, $1) }
+        }
       case "output" where event["process"] == nil:
         if !open.contains(run) { fail(index, "run \(run)'s own output while it isn't running") }
       case "signal-triggered":
-        let watched = event["by"]?["watcher"] != nil
         let replayed = event["replayed"]?.boolValue ?? false
-        if replayed != (!watched && lastStep == "restored") {
-          fail(index, "replayed is \(replayed)")
+        if event["by"]?["watcher"] != nil {
+          if replayed { fail(index, "replayed is \(replayed)") }
+        } else {
+          pending.append((index, replayed))
         }
+      case "build-finished":
+        settle(restored: lastStep == "restored") { fail($0, $1) }
       default: break
       }
     }

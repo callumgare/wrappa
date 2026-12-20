@@ -77,7 +77,10 @@
           \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
           \e[2m│\e[0m                        \e[3;2m└ "widescreen"\e[0m
           \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
-          \e[2m│\e[0m                              \e[3;2m└ "widescreen"\e[0m
+          \e[2m│\e[0m        \e[2m│\e[0m                     \e[3;2m└ "widescreen"\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mpatched\e[0m\e[3;2m signal triggered (patch = "widescreen")\e[0m
+          \e[2m│\e[0m        \e[2m├\e[0m \e[1;2;3mannounced\e[0m\e[3;2m signal triggered (patch = "widescreen")\e[0m
+          \e[2m│\e[0m        \e[2m╰─\e[0m
           \e[2m│\e[0m      \e[3;2;36m(Loop 4/4, patch = "hd-music")\e[0m
      0.1s \e[2m│\e[0m      \e[1;34mADD\e[0m patches/\e[35m${\e[0m\e[36mconst\e[0m.patch\e[35m}\e[0m.diff Resources/patches/
           \e[2m│\e[0m                  \e[3;2;36m└ "hd-music"\e[0m

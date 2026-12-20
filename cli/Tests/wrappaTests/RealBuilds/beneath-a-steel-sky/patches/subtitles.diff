@@ -1,0 +1,9 @@
+--- a/sky.dnr
++++ b/sky.dnr
+@@ -1,5 +1,5 @@
+ intro
+-subtitles = off
++subtitles = on
+ music = midi
+ width = 320
+ end

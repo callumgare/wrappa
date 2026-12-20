@@ -47,8 +47,8 @@
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":28,"ends":true,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":28,"outcome":"restored","duration":0}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":29,"ends":false,"unchanged":true}
-{"kind":"signal-triggered","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":29,"signal":"patched","data":{"patch":"widescreen"},"by":{"trigger":32},"replayed":true}
-{"kind":"signal-triggered","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":29,"signal":"announced","data":{"patch":"widescreen"},"by":{"on":29,"trigger":28},"replayed":true}
+{"kind":"signal-triggered","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":29,"signal":"patched","data":{"patch":"widescreen"},"by":{"trigger":32},"replayed":false}
+{"kind":"signal-triggered","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":29,"signal":"announced","data":{"patch":"widescreen"},"by":{"on":29,"trigger":28},"replayed":false}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.611+11:00","run":30,"ends":true,"unchanged":false,"handled-by":[],"cache-miss-reason":{"kind":"new"}}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.663+11:00","run":30,"outcome":"ran","duration":0.052,"handled-by":[]}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.663+11:00","run":31,"ends":true,"unchanged":false,"handled-by":[]}

@@ -77,7 +77,10 @@
           │          -i ../patches/${const.patch}.diff
           │                        └ "widescreen"
           │      TRIGGER patched --patch=${const.patch}
-          │                              └ "widescreen"
+          │        │                     └ "widescreen"
+          │        ├ patched signal triggered (patch = "widescreen")
+          │        ├ announced signal triggered (patch = "widescreen")
+          │        ╰─
           │      (Loop 4/4, patch = "hd-music")
      0.1s │      ADD patches/${const.patch}.diff Resources/patches/
           │                  └ "hd-music"

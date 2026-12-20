@@ -4,7 +4,7 @@ import Testing
 /// The sleeps, other than in this process, with the argument `tag`, read in-process from
 /// the kernel: no `pgrep` is run, so it's quick enough for a `defer`, and the argument is
 /// matched whole (the shell that started the sleep has it only inside its command).
-private func sleeps(tagged tag: String) -> [pid_t] {
+func sleeps(tagged tag: String) -> [pid_t] {
   let count = proc_listallpids(nil, 0)
   guard count > 0 else { return [] }
   // Room for processes started since it was counted.

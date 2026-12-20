@@ -73,13 +73,22 @@ import WrappaExtensionKit
   /// The table a stream draws: every row as written, in order, as `plain` writes it, or as
   /// `pretty`'s table holds it at the end.
   static func drawn(_ variant: Variant) throws -> String {
+    drawn(
+      try GoldenEventsTests.events("\(variant.scenario).events.jsonl"), variant.reporter,
+      variant.detail, variant.drawing)
+  }
+
+  /// The table `events` draw, as `drawn(_:)` gives it.
+  static func drawn(
+    _ events: [JSONValue], _ reporter: BuildTable.Reporter, _ detail: BuildTable.Detail,
+    _ drawing: TableDrawing
+  ) -> String {
     var table = BuildTable(
-      options: .init(
-        reporter: variant.reporter, detail: variant.detail, home: home, directory: directory))
+      options: .init(reporter: reporter, detail: detail, home: home, directory: directory))
     var lines: [String] = []
-    for event in try GoldenEventsTests.events("\(variant.scenario).events.jsonl") {
+    for event in events {
       table.apply(event)
-      lines += table.takeFinishedRows().map { $0.drawn(variant.drawing) }
+      lines += table.takeFinishedRows().map { $0.drawn(drawing) }
     }
     lines += table.problemLines
     return lines.joined(separator: "\n").replacingOccurrences(of: "\u{1B}", with: "\\e") + "\n"

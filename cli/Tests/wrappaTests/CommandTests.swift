@@ -53,10 +53,11 @@ func removeFolder(_ folder: URL) {
 
 /// Runs the built `wrappa` in a folder, its output read from files, with everything it
 /// keeps under `root`: a folder of the caller's, or one of its own, removed after; under
-/// `sandbox`, a `sandbox-exec` profile, when it's given.
+/// `sandbox`, a `sandbox-exec` profile, when it's given; sent `SIGINT` once its stderr so far
+/// meets `interruptWhen`, when that's given.
 func runWrappa(
   _ arguments: [String], in workingFolder: URL?, root: URL? = nil, sandbox: String? = nil,
-  environment: [String: String] = [:]
+  environment: [String: String] = [:], interruptWhen: (@Sendable (String) -> Bool)? = nil
 ) async throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
@@ -81,6 +82,18 @@ func runWrappa(
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
   try process.run()
+  if let interruptWhen {
+    let clock = ContinuousClock()
+    let started = clock.now
+    while process.isRunning, clock.now - started < .seconds(600) {
+      let sofar = String(decoding: (try? Data(contentsOf: errorFile)) ?? Data(), as: UTF8.self)
+      if interruptWhen(sofar) {
+        kill(process.processIdentifier, SIGINT)
+        break
+      }
+      try await Task.sleep(for: .milliseconds(50))
+    }
+  }
   guard let status = await waitForExit(process, timeout: .seconds(600)) else {
     kill(process.processIdentifier, SIGKILL)
     _ = await waitForExit(process, timeout: .seconds(10))

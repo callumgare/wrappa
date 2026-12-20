@@ -1627,11 +1627,16 @@ is [cli.md § "Progress"](cli.md#progress) and
 - **The plan carries what drawing needs**: each statement's display text
   (`fmt`'s layout, comments removed) and the spans its values go in, so no
   reader needs a formatter or the instructions' signatures.
-- **The drawing is tested by golden files**: hand-written event streams,
-  each a scenario (nothing changed, a step that fails, a cancelled build,
-  …), drawn at each detail level, plain and coloured, narrow and ASCII,
-  through `wrappa replay`'s code (below). Real builds replace the
-  hand-written streams once the builder sends them.
+- **The drawing is tested by golden files**: event streams, each a
+  scenario (nothing changed, a step that fails, a cancelled build, …),
+  drawn at each detail level, plain and coloured, narrow and ASCII,
+  through `wrappa replay`'s code (below). The scenarios a test can build
+  are built for real, from a copy of the example that builds with no
+  network (`cli/Tests/wrappaTests/RealBuilds/`), with a fixed clock: each
+  tells the story its hand-written stream does, and draws what its
+  checked-in copy (`real-<scenario>`) does. The hand-written streams stay
+  beside them, as the spec's own build of the example, with the downloads,
+  other volumes and other builds' locks a test doesn't make.
 
 ## Run keys
 

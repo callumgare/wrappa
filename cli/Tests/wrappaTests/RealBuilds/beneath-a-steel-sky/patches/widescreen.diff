@@ -1,0 +1,9 @@
+--- a/sky.dnr
++++ b/sky.dnr
+@@ -1,5 +1,5 @@
+ intro
+ subtitles = on
+ music = mt32
+-width = 320
++width = 427
+ end
