@@ -204,3 +204,31 @@ extension SourceLocation {
     ["file": .string(file), "line": .number(Double(line)), "column": .number(Double(column))]
   }
 }
+
+extension Wrappa {
+  /// `build-started`'s fields: the format, wrappa's version and revision, the file as
+  /// given, the target, the inputs given, the cache policy and the destination
+  /// (docs/swift-api.md § "The builder's events").
+  static func startedFields(_ request: BuildRequest) -> [String: JSONValue] {
+    var inputs: [String: JSONValue] = [:]
+    for (name, value) in request.inputs {
+      switch value {
+      case .text(let text): inputs[name] = .string(text)
+      case .value(let value): inputs[name] = value
+      case .hostRelativePath(let url): inputs[name] = .string(url.path(percentEncoded: false))
+      case .url(let url): inputs[name] = .string(url.absoluteString)
+      }
+    }
+    return [
+      "format": "wrappa-events/1",
+      "wrappa": ["version": .string(Wrappa.version), "revision": .string(BuilderRevision.value)],
+      "file": .string(request.file.path(percentEncoded: false)),
+      "target": request.target.map(JSONValue.string) ?? .null,
+      "inputs": .object(inputs),
+      "cache": request.cache == .all ? "all" : "off",
+      "out": request.destination.map {
+        .string(Installing.normalized($0.url).path(percentEncoded: false))
+      } ?? .null,
+    ]
+  }
+}

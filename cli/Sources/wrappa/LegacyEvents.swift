@@ -50,38 +50,9 @@ struct LegacyEvents {
         return (.warning, warning)
       }
     case .statementReached:
-      guard let id = event.run, let run = runs[id] else { return [] }
-      if run.isStage { return [(.stageStarted, ["stage": stageJSON(run.stage)])] }
-      if fields["ends"] == .bool(false) {
-        return [
-          (
-            .statementFinished,
-            [
-              "statement": statement(id, run, planned: true),
-              "result": run.result ?? .null, "outcome": "planned",
-            ]
-          )
-        ]
-      }
-      guard !run.hasBody else { return [] }
-      if run.isStep {
-        number += 1
-        let key = run.stage ?? ""
-        positions[key, default: 0] += 1
-        numbered[id] = (number, positions[key]!)
-      }
-      return [(.statementStarted, ["statement": statement(id, run, planned: false)])]
+      return reached(event)
     case .statementEnded:
-      guard let id = event.run, let run = runs[id] else { return [] }
-      let outcome = fields["outcome"]?.stringValue ?? "ran"
-      if run.isStage {
-        let shown = outcome == "ran" ? "built" : outcome
-        return [(.stageFinished, ["stage": stageJSON(run.stage), "outcome": .string(shown)])]
-      }
-      guard !run.hasBody else { return [] }
-      var ended = fields
-      ended["statement"] = statement(id, run, planned: false)
-      return [(.statementFinished, ended)]
+      return ended(event)
     case .output, .outputDropped:
       var changed = fields
       if let process = fields["process"] {
@@ -106,6 +77,48 @@ struct LegacyEvents {
     default:
       return [(event.kind, fields)]
     }
+  }
+
+  /// A run reached: a stage started, a statement worked out while planning finished, or a
+  /// statement started, a step numbered and positioned in its stage.
+  private mutating func reached(_ event: BuildEvent) -> [(BuildEvent.Kind, [String: JSONValue])] {
+    let fields = event.fields
+    guard let id = event.run, let run = runs[id] else { return [] }
+    if run.isStage { return [(.stageStarted, ["stage": stageJSON(run.stage)])] }
+    if fields["ends"] == .bool(false) {
+      return [
+        (
+          .statementFinished,
+          [
+            "statement": statement(id, run, planned: true),
+            "result": run.result ?? .null, "outcome": "planned",
+          ]
+        )
+      ]
+    }
+    guard !run.hasBody else { return [] }
+    if run.isStep {
+      number += 1
+      let key = run.stage ?? ""
+      positions[key, default: 0] += 1
+      numbered[id] = (number, positions[key]!)
+    }
+    return [(.statementStarted, ["statement": statement(id, run, planned: false)])]
+  }
+
+  /// A run ended: a stage or a statement finished.
+  private func ended(_ event: BuildEvent) -> [(BuildEvent.Kind, [String: JSONValue])] {
+    let fields = event.fields
+    guard let id = event.run, let run = runs[id] else { return [] }
+    let outcome = fields["outcome"]?.stringValue ?? "ran"
+    if run.isStage {
+      let shown = outcome == "ran" ? "built" : outcome
+      return [(.stageFinished, ["stage": stageJSON(run.stage), "outcome": .string(shown)])]
+    }
+    guard !run.hasBody else { return [] }
+    var ended = fields
+    ended["statement"] = statement(id, run, planned: false)
+    return [(.statementFinished, ended)]
   }
 
   private func stageJSON(_ stage: String?) -> JSONValue {
