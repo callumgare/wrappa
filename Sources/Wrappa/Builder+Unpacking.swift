@@ -215,7 +215,10 @@ extension Builder {
         guard let fetched = built.keys.fetched[source] else { return planned }
         archive = fetched.file
       } else {
-        let downloader = makeDownloader(access: try stepAccess(), at: step.at)
+        // docs/swift-api.md § "Every run is in the plan" - an unpacker chosen while building
+        // is part of its step, its archive's download the step's.
+        let downloader = makeDownloader(
+          access: try stepAccess(), at: step.at, run: step.run, held: nil)
         let mirrors = planned.options.filter { $0.name == "mirror" }.compactMap(
           \.value?
             .stringValue)

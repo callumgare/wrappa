@@ -1,9 +1,10 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 2
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 2
   },
   "message-contains": [
     "exited with status 3"

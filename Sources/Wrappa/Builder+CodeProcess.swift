@@ -17,7 +17,7 @@ extension Builder {
     defer { container.release() }
     let process = RunnerProcess(
       stopInput: nil, stopLimit: wrappa.handlers.limits.stop, container: container,
-      askStop: { _, _ in }, onWarning: warning(at: place.execute.step.at))
+      askStop: { _, _ in }, onWarning: warning(at: place.execute.step.at, run: place.execute.step.run))
     let (folder, outputFiles) = try processOutput(place)
     defer { try? FileManager.default.removeItem(at: folder) }
     let signals = await place.context.signals
@@ -48,7 +48,7 @@ extension Builder {
     let left = failure != nil ? await container.stop() : await container.settle()
     container.seal()
     if !left.isEmpty {
-      warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
+      warning(at: place.execute.step.at, run: place.execute.step.run)(Container.leftMessage(left, of: "the step"))
     }
     if let failure { throw failure }
   }

@@ -1,10 +1,13 @@
 {
   "code": "step-failed",
   "statement": {
-    "keyword": "RUN",
-    "at": {
-      "line": 4
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 4
+  },
+  "message": {
+    "$matches": "\\bRUN\\b"
   },
   "message-contains": [
     "Resources/other, which isn't a path its writes name"

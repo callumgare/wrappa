@@ -1,1 +1,15 @@
-{"code": "step-failed", "statement": {"keyword": "ADD", "at": {"line": 5}}, "message-contains": ["app.wap:1"]}
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 5
+  },
+  "message": {
+    "$matches": "\\bADD\\b"
+  },
+  "message-contains": [
+    "app.wap:1"
+  ]
+}

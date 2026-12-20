@@ -1,4 +1,6 @@
 import Foundation
+import WrappaExtensionKit
+import WrappaSyntax
 import WrappaRuntime
 
 /// A failure (docs/swift-api.md § "Failing").
@@ -9,9 +11,16 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var summary: String
   /// For `problems`: each problem, with its location.
   public var problems: [Problem]
-  /// For `step-failed`: the statement (a step, or a `MOUNT`), its exit code and the last
-  /// lines of its output.
-  public var statement: BuildEvent.Statement?
+  /// The id of the check it has, when it has one (docs/check-ids.md); most step failures
+  /// have none.
+  public var check: String?
+  /// Where it happened, for a failure that happened somewhere: the run's id in the plan's
+  /// run order (docs/swift-api.md § "Failing").
+  public var run: Int?
+  /// Where it happened: the id of the run's statement in the plan.
+  public var statement: Int?
+  /// Where it happened: where its statement is written.
+  public var at: SourceLocation?
   /// For `step-failed`: the step's exit status, when it ran a program that exited.
   public var exitCode: Int32?
   /// For `step-failed`: the last lines the step wrote.
@@ -47,21 +56,22 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     }
   }
 
-  /// One about a step the builder ran.
+  /// One about a step the builder ran, placed where it is.
   init(
     code: Code, summary: String, step: BuildStep?, exitCode: Int32? = nil,
     lastLines: [String] = [], path: String? = nil, failures: [DownloadFailure] = [],
     lock: LockWaited? = nil
   ) {
     self.init(
-      code: code, summary: summary, statement: step?.statement, exitCode: exitCode,
+      code: code, summary: summary, exitCode: exitCode,
       lastLines: lastLines, path: path, failures: failures, lock: lock)
+    place(step?.place)
   }
 
   /// A failure, from its code, its summary and whichever of the other fields its code has.
   public init(
-    code: Code, summary: String, problems: [Problem] = [],
-    statement: BuildEvent.Statement? = nil,
+    code: Code, summary: String, problems: [Problem] = [], check: String? = nil,
+    run: Int? = nil, statement: Int? = nil, at: SourceLocation? = nil,
     exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil,
     failures: [DownloadFailure] = [], lock: LockWaited? = nil
   ) {
@@ -69,11 +79,22 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     self.code = code
     self.summary = summary
     self.problems = problems
+    self.check = check
+    self.run = run
     self.statement = statement
+    self.at = at
     self.exitCode = exitCode
     self.lastLines = lastLines
     self.path = path
     self.failures = failures
+  }
+
+  /// Places it where it happened, when that's somewhere.
+  mutating func place(_ place: ErrorPlace?) {
+    guard let place else { return }
+    run = place.run
+    statement = place.statement
+    at = place.at
   }
 
   /// The summary as a handler may be told it.
@@ -155,5 +176,48 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     WrappaError(
       code: .problems,
       summary: problems.map(\.description).joined(separator: "\n"), problems: problems)
+  }
+}
+
+/// Where a failure happened: its run, its statement, and where that's written
+/// (docs/swift-api.md § "An error").
+struct ErrorPlace: Sendable, Hashable {
+  var run: Int?
+  var statement: Int?
+  var at: SourceLocation?
+}
+
+extension WrappaError {
+  /// The error as the builder's events carry it, `error`: its code, check and message,
+  /// where it happened, and what else it knows (docs/swift-api.md § "An error"). A field
+  /// that doesn't apply is absent.
+  public var json: JSONValue {
+    var json: [String: JSONValue] = ["code": .string(code.rawValue), "message": .string(summary)]
+    if let check { json["check"] = .string(check) }
+    if let run { json["run"] = .number(Double(run)) }
+    if let statement { json["statement"] = .number(Double(statement)) }
+    if let at { json["at"] = at.eventJSON }
+    if !problems.isEmpty {
+      json["problems"] = .array(
+        problems.map { problem in
+          var json: [String: JSONValue] = [
+            "check": .string(problem.check), "severity": "error",
+            "message": .string(problem.message),
+          ]
+          if let location = problem.location { json["at"] = location.eventJSON }
+          return .object(json)
+        })
+    }
+    if !failures.isEmpty {
+      json["failures"] = .array(
+        failures.map { ["url": .string($0.url), "reason": .string($0.reason)] })
+    }
+    if let exitCode { json["exit-code"] = .number(Double(exitCode)) }
+    if !lastLines.isEmpty { json["last-lines"] = .array(lastLines.map(JSONValue.string)) }
+    if let lock {
+      json["lock"] = Builder.lockJSON(lock.lock, stores: lock.stores)
+      if let holder = lock.holder { json["holder"] = Builder.holderJSON(holder) }
+    }
+    return .object(json)
   }
 }

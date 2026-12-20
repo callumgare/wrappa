@@ -1,9 +1,10 @@
 {
   "code": "step-failed",
   "statement": {
-    "at": {
-      "line": 7
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 7
   },
   "message-contains": [
     "the installer failed"

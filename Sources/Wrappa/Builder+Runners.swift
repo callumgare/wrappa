@@ -111,7 +111,7 @@ extension Builder {
     let left = await container.settle()
     container.seal()
     if !left.isEmpty {
-      warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
+      warning(at: place.execute.step.at, run: place.execute.step.run)(Container.leftMessage(left, of: "the step"))
     }
   }
 
@@ -142,7 +142,7 @@ extension Builder {
     defer { container.release() }
     let runner = RunnerProcess(
       stopInput: nil, stopLimit: wrappa.handlers.limits.stop, container: container,
-      askStop: { _, _ in }, onWarning: warning(at: place.execute.step.at))
+      askStop: { _, _ in }, onWarning: warning(at: place.execute.step.at, run: place.execute.step.run))
     let (folder, outputFiles) = try processOutput(place)
     defer { try? FileManager.default.removeItem(at: folder) }
     let signals = await place.context.signals
@@ -189,7 +189,7 @@ extension Builder {
       ? await container.stop() : await container.settle()
     container.seal()
     if !left.isEmpty {
-      warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
+      warning(at: place.execute.step.at, run: place.execute.step.run)(Container.leftMessage(left, of: "the step"))
     }
     switch endedBy.get() {
     case .done?: break
@@ -217,7 +217,7 @@ extension Builder {
     guard let implementation = node.handler?.implementation else {
       throw ExecuteFailed("its command runner \(handling.by)'s handler wasn't read")
     }
-    let onWarning = warning(at: place.execute.step.at)
+    let onWarning = warning(at: place.execute.step.at, run: place.execute.step.run)
     let stop = RunnerStop(
       implementation: implementation, tree: place.execute.contents, temporary: temporary,
       containment: folder, helloTimeLimit: wrappa.handlers.limits.hello,
@@ -277,7 +277,7 @@ extension Builder {
     let started = StartedProcess(
       name: planned.asName, stage: place.execute.stage, runner: runner,
       origin: Self.origin(planned.at, via: planned.via),
-      onWarning: warning(at: place.execute.step.at),
+      onWarning: warning(at: place.execute.step.at, run: place.execute.step.run),
       onEnd: { await signals?.processEnded(monitored) })
     await session.processes.add(started)
     let table = session.processes
@@ -374,16 +374,11 @@ extension Builder {
   private func stepOutput(_ step: BuildStep, lines: LastLines)
     -> @Sendable (WrappaExecutor.OutputStream, String) -> Void
   {
-    let (onEvent, buildID) = (self.onEvent, self.buildID)
+    let events = self.events
     return { stream, line in
       lines.append(line)
-      onEvent(
-        BuildEvent(
-          kind: .output, build: buildID, time: Date(),
-          fields: [
-            "source": ["statement": step.json], "stream": .string(stream.rawValue),
-            "line": .string(line),
-          ]))
+      events.send(
+        .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
     }
   }
 

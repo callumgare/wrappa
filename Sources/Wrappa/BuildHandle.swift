@@ -56,7 +56,7 @@ public struct BuildEvents: AsyncSequence, Sendable {
     of signal: String, as type: Data.Type = Data.self
   ) -> AsyncThrowingCompactMapSequence<BuildEvents, Data> {
     compactMap { event in
-      guard event.kind == .trigger, event.signal == signal, let data = event.data else {
+      guard event.kind == .signalTriggered, event.signal == signal, let data = event.data else {
         return nil
       }
       return try JSONDecoder().decode(Data.self, from: Foundation.Data(data.jsonText.utf8))
@@ -109,8 +109,11 @@ final class EventBuffer: @unchecked Sendable {
   /// place, one for each source, kept where the first line it counts was.
   private func dropOldestOutput() {
     guard let place = outputs.popFirst(), let line = events[place].flatMap({ $0 }) else { return }
-    let source = line.fields["source"] ?? .null
-    if let marker = dropped[source], var counted = events[marker].flatMap({ $0 }) {
+    // docs/swift-api.md § "The builder's events" - output-dropped counts a run's, or a
+    // started process's, lines.
+    var source: [String: JSONValue] = ["run": line.fields["run"] ?? .null]
+    if let process = line.fields["process"] { source["process"] = process }
+    if let marker = dropped[.object(source)], var counted = events[marker].flatMap({ $0 }) {
       let count = counted.fields["count"]?.intValue ?? 0
       counted.fields["count"] = .number(Double(count + 1))
       events[marker] = counted
@@ -118,8 +121,8 @@ final class EventBuffer: @unchecked Sendable {
     } else {
       events[place] = BuildEvent(
         kind: .outputDropped, build: line.build, time: line.time,
-        fields: ["source": source, "count": 1])
-      dropped[source] = place
+        fields: source.merging(["count": 1]) { $1 })
+      dropped[.object(source)] = place
     }
   }
 
@@ -131,10 +134,10 @@ final class EventBuffer: @unchecked Sendable {
           guard let event = entry else { continue }
           if event.kind == .output {
             _ = outputs.popFirst()
-          } else if event.kind == .outputDropped,
-            let source = event.fields["source"], dropped[source] == place
-          {
-            dropped[source] = nil
+          } else if event.kind == .outputDropped {
+            var source = event.fields
+            source["count"] = nil
+            if dropped[.object(source)] == place { dropped[.object(source)] = nil }
           }
           return .some(event)
         }

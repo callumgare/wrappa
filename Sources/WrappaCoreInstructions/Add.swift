@@ -99,10 +99,13 @@ public struct Add: WrappaInstruction {
           throw core.problem(
             "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
         }
-        guard
-          let unpacked = try await unpacked(
-            from, levels: levels, core: core, temporary: temporary)
-        else { return }
+        let unpacking = Date()
+        let unpacked = try await unpacked(
+          from, levels: levels, core: core, temporary: temporary)
+        // docs/swift-api.md § "The builder's events" - a download's report says how long
+        // unpacking it took.
+        if download { await core.unpacked(seconds: Date().timeIntervalSince(unpacking)) }
+        guard let unpacked else { return }
         from = unpacked
       }
       try FileCopy.add(from, to: destination, in: contents, mode: mode)

@@ -42,7 +42,7 @@ import WrappaTestSupport
 
     let build = wrappa.startBuild(request)
     var heard = false
-    for try await event in build.events where event.kind == .trigger {
+    for try await event in build.events where event.kind == .signalTriggered {
       // The handler is at work, and waits for nothing but its end.
       if event.signal == "working" {
         heard = true

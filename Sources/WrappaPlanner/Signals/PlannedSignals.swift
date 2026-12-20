@@ -48,6 +48,12 @@ public struct PlannedTrigger: Sendable, Hashable {
   public var via: [String] = []
   /// The signal's declaration.
   package var key: String
+  /// For one an `ON` triggers on hearing another, where the `ON` is written
+  /// (docs/swift-api.md § "Triggers" - by).
+  package var on: SourceLocation?
+  /// The run it happens in: the `TRIGGER`'s, or, for one an `ON` makes, the run of what
+  /// the `ON` heard (docs/swift-api.md § "Triggers" - run).
+  package var run: Int?
 
   var json: JSONValue {
     var at = at.json.objectValue ?? [:]

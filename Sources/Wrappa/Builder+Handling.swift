@@ -263,19 +263,14 @@ extension Builder {
       },
       fetch: Self.fetcher(access: access, context: context),
       trigger: { _, _ in })
-    let (step, onEvent, buildID, lines) = (place.execute.step, onEvent, buildID, place.lines)
+    let (step, events, lines) = (place.execute.step, events, place.lines)
     return try await ExecuteWork.run(
       implementation, request: request, sandbox: sandbox, environment: environment,
       responder: responder,
       output: { stream, line in
         lines.append(line)
-        onEvent(
-          BuildEvent(
-            kind: .output, build: buildID, time: Date(),
-            fields: [
-              "source": ["statement": step.json], "stream": .string(stream.rawValue),
-              "line": .string(line),
-            ]))
+        events.send(
+          .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
       }, helloTimeLimit: wrappa.handlers.limits.hello)
   }
 
@@ -288,14 +283,4 @@ extension Builder {
     return access
   }
 
-  /// A step's warnings, as the builder's `warning` events at its line.
-  func warning(at location: SourceLocation) -> @Sendable (String) -> Void {
-    let (onEvent, buildID) = (self.onEvent, self.buildID)
-    return { message in
-      onEvent(
-        BuildEvent(
-          kind: .warning, build: buildID, time: Date(),
-          fields: BuildEvent.warningFields(message, at: location)))
-    }
-  }
 }

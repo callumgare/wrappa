@@ -160,17 +160,71 @@ public final class Wrappa: Sendable {
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> StagedApp {
-    let plan = try await planWithoutKeys(request)
+    try await build(request, onEvent: onEvent, onStepStarted: {})
+  }
+
+  /// A build, told too when it starts a step.
+  func build(
+    _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void,
+    onStepStarted: @escaping @Sendable () -> Void
+  ) async throws -> StagedApp {
+    let outputEvents = request.outputEvents
+    let events = EventSink(buildID: UUID().uuidString.lowercased()) { event in
+      if outputEvents || event.kind != .output { onEvent(event) }
+    }
+    events.onStepStarted = onStepStarted
+    let started = Date()
+    // docs/swift-api.md § "The builder's events" - build-started comes first, before
+    // planning.
+    events.send(.buildStarted, Self.startedFields(request))
+    let plan: Plan
+    do {
+      plan = try await planWithoutKeys(request)
+    } catch {
+      // docs/swift-api.md § "An error" - a planning failure has no plan: build-finished
+      // follows build-started at once.
+      let mapped = WrappaError.mapped(error, on: configuration.cachesFolder)
+      let cancelled = mapped is CancellationError
+      var fields: [String: JSONValue] = [
+        "outcome": cancelled ? "cancelled" : "failed",
+        "duration": .number(Date().timeIntervalSince(started)),
+        "steps": RunCursor.Steps().json,
+      ]
+      if !cancelled { fields["error"] = Builder.errorJSON(mapped) }
+      events.send(.buildFinished, fields)
+      throw mapped
+    }
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.
     defer { if request.cache == .all { pruneInBackground() } }
-    let outputEvents = request.outputEvents
-    let builder = Builder(
-      wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
-      onEvent: { event in
-        if outputEvents || event.kind != .output { onEvent(event) }
-      })
-    return try await builder.run()
+    let builder = Builder(wrappa: self, request: request, plan: plan, events: events)
+    return try await builder.run(started: started)
+  }
+
+  /// `build-started`'s fields: the format, wrappa's version and revision, the file as
+  /// given, the target, the inputs given, the cache policy and the destination
+  /// (docs/swift-api.md § "The builder's events").
+  static func startedFields(_ request: BuildRequest) -> [String: JSONValue] {
+    var inputs: [String: JSONValue] = [:]
+    for (name, value) in request.inputs {
+      switch value {
+      case .text(let text): inputs[name] = .string(text)
+      case .value(let value): inputs[name] = value
+      case .hostRelativePath(let url): inputs[name] = .string(url.path(percentEncoded: false))
+      case .url(let url): inputs[name] = .string(url.absoluteString)
+      }
+    }
+    return [
+      "format": "wrappa-events/1",
+      "wrappa": ["version": .string(Wrappa.version), "revision": .string(BuilderRevision.value)],
+      "file": .string(request.file.path(percentEncoded: false)),
+      "target": request.target.map(JSONValue.string) ?? .null,
+      "inputs": .object(inputs),
+      "cache": request.cache == .all ? "all" : "off",
+      "out": request.destination.map {
+        .string(Installing.normalized($0.url).path(percentEncoded: false))
+      } ?? .null,
+    ]
   }
 
   /// `wrappa build` for a build that outlives the task that started it: its events, read
@@ -181,10 +235,8 @@ public final class Wrappa: Sendable {
     let started = StartedFlag()
     let task = Task {
       defer { buffer.finish() }
-      return try await self.build(request) { event in
-        if event.kind == .statementStarted, event.statement?.isStep == true { started.set() }
-        buffer.append(event)
-      }
+      return try await self.build(
+        request, onEvent: { buffer.append($0) }, onStepStarted: { started.set() })
     }
     return BuildHandle(task: task, events: BuildEvents(buffer: buffer), started: started)
   }

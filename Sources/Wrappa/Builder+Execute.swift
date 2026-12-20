@@ -48,14 +48,13 @@ extension Builder {
           Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, at: place)
       },
       fetch: Self.fetcher(access: access, context: context),
-      trigger: { signal, data in
+      trigger: { [useRun = step.run.flatMap { plan.run($0)?.parent } ?? step.run] signal, data in
         guard let key = keys[signal] else { return }
-        await bus?.codeTriggered(key, data)
+        await bus?.codeTriggered(key, data, use: useRun, run: step.run)
       })
     if let hooks = runner?.hooks { await responder.hook(hooks) }
     if let setAside = typeMount?.setAside { await responder.allowSetAside(setAside) }
-    let onEvent = self.onEvent
-    let buildID = self.buildID
+    let events = self.events
     // docs/extensions/executable-handlers.md § "As a process" - its standard output and
     // standard error are the process's stdout and stderr, and so its output.
     let outputFiles = runner?.outputFiles
@@ -80,13 +79,8 @@ extension Builder {
         output: { stream, line in
           lines.append(line)
           outputFiles?.write(stream, line)
-          onEvent(
-            BuildEvent(
-              kind: .output, build: buildID, time: Date(),
-              fields: [
-                "source": ["statement": step.json], "stream": .string(stream.rawValue),
-                "line": .string(line),
-              ]))
+          events.send(
+            .output, BuildEvent.outputFields(run: step.run, stream: stream.rawValue, line: line))
         }, helloTimeLimit: wrappa.handlers.limits.hello,
         sparing: sparing)
     } catch {

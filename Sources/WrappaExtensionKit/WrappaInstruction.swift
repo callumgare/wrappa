@@ -226,6 +226,9 @@ package protocol CoreStepContext: StepContext {
   func unpackWithHandler(
     _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
   ) async throws -> UnpackedByHandler?
+  /// How long unpacking what `ADD` downloaded took, in seconds, for its download's report
+  /// (docs/swift-api.md § "The builder's events" - download-finished's unpacked).
+  func unpacked(seconds: Double) async
 }
 
 extension CoreStepContext {
@@ -247,6 +250,9 @@ extension CoreStepContext {
   package func unpackWithHandler(
     _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
   ) async throws -> UnpackedByHandler? { nil }
+
+  /// How long unpacking took: nothing to report it to.
+  package func unpacked(seconds: Double) async {}
 }
 
 /// What a registered unpacker did with a level.

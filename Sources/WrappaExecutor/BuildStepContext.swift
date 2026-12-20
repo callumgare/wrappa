@@ -24,6 +24,11 @@ package actor BuildStepContext: CoreStepContext {
   /// A folder of the step's that it can't reach, for what finds its processes.
   package let containment: URL
   private let onOutput: @Sendable (OutputStream, String) -> Void
+  /// What a process it starts reports: its lines, and its end; nil to hand its lines to
+  /// the session alone.
+  private let startedEvents: StartedProcessEvents?
+  /// Told how long an `ADD`'s unpacking took, for its download's report.
+  private let onUnpacked: @Sendable (Double) -> Void
   /// Hands on a warning about the step: what its processes left that couldn't be ended.
   private let onWarning: @Sendable (String) -> Void
   private var network = false
@@ -76,6 +81,10 @@ package actor BuildStepContext: CoreStepContext {
     return try await unpack(archive, level, path, mount)
   }
 
+  package func unpacked(seconds: Double) async {
+    onUnpacked(seconds)
+  }
+
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
@@ -83,8 +92,11 @@ package actor BuildStepContext: CoreStepContext {
     folder: URL? = nil, stageSources: [String: String] = [:],
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
+    started: StartedProcessEvents? = nil, onUnpacked: @escaping @Sendable (Double) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
+    self.startedEvents = started
+    self.onUnpacked = onUnpacked
     self.mounts = mounts
     self.signals = signals
     self.prefetched = prefetched
@@ -281,13 +293,18 @@ package actor BuildStepContext: CoreStepContext {
     let files = try ProcessOutputFiles(folder: folder)
     let name = place.asName
     let onProcessOutput = session.onProcessOutput
+    let startedEvents = self.startedEvents
     let process = try SpawnedProcess.spawn(
       "/usr/bin/sandbox-exec",
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
       environment: environment, workingDirectory: contents, suspended: signals != nil
     ) { stream, line in
       files.write(stream, line)
-      onProcessOutput(name, stream, line)
+      if let startedEvents {
+        startedEvents.output(stream, line)
+      } else {
+        onProcessOutput(name, stream, line)
+      }
     }
     // docs/wrapp/processes-and-mounts.md § "What ends them" - a store a mount links to
     // stays locked until the process, which can write it, ends, even once it's unmounted.
@@ -305,7 +322,7 @@ package actor BuildStepContext: CoreStepContext {
         // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
         // read a last time, and what it armed is disarmed.
         await signals?.processEnded(monitored)
-      })
+      }, onEnded: { startedEvents?.ended($0) })
     await session.processes.add(started)
     guard let signals else { return }
     // docs/wrapp/states-and-signals.md § "Arming a signal" - what it arms is armed

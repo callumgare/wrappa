@@ -1,1 +1,13 @@
-{"code": "step-failed", "statement": {"keyword": "RUN", "at": {"line": 8}}, "message-contains": "doesn't match its checksum"}
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 8
+  },
+  "message": {
+    "$matches": "\\bRUN\\b"
+  },
+  "message-contains": "doesn't match its checksum"
+}

@@ -18,7 +18,8 @@ extension Planning {
       .statement(
         .planned(
           keyword: node.syntax.keyword.uppercased(), written: writtenLine(node),
-          at: node.syntax.location, via: expansion.via, decided: decided)))
+          at: node.syntax.location, via: expansion.via, decided: decided,
+          run: recordsRuns ? recorder.reachedRun : nil)))
     return signals.pending.count - 1
   }
 
@@ -47,10 +48,17 @@ extension Planning {
       noteResult(at: noted, value, written: nil)
       // docs/building/planning.md § "The run order" - a PARAM runs where it's given its
       // value, with that value as its result.
+      let run: Int?
       if case .value(let known)? = value {
-        recordRun(at: param.syntax.location, result: known)
+        run = recordRun(at: param.syntax.location, result: known)
       } else {
-        recordRun(at: param.syntax.location, result: nil)
+        run = recordRun(at: param.syntax.location, result: nil)
+      }
+      // The builder reaches its run where it's noted (docs/swift-api.md § "Runs reached
+      // and ended").
+      if let noted, case .statement(var statement) = signals.pending[noted] {
+        statement.run = run
+        signals.pending[noted] = .statement(statement)
       }
     }
   }

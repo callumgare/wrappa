@@ -317,7 +317,7 @@ private func makeApp(at app: URL, id: String) throws {
     defer { FixtureTree.remove(folder) }
     let build = wrappa.startBuild(request)
     for try await event in build.events
-    where event.kind == .statementStarted && event.statement?.isStep == true {
+    where event.kind == .statementReached && event.fields["ends"] == true {
       build.cancel()
     }
     await #expect(throws: CancellationError.self) { try await build.result }

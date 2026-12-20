@@ -84,14 +84,14 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     for try await event in build.events { kinds.append(event.kind.rawValue) }
     _ = try await build.result
     #expect(!kinds.contains("output"))
-    #expect(kinds.contains("statement-finished"))
+    #expect(kinds.contains("statement-ended"))
     _ = wrappa
   }
 
   /// @see docs/swift-api.md § "Building" - `build.cancel()` is the only way to cancel a
   /// started build, which throws `CancellationError`
-  /// @see docs/swift-api.md § "The builder's events" - stage-finished's
-  /// outcome is cancelled
+  /// @see docs/swift-api.md § "Every start has its finish" - a cancelled build ends each
+  /// block still open, cancelled
   @Test func cancellingEndsTheBuild() async throws {
     let (wrappa, request, folder) = try building(
       """
@@ -102,15 +102,15 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     defer { try? FileManager.default.removeItem(at: folder) }
     let build = wrappa.startBuild(request)
     var outcome: JSONValue?
-    var stageOutcome: JSONValue?
+    var stepOutcome: JSONValue?
     for try await event in build.events {
-      if event.kind == .statementStarted, event.statement?.isStep == true { build.cancel() }
+      if event.kind == .statementReached, event.fields["ends"] == true { build.cancel() }
       if event.kind == .buildFinished { outcome = event.fields["outcome"] }
-      if event.kind == .stageFinished { stageOutcome = event.fields["outcome"] }
+      if event.kind == .statementEnded { stepOutcome = event.fields["outcome"] }
     }
     await #expect(throws: CancellationError.self) { try await build.result }
     #expect(outcome == "cancelled")
-    #expect(stageOutcome == "cancelled")
+    #expect(stepOutcome == "cancelled")
     #expect(build.startedFirstStep)
   }
 }
@@ -122,8 +122,8 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     BuildEvent(kind: kind, build: "b", time: Date(), fields: fields)
   }
 
-  private func output(_ line: String, from source: JSONValue = ["process": "p"]) -> BuildEvent {
-    event(.output, ["source": source, "stream": "stdout", "line": .string(line)])
+  private func output(_ line: String, from process: String = "p") -> BuildEvent {
+    event(.output, ["run": 1, "process": .string(process), "stream": "stdout", "line": .string(line)])
   }
 
   private func drain(_ buffer: EventBuffer) async -> [BuildEvent] {
@@ -144,20 +144,21 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
         .buildStarted, .outputDropped, .output, .output, .output, .buildFinished,
       ])
     #expect(events[1].fields["count"] == 2)
-    #expect(events[1].fields["source"] == ["process": "p"])
+    #expect(events[1].fields["run"] == 1)
+    #expect(events[1].fields["process"] == "p")
     #expect(events[2...4].map { $0.fields["line"] } == ["line 3", "line 4", "line 5"])
   }
 
   @Test func eachSourceHasItsOwnCount() async {
     let buffer = EventBuffer(limit: 2)
-    buffer.append(output("a1", from: ["process": "a"]))
-    buffer.append(output("b1", from: ["process": "b"]))
-    buffer.append(output("a2", from: ["process": "a"]))
-    buffer.append(output("b2", from: ["process": "b"]))
+    buffer.append(output("a1", from: "a"))
+    buffer.append(output("b1", from: "b"))
+    buffer.append(output("a2", from: "a"))
+    buffer.append(output("b2", from: "b"))
     let events = await drain(buffer)
     #expect(events.map(\.kind) == [.outputDropped, .outputDropped, .output, .output])
-    #expect(events[0].fields["source"] == ["process": "a"])
-    #expect(events[1].fields["source"] == ["process": "b"])
+    #expect(events[0].fields["process"] == "a")
+    #expect(events[1].fields["process"] == "b")
   }
 
   /// Once its `output-dropped` event has been read, a source's next dropped line has one
@@ -177,20 +178,20 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 
   @Test func manyLinesOverTheLimitAreCountedInOneEvent() async {
     let buffer = EventBuffer(limit: 100)
-    buffer.append(event(.statementStarted))
+    buffer.append(event(.statementReached))
     for index in 1...200_000 { buffer.append(output("line \(index)")) }
-    buffer.append(event(.statementFinished))
+    buffer.append(event(.statementEnded))
     let events = await drain(buffer)
     #expect(events.count == 103)
     #expect(events[1].kind == .outputDropped)
     #expect(events[1].fields["count"] == 199_900)
     #expect(events[2].fields["line"] == "line 199901")
-    #expect(events.last?.kind == .statementFinished)
+    #expect(events.last?.kind == .statementEnded)
   }
 
   @Test func otherEventsAreNeverDropped() async {
     let buffer = EventBuffer(limit: 1)
-    for index in 1...20 { buffer.append(event(.statementStarted, ["n": .number(Double(index))])) }
+    for index in 1...20 { buffer.append(event(.statementReached, ["n": .number(Double(index))])) }
     let events = await drain(buffer)
     #expect(events.count == 20)
   }

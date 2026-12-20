@@ -1,10 +1,13 @@
 {
   "code": "step-failed",
   "statement": {
-    "keyword": "ROSETTA::REQUIRE",
-    "at": {
-      "line": 3
-    }
+    "$not": null
+  },
+  "at": {
+    "line": 3
+  },
+  "message": {
+    "$matches": "\\bROSETTA::REQUIRE\\b"
   },
   "message-contains": [
     "softwareupdate --install-rosetta --agree-to-license"

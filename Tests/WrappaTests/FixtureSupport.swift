@@ -6,34 +6,15 @@ import WrappaTestSupport
 
 @_spi(Testing) @testable import Wrappa
 
-/// A failure as fixtures' `error.json` states it.
+/// A failure as fixtures' `error.json` states it: the error's JSON, as the builder's
+/// events carry it (docs/swift-api.md § "An error").
 func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
-  guard let error = error as? WrappaError else {
+  guard let error = error as? WrappaError,
+    let json = try? testJSON(error.json)
+  else {
     return .object(["code": .string("not-a-wrappa-error"), "message": .string("\(error)")])
   }
-  var statement: WrappaTestSupport.JSONValue = .null
-  if let failed = error.statement, let json = try? testJSON(failed.json) { statement = json }
-  return .object([
-    "code": .string(error.code.rawValue),
-    // The statement that failed, for a build: its keyword and its line.
-    "statement": statement,
-    "failures": .array(
-      error.failures.map { .object(["url": .string($0.url), "reason": .string($0.reason)]) }),
-    "problems": .array(
-      error.problems.map { problem in
-        var at: [String: WrappaTestSupport.JSONValue] = [:]
-        if let location = problem.location {
-          at = [
-            "file": .string(location.file), "line": .number(Double(location.line)),
-            "column": .number(Double(location.column)),
-          ]
-        }
-        return .object([
-          "check": .string(problem.check), "message": .string(problem.message),
-          "at": .object(at),
-        ])
-      }),
-  ])
+  return json
 }
 
 /// An error as `error.json` describes it: a subset of `errorJSON`, and with
@@ -165,5 +146,46 @@ final class Canceller: @unchecked Sendable {
     }) {
       task.cancel()
     }
+  }
+}
+
+/// Each run's statement's line and keyword, by run, from a build's `build-planned` plan
+/// (docs/swift-api.md § "The builder's events" - a reader looks a run and its statement up
+/// in the plan).
+func plannedRuns(_ events: [BuildEvent]) -> [Int: (line: Int, keyword: String)] {
+  guard let plan = events.first(where: { $0.kind == .buildPlanned })?.fields["plan"],
+    case .array(let statements)? = plan["statements"],
+    case .array(let order)? = plan["run-order"]
+  else { return [:] }
+  var byID: [Int: (line: Int, keyword: String)] = [:]
+  for statement in statements {
+    guard let id = statement["id"]?.intValue,
+      let line = statement["content"]?.arrayValue?.first?["at"]?["line"]?.intValue
+    else { continue }
+    let keyword =
+      statement["instruction"]?.stringValue ?? statement["instruction"]?["keyword"]?.stringValue
+      ?? ""
+    byID[id] = (line, keyword)
+  }
+  var runs: [Int: (line: Int, keyword: String)] = [:]
+  for run in order {
+    guard let id = run["run"]?.intValue, let statement = run["statement"]?.intValue,
+      let found = byID[statement]
+    else { continue }
+    runs[id] = found
+  }
+  return runs
+}
+
+/// The steps' `statement-ended` outcomes, by their line, the counted steps only.
+func stepOutcomes(_ events: [BuildEvent]) -> [(line: Int, outcome: String)] {
+  let runs = plannedRuns(events)
+  return events.compactMap { event in
+    guard event.kind == .statementEnded, let run = event.run, let found = runs[run],
+      !["STAGE", "IF", "FOR", "LAYER-HINT", "USE", "MOUNT", "UNMOUNT", "START", "STOP", "WAIT"]
+        .contains(found.keyword),
+      let outcome = event.fields["outcome"]?.stringValue
+    else { return nil }
+    return (found.line, outcome)
   }
 }

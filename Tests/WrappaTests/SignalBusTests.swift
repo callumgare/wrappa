@@ -59,19 +59,20 @@ extension SignalBus {
     defer { try? FileManager.default.removeItem(at: folder) }
     let plan = try await wrappa.plan(request)
     let signal = try #require(plan.signals.first { $0.name == "broken" })
-    let bus = SignalBus(plan: plan, interval: 60, report: { _, _ in }, warn: { _, _ in })
+    let bus = SignalBus(plan: plan, interval: 60, report: { _, _, _ in }, warn: { _, _ in })
     let ended = Locked(false)
     let process = MonitoredProcess(
       name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
     let step = BuildStep(
       number: 1, stage: nil, position: 1, of: 1, keyword: "START",
-      at: SourceLocation(file: "app.wap", line: 6, column: 1), written: "START server")
+      at: SourceLocation(file: "app.wap", line: 6, column: 1))
     await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
     await bus.add(
       BuildWatcher(
         key: signal.key, owner: .once(UUID()), probe: EndsAfterFirstRead(ended: ended),
-        endsWith: process, at: SourceLocation(file: "app.wap", line: 4, column: 3)))
+        endsWith: process,
+        at: WatcherPlace(at: SourceLocation(file: "app.wap", line: 4, column: 3), run: nil)))
     // A poll reads it while it's alive; it ends before the poll is done.
     await bus.poll()
     // Its end: its watchers read a last time.
@@ -98,7 +99,7 @@ extension SignalBus {
     let program = URL(fileURLWithPath: "/usr/bin/true")
     let sha256 = String(try Checksum.ofSynchronously(program).description.dropFirst(7))
     let bus = SignalBus(
-      plan: plan, interval: 60, report: { _, _ in }, warn: { _, _ in },
+      plan: plan, interval: 60, report: { _, _, _ in }, warn: { _, _ in },
       watching: BusWatching(
         helloLimit: .seconds(10), unwatchLimit: .seconds(60),
         temporaryRoot: FileManager.default.temporaryDirectory, access: .failure(NoAccess()),

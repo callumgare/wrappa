@@ -199,7 +199,7 @@ extension PlannedStatement {
 
 extension Plan {
   /// Each step, `MOUNT`, `TRIGGER` or use the stages and the build's end hold, by its run.
-  var stepsByRun: [Int: PlannedStatement] {
+  package var stepsByRun: [Int: PlannedStatement] {
     var found: [Int: PlannedStatement] = [:]
     func visit(_ nodes: [PlannedStatement]) {
       for node in nodes {
@@ -215,7 +215,7 @@ extension Plan {
 
   /// The statement written where a place is: the one whose chunk's lines hold it
   /// (docs/building/planning.md § "Its schema" - a warning's statement).
-  func statementID(at location: SourceLocation) -> Int? {
+  package func statementID(at location: SourceLocation) -> Int? {
     var best: (id: Int, line: Int, column: Int)?
     for statement in statements {
       for chunk in statement.content {

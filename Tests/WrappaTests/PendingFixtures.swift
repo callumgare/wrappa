@@ -3,7 +3,7 @@ import WrappaTestSupport
 
 /// Cases written for a part that isn't built yet, by the prefix of their names, or of
 /// `<area>/<name>`. Each is taken off as its part lands.
-let pendingFixtures: [String] = ["build/events-", "stores/store-events-"]
+let pendingFixtures: [String] = []
 
 /// Cases whose build events aren't checked against wrappa-events/1's JSON Schema yet, by
 /// the same prefixes: those written before the builder's events were reworked, until

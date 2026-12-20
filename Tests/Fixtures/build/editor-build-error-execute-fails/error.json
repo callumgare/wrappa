@@ -1,1 +1,15 @@
-{"code": "step-failed", "statement": {"keyword": "EDIT", "at": {"line": 4}}, "message-contains": ["the registry hive is locked"]}
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 4
+  },
+  "message": {
+    "$matches": "\\bEDIT\\b"
+  },
+  "message-contains": [
+    "the registry hive is locked"
+  ]
+}

@@ -15,7 +15,9 @@ extension Builder {
     let downloads = work.appending(path: "fetched", directoryHint: .isDirectory)
     var access = try wrappa.planningRequest(request).access
     access.requests += plan.inputAccess.requests
-    let downloader = makeDownloader(access: access, at: nil)
+    // docs/building/planning.md § "The run order" - what's downloaded while looking for a
+    // layer is no run's, so it reports nothing.
+    let downloader = makeDownloader(access: access, at: nil, run: nil, held: nil)
     let keys = wrappa.keyWorker(
       plan, request: request, session: buildID, building: true,
       fetch: { url in
@@ -39,36 +41,6 @@ extension Builder {
     return built
   }
 
-  /// What downloads a step's, or the build's, URLs, its progress and warnings reported as
-  /// the builder's events.
-  func makeDownloader(access: Access, at: SourceLocation?) -> Downloader {
-    let onEvent = self.onEvent
-    let buildID = self.buildID
-    let providers = wrappa.configuration.downloadProviders.map { provider in
-      { @Sendable (checksum: Checksum) async throws -> URL? in
-        try await provider.file(for: checksum)
-      }
-    }
-    return Downloader(
-      cache: wrappa.configuration.downloadCache, providers: providers, access: access,
-      userAgent: "wrappa/\(Wrappa.version)",
-      onProgress: { url, received, total in
-        onEvent(
-          BuildEvent(
-            kind: .downloadProgress, build: buildID, time: Date(),
-            fields: [
-              "url": .string(url), "received": .number(Double(received)),
-              "total": total.map { .number(Double($0)) } ?? .null,
-            ]))
-      },
-      onWarning: { message in
-        onEvent(
-          BuildEvent(
-            kind: .warning, build: buildID, time: Date(),
-            fields: BuildEvent.warningFields(message, at: at)))
-      })
-  }
-
   /// The deepest layer a stage has kept, from `from` on, held so it isn't pruned: its
   /// end's (which covers every node), or the deepest step's whose key is known; nil with
   /// the cache off or none kept (docs/building/layers.md § "Build layers").
@@ -90,9 +62,54 @@ extension Builder {
     return nil
   }
 
-  /// Restores a layer as a stage's app folder, logging a copy across volumes.
-  func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages) throws {
-    let placed = try built.store.restore(lease.key, to: app)
+  /// Restores a layer as a stage's app folder, between its `layer-restoring-*` events on
+  /// `run` (docs/swift-api.md § "Runs reached and ended" - the restore itself is on the run
+  /// of the step whose layer is restored). It's restored beside the folder and put in its
+  /// place, so a restore that fails leaves the folder as it was: true when it was
+  /// restored. One that fails is a warning, and the build runs the steps instead
+  /// (docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed).
+  /// A cancelled build throws once the restore has ended `cancelled`.
+  func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages, run: Int?)
+    throws -> Bool
+  {
+    let runJSON: JSONValue = run.map { .number(Double($0)) } ?? .null
+    if run != nil { emit(.layerRestoringStarted, ["run": runJSON]) }
+    let started = Date()
+    func finished(_ outcome: String, error: (any Error)? = nil) {
+      guard run != nil else { return }
+      var fields: [String: JSONValue] = [
+        "run": runJSON, "outcome": .string(outcome),
+        "duration": .number(Date().timeIntervalSince(started)),
+      ]
+      if let error { fields["error"] = Self.errorJSON(Self.layerError(error)) }
+      emit(.layerRestoringFinished, fields)
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    let beside = app.deletingLastPathComponent().appending(
+      path: ".restoring-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let placed: LayerStore.Placed
+    do {
+      placed = try built.store.restore(lease.key, to: beside)
+      if FileManager.default.fileExists(atPath: app.path(percentEncoded: false)) {
+        try AppTree.removeTree(app)
+      }
+      try FileManager.default.moveItem(at: beside, to: app)
+    } catch {
+      try? AppTree.removeTree(beside)
+      finished("failed", error: error)
+      let message = "the layer \(lease.key) couldn't be restored, so its steps run instead: \(error)"
+      emit(.warning, BuildEvent.warningFields(message, at: nil, run: run))
+      wrappa.log(.warning, "layers", message, build: buildID)
+      return false
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    finished("succeeded")
     wrappa.log(.debug, "layers", "restored the layer \(lease.key)", build: buildID)
     if placed == .copied {
       wrappa.log(
@@ -100,11 +117,17 @@ extension Builder {
         "the layer \(lease.key) is on another volume from the build, so it was copied, not cloned",
         build: buildID)
     }
+    return true
   }
 
-  /// Keeps a stage's app folder as a layer. One that can't be kept is logged, and the
-  /// build carries on: a cache only saves work.
-  func keepLayer(_ app: URL, key: String, stage: String?, built: BuiltStages) {
+  /// Keeps a stage's app folder as a layer, between its `layer-keeping-*` events on `run`,
+  /// `after` naming the step whose result it holds when that's another
+  /// (docs/swift-api.md § "Runs reached and ended"). One that can't be kept ends failed,
+  /// and the build carries on: a cache only saves work. A cancelled build throws once the
+  /// keep has ended `cancelled`.
+  func keepLayer(
+    _ app: URL, key: String, stage: String?, built: BuiltStages, run: Int?, after: Int? = nil
+  ) throws {
     // docs/building/layers.md § "Build layers" - a key holding this build's session is
     // never worked out again, so its layer would never be restored.
     guard !built.keys.perBuild.contains(key) else {
@@ -113,6 +136,23 @@ extension Builder {
         "no layer is kept for \(key): it builds on a step that writes a session store",
         build: buildID)
       return
+    }
+    var place: [String: JSONValue] = ["run": run.map { .number(Double($0)) } ?? .null]
+    if let after, after != run { place["after"] = .number(Double(after)) }
+    // A layer kept where there's no run to report it on is kept quietly.
+    if run != nil { emit(.layerKeepingStarted, place) }
+    let started = Date()
+    func finished(_ outcome: String, error: (any Error)? = nil) {
+      guard run != nil else { return }
+      var fields = place
+      fields["outcome"] = .string(outcome)
+      fields["duration"] = .number(Date().timeIntervalSince(started))
+      if let error { fields["error"] = Self.errorJSON(Self.layerError(error)) }
+      emit(.layerKeepingFinished, fields)
+    }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
     }
     do {
       let placed = try built.store.keep(
@@ -129,17 +169,33 @@ extension Builder {
       }
     } catch {
       wrappa.log(.warning, "layers", "couldn't keep the layer \(key): \(error)", build: buildID)
+      finished("failed", error: error)
+      return
     }
+    if Task.isCancelled {
+      finished("cancelled")
+      throw CancellationError()
+    }
+    finished("succeeded")
   }
 
-  /// A `LAYER-HINT` not followed, as something's alive at its end: a warning at it, and
-  /// logged (docs/building/layers.md § "Build layers" - logs the reason, as a warning
-  /// event at the LAYER-HINT).
-  func hintNotFollowed(at hint: SourceLocation) {
+  /// A layer's failure as an error an event carries.
+  static func layerError(_ error: any Error) -> WrappaError {
+    if let error = error as? WrappaError { return error }
+    return WrappaError(code: .stepFailed, summary: "\(error)")
+  }
+
+  /// A `LAYER-HINT` not followed, as something's alive at its end: a warning at it, on its
+  /// run, and logged (docs/building/layers.md § "Build layers" - logs the reason, as a
+  /// warning event at the LAYER-HINT).
+  func hintNotFollowed(at hint: SourceLocation, run: Int?) {
     let message =
       "the LAYER-HINT isn't followed: something is still alive at its end (a process started "
       + "or a mount in place), so its layer is kept at the first point after where nothing is"
-    emit(.warning, BuildEvent.warningFields(message, at: hint))
+    emit(
+      .warning,
+      BuildEvent.warningFields(
+        message, at: hint, statement: run.flatMap { plan.run($0)?.statement }, run: run))
     wrappa.log(.notice, "layers", "\(hint.file):\(hint.line): \(message)", build: buildID)
   }
 
@@ -279,6 +335,8 @@ final class BuiltStages {
   var covered: Set<Int> = []
   /// Whether a step has run, rather than being restored.
   var ranAny = false
+  /// Whether the build's end layer was restored as the target, so the end steps are too.
+  var wholeRestored = false
   let keys: KeyWorker
   let store: LayerStore
   /// The stages another is built `FROM` or copies from, which keep a layer at their end.

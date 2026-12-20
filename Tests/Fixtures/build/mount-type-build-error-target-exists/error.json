@@ -1,1 +1,15 @@
-{"code": "step-failed", "statement": {"keyword": "RUN", "at": {"line": 4}}, "message-contains": ["Resources/saves"]}
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 4
+  },
+  "message": {
+    "$matches": "\\bRUN\\b"
+  },
+  "message-contains": [
+    "Resources/saves"
+  ]
+}

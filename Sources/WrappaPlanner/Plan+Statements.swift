@@ -10,9 +10,10 @@ extension PlannedStatement {
   /// options, arguments or body (docs/building/planning.md § "Its schema").
   package static func planned(
     keyword: String, written: String, at: SourceLocation, via: [String] = [],
-    decided: String? = nil, result: JSONValue? = nil
+    decided: String? = nil, result: JSONValue? = nil, run: Int? = nil
   ) -> PlannedStatement {
     var statement = PlannedStatement(keyword: keyword, options: [], arguments: [], at: at, via: via)
+    statement.run = run
     statement.written = written
     statement.when = .planned
     statement.decided = decided

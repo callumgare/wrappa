@@ -20,7 +20,22 @@ enum ArmOwner: Hashable, Sendable {
 }
 
 /// A watcher armed in a build, by what armed it and where it's written.
-typealias BuildWatcher = ArmedWatcher<ArmOwner, SourceLocation>
+typealias BuildWatcher = ArmedWatcher<ArmOwner, WatcherPlace>
+
+/// Where a build's watcher is written, and the run its triggers happen in when it watches
+/// a process a step started: the step's (docs/swift-api.md § "Triggers" - run).
+struct WatcherPlace: Sendable {
+  var at: SourceLocation
+  var run: Int?
+}
+
+/// What a trigger the builder reports as the build runs carries besides its data: what
+/// caused it, and the run it happened in when that's known; otherwise it's the step
+/// running (docs/swift-api.md § "Triggers").
+struct TriggerCause: Sendable {
+  var by: JSONValue
+  var run: Int?
+}
 
 /// What the build's signals fail it with, whatever step is running then: a `START`'s
 /// `--fail-when` signal triggering, a trigger whose data doesn't fit its signal, an `ON`
@@ -47,16 +62,18 @@ actor SignalBus {
   let signals: [String: PlannedSignal]
   let listeners: [PlannedListener]
   /// Reports a named signal's trigger, as the builder's event.
-  let report: @Sendable (String, JSONValue) -> Void
+  let report: @Sendable (String, JSONValue, TriggerCause) -> Void
+  /// The plan's statements, which a trigger's `by` names.
+  let plan: Plan
   let warn: @Sendable (String, SourceLocation?) -> Void
   let interval: Double
 
   /// The watchers armed, each `QUIET`, and the steps waiting for a trigger: what a build
   /// shares with a launch.
-  var watchers: SignalWatchers<ArmOwner, SourceLocation>
+  var watchers: SignalWatchers<ArmOwner, WatcherPlace>
   /// The watchers of stages that have ended, by their signals, for a stage built `FROM`
   /// one to carry on with: a signal with no parameters is one signal, never a copy.
-  var parked: [String: (probe: any WatcherProbe, contents: URL?)] = [:]
+  var parked: [String: (probe: any WatcherProbe, contents: URL?, run: Int?)] = [:]
   /// The number of the step started last: an `ON` hears what happens while the steps it
   /// listens through run.
   var step = 0
@@ -83,6 +100,7 @@ actor SignalBus {
     var key: String
     var data: JSONValue
     var moment: Int
+    var cause: TriggerCause
   }
 
   struct FailHandler {
@@ -94,17 +112,13 @@ actor SignalBus {
     var stop: @Sendable () async -> Void
   }
 
-  /// Reports a statement of an `ON`'s body as it runs
-  /// (docs/swift-api.md § "The builder's events").
-  let reportStatement: (@Sendable (PlannedStatement) -> Void)?
-
   init(
-    plan: Plan, interval: Double, report: @escaping @Sendable (String, JSONValue) -> Void,
-    warn: @escaping @Sendable (String, SourceLocation?) -> Void, watching: BusWatching? = nil,
-    statement: (@Sendable (PlannedStatement) -> Void)? = nil
+    plan: Plan, interval: Double,
+    report: @escaping @Sendable (String, JSONValue, TriggerCause) -> Void,
+    warn: @escaping @Sendable (String, SourceLocation?) -> Void, watching: BusWatching? = nil
   ) {
     self.watching = watching
-    reportStatement = statement
+    self.plan = plan
     var signals: [String: PlannedSignal] = [:]
     var quiet: [String: (members: Set<String>, seconds: Double)] = [:]
     for signal in plan.signals {
@@ -167,7 +181,7 @@ actor SignalBus {
     poll()
     let owner = ArmOwner.stage(name ?? "")
     for watcher in watchers.armed where watcher.owner == owner && watcher.probe.carriesOn {
-      parked[watcher.key] = (watcher.probe, watcher.contents)
+      parked[watcher.key] = (watcher.probe, watcher.contents, watcher.at.run)
     }
     watchers.disarm { $0.owner == owner }
   }
@@ -210,7 +224,7 @@ actor SignalBus {
       watchers.add(
         BuildWatcher(
           key: arming.key, owner: owner, probe: probe, contents: contents,
-          at: arming.watcher.at))
+          at: WatcherPlace(at: arming.watcher.at, run: carried.run)))
       return
     }
     add(arming.key, arming.watcher, owner: owner, contents: contents, params: [:])
@@ -221,18 +235,18 @@ actor SignalBus {
   /// with its process.
   func arm(
     _ signal: StepSignal, process: MonitoredProcess, owner: ArmOwner, contents: URL,
-    endsWithProcess: Bool
+    endsWithProcess: Bool, run: Int?
   ) {
     guard !closed, let watcher = signal.watcher else { return }
     let params = signal.processParam.map { [$0: process] } ?? [:]
     add(
       signal.key, watcher, owner: owner, contents: contents, params: params,
-      endsWith: endsWithProcess ? process : nil)
+      endsWith: endsWithProcess ? process : nil, run: run)
   }
 
   func add(
     _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL?,
-    params: [String: MonitoredProcess], endsWith: MonitoredProcess? = nil
+    params: [String: MonitoredProcess], endsWith: MonitoredProcess? = nil, run: Int? = nil
   ) {
     // QUIET is armed while any of its signals is: it's worked out as they're polled.
     if case .quiet = watcher.kind { return }
@@ -244,7 +258,7 @@ actor SignalBus {
       watchers.add(
         BuildWatcher(
           key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,
-          at: watcher.at))
+          at: WatcherPlace(at: watcher.at, run: run)))
     } catch {
       warn("this watcher can't watch: \(error.message)", watcher.at)
     }
@@ -270,7 +284,13 @@ actor SignalBus {
       if case .once = watcher.owner { true } else { false }
     }
     for (key, data, at) in read.found { moment(key, data, at: at) }
-    for key in read.quiet { enqueueMoment(key, [:]) }
+    for key in read.quiet {
+      let at = signals[key]?.watcher?.at
+      enqueueMoment(
+        key, [:],
+        cause: at.map { watcherCause(WatcherPlace(at: $0, run: nil)) }
+          ?? TriggerCause(by: ["watcher": .null], run: nil))
+    }
     drain()
     for id in endedBefore { failHandlers[id] = nil }
   }
@@ -278,15 +298,38 @@ actor SignalBus {
   /// A code instruction's execute step triggered a signal its use declared, its data
   /// checked: a moment, as a watcher's trigger is, reported and heard at once
   /// (docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal").
-  func codeTriggered(_ key: String, _ data: JSONValue) {
-    enqueueMoment(key, data)
+  /// It's caused by the handler of the use whose run is `use`, and happens in the execute
+  /// step's `run` (docs/swift-api.md § "Triggers").
+  func codeTriggered(_ key: String, _ data: JSONValue, use: Int?, run: Int?) {
+    let by: JSONValue = ["handler": use.map { .number(Double($0)) } ?? .null]
+    enqueueMoment(key, data, cause: TriggerCause(by: by, run: run))
     drain()
   }
 
   /// A moment a watcher found: queued, the first of what the `ON`s hearing it trigger.
-  func enqueueMoment(_ key: String, _ data: JSONValue) {
+  func enqueueMoment(_ key: String, _ data: JSONValue, cause: TriggerCause) {
     moments += 1
-    queue.append(Queued(key: key, data: data, moment: moments))
+    queue.append(Queued(key: key, data: data, moment: moments, cause: cause))
+  }
+
+  /// A statement's id, as a trigger's `by` names it.
+  func statementID(_ at: SourceLocation) -> JSONValue {
+    plan.statementID(at: at).map { .number(Double($0)) } ?? .null
+  }
+
+  /// What a watcher's trigger is caused by: the `SIGNAL` it's declared in, or the `ON` it's
+  /// written in place in (docs/swift-api.md § "Triggers" - by).
+  func watcherCause(_ place: WatcherPlace) -> TriggerCause {
+    guard let id = plan.statementID(at: place.at) else {
+      return TriggerCause(by: ["watcher": .null], run: place.run)
+    }
+    // A watcher written in a SIGNAL's body is the SIGNAL's.
+    let declaring = plan.statements.first { statement in
+      statement.instruction.keyword == "SIGNAL"
+        && (statement.bodies ?? []).contains { $0?.contains(id) ?? false }
+    }
+    return TriggerCause(
+      by: ["watcher": .number(Double(declaring?.id ?? id))], run: place.run)
   }
 
   /// Hands on the triggers queued, each to everything waiting for it, then to every `ON`
@@ -316,12 +359,12 @@ actor SignalBus {
         return
       }
       current = next.moment
-      deliver(next.key, next.data, lasting: false)
+      deliver(next.key, next.data, lasting: false, cause: next.cause)
     }
   }
 
-  func deliver(_ key: String, _ data: JSONValue, lasting: Bool) {
-    if !lasting, let signal = signals[key] { report(signal.name, data) }
+  func deliver(_ key: String, _ data: JSONValue, lasting: Bool, cause: TriggerCause? = nil) {
+    if !lasting, let signal = signals[key], let cause { report(signal.name, data, cause) }
     // docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each
     // trigger of one of its signals restarts the count; and each wait for it ends.
     watchers.heard(key, data)
@@ -338,7 +381,7 @@ actor SignalBus {
     guard !lasting else { return }
     for listener in listeners
     where listener.key == key && listener.from < step && step <= listener.to {
-      hear(listener, data)
+      hear(listener, data, cause: cause)
     }
   }
 }

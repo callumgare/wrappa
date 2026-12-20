@@ -1,14 +1,14 @@
 [
   {"$inOrder": [
-    {"kind": "signal-triggered", "run": 4, "signal": "appeared", "data": {"path": "Resources/one.flag"}, "by": {"watcher": 2}, "replayed": false},
+    {"kind": "signal-triggered", "run": 5, "signal": "appeared", "data": {"path": "Resources/one.flag"}, "by": {"watcher": 2}, "replayed": false},
     {"kind": "signal-triggered", "run": null, "signal": "later", "data": {"path": "Resources/two.flag"}, "by": {"watcher": 3}, "replayed": false}
   ], "$only": {"kind": "signal-triggered"}},
   {"$inOrder": [
-    {"kind": "statement-reached", "run": 4},
+    {"kind": "statement-reached", "run": 5},
     {"kind": "signal-triggered", "signal": "appeared"},
-    {"kind": "statement-ended", "run": 4},
-    {"kind": "statement-reached", "run": 6},
+    {"kind": "statement-ended", "run": 5},
+    {"kind": "statement-reached", "run": 7},
     {"kind": "signal-triggered", "signal": "later"},
-    {"kind": "statement-ended", "run": 6}
+    {"kind": "statement-ended", "run": 7}
   ]}
 ]

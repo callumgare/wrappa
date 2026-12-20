@@ -58,7 +58,10 @@ extension Planning {
       signal.params = armedParams(decl, process: asName.flatMap(planName))
       // docs/building/planning.md § "The run order" - a SIGNAL's PARAMs run in each step
       // that arms it, first.
-      for param in signal.params { recordRun(at: param.at, result: param.result ?? .null) }
+      for index in signal.params.indices {
+        signal.params[index].run = recordRun(
+          at: signal.params[index].at, result: signal.params[index].result ?? .null)
+      }
       result.append(signal)
     }
     return good ? result : nil

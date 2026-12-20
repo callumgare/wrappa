@@ -141,10 +141,12 @@ extension Planning {
   }
 
   /// A run that has nothing in it, begun and ended.
-  mutating func recordRun(_ statement: Int, fields: [String: JSONValue] = [:]) {
-    guard let id = beginRun(statement) else { return }
+  @discardableResult
+  mutating func recordRun(_ statement: Int, fields: [String: JSONValue] = [:]) -> Int? {
+    guard let id = beginRun(statement) else { return nil }
     for (field, value) in fields { recorder.set(field, value, on: id) }
     endRun(id)
+    return id
   }
 
   /// A node's run, begun where planning reaches it: nil for one with no run, a step
@@ -189,11 +191,12 @@ extension Planning {
 
   /// The run of a statement by where it's written, for a statement planning reaches apart
   /// from its node (a `PARAM` given its value, a `SIGNAL`'s `PARAM` where it's armed).
-  mutating func recordRun(at location: SourceLocation, result: JSONValue?) {
-    guard recordsRuns else { return }
+  @discardableResult
+  mutating func recordRun(at location: SourceLocation, result: JSONValue?) -> Int? {
+    guard recordsRuns else { return nil }
     numberStatements()
-    guard let statement = recorder.ids[location] else { return }
-    recordRun(statement, fields: ["result": result ?? .null])
+    guard let statement = recorder.ids[location] else { return nil }
+    return recordRun(statement, fields: ["result": result ?? .null])
   }
 }
 
