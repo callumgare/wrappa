@@ -1238,6 +1238,90 @@ handler as a case's `bin/patcher`, the launcher in an app's
   to that file deleted or replaced during the run. syspolicyd's own log hides
   the path it couldn't read; the deletion just before the kill names it.
 
+## What a test run leaves running
+
+*Agreed, Callum, 2026-12-20*: how the tests make sure that what a test
+process started can't run on for days after the process dies partway (an
+interrupted `swift test`, a tool's timeout killing it).
+
+- **Why it can.** wrappa starts a step's processes in sessions of their own
+  and stops them itself
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)), so
+  a signal sent to the test process's group never reaches them, and nothing
+  stops them once the test process is gone: they run on under launchd. On
+  2026-12-20 a Mac had 14 left from runs a week old: handlers waiting for a
+  `hello` that never came, lock holders, headless launchers, and two
+  `START until [ -e Resources/go ]; do sleep 0.05; done` loops. Each loop
+  started a `sleep` 20 times a second; under load one waited for the CPU
+  partway through `execve`, and the kernel's process lookup waited on it,
+  so `ps`, and everything else that lists processes, took up to 33 s.
+  A build's are now stopped by its watcher
+  ([§ "When wrappa ends mid-build"](#when-wrappa-ends-mid-build)); a
+  launch's, and what the tests start themselves, aren't.
+- **Each test process makes its files in a folder of its own**,
+  `$TMPDIR/wrappa-test-run-<pid>-<start time>` (`testTemporaryDirectory` in
+  `Tests/WrappaTestSupport/TestRun.swift`), never in `$TMPDIR` itself:
+  SwiftLint's `tests_use_their_runs_folder` keeps it so. A folder every run
+  shares (the real-Wine tests' caches, the placed executables' records) is
+  made in `$TMPDIR`, saying why.
+- **A test process's first use of that folder stops what ended ones left
+  running**: every process of this account whose program, working folder or
+  an argument is in the folder of a test process that has ended (no running
+  process has its pid and start time). Each is stopped, then all are
+  killed. A test process running now, this checkout's or another's, is never
+  touched, nor is anything outside the tests' folders, such as a real app's
+  `$TMPDIR/wrappa-<id>`. It doesn't delete those folders, as one may hold a
+  mounted disk image; macOS clears `$TMPDIR` of what's old.
+- **And what the tests start ends by itself**, for the time until another
+  test process runs: `wrappa-test-helper` exits after 15 minutes whatever it
+  was doing; the test handler's `{"hang": true}` exits once wrappa, its
+  parent, is gone; and a fixture's shell loop that waits for a file gives up
+  after 12,000 tries (ten minutes or more), as
+  `for i in $(seq 12000); do [ -e … ] && break; sleep 0.05; done`.
+  No test runs that long.
+
+## When wrappa ends mid-build
+
+*Agreed, Callum, 2026-12-20*: how a build's processes are stopped, and its
+disk images detached, when the process running wrappa ends without
+cancelling the build
+([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
+The code: `BuildWatch` in `Sources/WrappaExecutor/Containment/`.
+
+- **A watcher per build.** As a build starts, wrappa starts the launcher it
+  ships as `wrappa-launcher --watch-build <work folder> <session folder>`,
+  in a session of its own, its input a pipe whose other end only wrappa
+  holds (close-on-exec, so no program the build starts holds it open). As
+  the build ends, having stopped everything itself, wrappa writes `done`
+  and closes it, and the watcher exits. If the pipe ends without `done`,
+  wrappa has gone, however it went: the watcher stops what's in each of the
+  build's containers as `STOP` does, then detaches each disk image whose
+  file, or a volume's mount point, is in the build's folders, then exits.
+- **Why a pipe**: its end is the kernel's word that every copy of the write
+  end is closed, which happens however wrappa ends, and can't be fooled by
+  a pid used again, as watching wrappa's pid could.
+- **Why the launcher**: it's the one program wrappa ships that a library
+  user has too (a resource of the `Wrappa` library), and it already links
+  the containment code (`WrappaExecutor`) and `DiskImages`, but never the
+  parser or planner.
+- **Finding what the build left** needs nothing from wrappa. Its steps'
+  containers are `<work>/containment/*`, its started processes'
+  `<session>/processes/<n>/containment`, each found by its marker and
+  control files (`Container(existing:)`). The images it attaches are in
+  those folders, or mounted in them: the unpacker mounts a `.dmg` in a
+  step's temporary folder, and the wine module's prefix image is in the
+  stage's tree.
+- **The next `Wrappa.init` does the same** for a build whose lock is free,
+  in case the watcher was killed too. It does so before it moves the
+  build's work folder aside: once moved, the containers' markers aren't at
+  the paths the processes' sandboxes name, and nothing could be told to be
+  in them.
+- **What it doesn't do**: a `MOUNT` placed in the tree, a session folder or
+  a lock isn't its business: the tree goes with the work folder, the next
+  `Wrappa.init` removes the folders, and the kernel lets go of the locks.
+  A launch has no watcher: its processes are found best effort, and the
+  launcher is itself the process that would end.
+
 ## Running the launcher headless
 
 *Agreed, 2026-12-10, for M4 (the M4 plan's D6, written down by the M4a

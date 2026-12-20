@@ -6,5 +6,5 @@ LAUNCH
   ON SIGNAL up
     RUN echo "heard ${signal.up.port}" > "$HOME/heard.txt"
   END
-  RUN until [ -e "$HOME/heard.txt" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/heard.txt" ] && break; sleep 0.05; done
 END

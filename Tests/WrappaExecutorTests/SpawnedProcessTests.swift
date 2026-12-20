@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// A process's state as the kernel has it (`SSTOP` while it's held).
@@ -19,7 +21,8 @@ private func state(of pid: pid_t) -> UInt32? {
   /// process reads its output from its first line, as it's armed as the process starts
   @Test(.timeLimit(.minutes(1)))
   func oneSpawnedSuspendedRunsNothingUntilResumed() async throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-suspended-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -42,7 +45,7 @@ private func state(of pid: pid_t) -> UInt32? {
   func oneSpawnedSuspendedEndsAtSIGTERM() async throws {
     let process = try SpawnedProcess.spawn(
       "/bin/sleep", arguments: ["30"], environment: [:],
-      workingDirectory: FileManager.default.temporaryDirectory, suspended: true
+      workingDirectory: testTemporaryDirectory, suspended: true
     ) { _, _ in }
     process.signalGroup(SIGTERM)
     #expect(await process.exit() == 128 + SIGTERM)

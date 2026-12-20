@@ -11,7 +11,8 @@ struct TemporaryRoots: ~Copyable {
   let roots: Roots
 
   init() throws {
-    base = FileManager.default.temporaryDirectory
+    base =
+      testTemporaryDirectory
       .appending(path: "wrappa-runtime-\(UUID().uuidString)", directoryHint: .isDirectory)
     roots = Roots(
       home: base.appending(path: "home"), sharedDownloads: base.appending(path: "shared"),
@@ -70,7 +71,8 @@ final class HeldLock {
   private var stopped = false
 
   init(_ file: URL, kind: String = "app", app: String, for duration: String? = nil) async throws {
-    let output = FileManager.default.temporaryDirectory
+    let output =
+      testTemporaryDirectory
       .appending(path: "wrappa-hold-\(UUID().uuidString)")
     FileManager.default.createFile(atPath: output.path(percentEncoded: false), contents: nil)
     defer { try? FileManager.default.removeItem(at: output) }

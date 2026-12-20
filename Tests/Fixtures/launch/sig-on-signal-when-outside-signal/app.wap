@@ -12,5 +12,5 @@ LAUNCH
   TRIGGER tick --n=1
   TRIGGER tick --n=2
   TRIGGER tick --n=3
-  RUN until grep -qx 3 "$HOME/ticks.txt" 2>/dev/null; do sleep 0.05; done
+  RUN for i in $(seq 12000); do grep -qx 3 "$HOME/ticks.txt" 2>/dev/null && break; sleep 0.05; done
 END

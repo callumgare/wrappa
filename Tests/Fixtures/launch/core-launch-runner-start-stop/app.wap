@@ -3,7 +3,7 @@ APP --default-id=com.example.core-launch-runner
 RUN /usr/bin/true
 LAUNCH
   START tc $HELPER --tag=core-launch-server-$RUN --on-term=$HOME/server-term.txt --ready=$HOME/server.ready sleep 300 AS server
-  RUN until [ -e "$HOME/server.ready" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/server.ready" ] && break; sleep 0.05; done
   STOP server
   RUN cat "$HOME/server-term.txt" > "$HOME/after-stop.txt"
 END

@@ -60,7 +60,8 @@ import WrappaTestSupport
 
   @Test(.timeLimit(.minutes(5)), arguments: try cases.get())
   func runs(_ fixture: FixtureCase) throws {
-    let work = FileManager.default.temporaryDirectory
+    let work =
+      testTemporaryDirectory
       .appending(path: "wine-fixture-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: work) }

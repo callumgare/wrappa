@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import WrappaCoreInstructions
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// A watch's `unwatch`, decided as its `watch`'s id is given.
@@ -14,7 +16,7 @@ import WrappaCoreInstructions
           reads: []),
         name: "PORT-OPEN", phase: .build, arguments: [], context: [:], process: nil,
         fields: [:], sandbox: nil, environment: [:],
-        temporaryRoot: FileManager.default.temporaryDirectory, helloLimit: .seconds(10),
+        temporaryRoot: testTemporaryDirectory, helloLimit: .seconds(10),
         unwatchLimit: .seconds(60), output: { _ in }, warn: { _ in }, failed: { _ in }))
   }
 

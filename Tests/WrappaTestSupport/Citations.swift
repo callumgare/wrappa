@@ -3,7 +3,7 @@ import Foundation
 /// Citations of the docs, `docs/<file>.md § "<heading>"` (or a DocC article,
 /// `Sources/<Target>/<Target>.docc/<Article>.md § "<heading>"`), and whether each resolves.
 ///
-/// See AGENTS.md § "Citing the documentation".
+/// See AGENTS.md § "Citing the docs".
 public enum Citations {
   /// A citation found in a file.
   public struct Citation: Equatable, Sendable, CustomStringConvertible {

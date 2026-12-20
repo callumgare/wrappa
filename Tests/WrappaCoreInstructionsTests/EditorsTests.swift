@@ -2,6 +2,8 @@ import Foundation
 import Testing
 import WrappaExtensionKit
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaCoreInstructions
 
 /// The message of the refusal a body throws, or nil when it throws none, or another error.
@@ -315,7 +317,7 @@ func refusal(_ body: () throws -> Any) -> String? {
 @Suite struct EditAtLaunchTests {
   /// A store's folder on disk: `<store>/contents/`, `store.json` beside it.
   func store() throws -> (store: URL, contents: URL) {
-    let store = FileManager.default.temporaryDirectory.appending(
+    let store = testTemporaryDirectory.appending(
       path: "wrappa-edit-\(UUID())", directoryHint: .isDirectory)
     let contents = store.appending(path: "contents", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)

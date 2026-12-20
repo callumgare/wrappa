@@ -238,7 +238,8 @@ import WrappaTestSupport
   /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa starts another
   /// when a request can't be sent because the process has just closed its end
   @Test func aRequestNotYetWrittenWhenItExitsCanBeSentAgain() async throws {
-    let temporary = FileManager.default.temporaryDirectory
+    let temporary =
+      testTemporaryDirectory
       .appending(path: "wrappa-handler-\(UUID().uuidString)")
     let process = HandlerProcess(
       pid: getpid(), socket: -1, implementation: .executable(URL(fileURLWithPath: "/bin/true")),
@@ -352,7 +353,7 @@ import WrappaTestSupport
     }
     let status = try await ChildProgram.run(
       "/bin/sh", arguments: ["-c", "[ -e /dev/fd/\(high) ] && exit 7; exit 0"],
-      environment: [:], in: FileManager.default.temporaryDirectory)
+      environment: [:], in: testTemporaryDirectory)
     #expect(status == 0)
   }
 }

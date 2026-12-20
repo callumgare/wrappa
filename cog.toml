@@ -1,7 +1,7 @@
 # cocogitto (https://docs.cocogitto.io): commit messages are conventional commits, and
 # the release workflow reads them for the next version (`cog bump --auto`) and the
-# release's notes (`cog changelog` with .cog/release-notes.tera). AGENTS.md § "Commit
-# messages" has the rules.
+# release's notes (`cog changelog` with .cog/release-notes.tera). AGENTS.md § "Commits"
+# has the rules.
 #
 # Bump rules are cocogitto's own: `feat` bumps the minor, `fix` and `perf` the patch, a
 # breaking change the minor while wrappa is 0.x and the major after. `docs`, `test`,

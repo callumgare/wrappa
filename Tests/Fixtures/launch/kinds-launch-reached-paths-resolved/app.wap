@@ -20,5 +20,5 @@ LAUNCH
   SET m = {disc: "${state.dir}/set"}
   RUN echo "${state.m.disc}" > "$HOME/set.txt"
   TRIGGER got --p=["${state.dir}/t"]
-  RUN until [ -e "$HOME/got.txt" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/got.txt" ] && break; sleep 0.05; done
 END

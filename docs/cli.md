@@ -1139,8 +1139,11 @@ cancelled │  game › ADD icon.icns Resources/icon.icns
 
 A second signal while it's cleaning up ends the CLI at once, with 128 plus
 that signal's number. It says, on a line of its own where the running rows
-were, that processes the build started may still be running and that its
-mounts, locks and session folders may be left behind.
+were, that its mounts and session folders may be left behind. What the build
+started is still stopped, and the disk images it attached detached, as when
+the CLI is killed
+([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes));
+its locks are let go of as the CLI ends.
 
 ### Signing
 

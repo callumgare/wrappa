@@ -114,6 +114,29 @@ import WrappaTestSupport
     #expect(handler.standardError.contains("replay: done"))
   }
 
+  /// docs/implementation-notes.md § "What a test run leaves running" - a hanging replay
+  /// whose parent is gone exits.
+  @Test func aHangEndsOnceItsParentIsGone() async throws {
+    let folder = try temporaryFolder("replay")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let transcript = try Self.transcript([#"{"hang": true}"#], in: folder)
+    // The shell starts it in the background and exits, leaving it to launchd.
+    let started = try await runProgram(
+      "/bin/sh",
+      [
+        "-c", #""$0" replay "$1" </dev/null >/dev/null 2>&1 & echo $!"#,
+        try Self.handlerProgram(), transcript.path(percentEncoded: false),
+      ])
+    let pid = try #require(pid_t(started.output.trimmingCharacters(in: .whitespacesAndNewlines)))
+    defer { kill(pid, SIGKILL) }
+    let clock = ContinuousClock()
+    let deadline = clock.now + .seconds(20)
+    while kill(pid, 0) == 0 && clock.now < deadline {
+      try await Task.sleep(for: .milliseconds(100))
+    }
+    #expect(kill(pid, 0) != 0)
+  }
+
   /// Every transcript and exchange in `handlers/` holds only the lines its format has.
   @Test func everyRecordedExchangeIsReadable() throws {
     let keys: Set<String> = [

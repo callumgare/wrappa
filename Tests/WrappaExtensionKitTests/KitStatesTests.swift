@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExtensionKit
 
 /// `step.set(_:to:)` in each phase: answered as `sets` in `plan`, ignored in `lint`, and
@@ -66,7 +68,7 @@ import Testing
   @Test(arguments: ["SETS-MODE", "SETS-MODE-IN-WORK"], [Use.build, .launch])
   func aSetIsRefusedWhenBuiltOrLaunched(keyword: String, usedIn: Use) async throws {
     let server = HandlerServer(handlers: [SetsMode.self, SetsModeInWork.self], revision: nil)
-    let tree = FileManager.default.temporaryDirectory
+    let tree = testTemporaryDirectory
     let response = await server.answer(
       HandlerRequest(
         id: "e1", provider: .instruction, action: "execute",

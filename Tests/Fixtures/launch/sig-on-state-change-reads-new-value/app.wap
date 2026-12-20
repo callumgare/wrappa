@@ -6,8 +6,8 @@ LAUNCH
     RUN echo ${state.phase} >> "$HOME/phases.txt"
   END
   SET phase = "loading"
-  RUN until grep -qx loading "$HOME/phases.txt" 2>/dev/null; do sleep 0.05; done
+  RUN for i in $(seq 12000); do grep -qx loading "$HOME/phases.txt" 2>/dev/null && break; sleep 0.05; done
   SET phase = "loading"
   SET phase = "playing"
-  RUN until grep -qx playing "$HOME/phases.txt" 2>/dev/null; do sleep 0.05; done
+  RUN for i in $(seq 12000); do grep -qx playing "$HOME/phases.txt" 2>/dev/null && break; sleep 0.05; done
 END

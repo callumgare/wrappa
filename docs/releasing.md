@@ -5,7 +5,7 @@ How a version of wrappa is released: the Swift package by its tag, and the
 the Homebrew tap `callumgare/tap`. One workflow,
 `.github/workflows/release.yml`, does all of it. This page is for whoever
 cuts a release; it isn't published. The VS Code extension is released apart
-from wrappa (AGENTS.md § "Releasing the VS Code extension"). Why it's built
+from wrappa ([The VS Code extension](#the-vs-code-extension)). Why it's built
 this way is in [the plan it was built from](historical-plans/2026-12-13-releasing.md).
 
 ## Cutting a release
@@ -28,7 +28,7 @@ release. Run it again once the cause is fixed.
 Without `-f version`, cocogitto works the version out from the commit
 messages since the last release (`cog bump --auto`): `feat` bumps the minor,
 `fix` and `perf` the patch, and a breaking change the minor while wrappa is
-0.x (AGENTS.md § "Commit messages"). A version given by hand is
+0.x (AGENTS.md § "Commits"). A version given by hand is
 `MAJOR.MINOR.PATCH`, optionally with a pre-release, `0.2.0-rc.1`.
 
 A pre-release is a trial of the next release. It's published as a GitHub
@@ -139,3 +139,28 @@ re-run by hand: `gh run rerun <run> --failed`.
   ```
 
   The tap does nothing for a version it already has.
+
+## The VS Code extension
+
+The extension (`editors/vscode/`, ID `callumgare.wrapp`) is versioned apart
+from wrappa, by `version` in `editors/vscode/package.json`.
+
+1. Bump that version and commit.
+2. Tag the commit `wrapp-vscode-v<version>`. The tag must match the version,
+   or the workflow fails.
+3. Push the tag, then approve the run in the `marketplaces` environment.
+
+`publish-vscode-extension.yml` runs `Scripts/check-grammar`, builds with
+`Scripts/package-vscode-extension`, and publishes to the VS Code Marketplace
+(`vsce publish --oidc`) and, once the repository variable `PUBLISH_OPEN_VSX`
+is `true`, Open VSX (`ovsx publish --trusted-publishing`).
+It then makes a GitHub release with the `.vsix`, never marked latest, which
+is for wrappa's own releases.
+
+- **No tokens are stored**: both registries use trusted publishing (OIDC).
+  Each has a policy naming the repository (`callumgare/wrappa`), the
+  workflow (`publish-vscode-extension.yml`) and the environment
+  (`marketplaces`): the Marketplace publisher's Trusted Publishing page, and
+  Open VSX's trusted publishers settings.
+- **The tag doesn't start with `v`**: `cog.toml`'s `tag_prefix` is `v`, so
+  a `vscode-v…` tag would be read as one of wrappa's versions.

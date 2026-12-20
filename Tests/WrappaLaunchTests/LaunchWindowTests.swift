@@ -63,7 +63,8 @@ struct WindowedLaunch {
   func aFailureAfterAWindowAppearedShowsTheErrorWindow() async throws {
     // The program fails once the test has seen its window (a minute at most), however
     // long a loaded Mac takes.
-    let seen = FileManager.default.temporaryDirectory
+    let seen =
+      testTemporaryDirectory
       .appending(path: "wrappa-window-seen-\(UUID().uuidString)").path(percentEncoded: false)
     defer { try? FileManager.default.removeItem(atPath: seen) }
     let launch = try WindowedLaunch(

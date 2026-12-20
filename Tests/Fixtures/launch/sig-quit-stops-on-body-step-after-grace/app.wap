@@ -7,5 +7,5 @@ LAUNCH
     RUN echo next >> "$HOME/body.txt"
   END
   TRIGGER go
-  RUN until [ -e "$HOME/body.ready" ]; do sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
+  RUN for i in $(seq 12000); do [ -e "$HOME/body.ready" ] && break; sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
 END

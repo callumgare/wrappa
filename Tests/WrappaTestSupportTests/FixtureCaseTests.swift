@@ -57,7 +57,8 @@ import WrappaTestSupport
   }
 
   private func temporaryFolder() throws -> URL {
-    let url = FileManager.default.temporaryDirectory
+    let url =
+      testTemporaryDirectory
       .appending(path: "wrappa-fixtures-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url

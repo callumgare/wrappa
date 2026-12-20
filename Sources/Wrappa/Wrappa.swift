@@ -45,7 +45,8 @@ public final class Wrappa: Sendable {
       log?(LogEntry(build: nil, level: level, category: "handlers", message: message))
     }
     try Self.checkWritable(configuration.cachesFolder)
-    StagingPlaces(caches: configuration.cachesFolder).removeAbandoned()
+    StagingPlaces(caches: configuration.cachesFolder, temporary: configuration.roots.temporary)
+      .removeAbandoned()
   }
 
   /// Fails with `invalid-request` for a caches folder that can't be written: the folder,

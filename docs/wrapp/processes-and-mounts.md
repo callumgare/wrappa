@@ -169,6 +169,13 @@ names it, and it's stopped with that process
   [warning](../swift-api.md#the-builders-events) naming it, and
   doesn't fail the step, as its command succeeded and nothing in the
   `.wap` file could have made it end.
+- **In a build, it's stopped even if wrappa isn't there to stop it.** When the
+  process running wrappa ends mid-build without cancelling it (killed, crashed,
+  the CLI's second Ctrl-C), what the build's steps started is stopped as a
+  `STOP` stops it, and the disk images the build attached are detached, within
+  seconds. If that can't happen then either, the next `Wrappa.init` over the
+  same caches does it, before it removes the build's folders
+  ([swift-api.md § "Staging"](../swift-api.md#staging)).
 - **In a launch, finding it is best effort**, as a launch is unsandboxed: a program
   that detaches itself fully (leaves its session, closes its files and
   clears its environment) may be missed and left running. And what's left

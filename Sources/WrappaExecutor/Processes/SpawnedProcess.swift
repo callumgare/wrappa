@@ -72,31 +72,37 @@ package final class SpawnedProcess: @unchecked Sendable {
 
   /// Starts a program as `spawn` does, but with its output and error output both written
   /// straight to `output`, a file it shares: a launch's log, which holds what it writes
-  /// as written (docs/app-runtime.md § "Logs").
+  /// as written (docs/app-runtime.md § "Logs"). With `input`, it reads that in place of
+  /// `/dev/null`.
   package static func spawn(
     _ executable: String, arguments: [String], environment: [String: String],
-    workingDirectory: URL, output: Int32
+    workingDirectory: URL, output: Int32, input: Int32? = nil
   ) throws -> SpawnedProcess {
     let pid = try start(
       executable, arguments: arguments, environment: environment,
-      workingDirectory: workingDirectory, output: output, errorOutput: output)
+      workingDirectory: workingDirectory, output: output, errorOutput: output, input: input)
     let process = SpawnedProcess(pid: pid)
     process.openOutputs = 0
     process.watchExit()
     return process
   }
 
-  /// Starts it in a session of its own, its input `/dev/null` and its outputs the
-  /// descriptors given, every signal at its default and none blocked; `suspended`, held
-  /// before its first instruction until `SIGCONT`.
+  /// Starts it in a session of its own, its input `input` (else `/dev/null`) and its
+  /// outputs the descriptors given, every signal at its default and none blocked;
+  /// `suspended`, held before its first instruction until `SIGCONT`.
   private static func start(
     _ executable: String, arguments: [String], environment: [String: String],
-    workingDirectory: URL, output: Int32, errorOutput: Int32, suspended: Bool = false
+    workingDirectory: URL, output: Int32, errorOutput: Int32, input: Int32? = nil,
+    suspended: Bool = false
   ) throws -> pid_t {
     var actions: posix_spawn_file_actions_t?
     posix_spawn_file_actions_init(&actions)
     defer { posix_spawn_file_actions_destroy(&actions) }
-    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
+    if let input {
+      posix_spawn_file_actions_adddup2(&actions, input, 0)
+    } else {
+      posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
+    }
     posix_spawn_file_actions_adddup2(&actions, output, 1)
     posix_spawn_file_actions_adddup2(&actions, errorOutput, 2)
     posix_spawn_file_actions_addchdir_np(&actions, workingDirectory.path(percentEncoded: false))

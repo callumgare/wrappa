@@ -102,7 +102,7 @@ extension SignalBus {
       plan: plan, interval: 60, report: { _, _, _ in }, warn: { _, _ in },
       watching: BusWatching(
         helloLimit: .seconds(10), unwatchLimit: .seconds(60),
-        temporaryRoot: FileManager.default.temporaryDirectory, access: .failure(NoAccess()),
+        temporaryRoot: testTemporaryDirectory, access: .failure(NoAccess()),
         searchPath: ProgramResolver.macOSFolders, log: { _, _ in }))
     let registered = RegisteredWatcher(
       written: "PORT-OPEN", name: "PORT-OPEN",

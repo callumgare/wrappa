@@ -22,7 +22,8 @@ struct FakeApp {
   /// Makes `X.app` with `launch.json` as given and a launcher: the one `swift test` built,
   /// or the one the `Wrappa` product bundles.
   init(launchJSON: String, bundled: Bool = false) throws {
-    folder = FileManager.default.temporaryDirectory
+    folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-launcher-test-\(UUID().uuidString)", directoryHint: .isDirectory)
     contents = folder.appending(path: "X.app/Contents", directoryHint: .isDirectory)
     record = folder.appending(path: "record.txt")

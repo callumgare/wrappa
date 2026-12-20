@@ -14,5 +14,5 @@ LAUNCH
   END
   STATE pre = "p"
   TRIGGER got --s={prefix: state.pre}
-  RUN until [ -e "$HOME/got.txt" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/got.txt" ] && break; sleep 0.05; done
 END

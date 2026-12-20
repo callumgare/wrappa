@@ -12,7 +12,8 @@ import WrappaTestSupport
 @Suite struct BuildSetAsideTests {
   /// A tree holding `Resources/saves`, the path a type's writes name.
   private func tree() throws -> (root: URL, contents: URL, handling: PlannedHandling) {
-    let root = FileManager.default.temporaryDirectory
+    let root =
+      testTemporaryDirectory
       .appending(path: "wrappa-set-aside-\(UUID().uuidString)", directoryHint: .isDirectory)
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(

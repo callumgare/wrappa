@@ -41,7 +41,7 @@ func bundledLauncher() throws -> URL {
     let hash = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
     #expect(
       hash == LauncherResource.expectedRevision,
-      "the launcher's sources changed: run Scripts/rebuild-launcher")
+      "the launcher's sources changed: run Scripts/regenerate")
   }
 
   /// Catches a bundled binary that doesn't match the library.
@@ -95,7 +95,8 @@ func bundledLauncher() throws -> URL {
 
   /// wrappa throws a typed error when it can't find the resource bundle.
   @Test func aMissingResourceBundleIsATypedErrorNamingWhereItLooked() throws {
-    let empty = FileManager.default.temporaryDirectory
+    let empty =
+      testTemporaryDirectory
       .appending(path: "wrappa-no-launcher-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: empty) }

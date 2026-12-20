@@ -2,7 +2,7 @@ APP --default-id=com.example.launch-proc-stop-not-alive-does-nothing
 RUN true
 LAUNCH
   START $HELPER --tag=server-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/server.ready sleep 300 AS server
-  RUN until [ -e "$HOME/server.ready" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/server.ready" ] && break; sleep 0.05; done
   IF platform.arch == "$MAC_ARCH"
     STOP server
   END

@@ -41,9 +41,12 @@ pages are published and the checks that keep them current.
 - **Every `wrapp` block parses** (`DocExampleTests`). A synopsis that isn't a
   `.wap` file is fenced as `text`. A DocC article fences an example as
   `dockerfile`, as DocC refuses a language it doesn't know.
-- **The spec reads as if it was always so** (AGENTS.md § "Updating the spec"):
+- **The spec reads as if it was always so** (AGENTS.md § "Docs and code"):
   no "now", "no longer" or "was changed to".
-- **A new page** gets a row in AGENTS.md's docs table, a place in
+- **Each module wrappa ships** (a core module, such as `wine`) has a page of its own in
+  `docs/modules/`, named after it; what's true of every module stays in
+  `docs/modules/overview.md`.
+- **A new page** gets a row in [README.md](README.md)'s docs table, a place in
   [documentation-tooling.md § "Single sources"](documentation-tooling.md#single-sources),
   and, if it's published, an entry in `website/scripts/sync-docs.mjs` and
   `website/astro.config.mjs`.
@@ -158,4 +161,4 @@ file holding it before marking it.
 3. Run `swift test --filter 'CitationTests|DocExampleTests'` after changing a
    heading or an example, and `Scripts/check-docs`.
 4. Run `Scripts/rebuild-grammar` last, as its spans name each block's line.
-5. Commit as `docs: …` or `docs(<scope>): …` (AGENTS.md § "Commit messages").
+5. Commit as `docs: …` or `docs(<scope>): …` (AGENTS.md § "Commits").

@@ -290,12 +290,12 @@ case "${1:-}" in
     stale=0
     for file in ${(f)"$(generated_files $scratch)"}; do
       if ! cmp -s $scratch/$file $file; then
-        print -u2 "error: $file is stale: run Scripts/rebuild-core-modules"
+        print -u2 "error: $file is stale: run Scripts/regenerate"
         stale=1
       fi
     done
     for file in ${(f)"$(leftover_files)"}; do
-      print -u2 "error: $file is no core module's any more: run Scripts/rebuild-core-modules"
+      print -u2 "error: $file is no core module's any more: run Scripts/regenerate"
       stale=1
     done
     (( stale == 0 )) && print "the core modules' generated Swift is current"

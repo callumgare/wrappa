@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import Testing
 
+import let WrappaTestSupport.testTemporaryDirectory
+
 @testable import WrappaExecutor
 
 /// What a path scheme's handler wrote for a download, taken out of its reach and then
@@ -15,7 +17,7 @@ import Testing
   let aside: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory.appending(
+    root = testTemporaryDirectory.appending(
       path: "wrappa-handler-output-\(UUID().uuidString)", directoryHint: .isDirectory)
     temp = root.appending(path: "temp", directoryHint: .isDirectory)
     aside = root.appending(path: "aside", directoryHint: .isDirectory)

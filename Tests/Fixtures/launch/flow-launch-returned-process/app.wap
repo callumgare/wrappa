@@ -11,7 +11,7 @@ END
 LAUNCH
   HELPER first AS first
   HELPER second AS second
-  RUN until [ -e "$HOME/first.ready" ] && [ -e "$HOME/second.ready" ]; do sleep 0.05; done
+  RUN for i in $(seq 12000); do [ -e "$HOME/first.ready" ] && [ -e "$HOME/second.ready" ] && break; sleep 0.05; done
   STOP-IT second
   STOP first
   RUN echo done > "$HOME/done.txt"

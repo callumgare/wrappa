@@ -53,6 +53,34 @@ import WrappaTestSupport
         .isEmpty)
   }
 
+  /// What a build attached is found by its image's file or its mount point being in the
+  /// build's folders; another's isn't, nor one in a folder whose name only starts alike.
+  /// @see docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
+  @Test func findsTheDisksAttachedWithinFolders() {
+    let info = """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <plist version="1.0"><dict><key>images</key><array>
+        <dict><key>image-path</key><string>/private/tmp/caches/builds/b1/stages/0/prefix.dmg</string>
+          <key>system-entities</key><array>
+            <dict><key>dev-entry</key><string>/dev/disk7</string></dict>
+          </array></dict>
+        <dict><key>image-path</key><string>/Users/x/Downloads/setup.dmg</string>
+          <key>system-entities</key><array>
+            <dict><key>dev-entry</key><string>/dev/disk8s1</string>
+              <key>mount-point</key><string>/tmp/caches/builds/b1/tmp/4/dmg-x</string></dict>
+          </array></dict>
+        <dict><key>image-path</key><string>/private/tmp/caches/builds/b12/stages/0/prefix.dmg</string>
+          <key>system-entities</key><array>
+            <dict><key>dev-entry</key><string>/dev/disk9</string></dict>
+          </array></dict>
+      </array></dict></plist>
+      """
+    #expect(
+      DiskImages.attachedDevices(
+        within: [URL(fileURLWithPath: "/tmp/caches/builds/b1")], in: info)
+        == ["/dev/disk7", "/dev/disk8"])
+  }
+
   /// The agreement hdiutil shows before its property list is skipped when that's read.
   @Test func readsAttachOutputAfterAnAgreement() {
     let output = """
@@ -72,7 +100,8 @@ import WrappaTestSupport
   /// @see docs/implementation-notes.md § "Attaching disk images" - an escalation that
   /// only unmounts isn't a detach
   @Test func aDetachSucceedsOnlyOnceTheDeviceIsGone() throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)
@@ -101,7 +130,8 @@ import WrappaTestSupport
 
   /// `hdiutil info` failing is "can't tell", never "nothing attached".
   @Test func aFailedInfoIsUnknown() throws {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     let fake = try FakeDiskTools(in: folder)

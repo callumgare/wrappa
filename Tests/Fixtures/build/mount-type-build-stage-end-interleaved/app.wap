@@ -3,8 +3,8 @@ APP --default-id=com.example.mount-type-interleaved
 ADD --chmod=755 $HELPER MacOS/helper
 RUN mkdir Resources
 START MacOS/helper --tag=mount-type-interleaved-older-$RUN --on-term=Resources/order.txt --ready=older.ready sleep 300s
-RUN until [ -e older.ready ]; do sleep 0.05; done && rm older.ready
+RUN for i in $(seq 12000); do [ -e older.ready ] && break; sleep 0.05; done && rm older.ready
 MOUNT type=marker,target=Resources/marker.txt
 START MacOS/helper --tag=mount-type-interleaved-newer-$RUN --on-term=Resources/order.txt --ready=newer.ready sleep 300s
-RUN until [ -e newer.ready ]; do sleep 0.05; done && rm newer.ready && cat Resources/marker.txt > Resources/seen.txt
+RUN for i in $(seq 12000); do [ -e newer.ready ] && break; sleep 0.05; done && rm newer.ready && cat Resources/marker.txt > Resources/seen.txt
 LAUNCH /usr/bin/true

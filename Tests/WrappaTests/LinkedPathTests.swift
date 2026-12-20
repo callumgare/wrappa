@@ -138,7 +138,7 @@ private struct LinkedProject {
   /// A path's folders followed and its name kept: a link at the path itself is named, not
   /// what it leads to, and both keep `/private`.
   @Test func aRealPathCanLeaveItsLastPartAsWritten() throws {
-    let folder = FileManager.default.temporaryDirectory.appending(
+    let folder = testTemporaryDirectory.appending(
       path: "linked-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { FixtureTree.remove(folder) }

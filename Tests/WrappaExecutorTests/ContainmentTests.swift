@@ -15,7 +15,8 @@ import WrappaTestSupport
   let temporary: URL
 
   init() throws {
-    root = FileManager.default.temporaryDirectory
+    root =
+      testTemporaryDirectory
       .appending(path: "wrappa-contain-\(UUID().uuidString)", directoryHint: .isDirectory)
     tree = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     temporary = root.appending(path: "tmp", directoryHint: .isDirectory)

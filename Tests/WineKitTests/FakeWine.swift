@@ -9,7 +9,8 @@ final class TemporaryFolder {
   let url: URL
 
   init(_ name: String = "winekit") throws {
-    url = FileManager.default.temporaryDirectory
+    url =
+      testTemporaryDirectory
       .appending(path: "\(name)-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
   }

@@ -6,5 +6,5 @@ LAUNCH
     RUN $HELPER --tag=left-$RUN --ready=$HOME/left.ready --on-quit=$HOME/left-quit.txt sleep 300 &
   END
   TRIGGER go
-  RUN until [ -e "$HOME/left.ready" ]; do sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
+  RUN for i in $(seq 12000); do [ -e "$HOME/left.ready" ] && break; sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
 END

@@ -65,7 +65,8 @@ import WrappaTestSupport
 /// A `Wrappa` over caches of its own that are never made, as `init` removes abandoned
 /// staging from the caches it's given: never the account's.
 private func isolatedWrappa(log: (@Sendable (LogEntry) -> Void)? = nil) throws -> Wrappa {
-  let caches = FileManager.default.temporaryDirectory
+  let caches =
+    testTemporaryDirectory
     .appending(path: "wrappa-fmt-\(UUID().uuidString)", directoryHint: .isDirectory)
   return try Wrappa(configuration: .init(caches: .isolated(at: caches), log: log))
 }

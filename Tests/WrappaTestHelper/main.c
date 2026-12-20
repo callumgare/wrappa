@@ -2,7 +2,7 @@
 // and links only libSystem. Never shipped. Tests/Fixtures/README.md describes it.
 //
 //   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] [--on-quit=<file>] [--ready=<file>]
-//                      <command> [arguments]
+//                      [--lifetime=<seconds>] <command> [arguments]
 //
 //   sleep <duration>                  sleeps (`30s`, `0.5s`, `200ms`)
 //   lines <count> <interval> <file>   appends `line 1`, `line 2`, … to a file, one each
@@ -25,6 +25,11 @@
 //                                     prints `held`, then holds it until --for passes,
 //                                     the --until file exists (then exits 0) or it's
 //                                     killed
+//
+// Whatever it's doing, each process exits 142 fifteen minutes after it started its
+// command (--lifetime=<seconds> sets another time), so one a test process that died left
+// behind doesn't run on for days. No test runs that long.
+// docs/implementation-notes.md § "What a test run leaves running"
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
@@ -253,7 +258,25 @@ static int holdLock(int count, char **words) {
   for (;;) pause();
 }
 
+// How long a process may run, in seconds: see the top of this file.
+static unsigned lifetime = 900;
+
+static void expired(int signal) { _exit(128 + signal); }
+
+// Arms the limit: every process the helper forks runs its command through `run`, and an
+// alarm isn't passed on by fork. The handler is set, and the signal let through, as a
+// parent's ignoring or blocking it would be.
+static void limitLifetime(void) {
+  signal(SIGALRM, expired);
+  sigset_t alarmOnly;
+  sigemptyset(&alarmOnly);
+  sigaddset(&alarmOnly, SIGALRM);
+  sigprocmask(SIG_UNBLOCK, &alarmOnly, NULL);
+  alarm(lifetime);
+}
+
 static int run(int count, char **words) {
+  limitLifetime();
   if (count < 1) {
     fprintf(stderr, "wrappa-test-helper: no command\n");
     return 2;
@@ -295,6 +318,9 @@ int main(int count, char **words) {
     if (strncmp(words[first], "--tag=", 6) == 0) tag = words[first] + 6;
     if (strncmp(words[first], "--on-term=", 10) == 0) onTerm = words[first] + 10;
     if (strncmp(words[first], "--on-quit=", 10) == 0) onQuit = words[first] + 10;
+    if (strncmp(words[first], "--lifetime=", 11) == 0) {
+      lifetime = (unsigned)strtoul(words[first] + 11, NULL, 10);
+    }
   }
   for (int index = 1; index < first; index++) {
     if (strncmp(words[index], "--ready=", 8) == 0) ready = words[index] + 8;

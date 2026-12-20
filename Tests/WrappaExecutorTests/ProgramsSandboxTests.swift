@@ -15,7 +15,7 @@ import WrappaTestSupport
 
   init() throws {
     root = Access.realPath(
-      FileManager.default.temporaryDirectory
+      testTemporaryDirectory
         .appending(path: "wrappa-programs-run-\(UUID().uuidString)", directoryHint: .isDirectory))
     tree = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     temporary = root.appending(path: "tmp", directoryHint: .isDirectory)

@@ -260,6 +260,12 @@ package final class BuildSession: Sendable {
     self.searchPath = searchPath
     self.onProcessOutput = onProcessOutput
   }
+
+  /// A build's session folder, in the roots' temporary folder: where its watcher, and the
+  /// next `Wrappa.init`, look for what it left.
+  package static func folder(temporary: URL, build id: String) -> URL {
+    temporary.appending(path: "wrappa/sessions/\(id)", directoryHint: .isDirectory)
+  }
 }
 
 /// A started process's output files, written as its lines are read.

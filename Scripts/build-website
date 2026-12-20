@@ -35,16 +35,7 @@ export WRAPPA_REPO_URL=${WRAPPA_REPO_URL:-https://github.com/callumgare/wrappa}
 node website/scripts/sync-docs.mjs
 
 print "== website: the CLI reference"
-# The cli/ package names the root package `wrappa`, the folder's name, so it's built
-# from a copy in a folder of that name when this checkout's is another (a worktree's).
 cli=$root/cli
-if [[ ${root:t} != wrappa ]]; then
-  copy=$root/.build/website-cli/wrappa
-  mkdir -p $copy
-  rsync -a --delete --exclude .build --exclude cli/.build --exclude website --exclude .git \
-    $root/ $copy/
-  cli=$copy/cli
-fi
 mkdir -p .build
 # Its output is kept in a log, shown only when it fails.
 (cd $cli && swift build --product wrappa && swift build --product gen-cli-docs) \

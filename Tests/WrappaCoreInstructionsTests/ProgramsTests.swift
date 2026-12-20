@@ -69,7 +69,8 @@ import WrappaTestSupport
 /// A file that only looks like a Mach-O is read as none, never trapping.
 @Suite struct MachOTests {
   @Test func aUniversalBinaryCutShortHasNoSlices() throws {
-    let file = FileManager.default.temporaryDirectory
+    let file =
+      testTemporaryDirectory
       .appending(path: "wrappa-macho-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: file) }
     // Two entries promised, a byte of one there.
@@ -78,7 +79,8 @@ import WrappaTestSupport
   }
 
   @Test func aSliceOffsetPastAnyFileHasNoSlice() throws {
-    let file = FileManager.default.temporaryDirectory
+    let file =
+      testTemporaryDirectory
       .appending(path: "wrappa-macho-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: file) }
     // A 64-bit table whose one entry's offset is the largest there is.
@@ -112,7 +114,7 @@ import WrappaTestSupport
 
   init() throws {
     root = Access.realPath(
-      FileManager.default.temporaryDirectory
+      testTemporaryDirectory
         .appending(path: "wrappa-programs-\(UUID().uuidString)", directoryHint: .isDirectory))
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
   }

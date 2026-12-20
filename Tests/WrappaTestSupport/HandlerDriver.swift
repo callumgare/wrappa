@@ -22,7 +22,8 @@ public final class HandlerDriver: @unchecked Sendable {
   public init(
     program: String, arguments: [String] = [], environment: [String: String] = [:]
   ) throws {
-    outputFolder = FileManager.default.temporaryDirectory
+    outputFolder =
+      testTemporaryDirectory
       .appending(path: "wrappa-handler-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: outputFolder, withIntermediateDirectories: true)
     var pair: [Int32] = [0, 0]

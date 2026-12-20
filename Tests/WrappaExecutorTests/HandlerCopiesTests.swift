@@ -155,7 +155,8 @@ import WrappaTestSupport
   /// Which link of `links`, made in a folder holding `tool/arm64` and `tool/x86_64`,
   /// leads out of it.
   static func leavesCase(_ links: [String: String]) -> String? {
-    let folder = FileManager.default.temporaryDirectory
+    let folder =
+      testTemporaryDirectory
       .appending(path: "wrappa-links-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: folder) }
     for arch in ["arm64", "x86_64"] {
@@ -173,7 +174,8 @@ import WrappaTestSupport
   /// @see docs/implementation-notes.md § "A handler's socket" - a folder left by a wrappa
   /// that's gone is removed by a later one
   @Test func aFolderLeftByAWrappaThatsGoneIsSwept() throws {
-    let parent = FileManager.default.temporaryDirectory
+    let parent =
+      testTemporaryDirectory
       .appending(path: "wrappa-sweep-\(UUID().uuidString)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: parent) }
     let dead = try #require(

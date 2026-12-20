@@ -42,7 +42,7 @@ case "${1:-}" in
     current=$(source_hash)
     recorded=$(recorded_revision)
     if [[ "$current" != "$recorded" ]]; then
-      print -u2 "error: wrappa's sources are at $current, but the builder's revision is $recorded: run Scripts/rebuild-revision"
+      print -u2 "error: wrappa's sources are at $current, but the builder's revision is $recorded: run Scripts/regenerate"
       exit 1
     fi
     print "the builder's revision is current at $current"
