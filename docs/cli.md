@@ -661,9 +661,10 @@ which may be given twice:
 name and `›` muted. `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT` aren't
 steps, so they have no row, though a started process's output and its end
 are drawn at every level
-([A started process's output](#a-started-processs-output)). The default build's steps have no stage name before
-them. The statement is on one row, each `${…}` replaced by its value, its
-checksums shortened ([Checksums in the table](#checksums-in-the-table)), and
+([A started process's output](#a-started-processs-output)), and one that
+fails, such as a `WAIT` whose process failed, is drawn as a failed step is.
+The default build's steps have no stage name before them. The statement is
+on one row, each `${…}` replaced by its value, its checksums shortened ([Checksums in the table](#checksums-in-the-table)), and
 `pretty` cuts the row at the terminal's width with `…`. A stage's steps
 restored from a layer are one row, `cached │ scummvm › 1 step`. A statement
 worked out while planning isn't shown, nor are labels, except a warning:
@@ -883,9 +884,9 @@ to.
 A warning is shown under its statement, in italic yellow, ending with its
 [check id](#check-ids), linked to its section of
 [check-ids.md](check-ids.md) where the table is coloured:
-`(Warning: nothing reads const.scummvm-arch [unused-declaration])`. This
-holds for planning's warnings and for those the build comes across as it
-runs. In compact, which doesn't show the statement, the warning is a row
+`(Warning: nothing reads const.scummvm-arch [unused-declaration])`. A
+warning the build comes across as it runs is shown so too, with no id, as
+no check found it. In compact, which doesn't show the statement, the warning is a row
 where the statement is reached in the run order, saying where it's written:
 `(Warning: app.wap:20: nothing reads const.scummvm-arch [unused-declaration])`.
 
@@ -1034,7 +1035,8 @@ footer.**
   in the table ([Warnings in the table](#warnings-in-the-table)).
 - **With `--reporter none` or `json`**, which draw no table, a failure is
   printed as `error:` and its reason, as any command's is, after the
-  events.
+  events, then the last lines the step wrote, if it wrote any, each after
+  `  | `.
 - **A failure no row holds** is a row of its own after the statements,
   `failed`, in red and never shortened, with its check id; a row for each
   problem when it's problems. It's one found after planning but before the
