@@ -20,7 +20,7 @@ public struct Plan: Sendable {
   public var launch: PlannedLaunch?
   /// Warnings: worth knowing, not errors.
   public var warnings: [Problem]
-  /// The revision of wrappa that planned it.
+  /// The version of wrappa that planned it.
   public var wrappa: String
   /// What the build may reach because its inputs name it, besides what the caller
   /// allowed (docs/wrapp/input.md § "What it allows").

@@ -300,7 +300,7 @@ public final class Wrappa: Sendable {
       appID: request.app.id,
       icon: request.app.icon.map { Access.realPathText($0) },
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
-      wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
+      wrappaVersion: Wrappa.version, inputs: request.inputs.mapValues(\.given),
       searchPath: configuration.searchPath.folders)
     planning.text = request.text
     planning.handlers = asking

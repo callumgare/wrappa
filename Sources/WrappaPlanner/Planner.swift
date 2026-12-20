@@ -22,8 +22,8 @@ package struct PlanningRequest: Sendable {
   package var mac: Mac
   /// The launcher's revision, recorded as the app's executable.
   package var launcherRevision: String
-  /// wrappa's own revision.
-  package var wrappaRevision: String
+  /// The version of wrappa that plans it, which the plan records as its `wrappa`.
+  package var wrappaVersion: String
   /// The inputs' values, by name (docs/wrapp/input.md § "Giving one").
   package var inputs: [String: GivenInput]
   /// The folder a relative path given as an input is in: the current directory, as on the
@@ -52,7 +52,7 @@ package struct PlanningRequest: Sendable {
 
   package init(
     file: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
-    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String,
+    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaVersion: String,
     inputs: [String: GivenInput] = [:],
     currentDirectory: String = FileManager.default.currentDirectoryPath,
     searchPath: [String] = ProgramResolver.macOSFolders
@@ -67,7 +67,7 @@ package struct PlanningRequest: Sendable {
     self.icon = icon
     self.mac = mac
     self.launcherRevision = launcherRevision
-    self.wrappaRevision = wrappaRevision
+    self.wrappaVersion = wrappaVersion
   }
 }
 
@@ -358,7 +358,7 @@ struct Planning {
         launcherRevision: request.launcherRevision,
         entitlements: Array(Set(app.entitlements)).sorted(), executable: app.executable),
       inputs: scope.inputsRead, stages: stages,
-      launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaRevision,
+      launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaVersion,
       inputAccess: Access(
         paths: access.paths.filter { !request.access.paths.contains($0) },
         requests: access.requests.filter { !request.access.requests.contains($0) }),
