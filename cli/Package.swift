@@ -16,7 +16,7 @@ let package = Package(
     .executable(name: "gen-cli-docs", targets: ["GenCLIDocs"]),
   ],
   dependencies: [
-    .package(path: ".."),
+    .package(name: "wrappa", path: ".."),
     .package(url: "https://github.com/apple/swift-argument-parser", exact: "1.8.1"),
   ],
   targets: [
