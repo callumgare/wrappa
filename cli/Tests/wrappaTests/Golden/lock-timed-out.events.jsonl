@@ -13,16 +13,16 @@
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.195+11:00","run":11,"ends":false,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":10,"outcome":"ran","duration":0.002}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":12,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":13,"ends":true,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":14,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":15,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":16,"ends":true,"unchanged":true}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":16,"outcome":"restored","duration":0}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":13,"outcome":"restored","duration":0.002}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":17,"ends":true,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":18,"ends":true,"unchanged":true}
-{"kind":"layer-restoring-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":40}
-{"kind":"layer-restoring-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":40,"outcome":"succeeded","duration":0.41}
+{"kind":"layer-restoring-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":40}
+{"kind":"layer-restoring-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":40,"outcome":"succeeded","duration":0.41}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":13,"ends":true,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":14,"ends":false,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":15,"ends":false,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":16,"ends":true,"unchanged":true}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":16,"outcome":"restored","duration":0}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":13,"outcome":"restored","duration":0.002}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":17,"ends":true,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":18,"ends":true,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":18,"outcome":"restored","duration":0}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":19,"ends":true,"unchanged":true}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":20,"ends":true,"unchanged":true}
@@ -81,5 +81,5 @@
 {"kind":"lock-waiting","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:02.317+11:00","run":45,"lock":{"kind":"store","key":"com.example.beneath-a-steel-sky.font-cache","shared-by":"app-bundle-id","stores":["font-cache"]},"holder":{"pid":3870,"kind":"app","app":"com.example.beneath-a-steel-sky","name":"Beneath a Steel Sky","since":"2026-12-19T09:15:40+11:00"}}
 {"kind":"lock-given-up","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:32.317+11:00","run":45,"lock":{"kind":"store","key":"com.example.beneath-a-steel-sky.font-cache","shared-by":"app-bundle-id","stores":["font-cache"]},"reason":"timed-out"}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:32.317+11:00","run":45,"outcome":"failed","duration":30.0,"handled-by":[],"error":{"code":"lock-timed-out","message":"store font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it","run":45,"statement":49,"at":{"file":"app.wap","line":65,"column":3},"lock":{"kind":"store","key":"com.example.beneath-a-steel-sky.font-cache","shared-by":"app-bundle-id","stores":["font-cache"]},"holder":{"pid":3870,"kind":"app","app":"com.example.beneath-a-steel-sky","name":"Beneath a Steel Sky","since":"2026-12-19T09:15:40+11:00"}}}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:32.318+11:00","run":17,"outcome":"failed","duration":32.119}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:32.318+11:00","run":17,"outcome":"failed","duration":31.709}
 {"kind":"build-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:32.318+11:00","outcome":"failed","duration":32.318,"steps":{"ran":1,"restored":13,"failed":0,"cancelled":0},"error":{"code":"lock-timed-out","message":"store font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it","run":45,"statement":49,"at":{"file":"app.wap","line":65,"column":3},"lock":{"kind":"store","key":"com.example.beneath-a-steel-sky.font-cache","shared-by":"app-bundle-id","stores":["font-cache"]},"holder":{"pid":3870,"kind":"app","app":"com.example.beneath-a-steel-sky","name":"Beneath a Steel Sky","since":"2026-12-19T09:15:40+11:00"}}}

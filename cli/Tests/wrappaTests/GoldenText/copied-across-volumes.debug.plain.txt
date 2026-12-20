@@ -26,9 +26,9 @@
           │    END
           │  REGISTER INSTRUCTION verify handlers/verify
           │  STAGE scummvm
+          │    (Restored a layer in 0.4s)
           │    CONST scummvm-version = "2026.4.0"
           │    CONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
-          │    (Restored a layer in 0.4s)
    cached │    ADD --checksum=${const.scummvm-checksum} \
           │                   └ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"
           │        --unpack=ScummVM.app \

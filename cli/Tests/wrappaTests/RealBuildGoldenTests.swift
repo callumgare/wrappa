@@ -13,8 +13,8 @@ import WrappaExtensionKit
 ///
 /// - the events fit the schema and keep the stream's rules, as the hand-written ones must;
 /// - they tell the scenario's story as its hand-written stream (`Golden/<scenario>`) does:
-///   how the build ended, how its statements ended, why its steps ran, and what else it
-///   reported (`Story`);
+///   how the build ended, how its statements ended, why its steps ran, where its layers
+///   were restored, and what else it reported (`Story`);
 /// - they draw the table their checked-in copy (`Golden/real-<scenario>.events.jsonl`) does,
 ///   which `BuildTableGoldenTests` draws at every detail level like the hand-written ones.
 ///
@@ -272,7 +272,8 @@ import WrappaExtensionKit
 
 /// What a scenario's stream says happened, to compare a real build's with its hand-written
 /// stream's: how the build ended, how its statements ended, why its steps ran, whether any
-/// statement was unchanged, and which of the compared kinds of event it reported.
+/// statement was unchanged, where each layer was restored, and which of the compared kinds
+/// of event it reported.
 struct Story: Equatable, CustomStringConvertible {
   static let usual: Set<String> = [
     "signal-triggered", "layer-keeping-started", "signing-started", "installing-started",
@@ -283,6 +284,10 @@ struct Story: Equatable, CustomStringConvertible {
   var ended: Set<String>
   var reasons: Set<String>
   var unchanged: Bool
+  /// For each layer restored, in order, how many stages were open as it started: a stage's
+  /// own layer is restored before its `STAGE` is reached, a deeper one partway through it.
+  /// docs/swift-api.md § "Runs reached and ended"
+  var restoresInStages: [Int]
   var kinds: Set<String>
 
   init(_ events: [JSONValue], comparing compared: Set<String>) {
@@ -293,11 +298,28 @@ struct Story: Equatable, CustomStringConvertible {
       events.filter { $0["kind"] == "statement-ended" }.compactMap { $0["outcome"]?.stringValue })
     reasons = Set(events.compactMap { $0["cache-miss-reason"]?["kind"]?.stringValue })
     unchanged = events.contains { $0["kind"] == "statement-reached" && $0["unchanged"] == true }
+    let stages = Set(
+      (events.first { $0["kind"] == "build-planned" }?["plan"]?["run-order"]?.arrayValue ?? [])
+        .filter { $0["stage"] != nil }.compactMap { $0["run"]?.intValue })
+    var open: [Int] = []
+    restoresInStages = []
+    for event in events {
+      switch event["kind"]?.stringValue {
+      case "statement-reached" where event["ends"] == true:
+        if let run = event["run"]?.intValue { open.append(run) }
+      case "statement-ended":
+        open.removeAll { $0 == event["run"]?.intValue }
+      case "layer-restoring-started":
+        restoresInStages.append(open.filter(stages.contains).count)
+      default: break
+      }
+    }
     kinds = Set(events.compactMap { $0["kind"]?.stringValue }).intersection(compared)
   }
 
   var description: String {
     "\(outcome ?? "-") \(error ?? "-"), ended \(ended.sorted()), reasons \(reasons.sorted()), "
-      + "unchanged \(unchanged), kinds \(kinds.sorted())"
+      + "unchanged \(unchanged), restores in stages \(restoresInStages), "
+      + "kinds \(kinds.sorted())"
   }
 }

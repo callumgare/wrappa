@@ -26,9 +26,9 @@
           \e[2m│\e[0m    \e[2mEND\e[0m
           \e[2m│\e[0m  \e[2mREGISTER INSTRUCTION verify handlers/verify\e[0m
           \e[2m│\e[0m  \e[2mSTAGE scummvm\e[0m
+          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
           \e[2m│\e[0m    \e[2mCONST scummvm-version = "2026.4.0"\e[0m
           \e[2m│\e[0m    \e[2mCONST scummvm-checksum = "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
-          \e[2m│\e[0m    \e[3;2;36m(Restored a layer in 0.4s)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mADD --checksum=${const.scummvm-checksum} \\e[0m
           \e[2m│\e[0m                   \e[3;2m└ "sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598"\e[0m
           \e[2m│\e[0m        \e[2m--unpack=ScummVM.app \\e[0m

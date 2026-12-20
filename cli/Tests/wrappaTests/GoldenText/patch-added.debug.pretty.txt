@@ -121,7 +121,7 @@
           \e[2m│\e[0m        \e[2m│\e[0m \e[2mbass-cd-1.2: 26 files, every checksum matches\e[0m
           \e[2m│\e[0m        \e[2m│\e[0m \e[3;2;36m(Kept a layer of 43.0 MB in 0.9s)\e[0m
           \e[2m│\e[0m        \e[2m╰─\e[0m
-     7.5s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
+     7.1s \e[2m│\e[0m  \e[2mEND\e[0m\e[3;2m (of stage game)\e[0m
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)
      0.1s \e[2m│\e[0m  Moved to \e]8;;file:///Users/you/Games/Beneath%20a%20Steel%20Sky.app\e\~/"Games/Beneath a Steel Sky.app"\e]8;;\e\

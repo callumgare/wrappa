@@ -11,16 +11,16 @@
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.195+11:00","run":9,"ends":false,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":8,"outcome":"ran","duration":0.002}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":10,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":11,"ends":true,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":12,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":13,"ends":false,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":14,"ends":true,"unchanged":true}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":14,"outcome":"restored","duration":0}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":11,"outcome":"restored","duration":0.002}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":15,"ends":true,"unchanged":true}
-{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":16,"ends":true,"unchanged":true}
-{"kind":"layer-restoring-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.199+11:00","run":35}
-{"kind":"layer-restoring-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":35,"outcome":"succeeded","duration":0.41}
+{"kind":"layer-restoring-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.197+11:00","run":35}
+{"kind":"layer-restoring-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":35,"outcome":"succeeded","duration":0.41}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":11,"ends":true,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":12,"ends":false,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":13,"ends":false,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":14,"ends":true,"unchanged":true}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.607+11:00","run":14,"outcome":"restored","duration":0}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":11,"outcome":"restored","duration":0.002}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":15,"ends":true,"unchanged":true}
+{"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":16,"ends":true,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":16,"outcome":"restored","duration":0}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":17,"ends":true,"unchanged":true}
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.609+11:00","run":18,"ends":true,"unchanged":true}
@@ -61,7 +61,7 @@
 {"kind":"statement-reached","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.615+11:00","run":35,"ends":true,"unchanged":true}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.615+11:00","run":35,"outcome":"restored","duration":0}
 {"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.617+11:00","run":34,"outcome":"restored","duration":0.002}
-{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.619+11:00","run":15,"outcome":"restored","duration":0.42}
+{"kind":"statement-ended","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.619+11:00","run":15,"outcome":"restored","duration":0.01}
 {"kind":"signing-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:00.639+11:00","identity":"ad hoc"}
 {"kind":"signing-finished","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:02.839+11:00","outcome":"succeeded","duration":2.2}
 {"kind":"installing-started","build":"6f1c2e0a-8d4b-4c1e-9a7f-2b3c4d5e6f70","time":"2026-12-19T10:42:02.839+11:00","path":"/Users/you/Games/Beneath a Steel Sky.app","copies":false,"replaced":true}
