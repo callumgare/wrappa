@@ -42,9 +42,10 @@ brew install callumgare/tap/wrappa
 
 ## Contributing
 
-[AGENTS.md](AGENTS.md) explains how the repository is laid out and how to
-build and test it. The specification, in [docs/](docs/), comes first, and the
-code implements it.
+[AGENTS.md](AGENTS.md) has the rules and commands for building and testing it,
+and [docs/README.md](docs/README.md) maps the repository and its docs. The docs
+in [docs/](docs/) are the contract for what wrappa promises; for everything else
+the code is the truth.
 
 ## Licence
 

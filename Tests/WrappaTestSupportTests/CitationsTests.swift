@@ -35,7 +35,7 @@ import WrappaTestSupport
 
   @Test func readsACitationOfAgentsMD() {
     let (found, malformed) = Citations.find(
-      inLine: #"@see AGENTS.md § "Citing the documentation""#, location: "x:1")
+      inLine: #"@see AGENTS.md § "Citing the docs""#, location: "x:1")
     #expect(malformed.isEmpty)
     #expect(found.map(\.doc) == ["AGENTS.md"])
   }

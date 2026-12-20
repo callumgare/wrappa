@@ -78,8 +78,8 @@ reads goes on a site built for reading, with search. Anything enumerable
 and any failure fails the pull request. CI runs it as a job for each of its
 parts (`--part`: the root package's unit tests, its build fixtures, its
 launch, store and handler fixtures, the CLI's tests, and the docs and lint),
-so they run at once; plain `Scripts/check` runs every part. Locally, always run it as
-`Scripts/check --record-signals`, which also records every `SIGKILL` and
+so they run at once; plain `Scripts/check` runs every part. When hunting a handler
+killed before `hello`, run it as `Scripts/check --record-signals`, which also records every `SIGKILL` and
 `SIGTERM` sent while the tests run, with its sender, and every program
 started, file deleted and file renamed on the tests' paths, to track down a
 handler now and then killed before it answers `hello`:
@@ -136,7 +136,7 @@ handler now and then killed before it answers `hello`:
   colours a `wrapp` block and nothing else, and builds the VS Code extension
   and tests its colouring of a `wrapp` block in the Markdown preview.
 - **Citations**: tests cite the doc section that states the requirement
-  (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
+  (`AGENTS.md § "Citing the docs"`), so changing a stated behaviour
   shows which tests depend on it. A library's contract that only a caller of
   its Swift API needs (host mode's, a caller's own launcher's) is a DocC
   article, cited the same way (`Sources/<Target>/<Target>.docc/<Article>.md
@@ -172,7 +172,8 @@ handler now and then killed before it answers `hello`:
 ## Single sources
 
 Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
-via `AGENTS.md`) and the website. To keep it in one place:
+via `AGENTS.md` and [README.md](README.md), the map of the repository and its docs) and
+the website. To keep it in one place:
 
 - `docs/guide/` (every page in it, and its pictures), `docs/wrapp/*.md`,
   `docs/building/*.md`, `docs/extensions/*.md`,
@@ -189,7 +190,7 @@ via `AGENTS.md`) and the website. To keep it in one place:
   may be set to another; without it, such a link is kept as its text), and
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
-- Everything else in `docs/` (plans, [writing-docs.md](writing-docs.md),
+- Everything else in `docs/` (plans, [README.md](README.md), [writing-docs.md](writing-docs.md),
   the rules for writing the docs, and [releasing.md](releasing.md), how a
   release is cut) is contributor-only and not published.
   So is `examples/`, the gallery's apps: the Guide's gallery page quotes

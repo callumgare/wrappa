@@ -5,7 +5,7 @@ import WrappaTestSupport
 /// Every citation of the docs in the code and the fixtures names a real doc and
 /// heading, so a renamed heading breaks what cites it rather than leaving it dangling.
 ///
-/// @see AGENTS.md § "Citing the documentation"
+/// @see AGENTS.md § "Citing the docs"
 @Suite struct CitationTests {
   /// Files whose citations are examples, not citations.
   static let examples: Set<String> = [

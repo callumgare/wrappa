@@ -18,8 +18,8 @@
 #
 # --record-signals records every SIGKILL and SIGTERM sent on the Mac while the tests run,
 # with who sent it (eslogger, as root through sudo), and at the end shows what was sent to
-# each handler a test saw exit before it answered hello. Use it for every local run: a
-# handler is now and then killed that way under load and nothing else names its killer.
+# each handler a test saw exit before it answered hello. Use it only when hunting a
+# handler killed before hello: nothing else names its killer.
 # It needs sudo, jq and gtimeout (brew install jq coreutils).
 #
 # --clean removes both packages' .build folders after. --per-target runs the root
