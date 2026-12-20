@@ -94,7 +94,7 @@ struct LaunchScope: Sendable {
   }
 
   /// A tagged value worked out here: `{"value": …}` known when planned, or
-  /// `{"expression": …}` (docs/building/planning.md § "Its schema" - a value).
+  /// `{"expression": …}` (docs/building/planning.md § "A launch's nodes" - a value).
   func evaluate(_ tagged: JSONValue, at location: PlanLocation) throws(ValueProblem) -> JSONValue {
     try TaggedValues.evaluate(
       tagged["expression"] ?? tagged, at: location, paths: GivenPaths.full

@@ -49,7 +49,7 @@ package struct ResolvedProgram: Sendable, Hashable {
   }
 
   /// As the plan's JSON shows it: `{"name", "path", "interpreter", "installation"}`
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/building/planning.md § "A step's run").
   package var json: JSONValue {
     let interpreterJSON: JSONValue =
       switch interpreter {
