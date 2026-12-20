@@ -1,0 +1,35 @@
+{
+  "files": {"app.wap": [1, 2, 3]},
+  "statements": [
+    {
+      "id": 1,
+      "instruction": "APP",
+      "content": [
+        {
+          "text": "APP --default-id=com.example.content   # its id",
+          "at": {"file": "app.wap", "line": 2, "column": 1},
+          "display": "APP --default-id=com.example.content",
+          "spans": {"$absent": true}
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "instruction": "ADD",
+      "content": [
+        {
+          "text": "add hello.txt \\\n  # where it goes\n        Resources/",
+          "at": {"file": "app.wap", "line": 3, "column": 1},
+          "display": "ADD hello.txt \\\n    Resources/",
+          "spans": [{"start": 4, "end": 13, "kind": "path"}, {"start": 20, "end": 30, "kind": "path"}]
+        }
+      ]
+    },
+    {"id": 3, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1, "values": {"$absent": true}},
+    {"run": 2, "statement": 2, "values": ["$CASE_DIR/hello.txt", "Resources/"]},
+    {"run": 3, "statement": 3}
+  ]
+}

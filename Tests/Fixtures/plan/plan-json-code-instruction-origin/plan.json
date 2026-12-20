@@ -1,0 +1,67 @@
+{
+  "files": {"app.wap": [1, 2, 3, 4]},
+  "statements": [
+    {
+      "id": 1,
+      "instruction": "REGISTER",
+      "bodies": {"$absent": true},
+      "content": [
+        {
+          "text": "REGISTER INSTRUCTION make-dirs bin/dirs",
+          "display": "REGISTER INSTRUCTION make-dirs bin/dirs",
+          "spans": [{"start": 31, "end": 39, "kind": "path"}]
+        }
+      ],
+      "registers": {
+        "keyword": "MAKE-DIRS",
+        "context": "stage",
+        "handler": "bin/dirs",
+        "signature": {
+          "arguments": [],
+          "options": [{"name": "name", "schema": {"type": "string"}}],
+          "block": false
+        }
+      }
+    },
+    {"id": 2, "instruction": "APP"},
+    {
+      "id": 3,
+      "instruction": {"keyword": "MAKE-DIRS", "registered-by": 1},
+      "origin": {"$absent": true},
+      "content": [{"display": "MAKE-DIRS --name=drift", "at": {"file": "app.wap", "line": 3, "column": 1}}]
+    },
+    {"id": 4, "instruction": "LAUNCH"},
+    {
+      "id": 5,
+      "instruction": "RUN",
+      "origin": {"use": 3, "handler": "bin/dirs"},
+      "execute": {"$absent": true},
+      "content": [
+        {"text": "RUN mkdir -p Resources/drift", "display": "RUN mkdir -p Resources/drift", "at": {"$absent": true}}
+      ]
+    },
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "origin": {"use": 3, "handler": "bin/dirs"},
+      "content": [
+        {"text": "RUN touch Resources/drift/made", "display": "RUN touch Resources/drift/made", "at": {"$absent": true}}
+      ]
+    }
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1, "values": ["$CASE_DIR/bin/dirs"]},
+    {"run": 2, "statement": 2},
+    {
+      "run": 3,
+      "statement": 3,
+      "handler": {
+        "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/dirs$"},
+        "sha256": {"$matches": "^[0-9a-f]{64}$"}
+      }
+    },
+    {"run": 4, "statement": 5, "in": 3},
+    {"run": 5, "statement": 6, "in": 3},
+    {"run": 6, "statement": 4}
+  ]
+}

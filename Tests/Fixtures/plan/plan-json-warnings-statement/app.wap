@@ -1,0 +1,4 @@
+APP --default-id=com.example.warn
+CONST width = 800
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true

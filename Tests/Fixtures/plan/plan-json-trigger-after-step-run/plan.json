@@ -1,0 +1,19 @@
+{
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 3},
+    {"run": 4, "statement": 4},
+    {"run": 5, "statement": 5},
+    {"run": 6, "statement": 6}
+  ],
+  "signals": [
+    {
+      "name": "tick",
+      "triggers": [
+        {"data": {}, "after-step": null, "at": {"file": "app.wap", "line": 3, "column": 1, "via": []}},
+        {"data": {}, "after-step": 4, "at": {"file": "app.wap", "line": 5, "column": 1, "via": []}}
+      ]
+    }
+  ]
+}

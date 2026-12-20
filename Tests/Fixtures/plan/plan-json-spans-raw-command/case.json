@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Content and spans\" - a raw command's words aren't paths, so a RUN's are spanned only where they're ${…}",
+    "docs/building/planning.md § \"Content and spans\" - display has continuation lines as fmt indents them, and spans are offsets in display",
+    "docs/cli.md § \"The style\" - a line continued with \\ indented four spaces past its statement"
+  ],
+  "about": "A RUN's words that look like paths get no span; its two ${…} do, the second on a continuation line written six spaces in and displayed four in, its offset counted in display, the line break included.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

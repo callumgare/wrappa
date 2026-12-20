@@ -1,0 +1,44 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "CONST"},
+    {"id": 3, "instruction": "CONST"},
+    {
+      "id": 4,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD \"my files/${const.sub}.txt\" Resources/",
+          "spans": [
+            {"start": 4, "end": 31, "kind": "path"},
+            {"start": 14, "end": 26, "kind": "expression"},
+            {"start": 32, "end": 42, "kind": "path"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "instruction": "ADD",
+      "content": [
+        {
+          "display": "ADD ${const.whole} Resources/",
+          "spans": [
+            {"start": 4, "end": 18, "kind": "path"},
+            {"start": 4, "end": 18, "kind": "expression"},
+            {"start": 19, "end": 29, "kind": "path"}
+          ]
+        }
+      ]
+    },
+    {"id": 6, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "result": "data"},
+    {"run": 3, "statement": 3, "result": "whole.txt"},
+    {"run": 4, "statement": 4, "values": ["$CASE_DIR/my files/data.txt", "data", "Resources/"]},
+    {"run": 5, "statement": 5, "values": ["$CASE_DIR/whole.txt", "whole.txt", "Resources/"]},
+    {"run": 6, "statement": 6}
+  ]
+}

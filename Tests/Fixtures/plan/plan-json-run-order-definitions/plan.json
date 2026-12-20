@@ -1,0 +1,16 @@
+{
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}},
+    {"run": 2, "statement": 4, "in": {"$absent": true}, "branch-taken": 1, "values": ["arm64"]},
+    {"run": 3, "statement": 3, "in": 2},
+    {"run": 4, "statement": 6, "in": {"$absent": true}},
+    {"run": 5, "statement": 8, "in": {"$absent": true}},
+    {"run": 6, "statement": 10, "in": {"$absent": true}},
+    {"run": 7, "statement": 13, "in": {"$absent": true}},
+    {"run": 8, "statement": 14, "in": {"$absent": true}, "values": {"$absent": true}},
+    {"run": 9, "statement": 11, "in": 8, "result": "world"},
+    {"run": 10, "statement": 12, "in": 8, "values": ["world"]},
+    {"run": 11, "statement": 15, "in": {"$absent": true}},
+    {"run": 12, "statement": 17, "in": {"$absent": true}}
+  ]
+}

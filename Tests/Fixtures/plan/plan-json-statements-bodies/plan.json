@@ -1,0 +1,23 @@
+{
+  "format": "wrappa-plan/1",
+  "files": {"app.wap": [1, 4, 6, 8, 10, 13, 14, 15, 17]},
+  "statements": [
+    {"id": 1, "instruction": "APP", "bodies": {"$absent": true}, "keyword": {"$absent": true}, "written": {"$absent": true}},
+    {"id": 2, "instruction": "RUN", "bodies": {"$absent": true}},
+    {"id": 3, "instruction": "RUN", "bodies": {"$absent": true}},
+    {"id": 4, "instruction": "IF", "bodies": [[2], [3], null]},
+    {"id": 5, "instruction": "ON", "bodies": {"$absent": true}},
+    {"id": 6, "instruction": "SIGNAL", "bodies": [[5], null]},
+    {"id": 7, "instruction": "ON", "bodies": {"$absent": true}},
+    {"id": 8, "instruction": "SIGNAL", "bodies": [[7], null]},
+    {"id": 9, "instruction": "TRIGGER", "bodies": {"$absent": true}},
+    {"id": 10, "instruction": "ON", "bodies": [[9], null]},
+    {"id": 11, "instruction": "PARAM", "bodies": {"$absent": true}},
+    {"id": 12, "instruction": "RUN", "bodies": {"$absent": true}},
+    {"id": 13, "instruction": "REGISTER", "bodies": [[11, 12], null]},
+    {"id": 14, "instruction": {"keyword": "GREET", "registered-by": 13}, "bodies": {"$absent": true}},
+    {"id": 15, "instruction": "TRIGGER", "bodies": {"$absent": true}},
+    {"id": 16, "instruction": "RUN", "bodies": {"$absent": true}},
+    {"id": 17, "instruction": "LAUNCH", "bodies": [[16], null]}
+  ]
+}

@@ -1,0 +1,8 @@
+APP --default-id=com.example.partway
+STAGE builder
+  RUN mkdir -p out
+END
+
+RUN echo before
+ADD stage://builder/out Resources/out
+LAUNCH /usr/bin/true

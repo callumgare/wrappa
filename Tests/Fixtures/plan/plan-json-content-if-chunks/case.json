@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Statements\" - a block has one chunk for its first line, then one for each ELSE IF and ELSE, and one for its END; bodies lines up with content, null where no body follows; a STAGE is a block statement",
+    "docs/building/planning.md § \"Content and spans\" - at is where the chunk is written: its file, line and column, counted from 1",
+    "docs/building/planning.md § \"Content and spans\" - display is fmt's layout of the chunk, comments removed"
+  ],
+  "about": "An IF in a stage has four chunks, each with its own at (column 3) and its own spans: the ELSE IF written in lower case is displayed ELSE IF, its END as END; the STAGE's first chunk keeps its comment in text, not in display.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

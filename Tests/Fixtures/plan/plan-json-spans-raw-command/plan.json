@@ -1,0 +1,28 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "CONST"},
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "text": "RUN cp hello.txt ${const.dir}/hello.txt \\\n      && ls ${const.dir}",
+          "at": {"file": "app.wap", "line": 3, "column": 1},
+          "display": "RUN cp hello.txt ${const.dir}/hello.txt \\\n    && ls ${const.dir}",
+          "spans": [
+            {"start": 17, "end": 29, "kind": "expression"},
+            {"start": 52, "end": 64, "kind": "expression"}
+          ]
+        }
+      ]
+    },
+    {"id": 4, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2, "result": "Resources"},
+    {"run": 3, "statement": 3, "values": ["Resources", "Resources"]},
+    {"run": 4, "statement": 4}
+  ]
+}

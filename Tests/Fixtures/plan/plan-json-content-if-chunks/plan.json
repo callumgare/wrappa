@@ -1,0 +1,53 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "RUN"},
+    {"id": 3, "instruction": "RUN"},
+    {"id": 4, "instruction": "RUN"},
+    {
+      "id": 5,
+      "instruction": "IF",
+      "content": [
+        {
+          "text": "IF ${platform.arch} == \"x86_64\"",
+          "at": {"file": "app.wap", "line": 3, "column": 3},
+          "display": "IF ${platform.arch} == \"x86_64\"",
+          "spans": [{"start": 3, "end": 19, "kind": "expression"}]
+        },
+        {
+          "text": "else if ${platform.arch} == \"arm64\"",
+          "at": {"file": "app.wap", "line": 5, "column": 3},
+          "display": "ELSE IF ${platform.arch} == \"arm64\"",
+          "spans": [{"start": 8, "end": 24, "kind": "expression"}]
+        },
+        {
+          "text": "ELSE",
+          "at": {"file": "app.wap", "line": 7, "column": 3},
+          "display": "ELSE",
+          "spans": {"$absent": true}
+        },
+        {
+          "text": "end",
+          "at": {"file": "app.wap", "line": 9, "column": 3},
+          "display": "END",
+          "spans": {"$absent": true}
+        }
+      ],
+      "bodies": [[2], [3], [4], null]
+    },
+    {
+      "id": 6,
+      "instruction": "STAGE",
+      "content": [
+        {
+          "text": "STAGE game   # the target",
+          "at": {"file": "app.wap", "line": 2, "column": 1},
+          "display": "STAGE game"
+        },
+        {"text": "END", "at": {"file": "app.wap", "line": 10, "column": 1}, "display": "END"}
+      ],
+      "bodies": [[5], null]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
+}

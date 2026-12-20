@@ -1,0 +1,11 @@
+APP --default-id=com.example.stages
+STAGE base
+  RUN echo base
+END
+
+STAGE game FROM base
+  RUN echo game
+END
+
+RUN echo top
+LAUNCH /usr/bin/true

@@ -1,0 +1,55 @@
+{
+  "statements": [
+    {
+      "id": 1,
+      "instruction": "APP"
+    },
+    {
+      "id": 2,
+      "instruction": "CONST"
+    },
+    {
+      "id": 3,
+      "instruction": "RUN",
+      "content": [
+        {
+          "text": "RUN echo \"🎮 café\" ${const.name}",
+          "display": "RUN echo \"🎮 café\" ${const.name}",
+          "spans": [
+            {
+              "start": 19,
+              "end": 32,
+              "kind": "expression"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "instruction": "LAUNCH"
+    }
+  ],
+  "run-order": [
+    {
+      "run": 1,
+      "statement": 1
+    },
+    {
+      "run": 2,
+      "statement": 2,
+      "result": "x"
+    },
+    {
+      "run": 3,
+      "statement": 3,
+      "values": [
+        "x"
+      ]
+    },
+    {
+      "run": 4,
+      "statement": 4
+    }
+  ]
+}

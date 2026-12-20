@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - warnings are the plan's, each its check, its message, where it's written and that statement's id"
+  ],
+  "about": "A CONST nothing reads is warned of with its place and its statement's id (2).",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

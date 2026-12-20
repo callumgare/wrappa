@@ -1,0 +1,14 @@
+{
+  "format": "wrappa-plan/1",
+  "target": null,
+  "stages": {"$absent": true},
+  "files": {"app.wap": [1, 2, 3, 4]},
+  "run-order": [
+    {"run": 1, "statement": 1, "in": {"$absent": true}, "stage": {"$absent": true}},
+    {"run": 2, "statement": 2, "in": {"$absent": true}, "result": "hi"},
+    {"run": 3, "statement": 3, "in": {"$absent": true}, "values": ["hi"]},
+    {"run": 4, "statement": 4, "in": {"$absent": true}}
+  ],
+  "build-end": [],
+  "space": {"unknown": [{"run": 3, "stage": null, "keyword": "RUN"}]}
+}

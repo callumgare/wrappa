@@ -1,0 +1,18 @@
+{
+  "statements": [
+    {"id": 1, "instruction": "APP"},
+    {"id": 2, "instruction": "RUN"},
+    {"id": 3, "instruction": "FOR", "bodies": [[2], null]},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "FOR", "bodies": [[4], null]},
+    {"id": 6, "instruction": "LAUNCH"}
+  ],
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 3, "rounds": ["small", "large"], "values": {"$absent": true}},
+    {"run": 3, "statement": 2, "in": 2, "round": 0, "values": ["small"]},
+    {"run": 4, "statement": 2, "in": 2, "round": 1, "values": ["large"]},
+    {"run": 5, "statement": 5, "rounds": [], "values": {"$absent": true}},
+    {"run": 6, "statement": 6, "round": {"$absent": true}}
+  ]
+}

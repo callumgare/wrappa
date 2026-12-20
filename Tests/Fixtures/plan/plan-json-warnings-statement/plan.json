@@ -1,0 +1,10 @@
+{
+  "warnings": [
+    {
+      "check": "unused-declaration",
+      "message": {"$matches": "const\\.width"},
+      "at": {"file": "app.wap", "line": 2, "column": 1},
+      "statement": 2
+    }
+  ]
+}

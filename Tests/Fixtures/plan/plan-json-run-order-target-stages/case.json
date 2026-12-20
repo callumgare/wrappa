@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"The run order\" - with a target, the top level's statements that have an effect come first, then the target's stages; a top-level step is left out, as there's no tree for it",
+    "docs/building/planning.md § \"The run order\" - a stage's runs follow its STAGE's run, in it; a stage it's built FROM is run before it; stage is on a STAGE's run, and from always beside it",
+    "docs/building/planning.md § \"Its schema\" - target is the stage built, named as its STAGE's run names it; space's unknown steps are each its run, its stage's name and its instruction's keyword"
+  ],
+  "about": "With --target game: the top level's APP and LAUNCH first, its RUN with no run; then base (from null) and its RUN in it, then game (from base) and its RUN in it; space's unknown steps name each RUN's run and its stage.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

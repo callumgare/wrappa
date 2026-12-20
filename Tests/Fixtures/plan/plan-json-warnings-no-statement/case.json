@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a warning's at is null for one that's about no statement, and so is its statement",
+    "docs/isolation.md § \"Allowed paths\""
+  ],
+  "about": "Allowing any path is warned of with no place and no statement: both null.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["*"], "inputs": {}}
+}
