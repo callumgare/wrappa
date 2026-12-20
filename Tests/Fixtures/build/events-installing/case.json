@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - signing-started, signing-finished: the app is signed, after the last step; identity ad hoc",
+    "docs/swift-api.md § \"The builder's events\" - installing-started, installing-finished: a build given a destination puts the app there; on a start, path, copies (whether it's copied to another volume), replaced (true when an app is there); on a finish, outcome, duration",
+    "docs/swift-api.md § \"The builder's events\" - build-finished: last"
+  ],
+  "about": "A build given a destination with nothing there, on the same volume as its staging: signing (ad hoc) starts and finishes after the last step, then installing starts, naming the destination, not copied and replacing nothing, and finishes, then the build.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "destination": {"path": "Out/Built.app"}
+}

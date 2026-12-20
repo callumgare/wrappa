@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Runs reached and ended\" - a block's statement-reached and statement-ended bracket its body's events, and its end and its time are its statement-ended",
+    "docs/swift-api.md § \"Runs reached and ended\" - a step's duration is its run alone; keeping its layer is reported apart, on the step's run, and counts toward its block's duration",
+    "docs/swift-api.md § \"Runs reached and ended\" - a block's outcome is ran when a step in it ran",
+    "docs/building/planning.md § \"Statements\" - a STAGE is a block statement, its steps its body"
+  ],
+  "about": "With --target game, the STAGE and the IF in it are blocks: each is reached before its body and ended after it (the IF after its RUN's layer is kept, the STAGE after its last RUN's), with its outcome and duration, no handled-by and no error; the steps' statement-ended come before their layers are kept.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

@@ -1,0 +1,28 @@
+[
+  {"$inOrder": [
+    {"kind": "build-planned", "plan": {"run-order": [
+      {"run": 1, "statement": 1}, {"run": 2, "statement": 6}, {"run": 3, "statement": 5, "stage": "game"},
+      {"run": 4, "statement": 3, "in": 3}, {"run": 5, "statement": 2, "in": 4}, {"run": 6, "statement": 4, "in": 3}
+    ]}},
+    {"kind": "statement-reached", "run": 3, "ends": true},
+    {"kind": "statement-reached", "run": 4, "ends": true},
+    {"kind": "statement-reached", "run": 5, "ends": true},
+    {"kind": "output", "run": 5, "line": "inside"},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran", "handled-by": []},
+    {"kind": "layer-keeping-started", "run": 5},
+    {"kind": "layer-keeping-finished", "run": 5, "outcome": "succeeded"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran", "duration": {"$not": null}, "handled-by": {"$absent": true}, "error": {"$absent": true}},
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"},
+    {"kind": "layer-keeping-started", "run": 6},
+    {"kind": "layer-keeping-finished", "run": 6, "outcome": "succeeded"},
+    {"kind": "statement-ended", "run": 3, "outcome": "ran", "duration": {"$not": null}, "handled-by": {"$absent": true}, "error": {"$absent": true}},
+    {"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 2, "restored": 0, "failed": 0, "cancelled": 0}}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 5},
+    {"kind": "statement-ended", "run": 4},
+    {"kind": "statement-ended", "run": 6},
+    {"kind": "statement-ended", "run": 3}
+  ], "$only": {"kind": "statement-ended"}}
+]

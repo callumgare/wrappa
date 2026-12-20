@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - signing-started: on a start, identity (ad hoc, or the identity's name); on a finish, outcome, duration, error",
+    "docs/swift-api.md § \"Every start has its finish\" - every *-started has its *-finished; its outcome failed, with error",
+    "docs/swift-api.md § \"An error\" - where it happened, when it happened somewhere: run, statement and at",
+    "docs/swift-api.md § \"Failing\" - signing-failed: signing a file failed"
+  ],
+  "about": "Signed with an identity the keychain doesn't have, after its step ran: signing-started names the identity, signing-finished fails with a signing-failed error that has no run, statement or place, as signing is no statement's; build-finished fails with it, and nothing is installed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "signing": {"identity": "wrappa fixtures: no such identity"}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

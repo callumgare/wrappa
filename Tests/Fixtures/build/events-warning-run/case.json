@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - warning: the build comes across something worth knowing that isn't an error, such as a hint not followed: statement, run, at, check, message",
+    "docs/swift-api.md § \"Runs reached and ended\" - a warning's statement is the statement it's about, run the run too, when it's about one run; at is where that's written; check is the id of the check that found it, when one did",
+    "docs/swift-api.md § \"Runs reached and ended\" - a layer that can't be kept as the step ends, as a process is alive, is kept once nothing is, with after naming the step, reported on the run at whose end that is: the STOP, after its statement-ended",
+    "docs/building/layers.md § \"Build layers\" - LAYER-HINT is a hint, not a promise: wrappa logs the reason, as a warning event at the LAYER-HINT"
+  ],
+  "about": "A LAYER-HINT whose START is still alive at its end isn't followed: one warning names the LAYER-HINT's statement (5) and run (3) and where it's written, with no check, before the hint's statement-ended; the RUN's layer is kept once the STOP has stopped the process, on the STOP's run with after naming the RUN's.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["events-warning-run-$RUN"]}
+}

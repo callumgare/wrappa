@@ -1,0 +1,16 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "ends": true},
+    {"kind": "download-started", "run": 2, "url": "$SERVER/a/patch.txt"},
+    {"kind": "download-finished", "run": 2, "url": "$SERVER/c/patch.txt", "outcome": "failed", "duration": {"$not": null},
+     "from-cache": false, "size": {"$absent": true}, "unpacked": {"$absent": true}, "error": {"code": "download-failed"}},
+    {"kind": "statement-ended", "run": 2, "outcome": "failed", "duration": {"$not": null},
+     "error": {"code": "download-failed", "message": {"$matches": "."}, "run": 2, "statement": 2, "at": {"file": "app.wap", "line": 2, "column": 1},
+               "failures": [{"url": "$SERVER/a/patch.txt", "reason": {"$matches": "."}}, {"url": "$SERVER/b/patch.txt", "reason": {"$matches": "."}}, {"url": "$SERVER/c/patch.txt", "reason": {"$matches": "."}}]}},
+    {"kind": "build-finished", "outcome": "failed", "steps": {"ran": 0, "restored": 0, "failed": 1, "cancelled": 0},
+     "error": {"code": "download-failed", "run": 2, "statement": 2, "at": {"file": "app.wap", "line": 2, "column": 1}}}
+  ]},
+  {"$inOrder": [{"kind": "download-started"}], "$only": {"kind": "download-started"}},
+  {"$inOrder": [{"kind": "download-finished"}], "$only": {"kind": "download-finished"}},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "run": 3}}
+]

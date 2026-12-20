@@ -1,0 +1,5 @@
+APP --default-id=com.example.events
+RUN echo from the step && echo to stderr >&2
+START echo from the process && sleep 0.5 AS talker
+WAIT talker
+LAUNCH /usr/bin/true

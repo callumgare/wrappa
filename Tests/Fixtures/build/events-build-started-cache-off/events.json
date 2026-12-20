@@ -1,0 +1,9 @@
+[
+  {"$inOrder": [
+    {"kind": "build-started", "target": null, "inputs": {"edition": {"$absent": true}}, "cache": "off"},
+    {"kind": "build-planned", "plan": {"target": null}},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "layer-keeping-started"}},
+  {"$inOrder": [], "$only": {"kind": "layer-restoring-started"}}
+]

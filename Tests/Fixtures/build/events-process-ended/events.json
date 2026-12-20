@@ -1,0 +1,17 @@
+[
+  {"$inOrder": [
+    {"kind": "process-ended", "run": 3, "process": "talker", "outcome": "exited", "exit-code": 0, "signal": {"$absent": true}, "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "statement-ended", "run": 5, "outcome": "ran"}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "process-ended", "run": 4, "process": "sleeper", "outcome": "stopped", "exit-code": {"$absent": true}, "signal": {"$absent": true}, "duration": {"$not": null}},
+    {"kind": "statement-ended", "run": 6, "outcome": "ran"}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-ended", "run": 3, "outcome": "ran"},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"}
+  ]},
+  {"$inOrder": [{"kind": "process-ended", "process": "talker"}, {"kind": "process-ended", "process": "sleeper"}], "$only": {"kind": "process-ended"}},
+  {"$inOrder": [{"kind": "build-finished", "outcome": "succeeded", "steps": {"ran": 1, "restored": 0, "failed": 0, "cancelled": 0}}]}
+]

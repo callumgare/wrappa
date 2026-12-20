@@ -1,0 +1,4 @@
+{
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in/contents/token.txt": {"$absent": true},
+  "$HOME/Library/Application Support/wrappa/locks/com.example.platform.sign-in": {"file": {"json": {"kind": "app", "app": "com.example.game2"}}}
+}

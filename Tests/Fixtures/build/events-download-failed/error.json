@@ -1,0 +1,7 @@
+{
+  "code": "download-failed",
+  "run": 2,
+  "statement": 2,
+  "at": {"file": "app.wap", "line": 2, "column": 1},
+  "failures": [{"url": "$SERVER/a/patch.txt"}, {"url": "$SERVER/b/patch.txt"}, {"url": "$SERVER/c/patch.txt"}]
+}

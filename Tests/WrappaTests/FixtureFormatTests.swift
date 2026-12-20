@@ -10,7 +10,7 @@ import WrappaTestSupport
   static let keys: [String: Set<String>] = [
     "_runner": ["mac"],
     "build": [
-      "after", "builds", "destination", "download-cache", "download-providers",
+      "after", "builds", "cancel-at", "destination", "download-cache", "download-providers",
       "handler-time-limit", "mac", "outside", "prepare", "request", "rules-script", "server",
       "staged",
     ],

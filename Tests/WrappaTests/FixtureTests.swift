@@ -100,6 +100,12 @@ func fixtureRequest(_ fixture: FixtureCase, given: WrappaTestSupport.JSONValue? 
   if case .array(let requests)? = given?["allow-net-reqs"] {
     for case .string(let url) in requests { request.access.requests.append(url) }
   }
+  // `"ad-hoc"` or `{"identity": "<name>"}`, as BuildRequest.signing takes it.
+  if case .string(let identity)? = given?["signing"]?["identity"] {
+    request.signing = .identity(identity)
+  } else if given?["signing"] == .string("ad-hoc") {
+    request.signing = .adHoc
+  }
   return request
 }
 
@@ -192,6 +198,7 @@ extension WrappaTestSupport.JSONValue {
     defer {
       checkEvents(
         events.json, file: fixture.file("events.json"), placeholders: install.placeholders)
+      checkEventsSchema(events.kitJSON, of: fixture)
     }
     if install.info["staged"] != nil {
       if let app = try await install.runStaged(
@@ -209,13 +216,20 @@ extension WrappaTestSupport.JSONValue {
     request.destination = .init(app, replacing: install.replacing)
     try await install.placeDestination()
     do {
-      try await wrappa.build(request) { event in
-        events.append(event)
-        handlers.record(event)
-      }
-      #expect(!expectsError, "built, but the case expects it to fail")
-      if !expectsError {
-        try await checkApp(app, fixture: fixture, install: install, work: work)
+      if let cancelAt = install.info["cancel-at"] {
+        await buildCancelling(wrappa, request, at: cancelAt) { event in
+          events.append(event)
+          handlers.record(event)
+        }
+      } else {
+        try await wrappa.build(request) { event in
+          events.append(event)
+          handlers.record(event)
+        }
+        #expect(!expectsError, "built, but the case expects it to fail")
+        if !expectsError {
+          try await checkApp(app, fixture: fixture, install: install, work: work)
+        }
       }
     } catch {
       if fixture.name == "unpack-dmg", "\(error)".contains("couldn't be attached") {

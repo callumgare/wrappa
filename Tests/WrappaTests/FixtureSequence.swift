@@ -76,7 +76,8 @@ struct FixtureSequence {
       } else {
         await build(
           wrappa, request, checks: checks, placeholders: placeholders, number: number,
-          work: work, log: logText, handlers: handlers)
+          work: work, log: logText, handlers: handlers,
+          cancelAt: entry["cancel-at"]?.replacing(placeholders))
       }
       await wrappa.endHandlers()
       await wrappa.layers.waitForPruning()
@@ -193,7 +194,8 @@ struct FixtureSequence {
 
   func build(
     _ wrappa: Wrappa, _ request: BuildRequest, checks: URL, placeholders: [String: String],
-    number: Int, work: URL, log: () -> String, handlers: HandlerUses
+    number: Int, work: URL, log: () -> String, handlers: HandlerUses,
+    cancelAt: WrappaTestSupport.JSONValue? = nil
   ) async {
     var request = request
     let app = work.appending(path: "Out/Built-\(number).app", directoryHint: .isDirectory)
@@ -202,17 +204,25 @@ struct FixtureSequence {
     let events = EventLog()
     let tests = BuildFixtureTests()
     do {
-      try await wrappa.build(request) { event in
-        events.append(event)
-        handlers.record(event)
-      }
-      #expect(
-        expectedError == nil, "build \(number) built, but the case expects it to fail\n\(log())")
-      if expectedError == nil {
-        if let described = try read(checks.appending(path: "app.json"), placeholders) {
-          try await tests.check(app, against: described, work: work)
+      if let cancelAt {
+        await buildCancelling(wrappa, request, at: cancelAt) { event in
+          events.append(event)
+          handlers.record(event)
         }
-        try tests.checkFiles(app, in: checks)
+      } else {
+        try await wrappa.build(request) { event in
+          events.append(event)
+          handlers.record(event)
+        }
+        #expect(
+          expectedError == nil,
+          "build \(number) built, but the case expects it to fail\n\(log())")
+        if expectedError == nil {
+          if let described = try read(checks.appending(path: "app.json"), placeholders) {
+            try await tests.check(app, against: described, work: work)
+          }
+          try tests.checkFiles(app, in: checks)
+        }
       }
     } catch {
       #expect(expectedError != nil, "build \(number) failed: \(error)\n\(log())")
@@ -221,6 +231,7 @@ struct FixtureSequence {
     tests.checkEvents(
       events.json, file: checks.appending(path: "events.json"), placeholders: placeholders,
       context: log())
+    checkEventsSchema(events.kitJSON, of: fixture)
   }
 }
 
