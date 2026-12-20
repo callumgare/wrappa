@@ -21,11 +21,11 @@ extension Builder {
     for point in points {
       switch point {
       case .statement(let statement):
-        cursor.reach(through: statement.run, unchanged: replayed)
+        cursor.reach(through: statement.run)
       case .trigger(let trigger):
         // docs/swift-api.md § "Triggers" - a TRIGGER's signal-triggered follows its
         // statement-reached.
-        cursor.reach(through: trigger.run, unchanged: replayed)
+        cursor.reach(through: trigger.run)
         emit(.signalTriggered, triggerFields(trigger, replayed: replayed))
         await bus.noteLasting(trigger.key, data: trigger.data)
       case .arm(let arming):
@@ -94,18 +94,10 @@ extension Builder {
     _ planned: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages, keys: (stage: Int, position: Int)
   ) async throws {
-    let inputs = built.keys.stages[keys.stage]?.inputs[keys.position]
-    let key = built.keys.stages[keys.stage]?.keys[keys.position]
     if planned.isStep {
-      if request.cache == .all {
-        explainMiss(planned, step: step, key: key, inputs: inputs, built: built)
-      }
+      noteWhy(planned, step: step, keys: keys, built: built)
       try await runStep(planned, step: step, in: tree, run: run, built: built)
-      // docs/building/layers.md § "Build layers" - with the cache off, nothing of the
-      // layer cache is read or written, what explains a miss included.
-      if request.cache == .all {
-        built.recordSlot(planned, key: key, inputs: inputs, stage: step.stage)
-      }
+      recordRan(planned, step: step, keys: keys, built: built)
       return
     }
     try Task.checkCancellation()
@@ -141,14 +133,12 @@ extension Builder {
   /// ended `restored`, its duration 0, after the lasting triggers before it, replayed, and
   /// the stages it needs, reported as restored
   /// (docs/swift-api.md § "Runs reached and ended" - a restored step has statement-ended
-  /// too). `restoring` is what's done between the two: the layer's restore, for the first
-  /// node it covers. When it returns false (the restore failed), the node is left reached,
-  /// to run.
+  /// too). The layer is restored before the first node it covers is reached, so a node is
+  /// reported restored only once it is.
   @discardableResult
   func restoredNode(
-    _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages,
-    restoring: () async throws -> Bool
-  ) async throws -> [PlannedArming] {
+    _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages
+  ) async -> [PlannedArming] {
     let deferred = await reach(planned.before, bus: run.bus, built: built, replayed: true)
     if planned.isStep { await run.bus.stepStarted(step.number) }
     cursor.reach(through: step.run, unchanged: true)
@@ -157,18 +147,9 @@ extension Builder {
         await replayCovered(index, run: run, built: built)
       }
     }
-    guard try await restoring() else { return deferred }
     cursor.reachRest(of: step.run)
     cursor.end(step.run, outcome: "restored", duration: 0)
     if planned.isStep { await run.bus.stepFinished(step.number) }
     return deferred
-  }
-
-  /// A step or `MOUNT` a restored layer covers, with no restore of its own to report.
-  @discardableResult
-  func restoredNode(
-    _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages
-  ) async -> [PlannedArming] {
-    (try? await restoredNode(planned, step: step, run: run, built: built) { true }) ?? []
   }
 }

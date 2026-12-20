@@ -1,0 +1,45 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Why a step ran\" - a step that ran with its own key unchanged, where no layer is kept after it (an ADD), has no reason: a later step whose change made the build restore an earlier layer has one",
+    "docs/building/layers.md § \"The record of the step after each key\" - each holds the latest record only, so builds that alternate each find the other's, and say changed",
+    "docs/building/layers.md § \"The record of the step after each key\" - a value by its expression; text and values are shown before and after"
+  ],
+  "about": "Built three times: the second with another edition, the third with the first again and every layer removed. The ADD, which keeps no layer, runs again each time with its key unchanged and no reason; the step reading the edition says it changed, naming the ${…} by its expression, before and after, each build finding the other's record. In the third the first step's layer was pruned.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR/data.txt"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {
+      "request": {
+        "inputs": {
+          "edition": "dvd"
+        }
+      }
+    },
+    {
+      "before": {
+        "layers": "pruned"
+      },
+      "request": {
+        "inputs": {
+          "edition": "cd"
+        }
+      }
+    }
+  ]
+}

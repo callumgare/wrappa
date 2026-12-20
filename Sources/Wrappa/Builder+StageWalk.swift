@@ -124,7 +124,7 @@ extension Builder {
     let deferred = await reach(
       stage.before, bus: run.bus, built: built, replayed: restore != nil)
     let stageRun = stageRun(stage)
-    cursor.reach(through: stageRun, unchanged: restore != nil)
+    cursor.reach(through: stageRun)
     let folder = run.work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let app = folder.appending(path: run.appName, directoryHint: .isDirectory)
@@ -163,19 +163,19 @@ extension Builder {
     let step = BuildStep(
       planned, plan: plan, number: built.number(stage: walk.index, position: walk.position),
       stage: walk.stage.name, position: walk.position + 1, of: walk.steps)
-    if walk.offset <= walk.restoredThrough {
-      let restored = try await walkRestored(&walk, planned, step: step, run: run, built: built)
-      if restored { return }
-      // The restore failed: the node, reached already, runs, and what was reached before it
-      // isn't reached again.
-      planned.before = []
+    // A node a restored layer covers; when the restore fails, it runs instead.
+    if walk.offset <= walk.restoredThrough,
+      try await walkRestored(&walk, planned, step: step, run: run, built: built)
+    {
+      return
     }
     // docs/building/planning.md § "The run order" - a stage a step needs partway through
     // runs in the step, after the step's run is reached.
     if !planned.stagesNeeded.isEmpty {
       await reach(planned.before, bus: run.bus, built: built)
       planned.before = []
-      reachStep(planned, step: step)
+      noteWhy(planned, step: step, keys: (walk.index, walk.offset), built: built)
+      reachStep(planned, step: step, built: built)
     }
     for needed in planned.stagesNeeded {
       guard let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) else {
@@ -189,9 +189,7 @@ extension Builder {
       switch try await restoreDeeper(&walk, planned, step: step, run: run, built: built) {
       case .restored: return
       case .failed:
-        // Reached already, it runs, what was reached before it not reached again, and
-        // what that armed armed now.
-        planned.before = []
+        // It runs, and what the restored stretch armed is armed now.
         await armDeferred(&walk, run: run)
       case .none: break
       }
@@ -214,35 +212,28 @@ extension Builder {
     walk.deferred = []
   }
 
-  /// A node a restored layer covers: reported restored, the layer restored as the first it
-  /// covers is reached. True when it was; false when the restore failed, and the steps it
-  /// covered run instead, this one first, reached already, the tree as it was.
+  /// A node a restored layer covers: reported restored, the layer restored before the
+  /// first it covers is reached. True when it was; false when the restore failed, and the
+  /// steps it covered run instead, this one first, not reached yet, the tree as it was.
+  /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed, and
+  /// the steps it covered then run instead
   private func walkRestored(
     _ walk: inout StageWalk, _ planned: PlannedStatement, step: BuildStep, run: StageRun,
     built: BuiltStages
   ) async throws -> Bool {
-    let lease = walk.restoring
-    walk.restoring = nil
-    let restoreRun = lease == nil ? nil : restoreRun(walk, through: walk.restoredThrough)
-    let failed = Locked(false)
-    let app = walk.app
-    walk.deferred += try await restoredNode(planned, step: step, run: run, built: built) {
-      guard let lease else { return true }
-      if try await self.restoreLayer(lease, to: app, built: built, run: restoreRun) {
-        return true
+    if let lease = walk.restoring {
+      walk.restoring = nil
+      let restoreRun = restoreRun(walk, through: walk.restoredThrough)
+      guard try await restoreLayer(lease, to: walk.app, built: built, run: restoreRun) else {
+        walk.restoredThrough = walk.offset - 1
+        try await startTree(&walk, run: run, built: built)
+        return false
       }
-      failed.set(true)
-      return false
     }
-    if failed.get() {
-      walk.restoredThrough = walk.offset - 1
-      try await startTree(&walk, run: run, built: built)
-      return false
-    }
+    walk.deferred += await restoredNode(planned, step: step, run: run, built: built)
     walk.started = true
     if planned.isStep {
-      built.recordSlot(
-        planned, key: built.keys.stages[walk.index]?.keys[walk.offset], stage: walk.stage.name)
+      noteRestored(walk.index, position: walk.offset, step: step, built: built)
       walk.position += 1
     }
     walk.offset += 1
@@ -255,7 +246,7 @@ extension Builder {
   /// A key worked out when built is worked out as the build reaches its node, and a
   /// deeper layer, if one's kept, restored from there, as the build reaches this node:
   /// `.restored` when one was, this node reported restored; `.failed` when its restore
-  /// failed, this node reached already.
+  /// failed, this node not reached yet.
   /// docs/building/layers.md § "A script's interpreter"
   /// docs/building/layers.md § "What a source adds to a key"
   /// docs/swift-api.md § "Every run is in the plan" - a step whose key is worked out when built.

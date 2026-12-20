@@ -121,10 +121,14 @@ extension Builder {
   }
 
   /// A step's `statement-reached`, with the handlers known before it runs
-  /// (docs/swift-api.md § "Handlers a step uses"); nothing when it's reached already.
-  func reachStep(_ planned: PlannedStatement, step: BuildStep) {
-    cursor.reach(
-      through: step.run, fields: ["handled-by": Self.handlerNames(planned.handledBy.map(\.by))])
+  /// (docs/swift-api.md § "Handlers a step uses"), and why it wasn't restored when that's
+  /// known (docs/swift-api.md § "Why a step ran"); nothing when it's reached already.
+  func reachStep(_ planned: PlannedStatement, step: BuildStep, built: BuiltStages) {
+    var fields: [String: JSONValue] = ["handled-by": Self.handlerNames(planned.handledBy.map(\.by))]
+    if let run = step.run, let reason = built.missReasons.removeValue(forKey: run) {
+      fields["cache-miss-reason"] = reason
+    }
+    cursor.reach(through: step.run, unchanged: false, fields: fields)
   }
 
   /// Runs one step, numbered, between its `statement-reached` and `statement-ended`; a
@@ -151,12 +155,12 @@ extension Builder {
       planned = try await decidedFirst(
         given, step: step, work: run.work, built: built, held: held)
     } catch let cancelled as CancellationError {
-      reachStep(given, step: step)
+      reachStep(given, step: step, built: built)
       held.release()
       endNode(step, outcome: "cancelled", started: started, handledBy: given.handledBy.map(\.by))
       throw cancelled
     } catch {
-      reachStep(given, step: step)
+      reachStep(given, step: step, built: built)
       held.release()
       await bus.stepStarted(step.number)
       let failed = failure(error, step: step, lastLines: [])
@@ -165,7 +169,7 @@ extension Builder {
         error: failed)
       throw failed
     }
-    reachStep(planned, step: step)
+    reachStep(planned, step: step, built: built)
     held.release()
     // docs/swift-api.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
     // statement-reached of the step that arms it.
@@ -247,13 +251,14 @@ extension Builder {
     }
     await reach(stage.before, bus: run.bus, built: built, replayed: true)
     let stageRun = stageRun(stage)
-    cursor.reach(through: stageRun, unchanged: true)
+    cursor.reach(through: stageRun)
     var position = 0
-    for node in layout.nodes {
+    for (offset, node) in layout.nodes.enumerated() {
       let step = BuildStep(
         node, plan: plan, number: built.number(stage: index, position: position),
         stage: stage.name, position: position + 1, of: steps)
       await restoredNode(node, step: step, run: run, built: built)
+      noteRestored(index, position: offset, step: step, built: built)
       if node.isStep { position += 1 }
     }
     await reach(layout.trailing + stage.after, bus: run.bus, built: built, replayed: true)
@@ -286,27 +291,21 @@ extension Builder {
     var position = 0
     var sinceCheck: [String] = []
     let count = plan.buildEnd.flatMap(\.runnable).count
-    for (offset, given) in nodes.enumerated() {
+    for (offset, planned) in nodes.enumerated() {
       try await checkSignals(run.bus)
-      var planned = given
       let step = BuildStep(
         planned, plan: plan, number: built.endNumber(position), stage: planned.end?.stage,
         position: position + 1, of: count)
       if planned.isStep { position += 1 }
       if let lease = restoring, offset == 0 {
         restoring = nil
-        var placed = false
-        try await restoredNode(planned, step: step, run: run, built: built) {
-          placed = try await self.restoreLayer(lease, to: app, built: built, run: layerRun)
-          return placed
-        }
-        if placed {
-          restored = true
-          continue
-        }
-        planned.before = []
-      } else if restored {
+        // docs/swift-api.md § "Runs reached and ended" - the restore comes before the first
+        // node it covers is reached.
+        restored = try await restoreLayer(lease, to: app, built: built, run: layerRun)
+      }
+      if restored {
         await restoredNode(planned, step: step, run: run, built: built)
+        noteRestored(index, position: offset, step: step, built: built)
         continue
       }
       try await runNode(

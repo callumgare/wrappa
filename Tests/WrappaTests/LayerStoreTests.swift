@@ -196,7 +196,8 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     defer { FixtureTree.remove(folder) }
     let app = folder.appending(path: "work/Built.app")
     try keep(store, app, "a")
-    store.recordSlot(["n": 1], key: "a", inputs: [:])
+    store.recordStep(["file": "/a.wap"], stage: nil, before: "k", ["key": "a"])
+    store.noteRun("r")
     let locks = store.root.appending(path: ".locks")
     #expect(
       FileManager.default.fileExists(atPath: locks.appending(path: "a").path(percentEncoded: false))
@@ -206,7 +207,52 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(
       !FileManager.default.fileExists(
         atPath: locks.appending(path: "a").path(percentEncoded: false)))
-    #expect(store.slot(["n": 1]) == nil)
+    #expect(store.stepRecord(["file": "/a.wap"], stage: nil, before: "k") == nil)
+    #expect(!store.hasStepRecords(["file": "/a.wap"]))
+    #expect(!store.reachedRun("r"))
+  }
+
+  /// docs/building/layers.md § "The record of run keys" - a run key no build has reached for
+  /// as long as an unused layer is kept (30 days) is removed, and wrappa clean layers removes
+  /// every one
+  /// docs/building/layers.md § "The record of the step after each key" - the record is kept
+  /// beside the layer cache, and pruned with it
+  @Test func recordsOfEarlierBuildsArePrunedWhenUnreachedFor30Days() throws {
+    let (store, folder) = try store("records")
+    defer { FixtureTree.remove(folder) }
+    let now = Date()
+    let build: JSONValue = ["file": "/a.wap", "target": .null]
+    store.noteRun("old")
+    store.noteRun("recent")
+    store.recordStep(build, stage: "game", before: "old", ["key": "x"])
+    store.recordStep(build, stage: "game", before: "recent", ["key": "y"])
+    let other: JSONValue = ["file": "/b.wap", "target": .null]
+    store.recordStep(other, stage: nil, before: "old", ["key": "z"])
+    func age(_ relative: String) throws {
+      try FileManager.default.setAttributes(
+        [.modificationDate: now.addingTimeInterval(-31 * 86_400)],
+        ofItemAtPath: store.root.appending(path: relative).path(percentEncoded: false))
+    }
+    try age("runs/old")
+    let steps = store.root.appending(path: "steps")
+    for name in try FileManager.default.subpathsOfDirectory(
+      atPath: steps.path(percentEncoded: false)) where name.hasSuffix(".json")
+    {
+      let record = try JSONDecoder().decode(
+        JSONValue.self, from: Data(contentsOf: steps.appending(path: name)))
+      if record["key"] != "y" { try age("steps/\(name)") }
+    }
+    // Noting a run key again, or touching a step's record, marks it reached now.
+    store.noteRun("recent")
+    store.touchStep(build, stage: "game", before: "recent")
+    try store.prune(maxAge: 30 * 86_400, maxSize: nil, now: now)
+    #expect(!store.reachedRun("old"))
+    #expect(store.reachedRun("recent"))
+    #expect(store.stepRecord(build, stage: "game", before: "old") == nil)
+    #expect(store.stepRecord(build, stage: "game", before: "recent")?["key"] == "y")
+    // A build whose every record is pruned has nothing left to compare with.
+    #expect(!store.hasStepRecords(other))
+    #expect(store.hasStepRecords(build))
   }
 
   /// Clearing the cache removes every lock's file no one holds, a layer's or not, and

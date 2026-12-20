@@ -194,7 +194,8 @@ entry building the case again, in order.
     `wrappa.layers.removeAll()`; `"unrestorable"`: each layer's `tree/`
     removed, its record kept, so restoring it fails, and the interpreter
     record removed, so a script's interpreter is found only as the build
-    reaches its step), `copy` (`{"<path>": "<case file>"}`: the
+    reaches its step; `"pruned"`: every layer removed, as pruning removes
+    one, what's recorded of earlier builds kept), `copy` (`{"<path>": "<case file>"}`: the
     case's file copied over the path, such as `{"app.wap":
     "app-step-two-changed.wap"}`, a name saying what changed), `write` (`{"<path>": "<text>"}`, its folders made, a
     file already there keeping its mode, and its modification time moved

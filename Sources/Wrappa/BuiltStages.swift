@@ -38,8 +38,13 @@ final class BuiltStages {
   private let numbers: [Int: [Int]]
   private let stepCount: Int
   private var leases: [String: LayerLease] = [:]
-  /// What every slot of this build has in common: the `.wap` file's real path, the target.
-  var slotBase: [String: JSONValue] = [:]
+  /// What earlier builds of the same file and target reached, and what this one records.
+  var earlier: EarlierBuilds!
+  /// Why each step that runs wasn't restored, by its run, until its `statement-reached`;
+  /// the runs whose reason is worked out; those that ran with their record's key.
+  var missReasons: [Int: JSONValue] = [:]
+  var whyNoted: Set<Int> = []
+  var ranUnchanged: Set<Int> = []
 
   init(keys: KeyWorker, store: LayerStore, plan: Plan) {
     self.keys = keys
@@ -103,25 +108,6 @@ final class BuiltStages {
       }
     }
     return nil
-  }
-
-  /// A step's slot: the same step of the same build, by the built `.wap` file's real path,
-  /// the target, the stage, and the step's `at` with its `via`.
-  func slot(_ step: PlannedStatement, stage: String?) -> JSONValue {
-    var slot = slotBase
-    slot["stage"] = stage.map(JSONValue.string) ?? .null
-    slot["at"] = [
-      "file": .string(step.at.file), "line": .number(Double(step.at.line)),
-      "column": .number(Double(step.at.column)), "via": .array(step.via.map(JSONValue.string)),
-    ]
-    return .object(slot)
-  }
-
-  /// Records a step's key and inputs for its slot, to explain the next build's miss.
-  func recordSlot(_ step: PlannedStatement, key: String?, inputs: JSONValue? = nil, stage: String?)
-  {
-    guard let key, let inputs = inputs ?? self.inputs(for: key) else { return }
-    store.recordSlot(slot(step, stage: stage), key: key, inputs: inputs)
   }
 
   /// The trees built, by their stages' names, for a step adding from one.

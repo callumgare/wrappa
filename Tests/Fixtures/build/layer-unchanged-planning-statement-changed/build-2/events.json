@@ -1,0 +1,12 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 1, "unchanged": true},
+    {"kind": "statement-reached", "run": 3, "unchanged": true},
+    {"kind": "statement-reached", "run": 4, "unchanged": false},
+    {"kind": "statement-reached", "run": 5, "unchanged": false},
+    {"kind": "statement-reached", "run": 6, "unchanged": true},
+    {"kind": "statement-reached", "run": 7, "unchanged": true},
+    {"kind": "statement-reached", "run": 8, "unchanged": true}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "cache-miss-reason": {"$not": null}}}
+]

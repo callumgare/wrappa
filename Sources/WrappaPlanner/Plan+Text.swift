@@ -14,6 +14,47 @@ extension Plan {
     let writer = PlanTextWriter(plan: self)
     return writer.text()
   }
+
+  /// A run's statement as the plan's text shows it: each chunk's `display`, its run's
+  /// values in place, a line each (docs/building/layers.md § "A run key" - its planned form).
+  package func plannedText(of run: PlanRun) -> String? {
+    guard statements.indices.contains(run.statement - 1) else { return nil }
+    let statement = statements[run.statement - 1]
+    guard statement.id == run.statement else { return nil }
+    return PlanTextWriter.shownChunks(statement, run: run).joined(separator: "\n")
+  }
+
+  /// A run's statement as written, each chunk's `display` with no values in place, a line
+  /// each.
+  package func displayText(of run: PlanRun) -> String? {
+    guard statements.indices.contains(run.statement - 1) else { return nil }
+    let statement = statements[run.statement - 1]
+    guard statement.id == run.statement else { return nil }
+    return statement.content.map(\.display).joined(separator: "\n")
+  }
+
+  /// A run's `${…}`s, each its expression as written and its value there, in order.
+  package func expressions(of run: PlanRun) -> [(expression: String, value: JSONValue)] {
+    guard statements.indices.contains(run.statement - 1) else { return [] }
+    let statement = statements[run.statement - 1]
+    guard statement.id == run.statement else { return [] }
+    var found: [(expression: String, value: JSONValue)] = []
+    var next = 0
+    let values = run.values
+    for chunk in statement.content {
+      let scalars = Array(chunk.display.unicodeScalars)
+      for span in chunk.spans {
+        defer { next += 1 }
+        guard span.kind == "expression", next < values.count, span.start <= span.end,
+          span.end <= scalars.count
+        else { continue }
+        var text = String.UnicodeScalarView()
+        text.append(contentsOf: scalars[span.start..<span.end])
+        found.append((String(text), values[next]))
+      }
+    }
+    return found
+  }
 }
 
 /// Writes a plan's text from its statements and runs.
@@ -71,7 +112,7 @@ private struct PlanTextWriter {
     let keyword = statement.instruction.keyword
     // A PARAM is its use's, or its module's, to show: its value is in what reads it.
     if keyword == "PARAM" { return [] }
-    let shown = shownChunks(statement, run: run)
+    let shown = Self.shownChunks(statement, run: run)
     let inner = indent + "  "
     var lines = Self.indented(shown.first ?? "", indent)
     if let step = steps[run.run] {
@@ -110,7 +151,7 @@ private struct PlanTextWriter {
 
   /// Each chunk's display, values in place; a stage shown by its name in the run order, a
   /// module's through the module's name.
-  func shownChunks(_ statement: PlanStatement, run: PlanRun) -> [String] {
+  static func shownChunks(_ statement: PlanStatement, run: PlanRun) -> [String] {
     var shown = displays(statement, values: run.values)
     let keyword = statement.instruction.keyword
     guard ["STAGE", "FROM"].contains(keyword), let first = shown.first else { return shown }
@@ -164,7 +205,7 @@ private struct PlanTextWriter {
 
   /// Each chunk's display with its values in place: a value known put where its span is,
   /// one not known left as written.
-  func displays(_ statement: PlanStatement, values: [JSONValue]) -> [String] {
+  static func displays(_ statement: PlanStatement, values: [JSONValue]) -> [String] {
     var next = 0
     let keyword = statement.instruction.keyword
     return statement.content.map { chunk in

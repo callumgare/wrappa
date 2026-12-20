@@ -1,0 +1,4 @@
+[
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "unchanged": true}},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "cache-miss-reason": {"$not": null}}}
+]

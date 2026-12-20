@@ -187,11 +187,11 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   reads the hash cache and the interpreter record, to work out its keys,
   but writes neither: only a build keeping layers does.
 - **Every step that runs keeps its key's inputs**, so a miss is explained
-  ([Why a step ran](#why-a-step-ran)). The build also logs each miss in the
+  ([Why a step ran](#why-a-step-ran)). The build also logs, in the
   `layers` category
-  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), with the
-  inputs that differ, each named (a source by its path, an input by its
-  name).
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), each step
+  that ran because it `changed`, with the inputs that differ, each named (a
+  source by its path, an input by its name).
 - **A layer is put in place whole**, under a lock on its key, so none is ever
   taken half made.
 - **Restoring clones** (`clonefile`), which costs nothing until a file
@@ -448,11 +448,14 @@ unchanged.
 
 Each run of a statement worked out while planning has a run key: a hash of
 
+- the built `.wap` file's real path and the target, so a build of another
+  file or target never finds one of this one's;
 - the key of the last step before it in its chain, or its stage's base (the
   parent's key a first step has) when no step comes before it; and
 - the planned form, in order, of every statement worked out while planning
-  the run order reaches since that step (or, with none before it, since the
-  build's start, the top level's included), its own last.
+  in its chain, or a target's top level, that the run order reaches since
+  that step (or, with none before it, since the build's start), its own
+  last.
 
 A statement's planned form is its text as the plan shows it (as `fmt`
 writes it, comments removed), its run's values, the branch an `IF` took, a

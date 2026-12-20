@@ -1,0 +1,7 @@
+APP --default-id=com.example.why
+RUN mkdir Resources
+RUN echo zero > Resources/zero.txt
+# One.
+RUN echo one more > Resources/one.txt
+ADD data.txt Resources/data.txt
+LAUNCH /usr/bin/true

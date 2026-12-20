@@ -33,11 +33,16 @@ extension Builder {
       })
     await keys.workOut()
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
-    built.slotBase = [
-      "file": .string(
-        Access.realPath(request.file).path(percentEncoded: false)),
-      "target": plan.target.map(JSONValue.string) ?? .null,
-    ]
+    // docs/building/layers.md § "The record of run keys" - a build with --cache off neither
+    // reads nor writes it.
+    let earlier = EarlierBuilds(
+      plan: plan, keys: keys, store: request.cache == .all ? wrappa.layerStore : nil,
+      build: [
+        "file": .string(Access.realPath(request.file).path(percentEncoded: false)),
+        "target": plan.target.map(JSONValue.string) ?? .null,
+      ])
+    built.earlier = earlier
+    cursor.decideUnchanged { earlier.unchanged($0) }
     return built
   }
 
@@ -232,32 +237,6 @@ extension Builder {
       BuildEvent.warningFields(
         message, at: hint, statement: run.flatMap { plan.run($0)?.statement }, run: run))
     wrappa.log(.notice, "layers", "\(hint.file):\(hint.line): \(message)", build: buildID)
-  }
-
-  /// A miss explained: which inputs differ from those last recorded for the same slot,
-  /// each named, logged in the `layers` category.
-  /// docs/building/layers.md § "Build layers" - every layer keeps its key's inputs, so a
-  /// miss is explained
-  func explainMiss(
-    _ planned: PlannedStatement, step: BuildStep, key: String?, inputs: JSONValue?,
-    built: BuiltStages
-  ) {
-    if let session = inputs?["session"], session != .null {
-      wrappa.log(
-        .info, "layers",
-        "\(step.label) (\(planned.at.file):\(planned.at.line)) runs on every build: it writes a "
-          + "session store, which is new with each build", build: buildID)
-      return
-    }
-    guard let key, let inputs, let last = built.store.slot(built.slot(planned, stage: step.stage)),
-      let lastKey = last["key"]?.stringValue, lastKey != key, let before = last["inputs"]
-    else { return }
-    let differences = Self.differences(before, inputs, naming: inputName(of:))
-    wrappa.log(
-      .info, "layers",
-      "\(step.label) (\(planned.at.file):\(planned.at.line)) has no layer: since it was last "
-        + "built, \(differences.isEmpty ? "its key" : differences.joined(separator: "; ")) changed",
-      build: buildID)
   }
 
   /// The input whose path gives a path, or that's in it, as `the input <name>`.

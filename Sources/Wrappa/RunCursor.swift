@@ -127,6 +127,10 @@ final class RunCursor: @unchecked Sendable {
   private var steps = Steps()
   /// The runs whose `statement-ended` carried an error.
   private var errored: Set<Int> = []
+  /// Whether a run the builder doesn't say of is unchanged: a statement worked out while
+  /// planning, a block. Called as it's reached, under the cursor's lock.
+  /// docs/building/layers.md § "Statements unchanged since an earlier build"
+  private var decide: (Int) -> Bool = { _ in false }
 
   init(plan: Plan, sink: EventSink) {
     self.sink = sink
@@ -157,6 +161,9 @@ final class RunCursor: @unchecked Sendable {
   /// The steps ended so far, each way.
   var stepCounts: Steps { lock.withLock { steps } }
 
+  /// Says how a run the builder doesn't say of is found unchanged.
+  func decideUnchanged(_ decide: @escaping (Int) -> Bool) { lock.withLock { self.decide = decide } }
+
   /// Whether a run is reached already.
   func isReached(_ run: Int) -> Bool { lock.withLock { reached.contains(run) } }
 
@@ -178,8 +185,9 @@ final class RunCursor: @unchecked Sendable {
 
   /// Reaches every run not reached yet up to `run`, then `run` itself with `fields` (its
   /// `unchanged`, `handled-by`, …), each block open that isn't one it's in ended first.
-  /// A run reached already is left as it is.
-  func reach(through run: Int?, unchanged: Bool = false, fields: [String: JSONValue] = [:]) {
+  /// A run reached already is left as it is. `unchanged` nil, and for the runs before it,
+  /// is decided (``decideUnchanged(_:)``).
+  func reach(through run: Int?, unchanged: Bool? = nil, fields: [String: JSONValue] = [:]) {
     guard let run else { return }
     lock.lock()
     defer { lock.unlock() }
@@ -188,7 +196,7 @@ final class RunCursor: @unchecked Sendable {
       let id = order[next]
       next += 1
       guard !reached.contains(id) else { continue }
-      reachOne(id, unchanged: id == run ? unchanged : false, fields: id == run ? fields : [:])
+      reachOne(id, unchanged: id == run ? unchanged : nil, fields: id == run ? fields : [:])
     }
   }
 
@@ -202,7 +210,7 @@ final class RunCursor: @unchecked Sendable {
       let id = order[next]
       next += 1
       guard !reached.contains(id) else { continue }
-      reachOne(id, unchanged: false, fields: [:])
+      reachOne(id, unchanged: nil, fields: [:])
     }
   }
 
@@ -214,12 +222,12 @@ final class RunCursor: @unchecked Sendable {
       let id = order[next]
       next += 1
       guard !reached.contains(id) else { continue }
-      reachOne(id, unchanged: false, fields: [:])
+      reachOne(id, unchanged: nil, fields: [:])
     }
     while !open.isEmpty { endTop(outcome: nil, duration: nil, fields: [:]) }
   }
 
-  private func reachOne(_ id: Int, unchanged: Bool, fields: [String: JSONValue]) {
+  private func reachOne(_ id: Int, unchanged: Bool?, fields: [String: JSONValue]) {
     // A block open that this run isn't in is done.
     while let top = open.last, !isWithin(id, top.run) {
       endTop(outcome: nil, duration: nil, fields: [:])
@@ -228,7 +236,7 @@ final class RunCursor: @unchecked Sendable {
     var event = fields
     event["run"] = .number(Double(id))
     event["ends"] = .bool(endsRuns.contains(id))
-    event["unchanged"] = .bool(unchanged)
+    event["unchanged"] = .bool(unchanged ?? decide(id))
     sink.send(.statementReached, event)
     if endsRuns.contains(id) { open.append(Open(run: id, reached: Date())) }
   }

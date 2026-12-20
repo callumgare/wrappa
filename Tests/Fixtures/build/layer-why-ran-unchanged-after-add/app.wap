@@ -1,0 +1,6 @@
+APP --default-id=com.example.why
+INPUT edition --default=cd
+RUN mkdir Resources
+ADD data.txt Resources/data.txt
+RUN echo ${input.edition} > Resources/edition.txt
+LAUNCH /usr/bin/true

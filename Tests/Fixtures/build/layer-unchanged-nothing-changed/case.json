@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Statements unchanged since an earlier build\" - a step is unchanged when it's restored; any other statement is unchanged when an earlier build reached it in the same planned form, after the same statements worked out while planning, and every step before it in its chain was restored",
+    "docs/building/layers.md § \"Why a step ran\" - no reason is given for a restored step, a statement worked out while planning, or in the first build of a .wap file and target"
+  ],
+  "about": "Built twice with nothing changed: the first build has nothing to compare with, so no statement is unchanged and no step has a reason; in the second, every statement is unchanged, the steps restored, and none has a reason.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Statements unchanged since an earlier build\" - a step whose key changes runs, and every statement after it in its chain is then changed",
+    "docs/building/layers.md § \"Why a step ran\" - changed: an earlier build ran another key after the same key before it; a source is named by its path",
+    "docs/swift-api.md § \"Why a step ran\" - it's on the first step of its chain that ran (a step after it ran because it did)"
+  ],
+  "about": "Built twice, data.txt changed before the second: the ADD runs, with why (its source, named by its path from the .wap file's folder), and every statement after it in its chain isn't unchanged, the step after it running with no reason of its own; those before it are.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR/data.txt"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "write": {
+          "data.txt": "v2\n"
+        }
+      }
+    }
+  ]
+}

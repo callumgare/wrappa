@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Why a step ran\" - always: the step can never be restored: it writes a session store (session-store)"
+  ],
+  "about": "Built twice: the step that writes a session store runs on every build, and says so; the step after it, which writes none but is keyed to this build's session through the key before it, has no reason of its own.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {}
+  ]
+}

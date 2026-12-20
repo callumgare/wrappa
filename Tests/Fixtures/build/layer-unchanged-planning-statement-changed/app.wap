@@ -1,0 +1,8 @@
+APP --default-id=com.example.unchanged
+INPUT edition --default=cd
+RUN mkdir Resources
+CONST label = "${input.edition}"
+CONST other = "x"
+RUN echo hi > Resources/a.txt
+CONST after = "y"
+LAUNCH /usr/bin/true

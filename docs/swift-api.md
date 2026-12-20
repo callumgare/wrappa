@@ -376,12 +376,12 @@ its JSON Schema,
 - **A restored step has `statement-ended` too**, its outcome `restored`
   and its duration 0. Each step and `MOUNT` a restored layer covers is
   reached and ended so. The restore itself (`layer-restoring-*`) is on the
-  run of the step whose layer is restored, and comes as the build reaches
+  run of the step whose layer is restored. It comes as the build reaches
   the first step of that step's stage the layer covers, before that step's
-  `statement-ended`: so before the `statement-ended` of each run of the
-  stage it restores, and before its own run's `statement-reached` when it
-  covers more than one step. A restore that fails ends `failed`, the steps
-  it covered then run instead, the first of them reached already, and a
+  `statement-reached` and those of the statements written just before it,
+  so before every run it restores is reached. Only a layer that's restored
+  makes its runs `restored` and its lasting triggers `replayed`. A restore
+  that fails ends `failed`, the steps it covered then run instead, and a
   `warning` says the layer couldn't be restored. A stage a restored layer
   covers, which isn't built as nothing still to run reads it
   ([building/layers.md](building/layers.md)), is reported where the run
@@ -600,11 +600,11 @@ download from the download cache:
 ```jsonl
 {"kind": "statement-reached", "run": 10, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 11, "ends": true, "unchanged": true}
+{"kind": "layer-restoring-started", "run": 14}
+{"kind": "layer-restoring-finished", "run": 14, "outcome": "succeeded", "duration": 0.41}
 {"kind": "statement-reached", "run": 12, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 13, "ends": false, "unchanged": true}
 {"kind": "statement-reached", "run": 14, "ends": true, "unchanged": true}
-{"kind": "layer-restoring-started", "run": 14}
-{"kind": "layer-restoring-finished", "run": 14, "outcome": "succeeded", "duration": 0.41}
 {"kind": "statement-ended", "run": 14, "outcome": "restored", "duration": 0}
 {"kind": "statement-ended", "run": 11, "outcome": "restored", "duration": 0.412}
 {"kind": "statement-reached", "run": 15, "ends": true, "unchanged": true}

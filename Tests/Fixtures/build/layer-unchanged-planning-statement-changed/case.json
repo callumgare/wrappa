@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Statements unchanged since an earlier build\" - a statement worked out while planning that changes changes every statement the run order reaches after it until the next step, as their run keys hold it",
+    "docs/building/layers.md § \"A run key\" - the planned form, in order, of every statement worked out while planning the run order reaches since that step, its own last"
+  ],
+  "about": "Built twice, the second with another edition. The CONST that reads it changes, and so does the CONST after it, whose run key holds the first's planned form, up to the next step; that step, whose key reads neither, is restored, so it and what follows it are unchanged, as is what comes before the change.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {
+      "request": {
+        "inputs": {
+          "edition": "dvd"
+        }
+      }
+    }
+  ]
+}

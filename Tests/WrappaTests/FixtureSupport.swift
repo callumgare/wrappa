@@ -168,7 +168,7 @@ private struct RunsCheck {
     case "statement-reached": reach(run, ends: event["ends"] == .bool(true))
     case "statement-ended": end(run, outcome: event["outcome"])
     case "layer-restoring-started", "layer-restoring-finished":
-      // docs/swift-api.md § "Runs reached and ended" - before its own run's statement-reached when it covers more than one step
+      // docs/swift-api.md § "Runs reached and ended" - so before every run it restores is reached
       break
     default:
       if !reached.contains(run) { Issue.record("\(kind) is about run \(run) before it's reached") }

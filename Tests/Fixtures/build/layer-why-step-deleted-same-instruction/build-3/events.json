@@ -1,0 +1,7 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 2, "unchanged": true},
+    {"kind": "statement-reached", "run": 3, "unchanged": true},
+    {"kind": "statement-reached", "run": 4, "unchanged": false, "cache-miss-reason": {"kind": "new"}}
+  ]}
+]

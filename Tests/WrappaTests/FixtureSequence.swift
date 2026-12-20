@@ -105,6 +105,30 @@ struct FixtureSequence {
     try await prepared.checkAfter(caches: caches)
   }
 
+  /// `before`'s `layers`.
+  func doLayers(_ layers: String, caches: URL, roots: Roots) async throws {
+    let wrappa = try fixtureWrappa(fixture, caches: caches, roots: roots)
+    switch layers {
+    case "prune": _ = try await wrappa.layers.prune(.standard)
+    case "remove-all": try await wrappa.layers.removeAll()
+    case "unrestorable":
+      // Each layer's tree removed, its record kept, so restoring it fails; and the
+      // interpreter record, so a script's interpreter is found as the build reaches it.
+      let store = wrappa.layerStore
+      for entry in store.entries() {
+        try AppTree.removeTree(store.folder(entry.key).appending(path: "tree"))
+      }
+      try? AppTree.removeTree(caches.appending(path: "layers-interpreters"))
+    case "pruned":
+      // Every layer removed, as pruning removes one, what's recorded of earlier builds
+      // kept.
+      let store = wrappa.layerStore
+      for entry in store.entries() { try store.remove(entry.key) }
+    default:
+      Issue.record("before.layers is prune, remove-all, unrestorable or pruned, not \(layers)")
+    }
+  }
+
   /// `before`'s `layers`, `copy`, `write` and `touch`, in that order.
   func doBefore(
     _ before: WrappaTestSupport.JSONValue?, caches: URL, roots: Roots,
@@ -112,20 +136,7 @@ struct FixtureSequence {
   ) async throws {
     guard let before else { return }
     if case .string(let layers)? = before["layers"] {
-      let wrappa = try fixtureWrappa(fixture, caches: caches, roots: roots)
-      switch layers {
-      case "prune": _ = try await wrappa.layers.prune(.standard)
-      case "remove-all": try await wrappa.layers.removeAll()
-      case "unrestorable":
-        // Each layer's tree removed, its record kept, so restoring it fails; and the
-        // interpreter record, so a script's interpreter is found as the build reaches it.
-        let store = wrappa.layerStore
-        for entry in store.entries() {
-          try AppTree.removeTree(store.folder(entry.key).appending(path: "tree"))
-        }
-        try? AppTree.removeTree(caches.appending(path: "layers-interpreters"))
-      default: Issue.record("before.layers is prune, remove-all or unrestorable, not \(layers)")
-      }
+      try await doLayers(layers, caches: caches, roots: roots)
     }
     let manager = FileManager.default
     if case .object(let copies)? = before["copy"] {
