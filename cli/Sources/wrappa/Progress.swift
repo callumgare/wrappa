@@ -189,9 +189,8 @@ enum PlainProgress {
       let replaced = fields["replaced"]?.boolValue == true ? ", replacing the app there" : ""
       return "installed \(fields["path"]?.stringValue ?? "")\(replaced)"
     default:
-      let detail = fields.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
-        .joined(separator: " ")
-      return "\(kind)\(detail.isEmpty ? "" : " " + detail)"
+      // docs/swift-api.md § "The builder's events" - a reader ignores a kind it doesn't know.
+      return nil
     }
   }
 
