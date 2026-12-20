@@ -217,6 +217,9 @@ Principles:
    that only looks familiar gets a name of its own.
 2. **Isolate where it can, to prevent accidents.** Best effort, not a security
    boundary. What reaches outside the app is written down in the `.wap` file.
+3. **Keep simple cases simple, and add help as cases grow.** No boilerplate
+   a simple app doesn't need; defaults for the common case; each feature
+   adopted alone, when it's needed, without rewriting what's there.
 
 ## Documentation
 
@@ -227,7 +230,7 @@ Principles:
 | Doc | Read it when |
 | --- | --- |
 | [docs/guide/](docs/guide) | Writing for beginners, or wanting the gentle version of a concept: the Guide layer, in "you" (install; tutorials: the first app, a game with saves, a Windows program; concepts: how wrappa works, syntax basics, for Docker users, app bundles and paths, stages (`STAGE` and `FROM`), values, stores, the sandbox, layers, signals, modules; how-tos: downloads, unpacking, settings, files from the Mac, saves, Windows installers, x86 programs, progress, a hanging installer, faster builds, signing, sharing steps with modules, your own instruction; troubleshooting a build and an app; the examples gallery). It says less than the Reference, links to it, and is never cited by tests |
-| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
+| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents; keep simple cases simple, and add help as cases grow |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a `.wap` file may compute where: how a `.wap` file is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached), what may be computed when, the top level and the tree, following a build |
 | [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (statement, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
 | [docs/architecture-glossary.md](docs/architecture-glossary.md) | Using a term only wrappa's architecture docs need (node), or adding one: it extends docs/glossary.md, for the Architecture topic's pages and any other page using such a term |

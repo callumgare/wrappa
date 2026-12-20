@@ -106,3 +106,51 @@ isn't trusted (at least not without other security measures in place first).
   outside the app (a folder of the person's, the network, another app's
   store), the `.wap` file says so, rather than the code being allowed it
   silently.
+
+### 3. Keep simple cases simple, and add help as cases grow
+
+A simple app should take a few statements to describe. Someone wrapping
+a shell script shouldn't have to learn stages, stores or modules first,
+or copy in a block of setup they don't understand. As what they build
+gets more complex, wrappa should have something ready to help, and they
+should be able to pick it up when they need it, one piece at a time.
+
+Stay Awake, the smallest app in the examples, is the whole of a simple
+case:
+
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+ADD stay-awake.sh MacOS/stay-awake.sh
+LAUNCH MacOS/stay-awake.sh
+```
+
+It has no stage, because the top level is one. It names no store or
+module, and gives no option it can leave to a default. Each feature it
+doesn't use is there for the app that needs it. A second build of the
+same file is a `STAGE`, and a part of the build shared by several apps
+is a module. Steps written out again and again become an instruction of
+the file's own (`REGISTER INSTRUCTION`), and an instruction a block can't
+express is a program.
+
+So we want to:
+
+- **Make the simplest use of a feature the shortest.** An option has a
+  default when one answer is right for most `.wap` files: a store belongs
+  to its app unless it says it's shared. The one-step form comes first
+  where there is one: `RUN --mount` for a mount that only one step needs,
+  before `MOUNT` and `UNMOUNT`.
+- **Let each piece be adopted alone, without rewriting what's there.**
+  Adding a stage leaves the top level as it was. A statement that uses an
+  instruction doesn't change when its handler moves from a block to a
+  program.
+- **Keep what isn't used out of sight.** A `.wap` file that uses no stores
+  doesn't mention them, and the errors it can get don't ask its author to
+  know about them. The Guide teaches in the same order: the first app,
+  then what each harder case adds.
+- **Treat a line that says nothing as a cost.** Boilerplate is text that's
+  the same in every `.wap` file, or that wrappa could work out for itself.
+  What only the author knows isn't boilerplate. Principle 2 asks a `.wap`
+  file to write down what reaches outside the app, and that stays, as it
+  can't be guessed. So does an app's id, which decides which stores it
+  reaches. When a default would be wrong often enough to cause harm, the
+  `.wap` file says it instead.
