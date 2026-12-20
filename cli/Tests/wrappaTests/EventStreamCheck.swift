@@ -172,7 +172,8 @@ struct EventStreamCheck {
       let kind = event["kind"]?.stringValue ?? ""
       let run = event["run"]?.intValue.map(String.init) ?? ""
       let (key, starts) = Self.pair(of: event)
-      if kind == "download-progress" && !open.contains(where: { $0.hasPrefix("download \(run) ") }) {
+      if kind == "download-progress" && !open.contains(where: { $0.hasPrefix("download \(run) ") })
+      {
         fail(index, "progress of a download that isn't going on")
       }
       if kind == "build-finished" && !open.isEmpty {
@@ -259,7 +260,8 @@ struct EventStreamCheck {
         let run = event["run"]?.intValue
       else { continue }
       let ran = isStep(run) && outcomes[run] != nil && outcomes[run] != "restored"
-      let mounted = instruction(ofRun: run) == "MOUNT" && outcomes[run] != nil
+      let mounted =
+        instruction(ofRun: run) == "MOUNT" && outcomes[run] != nil
         && outcomes[run] != "restored"
       if (event["handled-by"] != nil) != (ran || mounted) {
         fail(

@@ -47,7 +47,9 @@ extension EventStreamCheck {
   /// (docs/swift-api.md § "Triggers" - by)
   mutating func checkCause(_ index: Int, _ by: JSONValue) {
     let keys = Set(by.objectValue?.keys.map { $0 } ?? [])
-    let shapes: [Set<String>] = [["trigger"], ["on", "trigger"], ["set"], ["watcher"], ["handler"]]
+    let shapes: [Set<String>] = [
+      ["trigger"], ["on", "trigger"], ["set"], ["watcher"], ["handler"],
+    ]
     if !shapes.contains(keys) { fail(index, "by is \(keys.sorted()), not one of its shapes") }
     if let set = by["set"]?.intValue, instruction(of: set) != "SET" {
       fail(index, "by.set \(set) isn't a SET")
@@ -167,7 +169,9 @@ extension EventStreamCheck {
           fail(index, "a restore on run \(run), which isn't a step yet to end")
         }
       case "layer-restoring-finished" where event["outcome"] == "succeeded":
-        if outcomes[run] != "restored" { fail(index, "run \(run)'s layer is restored, but it isn't") }
+        if outcomes[run] != "restored" {
+          fail(index, "run \(run)'s layer is restored, but it isn't")
+        }
       default: break
       }
     }

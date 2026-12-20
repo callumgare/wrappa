@@ -59,7 +59,9 @@ extension BuildTable {
     // In place: a copy of the run's state would copy its lines, for each line.
     let previous = runs[id]?.log.last
     let change = runs[id]?.log.add(line)
-    guard let state = runs[id], isPlain, state.ends, state.visible, state.outcome == nil else { return }
+    guard let state = runs[id], isPlain, state.ends, state.visible, state.outcome == nil else {
+      return
+    }
     head(id)
     let depth = depth(state)
     // A run of one signal's triggers is written once it ends.

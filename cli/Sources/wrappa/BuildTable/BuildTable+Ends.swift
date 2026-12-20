@@ -56,7 +56,7 @@ extension BuildTable {
     let url =
       path == file
       ? URL(fileURLWithPath: file, relativeTo: base) : URL(fileURLWithPath: path, relativeTo: wap)
-    return url.standardizedFileURL.absoluteString
+    return normalized(url).absoluteString
   }
 
   /// A link to a line of a file: `app.wap:20` (docs/cli.md § "Links in the table").
