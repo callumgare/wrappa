@@ -117,7 +117,7 @@ extension Builder {
       return WrappaError(code: .stepFailed, summary: failure.message)
     }
     return WrappaError(
-      code: .stepFailed, summary: "\(step.label) failed: \(failure.message)", step: step)
+      code: .stepFailed, step: step, failed: failure.message)
   }
 
   /// A step's `statement-reached`, with the handlers known before it runs

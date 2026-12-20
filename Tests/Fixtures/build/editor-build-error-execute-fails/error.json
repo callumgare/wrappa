@@ -6,10 +6,8 @@
   "at": {
     "line": 4
   },
-  "message": {
-    "$matches": "\\bEDIT\\b"
-  },
   "message-contains": [
+    "EDIT",
     "the registry hive is locked"
   ]
 }

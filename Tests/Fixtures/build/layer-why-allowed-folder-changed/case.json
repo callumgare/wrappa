@@ -1,0 +1,34 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Why a step ran\" - name is what it is: a path",
+    "docs/building/layers.md § \"An allowed path's hash\""
+  ],
+  "about": "Built twice with the .wap file's folder allowed, notes.txt changed before the second: the RUN, whose key holds every allowed path's hash, runs, changed, the source that differs named as the folder, `.`, never by an empty name.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "write": {
+          "notes.txt": "v2\n"
+        }
+      }
+    }
+  ]
+}

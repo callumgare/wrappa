@@ -62,27 +62,27 @@ extension Builder {
           key: timedOut.location.key, sharedBy: timedOut.location.declaration.sharedBy)
       let stores = plan.stores.filter { $0.lock == lock }.flatMap(\.names).sorted()
       return WrappaError(
-        code: .lockTimedOut, summary: "\(step.label) failed: \(timedOut)", step: step,
+        code: .lockTimedOut, step: step, failed: timedOut,
         lock: .init(lock: lock, stores: stores, holder: timedOut.holder))
     case let ended as EndedBySignal:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(ended)", step: step,
+        code: .stepFailed, step: step, failed: ended,
         lastLines: lastLines)
     case let exit as StepExit:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
+        code: .stepFailed, step: step, failed: exit,
         exitCode: exit.status, lastLines: lastLines)
     case let error as WrappaError:
       return error
     case let failed as DownloadFailed:
       // Each URL, and why it failed.
       return WrappaError(
-        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
+        code: .downloadFailed, step: step, failed: failed,
         lastLines: lastLines,
         failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
     default:
       return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,
+        code: .stepFailed, step: step, failed: error,
         lastLines: lastLines)
     }
   }

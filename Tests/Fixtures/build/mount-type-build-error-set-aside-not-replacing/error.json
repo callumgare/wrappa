@@ -6,10 +6,8 @@
   "at": {
     "line": 4
   },
-  "message": {
-    "$matches": "\\bRUN\\b"
-  },
   "message-contains": [
+    "RUN",
     "asked for set-aside, which only a place step of a mount type that replaces its target may"
   ]
 }

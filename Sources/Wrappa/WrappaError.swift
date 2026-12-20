@@ -41,6 +41,11 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   /// file's hash) left out. Nil when it's the summary.
   /// docs/extensions/extension-protocol.md § "`download`: getting a file"
   package var forHandler: String?
+  /// What went wrong, as the builder's events' `error` has it (`message`), when that's less
+  /// than the summary: the step it happened in left out, as the error's place says where.
+  /// Nil when it's the summary.
+  /// docs/swift-api.md § "An error"
+  package var message: String?
 
   /// A process running from inside an app.
   public struct RunningProcess: Sendable, Hashable {
@@ -56,16 +61,19 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     }
   }
 
-  /// One about a step the builder ran, placed where it is.
+  /// One about a step the builder ran, placed where it is: its summary names the step, and
+  /// its message, what went wrong there, doesn't.
   init(
-    code: Code, summary: String, step: BuildStep?, exitCode: Int32? = nil,
+    code: Code, step: BuildStep, failed: Any, exitCode: Int32? = nil,
     lastLines: [String] = [], path: String? = nil, failures: [DownloadFailure] = [],
     lock: LockWaited? = nil
   ) {
     self.init(
-      code: code, summary: summary, exitCode: exitCode,
+      code: code, summary: "\(step.label) failed: \(failed)", exitCode: exitCode,
       lastLines: lastLines, path: path, failures: failures, lock: lock)
-    place(step?.place)
+    let reason = "\(failed)"
+    message = reason.prefix(1).uppercased() + reason.dropFirst()
+    place(step.place)
   }
 
   /// A failure, from its code, its summary and whichever of the other fields its code has.
@@ -192,7 +200,9 @@ extension WrappaError {
   /// where it happened, and what else it knows (docs/swift-api.md § "An error"). A field
   /// that doesn't apply is absent.
   public var json: JSONValue {
-    var json: [String: JSONValue] = ["code": .string(code.rawValue), "message": .string(summary)]
+    var json: [String: JSONValue] = [
+      "code": .string(code.rawValue), "message": .string(message ?? summary),
+    ]
     if let check { json["check"] = .string(check) }
     if let run { json["run"] = .number(Double(run)) }
     if let statement { json["statement"] = .number(Double(statement)) }

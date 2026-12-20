@@ -493,7 +493,9 @@ block that failed because a run in it did carries none: that run's
 
 - **`code`** is its [code](#failing), **`check`** the id of the check it
   has, when it has one ([check-ids.md](check-ids.md)), most step failures
-  having none, and **`message`** what went wrong.
+  having none, and **`message`** what went wrong there
+  (`Exited with status 1`), which doesn't name the step, as its place says
+  where. `WrappaError`'s `summary`, which the CLI prints, does.
 - **Where it happened**, when it happened somewhere: `run`, `statement`
   and `at`, so a reader needs no plan to say where.
 - **What else it knows**, where it applies: `problems` (planning's, each

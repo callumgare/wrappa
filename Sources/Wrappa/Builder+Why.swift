@@ -266,7 +266,10 @@ extension Builder {
         return name
       }
       let base = folder.hasSuffix("/") ? folder : folder + "/"
-      return path.hasPrefix(base) ? String(path.dropFirst(base.count)) : path
+      guard path.hasPrefix(base) else { return path }
+      // The `.wap` file's folder itself, as `--allow-path .` allows it.
+      let relative = String(path.dropFirst(base.count))
+      return relative.isEmpty ? "." : relative
     }
     return entry["download"]?.stringValue ?? entry["stage"]?.stringValue.map { "stage://\($0)" }
   }

@@ -6,10 +6,8 @@
   "at": {
     "line": 10
   },
-  "message": {
-    "$matches": "\\bRUN\\b"
-  },
   "message-contains": [
+    "RUN",
     "stuck"
   ]
 }

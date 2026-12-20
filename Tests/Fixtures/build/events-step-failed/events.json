@@ -3,7 +3,7 @@
     {"kind": "statement-reached", "run": 6, "ends": true},
     {"kind": "output", "run": 6, "line": "about to fail"},
     {"kind": "statement-ended", "run": 6, "outcome": "failed", "duration": {"$not": null}, "handled-by": [],
-     "error": {"code": "step-failed", "message": {"$matches": "status 3"}, "run": 6, "statement": 3,
+     "error": {"code": "step-failed", "message": "Exited with status 3", "run": 6, "statement": 3,
                "at": {"file": "app.wap", "line": 5, "column": 5}, "exit-code": 3, "last-lines": ["about to fail"]}},
     {"kind": "statement-ended", "run": 5, "outcome": "failed", "duration": {"$not": null}, "error": {"$absent": true}},
     {"kind": "statement-ended", "run": 3, "outcome": "failed", "duration": {"$not": null}, "error": {"$absent": true}},

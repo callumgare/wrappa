@@ -6,10 +6,8 @@
   "at": {
     "line": 3
   },
-  "message": {
-    "$matches": "\\bRUN\\b"
-  },
   "message-contains": [
+    "RUN",
     "exited with status 3"
   ]
 }

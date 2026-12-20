@@ -17,7 +17,7 @@ extension Builder {
     let (step, contents, bus) = (place.step, place.contents, place.bus)
     guard let implementation = planned.handler?.implementation else {
       throw WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
+        code: .stepFailed, step: step, failed: "its handler wasn't read")
     }
     try Task.checkCancellation()
     try Self.checkUnchanged(implementation.program, sha256: planned.handler?.sha256)

@@ -6,10 +6,8 @@
   "at": {
     "line": 5
   },
-  "message": {
-    "$matches": "\\bADD\\b"
-  },
   "message-contains": [
+    "ADD",
     "app.wap:1"
   ]
 }

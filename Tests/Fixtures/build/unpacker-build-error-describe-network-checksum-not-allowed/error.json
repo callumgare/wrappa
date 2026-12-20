@@ -6,10 +6,8 @@
   "at": {
     "line": 3
   },
-  "message": {
-    "$matches": "\\bADD\\b"
-  },
   "message-contains": [
+    "ADD",
     "$SERVER/secret.txt",
     "--allow-net-req"
   ]

@@ -2,10 +2,11 @@
   "cites": [
     "docs/swift-api.md § \"An error\" - a failed statement-ended and a failed build-finished carry error; a block that failed because a run in it did carries none: that run's statement-ended has it",
     "docs/swift-api.md § \"An error\" - where it happened: run, statement and at; what else it knows: exit-code, last-lines",
+    "docs/swift-api.md § \"An error\" - message is what went wrong there, the step not named",
     "docs/swift-api.md § \"Runs reached and ended\" - a block's outcome is failed when a run in it failed",
     "docs/swift-api.md § \"The builder's events\" - steps counts each step once, by how it ended: ran, failed"
   ],
-  "about": "A RUN in an IF in stage game exits 3: its statement-ended is failed, its error placed by run (6), statement (3) and line, with its exit code and last line; the IF, then the STAGE, end failed with no error of their own; build-finished has the step's error and counts one step ran and one failed; the RUN after it is never reached, and no layer is kept for it.",
+  "about": "A RUN in an IF in stage game exits 3: its statement-ended is failed, its error placed by run (6), statement (3) and line, its message what went wrong (Exited with status 3), with its exit code and last line; the IF, then the STAGE, end failed with no error of their own; build-finished has the step's error and counts one step ran and one failed; the RUN after it is never reached, and no layer is kept for it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

@@ -6,10 +6,8 @@
   "at": {
     "line": 3
   },
-  "message": {
-    "$matches": "\\bROSETTA::REQUIRE\\b"
-  },
   "message-contains": [
+    "ROSETTA::REQUIRE",
     "softwareupdate --install-rosetta --agree-to-license"
   ]
 }

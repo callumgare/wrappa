@@ -6,8 +6,8 @@
   "at": {
     "line": 8
   },
-  "message": {
-    "$matches": "\\bRUN\\b"
-  },
-  "message-contains": "doesn't match its checksum"
+  "message-contains": [
+    "RUN",
+    "doesn't match its checksum"
+  ]
 }

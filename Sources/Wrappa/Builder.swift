@@ -247,7 +247,7 @@ struct Builder {
     let instruction = CoreInstructions.named(planned.keyword)
     guard instruction != nil || planned.execute != nil else {
       throw WrappaError(
-        code: .stepFailed, summary: "\(step.label): no instruction \(planned.keyword)", step: step)
+        code: .stepFailed, step: step, failed: "no instruction \(planned.keyword)")
     }
     // A call an execute step makes is part of its step, with a temporary folder of its own:
     // a call's call, by the path of its indexes (`0-1`).

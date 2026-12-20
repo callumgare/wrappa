@@ -53,7 +53,7 @@ extension Builder {
       do {
         try Self.checkUnchanged(try tree.placeable(target), sha256: handler.sha256)
       } catch let failed as ExecuteFailed {
-        throw WrappaError(code: .stepFailed, summary: failed.description, step: nil)
+        throw WrappaError(code: .stepFailed, summary: failed.description)
       }
       try FileManager.default.setAttributes(
         [.posixPermissions: 0o755],

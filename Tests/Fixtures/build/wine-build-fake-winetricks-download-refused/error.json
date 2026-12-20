@@ -6,10 +6,8 @@
   "at": {
     "line": 8
   },
-  "message": {
-    "$matches": "\\bWINE::WINETRICKS\\b"
-  },
   "message-contains": [
+    "WINE::WINETRICKS",
     "$SERVER/missing.cab",
     "--allow-net-req"
   ]
