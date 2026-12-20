@@ -82,6 +82,6 @@ custom_rules:
     name: "Paths keep /private"
     regex: '\b(standardizedFileURL|standardizingPath|resolvingSymlinksInPath)\b'
     match_kinds: [identifier]
-    included: ['/Sources/']
-    message: "Use HostPath.normalized or Access.realPath (MacPath under WineKit; the CLI's normalized or realPath): Foundation drops /private from a path only when it exists"
+    included: ['/Sources/', '/Tests/']
+    message: "Use HostPath.normalized or Access.realPath (MacPath under WineKit; the CLI's normalized or realPath; WrappaTestSupport's realPath in tests): Foundation drops /private from a path only when it exists"
     severity: error

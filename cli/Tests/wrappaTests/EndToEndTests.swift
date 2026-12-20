@@ -1,6 +1,14 @@
 import Foundation
 import Testing
 
+/// A folder's real path, `/private` kept, as wrappa writes a path it's given.
+private func realPath(_ url: URL) -> String {
+  let path = url.path(percentEncoded: false)
+  guard let real = realpath(path, nil) else { return path }
+  defer { free(real) }
+  return String(cString: real)
+}
+
 /// A fixture case's folder, shared with the root package's tests.
 private func fixture(_ path: String) -> URL {
   URL(fileURLWithPath: #filePath)
@@ -151,7 +159,7 @@ private func fixture(_ path: String) -> URL {
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
     defer { removeFolder(out) }
-    let app = out.resolvingSymlinksInPath().appending(path: "Sig.app").path(percentEncoded: false)
+    let app = realPath(out) + "/Sig.app"
     let ran = try await runWrappa(
       ["build", "app.wap", "--cache", "off", "--out", app]
         + (mode.map { ["--progress", $0] } ?? []),

@@ -351,11 +351,11 @@ extension BuildFixtureTests {
       let enumerator = FileManager.default.enumerator(
         at: folder, includingPropertiesForKeys: [.isRegularFileKey])
     else { return [] }
-    let base = folder.standardizedFileURL.resolvingSymlinksInPath().pathComponents
+    let base = URL(fileURLWithPath: realPath(folder)).pathComponents
     var paths: [String] = []
     for case let url as URL in enumerator
     where (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
-      let parts = url.standardizedFileURL.resolvingSymlinksInPath().pathComponents
+      let parts = URL(fileURLWithPath: realPath(url)).pathComponents
       paths.append(parts.dropFirst(base.count).joined(separator: "/"))
     }
     return paths.sorted()

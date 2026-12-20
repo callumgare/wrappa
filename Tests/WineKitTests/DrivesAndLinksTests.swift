@@ -131,7 +131,9 @@ func text(at url: URL) -> String? {
     let link = WineLink(
       source: store, target: folder.appending(path: "*.ini"),
       setAside: root.url.appending(path: "aside"))
-    #expect(link.target == .files(folder: folder.standardizedFileURL.path, pattern: "*.ini"))
+    #expect(
+      link.target
+        == .files(folder: String(folder.path(percentEncoded: false).dropLast()), pattern: "*.ini"))
     try link.place()
     #expect(text(at: folder.appending(path: "iji.ini")) == "the person's")
     #expect(linkTarget(at: folder.appending(path: "iji.ini")) != nil)

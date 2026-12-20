@@ -109,7 +109,7 @@ struct RealWineTests {
   /// Wine processes still running from a folder: none should be, once a build is done.
   static func wineProcesses(under folder: URL) async throws -> [String] {
     let result = try await runProgram("/bin/ps", ["-axo", "pid=,command="])
-    let path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+    let path = pathAsEitherForm(folder)
     return result.output.split(separator: "\n").map(String.init).filter {
       $0.contains(path) && $0.contains("/wine")
     }
@@ -117,9 +117,7 @@ struct RealWineTests {
 
   /// Every symbolic link in a folder that leads out of it, but a blocked letter's.
   static func linksOut(of folder: URL) -> [String] {
-    // Standardized as each target is, which drops a leading /private.
-    let root = (folder.resolvingSymlinksInPath().path(percentEncoded: false) as NSString)
-      .standardizingPath
+    let root = realPath(folder)
     let manager = FileManager.default
     var found: [String] = []
     let paths = manager.enumerator(atPath: root)?.allObjects.compactMap { $0 as? String } ?? []
@@ -132,7 +130,7 @@ struct RealWineTests {
         target.hasPrefix("/")
         ? target
         : ((full as NSString).deletingLastPathComponent as NSString).appendingPathComponent(target)
-      let standard = (resolved as NSString).standardizingPath
+      let standard = realPath(resolved)
       if standard != root && !standard.hasPrefix(root + "/") {
         found.append("\(path) -> \(target)")
       }

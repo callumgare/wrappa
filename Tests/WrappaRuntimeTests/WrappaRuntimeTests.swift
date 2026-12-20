@@ -37,8 +37,13 @@ struct TemporaryRoots: ~Copyable {
   }
 }
 
+/// A path as text, `.` and `..` taken out by the text alone (`/private` kept), with no
+/// trailing `/`.
 func path(_ url: URL?) -> String? {
-  url.map { $0.standardizedFileURL.path(percentEncoded: false) }
+  url.map {
+    let text = $0.standardized.path(percentEncoded: false)
+    return text.count > 1 && text.hasSuffix("/") ? String(text.dropLast()) : text
+  }
 }
 
 func exists(_ url: URL) -> Bool {

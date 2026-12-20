@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import WrappaExtensionKit
+import WrappaTestSupport
 
 @testable import Wrappa
 
@@ -25,7 +26,7 @@ import WrappaExtensionKit
   static func relative(_ folder: URL) -> String {
     let current = FileManager.default.currentDirectoryPath.split(separator: "/").count
     return String(repeating: "../", count: current)
-      + String(folder.standardizedFileURL.path(percentEncoded: false).dropFirst())
+      + String(realPath(folder).dropFirst())
   }
 
   @Test func aRelativePathInAFieldIsResolvedFromTheCurrentDirectoryAndAllowed() async throws {

@@ -92,13 +92,13 @@ import WrappaTestSupport
       }
     }
     let status = await waitForExit(process)
-    let here = folder.resolvingSymlinksInPath().path
+    let here = realPath(folder)
     #expect(asked.count == 3)
     #expect(asked.first == "download")
     #expect(asked.dropFirst().first == "https://example.com/thing.cab")
     let file = asked.last.map { URL(fileURLWithPath: $0) }
     #expect(file?.lastPathComponent == "thing.cab")
-    #expect(file?.deletingLastPathComponent().resolvingSymlinksInPath().path == here)
+    #expect(file.map { realPath($0.deletingLastPathComponent()) } == here)
     #expect(status == exits)
   }
 

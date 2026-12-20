@@ -83,7 +83,7 @@ enum PlacedExecutables {
 
   /// This process's copy of `source`, made the first time it's asked for.
   static func copy(of source: URL) throws -> URL {
-    let key = source.standardizedFileURL.path(percentEncoded: false)
+    let key = realPath(source)
     return try state.withLock { state in
       if let copy = state.copies[key] { return copy }
       let folder = own.appending(path: "copies/\(state.copies.count)", directoryHint: .isDirectory)

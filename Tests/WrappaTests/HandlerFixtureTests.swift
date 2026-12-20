@@ -292,7 +292,7 @@ struct HandlerRegistration: Sendable {
 
 /// The processes running from a folder (its path in their arguments).
 func leftovers(of folder: URL) -> [Int32] {
-  let path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+  let path = pathAsEitherForm(folder)
   return processes { $0.contains { $0.contains(path) } }
 }
 

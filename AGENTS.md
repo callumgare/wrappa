@@ -87,8 +87,9 @@ Command Line Tools alone); wrappa's users need neither.
   path under `/private/tmp` or `/private/var` only when it exists, so two
   paths in one folder stop comparing alike. `Sources/` uses the kit's
   `HostPath.normalized` (by its text) and `Access.realPath` (links
-  followed), `DiskImages`' `MacPath` beneath `WineKit`, and the CLI its own;
-  `.swiftlint.yml`'s `paths_keep_private` fails the three.
+  followed), `DiskImages`' `MacPath` beneath `WineKit`, the CLI its own, and
+  tests `WrappaTestSupport`'s `realPath`; `.swiftlint.yml`'s
+  `paths_keep_private` fails the three in `Sources/` and `Tests/`.
 - **Locally, always run `Scripts/check --record-signals`**, never bare
   `Scripts/check` (CI runs it bare). The option records every `SIGKILL` and
   `SIGTERM` sent on the Mac while the tests run, with its sender
