@@ -6,7 +6,9 @@
 # internal link. Needs Node (22 or later) and Xcode's toolchain; Scripts/check needs
 # neither Node nor this. It also builds the home page's demo app, signed with a Developer ID
 # and notarised (Scripts/build-demo-app, which says what that needs); --no-demo-app leaves it
-# out, for a build without a Developer ID, so the site has no /downloads/Demo.app.zip.
+# out, for a build without a Developer ID, so the site has no /downloads/Demo.app.zip. The
+# home page's terminal plays a recording of a real build of the demo, made here every time, and
+# its player is checked against a known recording.
 #
 #   Scripts/build-website [--no-demo-app]
 set -euo pipefail
@@ -63,6 +65,39 @@ if (( demo_app )); then
 else
   print "left out (--no-demo-app)"
 fi
+
+print "== website: the demo's build, for the home page's terminal"
+# A first build, unsigned, with caches of its own (WRAPPA_TEST_ROOT, which the debug build
+# above reads: its layers, downloads, stores and temporary files under one folder), in a
+# folder named as the page's terminal says, ~/site-demo: its path in the events is rewritten
+# to that, under a home of /Users/demo that the recording is drawn for
+# (docs/documentation-tooling.md § "The demo's build").
+scratch=$(mktemp -d)
+scratch=${scratch:A}
+trap 'rm -rf $scratch' EXIT
+demo=$scratch/site-demo
+mkdir -p $demo $scratch/root
+cp website/demo/app.wap website/demo/site-demo.sh $demo/
+if ! (cd $demo && WRAPPA_TEST_ROOT=$scratch/root $bin/wrappa build app.wap --out Demo.app \
+    --allow-path site-demo.sh --reporter json 2>$scratch/events.jsonl); then
+  cat $scratch/events.jsonl >&2
+  print -u2 "error: the demo didn't build, so the home page has no build to play"
+  exit 1
+fi
+events=$(<$scratch/events.jsonl)
+events=${events//$demo//Users/demo/site-demo}
+if [[ $events == *$scratch* ]]; then
+  print -u2 "error: the demo's events name $scratch elsewhere than its folder"
+  exit 1
+fi
+print -r -- $events >$scratch/site-demo.jsonl
+mkdir -p website/src/generated
+HOME=/Users/demo LC_ALL=en_US.UTF-8 $bin/wrappa replay $scratch/site-demo.jsonl --width 64 \
+  --height 24 --cast website/src/generated/demo-build.cast
+print "recorded: website/src/generated/demo-build.cast"
+
+print "== website: the home page's terminal, against a known recording"
+node --experimental-strip-types --no-warnings --test website/scripts/terminal.test.mjs
 
 print "== website: the site"
 rm -rf website/dist

@@ -16,6 +16,8 @@ website/public/downloads/
 # The JSON Schemas in docs/, copied by sync-docs.mjs to be served at their paths.
 website/public/**/*.schema.json
 website/src/content/docs/
+# The recording of the demo's build that the home page's terminal plays.
+website/src/generated/
 website/deploy/node_modules/
 website/deploy/.cloudflare/
 # Affinity's lock beside a document it has open

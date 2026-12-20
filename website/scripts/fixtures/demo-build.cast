@@ -1,0 +1,6 @@
+{"version": 2, "width": 64, "height": 24, "timestamp": 1797760446, "env": {"TERM": "xterm-256color"}}
+[0.050, "o", "\u001b[?2026h\u001b[?25l\u001b[2m──────────┬─\u001b[0m Building \u001b]8;;file:///Users/demo/site-demo/app.wap\u001b\\\u001b[1mapp.wap\u001b[0m\u001b]8;;\u001b\\\r\n          \u001b[2m│\u001b[0m\r\n     0.0s \u001b[2m│\u001b[0m  \u001b[1;34mADD\u001b[0m site-demo.sh Resources/site-demo.sh\r\n          \u001b[2m│\u001b[0m\r\n   \u001b[33m⠋ 0.0s\u001b[0m \u001b[2m│\u001b[0m  Signing (ad hoc)...\r\n\u001b[?2026l"]
+[0.100, "o", "\u001b[?2026h\u001b[1F\u001b[J   \u001b[33m⠋ 0.1s\u001b[0m \u001b[2m│\u001b[0m  Signing (ad hoc)...\r\n\u001b[?2026l"]
+[0.150, "o", "\u001b[?2026h\u001b[1F\u001b[J   \u001b[33m⠙ 0.1s\u001b[0m \u001b[2m│\u001b[0m  Signing (ad hoc)...\r\n\u001b[?2026l"]
+[0.200, "o", "\u001b[?2026h\u001b[1F\u001b[J   \u001b[33m⠙ 0.2s\u001b[0m \u001b[2m│\u001b[0m  Signing (ad hoc)...\r\n\u001b[?2026l"]
+[0.250, "o", "\u001b[?2026h\u001b[1F\u001b[J     0.2s \u001b[2m│\u001b[0m  Signed (ad hoc)\r\n     0.0s \u001b[2m│\u001b[0m  Moved to \u001b]8;;file:///Users/demo/site-demo/Demo.app\u001b\\~/site-demo/Demo.app\u001b]8;;\u001b\\\r\n          \u001b[2m│\u001b[0m\r\n\u001b[2m──────────┴─\u001b[0m \u001b[1mBuilt in 0.2s\u001b[0m\u001b[2m (1 step ran, 0 restored from cache)\u001b[0m\r\n\u001b[?25h\u001b[?2026l"]
