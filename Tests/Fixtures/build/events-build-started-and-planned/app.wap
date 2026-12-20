@@ -1,0 +1,7 @@
+APP --default-id=com.example.events
+INPUT edition --default=standard
+INPUT lang --default=en
+STAGE game
+  RUN echo ${input.edition} ${input.lang}
+END
+LAUNCH /usr/bin/true

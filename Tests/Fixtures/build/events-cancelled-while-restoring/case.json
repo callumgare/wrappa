@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Every start has its finish\" - a cancelled build ends what it had started, then each block still open, innermost first, each cancelled, then itself",
+    "docs/swift-api.md § \"Runs reached and ended\" - the restore is on the run of the step whose layer is restored, as the build reaches the first step of that step's stage the layer covers",
+    "docs/swift-api.md § \"The builder's events\" - steps counts each step once, by how it ended: cancelled"
+  ],
+  "about": "Built twice with --target game, the second cancelled as it starts restoring the last RUN's layer: the restore finishes cancelled, then the first RUN, reached already, ends cancelled, then the STAGE, then the build, its one ended step counted cancelled; the second RUN is never reached.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"cancel-at": {"kind": "layer-restoring-started"}}
+  ]
+}

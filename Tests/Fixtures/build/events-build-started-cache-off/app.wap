@@ -1,0 +1,4 @@
+APP --default-id=com.example.events
+INPUT edition --default=standard
+RUN echo ${input.edition}
+LAUNCH /usr/bin/true

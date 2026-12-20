@@ -1,0 +1,7 @@
+APP --default-id=com.example.events
+ADD --chmod=755 $HELPER MacOS/helper
+START echo hello AS talker
+START MacOS/helper --tag=events-process-ended-$RUN sleep 300 AS sleeper
+WAIT talker
+STOP sleeper
+LAUNCH /usr/bin/true

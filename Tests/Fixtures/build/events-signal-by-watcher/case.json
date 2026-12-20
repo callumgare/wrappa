@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Triggers\" - by {\"watcher\": <id>}, a watcher: the SIGNAL it's declared in",
+    "docs/swift-api.md § \"Triggers\" - a watcher's run is the run whose process it watches, otherwise the step running, or null when nothing is",
+    "docs/swift-api.md § \"The builder's events\" - null is a value meaning none where a field has it: a signal-triggered's run"
+  ],
+  "about": "Two FILE signals, each watched by the watcher its SIGNAL declares: the first file is made while the RUN (run 4) is running, so its trigger is on that run; the second by a started process while the build waits for it (a WAIT, which isn't a step), so its run is null. Each is by its SIGNAL's watcher, and neither is replayed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

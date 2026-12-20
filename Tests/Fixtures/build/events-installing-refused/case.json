@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"The builder's events\" - installing-started: path, copies, replaced (true when an app is there); installing-finished: outcome, duration, error",
+    "docs/swift-api.md § \"Every start has its finish\" - every *-started has its *-finished; its outcome failed, with error",
+    "docs/swift-api.md § \"An error\" - where it happened, when it happened somewhere: run, statement and at",
+    "docs/swift-api.md § \"Installing\" - an app that's running is refused, naming its processes"
+  ],
+  "about": "Installing over an app with the same id that's running: installing-started says it replaces one, installing-finished fails with app-running, an error with no run, statement or place, as installing is no statement's; build-finished fails with the same error after its step ran.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "same-bundle-id", "existing": "old/Built.app",
+                  "running": "Contents/SharedSupport/wineserver"}
+}

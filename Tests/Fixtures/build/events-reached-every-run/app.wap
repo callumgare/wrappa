@@ -1,0 +1,10 @@
+APP --default-id=com.example.events
+CONST greeting = "hi"
+IF ${platform.arch} == "nothing"
+  RUN echo never
+END
+RUN echo ${const.greeting}
+FOR item IN []
+  RUN echo ${const.item}
+END
+LAUNCH /usr/bin/true

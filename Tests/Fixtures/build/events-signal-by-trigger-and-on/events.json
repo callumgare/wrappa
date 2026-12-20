@@ -1,0 +1,11 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 4, "ends": false},
+    {"kind": "statement-reached", "run": 5, "ends": false},
+    {"kind": "signal-triggered", "run": 5, "signal": "phase", "data": {}, "by": {"trigger": 6, "on": {"$absent": true}}, "replayed": false},
+    {"kind": "signal-triggered", "run": 5, "signal": "heard", "data": {}, "by": {"on": 5, "trigger": 4}, "replayed": false},
+    {"kind": "statement-reached", "run": 6}
+  ]},
+  {"$inOrder": [{"kind": "signal-triggered", "signal": "phase"}, {"kind": "signal-triggered", "signal": "heard"}], "$only": {"kind": "signal-triggered"}},
+  {"$inOrder": [{"kind": "statement-ended", "run": 6}], "$only": {"kind": "statement-ended"}}
+]

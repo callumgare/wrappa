@@ -59,7 +59,8 @@ An `app.wap` and what it reads, and a `case.json` with a `request` as
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
   failed step's error has its place, as the builder's events give it: `at`
   (`{"line": 4}`), and `statement` and `run`, the ids the plan gives the
-  statement and its run; each is `null` for a failure that's no statement's.
+  statement and its run; each is absent for a failure that's no statement's
+  (signing, installing: `{"$absent": true}`).
 
 ### Events
 
@@ -78,6 +79,22 @@ each checked against the whole list of events on its own:
 [{"$inOrder": [{"kind": "statement-ended", "run": 2, "outcome": "ran"}, {"kind": "signal-triggered", "signal": "phase"}]},
  {"$inOrder": [{"kind": "signal-triggered", "data": {"name": "a"}}], "$only": {"kind": "signal-triggered"}}]
 ```
+
+Every event of a case's build is also checked against
+[`wrappa-events-1.schema.json`](../../docs/building/wrappa-events-1.schema.json),
+strict (no field the schema doesn't list, but in a plan), whether or not the
+case has an `events.json`: the `events-` cases always, the rest once
+`Tests/WrappaTests/PendingFixtures.swift`'s `eventsSchemaPending` lets them
+(a `stores/` case's build too).
+
+`case.json`'s `cancel-at`, an event as a subset (`{"kind":
+"layer-keeping-started", "run": 4}`), cancels the build from its own event
+handler at the first event it matches, so the builder sees it before it goes
+on; the build must then end in `CancellationError`. A `builds` entry takes it
+too, for that build alone.
+
+`request`'s `signing`: `"ad-hoc"` or `{"identity": "<name>"}`, as
+`BuildRequest.signing` takes it.
 
 ### Downloads and archives
 

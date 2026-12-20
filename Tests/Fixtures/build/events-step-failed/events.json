@@ -1,0 +1,16 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-reached", "run": 6, "ends": true},
+    {"kind": "output", "run": 6, "line": "about to fail"},
+    {"kind": "statement-ended", "run": 6, "outcome": "failed", "duration": {"$not": null}, "handled-by": [],
+     "error": {"code": "step-failed", "message": {"$matches": "status 3"}, "run": 6, "statement": 3,
+               "at": {"file": "app.wap", "line": 5, "column": 5}, "exit-code": 3, "last-lines": ["about to fail"]}},
+    {"kind": "statement-ended", "run": 5, "outcome": "failed", "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "statement-ended", "run": 3, "outcome": "failed", "duration": {"$not": null}, "error": {"$absent": true}},
+    {"kind": "build-finished", "outcome": "failed", "steps": {"ran": 1, "restored": 0, "failed": 1, "cancelled": 0},
+     "error": {"code": "step-failed", "run": 6, "statement": 3, "at": {"file": "app.wap", "line": 5, "column": 5}, "exit-code": 3}}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "statement-reached", "run": 7}},
+  {"$inOrder": [], "$only": {"kind": "layer-keeping-started", "run": 6}},
+  {"$inOrder": [], "$only": {"kind": "signing-started"}}
+]

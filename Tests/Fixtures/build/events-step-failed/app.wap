@@ -1,0 +1,9 @@
+APP --default-id=com.example.events
+STAGE game
+  RUN echo before
+  IF ${platform.arch} != "nothing"
+    RUN echo about to fail && exit 3
+  END
+  RUN echo never
+END
+LAUNCH /usr/bin/true

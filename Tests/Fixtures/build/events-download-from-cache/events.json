@@ -1,0 +1,8 @@
+[
+  {"$inOrder": [
+    {"kind": "download-started", "run": 2, "url": "$SERVER/drift.txt"},
+    {"kind": "download-finished", "run": 2, "outcome": "succeeded", "size": 6, "from-cache": true,
+     "duration": {"$not": null}, "unpacked": {"$absent": true}},
+    {"kind": "statement-ended", "run": 2, "outcome": "ran"}
+  ]}
+]

@@ -1,0 +1,4 @@
+APP --default-id=com.example.events
+RUN mkdir -p Resources/locked && chmod 000 Resources/locked
+RUN chmod 755 Resources/locked
+LAUNCH /usr/bin/true
