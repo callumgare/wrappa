@@ -94,6 +94,12 @@ import WrappaExtensionKit
     return lines.joined(separator: "\n").replacingOccurrences(of: "\u{1B}", with: "\\e") + "\n"
   }
 
+  /// docs/cli.md § "Failures in the table" - a failure is said where it happened, and nothing is printed after the footer
+  @Test(arguments: try GoldenEventsTests.streams)
+  func everyFailureIsSaid(_ stream: String) throws {
+    FailuresShownCheck.expectSaid(try GoldenEventsTests.events(stream), stream)
+  }
+
   @Test(arguments: try variants)
   func theTableIsItsGolden(_ variant: Variant) throws {
     let drawn = try Self.drawn(variant)

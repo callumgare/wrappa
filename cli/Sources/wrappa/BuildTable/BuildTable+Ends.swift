@@ -123,7 +123,12 @@ extension BuildTable {
     isFinished = true
     guard plan != nil else {
       // Planning failed: no table, its problems as `wrappa lint` prints them
-      // (docs/cli.md § "Failures in the table").
+      // (docs/cli.md § "Failures in the table"). Cancelled while planning: `error: cancelled`
+      // (docs/cli.md § "Stopping a build").
+      if event["outcome"]?.stringValue == "cancelled" {
+        problemLines = ["error: cancelled"]
+        return
+      }
       let error = event["error"]
       let problems = error?["problems"]?.arrayValue ?? []
       problemLines =
@@ -166,18 +171,19 @@ extension BuildTable {
     append([blankRow, footerRow(event)])
   }
 
-  /// Whether a row has shown the build's failure: a run's, a started process's, signing's or
-  /// installing's.
+  /// Whether a row has drawn the build's failure: a run's, in its cap, or a started process's,
+  /// signing's or installing's. A block's own failure (a check at its end) has no row, as a
+  /// block's rows are its statement's, not a step's.
   func shown(_ error: JSONValue) -> Bool {
     if failureShown { return true }
-    if let id = error["run"]?.intValue, runs[id] != nil { return true }
-    return runs.values.contains { $0.outcome == "failed" }
+    guard let id = error["run"]?.intValue else { return !failuresDrawn.isEmpty }
+    return failuresDrawn.contains(id)
   }
 
-  /// A failure no row holds, found after planning but before the first step (an app at
-  /// `--out` with another id, an app with no id): a row of its own after the statements,
-  /// `failed`, in red, never shortened, with its check id; a row a problem when it's
-  /// problems (docs/cli.md § "Failures in the table").
+  /// A failure no row holds: one found after planning but before the first step (an app at
+  /// `--out` with another id, an app with no id), or a block's own: a row of its own after
+  /// the statements, `failed`, in red, never shortened, with its check id; a row a problem
+  /// when it's problems (docs/cli.md § "Failures in the table").
   func unheldFailureRows(_ error: JSONValue) -> [TableRow] {
     let problems = error["problems"]?.arrayValue ?? []
     let failures = problems.isEmpty ? [error] : problems

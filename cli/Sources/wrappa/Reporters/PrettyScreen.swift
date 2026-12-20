@@ -59,6 +59,12 @@ struct PrettyScreen: Sendable {
     return region.end(finished: finished, width: width, height: height)
   }
 
+  /// The bytes that clear the live rows and show the cursor again, for the CLI to write a line
+  /// of its own where they were, as when a second signal ends it at once.
+  mutating func clear() -> String {
+    region.end(finished: [], width: width, height: height)
+  }
+
   /// The rows final since the last frame, and once the build has finished, the problems no
   /// table holds (docs/cli.md § "Failures in the table").
   private mutating func finishedLines(_ now: Date) -> [String] {

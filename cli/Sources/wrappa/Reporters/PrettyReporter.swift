@@ -123,6 +123,20 @@ final class PrettyReporter: BuildReporter {
     }
   }
 
+  /// Clears the live rows and stops drawing, for a line the CLI writes as it ends at once
+  /// (docs/cli.md § "Stopping a build"). False when a frame is being drawn and they couldn't
+  /// be cleared, as the CLI won't wait for it.
+  func abandon() -> Bool {
+    let cleared: Void? = state.withLockIfAvailable { state in
+      guard !state.done else { return }
+      state.done = true
+      let bytes = state.screen.clear()
+      if !bytes.isEmpty { output.write(bytes) }
+      TerminalCursor.shown()
+    }
+    return cleared != nil
+  }
+
   /// Starts a ticker: a frame each tick while anything on the screen moves.
   private func startTicking() {
     guard let tick else { return }

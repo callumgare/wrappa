@@ -18,6 +18,15 @@ protocol BuildReporter: Sendable {
   /// Ends the progress: what's final written, the terminal as it was (its cursor shown),
   /// before anything else is printed after it. Called once, however the build ended.
   func finish() async
+  /// Clears what it redraws and stops, at once, for a line the CLI writes as it ends without
+  /// waiting for the build (docs/cli.md § "Stopping a build"). False when it couldn't, and
+  /// what it last wrote may not have ended its line.
+  func abandon() -> Bool
+}
+
+extension BuildReporter {
+  /// A reporter that never redraws ends each line it writes: nothing to clear.
+  func abandon() -> Bool { true }
 }
 
 /// Where a reporter writes, and the terminal's size when it's one.

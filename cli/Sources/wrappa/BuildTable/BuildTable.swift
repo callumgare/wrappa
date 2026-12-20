@@ -135,6 +135,8 @@ struct BuildTable {
   var signedOrInstalled = false
   /// Whether a started process's row, signing's or installing's has shown a failure.
   var failureShown = false
+  /// The runs whose failure a row has drawn, in its cap.
+  var failuresDrawn = Set<Int>()
   /// Where the app is installed, as `installing-started` says.
   var installPath: String?
   /// The identity signing uses, as `signing-started` says: `nil` is ad hoc.
@@ -256,6 +258,7 @@ struct BuildTable {
       append(rows)
     }
     if !isFull { append(state.warningRows.map { row($0) }) }
+    if state.outcome == "failed" { failuresDrawn.insert(id) }
     state.written = true
     // Its lines are drawn: none is read again.
     state.log = OutputLog(limit: 0)

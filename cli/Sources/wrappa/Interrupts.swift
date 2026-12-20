@@ -21,13 +21,17 @@ final class Interrupts: @unchecked Sendable {
   private var received: Int32?
   private var sources: [DispatchSourceSignal] = []
   private let queue = DispatchQueue(label: "wrappa.interrupts")
+  private var beforeExitingAtOnce: @Sendable () -> Bool = { true }
 
   /// Runs `work` in a task of its own, cancelled by the first signal. Throws `Interrupted`
-  /// when a signal cancelled it and it ended cancelled.
+  /// when a signal cancelled it and it ended cancelled. `beforeExitingAtOnce` clears what's
+  /// on the screen before a second signal's line is written, false when it couldn't.
   static func cancelling<T: Sendable>(
+    beforeExitingAtOnce: @escaping @Sendable () -> Bool = { true },
     _ work: @escaping @Sendable () async throws -> T
   ) async throws -> T {
     let interrupts = Interrupts()
+    interrupts.beforeExitingAtOnce = beforeExitingAtOnce
     let task = Task { try await work() }
     interrupts.install { task.cancel() }
     defer { interrupts.uninstall() }
@@ -55,7 +59,7 @@ final class Interrupts: @unchecked Sendable {
         if isFirst {
           cancel()
         } else {
-          Self.exitAtOnce(number)
+          Self.exitAtOnce(number, cleared: beforeExitingAtOnce())
         }
       }
       source.resume()
@@ -69,13 +73,15 @@ final class Interrupts: @unchecked Sendable {
     for number in Self.signals { Darwin.signal(number, SIG_DFL) }
   }
 
-  /// A second signal while cleaning up: stops without waiting for it.
-  private static func exitAtOnce(_ number: Int32) -> Never {
+  /// A second signal while cleaning up: stops without waiting for it, on a line of its own
+  /// where `pretty`'s live rows were, or after what's written when they couldn't be cleared.
+  private static func exitAtOnce(_ number: Int32, cleared: Bool) -> Never {
     // `_exit` runs no `atexit` handler: the cursor `pretty` hid is shown here.
     TerminalCursor.showIfHidden()
     FileHandle.standardError.write(
       Data(
-        ("error: stopped before cleaning up: processes the build started may still be "
+        ((cleared ? "" : "\n")
+          + "error: stopped before cleaning up: processes the build started may still be "
           + "running, and its mounts, locks and session folders may be left behind\n").utf8))
     _exit(128 + number)
   }

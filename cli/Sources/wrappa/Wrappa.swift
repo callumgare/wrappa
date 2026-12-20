@@ -232,8 +232,10 @@ struct Build: WrappaRunnable {
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
+    // A second signal's line is written where pretty's running rows were.
+    let clear: @Sendable () -> Bool = { reporter.abandon() }
     do {
-      _ = try await Interrupts.cancelling {
+      _ = try await Interrupts.cancelling(beforeExitingAtOnce: clear) {
         // The progress ends before a failure is printed after it.
         do {
           let app = try await wrappa.build(built) { event in

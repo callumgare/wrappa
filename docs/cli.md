@@ -1033,10 +1033,12 @@ footer.**
 - **With `--reporter none` or `json`**, which draw no table, a failure is
   printed as `error:` and its reason, as any command's is, after the
   events.
-- **A failure no row holds**, found after planning but before the first
-  step, such as `--out` holding another app or an app with no id, is a row
-  of its own after the statements, `failed`, in red and never shortened,
-  with its check id; a row for each problem when it's problems:
+- **A failure no row holds** is a row of its own after the statements,
+  `failed`, in red and never shortened, with its check id; a row for each
+  problem when it's problems. It's one found after planning but before the
+  first step, such as `--out` holding another app or an app with no id, or one
+  on a block rather than a step, such as a link out of the app that a
+  `LAYER-HINT`'s step made:
   `   failed │  The app has no id: give it one with APP --default-id, or the build's app id [no-app-id]`.
 
 ```text
@@ -1118,7 +1120,8 @@ at `--out` is left as it was. The table ends with the running step's row
 the signal's number: 130 for Ctrl-C. With `--reporter json`, the events end
 with the `cancelled` outcomes of the running step, each block open around
 it, and the build. With `json` or `none`, which draw no footer,
-`error: cancelled` follows.
+`error: cancelled` follows. A build stopped while it's planned, before the
+table starts, prints `error: cancelled` alone with `pretty` and `plain` too.
 
 ```text
    cached │  scummvm › 1 step
@@ -1130,8 +1133,9 @@ cancelled │  game › ADD icon.icns Resources/icon.icns
 ```
 
 A second signal while it's cleaning up ends the CLI at once, with 128 plus
-that signal's number, saying that processes the build started may still be
-running and that its mounts, locks and session folders may be left behind.
+that signal's number. It says, on a line of its own where the running rows
+were, that processes the build started may still be running and that its
+mounts, locks and session folders may be left behind.
 
 ### Signing
 

@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 import WrappaExtensionKit
 
 @testable import WrappaCLI
@@ -165,16 +166,19 @@ struct TableStream {
   /// The table drawn from the events so far, each row as written, in order.
   func drawn(
     _ reporter: BuildTable.Reporter = .plain, _ detail: BuildTable.Detail = .full,
-    _ drawing: TableDrawing = TableDrawing()
+    _ drawing: TableDrawing = TableDrawing(), sourceLocation: SourceLocation = #_sourceLocation
   ) -> [String] {
-    var table = table(reporter, detail)
+    var table = table(reporter, detail, sourceLocation: sourceLocation)
     return table.takeFinishedRows().map { $0.drawn(drawing) }
   }
 
-  /// The table with every event applied.
-  func table(_ reporter: BuildTable.Reporter = .plain, _ detail: BuildTable.Detail = .full)
-    -> BuildTable
-  {
+  /// The table with every event applied. Once the build has finished, every failure the events
+  /// carry is expected said at every reporter and detail level (`FailuresShownCheck`).
+  func table(
+    _ reporter: BuildTable.Reporter = .plain, _ detail: BuildTable.Detail = .full,
+    sourceLocation: SourceLocation = #_sourceLocation
+  ) -> BuildTable {
+    FailuresShownCheck.expectSaid(events, sourceLocation: sourceLocation)
     var table = BuildTable(
       options: .init(
         reporter: reporter, detail: detail, home: "/Users/you", directory: "/Users/you/game"))

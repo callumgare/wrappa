@@ -221,6 +221,30 @@ private func fixture(_ path: String) -> URL {
         == "──────────┴─ Built in \(time(second.last)) (0 steps ran, 2 restored from cache)")
   }
 
+  /// A failure the builder places on a block, not a step: a `LAYER-HINT` whose step makes a
+  /// link out of the app, found at the check after it.
+  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  @Test func aBlocksOwnFailureIsDrawnAfterItsStatements() async throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { removeFolder(folder) }
+    let ran = try await runWrappa(
+      [
+        "build", "app.wap", "--allow-path", ".", "--out",
+        folder.appending(path: "Layer.app").path(percentEncoded: false), "--reporter", "plain",
+      ],
+      in: fixture("build/layer-link-out-checked-inside-hint"),
+      root: folder.appending(path: "root", directoryHint: .isDirectory))
+    #expect(ran.status == 1, "\(ran.errorOutput)")
+    let lines = ran.errorOutput.split(separator: "\n").map(String.init)
+    #expect(
+      lines.contains {
+        $0.hasPrefix("   failed │  The link MacOS/sh leads out of the app, to /bin/sh")
+      }, "\(lines)")
+    #expect(lines.last?.hasPrefix("──────────┴─ Failed after ") == true, "\(lines)")
+  }
+
   /// The time a footer gives, `0.4s`.
   private func time(_ footer: String?) -> String {
     let words = (footer ?? "").split(separator: " ")
