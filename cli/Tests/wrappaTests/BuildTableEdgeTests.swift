@@ -282,4 +282,73 @@ import WrappaExtensionKit
     #expect(TableText.cleaned("\u{1B}(B\u{1B}[mdone") == "done")
     #expect(TableText.cleaned("a\u{1B}(0b") == "ab")
   }
+
+  // MARK: Failures no row holds
+
+  /// A build of one `RUN` that fails, after planning, before its first step.
+  static func failingBeforeTheFirstStep(_ error: JSONValue) -> [String] {
+    var stream = TableStream()
+    stream.statement(1, "RUN", ["RUN make"])
+    stream.run(1, 1)
+    stream.target = nil
+    stream.start()
+    stream.event(
+      "build-finished", after: 0.1,
+      [
+        "outcome": "failed", "duration": 0.1,
+        "steps": ["ran": 0, "restored": 0, "failed": 0, "cancelled": 0], "error": error,
+      ])
+    return stream.drawn(.plain, .compact)
+  }
+
+  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  @Test func aFailureNoRowHoldsIsARowOfItsOwn() {
+    let message = "/Users/you/Games/Game.app holds an app with the id com.example.other"
+    let drawn = Self.failingBeforeTheFirstStep([
+      "code": "destination-taken", "message": .string(message),
+    ])
+    #expect(
+      drawn.suffix(4) == [
+        "          │", "   failed │  \(TableText.capitalised(message))", "          │",
+        "──────────┴─ Failed after 0.1s (0 steps ran, 0 restored from cache)",
+      ], "\(drawn)")
+  }
+
+  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  @Test func aFailureOfProblemsIsARowAProblemWithItsCheck() {
+    let drawn = Self.failingBeforeTheFirstStep([
+      "code": "problems", "message": "app.wap has 1 problem",
+      "problems": [["check": "no-app-id", "severity": "error", "message": "the app has no id"]],
+    ])
+    #expect(drawn.contains("   failed │  The app has no id [no-app-id]"), "\(drawn)")
+    #expect(!drawn.contains { $0.contains("1 problem") }, "\(drawn)")
+  }
+
+  /// @see docs/cli.md § "Failures in the table" - a failure is said where it happened
+  @Test func aFailedStepIsNotSaidAgain() {
+    var stream = TableStream()
+    stream.statement(1, "RUN", ["RUN make"])
+    stream.run(1, 1)
+    stream.target = nil
+    stream.start()
+    let error: JSONValue = ["code": "step-failed", "message": "Exited with status 2", "run": 1]
+    stream.reached(1)
+    stream.ended(1, "failed", duration: 0.1, error: error)
+    stream.event(
+      "build-finished", after: 0,
+      [
+        "outcome": "failed", "duration": 0.1,
+        "steps": ["ran": 0, "restored": 0, "failed": 1, "cancelled": 0], "error": error,
+      ])
+    let drawn = stream.drawn(.plain, .compact)
+    #expect(drawn.filter { $0.contains("Exited with status 2") }.count == 1, "\(drawn)")
+  }
+
+  /// @see docs/cli.md § "The header and the footer" - the file's name
+  @Test func theHeaderNamesTheFileGivenInFull() {
+    var stream = TableStream()
+    stream.target = nil
+    stream.start(file: "/Users/you/game/app.wap")
+    #expect(stream.drawn().first == "──────────┬─ Building app.wap")
+  }
 }

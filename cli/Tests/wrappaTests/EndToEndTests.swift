@@ -166,18 +166,65 @@ private func fixture(_ path: String) -> URL {
 
   /// @see docs/cli.md § "Reporters" - `auto` is `plain` off a terminal, on stderr, and the
   /// build's stdout holds nothing.
+  /// @see docs/cli.md § "The table as a log"
   @Test func printsPlainProgressOffATerminal() async throws {
     let (ran, app) = try await buildWarning(nil)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output.isEmpty)
-    let lines = ran.errorOutput.split(separator: "\n").map(String.init)
+    let lines = ran.errorOutput.split(separator: "\n", omittingEmptySubsequences: false)
+      .map(String.init)
+    #expect(lines.first == "──────────┬─ Building app.wap", "\(lines)")
+    // compact: the plan's warning says where it's written.
     #expect(
-      lines.contains("app.wap:2:1: warning[unused-declaration]: nothing reads input.edition"),
+      lines.contains(
+        "          │  (Warning: app.wap:2: nothing reads input.edition [unused-declaration])"),
       "\(lines)")
-    #expect(lines.contains("#1 [1/1] RUN /usr/bin/true"), "\(lines)")
-    #expect(lines.contains { $0.hasPrefix("#1 ran ") }, "\(lines)")
-    #expect(lines.contains("installed \(app)"), "\(lines)")
-    #expect(lines.last?.hasPrefix("build succeeded in ") == true, "\(lines)")
+    #expect(lines.contains { $0.hasSuffix("s │  RUN /usr/bin/true") }, "\(lines)")
+    #expect(lines.contains { $0.hasSuffix("s │  Moved to \(app)") }, "\(lines)")
+    #expect(lines.dropLast().last?.hasPrefix("──────────┴─ Built in ") == true, "\(lines)")
+    #expect(lines.last == "")
+    // Never coloured, never redrawn.
+    #expect(!ran.errorOutput.contains("\u{1B}"))
+  }
+
+  /// A real build of a small `.wap` file twice through the CLI: the second restores every
+  /// step from the first's layers, one row for them, muted (here uncoloured).
+  /// @see docs/cli.md § "Detail levels" - a stage's steps restored from a layer are one row
+  /// @see docs/cli.md § "The header and the footer"
+  @Test func aSecondBuildIsAllRestored() async throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { removeFolder(folder) }
+    let root = folder.appending(path: "root", directoryHint: .isDirectory)
+    let app = folder.resolvingSymlinksInPath().appending(path: "Hello.app")
+      .path(percentEncoded: false)
+    func build() async throws -> [String] {
+      let ran = try await runWrappa(
+        ["build", "app.wap", "--allow-path", ".", "--out", app, "--reporter", "plain"],
+        in: fixture("build/hello-launches"), root: root)
+      #expect(ran.status == 0, "\(ran.errorOutput)")
+      return ran.errorOutput.split(separator: "\n").map(String.init)
+    }
+    let first = try await build()
+    #expect(first.contains { $0.hasSuffix("s │  ADD hello.sh MacOS/hello") }, "\(first)")
+    #expect(first.contains { $0.hasSuffix("s │  RUN chmod 755 MacOS/hello") }, "\(first)")
+    #expect(
+      first.last == "──────────┴─ Built in \(time(first.last)) (2 steps ran, 0 restored from cache)"
+    )
+    let second = try await build()
+    #expect(second.contains("   cached │  2 steps"), "\(second)")
+    #expect(!second.contains { $0.contains("RUN chmod") }, "\(second)")
+    #expect(second.contains { $0.hasSuffix("s │  Moved to \(app)") }, "\(second)")
+    #expect(
+      second.last
+        == "──────────┴─ Built in \(time(second.last)) (0 steps ran, 2 restored from cache)")
+  }
+
+  /// The time a footer gives, `0.4s`.
+  private func time(_ footer: String?) -> String {
+    let words = (footer ?? "").split(separator: " ")
+    return words.count > 3 ? String(words[3]) : ""
   }
 
   /// @see docs/cli.md § "Reporters" - `none` prints nothing, and the build's stdout holds

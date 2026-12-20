@@ -163,6 +163,7 @@ extension BuildTable {
       }
     }
     let failed = outcome == "failed"
+    if failed { failureShown = true }
     let status: TableRow.Status = failed ? .failed : .time(event["duration"]?.numberValue ?? 0)
     var rows = [processRow(process, status: status, ending: ending)]
     if !isPlain, failed || isDebug, !process.log.isEmpty {

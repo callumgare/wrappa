@@ -71,12 +71,16 @@ private func appFolder(_ text: String) throws -> URL {
     let built = try await runWrappa(
       ["build", "app.wap", "--out", "Stay Awake.app", "--reporter", "plain"], in: folder)
     #expect(built.status == 1)
+    // docs/cli.md § "Failures in the table" - a failure no row holds, a row of its own after
+    // the statements, its check's id after it; nothing after the footer.
+    let lines = built.errorOutput.split(separator: "\n").map(String.init)
     #expect(
-      built.errorOutput.hasSuffix(
-        "error[no-app-id]: the app has no id: give it one with APP --default-id, or the "
-          + "build's app id\n"))
+      lines.contains(
+        "   failed │  The app has no id: give it one with APP --default-id, or the build's app "
+          + "id [no-app-id]"), "\(lines)")
+    #expect(lines.last?.hasPrefix("──────────┴─ Failed after ") == true, "\(lines)")
     // Before the first step.
-    #expect(!built.errorOutput.contains("#1"))
+    #expect(!built.errorOutput.contains("RUN mkdir"))
   }
 
   /// @see docs/check-ids.md § "`reserved-app-id`"
@@ -95,7 +99,7 @@ private func appFolder(_ text: String) throws -> URL {
         "error[reserved-app-id]: the build's app id `Wrappa` is refused: `wrappa` can't be an "
           + "app's id, as it would share the folders wrappa keeps stores shared by key in\n"),
       "\(built.errorOutput)")
-    #expect(!built.errorOutput.contains("#1"))
+    #expect(!built.errorOutput.contains("RUN /usr/bin/true"))
   }
 
   /// A failure that isn't a problem in a `.wap` file has no id.

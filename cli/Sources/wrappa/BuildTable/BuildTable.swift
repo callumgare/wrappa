@@ -131,6 +131,8 @@ struct BuildTable {
   /// Each step that ran and how long it took, for debug's `Slowest steps`.
   var stepTimes: [(run: Int, duration: Double)] = []
   var signedOrInstalled = false
+  /// Whether a started process's row, signing's or installing's has shown a failure.
+  var failureShown = false
   /// Where the app is installed, as `installing-started` says.
   var installPath: String?
   /// The identity signing uses, as `signing-started` says: `nil` is ad hoc.

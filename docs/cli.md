@@ -1033,9 +1033,11 @@ footer.**
 - **With `--reporter none` or `json`**, which draw no table, a failure is
   printed as `error:` and its reason, as any command's is, after the
   events.
-- **A failure no row holds**, such as `--out` holding another app, is found
-  before the table starts, so it draws no table: it's printed as `error:`
-  and its reason.
+- **A failure no row holds**, found after planning but before the first
+  step, such as `--out` holding another app or an app with no id, is a row
+  of its own after the statements, `failed`, in red and never shortened,
+  with its check id; a row for each problem when it's problems:
+  `   failed │  The app has no id: give it one with APP --default-id, or the build's app id [no-app-id]`.
 
 ```text
    failed │  game › RUN patch -d Resources/bass-cd-1.2 -p1 \
@@ -1115,7 +1117,8 @@ at `--out` is left as it was. The table ends with the running step's row
 `Cancelled after <time>`, and nothing after it. The CLI exits with 128 plus
 the signal's number: 130 for Ctrl-C. With `--reporter json`, the events end
 with the `cancelled` outcomes of the running step, each block open around
-it, and the build.
+it, and the build. With `json` or `none`, which draw no footer,
+`error: cancelled` follows.
 
 ```text
    cached │  scummvm › 1 step

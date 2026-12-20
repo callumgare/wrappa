@@ -17,7 +17,11 @@ extension BuildTable {
         isRule: true,
         spans: [
           Self.rule("┬"), TableSpan(" Building "),
-          TableSpan(file, style: TableStyle.bold, link: fileLink(file)),
+          // Its name, as the plan's places name it: the CLI gives the library its path in
+          // full (docs/cli.md § "The header and the footer").
+          TableSpan(
+            URL(fileURLWithPath: file).lastPathComponent, style: TableStyle.bold,
+            link: fileLink(file)),
         ])
     ]
     let headerWarnings = plan.warnings.filter { $0.statement == nil && $0.at == nil }
@@ -107,6 +111,7 @@ extension BuildTable {
             [TableSpan("Cancelled", style: TableStyle.cancelled, mayShorten: false)], depth: 0),
         ])
       default:
+        failureShown = true
         append([row(doing, status: .failed), capRow(failureSpans(event["error"]), depth: 0)])
       }
     }
@@ -154,8 +159,35 @@ extension BuildTable {
         append([row(warningSpans(warning.message, check: warning.check, at: warning.at))])
       }
     }
+    if event["outcome"]?.stringValue == "failed", let error = event["error"], !shown(error) {
+      append(unheldFailureRows(error))
+    }
     if isDebug, !stepTimes.isEmpty { append(slowestRows()) }
     append([blankRow, footerRow(event)])
+  }
+
+  /// Whether a row has shown the build's failure: a run's, a started process's, signing's or
+  /// installing's.
+  func shown(_ error: JSONValue) -> Bool {
+    if failureShown { return true }
+    if let id = error["run"]?.intValue, runs[id] != nil { return true }
+    return runs.values.contains { $0.outcome == "failed" }
+  }
+
+  /// A failure no row holds, found after planning but before the first step (an app at
+  /// `--out` with another id, an app with no id): a row of its own after the statements,
+  /// `failed`, in red, never shortened, with its check id; a row a problem when it's
+  /// problems (docs/cli.md § "Failures in the table").
+  func unheldFailureRows(_ error: JSONValue) -> [TableRow] {
+    let problems = error["problems"]?.arrayValue ?? []
+    let failures = problems.isEmpty ? [error] : problems
+    var rows = signedOrInstalled ? [] : [blankRow]
+    for (index, failure) in failures.enumerated() {
+      var shown = row(failureSpans(failure), status: index == 0 ? .failed : .none)
+      shown.cuttable = false
+      rows.append(shown)
+    }
+    return rows
   }
 
   /// The footer: the build's outcome, bold, and its counts, muted.

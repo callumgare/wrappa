@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import Synchronization
 import Wrappa
 
 /// The `wrappa` command. Every command parses its arguments, calls the package and
@@ -104,27 +105,35 @@ func problemLine(_ problem: Problem, level: String) -> String {
 func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
   do {
     return try await body()
-  } catch let error as WrappaError {
-    if error.problems.isEmpty {
-      FileHandle.standardError.write(Data("error: \(error.summary)\n".utf8))
-    } else {
-      for problem in error.problems {
-        FileHandle.standardError.write(Data((problemLine(problem, level: "error") + "\n").utf8))
-      }
-    }
-    for line in error.lastLines {
-      FileHandle.standardError.write(Data("  | \(line)\n".utf8))
-    }
-    throw ExitCode(ExitCodes.failed)
-  } catch let error as ExitCode {
-    throw error
-  } catch let interrupted as Interrupted {
-    // docs/cli.md § "Stopping a build" - cancelled and cleaned up, exiting 128 + signal.
-    FileHandle.standardError.write(Data("error: cancelled\n".utf8))
-    throw ExitCode(ExitCodes.interrupted(by: interrupted.signal))
   } catch {
-    FileHandle.standardError.write(Data("error: \(error)\n".utf8))
-    throw ExitCode(ExitCodes.failed)
+    throw failureExit(error, printing: true)
+  }
+}
+
+/// The exit code a failure ends the CLI with, the failure printed first unless `printing` is
+/// false, as when `wrappa build`'s table has shown it (docs/cli.md § "Failures in the table").
+func failureExit(_ error: any Error, printing: Bool) -> ExitCode {
+  func say(_ line: String) {
+    if printing { FileHandle.standardError.write(Data((line + "\n").utf8)) }
+  }
+  switch error {
+  case let error as WrappaError:
+    if error.problems.isEmpty {
+      say("error: \(error.summary)")
+    } else {
+      for problem in error.problems { say(problemLine(problem, level: "error")) }
+    }
+    for line in error.lastLines { say("  | \(line)") }
+    return ExitCode(ExitCodes.failed)
+  case let error as ExitCode:
+    return error
+  case let interrupted as Interrupted:
+    // docs/cli.md § "Stopping a build" - cancelled and cleaned up, exiting 128 + signal.
+    say("error: cancelled")
+    return ExitCode(ExitCodes.interrupted(by: interrupted.signal))
+  default:
+    say("error: \(error)")
+    return ExitCode(ExitCodes.failed)
   }
 }
 
@@ -215,37 +224,46 @@ struct Build: WrappaRunnable {
     // docs/cli.md § "Signing" - with an identity, the hardened runtime and a timestamp.
     if let sign { request.signing = .identity(sign) }
     // docs/cli.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
-    let reporter = reporter.resolved(
-      stderrIsTerminal: isatty(STDERR_FILENO) != 0,
-      term: ProcessInfo.processInfo.environment["TERM"])
-    request.outputEvents = reporter.showsOutput
+    let settings = ReporterSettings(reporter, verbosity: verbose)
+    request.outputEvents = settings.reporter.showsOutput
     let wrappa = try makeWrappa()
-    let printer = makeProgressPrinter(reporter, verbosity: verbose)
+    let reporter = makeBuildReporter(settings)
+    let finished = BuildFinished()
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
     do {
-      _ = try await reportingFailure {
+      _ = try await Interrupts.cancelling {
         // The progress ends before a failure is printed after it.
         do {
-          let app = try await Interrupts.cancelling {
-            try await wrappa.build(built) { event in printer.event(event) }
+          let app = try await wrappa.build(built) { event in
+            if event.kind == .buildFinished { finished.set() }
+            reporter.event(event.json)
           }
-          await printer.finish()
+          await reporter.finish()
           return app
         } catch {
-          await printer.finish()
+          await reporter.finish()
           throw error
         }
       }
     } catch {
       await wrappa.layers.waitForPruning()
-      throw error
+      // docs/cli.md § "Failures in the table" - a table that's ended has said how the build
+      // failed, and nothing is printed after its footer.
+      throw failureExit(error, printing: !(settings.reporter.drawsTable && finished.value))
     }
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background: the CLI lets it finish before it exits.
     await wrappa.layers.waitForPruning()
   }
+}
+
+/// Whether a build has reported `build-finished`, by when it throws.
+private final class BuildFinished: Sendable {
+  private let seen = Mutex(false)
+  func set() { seen.withLock { $0 = true } }
+  var value: Bool { seen.withLock { $0 } }
 }
 
 struct Fmt: WrappaRunnable {
