@@ -297,6 +297,6 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
 
   /// A path as the kernel sees it: links resolved, `/var` as `/private/var`.
   private static func real(_ url: URL) -> String {
-    url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+    Access.realPathText(url)
   }
 }

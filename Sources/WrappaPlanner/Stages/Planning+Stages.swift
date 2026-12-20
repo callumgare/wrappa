@@ -13,6 +13,27 @@ struct StageResult {
   var endBlocks: [EndBlock] = []
 }
 
+/// The built `.wap` file's top-level `FROM` as planned: what it names, the names it passed
+/// on, and where the top level's own `APP` values and `LAUNCH` above it were written
+/// (docs/wrapp/instructions.md § "FROM").
+struct TopFrom {
+  var from: PlannedStage.From?
+  /// Whether one was reached, planned or skipped.
+  var reached = false
+  /// Whether it was skipped, with a target: what only its stage registers is skipped too.
+  var skipped = false
+  var passedOn: Set<String> = []
+  /// What each of them stands for, by its name: what a statement that takes effect with a
+  /// target may not use.
+  var passedIDs: [String: DeclID] = [:]
+  /// Each `APP` option above it, with where it's written; and a `LAUNCH` above it.
+  var appAbove: [(option: String, at: SourceLocation)] = []
+  var launchAbove: SourceLocation?
+  /// Whether a body all of whose steps run with a target is being planned, written at the
+  /// top level: everything in it is restricted (`Planning.fromOnly(for:)`).
+  var restrictAll = false
+}
+
 /// A module's one instance in a build: the values its `USE` gave it, and what its top
 /// level declared, run once (docs/modules/overview.md § "Its params").
 struct ModuleInstance {
@@ -100,9 +121,15 @@ extension Planning {
     let blocks = (flow.loops, flow.layerHints)
     (flow.loops, flow.layerHints) = ([], [])
     defer { (flow.loops, flow.layerHints) = blocks }
+    // A stage never sees what the top level's FROM passes on, so restricts none of it.
+    let restricted = (scope.fromOnly, topFrom.restrictAll)
+    (scope.fromOnly, topFrom.restrictAll) = ([:], false)
+    defer { (scope.fromOnly, topFrom.restrictAll) = restricted }
     let outside = place
     if atTopLevel {
-      topNames = scope.names
+      // docs/wrapp/instructions.md § "FROM" - what the top level's FROM passes on reaches
+      // the top level alone: another stage starts from its own declarations.
+      topNames = scope.names.filter { !topFrom.passedOn.contains($0.key) }
       topRecords = (app, launch)
     }
     // A stage of the built `.wap` file starts from its top level, and its records with a
@@ -123,7 +150,7 @@ extension Planning {
     signals.pending = []
     enter(start)
     startStageSignals(key)
-    let from = await planFrom(info)
+    let from = await planFrom(info.from)
     await planNodes(info.node.body ?? [])
     await describeRemovalsAtEnd()
     warnAliveAtEnd()
@@ -143,8 +170,8 @@ extension Planning {
   /// What a stage is built `FROM`: another stage, planned first, whose names, records and
   /// tree it starts from; or a folder of the Mac's, cloned, passing on nothing
   /// (docs/wrapp/instructions.md § "STAGE").
-  private mutating func planFrom(_ info: StageInfo) async -> PlannedStage.From? {
-    guard let word = info.from else { return nil }
+  private mutating func planFrom(_ word: Word?) async -> PlannedStage.From? {
+    guard let word else { return nil }
     let text: String
     if let literal = word.literal {
       text = literal
@@ -171,9 +198,15 @@ extension Planning {
     let here = place
     guard let parent = await planStage(target) else { return nil }
     enter(here)
+    let topLevel = atTopLevel
     for (key, entry) in NameKey.prefixed(parent.names, prefix) where scope.names[key] == nil {
       scope.names[key] = entry
+      if topLevel {
+        topFrom.passedOn.insert(key)
+        topFrom.passedIDs[key] = entry.id
+      }
     }
+    if topLevel { warnOverriddenByFrom(parent) }
     // The parent's records go over the ones the stage started from: the same for a stage
     // of this file, which started from them too; for a module's, which records only its
     // own, the top level's with a target are kept beneath them
@@ -182,6 +215,52 @@ extension Planning {
     launch = parent.launch ?? launch
     inheritSignals(parent)
     return .stage(graph.stages[target]!.display)
+  }
+
+  /// The top level's own `FROM`: planned where it's reached in the default build, the
+  /// stage it names run there; skipped, as a step is, where there's no tree: with a target,
+  /// and at a module's top level (docs/wrapp/instructions.md § "FROM").
+  mutating func planTopLevelFrom(_ node: BoundStatement) async {
+    guard atTopLevel && expansion.via.isEmpty else { return }
+    // A second FROM, or one below a step, is planned nothing: lint reported it.
+    let misplaced = problems.contains {
+      ["from-twice", "from-below-step"].contains($0.check) && $0.location == node.syntax.location
+    }
+    guard !misplaced else { return }
+    topFrom.reached = true
+    guard hasTree else {
+      topFrom.skipped = true
+      return
+    }
+    topFrom.from = await planFrom(node.syntax.firstPlainWord)
+  }
+
+  /// A top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces, as records
+  /// combine in the run order (docs/wrapp/instructions.md § "FROM").
+  private mutating func warnOverriddenByFrom(_ parent: StageResult) {
+    let given: [String: Bool] = [
+      "default-id": parent.app.defaultID != nil, "name": parent.app.name != nil,
+      "icon": parent.app.icon != nil, "icon-checksum": parent.app.icon != nil,
+      "executable": parent.app.executable != nil, "store": parent.app.executable != nil,
+    ]
+    var warned: Set<String> = []
+    for (option, location) in topFrom.appAbove where given[option] == true {
+      guard warned.insert("\(location)").inserted else { continue }
+      warnings.append(
+        Problem(
+          check: "overridden-by-from",
+          message: "APP --\(option) above FROM: the stage FROM names gives its own, which "
+            + "replaces this one, as records combine in the run order; write the APP below FROM",
+          location: location))
+    }
+    if let location = topFrom.launchAbove, parent.launch != nil {
+      warnings.append(
+        Problem(
+          check: "overridden-by-from",
+          message: "LAUNCH above FROM: the stage FROM names has its own, which replaces this "
+            + "one, as records combine in the run order; write the LAUNCH below FROM",
+          location: location))
+    }
   }
 
   /// `FROM <path>`: a folder of the Mac's, in the `.wap` file's folder when relative, read
@@ -311,7 +390,8 @@ extension Planning {
       problems.append(
         Problem(
           check: "nothing-to-build",
-          message: "the top level has no steps to build: give a --target, one of its stages",
+          message: "the top level has no steps to build: give a --target, one of its stages, "
+            + "or build on one with FROM",
           location: nil))
     }
     return target

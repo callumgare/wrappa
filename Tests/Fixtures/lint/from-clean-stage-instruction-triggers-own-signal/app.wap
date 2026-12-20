@@ -1,0 +1,13 @@
+APP --default-id=com.example.hello
+STAGE base
+  SIGNAL ready
+    ON MANUAL TRIGGER
+  END
+  REGISTER INSTRUCTION ANNOUNCE
+    TRIGGER ready
+  END
+  RUN mkdir -p Resources
+END
+FROM base
+ANNOUNCE
+LAUNCH /usr/bin/true

@@ -40,7 +40,7 @@ let package = Package(
   name: "write-script",
   platforms: [.macOS(.v15)],
   dependencies: [
-    .package(url: "https://github.com/callumgare/wrappa", branch: "main")
+    .package(url: "https://github.com/callumgare/wrappa", from: "0.1.0")
   ],
   targets: [
     .executableTarget(

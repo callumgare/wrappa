@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+STAGE base
+  STORE downloads --retention=cache --key=com.example.hello.downloads
+  RUN mkdir -p Resources
+END
+FROM base
+RUN --mount=type=store,source=downloads,target=Resources/downloads /bin/ls Resources/downloads
+LAUNCH /usr/bin/true

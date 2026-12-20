@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md \u00a7 \"FROM\"",
+    "docs/check-ids.md \u00a7 \"`undeclared-name`\""
+  ],
+  "about": "A FROM given a value is checked as any statement's reads are: one of a name never declared is an error.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

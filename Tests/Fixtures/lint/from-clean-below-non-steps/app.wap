@@ -1,0 +1,16 @@
+APP --default-id=com.example.hello
+CONST dir = "Resources/a"
+STATE mode = "a"
+SET mode = "b"
+REGISTER INSTRUCTION make-dir
+  RUN mkdir -p Resources/made
+END
+IF platform.arch == "arm64"
+  SET mode = "c"
+END
+STAGE a
+  RUN mkdir -p ${const.dir} && echo ${state.mode}
+END
+FROM a
+MAKE-DIR
+LAUNCH /usr/bin/true

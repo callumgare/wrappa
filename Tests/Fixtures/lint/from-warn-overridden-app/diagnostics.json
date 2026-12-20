@@ -1,0 +1,11 @@
+{
+  "errors": [],
+  "warnings": [
+    {
+      "check": "overridden-by-from",
+      "at": {
+        "line": 1
+      }
+    }
+  ]
+}

@@ -85,25 +85,26 @@ USE wine
 
 STORE settings --key=com.example.putty.settings
 
-STAGE putty FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create
-  ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
-      https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+# The app starts from a Wine version's stage, with Wine in it.
+FROM wine::macfixes-11.23-build4
 
-  # The app's icon, beside this file.
-  ADD icon.icns Resources/icon.icns
+WINE::PREFIX --create
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
 
-  APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
+# The app's icon, beside this file.
+ADD icon.icns Resources/icon.icns
 
-  LAUNCH
-    RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
-        wine 'C:\Program Files\PuTTY\putty.exe'
-  END
+APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
+
+LAUNCH
+  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
+      wine 'C:\Program Files\PuTTY\putty.exe'
 END
 ```
 
 ```sh
-wrappa build app.wap --target putty --out PuTTY.app --allow-path icon.icns
+wrappa build app.wap --out PuTTY.app --allow-path icon.icns
 ```
 
 ## A DOS game you own, in DOSBox Staging
@@ -218,28 +219,29 @@ USE wine
 
 STORE settings --key=com.example.notepad-plus-plus.settings
 
-STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
-  WINE::PREFIX --create
+# The app starts from a Wine version's stage, with Wine in it.
+FROM wine::macfixes-11.23-build4
 
-  # The installer, run silently (/S), as a build never stops to ask anything.
-  ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
-      https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
-      "C:\setup\npp-installer.exe"
-  RUN wine 'C:\setup\npp-installer.exe' /S
+WINE::PREFIX --create
 
-  ON BUILD END
-    RUN rm -rf SharedSupport/wine-prefix/drive_c/setup
-  END
+# The installer, run silently (/S), as a build never stops to ask anything.
+ADD --checksum=sha256:ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152 \
+    https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
+    "C:\setup\npp-installer.exe"
+RUN wine 'C:\setup\npp-installer.exe' /S
 
-  APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
+ON BUILD END
+  RUN rm -rf SharedSupport/wine-prefix/drive_c/setup
+END
 
-  LAUNCH
-    RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
-        wine 'C:\Program Files\Notepad++\notepad++.exe'
-  END
+APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
+
+LAUNCH
+  RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
+      wine 'C:\Program Files\Notepad++\notepad++.exe'
 END
 ```
 
 ```sh
-wrappa build app.wap --target notepad-plus-plus --out Notepad++.app
+wrappa build app.wap --out Notepad++.app
 ```

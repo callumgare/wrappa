@@ -1,0 +1,24 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": null,
+      "from": {
+        "path": "$CASE_DIR/previous"
+      },
+      "statements": [
+        {
+          "keyword": "APP",
+          "when": "planned"
+        },
+        {
+          "keyword": "RUN"
+        },
+        {
+          "keyword": "LAUNCH",
+          "when": "planned"
+        }
+      ]
+    }
+  ]
+}

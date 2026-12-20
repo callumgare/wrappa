@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a stage reading a top-level declaration below FROM is an error, whether or not a target is given",
+    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a stage reading one declared below the step or FROM that needs it"
+  ],
+  "about": "The FROM stage runs at FROM, so its reading a top-level CONST declared below FROM is undeclared-name, even with --target naming the stage, which sees the whole top level.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "base"
+  }
+}

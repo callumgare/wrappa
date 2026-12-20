@@ -1,3 +1,4 @@
+import DiskImages
 import Foundation
 
 /// The prefix in a disk image: packing it at the build's end, and turning it back into a
@@ -173,7 +174,7 @@ public struct WineLaunchPlace: Sendable, Equatable {
     try? manager.removeItem(at: appLink)
     try manager.createSymbolicLink(
       atPath: appLink.path(percentEncoded: false),
-      withDestinationPath: contents.standardizedFileURL.path(percentEncoded: false))
+      withDestinationPath: MacPath.text(contents))
   }
 
   /// Removes the `app` link, once the session has closed.

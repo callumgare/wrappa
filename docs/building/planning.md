@@ -231,6 +231,11 @@ there's nothing):
 - **A field that doesn't apply is absent**, never `null`, except where
   `null` is a value meaning none: `branch-taken`, an entry of `values`,
   `after-step` and `from`, and the top level's fields above.
+- **The top level's [`FROM`](../wrapp/instructions.md#from)**, in the
+  default build, is a run of its own, the first of the top level's, after
+  the runs of the stage it names, which is built first. With a target, the
+  top level runs without a tree, so its `FROM` and its steps have no runs
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **`build-end`** is the target's
   [`ON BUILD END`](../wrapp/instructions.md#on-build-end) steps' runs, in the
   order they'll run (last-registered first), each as a run in `run-order`

@@ -237,15 +237,18 @@ extension BuildStepContext {
         return
       }
     }
+    let temporary = temporary
     switch spec.unpack {
     case nil:
       try FileManager.default.moveItem(at: file, to: target)
     case .all:
-      try Unpacker.unpackAll(file, into: target, temporary: temporary)
+      try await offThePool { try Unpacker.unpackAll(file, into: target, temporary: temporary) }
     case .path(let path):
       let folder = temporary.appending(
         path: "unpacked-\(UUID().uuidString)", directoryHint: .isDirectory)
-      let found = try Unpacker.extract(path, from: file, into: folder, temporary: temporary)
+      let found = try await offThePool {
+        try Unpacker.extract(path, from: file, into: folder, temporary: temporary)
+      }
       try FileManager.default.moveItem(at: found, to: target)
     }
   }

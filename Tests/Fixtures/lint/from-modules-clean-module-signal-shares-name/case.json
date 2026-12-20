@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives",
+    "docs/modules/overview.md § \"Its namespace\""
+  ],
+  "about": "A module's instruction used in a top-level ON BUILD END triggers the module's own signal, which shares its name with one only the FROM stage declares: it's the stage's declaration that's restricted, not the name.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

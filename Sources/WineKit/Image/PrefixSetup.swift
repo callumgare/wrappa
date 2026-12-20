@@ -1,3 +1,4 @@
+import DiskImages
 import Foundation
 
 /// What `WINE::PREFIX --create` does to a prefix once `wineboot` has made it: its
@@ -66,7 +67,7 @@ public enum PrefixSetup {
   /// The paths removed, from the prefix.
   @discardableResult
   public static func removeLinksOut(of prefix: URL) throws -> [String] {
-    let root = prefix.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+    let root = MacPath.realText(prefix)
     let manager = FileManager.default
     var removed: [String] = []
     guard let walker = manager.enumerator(atPath: prefix.path(percentEncoded: false)) else {
@@ -85,7 +86,14 @@ public enum PrefixSetup {
         target.hasPrefix("/")
         ? URL(fileURLWithPath: target)
         : link.deletingLastPathComponent().appending(path: target)
-      let resolved = followed.standardizedFileURL.path(percentEncoded: false)
+      // The folders on the way followed as the kernel would, the last part as written:
+      // both sides real paths, so `/var` and `/private/var` agree.
+      let written = MacPath.normalized(followed)
+      let resolved =
+        written.path(percentEncoded: false) == "/"
+        ? "/"
+        : MacPath.realText(written.deletingLastPathComponent()) + "/"
+          + written.lastPathComponent
       let inside = resolved == root || resolved.hasPrefix(root.hasSuffix("/") ? root : root + "/")
       // A link already blocking a letter leads nowhere, so it stays.
       if inside || target == blocked { continue }

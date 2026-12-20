@@ -134,4 +134,21 @@ private struct LinkedProject {
       HostPath.full("assets/", folder: URL(fileURLWithPath: "/private/tmp"))
         == "/private/tmp/assets/")
   }
+
+  /// A path's folders followed and its name kept: a link at the path itself is named, not
+  /// what it leads to, and both keep `/private`.
+  @Test func aRealPathCanLeaveItsLastPartAsWritten() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(
+      path: "linked-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { FixtureTree.remove(folder) }
+    let real = Access.realPath(folder)
+    try FileManager.default.createDirectory(
+      at: real.appending(path: "there"), withIntermediateDirectories: true)
+    let link = real.appending(path: "link")
+    try FileManager.default.createSymbolicLink(
+      at: link, withDestinationURL: real.appending(path: "there"))
+    #expect(Access.realPath(link, followingLast: false) == link)
+    #expect(Access.realPathText(link) == real.appending(path: "there").path(percentEncoded: false))
+  }
 }

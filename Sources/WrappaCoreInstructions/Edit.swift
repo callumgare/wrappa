@@ -204,8 +204,8 @@ public struct Edit: WrappaInstruction {
 
   /// A path in the app as the person wrote it, from `Contents/`.
   static func shown(_ file: URL, in contents: URL) -> String {
-    let parts = file.standardizedFileURL.pathComponents
-    let base = contents.standardizedFileURL.pathComponents
+    let parts = Access.realPath(file, followingLast: false).pathComponents
+    let base = Access.realPath(contents).pathComponents
     guard parts.starts(with: base) else { return file.path(percentEncoded: false) }
     return parts.dropFirst(base.count).joined(separator: "/")
   }

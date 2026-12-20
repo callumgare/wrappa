@@ -1,0 +1,34 @@
+{
+  "build-end": {
+    "statements": [
+      {
+        "keyword": "RUN",
+        "arguments": [
+          {
+            "command": [
+              "echo top-level"
+            ]
+          }
+        ],
+        "at": {
+          "file": "app.wap",
+          "line": 10
+        }
+      },
+      {
+        "keyword": "RUN",
+        "arguments": [
+          {
+            "command": [
+              "echo base"
+            ]
+          }
+        ],
+        "at": {
+          "file": "app.wap",
+          "line": 5
+        }
+      }
+    ]
+  }
+}

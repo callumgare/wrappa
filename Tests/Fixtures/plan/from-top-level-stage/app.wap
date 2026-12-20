@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "Resources/base"
+  RUN mkdir -p Resources/base
+  LAUNCH /usr/bin/true from-base
+END
+FROM base
+RUN echo ${const.dir}

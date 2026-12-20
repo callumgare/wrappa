@@ -1,0 +1,13 @@
+APP --default-id=com.example.hello
+USE ./modules/announce.wap AS mod
+STAGE base
+  SIGNAL ready
+    ON MANUAL TRIGGER
+  END
+  RUN mkdir -p Resources
+END
+FROM base
+ON BUILD END
+  MOD::ANNOUNCE
+END
+LAUNCH /usr/bin/true

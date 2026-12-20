@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives",
+    "docs/check-ids.md § \"`read-only-through-from`\""
+  ],
+  "about": "A top-level ON BUILD END's body runs with a target too, so its TRIGGER of a signal only the FROM stage declares is an error.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

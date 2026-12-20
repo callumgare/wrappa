@@ -37,8 +37,7 @@ package enum HandlerOutput {
     guard fcntl(from, F_GETPATH, &buffer) == 0 else { throw outside }
     let opened = URL(
       fileURLWithPath: String(
-        decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-    ).standardizedFileURL
+        decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self))
     guard Access.realPath(opened).pathComponents.starts(with: inside) else { throw outside }
     let taken = aside.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     try FileManager.default.createDirectory(

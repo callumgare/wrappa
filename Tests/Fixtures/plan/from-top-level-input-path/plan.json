@@ -1,0 +1,11 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": null,
+      "from": {
+        "path": "$CASE_DIR/previous"
+      }
+    }
+  ]
+}

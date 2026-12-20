@@ -113,7 +113,7 @@ struct Builder {
     let replaced: Bool
     do {
       try Task.checkCancellation()
-      replaced = try await Self.offThePool {
+      replaced = try await offThePool {
         try stagedApp.installNow(at: destination.url, replacing: destination.replacing)
       }
     } catch {
@@ -166,7 +166,7 @@ struct Builder {
     try Task.checkCancellation()
     emit(.signingStarted, ["identity": .string(identity)])
     let (entitlements, signing) = (plan.app.entitlements, request.signing)
-    try await Self.offThePool {
+    try await offThePool {
       try Signing.sign(
         app: app, entitlements: entitlements, signing: signing,
         executable: "MacOS/\(executable)")

@@ -1,0 +1,22 @@
+{
+  "errors": [
+    {
+      "check": "read-only-through-from",
+      "at": {
+        "line": 8
+      }
+    },
+    {
+      "check": "read-only-through-from",
+      "at": {
+        "line": 10
+      }
+    },
+    {
+      "check": "read-only-through-from",
+      "at": {
+        "line": 13
+      }
+    }
+  ]
+}

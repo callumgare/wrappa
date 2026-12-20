@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "from-twice",
+      "at": {
+        "line": 9
+      }
+    }
+  ]
+}

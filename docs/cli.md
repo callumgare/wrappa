@@ -182,6 +182,9 @@ problem's line:
   below it, at the top level as in a stage, whether or not a target is
   given, as the same `.wap` file can be built either way
   ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree)).
+  No top-level statement that takes effect with a target uses a name only
+  the top level's `FROM` gives
+  ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
   No stage builds on or copies from itself, and no
   stage declares a name it already has (counting what custom instructions'
   [bodies](glossary.md#body) declare there). No `FOR`, `REPEAT` or `WHILE` body declares anything, and no `FOR`'s name is
@@ -202,6 +205,9 @@ problem's line:
   that runs its command, and every `EDIT`'s options are one [editor](glossary.md#editor)'s, with
   a target or that editor's default
   ([Scope](wrapp/blocks-and-scope.md#scope));
+- the top level has at most one `FROM` of its own, above its first step,
+  and no other context has one
+  ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from));
 - every `STAGE` is at the top level, no `REGISTER` or `USE` is inside an
   `IF`, a loop or a `TRY`, a `FROM` given a value gives a path, every block
   is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
@@ -317,7 +323,9 @@ given for:
 - two declarations of one store from different files, unless both give
   `--key`;
 - a file importing one module under two names;
-- a module's top-level steps, which never run when it's imported;
+- a module's top-level steps and `FROM`, which never run when it's imported;
+- a top-level `APP` value or `LAUNCH` above the top level's `FROM` that the
+  stage's `APP` or `LAUNCH` replaces;
 - a process or mount still alive at its stage's end (at its `START` or
   `MOUNT`);
 - a `RUN --mount` while a process is alive;
@@ -1226,16 +1234,17 @@ fails on one that isn't:
   indentation for it, and says so. Such a line (a module's instruction too,
   until modules are read) keeps its spacing as well, as its words may be a
   raw command, and only its keyword is written in upper case;
-- every stage above the first top-level step, in the order they were
-  written, so the top-level steps come last. Everything else at the top level
+- every stage above the top level's `FROM`, or, with none, above the first
+  top-level step, in the order they were written, so the top-level steps
+  come last. Everything else at the top level
   keeps its order. As where a stage is written never changes what it does,
   this never changes what anything reads
   ([The top level](wrapp/blocks-and-scope.md#the-top-level)). A step
   here is a statement that runs a process or changes the tree (`ADD`, `RUN`, `EDIT`,
   `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), one of a custom or module's
   instruction, which may, or an `IF`, `FOR` or `LAYER-HINT` holding one.
-  The comment lines leading into the step (with no blank line between) stay
-  with it, the stages going above them;
+  The comment lines leading into the step or `FROM` (with no blank line
+  between) stay with it, the stages going above them;
 - a line continued with `\` indented four spaces past its statement, and
   a comment line between its continued lines with them. A line continuing an
   expression whose bracket is open keeps the indent it had past the line it

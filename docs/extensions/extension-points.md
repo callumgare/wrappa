@@ -133,6 +133,11 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   3. then the top level's, the last written first, so of two modules
      `USE`d, the one written second wins;
   4. then wrappa's own.
+
+  For a top-level step in the default build, the top level's own below its
+  [`FROM`](../wrapp/instructions.md#from) come first, then those of the
+  stage it names and that stage's `FROM` chain, then the top level's above
+  `FROM`, then wrappa's own, as in the run order.
 - **Which registrations a step can use is decided while planning**: those
   above it, in the order above. One registered below a step never applies
   to it, even later in the same stage.

@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+STAGE base
+  RUN echo ${const.late}
+  LAUNCH /usr/bin/true
+END
+FROM base
+CONST late = "x"
+RUN echo ${const.late}

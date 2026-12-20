@@ -1,0 +1,27 @@
+{
+  "target": "other",
+  "top-level": {
+    "statements": [
+      {
+        "keyword": "APP",
+        "when": "planned"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "name": "other",
+      "from": null
+    }
+  ],
+  "launch": {
+    "program": {
+      "path": "/usr/bin/true",
+      "arguments": [
+        {
+          "value": "from-other"
+        }
+      ]
+    }
+  }
+}

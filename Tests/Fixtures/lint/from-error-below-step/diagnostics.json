@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "from-below-step",
+      "at": {
+        "line": 6
+      }
+    }
+  ]
+}

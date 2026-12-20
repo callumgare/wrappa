@@ -71,15 +71,15 @@ So it pays to put what changes least at the top of a `.wap` file: a big
 download first, the small script you keep editing last
 ([Layers](../../building/layers.md)).
 
-> **Coming from Docker?** Docker caches its builds the same way.
+> **Familiar with Docker?** Docker caches its builds the same way.
 
 ### Stages
 
 A `.wap` file can split its build into named *stages*, as a Dockerfile can.
 A stage can start from another (`STAGE game FROM engine`), and copy files
 from another (`ADD stage://engine/…`). The statements outside any stage are
-the file's own build. [Stages and `FROM`](stages-and-from.md)
-explains them.
+the file's own build, which can start from a stage too (`FROM engine`).
+[Stages](stages.md) explains them.
 
 ## Launching: opening the app
 

@@ -53,7 +53,7 @@ public final class Wrappa: Sendable {
   /// made in (docs/swift-api.md § "Configuring" - `init` throws for a configuration that
   /// can't work, such as a cache folder that can't be written).
   static func checkWritable(_ caches: URL) throws {
-    var existing = caches.standardizedFileURL
+    var existing = HostPath.normalized(caches)
     var isFolder: ObjCBool = false
     // Without a trailing slash, which a file's path would fail with.
     while !FileManager.default.fileExists(
@@ -204,7 +204,7 @@ public final class Wrappa: Sendable {
   ) async throws -> FormatResult {
     // docs/swift-api.md § "Checking and planning" - a relative path is from the current folder; the
     // file's folder is where a relative REGISTER or USE path is read from.
-    let url = URL(fileURLWithPath: file).standardizedFileURL
+    let url = HostPath.normalized(URL(fileURLWithPath: file))
     var request = BuildRequest(file: url)
     request.access = access
     let planning = try planningRequest(request)
@@ -227,8 +227,7 @@ public final class Wrappa: Sendable {
   ) -> KeyWorker {
     var access = (try? planningRequest(request).access) ?? Access()
     access.paths += plan.inputAccess.paths
-    let real = { (url: URL) in Access.realPath(url.standardizedFileURL).path(percentEncoded: false)
-    }
+    let real = { (url: URL) in Access.realPath(url).path(percentEncoded: false) }
     // docs/building/layers.md § "What a source adds to a key" - an allowed path's hash
     // leaves out the `.wap` files (each step's text is in its key), the app being built,
     // wrappa's caches and every input's path (fingerprinted on its own). Apps wrappa

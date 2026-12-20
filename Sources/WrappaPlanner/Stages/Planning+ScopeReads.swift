@@ -52,10 +52,11 @@ extension Planning {
     for (lookup, location) in parsed.located {
       switch lookup.namespace {
       case "input", "const", "state":
-        if names[NameKey.value(lookup.modules, lookup.namespace, lookup.name)] == nil,
-          !Self.throughUnread(lookup.modules, in: names)
-        {
+        let key = NameKey.value(lookup.modules, lookup.namespace, lookup.name)
+        if names[key] == nil, !Self.throughUnread(lookup.modules, in: names) {
           problems.append(undeclared(lookup, file: file(of: location), at: location))
+        } else if checked.fromOnly.contains(key) {
+          problems.append(readOnlyThroughFrom(key, at: location))
         }
       case "param" where lookup.modules.isEmpty:
         if !params.contains(lookup.name) {
@@ -88,6 +89,20 @@ extension Planning {
         continue
       }
     }
+  }
+
+  /// A name only the top level's `FROM` gives, read by a statement that takes effect with a
+  /// target, where `FROM` is skipped (docs/wrapp/instructions.md § "FROM").
+  func readOnlyThroughFrom(_ key: String, at location: SourceLocation) -> Problem {
+    Self.readOnlyThroughFrom(key, at: location)
+  }
+
+  static func readOnlyThroughFrom(_ key: String, at location: SourceLocation) -> Problem {
+    Problem(
+      check: "read-only-through-from",
+      message: "\(Self.shown(key)) is only the FROM stage's, and this takes effect with a "
+        + "--target too, which skips FROM: declare it at the top level, above FROM, or use "
+        + "it in a step", location: location)
   }
 
   /// The file a location is in.

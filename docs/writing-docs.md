@@ -92,7 +92,7 @@ Three things always take the same form:
 
 - **A limit** is a "Not yet supported" callout:
   `> **Not yet supported:** a custom instruction returning a value.`
-- **A Docker comparison** is a "Coming from Docker?" callout, only where it helps.
+- **A Docker comparison** is a "Familiar with Docker?" callout, only where it helps.
 - **A check id** goes in the section's "Errors" table, not mid-sentence. The
   table lists check ids only. A `WrappaError` code such as `step-failed` is
   described in [swift-api.md](swift-api.md), and named in prose where it helps.
@@ -108,7 +108,7 @@ order:
    does or gives.
 4. An options table, one line per option.
 5. **Good to know**: defaults that would surprise someone, never collapsed.
-6. A "Coming from Docker?" callout, if one applies.
+6. A "Familiar with Docker?" callout, if one applies.
 7. `<details><summary>Full rules: …</summary>`: the precise rules.
 8. `<details><summary>Errors</summary>`: a `| Check id | When |` table.
 

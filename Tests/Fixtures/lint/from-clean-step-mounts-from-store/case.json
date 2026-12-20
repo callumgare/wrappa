@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - A step may read one."
+  ],
+  "about": "A top-level step is skipped with a target, as FROM is, so it may use a store only the FROM stage declares.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

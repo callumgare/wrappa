@@ -15,6 +15,8 @@ struct ExpansionFrame {
   var tryElses: Int
   /// The name the use's `AS` gives the handle its body returns.
   var asName: String?
+  /// What the use may not name through the top level's `FROM` (`Planning.fromOnly(for:)`).
+  var fromOnly: (names: [String: DeclID], all: Bool) = ([:], false)
 }
 
 // Custom instructions: registered where they're written, and planned where they're used,
@@ -64,7 +66,7 @@ extension Planning {
     scope.names[key] = NameEntry(id: id)
     flow.definitions[id] = Definition(
       name: name.uppercased(), node: node, file: scope.file, names: scope.names,
-      params: scope.params)
+      params: scope.params, topLevel: atTopLevel && expansion.via.isEmpty)
   }
 
   /// The definition a use names: found where the body it's written in is defined, in its
@@ -129,7 +131,11 @@ extension Planning {
     let frame = ExpansionFrame(
       names: scope.names, params: scope.params, file: scope.file, expansion: expansion,
       definition: definition, name: name.uppercased(), at: node.syntax.location,
-      tryElses: scope.tryElses, asName: node.syntax.asName?.literal)
+      tryElses: scope.tryElses, asName: node.syntax.asName?.literal,
+      fromOnly: (scope.fromOnly, topFrom.restrictAll))
+    // docs/wrapp/instructions.md § "FROM" - a body registered at the top level runs
+    // wherever its handler is used, with a target too.
+    if definition.topLevel { (scope.fromOnly, topFrom.restrictAll) = (topFrom.passedIDs, true) }
     flow.expansions += 1
     let useFolder = folder
     scope.names = definition.names
@@ -220,6 +226,7 @@ extension Planning {
     scope.params = frame.params
     scope.file = frame.file
     scope.tryElses = frame.tryElses
+    (scope.fromOnly, topFrom.restrictAll) = frame.fromOnly
     expansion = frame.expansion
     let parts = frame.name.components(separatedBy: "::").dropLast()
     let prefix =

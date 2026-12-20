@@ -1,3 +1,4 @@
+import DiskImages
 import Foundation
 
 /// A link in the prefix that puts a folder in place of a folder or of files, so what a
@@ -41,16 +42,16 @@ public struct WineLink: Codable, Sendable, Equatable {
   public init(
     source: URL, target: URL, setAside: URL, seeds: Bool = true, collects: Bool = true
   ) {
-    self.source = WineEnvironment.path(source.standardizedFileURL)
+    self.source = WineEnvironment.path(MacPath.normalized(source))
     let last = target.lastPathComponent
     if last.contains("*") || last.contains("?") {
       self.target = .files(
-        folder: WineEnvironment.path(target.deletingLastPathComponent().standardizedFileURL),
+        folder: WineEnvironment.path(MacPath.normalized(target.deletingLastPathComponent())),
         pattern: last)
     } else {
-      self.target = .folder(WineEnvironment.path(target.standardizedFileURL))
+      self.target = .folder(WineEnvironment.path(MacPath.normalized(target)))
     }
-    self.setAside = WineEnvironment.path(setAside.standardizedFileURL)
+    self.setAside = WineEnvironment.path(MacPath.normalized(setAside))
     self.seeds = seeds
     self.collects = collects ? nil : false
   }

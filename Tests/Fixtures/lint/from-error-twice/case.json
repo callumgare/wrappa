@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - written twice, it's an error, as the top level is one stage",
+    "docs/check-ids.md § \"`from-twice`\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A second top-level FROM is from-twice, at the second.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

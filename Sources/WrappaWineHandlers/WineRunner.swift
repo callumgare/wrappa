@@ -86,8 +86,8 @@ struct WineRunner: WrappaCommandRunner {
       if isStart {
         let session = BuildSession(installation: wine.installation)
         try await Self.startServer(
-          command, wine, step, open: { try session.open(macDrives: macDrives) },
-          close: { try session.close() })
+          command, wine, step, open: { try await session.open(macDrives: macDrives) },
+          close: { try await session.close() })
       } else {
         try await Self.runProgram(
           command, wine, step, server: carried?["server"]?.intValue,

@@ -1,0 +1,12 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "x"
+  RUN mkdir -p Resources
+END
+FROM base
+REGISTER INSTRUCTION SETUP
+  LAUNCH
+    RUN /bin/echo "${const.dir}"
+  END
+END
+SETUP

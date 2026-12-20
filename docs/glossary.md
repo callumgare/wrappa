@@ -225,7 +225,8 @@ It's a macro, expanded while planning, and never recursive. One may return a
 ### Default build
 
 What a `.wap` file builds when no [target](#target) is given: its
-[top level](#top-level), as one stage from an empty tree. A module's default
+[top level](#top-level), as one stage, from an empty tree or from what its
+`FROM` names. A module's default
 build is its own: its top-level `APP`s and `LAUNCH`es are never the
 importer's ([execution-model.md](execution-model.md#the-top-level-and-the-tree)).
 
@@ -343,9 +344,10 @@ host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
 ### Inherited scope
 
 The [scope](#scope) almost every declaration has, as a Dockerfile's `ENV`
-does: it's made in the stage being built when it's reached, usable from
-there on, and passed on to every stage built `FROM` that stage, and from the
-top level to every stage
+does: it's made in the stage being built when it's reached, and usable from
+there on. It's passed on to every stage built `FROM` that stage, and to the
+top level built on it with its own `FROM`, and from the top level to every
+stage
 ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Input
@@ -574,9 +576,10 @@ build recorded, after steps that were all restored, is unchanged, and
 ### Run order
 
 The order a build runs its [statements](#statement) in, which is fixed by the
-[target](#target): the top level first when a target is given; a stage's
-`FROM` stage before its body; a stage it adds from at the step that adds
-from it; a stage needed twice at the first. So whatever a step reads is the
+[target](#target). The top level runs first when a target is given. A
+stage's `FROM` stage runs before its body, and the top level's where its
+`FROM` is written; a stage it adds from runs at the step that adds from it;
+a stage needed twice runs at the first. So whatever a step reads is the
 same in every build of that target
 ([execution-model.md](execution-model.md#the-phases)).
 
@@ -727,8 +730,8 @@ value it returns, and it runs unsandboxed, as a launch does
 
 Everything outside every `STAGE` and `REGISTER` block. With a target, it
 runs first, without a tree, so its declarations and `SET`s are in place
-before any stage; without one, it's one stage from an empty tree, the
-[default build](#default-build)
+before any stage; without one, it's one stage, from an empty tree or from
+what its `FROM` names, the [default build](#default-build)
 ([execution-model.md](execution-model.md#the-top-level-and-the-tree)).
 
 ### Tree

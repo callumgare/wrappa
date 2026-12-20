@@ -57,7 +57,7 @@ import WrappaTestSupport
   /// with ROSETTA::REQUIRE, no stand-in, succeeds. Skipped where this Mac can't run x86_64
   /// code, as nothing a test does may install Rosetta.
   /// @see docs/modules/rosetta.md § "ROSETTA::REQUIRE" - on Apple silicon it also checks that the Mac that builds has Rosetta (arch -x86_64 /usr/bin/true)
-  @Test(.enabled(if: RosettaInstaller.runsIntelCode()))
+  @Test(.enabled { await RosettaInstaller.runsIntelCode() })
   func theBuildsCheckPassesInItsSandbox() async throws {
     let folder = try temporaryFolder("rosetta-real-check")
     defer { FixtureTree.remove(folder) }

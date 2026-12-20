@@ -137,3 +137,23 @@ import WrappaTestSupport
     #expect(result.summary == "it didn't finish in time")
   }
 }
+
+/// Paths read by their text or as real paths, keeping `/private`, which Foundation takes
+/// off a path that exists and not off one that doesn't.
+@Suite struct MacPathTests {
+  @Test func aPrivatePathKeepsPrivate() {
+    #expect(MacPath.normalized("/private/tmp/./a/../b/") == "/private/tmp/b")
+  }
+
+  @Test func aMissingPathHasItsFoldersResolved() {
+    let missing = "wrappa-missing-\(UUID().uuidString)"
+    #expect(
+      MacPath.realText(URL(fileURLWithPath: "/tmp/\(missing)/x")) == "/private/tmp/\(missing)/x")
+  }
+
+  @Test func aPathIsInsideAFolderHoweverEachIsWritten() {
+    #expect(
+      MacPath.isAtOrInside(URL(fileURLWithPath: "/tmp/a/b"), URL(fileURLWithPath: "/private/tmp")))
+    #expect(!MacPath.isAtOrInside(URL(fileURLWithPath: "/tmpx"), URL(fileURLWithPath: "/tmp")))
+  }
+}

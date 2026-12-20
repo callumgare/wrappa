@@ -33,6 +33,9 @@ extension Planning {
       case .custom, .unchecked, .unknown: return true
       case .keyword(let keyword):
         if keyword.name == "LAUNCH" { return orLaunch }
+        // docs/wrapp/instructions.md § "FROM" - a top level with a FROM has something to
+        // build, with steps or none.
+        if keyword.name == "FROM" { return true }
         if treeKeywords.contains(keyword.name) { return true }
         if keyword.name == "STAGE" || keyword.words[0] == "REGISTER" { return false }
         return hasSteps(node.body ?? [], orLaunch: orLaunch)
@@ -45,6 +48,11 @@ extension Planning {
   /// none (docs/execution-model.md § "The top level and the tree"). What M2 binds but
   /// doesn't plan yet fails the plan, naming the part that plans it, never silently.
   mutating func planNode(_ node: BoundStatement) async {
+    // docs/wrapp/instructions.md § "FROM" - a top-level statement that takes effect with a
+    // target uses nothing only FROM gives; a step may.
+    let restricted = scope.fromOnly
+    scope.fromOnly = fromOnly(for: node)
+    defer { scope.fromOnly = restricted }
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
@@ -62,8 +70,13 @@ extension Planning {
         // (docs/swift-api.md § "The builder's events").
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
         // APP is the one instruction worked out while planning; the rest are run.
-        if keyword.name == "APP" { noteStatement(node) }
+        if keyword.name == "APP" {
+          noteStatement(node)
+          noteRecordAboveFrom(node)
+        }
         await planInstruction(instruction, node)
+      } else if keyword.name == "FROM" {
+        await planTopLevelFrom(node)
       } else {
         // An IF and a FOR are noted once decided; a STAGE has events of its own.
         if !["IF", "FOR", "STAGE", "PARAM", "LAYER-HINT"].contains(keyword.name) {
@@ -72,6 +85,13 @@ extension Planning {
         await planOther(keyword, node)
       }
     case .custom(let name):
+      // docs/wrapp/instructions.md § "FROM" - a use of an instruction only the skipped
+      // FROM's stage registers is skipped whole, as a step is.
+      if atTopLevel && topFrom.skipped
+        && checked.rootFromPassedOn.contains(NameKey.instruction(name))
+      {
+        return
+      }
       // A code instruction's use isn't reported apart from its steps
       // (docs/swift-api.md § "The builder's events").
       if codeDefinition(named: name) == nil { noteStatement(node) }
@@ -88,6 +108,19 @@ extension Planning {
       reportUnregistered(name, at: node.syntax.location)
     case .unknown:
       return
+    }
+  }
+
+  /// Notes a top-level `APP`'s options, or a `LAUNCH`, written above the default build's
+  /// `FROM`, for `overridden-by-from` (docs/wrapp/instructions.md § "FROM").
+  private mutating func noteRecordAboveFrom(_ node: BoundStatement) {
+    guard atTopLevel && hasTree && !topFrom.reached && expansion.via.isEmpty else { return }
+    if node.syntax.keyword.uppercased() == "LAUNCH" {
+      topFrom.launchAbove = node.syntax.location
+      return
+    }
+    for case .option(let option) in node.syntax.items {
+      topFrom.appAbove.append((option.name, node.syntax.location))
     }
   }
 
@@ -120,6 +153,7 @@ extension Planning {
     case "LAUNCH":
       // Every one-program LAUNCH reached is checked at its line, even one a later LAUNCH
       // replaces; the one that wins is planned at the build's end.
+      noteRecordAboveFrom(node)
       if node.syntax.body == nil { _ = await planLaunch(node.syntax, when: .atItsLine) }
       recordLaunchBlock(node)
     case "SIGNAL": await planSignal(node)

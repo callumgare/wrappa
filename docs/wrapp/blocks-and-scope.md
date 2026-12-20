@@ -72,7 +72,7 @@ list of exceptions:
 
 | Context | Opened by | Holds | Values known |
 | --- | --- | --- | --- |
-| the top level | the file | what a stage holds, and `STAGE` | when planned |
+| the top level | the file | what a stage holds, `STAGE`, and one [`FROM`](instructions.md#from) | when planned |
 | a stage | [`STAGE`](instructions.md#stage) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
 | a handler | [`REGISTER`](instructions.md#register)'s block form | what a stage holds; a custom instruction's, what a stage holds or what a launch holds, as its body decides: one with a launch's only lines (`TRY`, `WHILE`, `REPEAT`, `BREAK`, or a launch's only instruction) is used only in a launch, one with a build's only lines (`ADD`, a record, `INPUT`, …) only in a build, and one line of each is an error | where it's used |
 | a build's `ON` body | an `ON` in the top level, a stage or a handler | `TRIGGER`s, and `IF`s around them | when reached |
@@ -204,7 +204,10 @@ way:
   an `INPUT`, but if it reads that input it's an error, as it would be if
   the `INPUT` were never written.
 - **`STAGE … FROM <stage>` passes on everything the stage had at its end**,
-  as well as its tree: its declarations, and what it inherited in turn.
+  as well as its tree: its declarations, and what it inherited in turn. The
+  top level's own [`FROM`](instructions.md#from) passes on the same, where
+  it's reached in the default build, to the top level alone: another stage
+  starts from the top level's own declarations.
   - **`ADD stage://<stage>/<path>` takes only files**, as Docker's
     `COPY --from` does. None of that stage's declarations come with them.
   - **`FROM <path>` passes on no declarations**, as the folder it names
@@ -236,8 +239,8 @@ way:
   a difference from Docker: it's as if each stage were built `FROM` the top
   level's declarations, but not its tree. With a `--target`, the top level
   has run to its end, without a tree, before the first stage runs; without
-  one, a stage runs at the top-level step that needs it, and sees only what
-  the top level has declared and set above that step
+  one, a stage runs at the top-level step or `FROM` that needs it, and
+  sees only what the top level has declared and set above that statement
   ([The top level](#the-top-level)). Reading a top-level declaration that
   isn't there yet is an error `wrappa lint` reports whether or not a target
   is given, as the same `.wap` file can be built either way:
@@ -546,12 +549,13 @@ How the top level runs with and without a [tree](../glossary.md#tree) is
 what it means for scope is here.
 
 - **Without a `--target`, the top level is the build**: one stage, starting
-  from an empty tree, which can't build on a stage but can add from one
-  (`ADD stage://<stage>/<path>`). Its lines run in the order written, as one
-  sequence, wherever they are among the stages. A stage it needs, directly
-  or through others, runs at the step that needs it, and sees the top level
-  as it stands there: what's declared or set below that step isn't there
-  yet.
+  from an empty tree, or from a stage or folder its
+  [`FROM`](instructions.md#from) names, and able to add from any stage
+  (`ADD stage://<stage>/<path>`). Its statements run in the order written,
+  as one sequence, wherever they are among the stages. A stage it needs,
+  directly or through others, runs at the statement that needs it, a step
+  or its `FROM`, and sees the top level as it stands there: what's declared
+  or set below that statement isn't there yet.
 - **With a `--target`, the top level runs first, without a tree**, so
   everything it declares, sets and records is in place before the first
   stage runs, as Docker's `ARG`s before the first `FROM` are. Every stage
@@ -559,7 +563,9 @@ what it means for scope is here.
   that stage and the stages it needs, as Docker does.
   - **What runs a process or changes the tree is skipped**: the steps
     (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
-    `UNMOUNT`.
+    `UNMOUNT`. So is `FROM`, so no stage starts from what it passes on, and
+    a statement that takes effect may not read a name only `FROM` gives,
+    with or without a target.
   - **Everything else takes effect, in the run order**: declarations, `SET`,
     `IF`, `USE`, `REGISTER`, `APP` and `LAUNCH`. An `ON` listens, its body only triggering
     signals, as a build's always does. A signal with no parameters declared
@@ -569,25 +575,29 @@ what it means for scope is here.
 - **Reading a top-level declaration from below where it's declared is an
   error `wrappa lint` reports, whether or not a target is given**, as the
   same `.wap` file can be built either way. That's a step reading one
-  declared below it, or a stage reading one declared below the step that
-  needs it ([Inherited scope](#inherited-scope)).
+  declared below it, or a stage reading one declared below the step or
+  `FROM` that needs it ([Inherited scope](#inherited-scope)).
 - **A file with no stage whose top level has a `LAUNCH` and no step builds
   an app that runs a program already on the Mac**, from an empty tree, as a
   Dockerfile of `FROM` and `CMD` builds an image that adds no files.
   `APP --default-id=com.example.stay-awake` and
   `LAUNCH /usr/bin/caffeinate -d` alone make an app.
+- **A top level with a `FROM` has something to build**, with steps or
+  none: `FROM bass` alone builds what `--target bass` does.
 - **Any other file with no top-level steps can't be built without a
   `--target`**, as an empty Dockerfile can't be. In a file with stages, a
   top-level `LAUNCH` is only the stages' default. This differs from Docker,
   which builds the last stage: here a stage is built only when it's asked
-  for, by `--target` or by what builds on or copies from it.
+  for, by `--target`, by the top level's `FROM`, or by what builds on or
+  copies from it.
 - **A module's top level runs once, without a tree**, the first time the
   build reaches a `USE` of it: its declarations and `SET`s take effect, its
-  steps never run, and its `APP`s and `LAUNCH`es are its own default
-  build's, never the importer's. `wrappa lint` warns about its top-level
-  steps ([modules/overview.md](../modules/overview.md)).
-- **`wrappa fmt` moves every stage above the first top-level step**, so the
-  steps come last. Where a stage is written doesn't change what it does, as
+  steps and `FROM` never run, and its `APP`s and `LAUNCH`es are its own
+  default build's, never the importer's. `wrappa lint` warns about its
+  top-level steps and `FROM` ([modules/overview.md](../modules/overview.md)).
+- **`wrappa fmt` moves every stage above the top level's `FROM`**, or,
+  with none, above its first step, so the stages come before what builds
+  on them, as a Dockerfile's do. Where a stage is written doesn't change what it does, as
   it sees the top level where it runs, not where it's written, and the top
   level's own order is kept, so this never changes what anything reads
   ([cli.md § "The style"](../cli.md#the-style)).

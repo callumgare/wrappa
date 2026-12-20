@@ -34,6 +34,17 @@ struct ScopeCheck {
   /// The handles each custom instruction's body being checked declares by name, innermost
   /// last, for its `RETURN`.
   var bodyHandles: [Set<String>] = []
+  /// The names only the top level's `FROM` gave it, which the statement being checked may
+  /// not read, as it takes effect with a target, where `FROM` is skipped; empty for a step
+  /// (docs/wrapp/instructions.md § "FROM").
+  var fromOnly: Set<String> = []
+  /// Whether a body whose steps may run with a target is being checked: an `ON BUILD END`
+  /// body's are the target's end steps, and a `REGISTER` block's run wherever its handler
+  /// is used, in a stage too.
+  var inEndBody = false
+  /// The names the built file's top-level `FROM` passed on to its top level: a use of an
+  /// instruction among them is skipped with a target, where `FROM` is.
+  var rootFromPassedOn: Set<String> = []
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
@@ -52,8 +63,8 @@ extension Planning {
     for index in program.files.indices {
       checked.declaredLines[index] = Self.declarationLines(program.files[index].tree.nodes)
     }
-    for index in program.files.indices { _ = topLevelNames(of: index) }
     findCuts()
+    for index in program.files.indices { _ = topLevelNames(of: index) }
     for key in graph.order { _ = stageEndNames(key) }
   }
 
@@ -66,11 +77,33 @@ extension Planning {
     var names: NameTable = [:]
     var timeline: [NameTable] = []
     let params = fileParams(file)
+    var from = TopLevelFrom()
     for node in program.files[file].bound.nodes {
-      timeline.append(names)
+      // A stage sees the top level's own names, never what its FROM passed on
+      // (docs/wrapp/instructions.md § "FROM").
+      timeline.append(names.filter { !from.passedOn.contains($0.key) })
+      if case .keyword(let keyword) = node.meaning, keyword.name == "FROM" {
+        // The stage FROM names sees the top level as it stands here.
+        checked.timelines[file] = timeline
+        checkTopLevelFrom(node, file: file, names: &names, from: &from)
+        continue
+      }
+      if Self.isTopLevelStep(node.syntax) { from.stepAt = from.stepAt ?? node.syntax.location }
+      checked.fromOnly = from.passedOn
+      let before = problems.count
       checkNode(node, file: file, names: &names, params: params, topLevel: true)
+      checked.fromOnly = []
+      // A module's top-level steps never run, so a name they read through its FROM, which
+      // passes nothing on, isn't reported as undeclared.
+      if from.reached && program.files[file].isModule && Self.isTopLevelStep(node.syntax) {
+        let kept = problems[before...].filter { $0.check != "undeclared-name" }
+        problems.removeSubrange(before...)
+        problems += kept
+      }
     }
-    timeline.append(names)
+    checkLaunchesThroughFrom(file: file, names: names, passedOn: from.passedOn)
+    if file == 0 { checked.rootFromPassedOn = from.passedOn }
+    timeline.append(names.filter { !from.passedOn.contains($0.key) })
     checked.timelines[file] = timeline
     return timeline
   }
@@ -97,94 +130,6 @@ extension Planning {
     return names
   }
 
-  /// The built `.wap` file's stages its top level needs, each with the first top-level node
-  /// that needs it, through `ADD stage://` and what the stages it adds from need in turn
-  /// (docs/execution-model.md § "Without one" - a stage it needs runs at the step that
-  /// needs it).
-  mutating func findCuts() {
-    var pending: [(StageKey, Int)] = []
-    for (index, node) in program.files[0].bound.nodes.enumerated() {
-      for (name, _) in StageGraph.stageSources(in: [node.syntax]) where !name.contains("::") {
-        pending.append((StageKey(file: 0, name: name.lowercased()), index))
-      }
-    }
-    while let (key, index) = pending.popLast() {
-      guard graph.stages[key] != nil, (checked.cuts[key] ?? Int.max) > index else { continue }
-      checked.cuts[key] = index
-      pending += graph.ownNeeds(of: key).map { ($0.0, index) }
-    }
-  }
-
-  /// What a stage has at its end, checking its body (once): what it's built `FROM`, the
-  /// top level as it stands where it runs, and its own declarations
-  /// (docs/wrapp/blocks-and-scope.md § "Inherited scope").
-  mutating func stageEndNames(_ key: StageKey) -> NameTable {
-    if let known = checked.stageEnds[key] { return known }
-    guard let info = graph.stages[key], !checked.visiting.contains(key) else { return [:] }
-    checked.visiting.insert(key)
-    defer { checked.visiting.remove(key) }
-    let timeline = topLevelNames(of: key.file)
-    // Without a target, a stage the top level needs sees it as it stands at the node that
-    // needs it, and lint says so whether or not a target is given; a module's top level
-    // has no tree, so its stages see all of it.
-    let top = key.file == 0 ? timeline[checked.cuts[key] ?? timeline.count - 1] : timeline.last!
-    var names = top
-    if let from = info.from, let written = from.literal, !written.contains("/") {
-      if let (target, prefix) = resolveStage(written, file: key.file, names: top) {
-        let inherited = NameKey.prefixed(stageEndNames(target), prefix)
-        merge(inherited, into: &names, at: info.node.syntax.location)
-      } else if !Self.throughUnread(written.components(separatedBy: "::").dropLast(), in: top) {
-        problems.append(undeclaredStage(written, at: from.location))
-      }
-    }
-    checkBody(
-      info.node.body ?? [], file: key.file, names: &names, params: fileParams(key.file),
-      topLevel: false)
-    checked.stageEnds[key] = names
-    return names
-  }
-
-  /// Names merged in, as a stage built `FROM` another starts with the top level's and its
-  /// parent's: one name for two declarations is declared twice.
-  mutating func merge(_ other: NameTable, into names: inout NameTable, at location: SourceLocation)
-  {
-    for (key, entry) in other.sorted(by: { $0.key < $1.key }) {
-      if let existing = names[key], existing.id != entry.id {
-        problems.append(
-          Problem(
-            check: "declared-twice",
-            message: "\(key) is declared twice in what this stage has: in the stage it's built "
-              + "FROM, and above where it runs", location: location))
-        continue
-      }
-      names[key] = entry
-    }
-  }
-
-  /// The stage a name written in a `FROM` or a `stage://` path names, with what its
-  /// names are written in front of here: one of the file's own, found anywhere in it; a
-  /// module's, through its module's name (`engine::base`), once its `USE` is above; or
-  /// one a module imported `DIRECTLY` brings.
-  func resolveStage(_ written: String, file: Int, names: NameTable) -> (StageKey, String)? {
-    let parts = written.components(separatedBy: "::")
-    if parts.count == 1, graph.stages[StageKey(file: file, name: written.lowercased())] != nil {
-      return (StageKey(file: file, name: written.lowercased()), "")
-    }
-    guard let stage = names[NameKey.stage(written)]?.stage else { return nil }
-    let prefix = parts.dropLast().map { $0.lowercased() + "::" }.joined()
-    return (stage, stage.file == file ? "" : prefix)
-  }
-
-  func undeclaredStage(_ written: String, at location: SourceLocation) -> Problem {
-    Problem(
-      check: "undeclared-name",
-      message: "no stage \(written) is declared here: "
-        + (written.contains("::")
-          ? "a module's stage is named through a USE above it"
-          : "a stage is a STAGE of this file, or of a module imported DIRECTLY"),
-      location: location)
-  }
-
   /// Checks a body's nodes in order, adding what they declare.
   mutating func checkBody(
     _ nodes: [BoundStatement], file: Int, names: inout NameTable, params: Set<String>,
@@ -201,6 +146,10 @@ extension Planning {
   ) {
     let syntax = node.syntax
     let isModule = program.files[file].isModule
+    // docs/wrapp/instructions.md § "FROM" - a step may read a name only FROM gives.
+    let restricted = checked.fromOnly
+    if !checked.inEndBody && Self.readsAsStep(node) { checked.fromOnly = [] }
+    defer { checked.fromOnly = restricted }
     switch node.meaning {
     case .custom(let name), .unchecked(let name):
       checkReads(syntax, file: file, names: names, params: params)
@@ -242,7 +191,8 @@ extension Planning {
     case "LAUNCH" where syntax.body != nil:
       // A launch starts from the build's end, and keeps what it declares to itself: it's
       // checked when the target is planned, from its end
-      // (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block").
+      // (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"); a top-level one's reads
+      // through FROM once the top level is checked (`checkLaunchesThroughFrom`).
       return
     case "SIGNAL":
       checkReads(syntax, file: file, names: names, params: params)
@@ -268,8 +218,11 @@ extension Planning {
       let fields = checked.handlerFields
       checked.handlerFields = nil
       checked.bodyHandles.append(Binder.handleNames(in: syntax.body ?? [], depth: 0))
+      let inEnd = checked.inEndBody
+      checked.inEndBody = true
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.inEndBody = inEnd
       checked.bodyHandles.removeLast()
       checked.handlerFields = fields
       checked.handlerDepth -= 1
@@ -305,7 +258,10 @@ extension Planning {
         body.prefix { $0.syntax.keyword.uppercased() == "PARAM" }.compactMap {
           ParamLine($0.syntax).name
         })
+      let inEnd = checked.inEndBody
+      checked.inEndBody = true
       checkBody(body, file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.inEndBody = inEnd
       checked.handlerDepth -= 1
       checked.handlerFields = fields
       return
@@ -368,13 +324,16 @@ extension Planning {
         NameKey.value([], namespace, name), file: file, at: syntax.location, names: &names,
         what: "\(namespace).\(name)")
     }
-    if keyword.name == "SET", let name = syntax.firstPlainWord?.literal,
-      names[NameKey.value([], "state", name)] == nil, !params.contains(name)
-    {
-      problems.append(
-        undeclared(
-          Lookup(modules: [], namespace: "state", name: name, path: []), file: file,
-          at: syntax.location))
+    if keyword.name == "SET", let name = syntax.firstPlainWord?.literal, !params.contains(name) {
+      let key = NameKey.value([], "state", name)
+      if names[key] == nil {
+        problems.append(
+          undeclared(
+            Lookup(modules: [], namespace: "state", name: name, path: []), file: file,
+            at: syntax.location))
+      } else if checked.fromOnly.contains(key) {
+        problems.append(readOnlyThroughFrom(key, at: syntax.location))
+      }
     }
     if keyword.name == "ADD", let source = StageGraph.addSource(syntax),
       let (stage, _) = StagePath.split(source.text),
@@ -394,7 +353,10 @@ extension Planning {
     }
     if let body = node.body {
       var inner = names
+      let inEnd = checked.inEndBody
+      checked.inEndBody = inEnd || keyword.name == "ON BUILD END"
       checkBody(body, file: file, names: &inner, params: params, topLevel: false)
+      checked.inEndBody = inEnd
     }
   }
 }

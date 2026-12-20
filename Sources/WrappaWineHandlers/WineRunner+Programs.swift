@@ -49,7 +49,7 @@ extension WineRunner {
       server == nil ? macDrives.map { _ in BuildSession(installation: wine.installation) } : nil
     if server == nil { try await wine.server.clearLeftovers() }
     do {
-      try session?.open(macDrives: macDrives ?? [])
+      try await session?.open(macDrives: macDrives ?? [])
       if server == nil && desktop {
         wine.log("starting Wine's desktop: wine wineboot")
         try await wine.run(wine.installation.wineProgram, ["wineboot"])
@@ -90,11 +90,11 @@ extension WineRunner {
       } else {
         shutDown = true
         try await wine.shutDown()
-        try session?.close()
+        try await session?.close()
       }
     } catch {
       if server == nil, !shutDown, !Task.isCancelled { try? await wine.shutDown() }
-      if !Task.isCancelled { try? session?.close() }
+      if !Task.isCancelled { try? await session?.close() }
       throw error
     }
     let what = named ?? command.program.lastPathComponent

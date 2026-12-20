@@ -1,0 +1,45 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "name": "base"
+    },
+    {
+      "name": null,
+      "from": {
+        "stage": "base"
+      },
+      "statements": [
+        {
+          "keyword": "APP",
+          "when": "planned"
+        },
+        {
+          "keyword": "MAKE-TOOL"
+        },
+        {
+          "keyword": "PARAM"
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "mkdir -p MacOS && touch MacOS/",
+                {
+                  "read": "helper",
+                  "quoted": "none"
+                }
+              ]
+            }
+          ],
+          "at": {
+            "via": [
+              "MAKE-TOOL"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

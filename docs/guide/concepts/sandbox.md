@@ -62,7 +62,7 @@ allowing, because the `.wap` file already says what it must be. An unpinned
 URL needs `--allow-net-req`, or an input that gives it
 ([Network access](../../isolation.md#network-access)).
 
-> **Coming from Docker?** Docker gives a `RUN` the network by default. wrappa
+> **Familiar with Docker?** Docker gives a `RUN` the network by default. wrappa
 > gives it none unless the `.wap` file asks.
 
 ## What an opened app can reach

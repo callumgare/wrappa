@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a use of an instruction only the stage registers is read with the stage's signature"
+  ],
+  "about": "Without a target, a top-level use of an instruction only the FROM stage registers is expanded as the stage's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -3,10 +3,6 @@
 wrappa runs on macOS 15 or later, on Apple silicon or Intel. You don't need
 Xcode or the Command Line Tools to use it, and neither do the apps it builds.
 
-> **Not yet supported:** installing a release. wrappa has none yet, so the
-> Homebrew and download steps below work only once the first one is out.
-> Until then, [build it from source](#build-it-from-source).
-
 ## With Homebrew
 
 ```sh
@@ -14,6 +10,15 @@ brew install callumgare/tap/wrappa
 ```
 
 To update it later, run `brew upgrade wrappa`.
+
+If you'd rather add the tap first, with `brew tap callumgare/tap`, Homebrew
+won't install `wrappa` by its short name until you trust it. Homebrew
+trusts a formula from someone else's tap only when you ask for it by its
+full name, as above, or trust it yourself:
+
+```sh
+brew trust --formula callumgare/tap/wrappa
+```
 
 ## From a download
 

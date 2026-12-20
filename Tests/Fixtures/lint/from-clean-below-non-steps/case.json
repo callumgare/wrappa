@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - USE, declarations, SET, APP, LAUNCH, ON and REGISTER may come before it",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "Declarations, SET, APP, LAUNCH, REGISTER and an IF of no steps above FROM are fine.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

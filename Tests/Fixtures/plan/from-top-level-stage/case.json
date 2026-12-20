@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - builds the top level on a stage in place of an empty tree; it passes on what STAGE … FROM does: the stage's tree, what it declares, its records",
+    "docs/building/planning.md § \"Its schema\" - the default build's top level has a from, what its FROM names, that stage coming before it",
+    "docs/execution-model.md § \"Without one\" - the top level is one stage, from an empty tree, or from what its FROM names"
+  ],
+  "about": "Without a target, a top-level FROM makes the default build start from a stage of the file: the stage is planned first, the top level's from names it, a step reads what it declares, and its LAUNCH is the app's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

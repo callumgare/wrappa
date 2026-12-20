@@ -1,0 +1,11 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "Resources/base"
+  RUN mkdir -p ${const.dir}
+END
+FROM base
+REGISTER INSTRUCTION make-tool
+  RUN touch ${const.dir}/tool
+END
+RUN touch ${const.dir}/other
+LAUNCH /usr/bin/true

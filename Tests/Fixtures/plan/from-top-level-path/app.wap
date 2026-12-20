@@ -1,0 +1,4 @@
+APP --default-id=com.example.hello
+FROM ./previous
+RUN echo updated >> Resources/log.txt
+LAUNCH /usr/bin/true

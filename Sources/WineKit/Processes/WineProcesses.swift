@@ -1,4 +1,5 @@
 import Darwin
+import DiskImages
 import Foundation
 
 /// One of Wine's processes in a prefix, as the Mac's process list shows it.
@@ -142,12 +143,7 @@ public struct WineProcesses: Sendable {
   }
 
   static func real(_ url: URL) -> String {
-    let path = url.path(percentEncoded: false)
-    guard let resolved = realpath(path, nil) else {
-      return url.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
-    }
-    defer { free(resolved) }
-    return String(cString: resolved)
+    MacPath.realText(url)
   }
 
   static func allPIDs() -> [pid_t] {

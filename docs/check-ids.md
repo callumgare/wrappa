@@ -506,7 +506,7 @@ LAUNCH /usr/bin/true
 
 ## `wrong-context`
 
-An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
+An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
 
 <!-- expect: wrong-context -->
 ```wrapp
@@ -884,7 +884,7 @@ LAUNCH /usr/bin/true
 
 ## `nothing-to-build`
 
-A file whose top level builds nothing (no step, nor, in a file with no stage, a `LAUNCH`) built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
+A file whose top level builds nothing (no step and no `FROM`, nor, in a file with no stage, a `LAUNCH`) built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
 
 Reported by `wrappa plan` and `wrappa build`, when no `--target` names a stage and the top level builds nothing: here a stage, and a top-level `LAUNCH` that's only the stages' default. `wrappa lint` checks such a file without planning it, as it would a module, so it doesn't report it.
 
@@ -897,7 +897,127 @@ LAUNCH MacOS/scummvm
 
 ```sh
 $ wrappa plan app.wap
-error[nothing-to-build]: the top level has no steps to build: give a --target, one of its stages
+error[nothing-to-build]: the top level has no steps to build: give a --target, one of its stages, or build on one with FROM
+```
+
+The fix: give `--target scummvm`, or build the top level on the stage with `FROM scummvm`.
+
+## `from-twice`
+
+A second `FROM` at the top level, which is one stage and so builds on one base ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+
+<!-- expect: from-twice -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+STAGE tools
+  RUN mkdir -p Resources/tools
+END
+STAGE scripts
+  RUN mkdir -p Resources/scripts
+END
+FROM tools
+FROM scripts   # the top level already builds on tools
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: build on one stage, and add what's wanted from the other with `stage://`.
+
+<!-- lint-clean -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+STAGE tools
+  RUN mkdir -p Resources/tools
+END
+STAGE scripts
+  RUN mkdir -p Resources/scripts
+END
+FROM tools
+ADD stage://scripts/Resources/scripts Resources/scripts
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `from-below-step`
+
+A top-level `FROM` below the top level's first step, whose work the stage's tree would replace ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+
+<!-- expect: from-below-step -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+STAGE tools
+  RUN mkdir -p Resources/tools
+END
+RUN mkdir -p Resources/scripts
+FROM tools   # below the RUN above it
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: move `FROM` above the first step.
+
+<!-- lint-clean -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+STAGE tools
+  RUN mkdir -p Resources/tools
+END
+FROM tools
+RUN mkdir -p Resources/scripts
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `read-only-through-from`
+
+A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`, `LAUNCH`, `ON`, `TRIGGER`, `ON BUILD END` or a `REGISTER` block's body, using a name only the top level's `FROM` gives: reading its value, or naming its signal, store or lock. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may use such a name.
+
+<!-- expect: read-only-through-from -->
+```wrapp
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+STAGE scummvm
+  CONST engine = "Resources/ScummVM.app"
+  RUN mkdir -p ${const.engine}/Contents/MacOS
+END
+FROM scummvm
+LAUNCH ${const.engine}/Contents/MacOS/scummvm   # engine is scummvm's, which a target skips
+```
+
+The fix: declare it at the top level, above `FROM`, where the stage sees it too.
+
+<!-- lint-clean -->
+```wrapp
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
+CONST engine = "Resources/ScummVM.app"
+STAGE scummvm
+  RUN mkdir -p ${const.engine}/Contents/MacOS
+END
+FROM scummvm
+LAUNCH ${const.engine}/Contents/MacOS/scummvm
+```
+
+## `overridden-by-from`
+
+A warning: a top-level `APP` value or `LAUNCH` written above the top level's `FROM` that the stage's `APP` or `LAUNCH` replaces, as records combine in the run order and the stage's are reached at `FROM` ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+
+<!-- expect: overridden-by-from -->
+```wrapp
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky   # scummvm's APP replaces both
+STAGE scummvm
+  APP --name=ScummVM --default-id=com.example.scummvm
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/caffeinate -d
+END
+FROM scummvm
+```
+
+The fix: write the `APP` below `FROM`, so its values win.
+
+<!-- lint-clean -->
+```wrapp
+STAGE scummvm
+  APP --name=ScummVM --default-id=com.example.scummvm
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/caffeinate -d
+END
+FROM scummvm
+APP --name="Beneath a Steel Sky" --default-id=com.example.beneath-a-steel-sky
 ```
 
 ## `unknown-target`
@@ -1004,9 +1124,9 @@ LAUNCH MacOS/putty
 
 ## `module-top-level-step`
 
-A warning: a step at a module's top level, which never runs when it's imported.
+A warning: a step or `FROM` at a module's top level, which never runs when it's imported.
 
-Reported at the step in the module's file, when a `.wap` file that imports it is checked. A file checked alone is the app, whose top-level steps are its build. The fix is to put the steps in a stage the importer builds `FROM`.
+Reported at the step or `FROM` in the module's file, when a `.wap` file that imports it is checked. A file checked alone is the app, whose top-level steps and `FROM` are its build. The fix is to put the steps in a stage the importer builds on, with `STAGE … FROM <module>::<stage>` or its own top-level `FROM <module>::<stage>`.
 
 ```wrapp
 RUN mkdir -p Resources/tools   # at a module's top level: never runs

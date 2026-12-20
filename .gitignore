@@ -27,3 +27,6 @@ editors/node_modules/
 editors/vscode/node_modules/
 editors/vscode/dist/
 editors/vscode/LICENSE
+
+# Users might build the example apps in the examples directory which we won't want to commit
+examples/*/*.app

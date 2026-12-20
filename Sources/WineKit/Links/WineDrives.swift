@@ -1,3 +1,4 @@
+import DiskImages
 import Foundation
 
 /// A drive: a link in the prefix's `dosdevices` to a folder, and its type in the
@@ -155,8 +156,8 @@ public struct WineDrive: Codable, Sendable, Equatable {
 
   /// The relative path from one folder to another, both absolute.
   public static func relativePath(from folder: URL, to target: URL) -> String {
-    let from = folder.standardizedFileURL.pathComponents.filter { $0 != "/" }
-    let to = target.standardizedFileURL.pathComponents.filter { $0 != "/" }
+    let from = MacPath.normalized(folder).pathComponents.filter { $0 != "/" }
+    let to = MacPath.normalized(target).pathComponents.filter { $0 != "/" }
     var shared = 0
     while shared < from.count && shared < to.count && from[shared] == to[shared] {
       shared += 1

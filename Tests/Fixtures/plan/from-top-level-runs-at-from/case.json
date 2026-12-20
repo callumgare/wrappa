@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - the stage runs where FROM is reached, and sees the top level as it stands there",
+    "docs/wrapp/states-and-signals.md § \"The run order\" - its FROM stage running where FROM is written",
+    "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - a state is one handle, with one value along the build's run order"
+  ],
+  "about": "The FROM stage runs where FROM is written: it reads a state as the top level set it above FROM, and a top-level step below reads what the stage's SET left.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

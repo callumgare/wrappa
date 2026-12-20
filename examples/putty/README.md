@@ -9,7 +9,7 @@ pinned by checksum.
 ## Build it
 
 ```sh
-wrappa build app.wap --target putty --out PuTTY.app --allow-path icon.icns
+wrappa build app.wap --out PuTTY.app --allow-path icon.icns
 ```
 
 `--allow-path icon.icns` lets the build read the icon beside the `.wap`
@@ -17,7 +17,7 @@ file. The first build also downloads Wine, about 1 GB on disk once built.
 
 ## What it shows
 
-- `USE wine`, and a stage built `FROM` one of its Wine versions
+- `USE wine`, and the top level built `FROM` one of its Wine versions
 - `WINE::PREFIX --create` and a Windows path as an `ADD`'s destination
 - An icon of its own (`APP --icon`), added from beside the `.wap` file
 - PuTTY's saved sessions and host keys, which it keeps in the Windows

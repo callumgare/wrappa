@@ -8,7 +8,8 @@ extension Planning {
     endBlocks.append(
       EndBlock(
         node: node, context: signalContext, stage: stageDisplay,
-        id: declID(node.syntax.location)))
+        id: declID(node.syntax.location),
+        topLevel: (atTopLevel && expansion.via.isEmpty) || topFrom.restrictAll))
   }
 
   /// What a stage starts with: the top level's end blocks, with a target, as a top-level
@@ -41,7 +42,9 @@ extension Planning {
       steps = []
       processes = AliveState()
       hasTree = true
-      await planNodes(block.node.body ?? [])
+      // docs/wrapp/instructions.md § "FROM" - a top-level one's steps are a target's end
+      // steps too, so they use nothing only FROM gives.
+      await restrictingThroughFrom(block.topLevel) { await $0.planNodes(block.node.body ?? []) }
       for var step in steps {
         step.end = EndPlace(stage: block.stage, body: index)
         planned.append(step)

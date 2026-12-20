@@ -262,8 +262,7 @@ extension Planning {
       store.lockKnown = false
       return
     }
-    let parts = lockName.components(separatedBy: "::")
-    let lockID = scope.declaration(Array(parts.dropLast()), "lock", parts.last!)
+    let lockID = checkedDeclaration(lockName, "lock", at: location)
     guard let lockID, let lock = stores.locks[lockID] else {
       if lockID == nil {
         problems.append(
@@ -352,7 +351,7 @@ extension Planning {
   )? {
     let parts = written.components(separatedBy: "::")
     let modules = Array(parts.dropLast())
-    guard let id = scope.declaration(modules, "store", parts.last!) else {
+    guard let id = checkedDeclaration(written, "store", at: location) else {
       if !Self.throughUnread(modules, in: scope.names) {
         problems.append(
           Problem(

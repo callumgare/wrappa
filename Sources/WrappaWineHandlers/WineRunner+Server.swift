@@ -105,7 +105,7 @@ extension WineRunner {
     if let started {
       try await started.close()
     } else {
-      try BuildSession(installation: installation).close()
+      try await BuildSession(installation: installation).close()
     }
   }
 

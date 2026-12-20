@@ -103,6 +103,10 @@ final class Scope: ValueEnvironment {
   /// A runner's in a launch may be known only when reached, its command reading a
   /// state (docs/extensions/extension-points.md § "Its forms").
   var handler: [String: Evaluated]?
+  /// The names only the built `.wap` file's top-level `FROM` gave it, while a top-level
+  /// statement that takes effect with a target is planned: it may not use one, as `FROM` is
+  /// skipped with a target (docs/wrapp/instructions.md § "FROM"). Empty elsewhere.
+  var fromOnly: [String: DeclID] = [:]
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -356,10 +360,20 @@ extension Scope {
 
 extension Scope {
   /// The declaration a lookup reads, one that has a value here.
+  /// A name that stands for what only the top level's `FROM` gave it, read by a top-level
+  /// statement that takes effect with a target (docs/wrapp/instructions.md § "FROM").
+  func checkThroughFrom(_ key: String, at location: SourceLocation) throws(Problem) {
+    if let id = fromOnly[key], names[key]?.id == id {
+      throw Planning.readOnlyThroughFrom(key, at: location)
+    }
+  }
+
   func declared(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> DeclID {
     guard let id = declaration(lookup.modules, lookup.namespace, lookup.name) else {
       throw undeclared(lookup, at: location)
     }
+    try checkThroughFrom(
+      NameKey.value(lookup.modules, lookup.namespace, lookup.name), at: location)
     try checkTaken(id, lookup, at: location)
     return id
   }

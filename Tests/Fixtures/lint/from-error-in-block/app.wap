@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+STAGE a
+  RUN mkdir -p Resources/a
+END
+IF platform.arch == "arm64"
+  FROM a
+END
+LAUNCH /usr/bin/true

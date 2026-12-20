@@ -1,0 +1,7 @@
+APP --default-id=com.example.layer
+STAGE base
+  RUN mkdir -p Resources && echo base-1 > Resources/base.txt
+  LAUNCH /usr/bin/true
+END
+FROM base
+RUN cat Resources/base.txt > Resources/top.txt

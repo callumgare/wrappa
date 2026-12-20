@@ -11,14 +11,14 @@ app and try it.
 ## Build it
 
 ```sh
-wrappa build app.wap --target notepad-plus-plus --out Notepad++.app
+wrappa build app.wap --out Notepad++.app
 ```
 
 The first build also downloads Wine, about 1 GB on disk once built.
 
 ## What it shows
 
-- `USE wine`, and a stage built `FROM` one of its Wine versions
+- `USE wine`, and the top level built `FROM` one of its Wine versions
 - An installer run at build time with `RUN wine … /S`, its silent option
 - Clean-up in an `ON BUILD END` block, which runs before the prefix is
   packed

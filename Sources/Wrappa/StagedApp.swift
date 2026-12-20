@@ -1,6 +1,7 @@
 import Foundation
 import Synchronization
 import WrappaCoreInstructions
+import WrappaExtensionKit
 
 /// An app a build left complete and signed in its staging folder, which it owns: put in
 /// place with `install(at:replacing:)`, or removed with `discard()`. One dropped without
@@ -56,12 +57,12 @@ public final class StagedApp: Sendable {
   public func install(
     at destination: URL, replacing: BuildRequest.Destination.Replacing = .sameBundleID
   ) async throws {
-    _ = try await Builder.offThePool { try self.installNow(at: destination, replacing: replacing) }
+    _ = try await offThePool { try self.installNow(at: destination, replacing: replacing) }
   }
 
   /// Removes the app and its staging folder (docs/swift-api.md § "Staging").
   public func discard() async throws {
-    try await Builder.offThePool { try self.discardNow() }
+    try await offThePool { try self.discardNow() }
   }
 
   /// Installs the app, returning whether something was replaced.
@@ -163,8 +164,7 @@ public final class StagedApp: Sendable {
   }
 
   private static func samePath(_ one: URL, _ other: URL) -> Bool {
-    one.standardizedFileURL.path(percentEncoded: false).trimmingCharacters(in: ["/"])
-      == other.standardizedFileURL.path(percentEncoded: false).trimmingCharacters(in: ["/"])
+    Access.realPathText(one) == Access.realPathText(other)
   }
 
   deinit {

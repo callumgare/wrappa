@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import WrappaExtensionKit
 
 /// A checksum, as `ADD --checksum` pins a source: SHA-256, written `sha256:<hex>`
 /// (docs/wrapp/instructions.md § "ADD").
@@ -49,7 +50,7 @@ public struct Checksum: Sendable, Hashable, Codable, CustomStringConvertible {
     switch info.st_mode & S_IFMT {
     case S_IFREG: return try ofFile(path)
     // The folder a link given leads to; links in it are hashed as links.
-    case S_IFDIR: return try NAR.checksum(of: path.resolvingSymlinksInPath())
+    case S_IFDIR: return try NAR.checksum(of: Access.realPath(path))
     default: throw ChecksumError(path: path, reason: "it's neither a file nor a folder")
     }
   }

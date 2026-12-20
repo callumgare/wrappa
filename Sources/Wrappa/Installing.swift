@@ -1,15 +1,16 @@
 import Darwin
 import Foundation
 import WrappaCoreInstructions
+import WrappaExtensionKit
 
 /// Putting a staged app in place (docs/swift-api.md § "Installing").
 enum Installing {
-  /// A destination as installing reads it: standardized, and without the slash a
-  /// folder's URL ends with, so `Drift.app/` naming a symbolic link is the link, never
+  /// A destination as installing reads it: `.` and `..` taken out by its text, and
+  /// without the slash a folder's URL ends with, so `Drift.app/` naming a symbolic link is the link, never
   /// what it leads to (`lstat` and `rename` follow a path's trailing slash).
   static func normalized(_ destination: URL) -> URL {
     URL(
-      fileURLWithPath: destination.standardizedFileURL.path(percentEncoded: false).trimmingSlash,
+      fileURLWithPath: HostPath.normalized(destination.path(percentEncoded: false)),
       isDirectory: false)
   }
 

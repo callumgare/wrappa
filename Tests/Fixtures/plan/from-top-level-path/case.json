@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - or a folder on the Mac, which must be allowed; a path passes on its folder's files only",
+    "docs/building/planning.md § \"Its schema\" - the default build's top level has a from, what its FROM names"
+  ],
+  "about": "A top-level FROM with a / in it names a folder: the default build's from is that folder's absolute path, and no stage is planned for it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

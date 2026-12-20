@@ -31,7 +31,12 @@ The whole example is in [examples/stay-awake/](examples/stay-awake/).
 
 ## Get started
 
-- [Install wrappa](docs/guide/start/install.md)
+```sh
+brew install callumgare/tap/wrappa
+```
+
+- [Install wrappa](docs/guide/start/install.md), with Homebrew, from a
+  download or from source
 - [Tutorial: your first app](docs/guide/start/first-app.md)
 - The documentation, at [wrappa.cals.cafe](https://wrappa.cals.cafe)
 

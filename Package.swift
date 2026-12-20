@@ -83,7 +83,7 @@ let package = Package(
     // shows a program's windows as the app's own. Depends on WineKit and no wrappa target;
     // the launcher doesn't link it.
     // Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
-    .target(name: "WineHostKit", dependencies: ["WineKit", "WineHostProtocol"]),
+    .target(name: "WineHostKit", dependencies: ["WineKit", "WineHostProtocol", "DiskImages"]),
     // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
     // helper's files, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaRosettaHandlers", dependencies: ["WrappaExtensionKit", "RosettaKit"]),

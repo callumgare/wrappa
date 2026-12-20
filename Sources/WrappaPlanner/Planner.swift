@@ -176,6 +176,9 @@ struct Planning {
   var topNames: NameTable = [:]
   /// What its top level recorded, which, with a target, every stage starts from.
   var topRecords: (AppRecord, PlannedLaunch?) = (AppRecord(), nil)
+  /// The top level's own `FROM`, as the plan writes it; and the names it passed on, which
+  /// reach the top level alone (docs/wrapp/instructions.md § "FROM").
+  var topFrom = TopFrom()
   var rootParamValues: [String: Evaluated]?
   /// Each module's one instance, by its file.
   var instances: [Int: ModuleInstance] = [:]
@@ -304,7 +307,7 @@ struct Planning {
       let endNames = scope.names
       await describeRemovalsAtEnd()
       warnAliveAtEnd()
-      var top = PlannedStage(name: nil, from: nil, steps: steps)
+      var top = PlannedStage(name: nil, from: topFrom.from, steps: steps)
       top.after = signals.pending
       signals.pending = []
       buildEnd = await planBuildEnd(endBlocks)

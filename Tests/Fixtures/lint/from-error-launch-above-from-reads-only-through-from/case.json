@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md \u00a7 \"FROM\" - a statement there that takes effect with a target \u2026 may not read a name that only FROM gives, whether or not a target is given: \u2026 LAUNCH (above FROM too)",
+    "docs/check-ids.md \u00a7 \"`read-only-through-from`\"",
+    "docs/wrapp/blocks-and-scope.md \u00a7 \"In a `LAUNCH` block\""
+  ],
+  "about": "A top-level LAUNCH block above FROM starts from the build's end, so its reads of a name only the FROM stage declares are errors too.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

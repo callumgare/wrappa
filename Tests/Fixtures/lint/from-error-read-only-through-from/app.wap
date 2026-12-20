@@ -1,0 +1,13 @@
+APP --default-id=com.example.hello
+STAGE base
+  CONST dir = "Resources/base"
+  STATE mode = "base"
+  RUN mkdir -p ${const.dir}
+END
+FROM base
+CONST tool = "${const.dir}/tool"
+RUN touch ${const.dir}/tool
+IF state.mode == "base"
+  RUN echo base
+END
+LAUNCH ${const.dir}/tool

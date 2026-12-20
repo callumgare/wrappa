@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+STAGE a
+  RUN mkdir -p Resources/a
+END
+STAGE b
+  RUN mkdir -p Resources/b
+END
+FROM a
+FROM b
+LAUNCH /usr/bin/true

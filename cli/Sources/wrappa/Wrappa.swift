@@ -77,11 +77,6 @@ extension PlanningOptions {
   }
 }
 
-/// A path from the command line, made absolute from the current directory.
-func absolute(_ path: String) -> URL {
-  URL(fileURLWithPath: path, relativeTo: URL.currentDirectory()).standardizedFileURL
-}
-
 /// A problem's line, ShellCheck-style: where it is, its level and its check's id, then its
 /// message (`app.wap:4:1: error[path-not-allowed]: …`); a problem with no place starts at
 /// its level, and one no check found has no id (docs/cli.md § "Check ids").
@@ -289,7 +284,7 @@ struct Fmt: WrappaRunnable {
         } else {
           // A link is written through to its target, and kept.
           try result.text.write(
-            to: url.resolvingSymlinksInPath(), atomically: true, encoding: .utf8)
+            to: realPath(url), atomically: true, encoding: .utf8)
         }
       } catch is ExitCode {
         failed = true
@@ -323,7 +318,7 @@ struct Fmt: WrappaRunnable {
         files.append((path, url))
         continue
       }
-      let base = url.resolvingSymlinksInPath().standardizedFileURL
+      let base = realPath(url)
       let basePath = base.path(percentEncoded: false)
       var found: [String] = []
       let walk = manager.enumerator(
@@ -337,7 +332,11 @@ struct Fmt: WrappaRunnable {
           manager.fileExists(atPath: file.path(percentEncoded: false), isDirectory: &isDirectory),
           !isDirectory.boolValue
         else { continue }
-        let full = file.standardizedFileURL.path(percentEncoded: false)
+        // Its folder's real path and its own name, as the base is real: a link to a file
+        // is named as it's found.
+        let full = realPath(file.deletingLastPathComponent()).appending(
+          path: file.lastPathComponent
+        ).path(percentEncoded: false)
         guard full.hasPrefix(basePath) else { continue }
         found.append(String(full.dropFirst(basePath.count)).trimmingPrefix("/").description)
       }

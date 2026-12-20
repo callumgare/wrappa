@@ -42,7 +42,7 @@ public struct RosettaInstaller: Sendable {
   /// opened through Launch Services.
   public init() {
     self.init(
-      isAppleSilicon: Self.isAppleSiliconMac, check: { Self.runsIntelCode() },
+      isAppleSilicon: Self.isAppleSiliconMac, check: { await Self.runsIntelCode() },
       open: { try Self.openThroughLaunchServices($0) })
   }
 
@@ -108,20 +108,26 @@ public struct RosettaInstaller: Sendable {
   }
 
   /// Whether `arch -x86_64 /usr/bin/true` succeeds: it fails without Rosetta, with "Bad
-  /// CPU type in executable". `arch` is given for tests.
-  public static func runsIntelCode(arch: String = checkCommand.0) -> Bool {
+  /// CPU type in executable". `arch` is given for tests. Waited for without holding a
+  /// thread.
+  public static func runsIntelCode(arch: String = checkCommand.0) async -> Bool {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: arch)
     process.arguments = checkCommand.1
     process.standardOutput = FileHandle.nullDevice
     process.standardError = FileHandle.nullDevice
-    do {
-      try process.run()
-    } catch {
-      return false
+    return await withCheckedContinuation { continuation in
+      process.terminationHandler = { ended in
+        continuation.resume(
+          returning: ended.terminationReason == .exit && ended.terminationStatus == 0)
+      }
+      do {
+        try process.run()
+      } catch {
+        process.terminationHandler = nil
+        continuation.resume(returning: false)
+      }
     }
-    process.waitUntilExit()
-    return process.terminationReason == .exit && process.terminationStatus == 0
   }
 
   /// Whether this Mac is Apple silicon, asked of the hardware, so a program running

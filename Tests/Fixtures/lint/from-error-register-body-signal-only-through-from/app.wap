@@ -1,0 +1,17 @@
+APP --default-id=com.example.hello
+STAGE base
+  SIGNAL ready
+    ON MANUAL TRIGGER
+  END
+  RUN mkdir -p Resources
+END
+FROM base
+REGISTER INSTRUCTION ANNOUNCE
+  TRIGGER ready
+END
+STAGE other
+  RUN mkdir -p Resources
+  ANNOUNCE
+END
+ADD stage://other/Resources Resources/other
+LAUNCH /usr/bin/true

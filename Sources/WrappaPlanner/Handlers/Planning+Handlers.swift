@@ -64,7 +64,7 @@ extension Planning {
   /// The hex of the SHA-256 of the one file that runs: the registered file's own, or an
   /// artifact bundle's variant's.
   static func programHex(_ implementation: HandlerImplementation) -> String {
-    let registered = URL(fileURLWithPath: implementation.shown).standardizedFileURL
+    let registered = URL(fileURLWithPath: implementation.shown)
     if registered.pathExtension != "artifactbundle",
       implementation.checksum != nil
     {

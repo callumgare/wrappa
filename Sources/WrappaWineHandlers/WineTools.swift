@@ -23,7 +23,7 @@ enum WineTools {
   static func prefix(_ app: String) throws -> (prefix: WineAppPrefix, home: URL) {
     do {
       let home = try home()
-      let bundle = URL(fileURLWithPath: app, isDirectory: true).standardizedFileURL
+      let bundle = HostPath.normalized(URL(fileURLWithPath: app, isDirectory: true))
       let appID = try WineLaunchSession.bundleID(
         of: bundle.appending(path: "Contents", directoryHint: .isDirectory))
       let store = try location(appID: appID, home: home)

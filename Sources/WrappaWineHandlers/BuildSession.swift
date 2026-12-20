@@ -18,8 +18,13 @@ struct BuildSession: Sendable {
 
   private var macDrivesFile: URL { folder.appending(path: "mac-drives.json") }
 
-  /// Opens it: the temp links, then each drive at a path of the Mac's.
-  func open(macDrives: [PrefixRecord.Drive]) throws {
+  /// Opens it: the temp links, then each drive at a path of the Mac's. Off the pool, as
+  /// the session's lock may be waited for.
+  func open(macDrives: [PrefixRecord.Drive]) async throws {
+    try await offThePool { try openNow(macDrives: macDrives) }
+  }
+
+  private func openNow(macDrives: [PrefixRecord.Drive]) throws {
     let manager = FileManager.default
     let prefix = installation.prefix
     guard manager.fileExists(atPath: prefix.path(percentEncoded: false)) else { return }
@@ -63,8 +68,13 @@ struct BuildSession: Sendable {
   /// Closes it, once Wine has stopped: the links removed and what they set aside put
   /// back, the drives' links removed, and its folder removed. Closing one that's closed
   /// does nothing, and two closing at once (a server's stop, and its program's end) take
-  /// turns, the folder's `flock` held throughout.
-  func close() throws {
+  /// turns, the folder's `flock` held throughout. Off the pool, as it waits for the lock
+  /// and for Wine's processes to be gone.
+  func close() async throws {
+    try await offThePool { try closeNow() }
+  }
+
+  private func closeNow() throws {
     let manager = FileManager.default
     let descriptor = Darwin.open(folder.path(percentEncoded: false), O_RDONLY)
     guard descriptor >= 0 else { return }

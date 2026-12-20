@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md \u00a7 \"FROM\" - a module's top level may have one",
+    "docs/check-ids.md \u00a7 \"`undeclared-name`\""
+  ],
+  "about": "A module's top-level FROM never runs where it's used, but the stage it names is still checked: one never declared is an error, besides the warning.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -29,7 +29,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 - Layers unused for 30 days, then the least recently used beyond 40 GB, are
   removed after each build.
 
-> **Coming from Docker?** Docker keeps a layer for every instruction. wrappa
+> **Familiar with Docker?** Docker keeps a layer for every instruction. wrappa
 > decides where to keep layers itself, so commands needn't be chained with `&&`
 > to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
 > says several steps are worth one layer. As Docker lists a cached step as
@@ -43,7 +43,8 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   every one of them, so a layer is restored only when the step would make
   it again. Its parent is the step before it, or for a
   [stage](../glossary.md#stage)'s first, the last of the stage it's built
-  from. For one built `FROM <path>`, the parent's is the folder's
+  from, the default build's top level counting as built from what its
+  [`FROM`](../wrapp/instructions.md#from) names. For one built `FROM <path>`, the parent's is the folder's
   fingerprint, as an input's path is fingerprinted; for one built from
   nothing, it's an empty tree. Its own inputs are:
   - its text as planned (its keyword, options and arguments, every value

@@ -1,0 +1,15 @@
+APP --default-id=com.example.hello
+STAGE base
+  REGISTER INSTRUCTION make-tool
+    PARAM name
+    RUN mkdir -p MacOS && touch MacOS/${param.name}
+  END
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+STAGE other
+  RUN mkdir -p Resources/other
+  LAUNCH /usr/bin/true from-other
+END
+FROM base
+MAKE-TOOL helper

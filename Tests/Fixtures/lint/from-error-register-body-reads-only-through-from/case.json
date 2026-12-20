@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md \u00a7 \"FROM\" - a statement there that takes effect with a target \u2026 may not read a name that only FROM gives, whether or not a target is given: \u2026 a REGISTER block's, run wherever its handler is used",
+    "docs/check-ids.md \u00a7 \"`read-only-through-from`\""
+  ],
+  "about": "A top-level REGISTER INSTRUCTION's body reading a name only the FROM stage declares is an error, as a stage may use the instruction; a step at the top level may read it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

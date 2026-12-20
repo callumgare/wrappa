@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives: … ON BUILD END's … and a REGISTER block's",
+    "docs/check-ids.md § \"`read-only-through-from`\""
+  ],
+  "about": "An ON BUILD END written in a top-level REGISTER block's body is restricted as the body is, so its TRIGGER of a signal only the FROM stage declares is an error.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

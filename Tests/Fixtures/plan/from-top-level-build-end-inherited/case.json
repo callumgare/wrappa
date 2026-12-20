@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"FROM\" - it passes on what STAGE … FROM does: … its ON BUILD END blocks",
+    "docs/wrapp/instructions.md § \"`ON BUILD END`\""
+  ],
+  "about": "The FROM stage's ON BUILD END steps are the default build's, run after the top level's own, which was registered later.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

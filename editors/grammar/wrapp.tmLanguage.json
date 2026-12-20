@@ -14,6 +14,7 @@
       "EDIT",
       "FIELD",
       "FOR",
+      "FROM",
       "IF",
       "INPUT",
       "LAUNCH",
@@ -347,7 +348,7 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|STAGE|START|STATE|STORE|WHILE|EDIT|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|IF|ON))(?=\\s|$))?",
+          "begin": "^\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|STAGE|START|STATE|STORE|WHILE|EDIT|FROM|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|IF|ON))(?=\\s|$))?",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"

@@ -81,20 +81,6 @@ extension LaunchSession {
   /// `/private/var`), the rest as written: a store's folder and a target in it compare
   /// alike however each was written.
   static func real(_ url: URL) -> URL {
-    var existing = url.standardizedFileURL
-    var rest: [String] = []
-    while existing.path(percentEncoded: false) != "/",
-      !FileManager.default.fileExists(atPath: existing.path(percentEncoded: false))
-    {
-      rest.insert(existing.lastPathComponent, at: 0)
-      existing = existing.deletingLastPathComponent()
-    }
-    var resolved = URL(
-      fileURLWithPath: realpath(existing.path(percentEncoded: false), nil).map { pointer in
-        defer { free(pointer) }
-        return String(cString: pointer)
-      } ?? existing.path(percentEncoded: false))
-    for part in rest { resolved.append(path: part) }
-    return resolved
+    Access.realPath(url)
   }
 }

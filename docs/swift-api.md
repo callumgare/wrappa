@@ -201,7 +201,8 @@ let plan = try await wrappa.plan(request)
   Whether a target reads an input can hang on an `IF` only a plan decides.
   Binding reads modules and asks code instructions for their signatures, so
   it takes `access`. It gives an `Inspection`: `targets` (`nil` for the
-  default build, when the top level has steps, then the `.wap` file's own
+  default build, when the top level has something to build, a step or a
+  `FROM`, then the `.wap` file's own
   stages), `inputs`, `signals` (each with its schema) and `unplanned`. Each
   of `inputs` has its kind as a schema, its default and `readBy`, the
   targets that reach it when each is planned as `lint` plans, with no

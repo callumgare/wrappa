@@ -5,7 +5,8 @@ How a version of wrappa is released: the Swift package by its tag, and the
 the Homebrew tap `callumgare/tap`. One workflow,
 `.github/workflows/release.yml`, does all of it. This page is for whoever
 cuts a release; it isn't published. The VS Code extension is released apart
-from wrappa (AGENTS.md § "Releasing the VS Code extension").
+from wrappa (AGENTS.md § "Releasing the VS Code extension"). Why it's built
+this way is in [the plan it was built from](historical-plans/2026-12-13-releasing.md).
 
 ## Cutting a release
 
@@ -104,10 +105,21 @@ None is ever written into the repository or a log.
 | `NOTARY_API_KEY` | An App Store Connect API key (role Developer), its `.p8` in base64 |
 | `NOTARY_API_KEY_ID` | The key's id |
 | `NOTARY_API_ISSUER` | The key's issuer id |
-| `TAP_APP_ID` | A GitHub App's id, installed on `callumgare/homebrew-tap` alone with the permission Actions: read and write |
-| `TAP_APP_PRIVATE_KEY` | A private key of that app |
+| `TAP_APP_PRIVATE_KEY` | A private key of a GitHub App installed on `callumgare/homebrew-tap` alone, with the permission Actions: read and write |
+
+The app's client ID, which isn't secret, is the environment's variable
+`TAP_APP_CLIENT_ID` (its settings page's "Client ID"). The release job
+checks that both are set before it publishes anything, except for a
+pre-release. The token made from them may start and watch the tap's
+workflows, and nothing else.
 
 ## When something fails
+
+GitHub's macOS runners run short at times. A job that never gets one ends
+cancelled ("The job was not acquired by Runner"), and
+`retry-runner-shortage.yml` re-runs the run's failed jobs, at most twice,
+when every failed job ended so. A release that still lacks runners is
+re-run by hand: `gh run rerun <run> --failed`.
 
 - **Before the push:** nothing was published. Fix the cause and run the
   workflow again.

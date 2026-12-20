@@ -1,0 +1,68 @@
+{
+  "target": null,
+  "stages": [
+    {
+      "from": null,
+      "statements": [
+        {
+          "keyword": "CONST",
+          "when": "planned"
+        },
+        {
+          "keyword": "RUN",
+          "at": {
+            "file": "modules/engine.wap",
+            "line": 3
+          }
+        },
+        {
+          "keyword": "LAUNCH",
+          "when": "planned"
+        }
+      ]
+    },
+    {
+      "name": null,
+      "from": {
+        "stage": "engine::base"
+      },
+      "statements": [
+        {
+          "keyword": "USE"
+        },
+        {
+          "keyword": "APP",
+          "when": "planned"
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "echo ",
+                {
+                  "read": "Resources/engine",
+                  "quoted": "none"
+                }
+              ]
+            }
+          ],
+          "at": {
+            "file": "app.wap",
+            "line": 4
+          }
+        }
+      ]
+    }
+  ],
+  "launch": {
+    "program": {
+      "path": "/usr/bin/true",
+      "arguments": [
+        {
+          "value": "from-module"
+        }
+      ]
+    }
+  }
+}

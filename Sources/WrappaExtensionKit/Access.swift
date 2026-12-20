@@ -51,9 +51,20 @@ package struct Access: Sendable, Hashable {
     return HostPath.normalized(url)
   }
 
+  /// The real path of the folder a path is in, and its name as written: where the path
+  /// itself is, a link at it not followed.
+  package static func realPath(_ url: URL, followingLast: Bool) -> URL {
+    let written = HostPath.normalized(url)
+    guard !followingLast, written.path(percentEncoded: false) != "/" else {
+      return realPath(written)
+    }
+    return realPath(written.deletingLastPathComponent())
+      .appending(path: written.lastPathComponent)
+  }
+
   /// The real path's text, with no trailing `/`, as a plan writes it.
-  package static func realPathText(_ url: URL) -> String {
-    HostPath.normalized(realPath(url).path(percentEncoded: false))
+  package static func realPathText(_ url: URL, followingLast: Bool = true) -> String {
+    HostPath.normalized(realPath(url, followingLast: followingLast).path(percentEncoded: false))
   }
 
   private static func isWithin(_ path: [String], _ folder: [String]) -> Bool {
