@@ -324,7 +324,7 @@ extension LaunchFixtureRun {
   /// Waits for the launcher's first record, `started`, so the time macOS takes to check a
   /// new launcher before it runs isn't counted against the case's time limits.
   ///
-  /// @see docs/implementation-notes.md § "Running the launcher headless" - `started` is
+  /// @see docs/testing.md § "Running the launcher headless" - `started` is
   /// written first thing in the launcher's `main`
   func waitUntilStarted(_ process: Process, record: URL) async throws {
     // Only a backstop: a check is seconds, or a minute or two with many at once.

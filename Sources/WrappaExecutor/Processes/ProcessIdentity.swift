@@ -3,7 +3,7 @@ import Foundation
 
 /// A process as wrappa names it when it signals one it didn't start itself: its pid and
 /// when it started, so a pid reused by another process once it has ended is never taken
-/// for it (docs/implementation-notes.md § "Programs a handler names").
+/// for it (docs/internals/sandbox-and-processes.md § "Programs a handler names").
 package struct ProcessIdentity: Sendable, Hashable, CustomStringConvertible {
   package let pid: pid_t
   /// When it started, in microseconds since 1970.

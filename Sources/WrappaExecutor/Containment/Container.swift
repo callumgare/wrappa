@@ -7,7 +7,7 @@ import WrappaExtensionKit
 /// denied the one and allowed the other is the step's, whatever it did to leave its
 /// session (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - in a build,
 /// wrappa finds all of it; how, from a spike:
-/// docs/implementation-notes.md § "Risks the spec review found").
+/// docs/internals/sandbox-and-processes.md § "Containing a step's processes").
 ///
 /// Both files must exist: a missing marker reads as denied for every process, and
 /// without the control every App Sandboxed app on the Mac would match. So they're kept in
@@ -37,7 +37,7 @@ package final class Container: Sendable {
   /// and what they start, are its. Returns those of `pids` that aren't in it, none of
   /// which are handed. Each is read once, and checked to be in the sandbox, so what's
   /// handed is the process that was checked
-  /// (docs/implementation-notes.md § "Programs a handler names").
+  /// (docs/internals/sandbox-and-processes.md § "Programs a handler names").
   package func handOver(_ pids: [pid_t], to key: ObjectIdentifier) -> [pid_t] {
     let (marker, control) = (Self.real(marker), Self.real(control))
     let named = pids.map { pid in

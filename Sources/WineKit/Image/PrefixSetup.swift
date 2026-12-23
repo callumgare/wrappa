@@ -120,7 +120,7 @@ public enum PrefixSetup {
 
   /// What a prefix is seeded with before `wineboot` for Wine's null graphics driver, so
   /// no window can open: `user.reg` naming it, for `WRAPPA_TEST_WINE_GRAPHICS=null`.
-  /// docs/implementation-notes.md § "Testing core modules"
+  /// docs/testing.md § "testcore and the modules' stand-ins"
   public static func seedNullDriver(_ prefix: URL) throws {
     try FileManager.default.createDirectory(at: prefix, withIntermediateDirectories: true)
     var registry = PrefixRegistry()

@@ -4,7 +4,7 @@ import WrappaSyntax
 
 /// The language's keywords: every keyword of docs/wrapp/instructions.md, and the
 /// nodes of other contexts, declared as data (`Keyword`); the code instructions' come
-/// from their declarations (docs/implementation-notes.md § "Code instructions").
+/// from their declarations (docs/internals/handlers.md § "Two transports, one protocol").
 package enum KeywordTable {
   package static let all: [Keyword] =
     [

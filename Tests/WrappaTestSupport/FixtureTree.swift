@@ -82,7 +82,7 @@ public enum FixtureTree {
   /// executables ``placeExecutable(_:at:)`` linked into it, and the folders on their paths,
   /// which are kept until the test process has ended (a later one removes them): one
   /// deleted while a process of the same file starts can have syspolicyd kill that
-  /// process (docs/implementation-notes.md § "Hard-linked executables in tests").
+  /// process (docs/testing.md § "Hard-linked executables").
   public static func remove(_ root: URL) {
     let rootPath = root.path(percentEncoded: false)
     var keep: Set<String> = []

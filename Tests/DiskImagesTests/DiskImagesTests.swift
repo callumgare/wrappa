@@ -97,7 +97,7 @@ import WrappaTestSupport
     #expect(attached?.volume.path == "/private/tmp/dmg-x")
   }
 
-  /// @see docs/implementation-notes.md § "Attaching disk images" - an escalation that
+  /// @see docs/internals/wine.md § "Disk images" - an escalation that
   /// only unmounts isn't a detach
   @Test func aDetachSucceedsOnlyOnceTheDeviceIsGone() throws {
     let folder =

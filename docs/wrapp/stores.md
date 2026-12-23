@@ -412,6 +412,9 @@ other way can corrupt a store another is using.
 - Locks work on a local disk only. A home folder on a network volume isn't
   supported.
 
+> **Not yet supported:** a home folder, or `$TMPDIR`, reached through a
+> symlink. A store's lock is then refused.
+
 <details>
 <summary>Full rules: lock files, links, taking, holding and releasing a lock</summary>
 

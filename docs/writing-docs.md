@@ -62,9 +62,11 @@ pages are published and the checks that keep them current.
 - invented or commercial titles in examples (see [Examples](#examples));
 - milestone status and test-run dates.
 
-An idea about how something is built goes in
-[implementation-notes.md](implementation-notes.md), dated and marked idea,
-leaning or agreed.
+`Scripts/check-docs` also fails on a decision's status left in a published page
+("Agreed.", "Idea.", "Leaning") or a person's name. How something is built goes
+in a contributor page ([internals/](internals/), [testing.md](testing.md)), as
+it is, with no dates; an idea not yet decided goes in [ideas.md](ideas.md),
+which isn't published.
 
 ## Sentences
 

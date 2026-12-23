@@ -7,7 +7,7 @@ import Foundation
 // timeout that kills it), nothing ends what its builds and launches were running: they
 // run on under launchd. One left polling a file kept the Mac's process listings (`ps`,
 // and everything that lists processes) waiting up to 33 seconds at a time
-// (docs/implementation-notes.md § "What a test run leaves running").
+// (docs/testing.md § "What a test run leaves running").
 
 /// The folder this test process makes its temporary files and folders in:
 /// `wrappa-test-run-<pid>-<start time>` in the Mac's temporary folder. Tests use it in

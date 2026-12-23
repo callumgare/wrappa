@@ -1,6 +1,6 @@
 // swift-tools-version: 6.0
 // The package's targets are its layers, split by who needs them, so a built app
-// carries only what runs a launch: docs/implementation-notes.md § "The package's layers".
+// carries only what runs a launch: docs/architecture.md § "The targets".
 
 import PackageDescription
 
@@ -36,7 +36,7 @@ let package = Package(
     // Everything it links is in /usr/lib, so the launcher may link it.
     .target(name: "CWrappaSystem", linkerSettings: [.linkedLibrary("archive")]),
     // hdiutil's attach, detach, create and convert under the attach lock, shared by wrappa's
-    // unpacker and WineKit: docs/implementation-notes.md § "Attaching disk images". Named
+    // unpacker and WineKit: docs/internals/wine.md § "Disk images". Named
     // without wrappa and depending on no other target; never a product.
     .target(name: "DiskImages"),
     // wrappa's own instructions that do work, written against WrappaExtensionKit.
@@ -64,7 +64,7 @@ let package = Package(
       ]),
     // Every core module's handlers, written by Scripts/rebuild-core-modules: what the
     // launcher serves a plan's core handlers from
-    // (docs/implementation-notes.md § "Core modules: generated Swift").
+    // (docs/internals/handlers.md § "Core modules, compiled in").
     .target(
       name: "WrappaCoreModules",
       dependencies: [
@@ -101,7 +101,7 @@ let package = Package(
     // The core module wine, `Wine`, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaWine", dependencies: ["Wrappa", "WrappaWineHandlers", "WrappaRosetta"]),
     // testcore's handlers, a core module only tests have, compiled in debug builds only
-    // (docs/implementation-notes.md § "Testing core modules"); never a product.
+    // (docs/testing.md § "testcore and the modules' stand-ins"); never a product.
     .target(
       name: "WrappaTestcoreHandlers", dependencies: ["WrappaExtensionKit"],
       path: "Tests/WrappaTestcoreHandlers"),
@@ -116,7 +116,7 @@ let package = Package(
         "WrappaTestcoreHandlers",
       ],
       // The launcher, built universal by Scripts/rebuild-launcher and checked in:
-      // docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
+      // docs/internals/launcher.md § "How it ships" - the launcher ships compiled.
       resources: [.copy("Resources/wrappa-launcher"), .copy("Resources/GenericWrappIcon")]
     ),
     // A launch's logic, with no AppKit: reading launch.json, running it, its log, what

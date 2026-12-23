@@ -29,7 +29,7 @@
 // Whatever it's doing, each process exits 142 fifteen minutes after it started its
 // command (--lifetime=<seconds> sets another time), so one a test process that died left
 // behind doesn't run on for days. No test runs that long.
-// docs/implementation-notes.md § "What a test run leaves running"
+// docs/testing.md § "What a test run leaves running"
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.

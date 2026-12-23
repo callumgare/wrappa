@@ -79,7 +79,7 @@ struct Replay {
 
   /// Waits to be ended. Its parent is wrappa, which never runs as launchd's pid 1: once
   /// the parent is 1, wrappa has gone without ending it (a test process that died), and
-  /// no one else will (docs/implementation-notes.md § "What a test run leaves running").
+  /// no one else will (docs/testing.md § "What a test run leaves running").
   private static func hang() -> Never {
     while getppid() != 1 { sleep(1) }
     exit(1)

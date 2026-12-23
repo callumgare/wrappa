@@ -171,7 +171,7 @@ import WrappaTestSupport
     return HandlerCopies.linkLeaving(folder)
   }
 
-  /// @see docs/implementation-notes.md § "A handler's socket" - a folder left by a wrappa
+  /// @see docs/internals/handlers.md § "A handler's socket" - a folder left by a wrappa
   /// that's gone is removed by a later one
   @Test func aFolderLeftByAWrappaThatsGoneIsSwept() throws {
     let parent =

@@ -14,7 +14,7 @@ import WrappaTestcoreHandlers
 /// program and in-process, matching the same lines either way. A `"do": "core"` case
 /// plays it with testcore's handlers: `wrappa-testcore-handler`, and in-process as a core
 /// module's are served, through its held context, its programs unsandboxed
-/// (docs/implementation-notes.md § "Testing core modules"); with `case.json`'s `module`,
+/// (docs/testing.md § "testcore and the modules' stand-ins"); with `case.json`'s `module`,
 /// another core module's handlers (`rosetta`: `wrappa-rosetta-handler`).
 struct HandlerKitCase {
   let original: FixtureCase

@@ -90,7 +90,7 @@ print "tests at once: at most $SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH"
 # paths (a `wrappa-…` folder or file, `Tests/Fixtures/`), each with its inode: syspolicyd
 # kills a process when the path it names it by is deleted as it checks it, and its log
 # hides that path, so these say which link went and who deleted it
-# (docs/implementation-notes.md § "Hard-linked executables in tests").
+# (docs/testing.md § "Hard-linked executables").
 recorder=
 filesRecorder=
 testLog=
@@ -234,7 +234,7 @@ if runs root-launch-fixtures; then
 fi
 
 if runs disk-images; then
-  # docs/implementation-notes.md § "Attaching disk images" - opt-in.
+  # docs/internals/wine.md § "Disk images" - opt-in.
   print "== root package: real disk images"
   WRAPPA_TEST_DISK_IMAGES=1 swift test $strict --skip-build \
     --filter '^WineKitTests\.DiskImageTests/' 2>&1 | $testOutput

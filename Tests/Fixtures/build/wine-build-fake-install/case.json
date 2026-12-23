@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Wine in the app\"",
-    "docs/implementation-notes.md § \"Testing core modules\" - WRAPPA_TEST_WINE_VERSIONS"
+    "docs/testing.md § \"testcore and the modules' stand-ins\" - WRAPPA_TEST_WINE_VERSIONS"
   ],
   "about": "WINE::INSTALL of a fake Wine the case's server serves: Wine in SharedSupport/wine, nothing left of .wine-unpacked, the Rosetta helper, and Wine's entitlements on the app.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

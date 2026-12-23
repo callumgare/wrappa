@@ -162,7 +162,7 @@ A case that starts processes may also have:
   more: `for i in $(seq 12000); do [ -e a.ready ] && break; sleep 0.05; done`,
   never an `until` loop, which runs on for ever under launchd if the test
   process dies
-  ([docs/implementation-notes.md § "What a test run leaves running"](../../docs/implementation-notes.md#what-a-test-run-leaves-running)).
+  ([docs/testing.md § "What a test run leaves running"](../../docs/testing.md#what-a-test-run-leaves-running)).
 - `$RUN`, replaced wherever `$HELPER` is by an id of the run's own. A tag
   is written `--tag=<name>-$RUN` (and so in `not-running` and any expected
   file the tag ends up in), so it's this run's alone: another checkout
@@ -335,7 +335,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   every case at once.
   `--headless` runs the launch with no `NSApplication`: no Dock icon, and
   no window. `--record-ui` appends one JSON object a line for each thing
-  the launcher's UI is asked to do (implementation-notes.md § "Running the
+  the launcher's UI is asked to do (docs/testing.md § "Running the
   launcher headless"):
   - `{"kind": "started"}`: first, as the launcher's `main` begins;
   - `{"kind": "error-shown", "message": "<what it says>", "log": "<the
@@ -515,8 +515,8 @@ with a `server` does (`$CASE_DIR` is the copy), in `mac` (given without
   configuration. **`asks-at-once`**: `true` sends them all at once instead.
 - **`handler-time-limit`**: seconds, given to the `Wrappa` in place of the
   time limits on the asking actions, as a debug build's
-  `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (implementation-notes.md § "Code
-  instructions"). `hello` keeps the tests' own limit, three minutes
+  `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (docs/testing.md § "Shorter time
+  limits"). `hello` keeps the tests' own limit, three minutes
   (`testHelloTimeLimit`), not wrappa's one: a full run starts so many new
   programs at once, more with two runs on one Mac, that a handler can take
   over a minute to start.
@@ -559,8 +559,8 @@ test's holding empty `tree/` and `temp/`, is replaced in it.
   `HandlerDriver`). **In-process**, it's played with the kit's
   `HandlerServer` serving the same types directly, the driver answering the
   handler's own requests, `hello` given to its handshake: the same lines
-  must match either way (implementation-notes.md § "Code instructions":
-  both transports, one answer).
+  must match either way (docs/internals/handlers.md § "Two transports, one
+  protocol": both transports, one answer).
 - **`exit-status`**: as a program, once the exchange is played, it must
   exit with this (`"0"`, or `"signal <n>"`).
 
@@ -693,7 +693,7 @@ Checked once the case has run, and the `Wrappa`'s handlers are ended:
 ## Core modules (`core-*`)
 
 M6b's: a core module's machinery, tested with **`testcore`**, a core module
-only tests have (docs/implementation-notes.md § "Testing core modules"),
+only tests have (docs/testing.md § "testcore and the modules' stand-ins"),
 its `.wap` file `Tests/CoreModules/testcore/testcore.wap`, its
 handlers `Tests/WrappaTestcoreHandlers/`, all registered at `./Handlers/`.
 A `lint/`, `plan/`, `build/` or `launch/` case's `app.wap` imports it
@@ -762,7 +762,7 @@ with `USE testcore`.
   the handler's own requests answered from the exchange, and its `hello`
   lines left out, as in-process has none; each response read under the
   exchange's id. The same lines must match either way
-  (docs/implementation-notes.md § "Code instructions": "Tests run each
+  (docs/internals/handlers.md § "Two transports, one protocol": "Tests run each
   core instruction both ways"). `$WORK` is replaced as in a kit case.
   `case.json`'s `module` names another core module whose handlers to play
   (`"rosetta"`: `wrappa-rosetta-handler` and `Rosetta`'s), testcore
@@ -774,8 +774,8 @@ M6c's: the core module wrappa ships, `Modules/rosetta/`
 (docs/modules/rosetta.md). Its cases give `"core-modules": ["rosetta"]`.
 Whether the Mac has Rosetta, and what macOS does when its helper is
 opened, are stood in for by **`WRAPPA_TEST_ROSETTA`**, read by a debug
-build's rosetta handlers only (docs/implementation-notes.md § "Testing
-core modules"):
+build's rosetta handlers only (docs/testing.md § "testcore and the
+modules' stand-ins"):
 
 - `present`: Apple silicon with Rosetta: the check passes;
 - `missing`: Apple silicon without Rosetta: the check fails, and opening
@@ -834,7 +834,7 @@ M6e's: the wine core module at build, `Modules/wine/`
   `SharedSupport/regedit.log`, so a case checks each regedit file's
   contents, in the order they were run (M6f's review).
 - Their `core-environment` gives the module's test hooks
-  (docs/implementation-notes.md § "Testing core modules"):
+  (docs/testing.md § "testcore and the modules' stand-ins"):
   `WRAPPA_TEST_WINE_VERSIONS`, a table of versions with the fake's,
   `$SERVER` its URL; `WRAPPA_TEST_WINE_IMAGES=folder`, packing a prefix
   into a folder (`wine-prefix.dmg.folder`) instead of a disk image;
@@ -957,7 +957,7 @@ The rest of `WineKit` (shutting Wine down against a fake `wineserver`,
 drives and links on disk, a session's state, the folder stand-in for disk
 images, and opt-in real disk images with `WRAPPA_TEST_DISK_IMAGES=1`) is
 tested by unit tests in `Tests/WineKitTests/`
-(docs/implementation-notes.md § "Testing Wine").
+(docs/testing.md § "Testing Wine").
 
 ## `hash/`
 

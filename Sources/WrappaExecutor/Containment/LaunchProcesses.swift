@@ -20,7 +20,7 @@ import Foundation
 /// The launcher's other children aren't the launch's: run in a test, the launcher is the
 /// test runner, whose children are other tests'.
 ///
-/// See docs/implementation-notes.md § "The launcher's windows" (the responsible pid,
+/// See docs/internals/launcher.md § "Windows and the Dock" (the responsible pid,
 /// agreed) and docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" (a fully
 /// detached process may be missed).
 package struct LaunchProcesses: Sendable {
@@ -87,7 +87,7 @@ package struct LaunchProcesses: Sendable {
   /// Whether one process, alive now, is the launch's (`step` nil) or one step's: as
   /// `members` would find it, reading only that process and its parents rather than the
   /// whole table. For a window's owner, looked at whenever the Dock asks for the
-  /// launch's newest window (docs/implementation-notes.md § "The launcher's windows").
+  /// launch's newest window (docs/internals/launcher.md § "Windows and the Dock").
   package func isMember(
     _ pid: pid_t, step: Int? = nil, roots: [pid_t] = [], exited: Set<pid_t> = []
   ) -> Bool {
@@ -137,7 +137,7 @@ package struct LaunchProcesses: Sendable {
   /// volume's `/System/Volumes/`, `/usr/libexec/` or `/usr/sbin/`). macOS holds a client
   /// responsible for helpers it starts for it, as `diskimages-helper` is for whoever
   /// attached a disk image; counted, a launch that attaches one would never end, and a
-  /// quit would signal it (docs/implementation-notes.md § "The launcher's windows").
+  /// quit would signal it (docs/internals/launcher.md § "Windows and the Dock").
   package static func isSystemHelper(_ executable: String?) -> Bool {
     guard let executable else { return false }
     if isXPCService(executable) { return true }
@@ -291,7 +291,7 @@ enum ProcessTableScan {
 /// through LaunchServices starts, however far down, the app. It's private SPI
 /// (`responsibility_get_pid_responsible_for_pid`, in libquarantine, which libSystem
 /// loads), found with `dlsym`, so a macOS without it is skipped, with no error
-/// (docs/implementation-notes.md § "The launcher's windows").
+/// (docs/internals/launcher.md § "Windows and the Dock").
 package struct ResponsibleProcess: Sendable {
   package static let symbol = "responsibility_get_pid_responsible_for_pid"
 

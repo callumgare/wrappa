@@ -3,7 +3,7 @@ import Wrappa
 
 /// A recorded build drawn as `pretty` draws it, as an asciicast v2 recording: its header,
 /// then each frame's bytes with the seconds since the first event, as a terminal would have
-/// been written them (docs/implementation-notes.md § "`wrappa replay`"). Made without
+/// been written them (docs/testing.md § "`wrappa replay`"). Made without
 /// waiting: the frames fall when `PrettyReporter`'s ticks would, every 50 ms from the first
 /// event, each drawing what the events before it did.
 enum Cast {

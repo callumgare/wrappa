@@ -3,7 +3,7 @@
     "docs/modules/overview.md § \"Core modules\" - its code instructions run inside wrappa",
     "docs/extensions/executable-handlers.md § \"When it's built\"",
     "docs/extensions/executable-handlers.md § \"In a launch\" - a core module's is part of the launcher already, and nothing is copied for it",
-    "docs/implementation-notes.md § \"Code instructions\" - rules for in-process code: programs it starts run under sandbox-exec with the profile its needs make"
+    "docs/internals/handlers.md § \"Two transports, one protocol\" - rules for in-process code: programs it starts run under sandbox-exec with the profile its needs make"
   ],
   "about": "A core module's execute step runs in-process: its work writes the tree, its trigger reaches the build's events, the program it runs writes the step's output; nothing is copied into the app for its handler.",
   "mac": {

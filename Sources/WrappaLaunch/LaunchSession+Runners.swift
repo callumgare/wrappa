@@ -118,7 +118,7 @@ extension LaunchSession {
     _ pid: pid_t, path: String, runner: RunnerProcess, step: LaunchHanded
   ) -> String? {
     // Read once, and checked to be the step's, so the process kept is the one checked:
-    // docs/implementation-notes.md § "Programs a handler names"
+    // docs/internals/sandbox-and-processes.md § "Programs a handler names"
     guard let found = step.member(pid) else { return "it isn't a process its work started" }
     runner.started(path: path, identity: found.identity)
     return nil

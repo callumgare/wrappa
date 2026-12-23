@@ -26,7 +26,7 @@ final class TemporaryFolder {
 
 /// A Wine with no Wine in it: an app's `Contents` whose `SharedSupport/wine/bin/` holds a
 /// fake `wineserver` and copies of `wrappa-test-helper` that stand in for Wine's
-/// programs, with a prefix beside it (docs/implementation-notes.md § "Testing Wine").
+/// programs, with a prefix beside it (docs/testing.md § "Testing Wine").
 ///
 /// The fake `wineserver` is a `/bin/sh` script answering `-k`, `-k9` and `-w`, logging
 /// each call to `calls.log`. A running server is a real process, as the process list

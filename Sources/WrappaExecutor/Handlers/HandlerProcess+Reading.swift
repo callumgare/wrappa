@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 extension HandlerProcess {
   /// Starts its reader thread: one for each process
-  /// (docs/implementation-notes.md § "A handler's socket").
+  /// (docs/internals/handlers.md § "A handler's socket").
   func startReading(output: Int32, errors: Int32) {
     Thread.detachNewThread { [self] in
       var reader = Reader(process: self, output: output, errors: errors)

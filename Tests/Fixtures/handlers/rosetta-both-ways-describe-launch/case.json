@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/implementation-notes.md § \"Code instructions\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
+    "docs/internals/handlers.md § \"Two transports, one protocol\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
     "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - the launch's use reads it when it's planned"
   ],
   "about": "REQUIRE described in a launch's plan, its build's use having set the module's state, answers the same either way.",

@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-protocol.md § \"Processes\"",
     "docs/extensions/extension-protocol.md § \"Messages\"",
-    "docs/implementation-notes.md § \"Code instructions\""
+    "docs/testing.md § \"Shorter time limits\""
   ],
   "about": "A handler that never answers hello is ended once its time limit passes (shortened to five seconds for the test), and the ask fails naming the handler and hello. Whether it wrote anything before then depends on how soon macOS lets its first run start, so that's checked by hello-exit-shows-output instead.",
   "do": "ask",

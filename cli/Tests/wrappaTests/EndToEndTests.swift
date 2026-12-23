@@ -98,7 +98,7 @@ private func fixture(_ path: String) -> URL {
     let launched = Process()
     launched.executableURL = launcher
     // Headless, so no window reaches the screen of whoever runs the tests:
-    // docs/implementation-notes.md § "Running the launcher headless".
+    // docs/testing.md § "Running the launcher headless".
     launched.arguments = ["--headless"]
     launched.environment = ["HOME": out.path(percentEncoded: false)]
     try launched.run()

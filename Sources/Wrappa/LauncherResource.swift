@@ -25,7 +25,7 @@ enum LauncherResourceError: Error, Equatable, CustomStringConvertible {
 /// The launcher every app carries, compiled and shipped as a resource of the `Wrappa`
 /// product.
 ///
-/// See docs/implementation-notes.md § "The package's layers" - the launcher ships
+/// See docs/internals/launcher.md § "How it ships" - the launcher ships
 /// compiled, and wrappa finds the resource bundle itself rather than through
 /// `Bundle.module`, which looks only beside the main executable and calls `fatalError`
 /// when it's missing.

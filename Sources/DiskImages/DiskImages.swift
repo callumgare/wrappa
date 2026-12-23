@@ -2,7 +2,7 @@ import Foundation
 
 /// Disk images through `hdiutil`, which ships with macOS: attaching, detaching, making
 /// and converting one, each under the lock wrappa takes on the Mac
-/// (docs/implementation-notes.md § "Attaching disk images").
+/// (docs/internals/wine.md § "Disk images").
 ///
 /// Shared by wrappa's own unpacker and `WineKit`'s prefix image, so both take the same
 /// lock and detach the same way. It depends on no other target.
@@ -18,7 +18,7 @@ package enum DiskImages {
   package static let lockWait: TimeInterval = 30 * 60
 
   /// The lock wrappa takes on the Mac from before an attach until its detach has
-  /// finished (docs/implementation-notes.md § "Attaching disk images").
+  /// finished (docs/internals/wine.md § "Disk images").
   package static let attachLock = "/tmp/wrappa-disk-image-attach.lock"
 
   /// The programs used, and the attach lock taken: macOS's own and the Mac's, or stand-ins

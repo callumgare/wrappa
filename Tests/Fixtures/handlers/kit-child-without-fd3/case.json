@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"Messages\"",
-    "docs/implementation-notes.md § \"A handler's socket\""
+    "docs/internals/handlers.md § \"A handler's socket\""
   ],
   "about": "The kit marks descriptor 3 close-on-exec when it starts, so a program a handler starts doesn't hold it.",
   "do": "kit",

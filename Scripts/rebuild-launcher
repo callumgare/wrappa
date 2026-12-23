@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Rebuilds the launcher every app carries, Sources/Wrappa/Resources/wrappa-launcher, at
 # the revision of its sources. Run it whenever the launcher's sources change: the tests
-# fail until it is. See docs/implementation-notes.md § "The package's layers" - the
+# fail until it is. See docs/internals/launcher.md § "How it ships" - the
 # launcher ships compiled.
 #
 #   Scripts/rebuild-launcher            writes the revision, builds, installs and signs

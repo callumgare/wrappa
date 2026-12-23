@@ -16,7 +16,7 @@ enum WineVersions {
   }()
 
   /// The table, with a test's versions first when `WRAPPA_TEST_WINE_VERSIONS` gives some
-  /// (docs/implementation-notes.md § "Testing core modules").
+  /// (docs/testing.md § "testcore and the modules' stand-ins").
   static func table(_ step: any StepContext) -> [WineVersion] {
     guard let text = WineTree.hook("WRAPPA_TEST_WINE_VERSIONS", step),
       let added = try? JSONDecoder().decode([WineVersion].self, from: Data(text.utf8))

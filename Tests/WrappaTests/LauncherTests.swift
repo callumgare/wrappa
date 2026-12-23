@@ -65,7 +65,7 @@ struct FakeApp {
   }
 
   /// How it's run: headless, recording its UI
-  /// (docs/implementation-notes.md § "Running the launcher headless").
+  /// (docs/testing.md § "Running the launcher headless").
   var arguments: [String] {
     ["--headless", "--record-ui=\(uiRecord.path(percentEncoded: false))"]
   }

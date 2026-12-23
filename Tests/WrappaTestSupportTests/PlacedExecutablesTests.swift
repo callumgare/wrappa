@@ -5,7 +5,7 @@ import Testing
 
 /// A placed executable's link outlives its folder's removal until the test process ends,
 /// so syspolicyd never finds a running process named by a deleted link.
-/// @see docs/implementation-notes.md § "Hard-linked executables in tests"
+/// @see docs/testing.md § "Hard-linked executables"
 @Suite struct PlacedExecutablesTests {
   func folder(_ name: String) throws -> URL {
     let folder =

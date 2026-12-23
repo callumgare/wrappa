@@ -123,7 +123,7 @@ extension Builder {
     _ pid: pid_t, path: String, runner: RunnerProcess, container: Container
   ) -> String? {
     // Read once, and checked to be in the sandbox, so the process kept is the one checked:
-    // docs/implementation-notes.md § "Programs a handler names"
+    // docs/internals/sandbox-and-processes.md § "Programs a handler names"
     guard let found = container.member(pid) else {
       return "it isn't a process its work started"
     }

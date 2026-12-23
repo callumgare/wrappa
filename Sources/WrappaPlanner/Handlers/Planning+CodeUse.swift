@@ -250,7 +250,7 @@ extension Planning {
       context["states"] = .object(codeStates(definition))
     }
     // A core module's handler is told where its use was written, outermost first, to name
-    // the line in what it records (docs/implementation-notes.md § "Testing core modules"
+    // the line in what it records (docs/internals/handlers.md § "What a core module is given"
     // - a core module's plan body).
     // Its refusal is reported there too, as a line of a core module's own `.wap` file isn't
     // one the person can change.

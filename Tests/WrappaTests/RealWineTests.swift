@@ -36,7 +36,7 @@ private enum RealWine {
 /// serves: only with `WRAPPA_TEST_WINE_ARCHIVE` naming one, on a Mac with Rosetta, and in
 /// a Screen Slots login, never on the person's own screen. The null driver keeps every
 /// program's windows off the screen.
-/// @see docs/implementation-notes.md § "Testing core modules" - the real-Wine tests
+/// @see docs/testing.md § "testcore and the modules' stand-ins" - the real-Wine tests
 @Suite(
   .serialized,
   .enabled(

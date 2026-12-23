@@ -8,7 +8,7 @@ import Foundation
 /// detaching moves the mount point's contents into the shadow, a folder at the shadow's
 /// path. A test hook, never spec.
 ///
-/// docs/implementation-notes.md § "Testing Wine" - Disk images behind `DiskImaging`
+/// docs/testing.md § "Testing Wine" - Disk images behind `DiskImaging`
 @_spi(Testing) public struct FolderImaging: DiskImaging {
   /// The file marking a mount point attached, beside it.
   static func marker(of mountPoint: URL) -> URL {

@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// registers them at (`./Handlers/`), wrappa's revision of that folder, and the kit types
 /// serving every registration there, told apart by provider and name as one program's
 /// are (docs/extensions/executable-handlers.md § "Registering one" - a core module's;
-/// docs/implementation-notes.md § "Core modules: generated Swift").
+/// docs/internals/handlers.md § "Core modules, compiled in").
 ///
 /// Two are the same handlers when their module, folder and revision are.
 package struct CoreHandlerSet: Sendable, Hashable, CustomStringConvertible {

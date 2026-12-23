@@ -4,15 +4,15 @@
   import WrappaTestcoreHandlers
 
   /// testcore: a core module only tests have, in debug builds
-  /// (docs/implementation-notes.md § "Testing core modules").
+  /// (docs/testing.md § "testcore and the modules' stand-ins").
   @_spi(Testing) public enum Testcore: CoreModule {
     public static let source = CoreModuleSource(
-      name: "testcore", fileText: fileText, revision: "3c51d5e190c5786b",
+      name: "testcore", fileText: fileText, revision: "e641104ef11499ca",
       handlers: TestcoreHandlers.handlers, uses: [])
 
     static let fileText = ###"""
       # testcore: a core module only tests have, its handlers in
-      # Tests/WrappaTestcoreHandlers (docs/implementation-notes.md § "Testing core modules").
+      # Tests/WrappaTestcoreHandlers (docs/testing.md § "testcore and the modules' stand-ins").
       REGISTER INSTRUCTION stamp ./Handlers/
       REGISTER INSTRUCTION peek ./Handlers/
       REGISTER INSTRUCTION fetch ./Handlers/

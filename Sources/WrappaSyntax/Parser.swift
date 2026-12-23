@@ -2,7 +2,7 @@
 ///
 /// A hand-written recursive-descent parser, which knows nothing about any instruction but
 /// what a signature lookup tells it of each line's shape, and carries on after a problem
-/// to report the next. See docs/implementation-notes.md § "The parser and the planner"
+/// to report the next. See docs/architecture.md § "The parser and the planner"
 /// and docs/wrapp/syntax.md.
 public enum Parser {
   /// Parses a `.wap` file's text. It never fails: what can't be read is in the tree's

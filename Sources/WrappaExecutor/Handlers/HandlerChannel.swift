@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// What wrappa sends a handler's requests through: a program's process, spoken to over
 /// descriptor 3, or a core module's handlers, served in-process
 /// (docs/extensions/executable-handlers.md § "Registering one" - a core module's;
-/// docs/implementation-notes.md § "Core modules: generated Swift").
+/// docs/internals/handlers.md § "Core modules, compiled in").
 package protocol HandlerChannel: AnyObject, Sendable {
   var implementation: HandlerImplementation { get }
   /// The revision its `hello` gave, or a core module's.

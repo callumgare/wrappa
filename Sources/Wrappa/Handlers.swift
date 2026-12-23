@@ -13,7 +13,7 @@ import WrappaPlanner
 /// Their processes are kept by a pool for each operation, which ends them all as it
 /// ends (``operation(_:)``), so none outlives the lint, plan, build or launch that
 /// started it, however long the `Wrappa` lives
-/// (docs/implementation-notes.md § "A handler's socket").
+/// (docs/internals/handlers.md § "A handler's socket").
 final class HandlerHost: Sendable {
   let limits: TimeLimits
   let copies = HandlerCopies()

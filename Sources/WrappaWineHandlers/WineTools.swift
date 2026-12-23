@@ -96,7 +96,7 @@ enum WineTools {
   }
 
   /// Disk images through `hdiutil`, or a test's stand-in, read from the process's own
-  /// environment: docs/implementation-notes.md § "Testing core modules"
+  /// environment: docs/testing.md § "testcore and the modules' stand-ins"
   static func imaging() -> any DiskImaging {
     #if DEBUG
       if ProcessInfo.processInfo.environment["WRAPPA_TEST_WINE_IMAGES"] == "folder" {

@@ -8,7 +8,7 @@ import WrappaTestSupport
 /// Detaching the prefix's image against a fake `hdiutil` and `diskutil`: nothing is
 /// attached.
 ///
-/// @see docs/implementation-notes.md § "Attaching disk images"
+/// @see docs/internals/wine.md § "Disk images"
 @Suite struct DetachingTests {
   let root: TemporaryFolder
   let fake: FakeDiskTools
@@ -72,7 +72,7 @@ private let diskImagesWanted = ProcessInfo.processInfo.environment["WRAPPA_TEST_
 /// shadow, written through, detached and attached again, and a busy detach. Every mount
 /// point is in the test's own folder, and everything attached is detached.
 ///
-/// @see docs/implementation-notes.md § "Attaching disk images"
+/// @see docs/internals/wine.md § "Disk images"
 @Suite(
   .serialized,
   .enabled(if: diskImagesWanted, "real disk images are tested with WRAPPA_TEST_DISK_IMAGES=1"))

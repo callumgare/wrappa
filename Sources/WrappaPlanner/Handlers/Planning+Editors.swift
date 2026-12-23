@@ -165,7 +165,7 @@ extension Planning {
     let create = planned.use.options.contains { $0.name == "create" && $0.value != false }
     var context = runnerContext(registration)
     // A core module's handler is told where its use was written, outermost first, as a
-    // code instruction's is (docs/implementation-notes.md § "Testing core modules" - a core
+    // code instruction's is (docs/internals/handlers.md § "What a core module is given" - a core
     // module's plan body).
     if implementation.core != nil {
       let written = expansion.uses.first ?? at

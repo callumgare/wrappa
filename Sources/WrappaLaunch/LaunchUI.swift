@@ -60,7 +60,7 @@ package protocol LaunchUI: Sendable {
 
 /// A UI that shows nothing and records what it was asked, one JSON object a line, to a
 /// file if it's given one: the launcher run headless, as wrappa's tests run it
-/// (docs/implementation-notes.md § "Running the launcher headless"). An error is
+/// (docs/testing.md § "Running the launcher headless"). An error is
 /// dismissed at once.
 package final class RecordingUI: LaunchUI, @unchecked Sendable {
   private let file: URL?
@@ -76,7 +76,7 @@ package final class RecordingUI: LaunchUI, @unchecked Sendable {
 
   /// The launcher has started: recorded first thing in its `main`, so a test can tell the
   /// time macOS took to check a new launcher before it ran from the launch's own
-  /// (docs/implementation-notes.md § "Running the launcher headless").
+  /// (docs/testing.md § "Running the launcher headless").
   package func started() {
     record(["kind": "started"])
   }

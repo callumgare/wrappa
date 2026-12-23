@@ -68,7 +68,7 @@ import Testing
     #expect(lineages.isEmpty)
   }
 
-  /// @see docs/implementation-notes.md § "Programs a handler names"
+  /// @see docs/internals/sandbox-and-processes.md § "Programs a handler names"
   @Test func aProcessBeingStoppedIsHandedNothing() async {
     let runner = RunnerProcess(
       stopInput: nil, stopLimit: .seconds(1), container: nil, askStop: { _, _ in })

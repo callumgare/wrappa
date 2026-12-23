@@ -39,7 +39,7 @@ public struct Configuration: Sendable {
   package var watchInterval: Double = 1
   /// What a core module's work is given in its environment at build besides its `PATH`:
   /// tests' stand-ins, such as `WRAPPA_TEST_ROSETTA`, which a debug build's core modules
-  /// read (docs/implementation-notes.md § "Testing core modules").
+  /// read (docs/testing.md § "testcore and the modules' stand-ins").
   package var coreModuleEnvironment: [String: String] = [:]
 
   public init(

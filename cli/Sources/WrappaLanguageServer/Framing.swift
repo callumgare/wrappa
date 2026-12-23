@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 // The Language Server Protocol's base protocol: JSON-RPC messages, each after a
-// `Content-Length` header (docs/implementation-notes.md § "Highlighting").
+// `Content-Length` header (docs/internals/language-tools.md § "Highlighting").
 
 /// Reads framed messages from bytes as they come.
 struct MessageReader {

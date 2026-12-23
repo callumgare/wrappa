@@ -24,7 +24,7 @@ package struct FormatFailed: Error, Sendable {
 
 /// `wrappa fmt`: writes a `.wap` file in the one style from its lossless syntax tree,
 /// never changing what it means (docs/cli.md § "The style",
-/// docs/implementation-notes.md § "The parser and the planner").
+/// docs/architecture.md § "The parser and the planner").
 ///
 /// It lives beside the keyword table rather than in WrappaSyntax because the style reads
 /// more than a line's shape: a signature's connecting words (`FROM`, `IN`, `DIRECTLY`,

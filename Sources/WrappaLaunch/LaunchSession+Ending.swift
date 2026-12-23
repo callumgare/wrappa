@@ -45,7 +45,7 @@ extension LaunchSession {
   /// the processes before the child is made and read the parent once it has exited, but
   /// the child is there before the parent exits, so a look that starts after the first
   /// ends finds it. The second is a moment after the first, not 100 ms
-  /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
+  /// (docs/internals/sandbox-and-processes.md § "Finding a launch's processes"). While something's
   /// left, it's looked for again sooner at first, as most of what a command leaves is
   /// ending with it.
   /// With `untilTheEnd`, a quit or a failure beside the steps ends the wait too; with

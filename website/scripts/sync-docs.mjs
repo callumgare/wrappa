@@ -35,7 +35,8 @@ export const published = [
   'language-support.md',
   'goals-and-principles.md',
   'isolation.md',
-  'implementation-notes.md',
+  'testing.md',
+  'internals/',
   'documentation-tooling.md',
 ];
 

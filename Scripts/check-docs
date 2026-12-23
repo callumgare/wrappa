@@ -5,7 +5,9 @@
 #
 # Fails on what never belongs in a published page: a "(clarified …)" marker, a
 # comparison with Second Chance, a path in someone's own home folder, and the
-# fictional or commercial titles the examples don't use. Warns on a sentence
+# fictional or commercial titles the examples don't use; and, in the pages the site
+# publishes (website/scripts/sync-docs.mjs's list), a decision's status ("Agreed.",
+# "Idea.", "Leaning") or a person's name. Warns on a sentence
 # longer than its layer allows: 35 words in the Guide (docs/guide/), 50 in the
 # Reference (docs/writing-docs.md § "Sentences"). --quiet leaves the warnings out.
 # docs/historical-plans/ is frozen, and skipped. The sources under Sources/ (their
@@ -59,6 +61,25 @@ for pattern in $forbidden; do
   fi
 done
 
+# The published pages: no decision's status or who made it. The list is sync-docs.mjs's:
+# a folder ends in /, every page under it published.
+published=()
+for entry in ${(f)"$(awk '/^export const published = \[/ { on = 1; next } on && /^\];/ { exit } on' website/scripts/sync-docs.mjs | sed -nE "s/^[[:space:]]*'([^']+)',?.*/\1/p")"}; do
+  if [[ $entry == */ ]]; then published+=(docs/$entry**/*.md(N)); else published+=(docs/$entry); fi
+done
+if (( ${#published} < 20 )); then
+  print -u2 "error: read only ${#published} published pages from website/scripts/sync-docs.mjs"
+  failed=true
+fi
+for pattern in 'Agreed\.' 'Idea\.' 'Leaning' 'Callum'; do
+  matches=$(grep -n -E -- "$pattern" $published /dev/null || true)
+  if [[ -n $matches ]]; then
+    failed=true
+    print -u2 "error: published pages must not match /$pattern/:"
+    print -u2 -r -- "$matches"
+  fi
+done
+
 # The sources: what a comment, a message or an article never holds either.
 sources=(Sources/**/*.(swift|md|c|h)(N))
 for pattern in 'clarified 20[0-9][0-9]' 'Second Chance'; do
@@ -108,4 +129,4 @@ if ! $quiet; then
 fi
 
 if $failed; then exit 1; fi
-print "docs: no forbidden text in ${#files} pages and ${#sources} source files"
+print "docs: no forbidden text in ${#files} pages (${#published} published) and ${#sources} source files"

@@ -30,7 +30,7 @@ struct WinePin: Sendable {
 
   /// A pin by its name, or a test's in its place: `WRAPPA_TEST_WINE_DOWNLOADS`,
   /// `{"<name>": {"url", "sha256"}}`.
-  /// docs/implementation-notes.md § "Testing core modules"
+  /// docs/testing.md § "testcore and the modules' stand-ins"
   static func named(_ name: String, _ pin: WinePin, _ step: any StepContext) -> WinePin {
     guard let text = WineTree.hook("WRAPPA_TEST_WINE_DOWNLOADS", step),
       let data = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)),

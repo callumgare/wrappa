@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// One process of an executable handler, spoken to over a socket at its descriptor 3
 /// (docs/extensions/extension-protocol.md § "Messages";
-/// docs/implementation-notes.md § "A handler's socket").
+/// docs/internals/handlers.md § "A handler's socket").
 ///
 /// One reader thread watches the socket, the handler's output and its exit, with a
 /// `kqueue`: the output is read before the socket each time, so what it wrote before

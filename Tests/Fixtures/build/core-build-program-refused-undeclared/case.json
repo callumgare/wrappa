@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"Executable handlers' sandbox\" - the programs a core module's handlers start run under sandbox-exec, with the profile their step's needs make",
-    "docs/implementation-notes.md § \"Code instructions\" - programs it starts run under sandbox-exec with the profile its needs make"
+    "docs/internals/handlers.md § \"Two transports, one protocol\" - programs it starts run under sandbox-exec with the profile its needs make"
   ],
   "about": "A program a core module's work starts runs in the step's sandbox: cp can't read a file the step didn't declare, though the build may read it, so the step fails.",
   "mac": {

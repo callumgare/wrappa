@@ -22,6 +22,10 @@ import WrappaTestSupport
       citations += found
     }
     problems += Citations.problems(with: citations, root: Repo.root)
+    // An idea isn't a reason, and a historical plan is frozen: code cites what's so.
+    problems += citations.filter {
+      $0.doc == "docs/ideas.md" || $0.doc.hasPrefix("docs/historical-plans/")
+    }.map { "\($0.location): cites \($0.doc), which says what isn't decided or what was" }
     #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
     #expect(!citations.isEmpty)
   }

@@ -8,7 +8,7 @@ import WrappaLaunch
 ///
 /// See docs/app-runtime.md § "The error window",
 /// docs/app-runtime.md § "The Dock" and
-/// docs/implementation-notes.md § "The launcher's windows".
+/// docs/internals/launcher.md § "Windows and the Dock".
 @MainActor
 final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
   private let name: String
@@ -40,7 +40,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
   /// started from the main queue keeps the main queue's blocks, the main actor's work and
   /// the quitting signals' handlers from running until it ends, and AppKit doesn't act on
   /// the quit Apple event while an app-modal loop runs
-  /// (docs/implementation-notes.md § "The launcher's windows").
+  /// (docs/internals/launcher.md § "Windows and the Dock").
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     _ = await recording?.showError(failure, log: log)
     // Checked after the await above, nothing else coming between it and the alert.
@@ -144,7 +144,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
     }
   }
 
-  /// docs/implementation-notes.md § "The launcher's windows" - `activate(from:)` makes the
+  /// docs/internals/launcher.md § "Windows and the Dock" - `activate(from:)` makes the
   /// owner active, its window key, while the launcher is.
   private func bringForward(_ owner: pid_t) {
     NSRunningApplication(processIdentifier: owner)?.activate(from: .current, options: [])

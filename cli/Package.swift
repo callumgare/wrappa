@@ -38,7 +38,7 @@ let package = Package(
       dependencies: ["WrappaCLI", .product(name: "WrappaExtensionKit", package: "wrappa")],
       exclude: ["Golden", "GoldenText", "GoldenCasts", "RealBuilds"]),
     // `wrappa lsp`, a library so it's tested in-process; its JSON-RPC is written by hand
-    // (docs/implementation-notes.md § "Highlighting").
+    // (docs/internals/language-tools.md § "Highlighting").
     .target(
       name: "WrappaLanguageServer", dependencies: [.product(name: "Wrappa", package: "wrappa")]),
     .testTarget(

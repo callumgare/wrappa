@@ -2,8 +2,14 @@
 # Compiles the generic app icon (assets/GenericWrappIcon.icon, an Icon Composer document)
 # into what an app with no icon of its own gets: an .icns and an Assets.car, recorded
 # with a hash of the source so a test can tell they're current.
-# docs/implementation-notes.md § "The default app icon" - compiled when wrappa is built,
-# as compiling one needs Xcode, which the Mac building an app needn't have.
+# It's compiled here, when wrappa itself is built, as compiling one (actool) needs Xcode,
+# which the Mac building an app needn't have:
+# docs/goals-and-principles.md § "Works on a standard macOS install". The output goes to Sources/Wrappa/Resources/GenericWrappIcon/,
+# which the app's Info.plist names as both CFBundleIconFile and CFBundleIconName. The
+# icon's shapes are drawn in assets/GenericWrappIcon.af (Affinity 3.3 or later), a layer
+# per Icon Composer group; assets/export-icon-layers.js, run in Affinity's Script Editor,
+# exports each layer as an SVG into the .icon's Assets/ and updates its icon.json, keeping
+# each group's settings (its header says how to set it up).
 #
 #   Scripts/rebuild-icon            compile it
 #   Scripts/rebuild-icon --check    exit non-zero if the compiled icon is stale

@@ -68,7 +68,7 @@ import let WrappaTestSupport.testTemporaryDirectory
     let on = SandboxProfile(readWrite: [], network: true).text
     #expect(on.contains("network-outbound"))
     // HTTPS fails its certificate checks without it
-    // (docs/implementation-notes.md § "A step's sandbox profile").
+    // (docs/internals/sandbox-and-processes.md § "A step's profile").
     #expect(on.contains("com.apple.TrustEvaluationAgent"))
   }
 

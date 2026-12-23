@@ -8,7 +8,7 @@ import Foundation
 /// was in when they were handed over), so a child that outlives its parent is still
 /// found. Each time it's asked, what it finds is remembered, so a child seen once stays
 /// found though its parent ends.
-/// - docs/implementation-notes.md § "Programs a handler names"
+/// - docs/internals/sandbox-and-processes.md § "Programs a handler names"
 package struct Lineages<Key: Hashable & Sendable>: Sendable {
   private struct Lineage: Sendable {
     var known: Set<ProcessIdentity> = []
@@ -128,7 +128,7 @@ package struct Lineages<Key: Hashable & Sendable>: Sendable {
 /// (a child that left its session through a parent that ended before it was ever looked
 /// at) is each process's, as it can only have come from what was handed over.
 /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
-/// - docs/implementation-notes.md § "Programs a handler names"
+/// - docs/internals/sandbox-and-processes.md § "Programs a handler names"
 package final class Handing: Sendable {
   private struct State {
     var lineages = Lineages<ObjectIdentifier>()
@@ -236,7 +236,7 @@ package final class Handing: Sendable {
   /// A process's relations, read once, and only when `isMember` says it's the step's:
   /// read before the check and confirmed after it, so the identity kept is the process
   /// that was checked, never one that took its pid between
-  /// (docs/implementation-notes.md § "Programs a handler names").
+  /// (docs/internals/sandbox-and-processes.md § "Programs a handler names").
   package static func relations(
     of pid: pid_t, isMember: (pid_t) -> Bool
   ) -> ProcessRelations? {

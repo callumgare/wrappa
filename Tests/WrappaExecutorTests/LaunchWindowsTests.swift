@@ -60,8 +60,8 @@ final class MembershipAsked: @unchecked Sendable {
     #expect(windows.owners(isMember: asked.isMember) == [703])
   }
 
-  /// docs/implementation-notes.md § "The launcher's windows" - the list is read every
-  /// 100 ms, so each owner is worked out once, not at every read.
+  /// docs/internals/launcher.md § "The window list" - each owner is worked out once, not
+  /// at every read.
   @Test func eachOwnerIsAskedAboutOnce() {
     let asked = MembershipAsked(members: [700])
     var windows = LaunchWindows(

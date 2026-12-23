@@ -299,9 +299,14 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
   would replace it if macOS dropped it is open: App Sandbox can't, as its
   entitlements are fixed when a program is signed, not given a profile for
   each step
-  ([implementation-notes.md § "Risks the spec review found"](implementation-notes.md#risks-the-spec-review-found)).
+  ([internals/sandbox-and-processes.md § "Why sandbox-exec"](internals/sandbox-and-processes.md#why-sandbox-exec)).
 - **A denial looks like the program failing**: "Operation not permitted", or,
   for a program the step doesn't use, the shell not finding it.
+- **User names can't be looked up**: `id -un` prints the user's number.
+
+> **Not yet supported:** a system tool that needs macOS services beyond the
+> profile's fixed list, such as `security`, or `ditto` copying extended
+> attributes.
 
 ## Executable handlers' sandbox
 
@@ -522,7 +527,7 @@ runs as the person too. It can reach whatever the person can.
 - **Why**: a game run through Wine reaches the window server, audio,
   controllers and often the network, and what a sandbox would have to allow
   for that hasn't been worked out
-  ([implementation-notes.md § "Sandboxing Wine"](implementation-notes.md#sandboxing-wine)
+  ([internals/wine.md § "What the spike found"](internals/wine.md#what-the-spike-found)
   has what was found). A sandbox that refused something a program needs
   would fail in front of the person, not at build time.
 - **A later version may sandbox a launch's `RUN`s**, with rules like a

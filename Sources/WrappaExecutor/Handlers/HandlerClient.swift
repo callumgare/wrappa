@@ -87,7 +87,7 @@ package struct HandlerClient: Sendable {
 ///
 /// One serves one operation (a lint, a plan, a build, a launch), which closes it as it
 /// ends: every process it started is ended, and it starts no more
-/// (docs/implementation-notes.md § "A handler's socket" - a pool for each operation).
+/// (docs/internals/handlers.md § "A handler's socket" - a pool for each operation).
 package actor HandlerPool {
   package typealias Starter =
     @Sendable (HandlerImplementation, HandlerSandbox?) async throws -> any HandlerChannel

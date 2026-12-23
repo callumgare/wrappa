@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// What stops a build's processes, and detaches the disk images it attached, when the
 /// process running wrappa ends mid-build without doing so itself
 /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"; how and why:
-/// docs/implementation-notes.md § "When wrappa ends mid-build").
+/// docs/internals/sandbox-and-processes.md § "When wrappa ends mid-build").
 ///
 /// A build starts a watcher (``Watcher``): the launcher it ships, run as
 /// `wrappa-launcher --watch-build <work> <session>` in a session of its own, reading a

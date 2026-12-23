@@ -32,8 +32,12 @@ package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendab
 /// they're polled, each `QUIET` worked out from the signals it listens to, the steps
 /// waiting for a trigger, and a watcher's data converted by its signal's fields
 /// (docs/wrapp/states-and-signals.md § "Signals"). It's a value, held by each one's
-/// bus (an actor), which decides what a trigger reaches: a build's `ON`s are worked out
-/// at once, a launch's run their bodies beside its steps.
+/// bus (an actor), which decides what a trigger reaches: a build's `SignalBus` works its
+/// `ON`s out at once and follows stages; a launch's `LaunchSession` runs their bodies
+/// beside its steps, one trigger at a time, on a strand of their own (a task-local), with
+/// their own constants, `FOR` names and failures, the states shared. A watcher armed until
+/// its first trigger (`--ready-when`, `--fail-when`) gives no more than one moment a read,
+/// however many lines a stalled read finds.
 package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package typealias Watcher = ArmedWatcher<Owner, Place>
   package typealias Heard = (key: String, data: JSONValue)

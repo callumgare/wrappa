@@ -11,10 +11,10 @@ let shippedCoreModules: [any CoreModule.Type] = [Rosetta.self, Wine.self]
 /// The library, as every command uses it. In a debug build, as the CLI's tests use,
 /// `WRAPPA_TEST_ROOT` puts everything wrappa keeps of the account's and the Mac's (its
 /// caches, stores, downloads and temporary files) under that folder, so a test never
-/// touches the real ones (docs/implementation-notes.md § "Testing the CLI"), and gives the
+/// touches the real ones (docs/testing.md § "The CLI's tests"), and gives the
 /// test-only core module `testcore`, and a minute for a handler to answer `hello`. A release build ignores it, and it isn't documented
 /// for anyone else.
-/// docs/implementation-notes.md § "Testing core modules".
+/// docs/testing.md § "testcore and the modules' stand-ins".
 func makeWrappa() throws -> Wrappa {
   var configuration = Configuration(coreModules: shippedCoreModules)
   #if DEBUG

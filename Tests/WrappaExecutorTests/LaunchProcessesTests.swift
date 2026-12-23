@@ -240,7 +240,7 @@ import WrappaTestSupport
 /// The responsible pid is private SPI: a missing symbol is skipped with no error, and a
 /// match is trusted only when the launcher is responsible for itself.
 ///
-/// @see docs/implementation-notes.md § "The launcher's windows"
+/// @see docs/internals/launcher.md § "Windows and the Dock"
 @Suite struct ResponsibleProcessTests {
   @Test func aMissingSymbolGivesNothing() {
     #expect(ResponsibleProcess.find(symbol: "wrappa_no_such_responsibility_symbol") == nil)
@@ -298,7 +298,7 @@ import WrappaTestSupport
   /// responsible pid, one whose executable is the system's is never the launch's, or a
   /// launch that attached an image would never end and a quit would signal it.
   ///
-  /// @see docs/implementation-notes.md § "The launcher's windows"
+  /// @see docs/internals/launcher.md § "Windows and the Dock"
   @Test func aSystemHelperIsntTheLaunchsByTheResponsiblePidAlone() {
     let launch = LaunchProcesses(
       launch: "abc", launcher: 500, responsible: ResponsibleProcess { _ in 500 })

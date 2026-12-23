@@ -3,7 +3,7 @@ import Testing
 
 @testable import WrappaTestSupport
 
-/// docs/implementation-notes.md § "What a test run leaves running"
+/// docs/testing.md § "What a test run leaves running"
 @Suite struct TestRunTests {
   /// A helper process sleeping in `folder`, named by it in its arguments too.
   static func sleeper(in folder: URL, tag: String) throws -> Process {

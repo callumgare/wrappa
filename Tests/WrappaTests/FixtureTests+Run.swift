@@ -6,7 +6,7 @@ extension BuildFixtureTests {
   /// Runs the app's launcher headless, with `HOME` and `TMPDIR` folders of its own, and
   /// reads the marker its program wrote there. It's a copy of the app, given the
   /// debug-built launcher, as the `launch/` cases run it
-  /// (docs/implementation-notes.md § "Running the launcher headless").
+  /// (docs/testing.md § "Running the launcher headless").
   func runApp(_ contents: URL, run: [String: WrappaTestSupport.JSONValue], work: URL) async throws
     -> WrappaTestSupport.JSONValue
   {

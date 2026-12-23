@@ -6,7 +6,7 @@ import WrappaTestSupport
 
 /// The builder's revision, which every layer key holds, follows wrappa's sources.
 ///
-/// @see docs/implementation-notes.md § "The package's layers" - the builder's revision is
+/// @see docs/internals/building.md § "The builder's revision" - the builder's revision is
 /// separate
 @Suite struct BuilderRevisionTests {
   /// Catches wrappa's sources changed without the revision written again, which would let

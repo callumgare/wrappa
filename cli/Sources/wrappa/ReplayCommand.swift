@@ -4,7 +4,7 @@ import Wrappa
 
 /// `wrappa replay <events.jsonl>`, hidden: draws a recorded `--reporter json` log as a
 /// reporter would have, at the events' own times, or writes it as an asciicast recording
-/// (docs/implementation-notes.md § "`wrappa replay`"). For a bug report's log, the golden
+/// (docs/testing.md § "`wrappa replay`"). For a bug report's log, the golden
 /// tests and the website.
 struct Replay: WrappaRunnable {
   static let configuration = CommandConfiguration(

@@ -30,7 +30,7 @@ func bundledLauncher() throws -> URL {
 /// The launcher ships compiled, as a resource of the `Wrappa` product, and is kept in step
 /// with the library.
 ///
-/// @see docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
+/// @see docs/internals/launcher.md § "How it ships" - the launcher ships compiled.
 @Suite struct LauncherResourceTests {
   /// Catches the launcher's sources changed without a rebuild.
   @Test func theSourcesHashToTheRecordedRevision() async throws {

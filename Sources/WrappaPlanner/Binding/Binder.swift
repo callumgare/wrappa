@@ -4,7 +4,7 @@ import WrappaSyntax
 
 /// Binding: walks the syntax tree with the context each node is in, checks each node is
 /// one its context takes, and reads its words into its slots
-/// (docs/implementation-notes.md § "The parser and the planner").
+/// (docs/architecture.md § "The parser and the planner").
 package struct Binder {
   var problems: [Problem] = []
   var warnings: [Problem] = []

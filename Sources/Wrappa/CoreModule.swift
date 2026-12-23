@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// A core module a program using wrappa includes, given in `Configuration.coreModules`:
 /// `Wine.self`, from the product `WrappaWine` (docs/swift-api.md § "Configuring"). Each is
 /// written by `Scripts/rebuild-core-modules` from the module's `.wap` file and handlers
-/// (docs/implementation-notes.md § "Core modules: generated Swift"). Sendable, so its metatype
+/// (docs/internals/handlers.md § "Core modules, compiled in"). Sendable, so its metatype
 /// may sit in a `Configuration` or a global, and cross to a build's tasks.
 public protocol CoreModule: Sendable {
   /// What wrappa reads of it.

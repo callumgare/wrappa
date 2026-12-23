@@ -1,7 +1,7 @@
 // What Scripts/check-launcher-gui reads of the screen and sends to apps, compiled by the
 // script with swiftc. It reads only what needs no permission: the window list (owners,
 // layers, no titles), the frontmost app, and processes' responsible pids
-// (docs/implementation-notes.md § "The launcher's windows"). Never shipped.
+// (docs/internals/launcher.md § "Windows and the Dock"). Never shipped.
 //
 //   probe windows                 "<pid> <layer> <width>x<height>" for each window on
 //                                 screen, front to back

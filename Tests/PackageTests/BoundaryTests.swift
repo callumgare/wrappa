@@ -5,7 +5,7 @@ import WrappaTestSupport
 /// The package's targets are split by who needs them.
 @Suite(.serialized) struct BoundaryTests {
 
-  /// @see docs/implementation-notes.md § "The package's layers" - the launcher links
+  /// @see docs/architecture.md § "Two rules the tests keep" - the launcher links
   /// `WrappaExecutor` and core modules' instruction code only.
   @Test func theLauncherCarriesNoParserOrPlanner() async throws {
     let package = try await DescribedPackage.root.value
@@ -92,7 +92,7 @@ import WrappaTestSupport
     #expect(package.productMemberships["WrappaRosetta"]?.contains("WrappaRosetta") == true)
     #expect(package.productMemberships["RosettaKit"]?.contains("RosettaKit") == true)
     #expect(package.productMemberships["WineKit"]?.contains("WineKit") == true)
-    // docs/implementation-notes.md § "Attaching disk images" - DiskImages is no product of
+    // docs/internals/wine.md § "Disk images" - DiskImages is no product of
     // its own, only part of those that use it.
     #expect(package.productMemberships["DiskImages"]?.contains("DiskImages") != true)
   }
@@ -206,7 +206,7 @@ import WrappaTestSupport
   /// alone, and the handlers on the kit and the public libraries alone, as a third party's
   /// program would: the wine module's tools take a store's lock through `WrappaRuntime`, as
   /// a caller's own tools would.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func theCoreModulesTableNeedsOnlyTheirHandlers() async throws {
     let package = try await DescribedPackage.root.value
     #expect(
@@ -233,7 +233,7 @@ import WrappaTestSupport
   /// testcore, a core module only tests have, is in debug builds alone: its handlers, its
   /// program and its `CoreModule` type are each wholly inside `#if DEBUG`, so a release
   /// build of wrappa, its launcher or the CLI has none of it.
-  /// @see docs/implementation-notes.md § "Testing core modules"
+  /// @see docs/testing.md § "testcore and the modules' stand-ins"
   @Test func testcoreIsInDebugBuildsAlone() throws {
     let files =
       try swiftFiles(in: Repo.root.appending(path: "Tests/WrappaTestcoreHandlers"))

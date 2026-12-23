@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// whatever happens (docs/wrapp/instructions.md § "ADD" - `--unpack`, a `.dmg`).
 ///
 /// It's attached with `hdiutil`, which ships with macOS, through `DiskImages`, which
-/// `WineKit` shares (docs/implementation-notes.md § "Attaching disk images").
+/// `WineKit` shares (docs/internals/wine.md § "Disk images").
 package enum DiskImage {
   /// macOS's own hidden files at a volume's top, left out.
   static let hidden: Set<String> = [".Trashes", ".fseventsd", ".Spotlight-V100", ".DS_Store"]

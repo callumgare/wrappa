@@ -1,5 +1,5 @@
 // The syntax tree: a `.wap` file's lines as generic nodes, before anything is known about
-// what they mean. See docs/implementation-notes.md § "The parser and the planner".
+// what they mean. See docs/architecture.md § "The parser and the planner".
 
 /// A place in a `.wap` file: its physical line and the column in it, both from 1.
 ///

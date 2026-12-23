@@ -12,7 +12,7 @@
 //   --exit           exits with this status at once, opening no window
 //   --detach         starts itself again in a session of its own with an empty
 //                    environment, its parent then exiting, so only the responsible pid
-//                    finds it (docs/implementation-notes.md § "The launcher's windows")
+//                    finds it (docs/internals/launcher.md § "Windows and the Dock")
 //   --ignore-term    ignores SIGTERM, so a quit has to kill it
 import AppKit
 import Darwin

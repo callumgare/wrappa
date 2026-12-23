@@ -83,7 +83,7 @@ extension Builder {
 
   /// Starts the build's watcher; one that can't be started is a warning, and the build
   /// goes on.
-  /// docs/implementation-notes.md § "When wrappa ends mid-build"
+  /// docs/internals/sandbox-and-processes.md § "When wrappa ends mid-build"
   func startWatcher(work: URL, session: URL) -> BuildWatch.Watcher? {
     do {
       let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)

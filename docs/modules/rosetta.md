@@ -33,7 +33,7 @@ its launcher translated.
 
 - **The app stays native**: its launcher is universal, as wrappa's release
   builds it
-  ([implementation-notes.md § "The package's layers"](../implementation-notes.md#the-packages-layers)),
+  ([architecture.md § "The targets"](../architecture.md#the-targets)),
   so an app that runs no x86_64 code never needs Rosetta.
 - **Starting an x86_64 program from a native one doesn't offer Rosetta**:
   it fails with "Bad CPU type in executable" (`EBADARCH`). So the module

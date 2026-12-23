@@ -171,7 +171,7 @@ enum WineTree {
   }
 
   /// A test hook, read from the environment a core module's work is given, in a debug
-  /// build only (docs/implementation-notes.md § "Testing core modules").
+  /// build only (docs/testing.md § "testcore and the modules' stand-ins").
   /// The home folder from an environment's `HOME`, as a launch's roots read it: one
   /// that's missing or not an absolute path is refused, never taken for the account's
   /// own, so a test's home stays its own.

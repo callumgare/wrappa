@@ -5,7 +5,7 @@ import WrappaExtensionKit
 @testable import WrappaCLI
 
 /// `wrappa replay` run as the built command.
-/// @see docs/implementation-notes.md § "`wrappa replay`"
+/// @see docs/testing.md § "`wrappa replay`"
 @Suite struct ReplayCommandTests {
   static let triggers = GoldenEventsTests.golden.appending(path: "triggers.events.jsonl")
     .path(percentEncoded: false)

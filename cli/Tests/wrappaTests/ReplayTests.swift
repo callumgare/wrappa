@@ -35,7 +35,7 @@ import WrappaExtensionKit
 
 /// `wrappa replay`: a recorded `--reporter json` log drawn as a reporter would, or written
 /// as an asciicast recording of `pretty`'s drawing.
-/// @see docs/implementation-notes.md § "`wrappa replay`"
+/// @see docs/testing.md § "`wrappa replay`"
 @Suite struct ReplayTests {
   static let goldenCasts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .appending(path: "GoldenCasts", directoryHint: .isDirectory)

@@ -4,7 +4,7 @@ import Foundation
 /// Making, attaching and detaching the prefix's disk image: `HDIUtilImaging`, through
 /// `hdiutil`, or a stand-in for tests.
 ///
-/// docs/implementation-notes.md § "Testing Wine" - Disk images behind `DiskImaging`
+/// docs/testing.md § "Testing Wine" - Disk images behind `DiskImaging`
 public protocol DiskImaging: Sendable {
   /// Makes a compressed read-only image of a folder at `image` (APFS, case-insensitive,
   /// a 64 GB volume costing only what it holds), leaving the folder as it was.
@@ -33,7 +33,7 @@ extension DiskImaging {
 
 /// The real disk images, through `hdiutil` under wrappa's attach lock: held across the
 /// attach, again across the detach, and across making the image, which attaches one of
-/// its own while it copies (docs/implementation-notes.md § "Attaching disk images").
+/// its own while it copies (docs/internals/wine.md § "Disk images").
 public struct HDIUtilImaging: DiskImaging {
   /// The volume's name, as Finder would show it.
   public static let volumeName = "Wine prefix"

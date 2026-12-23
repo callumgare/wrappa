@@ -41,7 +41,7 @@ public protocol RunningWineProgram: AnyObject, Sendable {
 /// asynchronous, and at launch plainly
 /// (`PlainWineProgramRunner`).
 ///
-/// docs/implementation-notes.md § "Testing Wine" - `WineKit` runs nothing without being told how
+/// docs/internals/wine.md § "Running Wine" - `WineKit` runs nothing without being told how
 public protocol WineProgramRunner: Sendable {
   func start(_ launch: WineProgramLaunch) async throws -> any RunningWineProgram
 }

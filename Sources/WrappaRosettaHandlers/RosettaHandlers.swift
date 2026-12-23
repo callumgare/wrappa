@@ -2,7 +2,7 @@
 // registers at ./Handlers/: ROSETTA::REQUIRE, an adapter over RosettaKit
 // (docs/modules/rosetta.md). Served in-process by wrappa and its launcher; built as the
 // test-only program wrappa-rosetta-handler too, so tests ask it both ways
-// (docs/implementation-notes.md § "Testing core modules").
+// (docs/testing.md § "testcore and the modules' stand-ins").
 import Foundation
 import RosettaKit
 import WrappaExtensionKit
@@ -143,7 +143,7 @@ package struct Require: WrappaInstruction {
 
   /// A test's stand-in for the Mac's Rosetta, from `WRAPPA_TEST_ROSETTA` in what the work
   /// is given as its environment (the program's own, built as one): debug builds only
-  /// (docs/implementation-notes.md § "Testing core modules").
+  /// (docs/testing.md § "testcore and the modules' stand-ins").
   static func standIn(for step: any StepContext) -> RosettaInstaller? {
     #if DEBUG
       let environment =

@@ -159,7 +159,10 @@ public struct StoreLocation: Sendable, Hashable {
   /// read as written, `.` and `..` resolved by their text alone: `standardizedFileURL`
   /// drops a leading `/private` only from a path that exists, so a store's folder made
   /// before its lock's file would lose it and the file wouldn't, and the link from a
-  /// `/private/var/…` home would climb one folder short.
+  /// `/private/var/…` home would climb one folder short. Where a folder on either path is
+  /// itself a symlink (a home or `$TMPDIR` reached through a link), the `..`s climb the
+  /// link's own parent, not its target's, and the link points at the wrong file: taking
+  /// the lock then fails loudly, as the lock's file is checked by its device and inode.
   package static func relativePath(from folder: URL, to file: URL) -> String {
     let from = lexicalComponents(folder)
     let to = lexicalComponents(file)

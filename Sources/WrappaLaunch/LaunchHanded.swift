@@ -8,7 +8,7 @@ import WrappaExecutor
 /// and once the `RUN`'s own has ended (sealed), all that's left of its step, as nothing
 /// else of it is left by then
 /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs",
-/// docs/implementation-notes.md § "Programs a handler names").
+/// docs/internals/sandbox-and-processes.md § "Programs a handler names").
 final class LaunchHanded: HandingOwner {
   let step: Int
   private let processes: LaunchProcesses
@@ -60,7 +60,7 @@ final class LaunchHanded: HandingOwner {
   }
 
   /// A process of the step's, read once and checked to be the step's, so the process kept
-  /// is the one checked (docs/implementation-notes.md § "Programs a handler names").
+  /// is the one checked (docs/internals/sandbox-and-processes.md § "Programs a handler names").
   func member(_ pid: pid_t) -> ProcessRelations? {
     Handing.relations(of: pid) { isStepMember($0) }
   }

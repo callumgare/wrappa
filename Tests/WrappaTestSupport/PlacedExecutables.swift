@@ -5,7 +5,7 @@ import Synchronization
 // Built executables a test runs from a path of its own (the test handler as a case's
 // `bin/patcher`, the launcher in an app's `Contents/MacOS`), placed as hard links to a
 // copy of the build's file this test process made, and never deleted while the test
-// process runs (docs/implementation-notes.md § "Hard-linked executables in tests").
+// process runs (docs/testing.md § "Hard-linked executables").
 //
 // Why links: a program's first run from a new file waits while macOS checks it, a second
 // or more for the launcher and far longer under load; a link is the file already

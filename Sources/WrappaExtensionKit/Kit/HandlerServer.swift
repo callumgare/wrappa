@@ -13,7 +13,7 @@ package protocol HandlerPeer: Sendable {
 
 /// Answers requests from kit types: the one server both transports drive, so a type
 /// answers the same in a program as in-process:
-/// docs/implementation-notes.md § "Code instructions" - two transports, one protocol type
+/// docs/internals/handlers.md § "Two transports, one protocol" - two transports, one protocol type
 package struct HandlerServer: Sendable {
   /// The types served.
   let handlers: [any WrappaHandler.Type]

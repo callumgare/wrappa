@@ -148,7 +148,7 @@ struct PrefixPack: WrappaInstruction {
 
   /// How the prefix is imaged: `hdiutil`, or a folder for a test
   /// (`WRAPPA_TEST_WINE_IMAGES=folder`).
-  /// docs/implementation-notes.md § "Testing core modules"
+  /// docs/testing.md § "testcore and the modules' stand-ins"
   static func imaging(_ step: any StepContext) -> any DiskImaging {
     if WineTree.hook("WRAPPA_TEST_WINE_IMAGES", step) == "folder" { return FolderImaging() }
     return HDIUtilImaging()

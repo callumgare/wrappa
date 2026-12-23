@@ -3,7 +3,7 @@ import WrappaSyntax
 
 /// A `.wap` file bound: each node with what it is, the context it's in and its words read
 /// into its slots, with what binding found wrong. It's what `lint` checks and `plan` plans.
-/// See docs/implementation-notes.md § "The parser and the planner".
+/// See docs/architecture.md § "The parser and the planner".
 package struct BoundTree: Sendable {
   package var nodes: [BoundStatement]
   /// What binding found wrong, in the order found.

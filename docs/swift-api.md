@@ -250,6 +250,10 @@ let plan = try await wrappa.plan(request)
 The usual form is structured: it runs the build and returns when it ends,
 and cancelling the task that called it cancels the build.
 
+> **Not yet supported:** building from an app that runs in the App Sandbox.
+> A step's sandbox is made with `sandbox-exec`, which can't run inside
+> another sandbox.
+
 ```swift
 let app = try await wrappa.build(request) { event in
   switch event.kind {
@@ -1108,7 +1112,7 @@ brings `Rosetta`.
 The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it
-([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).
+([internals/launcher.md § "How it ships"](internals/launcher.md#how-it-ships)).
 
 **It needs macOS 15 or later**, and so does every app it builds, as each
 carries its launcher.

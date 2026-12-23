@@ -36,7 +36,7 @@ import WrappaTestSupport
     #expect(executor.cpuTime < .milliseconds(500), "spent \(executor.cpuTime) waiting")
   }
 
-  /// @see docs/implementation-notes.md § "A handler's socket" - a closed pool starts no
+  /// @see docs/internals/handlers.md § "A handler's socket" - a closed pool starts no
   /// more, and one started while it closed is ended at once
   @Test func closingThePoolWaitsForAProcessStillStarting() async throws {
     let (folder, script) = try Script.handler(

@@ -68,7 +68,7 @@ it fails again, it's reported, not ignored.
   `placeExecutable` (a hard link to the test process's copy) and its folder removed with
   `FixtureTree.remove`, never `FileManager.removeItem`: deleting a link while a process of
   the same file starts gets that process killed by syspolicyd
-  ([docs/implementation-notes.md § "Hard-linked executables in tests"](docs/implementation-notes.md#hard-linked-executables-in-tests)).
+  ([docs/testing.md § "Hard-linked executables"](docs/testing.md#hard-linked-executables)).
 - **Generated files are checked in**, each with a test that fails when it's stale
   (`Scripts/regenerate`'s header lists them). Run `Scripts/regenerate`, or the form a
   failing test names; it formats before rebuilding the launcher. Anything under the
@@ -114,9 +114,9 @@ that explains why it does what it does. A citation is one line,
 `docs/<path>.md § "<heading>"` (or `Sources/<Target>/<Target>.docc/<Article>.md §
 "<heading>"`), the heading verbatim, backticks included, optionally followed by
 `- <the claim>`; `CitationTests` fails one that doesn't resolve. Cite only a stated
-requirement: a test of something the docs don't claim needs no citation. An
-implementation note is cited only when it's agreed (never an idea or a leaning), and the
-spec instead wherever it covers the same thing. A block of tests on one requirement cites
+requirement: a test of something the docs don't claim needs no citation. Code may cite a
+contributor page (`docs/internals/`, `docs/testing.md`) for why it works as it does, never
+`docs/ideas.md`, and cites the spec instead wherever it covers the same thing. A block of tests on one requirement cites
 it once.
 
 ```swift

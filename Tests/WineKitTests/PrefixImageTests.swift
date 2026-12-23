@@ -209,7 +209,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
 
 /// The folder stand-in keeps writes in its shadow, as a real one does.
 ///
-/// @see docs/implementation-notes.md § "Testing Wine"
+/// @see docs/testing.md § "Testing Wine"
 @Suite struct FolderImagingTests {
   @Test func keepsWritesInTheShadowAcrossAttaches() throws {
     let root = try TemporaryFolder()

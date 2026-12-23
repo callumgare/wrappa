@@ -21,13 +21,13 @@ package struct LaunchSettings: Sendable {
   package var helloLimit: Duration = HandlerProcess.helloTimeLimit
   /// The launch's id, a new UUID for each launch.
   package var id = UUID().uuidString.lowercased()
-  /// The responsible-pid lookup (docs/implementation-notes.md § "The launcher's windows").
+  /// The responsible-pid lookup (docs/internals/launcher.md § "Windows and the Dock").
   package var responsible: ResponsibleProcess? = ResponsibleProcess.find()
   /// What keeps App Nap off while the launch runs.
   package var activities: any ActivityHolder = ProcessActivities()
   /// Where the windows on screen are read from, for the Dock to bring the launch's
   /// newest forward: the window server's list in an app, none headless
-  /// (docs/implementation-notes.md § "Running the launcher headless").
+  /// (docs/testing.md § "Running the launcher headless").
   package var windows: (any WindowSource)?
   /// The core modules' handlers the launcher has, which a plan's core handlers are served
   /// from (docs/extensions/executable-handlers.md § "In a launch").
@@ -297,7 +297,7 @@ package actor LaunchSession {
   /// The programs the launch started, and those of them that have exited and been reaped.
   /// A core module's programs count too: Wine's programs, say, whose own environment
   /// Wine overwrites, so their `WRAPPA_LAUNCH` can't be read
-  /// (docs/implementation-notes.md § "Finding a launch's processes").
+  /// (docs/internals/sandbox-and-processes.md § "Finding a launch's processes").
   func rootsAndExited() -> (roots: [pid_t], exited: Set<pid_t>) {
     let programs = coreRoots.flatMap(\.roots)
     let exited = coreRoots.reduce(into: Set<pid_t>()) { $0.formUnion($1.exited) }

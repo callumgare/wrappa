@@ -3,7 +3,7 @@ import Testing
 
 @_spi(Testing) @testable import WineKit
 
-/// @see docs/implementation-notes.md § "Testing Wine"
+/// @see docs/internals/wine.md § "Running Wine"
 @Suite struct WineSessionTests {
   @Test func twoValuesFromOneFolderShareTheState() throws {
     let root = try TemporaryFolder()

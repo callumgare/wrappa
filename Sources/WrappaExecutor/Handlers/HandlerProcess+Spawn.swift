@@ -6,7 +6,7 @@ extension HandlerProcess {
   /// Starts the program: a `socketpair` end at its descriptor 3 (`WRAPPA_PROTOCOL_FD=3`),
   /// standard input empty, its output and error to pipes, every other descriptor closed,
   /// signals at their defaults and none blocked, in a session of its own
-  /// (docs/implementation-notes.md § "A handler's socket").
+  /// (docs/internals/handlers.md § "A handler's socket").
   static func spawn(
     _ implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,

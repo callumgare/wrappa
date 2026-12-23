@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// A step's sandbox profile for `sandbox-exec`: deny by default, then what the step may
 /// reach (docs/isolation.md § "RUN's sandbox"; what a working profile needed is in
-/// docs/implementation-notes.md § "A step's sandbox profile").
+/// docs/internals/sandbox-and-processes.md § "A step's profile").
 package struct SandboxProfile: Sendable, Hashable {
   /// Folders the step may read, write and run from: the app's tree, its temporary folder.
   package var readWrite: [URL]

@@ -4,7 +4,7 @@ import WrappaExtensionKit
 /// What the planner asks an executable handler through: a `signature`, a `describe`, a
 /// `resolve` (docs/extensions/executable-handlers.md § "When it's asked"). Given by
 /// `Wrappa`, which runs the handler's processes, so the planner never depends on the
-/// executor (docs/implementation-notes.md § "The package's layers").
+/// executor (docs/internals/handlers.md § "Two transports, one protocol").
 ///
 /// It gives the handler's whole response; one with `error` throws, as do a handler that
 /// can't be run or fails, each a ``HandlerFailure`` naming its check.

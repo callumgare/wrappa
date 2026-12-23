@@ -719,7 +719,7 @@ import WrappaExtensionKit
 - **It's what wrappa's own instructions that do work are written with**:
   `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
   `TRIGGER` and `APP` use the same `StepContext`
-  ([implementation-notes.md § "Code instructions"](../implementation-notes.md#code-instructions)),
+  ([internals/handlers.md § "Two transports, one protocol"](../internals/handlers.md#two-transports-one-protocol)),
   and a third party's statements and calls may include any of them
   ([What it may call](#what-it-may-call)).
 - **Work that changes which calls are made** (a call whose arguments came

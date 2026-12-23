@@ -114,7 +114,7 @@ import WrappaTestSupport
     #expect(handler.standardError.contains("replay: done"))
   }
 
-  /// docs/implementation-notes.md § "What a test run leaves running" - a hanging replay
+  /// docs/testing.md § "What a test run leaves running" - a hanging replay
   /// whose parent is gone exits.
   @Test func aHangEndsOnceItsParentIsGone() async throws {
     let folder = try temporaryFolder("replay")

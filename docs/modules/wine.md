@@ -578,7 +578,7 @@ STOP wineserver
   running. A session counts as done once only system
   programs and the leftovers a caller of `WineKit` names (Steam's overlay
   and web helper) remain; the module names none
-  ([implementation-notes.md § "Shutting Wine down"](../implementation-notes.md#shutting-wine-down)).
+  ([internals/wine.md § "Shutting Wine down"](../internals/wine.md#shutting-wine-down)).
   Exactly:
   - **Wine's processes in the prefix** are the programs run from the
     app's own Wine (their executable, by its real path, in the app's

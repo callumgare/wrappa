@@ -5,7 +5,7 @@ import Foundation
 // code is given (docs/isolation.md § "Executable handlers' sandbox" - a core module's
 // handlers run inside wrappa, and wrappa's code holds them to their needs). Package
 // access, never the kit's public API:
-// docs/implementation-notes.md § "The package's layers".
+// docs/internals/handlers.md § "What a core module is given".
 
 /// What runs a core module's work's programs, in-process: in the step's sandbox at build,
 /// unsandboxed at launch, their output the step's.
@@ -84,7 +84,7 @@ package struct CoreProgramOptions: Sendable {
 /// What a core module's body is given while it's planned, beside a third party's
 /// `StepContext`: the whole request's context, its work's environment, and a way to carry
 /// values worked out then into its execute step's input
-/// (docs/implementation-notes.md § "Testing core modules" - a core module's plan body).
+/// (docs/internals/handlers.md § "What a core module is given" - a core module's plan body).
 package protocol CorePlanContext: StepContext {
   /// The request's `context`, as sent: `alive`, `platform`, `at` and the rest.
   var requestContext: JSONValue { get }

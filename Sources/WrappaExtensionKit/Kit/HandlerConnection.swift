@@ -2,7 +2,7 @@ import Foundation
 
 /// The handler's end of one conversation with wrappa, in lines: what the kit's `main`
 /// drives over descriptor 3, and what drives a server in-process, so both say the same
-/// (docs/implementation-notes.md § "Code instructions" - two transports, one protocol
+/// (docs/internals/handlers.md § "Two transports, one protocol" - two transports, one protocol
 /// type).
 ///
 /// Lines from wrappa are given to ``receive(_:)``: `hello` is answered at once; a request

@@ -2,7 +2,7 @@
 # The launcher's GUI checks: what only a login's window server shows (the error window,
 # the Dock bringing the program forward, quitting), which the tests,
 # run headless, can't see. See the M4 plan's D9 and "What can only be checked by hand",
-# and docs/implementation-notes.md § "The launcher's windows".
+# and docs/testing.md § "The launcher's GUI checks".
 #
 # It opens apps and moves the front from app to app, so it's run only in a login of its
 # own (a Screen Slots slot), never on anyone's own screen: it refuses without --in-slot.
@@ -222,7 +222,7 @@ check_exits() {
   manual+=("exits: the error window's Show Log shows the log in the Finder and leaves the alert up; its Quit closes it and the app")
 }
 
-# docs/implementation-notes.md § "The launcher's windows" - the responsible pid.
+# docs/internals/launcher.md § "Windows and the Dock" - the responsible pid.
 check_detached() {
   build_app detached || return
   print "\n== detached: the window of a detached process with an empty environment"

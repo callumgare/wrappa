@@ -182,7 +182,8 @@ the website. To keep it in one place:
   `docs/architecture.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/check-ids.md`, `docs/swift-api.md`, `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
-  `docs/implementation-notes.md` and this file are published on the site.
+  `docs/testing.md`, `docs/internals/*.md` and this file are published on the
+  site; `docs/ideas.md` isn't.
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A JSON
   Schema in a published folder (`docs/building/wrappa-events-1.schema.json`)
@@ -321,7 +322,7 @@ The home page's terminal plays a recording of a real build of
    the page shows the demo's own paths.
 3. `wrappa replay --cast` turns the events into an asciicast recording of
    what `--reporter pretty` draws, colours and links included
-   ([implementation-notes.md § "`wrappa replay`"](implementation-notes.md#wrappa-replay)).
+   ([testing.md § "`wrappa replay`"](testing.md#wrappa-replay)).
    It's `website/src/generated/demo-build.cast`, 64 columns wide, generated
    and git-ignored as the site's other generated files are.
 

@@ -44,8 +44,7 @@ jobs:
         run: command -v swiftlint || brew install swiftlint
       - name: Scripts/check --part ${{ matrix.part }}
         run: Scripts/check --part ${{ matrix.part }} --per-target
-  # Real disk images through hdiutil (docs/implementation-notes.md § "Attaching disk
-  # images"): opt-in, as a stuck attach wedges every later one on the Mac, so only on main
+  # Real disk images through hdiutil (docs/internals/wine.md § "Disk images"): opt-in, as a stuck attach wedges every later one on the Mac, so only on main
   # and for a release, on a fresh runner of its own.
   disk-images:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.disk-images

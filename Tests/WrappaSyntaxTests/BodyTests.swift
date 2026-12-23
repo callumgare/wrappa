@@ -178,7 +178,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/implementation-notes.md § "The parser and the planner" - recovery and a lossless tree
+/// @see docs/architecture.md § "The parser and the planner" - recovery and a lossless tree
 @Suite struct TreeTests {
   @Test func severalProblemsAreReportedInOrder() throws {
     let tree = parse("ADD \"a\nEND\nADD $x\nSTAGE s\n  ADD ${b\n")

@@ -15,7 +15,7 @@ import WrappaWine
   /// Catches a core module's `.wap` file or handlers changed without the Swift wrappa
   /// compiles them into written again, which would leave a plan naming one revision and
   /// the launcher serving another.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func theGeneratedSwiftIsCurrent() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-core-modules")
     let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
@@ -25,7 +25,7 @@ import WrappaWine
 
   /// A core module's `.wap` file is compiled in as its file has it, whatever a raw string
   /// would read in it (`\#n`, `\#(x)`, `"""#`): testcore's has each.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func theEmbeddedWapFileIsItsFileExactly() throws {
     let file = Repo.root.appending(path: "Tests/CoreModules/testcore/testcore.wap")
     var text = try String(contentsOf: file, encoding: .utf8)
@@ -37,7 +37,7 @@ import WrappaWine
   /// A generated file no module writes any more (a removed or renamed module's) is stale
   /// too: `--check` fails on it, and writing removes it. Run on a copy of what the script
   /// reads and writes.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func theCheckFailsOnAGeneratedFileNoModuleWrites() async throws {
     let copy = try temporaryFolder("core-modules-script")
     defer { FixtureTree.remove(copy) }

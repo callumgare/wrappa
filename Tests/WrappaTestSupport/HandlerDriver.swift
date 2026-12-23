@@ -3,7 +3,7 @@ import Foundation
 /// A handler program started as wrappa starts one, for tests to speak the protocol with
 /// directly: a `socketpair` end at descriptor 3 (`WRAPPA_PROTOCOL_FD=3`), standard input
 /// empty, standard output and error to files, every other descriptor closed and signals
-/// at their defaults (docs/implementation-notes.md § "A handler's socket"). Unsandboxed.
+/// at their defaults (docs/internals/handlers.md § "A handler's socket"). Unsandboxed.
 ///
 /// The handler fixtures' kit cases play an exchange through it
 /// (Tests/Fixtures/handlers/README.md); wrappa's own transport is tested through wrappa.

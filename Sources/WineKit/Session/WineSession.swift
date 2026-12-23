@@ -6,7 +6,7 @@ import Foundation
 /// another process reading the same folder, or the next launch after a crash, carries on
 /// or cleans up.
 ///
-/// docs/implementation-notes.md § "Testing Wine" - A Wine session's state is on disk
+/// docs/internals/wine.md § "Running Wine" - A Wine session's state is on disk
 public struct WineSession: Sendable {
   /// What's attached, placed and composed.
   public struct State: Codable, Sendable, Equatable {

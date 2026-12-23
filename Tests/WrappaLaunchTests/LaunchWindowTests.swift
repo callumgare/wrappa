@@ -133,7 +133,7 @@ struct WindowedLaunch {
   /// A program a core module's work started is the launch's, though its `WRAPPA_LAUNCH`
   /// can't be read (real Wine overwrites its programs' environment), so its window is the
   /// launch's.
-  /// @see docs/implementation-notes.md § "Finding a launch's processes"
+  /// @see docs/internals/sandbox-and-processes.md § "Finding a launch's processes"
   @Test(.timeLimit(.minutes(1)))
   func aWindowOfACoreModulesProgramIsTheLaunchs() async throws {
     let launch = try WindowedLaunch("/bin/sleep", ["30"])

@@ -325,6 +325,48 @@ The DocC article
 [*The build pipeline*](../Sources/Wrappa/Wrappa.docc/BuildPipeline.md) tells
 the same story from a caller's side.
 
+### The parser and the planner
+
+The parser and the planner turn a file's text into the plan in four passes
+(the spec is [execution-model.md](execution-model.md) and
+[wrapp/syntax.md](wrapp/syntax.md)):
+
+```text
+text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, generic nodes)
+                                     │  fmt works here
+                                     ▼
+                     bind: look up each keyword's signature,
+                     read each word as its slot's type, resolve names
+                                     │  lint works here
+                                     ▼
+                     typed tree (what each statement means)
+                                     │
+                     plan: work out what's known when planned,
+                     expand custom instructions, decide IFs, check contexts
+                                     ▼
+                ┌────────── the plan ──────────┐
+                ▼                              ▼
+     build steps (straight-line)      launch program (launch.json)
+     run by the builder               run by the launcher's interpreter
+```
+
+- **A syntax tree** is the file as a tree of [nodes](#node), each with its exact
+  text and position. *Lossless* means printing it gives back the file
+  byte for byte, comments and spacing included, which is what `fmt` and an
+  editor need.
+- **Binding** is where a keyword's signature is looked up and each [word](glossary.md#word) is
+  read as what its slot takes. Most errors a person makes are found here,
+  with a line and column.
+- **Planning is partial evaluation**: it runs the parts of the program it
+  can and writes out what's left. That's the formal name for what the spec
+  already does.
+- **A hand-written recursive-descent parser in Swift**, not a parser
+  generator: the grammar is small, and good error messages and recovery
+  (carrying on after a mistake to report the next) matter more than speed.
+  Highlighting is built on it too ([Highlighting](internals/language-tools.md#highlighting)).
+- **Nothing here needs a tool outside macOS**: a parser, a schema checker
+  and an interpreter, in Swift, compiled when wrappa is.
+
 ## A launch
 
 Each time someone opens the app, macOS runs its launcher, which runs the

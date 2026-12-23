@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"Executable handlers' sandbox\" - read each path it said it needs, once the rules above allow it",
-    "docs/implementation-notes.md § \"Code instructions\" - programs it starts run under sandbox-exec with the profile its needs make"
+    "docs/internals/handlers.md § \"Two transports, one protocol\" - programs it starts run under sandbox-exec with the profile its needs make"
   ],
   "about": "A core module's work that declared reading a path has the program it starts read it, in the step's sandbox.",
   "mac": {

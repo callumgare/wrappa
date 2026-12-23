@@ -53,7 +53,7 @@ extension RealWineTests {
   }
 
   /// A copy of the app given the debug-built launcher, as the `launch/` cases run it
-  /// (docs/implementation-notes.md § "Running the launcher headless").
+  /// (docs/testing.md § "Running the launcher headless").
   static func withDebugLauncher(_ app: URL, in work: URL) throws -> URL {
     let copy = work.appending(path: "run/Built.app", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(

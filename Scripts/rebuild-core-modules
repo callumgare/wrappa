@@ -5,7 +5,7 @@
 # folder of files its handlers carry ("embed": {"folder", "into", "type"}: each file's
 # path, mode and bytes, written as the Swift enum "type" into the file "into", in the
 # handlers' folder; the rosetta module's helper app). See
-# docs/implementation-notes.md § "Core modules: generated Swift".
+# docs/internals/handlers.md § "Core modules, compiled in".
 #
 #   Modules/<name>/          a core module wrappa ships: its CoreModule type is written to
 #                            Sources/Wrappa<Name>/<Name>.swift, a product of its own
@@ -179,7 +179,7 @@ generate() {
         print -r -- "  import $handler_module"
         print
         print -r -- "  /// $name: a core module only tests have, in debug builds"
-        print -r -- "  /// (docs/implementation-notes.md § \"Testing core modules\")."
+        print -r -- "  /// (docs/testing.md § \"testcore and the modules' stand-ins\")."
         print -r -- "  @_spi(Testing) public enum $type: CoreModule {"
         print -r -- "    public static let source = CoreModuleSource("
         print -r -- "      name: \"$name\", fileText: fileText, revision: \"$revision\","

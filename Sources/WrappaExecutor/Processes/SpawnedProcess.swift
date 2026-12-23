@@ -7,9 +7,9 @@ package enum OutputStream: String, Sendable {
 
 /// A program started in a session and process group of its own (`POSIX_SPAWN_SETSID`),
 /// which catches its ordinary children cheaply
-/// (docs/implementation-notes.md § "Risks the spec review found"), its output read a line
+/// (docs/internals/sandbox-and-processes.md § "Containing a step's processes"), its output read a line
 /// at a time through pipes, not files: a sandboxed program checks the file its output goes
-/// to (docs/implementation-notes.md § "A step's sandbox profile").
+/// to (docs/internals/sandbox-and-processes.md § "A step's profile").
 package final class SpawnedProcess: @unchecked Sendable {
   package let pid: pid_t
   private let lock = NSLock()

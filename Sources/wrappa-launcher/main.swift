@@ -20,7 +20,7 @@ import WrappaLauncherRevision
 //
 // The flags are wrappa's own (--headless and --record-ui for testing), and no app passes
 // them
-// (docs/implementation-notes.md § "Running the launcher headless"). Headless, the launch
+// (docs/testing.md § "Running the launcher headless"). Headless, the launch
 // runs on `dispatchMain()` with no window; otherwise the launcher is an `NSApplication`,
 // its windows `AppKitUI`'s, `--record-ui` recording what they were asked too.
 
@@ -39,13 +39,13 @@ func contentsFolder() -> URL? {
 }
 
 let arguments = CommandLine.arguments.dropFirst()
-// docs/implementation-notes.md § "The package's layers" - the launcher prints its
+// docs/internals/launcher.md § "How it ships" - the launcher prints its
 // revision for `--revision`.
 if arguments.first == "--revision" {
   print(LauncherRevision.value)
   exit(0)
 }
-// docs/implementation-notes.md § "When wrappa ends mid-build" - the build's watcher: no
+// docs/internals/sandbox-and-processes.md § "When wrappa ends mid-build" - the build's watcher: no
 // app, no window.
 if arguments.first == "--watch-build", arguments.count == 3 {
   let folders = BuildWatch.Folders(
@@ -62,7 +62,7 @@ for argument in arguments where argument.hasPrefix("--record-ui=") {
   recordUI = URL(fileURLWithPath: String(argument.dropFirst("--record-ui=".count)))
 }
 let headless = arguments.contains("--headless")
-// Before anything else: docs/implementation-notes.md § "Running the launcher headless".
+// Before anything else: docs/testing.md § "Running the launcher headless".
 if let recordUI { RecordingUI(file: recordUI).started() }
 
 guard let contents = contentsFolder() else {
@@ -78,17 +78,17 @@ var settings = LaunchSettings(
 settings.coreHandlers = CoreModuleTable.handlers
 #if DEBUG
   // A test's quit, shortened:
-  // docs/implementation-notes.md § "Running the launcher headless".
+  // docs/testing.md § "Running the launcher headless".
   if let grace = environment["WRAPPA_TEST_QUIT_GRACE"].flatMap(Double.init) {
     settings.quitGrace = grace
   }
   // A test's time for a handler to answer `hello`:
-  // docs/implementation-notes.md § "Running the launcher headless".
+  // docs/testing.md § "Running the launcher headless".
   if let hello = environment["WRAPPA_TEST_HELLO_LIMIT"].flatMap(Double.init) {
     settings.helloLimit = .seconds(hello)
   }
   // A test's download cache, in place of the Mac's shared one:
-  // docs/implementation-notes.md § "Running the launcher headless".
+  // docs/testing.md § "Running the launcher headless".
   if let shared = environment["WRAPPA_TEST_SHARED_DOWNLOADS"], shared.hasPrefix("/") {
     settings.roots.sharedDownloads = URL(fileURLWithPath: shared, isDirectory: true)
   }

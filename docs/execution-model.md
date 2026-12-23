@@ -28,8 +28,7 @@ build wins.
 - **Launch logic is second.** A [`LAUNCH`](wrapp/instructions.md#launch)
   covers the common cases, and some more complex ones, but past a point the
   right answer is a script the app launches, and the language doesn't
-  stretch to avoid it. There's no embedded scripting language
-  ([implementation-notes.md](implementation-notes.md) keeps the idea).
+  stretch to avoid it. There's no embedded scripting language.
 
 ## The phases
 

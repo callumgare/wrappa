@@ -35,7 +35,7 @@ import WrappaTestSupport
   /// A module's revision changes with anything its handlers are compiled from: every
   /// target in this package its handler target depends on, directly or not, is among the
   /// folders `revision-sources` names, so the list can't fall behind Package.swift.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func aCoreModulesRevisionCoversWhatItsHandlersAreCompiledFrom() async throws {
     let package = try await DescribedPackage.root.value
     let manifests = try Self.manifests()
@@ -75,7 +75,7 @@ import WrappaTestSupport
 
   /// A module wrappa ships has its handlers in a target named for it,
   /// `Wrappa<Name>Handlers`, under `Sources/`.
-  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  /// @see docs/internals/handlers.md § "Core modules, compiled in"
   @Test func aShippedModulesHandlersAreItsNamedTarget() throws {
     let shipped = try Self.manifests().filter { $0.folder.hasPrefix("Modules/") }
     #expect(shipped.contains { $0.name == "wine" })

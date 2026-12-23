@@ -75,7 +75,7 @@ custom_rules:
   # A test makes its files in its test process's own folder, so a later test process can
   # stop what one that died left running. A folder every run shares (a cache) says why
   # where it's made.
-  # docs/implementation-notes.md § "What a test run leaves running"
+  # docs/testing.md § "What a test run leaves running"
   tests_use_their_runs_folder:
     name: "Tests use their run's folder"
     regex: '\bFileManager\.default\.temporaryDirectory\b|\bNSTemporaryDirectory\s*\('

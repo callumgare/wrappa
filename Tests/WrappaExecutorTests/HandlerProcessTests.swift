@@ -80,7 +80,7 @@ import WrappaTestSupport
     #expect(Self.marks(in: folder).isEmpty)
   }
 
-  /// @see docs/implementation-notes.md § "A handler's socket" - the handler's exit ends
+  /// @see docs/internals/handlers.md § "A handler's socket" - the handler's exit ends
   /// it, not end-of-file
   @Test func endsAtItsExitWhileAGrandchildHoldsDescriptor3() async throws {
     let (folder, script) = try Self.handler(
@@ -105,7 +105,7 @@ import WrappaTestSupport
     #expect(status == .exited(0))
   }
 
-  /// @see docs/implementation-notes.md § "A handler's socket" - spawned with
+  /// @see docs/internals/handlers.md § "A handler's socket" - spawned with
   /// `POSIX_SPAWN_SETSIGDEF`, a handler writing after wrappa has closed gets `SIGPIPE`
   @Test func aHandlerWritingAfterWrappaClosedGetsSIGPIPE() async throws {
     let (folder, script) = try Self.handler(

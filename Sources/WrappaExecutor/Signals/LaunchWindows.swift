@@ -4,7 +4,7 @@ import Foundation
 
 /// One window on screen, as the window server lists it: its owner, its layer and its
 /// number. No permission is needed to read these (Screen Recording only adds titles):
-/// docs/implementation-notes.md § "The launcher's windows".
+/// docs/internals/launcher.md § "Windows and the Dock".
 package struct ScreenWindow: Sendable, Equatable {
   package var owner: pid_t
   /// 0 for an ordinary window; menus, the Dock and panels above are on others.
