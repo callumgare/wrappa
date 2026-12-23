@@ -122,7 +122,6 @@ export default defineConfig({
                       items: ['wrapp/instructions', { autogenerate: { directory: 'wrapp/instructions' } }],
                     },
                     'wrapp/paths',
-                    'wrapp/input',
                     'wrapp/blocks-and-scope',
                     'wrapp/value-expressions',
                     'wrapp/types',

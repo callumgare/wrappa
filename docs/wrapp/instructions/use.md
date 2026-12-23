@@ -62,19 +62,19 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `USE` inside an `IF`, a loop or a `TRY`. |
-| `unknown-module` | A bare name that isn't a core module this wrappa has. |
-| `file-missing` | The module's file isn't there. |
-| `not-a-file` | The path is a folder. |
-| `path-not-allowed` | A file the build may not read, with no `--checksum` and outside every input's path. |
-| `checksum-mismatch` | The file doesn't match its `--checksum`. |
-| `module-name-needed` | No `AS`, and the file's name makes no module name (`app.wap`). |
-| `module-cycle` | A module that imports itself, directly or through others. |
-| `module-values-differ` | Two `USE`s of one module giving it different values. |
-| `unknown-option`, `missing-option` | A param the module doesn't declare, or one with no default left out. |
-| `input-in-module` | The module declares an `INPUT`. |
-| `not-a-wap-file` | A warning: the file's name doesn't end in `.wap`. |
-| `module-under-two-names` | A warning: one module imported under two names. |
-| `module-top-level-step` | A warning: the module has a step at its top level, which never runs. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `USE` inside an `IF`, a loop or a `TRY`. |
+| [`unknown-module`](../../check-ids.md#unknown-module) | A bare name that isn't a core module this wrappa has. |
+| [`file-missing`](../../check-ids.md#file-missing) | The module's file isn't there. |
+| [`not-a-file`](../../check-ids.md#not-a-file) | The path is a folder. |
+| [`path-not-allowed`](../../check-ids.md#path-not-allowed) | A file the build may not read, with no `--checksum` and outside every input's path. |
+| [`checksum-mismatch`](../../check-ids.md#checksum-mismatch) | The file doesn't match its `--checksum`. |
+| [`module-name-needed`](../../check-ids.md#module-name-needed) | No `AS`, and the file's name makes no module name (`app.wap`). |
+| [`module-cycle`](../../check-ids.md#module-cycle) | A module that imports itself, directly or through others. |
+| [`module-values-differ`](../../check-ids.md#module-values-differ) | Two `USE`s of one module giving it different values. |
+| [`unknown-option`](../../check-ids.md#unknown-option), [`missing-option`](../../check-ids.md#missing-option) | A param the module doesn't declare, or one with no default left out. |
+| [`input-in-module`](../../check-ids.md#input-in-module) | The module declares an `INPUT`. |
+| [`not-a-wap-file`](../../check-ids.md#not-a-wap-file) | A warning: the file's name doesn't end in `.wap`. |
+| [`module-under-two-names`](../../check-ids.md#module-under-two-names) | A warning: one module imported under two names. |
+| [`module-top-level-step`](../../check-ids.md#module-top-level-step) | A warning: the module has a step at its top level, which never runs. |
 
 </details>

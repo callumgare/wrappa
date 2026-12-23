@@ -140,7 +140,7 @@ private func echoed(_ command: String?) -> String? {
   }
 
   /// A default is written where its declaration is: a record's paths in that file's folder.
-  /// @see docs/wrapp/input.md § "Declaring one" - a relative host-relative-path default
+  /// @see docs/wrapp/instructions/input.md § "Declaring one" - a relative host-relative-path default
   /// is in the `.wap` file's folder
   @Test func aDefaultsRecordHasItsPathsInFull() async throws {
     let flow = try FlowCase(

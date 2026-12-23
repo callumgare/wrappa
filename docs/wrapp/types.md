@@ -98,7 +98,7 @@ is the line that writes it:
   module's kind left out is in the module's folder, one given in the
   giver's).
 - **An input given by whoever runs the build** is from the current
-  directory ([input.md § "Its value"](input.md#its-value)), and **a
+  directory ([INPUT § "Its value"](instructions/input.md#its-value)), and **a
   watcher's data** is what it found, never resolved.
 - **Through what holds it**: a list's items, a map's values, and a
   record's fields, by each field's kind, a `REGISTER KIND`'s too
@@ -304,7 +304,7 @@ A `STATE` or `CONST` needn't say its kind:
   has no text of its own.
 - **A word with no `${…}`, given to a slot whose kind isn't text, is read as
   JSON**, as `--input` reads its value
-  ([input.md § "Its value"](input.md#its-value)), and is an error if it
+  ([INPUT § "Its value"](instructions/input.md#its-value)), and is an error if it
   doesn't parse as the slot's kind. `--port=8123` gives the number 8123 to a
   `--kind=number` slot, and `TRIGGER progress --done=3` a number to
   `FIELD done --kind=number`. Given to a text slot, or one of text with a

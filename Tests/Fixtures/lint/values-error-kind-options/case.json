@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/types.md § \"Kinds\"",
     "docs/wrapp/types.md § \"A value in a word\"",
-    "docs/wrapp/input.md § \"Declaring one\"",
+    "docs/wrapp/instructions/input.md § \"Declaring one\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A kind's options check its values: --one-of, --min and --max (a number's, a list's length), --pattern, --of, integer, and a default that doesn't parse as JSON of a non-text kind.",

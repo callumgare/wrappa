@@ -116,7 +116,7 @@ Declare the flag with `STATE`, as the example above does
 
 ## Where to go next
 
-- [Inputs](../../wrapp/input.md): declaring and giving one, and its kinds.
+- [Inputs](../../wrapp/instructions/input.md): declaring and giving one, and its kinds.
 - [Value expressions](../../wrapp/value-expressions.md): every namespace and
   operator.
 - [States and signals](../../wrapp/states-and-signals.md#states): states in

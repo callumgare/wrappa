@@ -59,7 +59,7 @@ public struct BuildRequest: Sendable {
     destination = nil
   }
 
-  /// An input's value (docs/wrapp/input.md).
+  /// An input's value (docs/wrapp/instructions/input.md).
   public enum InputValue: Sendable, Hashable, ExpressibleByStringLiteral {
     /// Text, read by the input's kind exactly as `--input` reads it: a relative
     /// `host-relative-path` is from the process's current directory.

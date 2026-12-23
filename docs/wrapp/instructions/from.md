@@ -68,7 +68,8 @@ END
 - **`<stage or path>` is what `STAGE … FROM` takes**, by the same rules
   ([STAGE](stage.md)): a stage of the file or a module's
   (`FROM wine::macfixes-11.23-build4`), or a folder on the Mac, which must
-  be allowed. A value may give a path, never a stage's name.
+  be allowed and there: a path with no folder fails the plan. A value may
+  give a path, never a stage's name.
 - **The stage runs where `FROM` is reached**, in the default build, and
   sees the top level as it stands there, as a stage a top-level step needs
   does at that step. A stage reading a top-level declaration below `FROM`
@@ -115,12 +116,13 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `FROM` in a stage, a block or any context but the top level. |
-| `from-twice` | The top level has a second `FROM`. |
-| `from-below-step` | A `FROM` below the top level's first step. |
-| `read-only-through-from` | A top-level statement that takes effect with a target uses a name only `FROM` gives. |
-| `overridden-by-from` | A warning: a top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces. |
-| `module-top-level-step` | A warning: a `FROM` in a module's top level, skipped where the module is used. |
-| `path-not-allowed` | `FROM` a folder the build may not read. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `FROM` in a stage, a block or any context but the top level. |
+| [`from-twice`](../../check-ids.md#from-twice) | The top level has a second `FROM`. |
+| [`from-below-step`](../../check-ids.md#from-below-step) | A `FROM` below the top level's first step. |
+| [`read-only-through-from`](../../check-ids.md#read-only-through-from) | A top-level statement that takes effect with a target uses a name only `FROM` gives. |
+| [`overridden-by-from`](../../check-ids.md#overridden-by-from) | A warning: a top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces. |
+| [`module-top-level-step`](../../check-ids.md#module-top-level-step) | A warning: a `FROM` in a module's top level, skipped where the module is used. |
+| [`path-not-allowed`](../../check-ids.md#path-not-allowed) | `FROM` a folder the build may not read. |
+| [`file-missing`](../../check-ids.md#file-missing) | `FROM` a path with no folder there. |
 
 </details>

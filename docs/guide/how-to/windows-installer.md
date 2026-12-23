@@ -44,7 +44,7 @@ Windows path that holds a space in `'…'`.
 ## Install from a disc
 
 If the installer is on a disc, copy the disc to your Mac first, and give
-the build that copy as an [input](../../wrapp/input.md). Declare one
+the build that copy as an [input](../../wrapp/instructions/input.md). Declare one
 `INPUT` for each disc. A build never asks for a disc while it runs.
 
 If you copied the disc to a folder, lend it to the installer as drive

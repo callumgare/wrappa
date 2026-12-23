@@ -61,8 +61,11 @@ APP --executable=MacOS/my-launcher \
     outside the app is read only if it's allowed, as an `ADD`'s source is:
     an allowed path, inside an input's path, or pinned by `--icon-checksum`
     ([isolation.md](../../isolation.md#paths-outside-the-app)). It's checked
-    when planned, as a step's path is: one that isn't allowed fails the
-    plan at the `APP`.
+    when planned, as a step's path is: one that isn't allowed, or isn't
+    there, fails the plan at the `APP` (`path-not-allowed`, `file-missing`).
+  - **One in the app is checked only when it's built**: an icon the build
+    doesn't find there fails the build (`file-missing`), so `lint` can't
+    report it. Neither checks that the file's name ends in `.icns`.
   - **Why `Resources/`**: it's a limit of macOS, not a choice. The
     system looks for a bundle's icon only in its `Resources/` folder
     ([Apple's Information Property List Key Reference, `CFBundleIconFile`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html)).
@@ -177,14 +180,15 @@ APP --executable=MacOS/my-launcher \
 
 | Check id | When |
 | --- | --- |
-| `no-app-id` | The app has no id: neither the caller's nor `--default-id`. |
-| `reserved-app-id` | The app's id is `wrappa`, the caller's or `--default-id`. |
-| `path-not-allowed` | An icon outside the app isn't allowed. |
-| `app-store-needs-executable` | `--store` is given on an `APP` with no `--executable`. |
-| `app-store-session` | `--store` names a session store. |
-| `undeclared-name` | `--store` names no store declared above. |
-| `launch-and-executable` | A target reaches a `LAUNCH` and has an `APP --executable`. |
-| `no-launch` | A target reaches no `LAUNCH` and has no `APP --executable`. |
-| `overridden-by-from` | A warning: a top-level `APP` value above `FROM` that the stage's `APP` replaces. |
+| [`no-app-id`](../../check-ids.md#no-app-id) | The app has no id: neither the caller's nor `--default-id`. |
+| [`reserved-app-id`](../../check-ids.md#reserved-app-id) | The app's id is `wrappa`, the caller's or `--default-id`. |
+| [`path-not-allowed`](../../check-ids.md#path-not-allowed) | An icon outside the app isn't allowed. |
+| [`file-missing`](../../check-ids.md#file-missing) | The icon isn't there: one outside the app when planned, one in it when built. |
+| [`app-store-needs-executable`](../../check-ids.md#app-store-needs-executable) | `--store` is given on an `APP` with no `--executable`. |
+| [`app-store-session`](../../check-ids.md#app-store-session) | `--store` names a session store. |
+| [`undeclared-name`](../../check-ids.md#undeclared-name) | `--store` names no store declared above. |
+| [`launch-and-executable`](../../check-ids.md#launch-and-executable) | A target reaches a `LAUNCH` and has an `APP --executable`. |
+| [`no-launch`](../../check-ids.md#no-launch) | A target reaches no `LAUNCH` and has no `APP --executable`. |
+| [`overridden-by-from`](../../check-ids.md#overridden-by-from) | A warning: a top-level `APP` value above `FROM` that the stage's `APP` replaces. |
 
 </details>

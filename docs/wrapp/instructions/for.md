@@ -33,8 +33,8 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-kind` | `<list>` isn't a list. |
-| `declared-twice` | Its name is one an outer `CONST` already has. |
-| `wrong-context` | Its body declares something. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | `<list>` isn't a list. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | Its name is one an outer `CONST` already has. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | Its body declares something. |
 
 </details>

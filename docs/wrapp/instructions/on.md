@@ -62,6 +62,9 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   except another `ON`.
 - It only listens: it never arms its signal.
 
+> **Not yet supported:** a process named by a pattern (a glob or regex), as
+> well as by `--named`'s exact name.
+
 <details>
 <summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
 
@@ -71,54 +74,30 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   ([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)).
 - **An `ON` with its watcher written in place** is an unnamed signal with
   no parameters, armed from its statement. Its data can't be read.
-- **Its signal, state or watcher is written by its name**, bare, as any
-  handle is; a value is read with `${…}` ([syntax.md](../syntax.md)). A
-  `PARAM` of a handle's kind is written by its name too:
+- **`ON` is always followed by a keyword naming its watchable**, so the
+  forms never overlap. Its signal, state or watcher is written by its name,
+  bare, as any handle is; a value is read with `${…}` ([syntax.md](../syntax.md)).
+  A `PARAM` of a handle's kind is written by its name too:
   `ON PROCESS installer --end` ([PARAM](param.md)).
-- **In a build, in a stage or at the top level, its body may only hold
-  [`TRIGGER`](trigger.md)s, and `IF`s around them**, except for
-  [`ON BUILD END`](#on-build-end)'s, as nothing a step reads
-  may depend on when a trigger comes
-  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
-  It listens from its statement to the end of its stage, in the
-  [run order](../../glossary.md#run-order), and hears whatever happens in that
-  time, in any stage. At the top level, with a target given, it listens from
-  its statement to the end of the whole build. This is how a build reports its progress, and how a
-  `.wap` file publishes a state it wants followed:
-
-  ```wrapp
-  SIGNAL progress
-    ON MANUAL TRIGGER
-    FIELD percent --kind=number
-  END
-
-  STAGE game
-    ON STATE CHANGE copied
-      TRIGGER progress --percent=${state.copied}
-    END
-    …
-  END
-  ```
-
+- **A process** is a process's name: a signal's parameter of kind `process`,
+  or one started with `AS` (`ON PROCESS wineserver --end`)
+  ([states-and-signals.md § "Watching a process"](../states-and-signals.md#watching-a-process)).
+  **`--named="<name>"`** in its place is any process on the Mac with exactly
+  that name (`ON PROCESS --named="Steam" --start`).
+- **A process's output is a file**, watched with `LOG`:
+  `ON LOG "${param.installer.output}" MATCHES "…"`.
+- **Where it's written decides what its body may hold**: in a build, only
+  [`TRIGGER`](trigger.md)s and `IF`s around them, except
+  [`ON BUILD END`](#on-build-end)'s; in a `LAUNCH` block, anything the
+  launch may run except an `ON`, its body running beside the launch's
+  steps. When each listens, and when a build's `ON STATE CHANGE` and
+  `ON CONDITION` run their bodies, are
+  [states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)'s.
 - **An `ON STATE CHANGE`'s body is handed no data**: it reads the state as
   `${state.<name>}`, its value where the body is reached, not the one
-  before. In a build, its body runs at the `SET`, before the next statement, so it
-  reads the value that `SET` gave.
-- **In a build, an `ON CONDITION` triggers at the `SET` that makes its
-  condition true**, before the next statement, as an `ON STATE CHANGE` does at
-  its `SET`. Both follow the run order, so what their bodies trigger is
-  replayed from a restored layer
-  ([execution-model.md § "What a restored layer replays"](../../execution-model.md#what-a-restored-layer-replays)).
+  before.
 - **Its body never holds an `ON`**, in a build or a launch
   ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
-- **In a `LAUNCH` block, its body may hold anything the launch may run** except an `ON`,
-  and it listens until the launch ends. Its body runs beside the launch's
-  steps, a `SET` in it taking effect at once, and a step that fails in it
-  fails the launch unless it's in a `TRY`
-  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
-  An `ON` whose body sets the state it
-  listens to is allowed, and loops if written to: an `ON` hears its own
-  body's changes.
 - **In a [`SIGNAL`](signal.md) block, `ON <watcher>` is one line**, with no body
   and no `END`: it names the signal's watcher.
 - **A named signal's data** is read in it as `${signal.<name>.<field>}`, if
@@ -129,9 +108,13 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   condition holds, a condition as [`IF`](if.md) takes one. An option's value is
   a word, so its condition is written in `${…}`:
   `--when=${state.phase != "done"}`.
-  **`--latest`** keeps at most one trigger waiting for it, the newest.
+- **Triggers queue**: each is handled by every `ON` listening to it before
+  the next. **`--latest`** keeps at most one trigger waiting for it, the
+  newest, for a watcher that triggers faster than its `ON` keeps up.
 - **For one trigger, `ON`s run in the order they're written**, each finishing
-  before the next.
+  before the next starts. So at launch an `ON` that sets states another
+  reads comes first, and `lint` warns when one that reads a state is
+  written above the one that sets it, for the same signal.
 - **`ON BUILD END` isn't a trigger**, but steps run at the end of the
   build ([below](#on-build-end)).
 
@@ -222,9 +205,9 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
-| `signal-data-outside-on` | A trigger's data is read outside an `ON` listening to that signal. |
-| `top-level-watcher-reads-tree` | A top-level `ON` with its watcher written in place reads the tree. |
-| `wrong-kind` | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
+| [`signal-data-outside-on`](../../check-ids.md#signal-data-outside-on) | A trigger's data is read outside an `ON` listening to that signal. |
+| [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level `ON` with its watcher written in place reads the tree. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
 
 </details>

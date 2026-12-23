@@ -46,9 +46,9 @@ import WrappaTestSupport
   }
 
   /// docs/wrapp/blocks-and-scope.md § "Plain blocks" - what's declared in a plain
-  /// block belongs to the stage, or top level, around it; docs/wrapp/input.md
-  /// § "Declaring one" - an input declared in a REGISTER block is given by whoever runs
-  /// the build.
+  /// block belongs to the stage, or top level, around it.
+  /// docs/wrapp/instructions/input.md § "Declaring one" - an input declared in a
+  /// REGISTER block is given by whoever runs the build.
   @Test func findsInputsDeclaredInPlainBlocksAndRegisterBlocks() async throws {
     let (wrappa, request, folder) = try building(
       """

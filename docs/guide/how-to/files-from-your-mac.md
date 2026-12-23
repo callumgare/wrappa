@@ -33,7 +33,7 @@ wrappa build app.wap --out "DOS Game.app" --input game="$HOME/Games/my-game"
 ```
 
 The input allows the build to read that path and everything beneath it
-([What it allows](../../wrapp/input.md#what-it-allows)). Every input is
+([What it allows](../../wrapp/instructions/input.md#what-it-allows)). Every input is
 given before the build starts, and wrappa never asks for one as it runs.
 
 If you leave the input out, `wrappa plan` says where it's needed:
@@ -127,7 +127,7 @@ rebuilds from that `ADD` on.
 
 ## See also
 
-- [Inputs](../../wrapp/input.md): every kind of input, defaults and lists
+- [Inputs](../../wrapp/instructions/input.md): every kind of input, defaults and lists
 - [Isolation](../../isolation.md): what a build and an app can reach, and
   why
 - [`wrappa build`](../../cli.md#wrappa-build): `--input`, `--allow-path`

@@ -110,7 +110,7 @@ wrappa build app.wap --out PuTTY.app --allow-path icon.icns
 ## A DOS game you own, in DOSBox Staging
 
 A DOS game from your own copy, run by DOSBox Staging. Your game folder is
-an [input](../wrapp/input.md), `game/` beside the `.wap` file unless you
+an [input](../wrapp/instructions/input.md), `game/` beside the `.wap` file unless you
 give another. The build makes DOSBox Staging's settings with
 [`EDIT --ini`](../wrapp/instructions/edit.md). At launch, a store is
 mounted over the game's drive, so what the game writes, such as its saved

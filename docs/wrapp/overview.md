@@ -15,7 +15,7 @@ language:
 | [paths.md](paths.md) | Paths: in the app or on the Mac, paths with a scheme and where one can be written, wrappa's own schemes (`stage://`, `http`, `https`) and those core modules add |
 | [instructions.md](instructions.md) | Every instruction, from `ADD` to `WHILE` |
 | [types.md](types.md) | Values (JSON), their kinds, the schema language `--kind=` writes, and `REGISTER KIND` |
-| [input.md](input.md) | Inputs: values a build is given from outside |
+| [INPUT](instructions/input.md) | Inputs: values a build is given from outside |
 | [blocks-and-scope.md](blocks-and-scope.md) | Contexts (what each kind of body holds); scope blocks (`STAGE`, `REGISTER`, `SIGNAL`) and plain blocks (`IF`, `FOR`, `LAUNCH`, `LAYER-HINT`, `ON` and the rest); the two types of scope, inherited scope (passed on through `FROM`) and lexical (`PARAM`); the top level, with and without a tree |
 | [stores.md](stores.md) | Stores and locks: data kept outside the app |
 | [states-and-signals.md](states-and-signals.md) | States (values that can change) and what can read them; following a build; signals, their parameters, arming them, `ON`, `TRIGGER`, and watching a process |

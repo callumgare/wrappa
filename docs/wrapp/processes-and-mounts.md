@@ -122,7 +122,8 @@ progress:
   ends the step as one found before would: `--fail-when`'s fails it, and
   `--done-when`'s lets it succeed, whatever its exit status.
 - **Each arms its signal as `--ready-when` does**: one with parameters is
-  armed with the process, and one without is armed already
+  armed with the process, and one without is armed already, so its next
+  trigger is waited for
   ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
 - **`STALLED <path> --for=<duration>`** is a watcher that triggers when the
   folder's size hasn't changed for that long, a

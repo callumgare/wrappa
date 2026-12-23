@@ -7,7 +7,8 @@ They are also a way to run a command (`COMMAND-RUNNER`), a kind of mount
 (`MOUNT-TYPE`), a module's command-line tool (`TOOL`), and a kind of thing
 `ON` can watch (`WATCHABLE`). The handler is the block's body or, on one
 line, a program at `<path>`. It has inherited scope
-([extensions/extension-points.md](../../extensions/extension-points.md)).
+([extensions/extension-points.md](../../extensions/extension-points.md)), and
+a `REGISTER` is never inside an `IF`, a loop or a `TRY`.
 [`REGISTER KIND`](#register-kind) registers no handler: it declares a kind.
 
 ```text
@@ -102,23 +103,14 @@ ADD-GAME --checksum=sha256:5320… \
   ([extensions/extension-protocol.md](../../extensions/extension-protocol.md#signatures)).
 - **Its `PARAM`s are its parameters**, first in its body, each given as an
   argument or an option, or falling back to its default ([PARAM](param.md)).
-- **What else its body declares has inherited scope, as anywhere**: it's
-  declared in the stage using the instruction, where it's used, so using one
-  that declares a `CONST` twice in a stage is an error
-  ([In a `REGISTER` block](../blocks-and-scope.md#in-a-register-block)). A
-  handle it returns is the exception: its name in the body is the body's
-  own ([RETURN](return.md)).
-- **It reads the names declared where it's defined, not where it's used**:
-  its `PARAM`s, what its body declares above, and what its stage has above
-  it, or, for one defined at the top level, the top level as a stage sees it. A value of the stage
-  using it reaches it only as a parameter, never by sharing a name.
-- **A state it reads has its value where the instruction is used**, in the
-  run order: the name is found where it's defined, and a state has one
-  value along the run order
-  ([In a `REGISTER` block](../blocks-and-scope.md#in-a-register-block)).
-- **It can be defined anywhere, and has inherited scope**: it can be used below
-  it in its stage and in every stage built `FROM` that one, or, at the top
-  level, by every stage. One defined in another's body is declared in the
+- **Its body's names follow [In a `REGISTER` block](../blocks-and-scope.md#in-a-register-block)**:
+  what it declares is declared in the stage using it, except a handle it
+  returns ([RETURN](return.md)), and what it reads is found where it's
+  defined, a state's value as it stands where it's used.
+- **It can be defined at the top level, in a stage or in another
+  `REGISTER`'s block**, but never inside an `IF`, a loop or a `TRY`.
+- **It has inherited scope**: it can be used below it in its stage and in
+  every stage built `FROM` that one, or, at the top level, by every stage. One defined in another's body is declared in the
   stage using that body. Its name is declared once in what a stage has
   ([extensions/extension-points.md § "Which one is used"](../../extensions/extension-points.md#which-one-is-used))
   ([Inherited scope](../blocks-and-scope.md#inherited-scope)). A module's is used with
@@ -133,11 +125,12 @@ ADD-GAME --checksum=sha256:5320… \
 
 | Check id | When |
 | --- | --- |
-| `reserved-name` | Its name is `PARAM`, `RETURN` or a closing word. |
-| `declared-twice` | Its name is one the stage has already. |
-| `bad-name` | Its name breaks the rule for an instruction's name. |
-| `name-of-another-context` | A warning: it's named like an instruction of a context it isn't used in. |
-| `recursive-instruction` | Its body uses itself, directly or through others. |
+| [`reserved-name`](../../check-ids.md#reserved-name) | Its name is `PARAM`, `RETURN` or a closing word. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | Its name is one the stage has already. |
+| [`bad-name`](../../check-ids.md#bad-name) | Its name breaks the rule for an instruction's name. |
+| [`name-of-another-context`](../../check-ids.md#name-of-another-context) | A warning: it's named like an instruction of a context it isn't used in. |
+| [`recursive-instruction`](../../check-ids.md#recursive-instruction) | Its body uses itself, directly or through others. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `REGISTER` inside an `IF`, a loop or a `TRY`, or in a `LAUNCH` block's or an `ON`'s body. |
 
 </details>
 
@@ -177,10 +170,10 @@ A value of it is an object with those fields, each of its own kind.
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | Anything but a `FIELD` in its body. |
-| `wrong-kind` | A `FIELD` of a handle's kind, or a `--default` not of its field's kind. |
-| `unknown-kind` | A `FIELD`'s `--kind` naming no kind. |
-| `bad-name` | A name that breaks the rule for names. |
-| `declared-twice` | A kind already declared where it can be named. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | Anything but a `FIELD` in its body. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `FIELD` of a handle's kind, or a `--default` not of its field's kind. |
+| [`unknown-kind`](../../check-ids.md#unknown-kind) | A `FIELD`'s `--kind` naming no kind. |
+| [`bad-name`](../../check-ids.md#bad-name) | A name that breaks the rule for names. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | A kind already declared where it can be named. |
 
 </details>

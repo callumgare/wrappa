@@ -208,10 +208,10 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
 
 | Check id | When |
 | --- | --- |
-| `two-editors` | Options of two editors are given (`--ini` and `--plist`). |
-| `unknown-option` | An option no editor in the stage takes. |
-| `create-with-glob` | `--create` is given with an `--ini` glob, so there's no one file to make. |
-| `launch-writes-app` | In a launch, the target is a path in the app. |
-| `launch-edit-outside-stores` | In a launch, the target is an absolute path on the Mac, or a `store://` path whose `..` leaves its store. |
+| [`two-editors`](../../check-ids.md#two-editors) | Options of two editors are given (`--ini` and `--plist`). |
+| [`unknown-option`](../../check-ids.md#unknown-option) | An option no editor in the stage takes. |
+| [`create-with-glob`](../../check-ids.md#create-with-glob) | `--create` is given with an `--ini` glob, so there's no one file to make. |
+| [`launch-writes-app`](../../check-ids.md#launch-writes-app) | In a launch, the target is a path in the app. |
+| [`launch-edit-outside-stores`](../../check-ids.md#launch-edit-outside-stores) | In a launch, the target is an absolute path on the Mac, or a `store://` path whose `..` leaves its store. |
 
 </details>

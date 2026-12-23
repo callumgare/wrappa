@@ -88,8 +88,10 @@ END
   the launch attached). A program reaches a store through its folder's
   path, `${store.<name>}`, given to it by a `LAUNCH` block's `RUN`
   ([Stores](../stores.md#at-launch)).
-- **The last `LAUNCH` a stage reaches wins**, counting what it inherits
-  through `FROM`, after `IF`s are decided; a stage with none has its
+- **The last `LAUNCH` a stage reaches wins, whichever form each has**: a
+  program replaces an earlier block's steps, and a block an earlier
+  program. What a stage inherits through `FROM` counts, and `IF`s are
+  decided first; a stage with none has its
   parent's. The top level reaches its [`FROM`](from.md) stage's `LAUNCH`
   where its `FROM` is, so one above it that the stage's replaces is a
   warning. Each one reached is checked at its statement, those a later one
@@ -206,21 +208,15 @@ in the app, the first time only.
   when its last step does
   ([app-runtime.md § "Launching"](../../app-runtime.md#launching)).
 - **Its `ON`s react as the app runs**, their bodies beside its steps
-  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)),
-  but don't keep it running: when the launch ends by itself, an `ON` body that's
-  running finishes, and the triggers still waiting are dropped. A quit
-  gives a body's running step ten seconds to finish
-  ([app-runtime.md § "Quitting"](../../app-runtime.md#quitting)).
+  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
 - **A `RUN` in it starts in the app's `Contents/`**, so its paths mean what
   they do when the app is built, and runs with the launcher's environment, as
   the program does, plus `WRAPPA_LAUNCH`
   ([app-runtime.md § "The launch's processes"](../../app-runtime.md#the-launchs-processes)).
-  It ends when its command and everything the command started have ended:
-  what's left when the command exits isn't stopped after ten seconds, as in
-  a build, but waited for
-  ([processes-and-mounts.md § "In a `LAUNCH` block"](../processes-and-mounts.md#in-a-launch-block)). It must not write to the app, which is never written to
-  once built: a step writes to a store, through its folder,
-  `${store.<name>}`.
+  It ends when its command and everything the command started have ended
+  ([processes-and-mounts.md § "In a `LAUNCH` block"](../processes-and-mounts.md#in-a-launch-block)).
+  It must not write to the app, which is never written to once built: a
+  step writes to a store, through its folder, `${store.<name>}`.
 - **A mount in it is of a module's mount type usable at launch**, by a
   `RUN`'s `--mount` or a `MOUNT`, lasting until its step ends, its
   `UNMOUNT`, or the launch's end. Its target is outside the app, so it
@@ -229,13 +225,8 @@ in the app, the first time only.
   fail the plan there: each places something in the app, and a `bind` or
   `fetch` mount reads what only the Mac that builds has
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../../extensions/extension-points.md#register-mount-type)).
-- **It's a launch like any other**: the last `LAUNCH` a stage reaches wins,
-  so a `LAUNCH <program>` after it replaces its steps, and it replaces a
-  program before it. A `RUN` in it sets its own environment ([RUN](run.md)).
 - **It isn't a step of the build**, and keeps no layer.
-
-- **It's unsandboxed**, in wrappa's first version: its steps run as the
-  person, as the program does
+- **It's unsandboxed**: its steps run as the person, as the program does
   ([isolation.md § "At launch"](../../isolation.md#at-launch)).
 
 </details>
@@ -245,12 +236,12 @@ in the app, the first time only.
 
 | Check id | When |
 | --- | --- |
-| `no-launch` | A target reaches no `LAUNCH` and has no `APP --executable`. |
-| `launch-and-executable` | A target reaches a `LAUNCH` and has an `APP --executable`. |
-| `known-when-reached` | A `LAUNCH <program>`'s program, or an argument, reads a value known only when reached (except `${platform.…}` in an argument). |
-| `wrong-context` | A `LAUNCH` block reaches an instruction the launch context doesn't take. |
-| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types (`store`, `bind`, `fetch`). |
-| `launch-writes-app` | A launch edits a path in the app. |
-| `overridden-by-from` | A warning: a top-level `LAUNCH` above `FROM` that the stage's `LAUNCH` replaces. |
+| [`no-launch`](../../check-ids.md#no-launch) | A target reaches no `LAUNCH` and has no `APP --executable`. |
+| [`launch-and-executable`](../../check-ids.md#launch-and-executable) | A target reaches a `LAUNCH` and has an `APP --executable`. |
+| [`known-when-reached`](../../check-ids.md#known-when-reached) | A `LAUNCH <program>`'s program, or an argument, reads a value known only when reached (except `${platform.…}` in an argument). |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `LAUNCH` block reaches an instruction the launch context doesn't take. |
+| [`mount-type-not-at-launch`](../../check-ids.md#mount-type-not-at-launch) | A launch mounts one of wrappa's own types (`store`, `bind`, `fetch`). |
+| [`launch-writes-app`](../../check-ids.md#launch-writes-app) | A launch edits a path in the app. |
+| [`overridden-by-from`](../../check-ids.md#overridden-by-from) | A warning: a top-level `LAUNCH` above `FROM` that the stage's `LAUNCH` replaces. |
 
 </details>

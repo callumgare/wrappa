@@ -74,6 +74,7 @@ source, not more sources.
     relative one is in the `.wap` file's folder (a module's own folder, in a
     module). An input's path (`${input.disc-1}`, or
     `${input.disc-1}/setup.exe` for a file in it) is allowed by the input.
+    One that isn't there fails the plan (`file-missing`).
   - **A folder's contents are added** into the folder `<dest>`, as `COPY`'s
     are in a Dockerfile.
 - **Where it goes follows `<dest>`, as for Docker's `COPY`**: a file is put
@@ -180,11 +181,8 @@ source, not more sources.
 
     zstd (`.zst`, `.tar.zst`) isn't one: macOS's libarchive can unpack it only
     by running a `zstd` program, which macOS doesn't have, so it takes a
-    registered unpacker. One nothing can
-    unpack, or a path it doesn't hold, fails the step. macOS's libarchive
-    unpacks tar with each compressor, 7z, zip and a self-extracting zip, xar,
-    cpio, ISO 9660, and single gzip, bzip2 and xz files. It reads RAR and
-    `.cab` too.
+    registered unpacker. One nothing can unpack, or a path it doesn't hold,
+    fails the step.
   - **An entry is never put outside `<dest>`**: an entry with an absolute
     path, or with `..` in its path, fails the step, naming the entry. A
     symlink is kept as it is, and one leading out of the app fails the
@@ -230,9 +228,6 @@ as does `nix-hash --type sha256 <path>` where Nix is installed.
   still matches.
 - **Names are compared as bytes**, as they're stored: two names that
   differ only in Unicode normalisation are two names.
-- **Why not another**: SWHID (ISO/IEC 18670) is Git's tree hash, SHA-1 in
-  its published version and blind to empty folders; Go's `h1:` hash leaves
-  out the executable bit and symlinks, which an app depends on.
 
 </details>
 
@@ -241,14 +236,15 @@ as does `nix-hash --type sha256 <path>` where Nix is installed.
 
 | Check id | When |
 | --- | --- |
-| `download-needs-a-name` | A URL whose path ends in `/` is added to a `<dest>` that ends in `/` too. |
-| `mirror-without-checksum` | `--mirror` is given without `--checksum`. |
-| `mirror-not-a-download` | `--mirror` is given and the source isn't a download. |
-| `accept-license-without-unpack` | `--accept-license` is given without `--unpack`. |
-| `rebuild-without-store` | `--rebuild-on-contents-change=false` is given and the source isn't in a store. |
-| `wrong-kind` | A `--chmod` mode is above `0777`, or a bare `--unpack` comes before another. |
-| `unpack-not-a-file` | `--unpack` is given and the source is a folder. |
-| `path-not-allowed` | A source outside the app the build may not read. |
-| `request-not-allowed` | A URL no checksum pins and nothing allows. |
+| [`download-needs-a-name`](../../check-ids.md#download-needs-a-name) | A URL whose path ends in `/` is added to a `<dest>` that ends in `/` too. |
+| [`mirror-without-checksum`](../../check-ids.md#mirror-without-checksum) | `--mirror` is given without `--checksum`. |
+| [`mirror-not-a-download`](../../check-ids.md#mirror-not-a-download) | `--mirror` is given and the source isn't a download. |
+| [`accept-license-without-unpack`](../../check-ids.md#accept-license-without-unpack) | `--accept-license` is given without `--unpack`. |
+| [`rebuild-without-store`](../../check-ids.md#rebuild-without-store) | `--rebuild-on-contents-change=false` is given and the source isn't in a store. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--chmod` mode is above `0777`, or a bare `--unpack` comes before another. |
+| [`unpack-not-a-file`](../../check-ids.md#unpack-not-a-file) | `--unpack` is given and the source is a folder. |
+| [`file-missing`](../../check-ids.md#file-missing) | A source on the Mac isn't there. |
+| [`path-not-allowed`](../../check-ids.md#path-not-allowed) | A source outside the app the build may not read. |
+| [`request-not-allowed`](../../check-ids.md#request-not-allowed) | A URL no checksum pins and nothing allows. |
 
 </details>

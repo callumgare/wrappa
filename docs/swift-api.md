@@ -167,7 +167,7 @@ request.destination = .init(URL(filePath: "/Applications/Beneath a Steel Sky.app
   `never`); a URL is its text. Only `file` is needed; what's left out
   is the default. Its paths are read with every link followed
   ([wrapp/paths.md § "Paths given to wrappa"](wrapp/paths.md#paths-given-to-wrappa)).
-- **An input's value** ([wrapp/input.md](wrapp/input.md)) is one of:
+- **An input's value** ([INPUT](wrapp/instructions/input.md)) is one of:
   - **`.text(String)`**, which a string literal makes, read by the input's
     [kind](glossary.md#kind) exactly as `--input` reads text, so a relative
     `host-relative-path` is from the process's current directory;
@@ -177,7 +177,7 @@ request.destination = .init(URL(filePath: "/Applications/Beneath a Steel Sky.app
   - **`.url(URL)`**, for an input of kind `url`.
 
   A path or URL given is allowed, as the CLI's is
-  ([wrapp/input.md § "What it allows"](wrapp/input.md#what-it-allows)).
+  ([INPUT § "What it allows"](wrapp/instructions/input.md#what-it-allows)).
   One given to an input of another kind is an error naming both.
 - **`destination`** is where the app goes, and what may be there: an app with
   the same bundle id (`.sameBundleID`, `--out`'s rule), anything

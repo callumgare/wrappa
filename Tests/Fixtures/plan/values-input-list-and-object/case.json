@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/input.md § \"Its value\"",
+    "docs/wrapp/instructions/input.md § \"Its value\"",
     "docs/wrapp/value-expressions.md § \"Expressions\""
   ],
   "about": "A list or object input is read as JSON: an object's fields are read with a dot, and HAS asks whether a list holds an item.",

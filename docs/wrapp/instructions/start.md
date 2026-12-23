@@ -33,7 +33,8 @@ STOP wineserver
   until its stage's end.
 - The command ends at the statement's last unquoted `AS <name>`, in any case:
   `START say Save as draft` runs `say Save` as a process named `draft`. Quote
-  the word to keep it (`"as"`).
+  the word to keep it (`"as"`)
+  ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
 - A `START` isn't a step and keeps no layer, though what the process writes
   lands in the tree.
 
@@ -49,21 +50,16 @@ STOP wineserver
   first trigger; given one with none, which is armed already, it waits for
   its next trigger. Without it, a command runner that runs the command says
   when it's ready, and otherwise it's ready once started.
-- **`--fail-when=<signal>`**, as many as needed, ends the process when the
-  signal is triggered, and fails the build, or the launch, naming the
-  trigger. It arms its signal as `--ready-when` does, for as long as the
-  process runs.
+- **`--fail-when=<signal>`**, as many as needed, ends the process and fails
+  the build, or the launch, when the signal is triggered, naming the trigger
+  ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
 - **`--monitor-process=<signal>`**, as many as needed, arms a signal with
   parameters with the process for as long as it runs, as a `RUN`'s does.
 - **`AS <name>` names it**, a handle with inherited scope, written bare
   where a process is named (`STOP wineserver`) and read as
   `${process.<name>.…}`: its program and its output as files. It's never a
-  mount's name. The command ends at the statement's last unquoted `AS <name>`,
-  and `AS` is case-insensitive, so `START say Save as draft` runs `say Save`
-  as a process named `draft`; `START say Save "as" draft` keeps the word.
-  `fmt` writes it `AS`, and `lint` warns of a lower-case `as` ending a
-  command, in case quotes were meant
-  ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
+  mount's name. Where the command ends, and `lint`'s warning of a
+  lower-case `as`, are [syntax.md § "A raw command"](../syntax.md#a-raw-command)'s.
 - **Without `AS`**, the process can't be named, so it can't be stopped or
   waited for: it lasts until its stage's end.
 - **It isn't a step**: it changes nothing in the tree itself, and keeps no
@@ -80,12 +76,12 @@ STOP wineserver
 
 | Check id | When |
 | --- | --- |
-| `started-twice` | A name a process was started with already, in the stage or in what it inherits. |
-| `lowercase-as` | A warning: a lower-case `as` ending the command. |
-| `not-a-process-signal` | A signal whose parameters don't take the one process the option gives. |
-| `armed-twice` | A signal armed where it's armed already. |
-| `unknown-option` | An option neither `START` nor the command runner takes. |
-| `program-not-found` | The command's program, or a `--uses`, isn't found. |
-| `alive-at-stage-end` | A warning: a named process still alive at its stage's end. |
+| [`started-twice`](../../check-ids.md#started-twice) | A name a process was started with already, in the stage or in what it inherits. |
+| [`lowercase-as`](../../check-ids.md#lowercase-as) | A warning: a lower-case `as` ending the command. |
+| [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A signal whose parameters don't take the one process the option gives. |
+| [`armed-twice`](../../check-ids.md#armed-twice) | A signal armed where it's armed already. |
+| [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `START` nor the command runner takes. |
+| [`program-not-found`](../../check-ids.md#program-not-found) | The command's program, or a `--uses`, isn't found. |
+| [`alive-at-stage-end`](../../check-ids.md#alive-at-stage-end) | A warning: a named process still alive at its stage's end. |
 
 </details>

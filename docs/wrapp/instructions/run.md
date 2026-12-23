@@ -114,12 +114,10 @@ no further into it ([syntax.md](../syntax.md)).
   when it holds a space, and a list is one argument for each item
   ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
 - **A non-zero exit fails the step**, as for any step.
-- **Its processes are its own**: in a build, when its command exits, wrappa waits up to
-  ten seconds for the rest of what it started to end, then stops what's
-  left as [`STOP`](stop.md) does, so nothing it starts outlives the step. A process that should is
-  [`START`](start.md)ed ([processes-and-mounts.md](../processes-and-mounts.md)).
-  In a launch, the step waits for all of it to end instead, with no limit
-  ([processes-and-mounts.md § "In a `LAUNCH` block"](../processes-and-mounts.md#in-a-launch-block)).
+- **Its processes are its own**: in a build, nothing it starts outlives the
+  step, and in a launch the step waits for all of it to end
+  ([processes-and-mounts.md § "A `RUN`'s processes"](../processes-and-mounts.md#a-runs-processes)).
+  A process that should outlive it is [`START`](start.md)ed.
 - **`--monitor-process=<signal>`**, as many as needed, arms a signal with
   parameters for as long as the step runs, giving it one argument, the
   process the step runs, of kind `process`. Its parameters must take that:
@@ -127,30 +125,15 @@ no further into it ([syntax.md](../syntax.md)).
   plan, and `lint`, fail. A signal with no parameters is always armed, so
   giving it one is an error `lint` explains
   ([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)).
-- **`--fail-when=<signal>`**, as many as needed, ends the process when the
-  signal is triggered and fails the step, naming the trigger.
-  **`--done-when=<signal>`** ends it and lets the step succeed: an installer
-  that's finished but won't exit. Each arms its signal as
-  [`START --ready-when`](start.md) does: one with parameters with the process,
-  for as long as the step runs; one with none is armed already, and its next
-  trigger is waited for.
-- **`--timeout=<duration>`** ends the process and fails the step when it
-  has run for that long, a [duration](../types.md#text-with-a-meaning)
-  (`--timeout=30m`). The failure isn't the command's own: in a launch, a
-  `TRY`'s `ELSE` reads `${error.exit-code}` as `null`, and outside a `TRY`
-  the launcher exits 1
-  ([app-runtime.md § "When a launch ends"](../../app-runtime.md#when-a-launch-ends)). For a step that's stopped
-  making progress, rather than one that's taken too long in all, a signal
-  watching with `STALLED` (or `QUIET`, for progress other signals report) is given to `--fail-when`
-  ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)):
-
-  ```wrapp
-  STAGE install
-    SIGNAL stuck ON STALLED "drive_c/Program Files/PuTTY" --for=10m
-    RUN --fail-when=stuck --timeout=2h wine setup.exe
-  END
-  ```
-
+- **`--fail-when=<signal>`** and **`--done-when=<signal>`**, each as many
+  as needed, and **`--timeout=<duration>`** end the process early: the
+  first two when the signal is triggered, failing the step or letting it
+  succeed, the last after that long
+  ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
+  A timeout's failure isn't the command's own: in a launch, a `TRY`'s
+  `ELSE` reads `${error.exit-code}` as `null`, and outside a `TRY` the
+  launcher exits 1
+  ([app-runtime.md § "When a launch ends"](../../app-runtime.md#when-a-launch-ends)).
 - **A layer is kept after it**, unless a process is alive or a mount in place
   ([processes-and-mounts.md § "Layers"](../processes-and-mounts.md#layers)),
   keyed on its command as planned
@@ -204,7 +187,8 @@ no further into it ([syntax.md](../syntax.md)).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the
     Mac's, cloned in. It may be one the build may read
     ([isolation.md § "Paths outside the app"](../../isolation.md#paths-outside-the-app));
-    a relative one is in the `.wap` file's folder. It may be another stage's
+    a relative one is in the `.wap` file's folder, and one that isn't there
+    fails the plan (`file-missing`). It may be another stage's
     (`stage://<stage>/<path>`), or a cache or session store's
     (`store://<store>/<path>`), with the store's lock held while the clone
     is in place, as for a mount of the store
@@ -243,15 +227,16 @@ no further into it ([syntax.md](../syntax.md)).
 
 | Check id | When |
 | --- | --- |
-| `unknown-option` | An option neither `RUN` nor the command runner that runs its command takes. |
-| `not-a-process-signal` | A `--monitor-process`, `--fail-when` or `--done-when` signal's parameters don't take the step's process. |
-| `rebuild-without-store` | `rebuild-on-contents-change=false` is on a mount whose source isn't a store. |
-| `kept-store-in-build` | A build's step mounts a kept store. |
-| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
-| `run-mount-while-alive` | A warning: a `RUN --mount` while a process is alive. |
-| `value-not-quotable` | A list inside the shell's quotes, or an object, is read into the command. |
-| `program-not-found` | The command's first word, a `--uses` or a script's interpreter isn't found. |
-| `developer-tool-by-path` | One of Apple's `xcrun` stubs is named by its path (`/usr/bin/git`). |
-| `mounts-collide` | Two mounts in place at once write the same path, or one inside the other. |
+| [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `RUN` nor the command runner that runs its command takes. |
+| [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A `--monitor-process`, `--fail-when` or `--done-when` signal's parameters don't take the step's process. |
+| [`rebuild-without-store`](../../check-ids.md#rebuild-without-store) | `rebuild-on-contents-change=false` is on a mount whose source isn't a store. |
+| [`kept-store-in-build`](../../check-ids.md#kept-store-in-build) | A build's step mounts a kept store. |
+| [`mount-type-not-at-launch`](../../check-ids.md#mount-type-not-at-launch) | A launch mounts one of wrappa's own types. |
+| [`run-mount-while-alive`](../../check-ids.md#run-mount-while-alive) | A warning: a `RUN --mount` while a process is alive. |
+| [`value-not-quotable`](../../check-ids.md#value-not-quotable) | A list inside the shell's quotes, or an object, is read into the command. |
+| [`program-not-found`](../../check-ids.md#program-not-found) | The command's first word, a `--uses` or a script's interpreter isn't found. |
+| [`developer-tool-by-path`](../../check-ids.md#developer-tool-by-path) | One of Apple's `xcrun` stubs is named by its path (`/usr/bin/git`). |
+| [`file-missing`](../../check-ids.md#file-missing) | A `bind` mount's `source=` on the Mac isn't there. |
+| [`mounts-collide`](../../check-ids.md#mounts-collide) | Two mounts in place at once write the same path, or one inside the other. |
 
 </details>

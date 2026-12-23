@@ -278,7 +278,7 @@ final class Scope: ValueEnvironment {
   }
 
   /// An input's value; one nothing gives a value fails the plan at the first line that
-  /// reads it (docs/wrapp/input.md § "Giving one").
+  /// reads it (docs/wrapp/instructions/input.md § "Giving one").
   private func readInput(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {

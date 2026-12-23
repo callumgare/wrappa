@@ -21,6 +21,6 @@ still mounted at its stage's end is removed then
 
 | Check id | When |
 | --- | --- |
-| `not-alive` | A mount not in place there: never mounted, or already removed. |
+| [`not-alive`](../../check-ids.md#not-alive) | A mount not in place there: never mounted, or already removed. |
 
 </details>

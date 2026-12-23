@@ -30,7 +30,8 @@ STOP wineserver
 
 - **Its types and settings are a `RUN`'s `--mount`'s** (`store`, `bind`,
   `fetch`, and a module's, `rebuild-on-contents-change` included), with the same rules for its target ([RUN](run.md)): one that already
-  exists fails the step (`step-failed`), naming it. It's written the
+  exists fails the step (`step-failed`), naming it, and a `bind` mount's
+  `source=` on the Mac that isn't there fails the plan. It's written the
   same two ways: as a word, or as an object after `=`
   (`MOUNT = {type: "store", source: "downloads", target: "downloads/"} AS downloads`).
 - **A `bind` or `fetch` mount is a clone in the tree**, reachable by every
@@ -53,10 +54,11 @@ STOP wineserver
 
 | Check id | When |
 | --- | --- |
-| `rebuild-without-store` | `rebuild-on-contents-change=false` is given and its source isn't a store. |
-| `kept-store-in-build` | A build mounts a kept store. |
-| `mount-type-not-at-launch` | A launch mounts one of wrappa's own types. |
-| `mounts-collide` | Two mounts in place at once write the same path, or one inside the other. |
-| `alive-at-stage-end` | A warning: a named mount is still in place at its stage's end. |
+| [`rebuild-without-store`](../../check-ids.md#rebuild-without-store) | `rebuild-on-contents-change=false` is given and its source isn't a store. |
+| [`kept-store-in-build`](../../check-ids.md#kept-store-in-build) | A build mounts a kept store. |
+| [`mount-type-not-at-launch`](../../check-ids.md#mount-type-not-at-launch) | A launch mounts one of wrappa's own types. |
+| [`file-missing`](../../check-ids.md#file-missing) | A `bind` mount's `source=` on the Mac isn't there. |
+| [`mounts-collide`](../../check-ids.md#mounts-collide) | Two mounts in place at once write the same path, or one inside the other. |
+| [`alive-at-stage-end`](../../check-ids.md#alive-at-stage-end) | A warning: a named mount is still in place at its stage's end. |
 
 </details>

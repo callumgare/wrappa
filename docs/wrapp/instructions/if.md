@@ -48,8 +48,8 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-kind` | A condition isn't `true` or `false`. |
-| `bad-expression` | A condition doesn't parse, such as `=` where `==` was meant. |
-| `declared-in-branch-not-taken` | A value is read that's declared only in a branch the build doesn't take. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A condition isn't `true` or `false`. |
+| [`bad-expression`](../../check-ids.md#bad-expression) | A condition doesn't parse, such as `=` where `==` was meant. |
+| [`declared-in-branch-not-taken`](../../check-ids.md#declared-in-branch-not-taken) | A value is read that's declared only in a branch the build doesn't take. |
 
 </details>

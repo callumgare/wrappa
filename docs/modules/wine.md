@@ -1096,7 +1096,7 @@ UNMOUNT lent-y
 
 Every disc a game has is an [input](../glossary.md#input), a folder the
 caller copied from the disc before the build started
-([wrapp/input.md § "Giving one"](../wrapp/input.md#giving-one)):
+([INPUT § "Giving one"](../wrapp/instructions/input.md#giving-one)):
 `INPUT disc-1 --kind=host-relative-path`, one for each disc. A build never
 asks for one.
 

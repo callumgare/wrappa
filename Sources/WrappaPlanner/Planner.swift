@@ -24,10 +24,10 @@ package struct PlanningRequest: Sendable {
   package var launcherRevision: String
   /// The version of wrappa that plans it, which the plan records as its `wrappa`.
   package var wrappaVersion: String
-  /// The inputs' values, by name (docs/wrapp/input.md § "Giving one").
+  /// The inputs' values, by name (docs/wrapp/instructions/input.md § "Giving one").
   package var inputs: [String: GivenInput]
   /// The folder a relative path given as an input is in: the current directory, as on the
-  /// command line (docs/wrapp/input.md § "Its value").
+  /// command line (docs/wrapp/instructions/input.md § "Its value").
   package var currentDirectory: String
   /// The search path a step's programs are looked up on, and its `PATH` worked out from
   /// (docs/isolation.md § "The search path").
@@ -160,7 +160,7 @@ struct Planning {
   /// What the built `.wap` file declares and reads.
   var file = FileValues()
   /// What the build may reach: what the caller allows, and the paths and URLs its inputs
-  /// name (docs/wrapp/input.md § "What it allows").
+  /// name (docs/wrapp/instructions/input.md § "What it allows").
   var access: Access
   /// The `.wap` file built and its modules.
   var program: Program

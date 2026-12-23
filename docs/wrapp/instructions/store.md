@@ -68,14 +68,14 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 
 | Check id | When |
 | --- | --- |
-| `store-key-needed` | Shared by `key` with no `--key`. |
-| `bad-store-key` | A key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`. |
-| `session-shared-by-key` | A session store shared by `key`. |
-| `lock-shared-differently` | Shared by `key`, with an `--exclusive=<lock>` naming a `LOCK` shared by `app-bundle-id`. |
-| `store-declared-differently` | Two declarations of one store with different locks. |
-| `kept-store-in-build` | A build step reaching a kept store. |
-| `store-no-key` | A warning: shared by `app-bundle-id`, other than a session store, with no `--key`. |
-| `store-key-no-dot` | A warning: shared by `key`, with no `.` in the key. |
-| `store-in-two-files` | A warning: one store declared in two files, unless both give `--key`. |
+| [`store-key-needed`](../../check-ids.md#store-key-needed) | Shared by `key` with no `--key`. |
+| [`bad-store-key`](../../check-ids.md#bad-store-key) | A key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`. |
+| [`session-shared-by-key`](../../check-ids.md#session-shared-by-key) | A session store shared by `key`. |
+| [`lock-shared-differently`](../../check-ids.md#lock-shared-differently) | Shared by `key`, with an `--exclusive=<lock>` naming a `LOCK` shared by `app-bundle-id`. |
+| [`store-declared-differently`](../../check-ids.md#store-declared-differently) | Two declarations of one store with different locks. |
+| [`kept-store-in-build`](../../check-ids.md#kept-store-in-build) | A build step reaching a kept store. |
+| [`store-no-key`](../../check-ids.md#store-no-key) | A warning: shared by `app-bundle-id`, other than a session store, with no `--key`. |
+| [`store-key-no-dot`](../../check-ids.md#store-key-no-dot) | A warning: shared by `key`, with no `.` in the key. |
+| [`store-in-two-files`](../../check-ids.md#store-in-two-files) | A warning: one store declared in two files, unless both give `--key`. |
 
 </details>

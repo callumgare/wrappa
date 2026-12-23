@@ -66,13 +66,13 @@ STATE window = {width: 800, height: 600}         # an object with exactly those 
 
 | Check id | When |
 | --- | --- |
-| `kind-needed` | Neither a value nor `--kind`, or a value whose kind can't be told (`null`, an empty list, items of differing kinds) with no `--kind`. |
-| `wrong-kind` | A value that doesn't match its `--kind`. |
-| `unknown-kind` | A `--kind` naming no kind. |
-| `equals-without-spaces` | An `=` with no space around it (`STATE foo={bar: 4}`). |
-| `declared-twice` | A state the stage already has. |
-| `signal-and-state-share-name` | A state and a signal named alike. |
-| `state-not-set` | A state read before anything has set it. |
-| `unused-declaration` | A warning: a state nothing in the file reads. |
+| [`kind-needed`](../../check-ids.md#kind-needed) | Neither a value nor `--kind`, or a value whose kind can't be told (`null`, an empty list, items of differing kinds) with no `--kind`. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A value that doesn't match its `--kind`. |
+| [`unknown-kind`](../../check-ids.md#unknown-kind) | A `--kind` naming no kind. |
+| [`equals-without-spaces`](../../check-ids.md#equals-without-spaces) | An `=` with no space around it (`STATE foo={bar: 4}`). |
+| [`declared-twice`](../../check-ids.md#declared-twice) | A state the stage already has. |
+| [`signal-and-state-share-name`](../../check-ids.md#signal-and-state-share-name) | A state and a signal named alike. |
+| [`state-not-set`](../../check-ids.md#state-not-set) | A state read before anything has set it. |
+| [`unused-declaration`](../../check-ids.md#unused-declaration) | A warning: a state nothing in the file reads. |
 
 </details>

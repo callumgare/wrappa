@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/input.md § \"Giving one\"",
+    "docs/wrapp/instructions/input.md § \"Giving one\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "An input with no default that's not given is no error when nothing reads it, and the plan's inputs leave it out.",

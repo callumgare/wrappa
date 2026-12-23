@@ -204,7 +204,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
   escapes: `\` is an ordinary character, so `"C:\Games"` is that path, and
   `"line one\nline two"` holds a backslash and an `n`. JSON's escapes mean
   what JSON says only where a value is read as JSON, as `--input`'s is
-  ([input.md § "Its value"](input.md#its-value)). `wrappa lint` points at a
+  ([INPUT § "Its value"](instructions/input.md#its-value)). `wrappa lint` points at a
   `\"` in an expression, which JSON would read as a quote:
 
   ```text

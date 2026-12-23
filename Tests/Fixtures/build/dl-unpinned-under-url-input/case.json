@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/input.md § \"What it allows\"", "docs/isolation.md § \"Requests wrappa makes\""],
+  "cites": ["docs/wrapp/instructions/input.md § \"What it allows\"", "docs/isolation.md § \"Requests wrappa makes\""],
   "about": "A URL beneath a url input's URL may be requested with no allowed request.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {"base": "$SERVER/files"}},

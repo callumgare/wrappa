@@ -35,9 +35,8 @@ END
 
 - **A stage is built only when it's needed**: as the target (`--target`), or
   because a stage being built is built on or copies from it.
-- With `--target`, the top level runs first, so its declarations and `SET`s are
-  in place before any stage. With no `--target`, the top level is itself the
-  one thing built, and builds on a stage with its own [`FROM`](from.md).
+- How the top level runs, with a `--target` and without one, is
+  [execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree).
 - A `FROM` with a `/` in it is a folder on the Mac; any other is a stage's name.
 
 > **Familiar with Docker?** A `STAGE … END` block is a build stage, like a
@@ -88,13 +87,8 @@ END
     instructions a stage has, so how its statements read, mustn't depend on a
     value ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
 - **A stage is built only when it's needed**: when it's the target
-  (`--target`), or another stage being built is built on or copies from it.
-  With `--target`, the top level runs first, without a tree, so every
-  top-level declaration and `SET` is in place before the first stage runs.
-  With no `--target`, the top level is one stage, from an empty tree or
-  its [`FROM`](from.md), and its steps are built instead
-  ([The top level](../blocks-and-scope.md#the-top-level),
-  [execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
+  (`--target`), or another stage being built is built on or copies from it
+  ([execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
 
 </details>
 
@@ -103,12 +97,13 @@ END
 
 | Check id | When |
 | --- | --- |
-| `bad-name` | A name that breaks the rule for stage names. |
-| `uppercase-name` | A warning: a name written all in upper case, as an instruction is. |
-| `wrong-context` | A `STAGE` inside another block. |
-| `stage-cycle` | A stage that builds on or copies from itself, directly or through others. |
-| `path-not-allowed` | `FROM` a folder the build may not read. |
-| `unknown-target` | A `--target` naming no stage. |
-| `nothing-to-build` | A file whose top level builds nothing (no step and no `FROM`, nor, in a file with no stage, a `LAUNCH`) built without a `--target`. |
+| [`bad-name`](../../check-ids.md#bad-name) | A name that breaks the rule for stage names. |
+| [`uppercase-name`](../../check-ids.md#uppercase-name) | A warning: a name written all in upper case, as an instruction is. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `STAGE` inside another block. |
+| [`stage-cycle`](../../check-ids.md#stage-cycle) | A stage that builds on or copies from itself, directly or through others. |
+| [`path-not-allowed`](../../check-ids.md#path-not-allowed) | `FROM` a folder the build may not read. |
+| [`file-missing`](../../check-ids.md#file-missing) | `FROM` a path with no folder there. |
+| [`unknown-target`](../../check-ids.md#unknown-target) | A `--target` naming no stage. |
+| [`nothing-to-build`](../../check-ids.md#nothing-to-build) | A file whose top level builds nothing (no step and no `FROM`, nor, in a file with no stage, a `LAUNCH`) built without a `--target`. |
 
 </details>

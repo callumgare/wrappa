@@ -198,7 +198,7 @@ LAUNCH /usr/bin/true
 
 An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
 
-Raised by: [`BREAK`](wrapp/instructions/break.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`FROM`](wrapp/instructions/from.md), [`LAUNCH`](wrapp/instructions/launch.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`SET`](wrapp/instructions/set.md), [`SIGNAL`](wrapp/instructions/signal.md), [`STAGE`](wrapp/instructions/stage.md), [`TRY`](wrapp/instructions/try.md), [`USE`](wrapp/instructions/use.md), [`WHILE`](wrapp/instructions/while.md) and [Stores](wrapp/stores.md).
+Raised by: [`BREAK`](wrapp/instructions/break.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`FROM`](wrapp/instructions/from.md), [`LAUNCH`](wrapp/instructions/launch.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER`](wrapp/instructions/register.md), [`REPEAT`](wrapp/instructions/repeat.md), [`SET`](wrapp/instructions/set.md), [`SIGNAL`](wrapp/instructions/signal.md), [`STAGE`](wrapp/instructions/stage.md), [`TRY`](wrapp/instructions/try.md), [`USE`](wrapp/instructions/use.md), [`WHILE`](wrapp/instructions/while.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: wrong-context -->
 ```wrapp
@@ -1034,7 +1034,7 @@ LAUNCH MacOS/openttd
 
 ### `missing-input`
 
-An input the target reads that nothing gives a value: no `--input`, no default ([wrapp/input.md § "Giving one"](wrapp/input.md#giving-one)).
+An input the target reads that nothing gives a value: no `--input`, no default ([INPUT § "Giving one"](wrapp/instructions/input.md#giving-one)).
 
 Raised by: [`INPUT`](wrapp/instructions/input.md).
 
@@ -1098,9 +1098,9 @@ The `.wap` file itself, paths outside the app, and `EDIT`'s files.
 
 A file the `.wap` file names, or the `.wap` file itself, isn't there.
 
-Raised by: [`USE`](wrapp/instructions/use.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`APP`](wrapp/instructions/app.md), [`FROM`](wrapp/instructions/from.md), [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md), [`STAGE`](wrapp/instructions/stage.md) and [`USE`](wrapp/instructions/use.md).
 
-Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't there, and for a module a `USE` imports that isn't there. A `USE`'s module outside the app is read only when it's allowed, so it's reported only with `--allow-path` or a checksum:
+Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't there, and for a module a `USE` imports that isn't there. It's reported too, when planned, for a missing `ADD` source, `FROM` folder, `bind` mount `source=` or `APP --icon` outside the app; an `APP --icon` in the app is checked only when the app is built. Whether a path may be read is checked first, so one that isn't allowed is [`path-not-allowed`](#path-not-allowed) whether it's there or not. A `USE`'s module, for example, is reported only with `--allow-path` or a checksum:
 
 ```sh
 $ wrappa lint app.wap --allow-path .
@@ -2527,7 +2527,7 @@ LAUNCH /usr/bin/true
 
 A store key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param.
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md), [`LOCK`](wrapp/instructions/lock.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: bad-store-key -->
 ```wrapp
@@ -2549,7 +2549,7 @@ LAUNCH /usr/bin/true
 
 A warning: a key shared by key with no `.` in it.
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md), [`LOCK`](wrapp/instructions/lock.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: store-key-no-dot -->
 ```wrapp

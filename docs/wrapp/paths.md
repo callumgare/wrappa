@@ -38,7 +38,7 @@ and those its core modules add. How a module or `.wap` file adds one is
 A path wrappa is given, not written in a `.wap` file, has every symbolic link
 followed as it's given: the `.wap` file's own, each allowed path
 (`--allow-path`), `--icon`'s, and an input's path
-([input.md](input.md)). So a plan is the same however its folder is reached:
+([INPUT](instructions/input.md)). So a plan is the same however its folder is reached:
 from `/tmp/game` or `/private/tmp/game`, or through a link to a project
 folder, it holds the real path.
 

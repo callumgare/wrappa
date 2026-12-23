@@ -8,7 +8,7 @@ import WrappaTestSupport
 /// An input of a kind a `REGISTER KIND` declares has its paths read as a top-level path
 /// input's are, through the kind's fields: from the current directory, checked to be there,
 /// and allowed.
-/// @see docs/wrapp/input.md § "What it allows"
+/// @see docs/wrapp/instructions/input.md § "What it allows"
 /// @see docs/wrapp/types.md § "REGISTER KIND" - a path in one of its fields is resolved
 /// where the value is given
 @Suite struct InputKindPathTests {
@@ -45,7 +45,7 @@ import WrappaTestSupport
     #expect(plan.inputAccess.paths.contains(full), "\(plan.inputAccess.paths)")
   }
 
-  /// @see docs/wrapp/input.md § "Its value"
+  /// @see docs/wrapp/instructions/input.md § "Its value"
   @Test func aMissingPathInAFieldIsFileMissing() async throws {
     var flow = try FlowCase(Self.fileText)
     defer { flow.remove() }

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/input.md § \"What it allows\"",
+    "docs/wrapp/instructions/input.md § \"What it allows\"",
     "docs/isolation.md § \"Paths outside the app\"",
     "docs/building/planning.md § \"Its schema\""
   ],

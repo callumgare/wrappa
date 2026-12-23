@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/start.md § \"START\" - --fail-when=<signal> ends the process when the signal is triggered, and fails the launch, naming the trigger, whatever step is running then",
+    "docs/wrapp/instructions/start.md § \"START\" - --fail-when=<signal> ends the process when the signal is triggered, and fails the launch, naming the trigger",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - START --fail-when=<signal> ends a started process when the signal triggers, and fails, naming the trigger, whatever step is running then",
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
   ],

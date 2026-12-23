@@ -35,7 +35,7 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `WHILE` in a build, or a declaration in its body. |
-| `wrong-kind` | A condition that isn't `true` or `false`. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `WHILE` in a build, or a declaration in its body. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A condition that isn't `true` or `false`. |
 
 </details>

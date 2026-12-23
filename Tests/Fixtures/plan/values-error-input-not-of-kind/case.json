@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/input.md § \"Its value\"",
+    "docs/wrapp/instructions/input.md § \"Its value\"",
     "docs/wrapp/types.md § \"Kinds\""
   ],
   "about": "A number input given a value that doesn't parse as a number fails the plan.",

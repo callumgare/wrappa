@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/input.md § \"What it allows\""],
+  "cites": ["docs/wrapp/instructions/input.md § \"What it allows\""],
   "about": "An input that isn't a url input allows no request, whatever its text looks like.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {"base": "https://example.com/a/b"}}

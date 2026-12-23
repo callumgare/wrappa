@@ -1413,7 +1413,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
     given bare, `--<name>`, for `true`, as a statement's may
     ([wrapp/types.md § "Booleans given bare"](wrapp/types.md#booleans-given-bare)).
   - **A value, an argument's or an option's, is read by its kind** as
-    `--input` reads one ([wrapp/input.md](wrapp/input.md)): text as
+    `--input` reads one ([INPUT](wrapp/instructions/input.md)): text as
     written, anything else as its kind reads it (`--port=8123` a number,
     `--fonts=["arial"]` a list). One of a path's format
     (`host-relative-path`, `any-path`) is made absolute from the current

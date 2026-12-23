@@ -91,13 +91,13 @@ SIGNAL progress ON MANUAL TRIGGER
 
 | Check id | When |
 | --- | --- |
-| `missing-watcher` | A block with no `ON` statement. |
-| `wrong-context` | A block holding anything but its `PARAM`s, one `ON` and its `FIELD`s. |
-| `manual-trigger-with-params` | A `MANUAL TRIGGER` signal with `PARAM`s. |
-| `armed-twice` | Armed where it's armed already. |
-| `not-a-process-signal` | Given to `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` when its parameters don't take the one process those give. |
-| `top-level-watcher-reads-tree` | A top-level signal with no parameters whose watcher reads the tree. |
-| `signal-and-state-share-name` | A signal and a state named alike. |
-| `declared-twice` | A signal already declared where it can be named. |
+| [`missing-watcher`](../../check-ids.md#missing-watcher) | A block with no `ON` statement. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A block holding anything but its `PARAM`s, one `ON` and its `FIELD`s. |
+| [`manual-trigger-with-params`](../../check-ids.md#manual-trigger-with-params) | A `MANUAL TRIGGER` signal with `PARAM`s. |
+| [`armed-twice`](../../check-ids.md#armed-twice) | Armed where it's armed already. |
+| [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | Given to `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` when its parameters don't take the one process those give. |
+| [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level signal with no parameters whose watcher reads the tree. |
+| [`signal-and-state-share-name`](../../check-ids.md#signal-and-state-share-name) | A signal and a state named alike. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | A signal already declared where it can be named. |
 
 </details>

@@ -78,7 +78,7 @@ func withAStep(_ text: String) -> String {
     #expect(plan.launch?.arguments == [["value": "640"], ["value": "800"]])
   }
 
-  /// @see docs/wrapp/input.md § "What it allows"
+  /// @see docs/wrapp/instructions/input.md § "What it allows"
   @Test func aPathGivenMayBeReadBeneathIt() async throws {
     var test = try Case(
       "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b\n"
@@ -93,7 +93,7 @@ func withAStep(_ text: String) -> String {
     #expect(plan.inputAccess.paths == [path])
   }
 
-  /// @see docs/wrapp/input.md § "What it allows"
+  /// @see docs/wrapp/instructions/input.md § "What it allows"
   @Test func aURLGivenMayBeRequested() async throws {
     var test = try Case(
       "INPUT patch --kind=url\nAPP --default-id=a.b --name=${input.patch}\nLAUNCH /usr/bin/true")
@@ -114,7 +114,7 @@ func withAStep(_ text: String) -> String {
     #expect(try await test.plan().problems == ["wrong-kind@1"])
   }
 
-  /// @see docs/wrapp/input.md § "Its value" - a value that doesn't parse as the
+  /// @see docs/wrapp/instructions/input.md § "Its value" - a value that doesn't parse as the
   /// input's kind, at its INPUT
   @Test func aDefaultIsOfItsKind() async throws {
     let test = try Case(
@@ -270,7 +270,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrapp/input.md § "Its value" - each path a list or object input holds
+/// @see docs/wrapp/instructions/input.md § "Its value" - each path a list or object input holds
 @Suite struct PathsInGivenValuesTests {
   @Test func eachPathInAListIsResolvedCheckedAndAllowed() async throws {
     var test = try Case(

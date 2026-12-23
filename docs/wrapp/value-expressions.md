@@ -7,7 +7,7 @@ where it comes from: `${const.install-dir}` in a word, or
 
 | Namespace | What it is | Declared by |
 | --- | --- | --- |
-| `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](input.md)) | [`INPUT`](instructions/input.md) |
+| `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](instructions/input.md)) | [`INPUT`](instructions/input.md) |
 | `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([Handles and values](#handles-and-values)) | [`PARAM`](instructions.md) |
 | `handler.<name>` | in an unpacker's, path scheme's or command runner's `REGISTER` block, what the handler is given ([Extension points](../extensions/extension-points.md)) | the extension point |
 | `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions/const.md), `FOR` |
@@ -40,7 +40,7 @@ A module's are read through its name: `${wine::const.bin}`
   is a warning.
 
 `wrappa plan` and `wrappa build` take inputs with `--input <name>=<value>`
-([input.md § "Giving one"](input.md#giving-one)).
+([INPUT § "Giving one"](instructions/input.md#giving-one)).
 
 ## Values
 

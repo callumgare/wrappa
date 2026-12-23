@@ -59,7 +59,8 @@ import WrappaTestSupport
   }
 
   /// The ids in the first column of each table headed `| Check id | …`, with their line
-  /// numbers. An id is the cell's first backticked word.
+  /// numbers. An id is the cell's first backticked word, bare or as a link's text
+  /// (`` [`no-app-id`](../../check-ids.md#no-app-id) ``).
   static func errorsTableIds(in text: String, tables: inout Int) -> [(Int, String)] {
     var found: [(Int, String)] = []
     var inTable = false
@@ -80,8 +81,9 @@ import WrappaTestSupport
         tables += 1
         continue
       }
-      guard inTable, first.first == "`" else { continue }
-      let id = first.dropFirst().prefix { $0 != "`" }
+      let cell = first.hasPrefix("[`") ? first.dropFirst() : Substring(first)
+      guard inTable, cell.first == "`" else { continue }
+      let id = cell.dropFirst().prefix { $0 != "`" }
       if !id.isEmpty { found.append((index + 1, String(id))) }
     }
     return found

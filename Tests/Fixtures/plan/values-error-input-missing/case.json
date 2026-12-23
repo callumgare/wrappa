@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/input.md § \"Giving one\"",
+    "docs/wrapp/instructions/input.md § \"Giving one\"",
     "docs/wrapp/types.md § \"Kinds\""
   ],
   "about": "An input with no default that the build reads must be given.",

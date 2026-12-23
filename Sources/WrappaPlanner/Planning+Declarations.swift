@@ -120,7 +120,7 @@ extension Planning {
   }
 
   /// `INPUT`: its kind and default, and its value, given or its default
-  /// (docs/wrapp/input.md § "Declaring one", § "Its value").
+  /// (docs/wrapp/instructions/input.md § "Declaring one", § "Its value").
   mutating func planInput(_ name: String, _ node: Node, id: DeclID) {
     let (schema, defaultValue) = kind(of: node, "INPUT", value: nil)
     var slot = Scope.InputSlot(schema: schema)

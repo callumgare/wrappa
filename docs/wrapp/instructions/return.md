@@ -138,12 +138,12 @@ SERVER AS api
 
 | Check id | When |
 | --- | --- |
-| `return-not-last` | It isn't the last statement of its body, or of a branch of a final `IF`. |
-| `missing-return` | A final `IF` returns in some branches but not every one, or has no `ELSE`. |
-| `ambiguous-return` | `RETURN <name>` names a handle the body declares as two kinds, with no `--kind`. |
-| `wrong-kind` | What it returns isn't its `--kind`, or its branches return different kinds. |
-| `declared-twice` | The caller's `AS` name is declared already. |
-| `signal-and-state-share-name` | The caller's `AS` name makes a signal and a state share a name. |
-| `store-key-needed` | A returned store, or a `LOCK` the `RETURN` makes, has no `--key`. |
+| [`return-not-last`](../../check-ids.md#return-not-last) | It isn't the last statement of its body, or of a branch of a final `IF`. |
+| [`missing-return`](../../check-ids.md#missing-return) | A final `IF` returns in some branches but not every one, or has no `ELSE`. |
+| [`ambiguous-return`](../../check-ids.md#ambiguous-return) | `RETURN <name>` names a handle the body declares as two kinds, with no `--kind`. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | What it returns isn't its `--kind`, or its branches return different kinds. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | The caller's `AS` name is declared already. |
+| [`signal-and-state-share-name`](../../check-ids.md#signal-and-state-share-name) | The caller's `AS` name makes a signal and a state share a name. |
+| [`store-key-needed`](../../check-ids.md#store-key-needed) | A returned store, or a `LOCK` the `RETURN` makes, has no `--key`. |
 
 </details>

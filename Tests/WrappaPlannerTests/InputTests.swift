@@ -6,7 +6,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
 @testable import WrappaPlanner
 
-/// @see docs/wrapp/input.md § "Its value" - a relative one given on the command line is
+/// @see docs/wrapp/instructions/input.md § "Its value" - a relative one given on the command line is
 /// from the current directory
 @Suite struct RelativeInputPathTests {
   @Test func aRelativePathGivenAsTextIsFromTheCurrentDirectory() async throws {

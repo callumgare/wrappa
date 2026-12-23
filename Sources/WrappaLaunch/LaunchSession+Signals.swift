@@ -235,7 +235,7 @@ extension LaunchSession {
     signals.listeners.append(listener)
   }
 
-  /// docs/wrapp/instructions/on.md § "ON" - a `SET` that changes a state is heard by each
+  /// docs/wrapp/states-and-signals.md § "Signals" - a `SET` that changes a state is heard by each
   /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
   func stateSet(_ name: String, from before: JSONValue?) {
     guard states[name] != before else { return }

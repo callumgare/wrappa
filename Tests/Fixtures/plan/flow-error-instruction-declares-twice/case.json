@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - using it twice in one stage declares its names twice, which is an error",
-    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - using one that declares a CONST twice in a stage is an error"
+    "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - using one that declares a CONST twice in a stage is an error"
   ],
   "about": "A custom instruction whose body declares a CONST, used twice in one stage (here the top level), declares it twice, which fails the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

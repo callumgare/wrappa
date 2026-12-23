@@ -38,8 +38,8 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | It's used in a build, or its body declares something. |
-| `wrong-kind` | Its condition isn't `true` or `false`. |
-| `missing-until` | It's closed by `END`, not `UNTIL <condition>`. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | It's used in a build, or its body declares something. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | Its condition isn't `true` or `false`. |
+| [`missing-until`](../../check-ids.md#missing-until) | It's closed by `END`, not `UNTIL <condition>`. |
 
 </details>

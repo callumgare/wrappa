@@ -27,6 +27,6 @@ WAIT indexer                        # …and must exit 0 before the build goes o
 
 | Check id | When |
 | --- | --- |
-| `not-alive` | In a build, a process not alive there: never started, or already stopped or waited for. |
+| [`not-alive`](../../check-ids.md#not-alive) | In a build, a process not alive there: never started, or already stopped or waited for. |
 
 </details>

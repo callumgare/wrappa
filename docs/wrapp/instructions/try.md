@@ -60,7 +60,7 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `TRY` in a build. |
-| `unexpected-end` | An `ELSE IF` after a `TRY`, which closes nothing. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `TRY` in a build. |
+| [`unexpected-end`](../../check-ids.md#unexpected-end) | An `ELSE IF` after a `TRY`, which closes nothing. |
 
 </details>

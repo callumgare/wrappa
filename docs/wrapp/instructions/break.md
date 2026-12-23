@@ -32,6 +32,6 @@ END
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | `BREAK` is outside a loop. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | `BREAK` is outside a loop. |
 
 </details>

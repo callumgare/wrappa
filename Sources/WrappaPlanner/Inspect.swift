@@ -95,7 +95,7 @@ extension Planning {
   /// The `INPUT`s the built `.wap` file declares, each once, with its kind and default,
   /// in the order written: at its top level, in its stages, in the plain blocks of
   /// either (an `IF`'s branches, a `LAYER-HINT`), and in its `REGISTER` blocks, where
-  /// it's declared in the stage using it (docs/wrapp/input.md § "Declaring one").
+  /// it's declared in the stage using it (docs/wrapp/instructions/input.md § "Declaring one").
   mutating func declaredInputs() -> [Inspection.Input] {
     var found: [Inspection.Input] = []
     func walk(_ nodes: [Node]) -> [Node] {

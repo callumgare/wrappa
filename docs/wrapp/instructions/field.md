@@ -4,6 +4,11 @@
 FIELD <name> [--kind=<kind>…] [--default=<value>]
 ```
 
+`FIELD` belongs to a kind's and a signal's contexts, not a stage's: anywhere
+else it's an error (`wrong-context`). Outside them its name is free, for a
+custom instruction
+([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+
 A field of a kind ([`REGISTER KIND`](register.md#register-kind)) or of a
 [`SIGNAL`](signal.md) block, saying what one of its values is, in the schema
 language ([types.md](../types.md)).
@@ -21,9 +26,9 @@ language ([types.md](../types.md)).
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `FIELD` outside a `REGISTER KIND` or `SIGNAL` block. |
-| `wrong-kind` | A `FIELD` of a handle's kind in a `REGISTER KIND`, or a `--default` not of its kind. |
-| `unknown-kind` | A `--kind` naming no kind. |
-| `unknown-field` | A `${signal.<name>.<field>}` of a field the signal doesn't have. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `FIELD` outside a `REGISTER KIND` or `SIGNAL` block. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `FIELD` of a handle's kind in a `REGISTER KIND`, or a `--default` not of its kind. |
+| [`unknown-kind`](../../check-ids.md#unknown-kind) | A `--kind` naming no kind. |
+| [`unknown-field`](../../check-ids.md#unknown-field) | A `${signal.<name>.<field>}` of a field the signal doesn't have. |
 
 </details>

@@ -23,7 +23,7 @@ public struct Plan: Sendable {
   /// The version of wrappa that planned it.
   public var wrappa: String
   /// What the build may reach because its inputs name it, besides what the caller
-  /// allowed (docs/wrapp/input.md § "What it allows").
+  /// allowed (docs/wrapp/instructions/input.md § "What it allows").
   package var inputAccess = Access()
   /// The stores the build and the launch use, each once, in the order first declared
   /// (docs/building/planning.md § "Its schema" - `stores`).

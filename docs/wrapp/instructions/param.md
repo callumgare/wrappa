@@ -4,6 +4,10 @@
 PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]
 ```
 
+`PARAM` belongs to a signature's context, not a stage's: anywhere else it's
+an error (`wrong-context`). Its name is reserved everywhere, as `RETURN`'s is
+([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+
 A parameter of a signature, used at the start of a
 [`REGISTER INSTRUCTION`](register.md#register-instruction), `REGISTER COMMAND-RUNNER` or
 [`SIGNAL`](signal.md) block, or of a module's top level. It's read
@@ -116,13 +120,13 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
 
 | Check id | When |
 | --- | --- |
-| `wrong-context` | A `PARAM` after another statement, or outside a signature's start. |
-| `declared-twice` | Two `PARAM`s of one name. |
-| `wrong-argument-count` | A use giving an argument too many. |
-| `unknown-option` | A use giving an option it doesn't declare. |
-| `missing-option` | A use leaving out a param with no default. |
-| `wrong-kind` | A value of another kind, a handle of another kind, or a `--default` on a handle's kind. |
-| `undeclared-name` | A handle's name that nothing declares where the instruction is used. |
-| `reserved-option` | A command runner's option named as one of `RUN`'s or `START`'s own. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `PARAM` after another statement, or outside a signature's start. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | Two `PARAM`s of one name. |
+| [`wrong-argument-count`](../../check-ids.md#wrong-argument-count) | A use giving an argument too many. |
+| [`unknown-option`](../../check-ids.md#unknown-option) | A use giving an option it doesn't declare. |
+| [`missing-option`](../../check-ids.md#missing-option) | A use leaving out a param with no default. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A value of another kind, a handle of another kind, or a `--default` on a handle's kind. |
+| [`undeclared-name`](../../check-ids.md#undeclared-name) | A handle's name that nothing declares where the instruction is used. |
+| [`reserved-option`](../../check-ids.md#reserved-option) | A command runner's option named as one of `RUN`'s or `START`'s own. |
 
 </details>

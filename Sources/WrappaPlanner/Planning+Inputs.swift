@@ -21,7 +21,7 @@ package enum GivenInput: Sendable, Hashable {
   }
 }
 
-// docs/wrapp/input.md § "Its value" and § "What it allows".
+// docs/wrapp/instructions/input.md § "Its value" and § "What it allows".
 extension Planning {
   /// A given input read by its kind, and checked: a value that doesn't parse as its kind
   /// fails the plan at its `INPUT`; each path in it must be there; each path or URL in it,
@@ -98,7 +98,7 @@ extension Planning {
     }
     switch (value, schema.meaning) {
     case (.string(let text), .hostRelativePath):
-      // docs/wrapp/input.md § "Its value" - a file or folder of the Mac's: never a URL.
+      // docs/wrapp/instructions/input.md § "Its value" - a file or folder of the Mac's: never a URL.
       if text.contains("://") {
         wrong("given \(text), a URL, where a path of the Mac's is needed")
         return value
@@ -144,7 +144,7 @@ extension Planning {
 
   /// A `host-relative-path` input's path: a relative one from the current directory, as
   /// given on the command line. It must be there, and may then be read, with everything
-  /// beneath it (docs/wrapp/input.md § "What it allows").
+  /// beneath it (docs/wrapp/instructions/input.md § "What it allows").
   private mutating func hostPath(_ text: String, at location: SourceLocation) -> Evaluated {
     // docs/wrapp/paths.md § "Paths given to wrappa" - every link followed.
     let path = Access.realPathText(
@@ -163,7 +163,7 @@ extension Planning {
   }
 
   /// An input given that the file declares nowhere is an error, so a misspelt name
-  /// doesn't go unnoticed (docs/wrapp/input.md § "Giving one").
+  /// doesn't go unnoticed (docs/wrapp/instructions/input.md § "Giving one").
   mutating func checkGivenInputs() {
     for name in request.inputs.keys.sorted() where file.inputs[name] == nil {
       let declared = file.inputs.keys.sorted()
@@ -180,7 +180,7 @@ extension Planning {
   /// nothing reads, and an input given that the target never reads, which is only that.
   /// See:
   /// - docs/wrapp/value-expressions.md § "Values"
-  /// - docs/wrapp/input.md § "Giving one"
+  /// - docs/wrapp/instructions/input.md § "Giving one"
   mutating func readWarnings() {
     for declaration in file.declarations {
       let given = declaration.namespace == "input" && request.inputs[declaration.name] != nil

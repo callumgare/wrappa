@@ -30,8 +30,8 @@ RUN mkdir -p ${const.games}
 
 | Check id | When |
 | --- | --- |
-| `kind-needed` | Its value's kind can't be told (`null`, `[]`, mixed items) and there's no `--kind`. |
-| `wrong-kind` | Its value isn't of its `--kind`. |
-| `declared-twice` | The name is declared already where it's declared. |
+| [`kind-needed`](../../check-ids.md#kind-needed) | Its value's kind can't be told (`null`, `[]`, mixed items) and there's no `--kind`. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | Its value isn't of its `--kind`. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | The name is declared already where it's declared. |
 
 </details>

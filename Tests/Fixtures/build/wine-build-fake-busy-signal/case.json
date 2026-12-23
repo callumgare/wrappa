@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Signals\"",
-    "docs/wrapp/instructions/run.md § \"RUN\" - --done-when ends the process when the signal is triggered, and the step succeeds"
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - --done-when ends the process when the signal is triggered, and the step succeeds"
   ],
   "about": "A Wine RUN given WINE::BUSY-SIGNAL as --done-when: once Wine's processes have used no CPU for its --idle-after, the signal triggers with no data, the program is ended, and the step succeeds.",
   "mac": {

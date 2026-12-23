@@ -28,6 +28,6 @@ STOP awake                          # ends caffeinate; how it exits never fails 
 
 | Check id | When |
 | --- | --- |
-| `not-alive` | In a build, a process not alive there: never started, or already stopped or waited for. |
+| [`not-alive`](../../check-ids.md#not-alive) | In a build, a process not alive there: never started, or already stopped or waited for. |
 
 </details>

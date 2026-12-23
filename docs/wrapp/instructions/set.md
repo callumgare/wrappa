@@ -22,7 +22,8 @@ SET attempt = state.attempt + 1      # an expression, worked out when planned
 - **A caller isn't told of a `SET`.** A caller follows a build's signals, not
   its states. To have one followed, trigger a signal from an
   [`ON STATE CHANGE`](on.md).
-- Only a launch's `ON` can `SET`; a build's `ON` can't.
+- Only a launch's `ON` can `SET`; a build's `ON` can't, except
+  [`ON BUILD END`](on.md#on-build-end).
 
 <details>
 <summary>Full rules: its value, callers, ON and modules</summary>
@@ -37,7 +38,7 @@ SET attempt = state.attempt + 1      # an expression, worked out when planned
   ([execution-model.md § "Following a build"](../../execution-model.md#following-a-build)).
 - **In a launch's `ON` body, it sets the state each time the `ON` runs**, so
   the state is known only when reached from there. A build's `ON` can't
-  `SET` ([ON](on.md)).
+  `SET`, except `ON BUILD END`, whose body runs in the run order ([ON](on.md)).
 - **A module's state can't be set** by its importer.
 
 </details>
@@ -47,10 +48,10 @@ SET attempt = state.attempt + 1      # an expression, worked out when planned
 
 | Check id | When |
 | --- | --- |
-| `missing-assignment` | No `= <expression>`. |
-| `undeclared-name` | The name isn't a state declared above. |
-| `wrong-kind` | The value doesn't match the state's kind. |
-| `known-when-reached` | In a build, a value known only when reached, such as a started process's `${process.…}`. |
-| `wrong-context` | A `SET` in a build's `ON` body. |
+| [`missing-assignment`](../../check-ids.md#missing-assignment) | No `= <expression>`. |
+| [`undeclared-name`](../../check-ids.md#undeclared-name) | The name isn't a state declared above. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | The value doesn't match the state's kind. |
+| [`known-when-reached`](../../check-ids.md#known-when-reached) | In a build, a value known only when reached, such as a started process's `${process.…}`. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `SET` in a build's `ON` body other than `ON BUILD END`'s. |
 
 </details>
