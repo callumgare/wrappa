@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\"",
-    "docs/modules/wine.md § \"The Windows user\"",
-    "docs/modules/wine.md § \"Direct3D 10 and 11\""
+    "docs/modules/wine/running-programs.md § \"Running programs\"",
+    "docs/modules/wine/prefix.md § \"The Windows user\"",
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\""
   ],
   "about": "At build with every feature and DXMT laid in: the prefix, the user, GStreamer's, the debug channels, msync, DXMT and the activation policy.",
   "do": "environment",

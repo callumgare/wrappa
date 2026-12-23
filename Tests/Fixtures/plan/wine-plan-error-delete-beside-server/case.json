@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"The prefix\" - --delete fails the plan while a Wine process is alive, naming its START",
+    "docs/modules/wine/prefix.md § \"The prefix\" - --delete fails the plan while a Wine process is alive, naming its START",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "WINE::PREFIX --delete while a started wineserver is alive fails the plan, naming its START.",

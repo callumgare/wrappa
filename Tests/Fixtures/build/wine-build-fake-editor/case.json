@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\""
+    "docs/modules/wine/registry.md § \"Editing the registry\""
   ],
   "about": "EDIT --registry, --registry-remove and --registry-import with nothing of Wine's alive write the prefix's registry files directly, with no Wine run: a value set, a key removed, a file imported.",
   "mac": {

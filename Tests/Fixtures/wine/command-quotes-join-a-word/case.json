@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "A quoted part joins the rest of its word, and another letter's path follows its drive.",
   "do": "command",

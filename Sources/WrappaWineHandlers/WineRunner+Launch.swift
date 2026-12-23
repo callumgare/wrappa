@@ -3,7 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 // The runner's options at launch, and its work there
-// (docs/modules/wine.md § "Running programs" - the launch options, exactly).
+// (docs/modules/wine/running-programs.md § "Running programs" - the launch options, exactly).
 extension WineRunner {
   /// The runner's options at launch, `WineKit`'s launch options.
   static let ownAtLaunch = WineLaunchOptions.names
@@ -66,7 +66,7 @@ extension WineRunner {
     }
   }
 
-  /// docs/modules/wine.md § "At launch" - a Wine `RUN` or `START` at launch: the session
+  /// docs/modules/wine/prefix.md § "At launch" - a Wine `RUN` or `START` at launch: the session
   /// held (opened by the first), `--clear`'s paths removed, the program run, and the
   /// session let go once Wine is shut down after it, or at a started server's stop.
   static func runAtLaunch(
@@ -75,7 +75,7 @@ extension WineRunner {
     let holder = "\(isStart ? "start" : "run") \(UUID().uuidString)"
     let session = try await WineLaunch.hold(holder, step)
     let (wine, programs) = try await WineAtBuild.atLaunch(step, session: session)
-    // docs/modules/wine.md § "Sharing a Wine server" - a launch's alive is known only when
+    // docs/modules/wine/running-programs.md § "Sharing a Wine server" - a launch's alive is known only when
     // reached, so the server is found in what's alive as the work is sent, never carried.
     let server = Self.startedServer(run.context.json)
     do {

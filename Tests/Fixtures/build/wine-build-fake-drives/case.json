@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - in a build, it's kept",
-    "docs/modules/wine.md § \"Drives\" - exactly, at build",
-    "docs/modules/wine.md § \"Packing\""
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - in a build, it's kept",
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at build",
+    "docs/modules/wine/prefix.md § \"Packing\""
   ],
   "about": "WINE::DRIVE in a build: a folder in the prefix linked inside it, a folder elsewhere in the app linked through the app link, a CD-ROM's type in the registry, --label and --serial written into the folder, and a path of the Mac's listed in the prefix's record, its link made only while a session is open.",
   "mac": {

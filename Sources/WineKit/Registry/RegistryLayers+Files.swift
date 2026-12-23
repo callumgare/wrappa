@@ -35,7 +35,7 @@ extension RegistryLayers {
   /// Changes a layer's file under its lock and compare-and-set: an `flock` on
   /// `<file>.lock`, held from reading the file to writing it, and the write made only if
   /// the file's SHA-256 is unchanged just before; otherwise done again from a fresh read,
-  /// once, then refused (docs/modules/wine.md § "Registry layers").
+  /// once, then refused (docs/modules/wine/registry.md § "Registry layers").
   public static func update(
     _ url: URL, _ change: (RegistryFile) throws -> RegistryFile
   ) throws {

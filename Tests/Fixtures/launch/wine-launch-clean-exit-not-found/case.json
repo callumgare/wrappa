@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - `--clean-exit-log=<file>` and `--clean-exit-line=<text>`"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - `--clean-exit-log=<file>` and `--clean-exit-line=<text>`"
   ],
   "about": "When the clean-exit log has no line holding the text, a status other than 0 fails the step as any RUN's does.",
   "mac": {

@@ -2,7 +2,7 @@ import Foundation
 
 /// What Wine writes about the Mac it runs on and the session it's in: removed by packing,
 /// and taken by a registry layer only by naming it
-/// (docs/modules/wine.md § "Per-session and per-Mac keys").
+/// (docs/modules/wine/registry.md § "Per-session and per-Mac keys").
 public enum PerSessionKeys {
   /// Whole keys, with everything beneath them and, under `Software`, their 32-bit views.
   public static let keys: [String] = [
@@ -44,7 +44,7 @@ public enum PerSessionKeys {
   ]
 
   /// A key's 32-bit view: under `<root>\Software\Wow6432Node\` for a key under
-  /// `<root>\Software\`, and none for any other (docs/modules/wine.md § "Registry layers").
+  /// `<root>\Software\`, and none for any other (docs/modules/wine/registry.md § "Registry layers").
   public static func view32(of path: String) -> String? {
     let parts = canonical(path).split(separator: "\\").map(String.init)
     let software = parts.first == "HKU" ? 2 : 1
@@ -138,7 +138,7 @@ public enum PerSessionKeys {
 
   /// `HKLM\System\CurrentControlSet` is a link to `ControlSet001`, which Wine's
   /// `system.reg` holds its keys under, so a path through the link is the set's
-  /// (docs/modules/wine.md § "Per-session and per-Mac keys" - CurrentControlSet is ControlSet001).
+  /// (docs/modules/wine/registry.md § "Per-session and per-Mac keys" - CurrentControlSet is ControlSet001).
   static func controlSet(_ path: String) -> String {
     let link = "HKLM\\System\\CurrentControlSet"
     let lower = path.lowercased()
@@ -150,7 +150,7 @@ public enum PerSessionKeys {
 
   /// Packing's clean-up of the registry: every per-session and per-Mac key and value,
   /// `MachineGuid`, and any value holding the packing Mac's home folder
-  /// (docs/modules/wine.md § "Packing").
+  /// (docs/modules/wine/prefix.md § "Packing").
   public static func removeForPacking(from registry: inout PrefixRegistry, home: String) {
     registry.removeKeys { isPerSessionKey($0) }
     let rules = PerSessionRules.shared

@@ -3,7 +3,7 @@ import Testing
 
 @testable import WineKit
 
-/// @see docs/modules/wine.md § "Registry layers"
+/// @see docs/modules/wine/registry.md § "Registry layers"
 @Suite struct RegistryLayerTests {
   /// A file Wine reads that's gone isn't Wine deleting everything in it.
   @Test func aSplitRefusesWhenAComposedFileIsMissing() throws {
@@ -43,7 +43,7 @@ import Testing
   /// What composing a layer overrides of a change made beneath it: a value it takes, in its
   /// key's 32-bit view too unless that's left out, and a key removed at, above or beneath
   /// one it owns; nothing else.
-  /// @see docs/modules/wine.md § "Registry layers" - a build's edit under a key a launch's layer owns
+  /// @see docs/modules/wine/registry.md § "Registry layers" - a build's edit under a key a launch's layer owns
   @Test func aLayerOverridesWhatItOwnsBeneathIt() {
     let file = URL(fileURLWithPath: "/layer.reg")
     let layer = RegistryLayer(

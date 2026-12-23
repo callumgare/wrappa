@@ -46,7 +46,7 @@ none of them has triggered for that long
 An installer run through the wine module may stop to ask a question that
 nobody will answer. `WINE::BUSY-SIGNAL` returns a signal that triggers once
 Wine has used no CPU for a while
-([Signals](../../modules/wine.md#signals)):
+([Signals](../../modules/wine/running-programs.md#signals)):
 
 ```wrapp
 WINE::BUSY-SIGNAL --idle-after=1m AS waiting

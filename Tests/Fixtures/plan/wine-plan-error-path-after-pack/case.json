@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"The prefix\" - --pack: a later step that reaches into C: fails, naming the line that packed it",
-    "docs/modules/wine.md § \"Windows paths\""
+    "docs/modules/wine/prefix.md § \"The prefix\" - --pack: a later step that reaches into C: fails, naming the line that packed it",
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\""
   ],
   "about": "A path into C: after WINE::PREFIX --pack fails the plan, naming the line that packed it.",
   "mac": {"arch": "arm64", "macos": "15.4"},

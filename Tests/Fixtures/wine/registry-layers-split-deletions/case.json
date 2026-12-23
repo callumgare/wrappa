@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "A value and a key Wine removed are split into the layer as deletions.",
   "do": "registry-layers",

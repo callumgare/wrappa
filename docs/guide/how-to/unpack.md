@@ -84,7 +84,7 @@ wrappa's own ([REGISTER UNPACKER](../../extensions/extension-points.md#register-
 If the installer is a self-extracting zip, `--unpack` may unpack it, as
 above. Most installers have to be run, under Wine. That's the wine module's
 job: it makes a Windows prefix, and a `RUN wine …` runs the installer in it
-([Running programs](../../modules/wine.md#running-programs)). For the
+([Running programs](../../modules/wine/running-programs.md#running-programs)). For the
 steps, see [Install a Windows program from its installer or discs](windows-installer.md).
 
 ## A complete example

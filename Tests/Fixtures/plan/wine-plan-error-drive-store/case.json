@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - a kept store as its folder in a build fails the plan"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - a kept store as its folder in a build fails the plan"
   ],
   "about": "WINE::DRIVE with a store as its folder in a build fails the plan: a store as a drive is a launch's.",
   "mac": {

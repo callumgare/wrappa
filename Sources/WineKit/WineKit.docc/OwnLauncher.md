@@ -21,7 +21,7 @@ APP --executable=MacOS/my-launcher \
   and `wine::registry` mounts, the runner's launch options, and
   `WINE::DRIVE` in a `LAUNCH`. The caller does each through the library,
   which opens the session as the module does
-  (docs/modules/wine.md § "At launch"), and checks for Rosetta through the
+  (docs/modules/wine/prefix.md § "At launch"), and checks for Rosetta through the
   rosetta module's library (docs/modules/rosetta.md § "A caller's own launcher").
 - **What only a launcher needs** is the library's alone, with nothing in a
   `.wap` file: watching a Windows process by its exe's name (a launch
@@ -70,7 +70,7 @@ lock.release()
 Exactly:
 
 - **The session** is `WineLaunchSession`, opened and closed by the same
-  code the module's launch half runs (docs/modules/wine.md § "At launch"): given the
+  code the module's launch half runs (docs/modules/wine/prefix.md § "At launch"): given the
   app, the `prefix-data` store's folder with its lock held, and the `temp`
   store's folder. Its place is under wrappa's caches folder, which the
   caller may give; with none given, it's `Library/Caches/wrappa` in the
@@ -90,12 +90,12 @@ Exactly:
   and a store's folder inside the app's bundle is refused, as the app is
   signed and never written; a registry layer (its
   file and what it owns) added and removed as a `wine::registry` mount's
-  is, refused while any of Wine's processes runs (docs/modules/wine.md § "Links",
-  docs/modules/wine.md § "Registry layers").
+  is, refused while any of Wine's processes runs (docs/modules/wine/drives-and-links.md § "Links",
+  docs/modules/wine/registry.md § "Registry layers").
 - **`WINE::DRIVE`'s launch form as a call**: `WineLaunchDrive`, its folder
   a store's (given as a folder), a Windows path on `C:`, a path of the
   Mac's or a folder in the app, with the same letters, seed, label, serial
-  and refusals as `WINE::DRIVE` in a `LAUNCH` (docs/modules/wine.md § "Drives"), placed
+  and refusals as `WINE::DRIVE` in a `LAUNCH` (docs/modules/wine/drives-and-links.md § "Drives"), placed
   in the open session and removed at its close or by the caller. Exactly:
 the library makes every check of a folder, and
   the module's `WINE::DRIVE` and `wine::drive` mount rely on it, reading
@@ -108,10 +108,10 @@ the library makes every check of a folder, and
   runner checks them, or set field by field. `clear` and `cleanExit` do
   what they do for a `RUN`; `displayMode` is refused when a program is
   run with it; the rest are listed as doing nothing (`inert`), as the
-  library has no in-process helpers (docs/modules/wine.md § "Running programs").
+  library has no in-process helpers (docs/modules/wine/running-programs.md § "Running programs").
 - **Running programs**: `WinePrograms`, on the open session, gives each
   program Wine's whole environment for the attached image
-  (docs/modules/wine.md § "Running programs"), with `GST_REGISTRY` in the
+  (docs/modules/wine/running-programs.md § "Running programs"), with `GST_REGISTRY` in the
   `gstreamer` store's folder the caller gives, its own variables over it
   (never `WINEPREFIX` or `USER`) and its plugins in `WINEMAC_PLUGINS` with
   `plugin-hook` (none without it). The caller is trusted, so its
@@ -133,7 +133,7 @@ the library makes every check of a folder, and
   process by its exe's name (matched without case, the last part of its
   Windows path), or until only system programs and the leftovers it names
   are left, and shuts Wine down naming its leftovers
-  (docs/modules/wine.md § "Sharing a Wine server").
+  (docs/modules/wine/running-programs.md § "Sharing a Wine server").
 - **Accessories**: a program other than the main one is kept as an
   accessory, with no Dock icon and never brought to the front, on a
   version with `activation-policy`: one the caller starts, with
@@ -145,10 +145,10 @@ the library makes every check of a folder, and
   Wine isn't running. Without `activation-policy`, the variable isn't set
   and the registry form is refused.
 - **Migrating a prefix of an older format**: see
-  docs/modules/wine.md § "Packing". The library opens a prefix of an older format by
+  docs/modules/wine/prefix.md § "Packing". The library opens a prefix of an older format by
   migrating it, and refuses one of a format it can't.
 - **Shadows and tools**: `WineAppPrefix` finds an app's shadow from the
   `prefix-data` store's folder the caller gives; `WineShadows` lists and
   removes shadows, and `WineAudit` audits one, as the module's tools do
-  (docs/modules/wine.md § "Tools"), the caller holding the store's lock for a removal or
+  (docs/modules/wine/prefix.md § "Tools"), the caller holding the store's lock for a removal or
   an audit, as the tools do.

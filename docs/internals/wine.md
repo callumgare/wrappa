@@ -95,12 +95,12 @@ its own.
   kills only the server.
 - **Wine's processes are found by their executable**: one run from the app's own Wine,
   wherever it works, as one app has one prefix
-  ([wine.md § "Sharing a Wine server"](../modules/wine.md#sharing-a-wine-server)).
+  ([modules/wine/running-programs.md § "Sharing a Wine server"](../modules/wine/running-programs.md#sharing-a-wine-server)).
 - **A caller can name leftovers**: programs that outlive the one that matters and never
   end by themselves, such as Steam's overlay and web helper. `WineKit` takes their exe
   names. A session counts as done once only system programs and named leftovers remain,
   then shuts down as above. The wine module names none
-  ([wine.md § "Sharing a Wine server"](../modules/wine.md#sharing-a-wine-server)).
+  ([modules/wine/running-programs.md § "Sharing a Wine server"](../modules/wine/running-programs.md#sharing-a-wine-server)).
 - **The grace period waits for whichever comes first**: the server ending
   (`wineserver -w`) or only system programs and leftovers being left.
 - **On a heavily loaded Mac** (a load average at least the number of cores), every
@@ -163,12 +163,12 @@ load.
   under 2 s, and the next program **hangs** ("boot event wait timed out") until killed.
   A program that may show a window is given every `mach-lookup`, and `iokit-open` and
   `ipc-posix-shm` narrowed to what Wine uses
-  ([wine.md § "Wine and the window server"](../modules/wine.md#wine-and-the-window-server)).
+  ([modules/wine/running-programs.md § "Wine and the window server"](../modules/wine/running-programs.md#wine-and-the-window-server)).
 - **`hdiutil` can't run in a step's sandbox** ("Device not configured" at once, for
   `create` and `attach`). Packing and attaching are wrappa's own unsandboxed code.
 - **Unsandboxed, `wineboot` gives drive letters to the Mac's mounted disks**, other
   accounts' disc images included; sandboxed, it gave only `z:`. `hostname` gives the
-  Mac's real name. `--create` and [packing](../modules/wine.md#packing) remove both, so
+  Mac's real name. `--create` and [packing](../modules/wine/prefix.md#packing) remove both, so
   tests can check them.
 
 ### The prefix's disk image

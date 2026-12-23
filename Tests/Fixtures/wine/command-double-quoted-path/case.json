@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "Double quotes keep spaces, with nothing escaped inside: a \\ before the closing quote is the path's.",
   "do": "command",

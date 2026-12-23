@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/modules/wine.md \u00a7 \"Its stores\" - the runner declares the stores it uses in its stores need: at launch, prefix-data, temp and gstreamer, which wrappa's launcher makes, checks and locks before the launch's first step",
-    "docs/modules/wine.md \u00a7 \"Windows paths\" - in a LAUNCH block, only the module's own slots take one: the runner's command, taken as text",
-    "docs/modules/wine.md \u00a7 \"At launch\" - exactly: step 1's lock is the caller's"
+    "docs/modules/wine/drives-and-links.md \u00a7 \"Windows paths\" - in a LAUNCH block, only the module's own slots take one: the runner's command, taken as text",
+    "docs/modules/wine/prefix.md \u00a7 \"At launch\" - exactly: step 1's lock is the caller's"
   ],
   "about": "A launch's Wine RUN is the runner's own, its command kept as text with its Windows path, and its execute step needs the module's prefix-data, temp and gstreamer stores, which the plan records as the launch's, so the launcher makes and locks them.",
   "mac": {

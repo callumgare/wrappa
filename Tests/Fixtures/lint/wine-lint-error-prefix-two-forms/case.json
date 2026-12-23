@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"The prefix\" - which form: exactly one of the four is given, or the plan fails; it's checked for each use, where it's planned, lint's plan included"
+    "docs/modules/wine/prefix.md \u00a7 \"The prefix\" - which form: exactly one of the four is given, or the plan fails; it's checked for each use, where it's planned, lint's plan included"
   ],
   "about": "lint still fails a WINE::PREFIX given two forms, at its use, while noting nothing in the module's own block.",
   "mac": {

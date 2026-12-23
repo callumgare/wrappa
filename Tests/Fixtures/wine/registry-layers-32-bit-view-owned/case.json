@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "A key under Software owns its 32-bit view, under Wow6432Node, too: both are cleared.",
   "do": "registry-layers",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\" - at build: it needs nothing of Wine's alive (wine-alive)"
+    "docs/modules/wine/registry.md § \"Registry layers\" - at build: it needs nothing of Wine's alive (wine-alive)"
   ],
   "about": "A wine::registry mount beside a started wineserver fails the plan (wine-alive).",
   "mac": {

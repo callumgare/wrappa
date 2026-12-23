@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "No DYLD_*, no WINE* it doesn't set, none of Vulkan's three or GStreamer's, from what would be passed on; the rest passes.",
   "do": "environment",

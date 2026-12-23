@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"The prefix\"",
-    "docs/modules/wine.md § \"Packing\" - the record beside the image"
+    "docs/modules/wine/prefix.md § \"The prefix\"",
+    "docs/modules/wine/prefix.md § \"Packing\" - the record beside the image"
   ],
   "about": "--create with a fake wineboot: the links out of the prefix removed (z: and the profile's folders, made plain folders), every letter but C: blocked, the app link, the defaults in user.reg; then the build's end packs it (folder images), leaving the image, its record and no folder.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

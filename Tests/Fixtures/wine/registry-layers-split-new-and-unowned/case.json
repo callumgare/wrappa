@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "A value Wine added in an owned key goes to the layer; a difference no layer owns stays in the files.",
   "do": "registry-layers",

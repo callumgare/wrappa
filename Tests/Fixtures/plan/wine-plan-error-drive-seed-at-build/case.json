@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - exactly, at build: --seed in a build fails the plan"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at build: --seed in a build fails the plan"
   ],
   "about": "WINE::DRIVE --seed in a build fails the plan, as seeding a store is a launch's.",
   "mac": {

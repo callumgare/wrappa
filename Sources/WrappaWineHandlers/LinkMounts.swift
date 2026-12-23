@@ -18,7 +18,7 @@ private func prefixIn(_ tree: URL) -> URL {
 }
 
 /// The mount type `wine::link` at build: a folder or files in the prefix in place of a
-/// store's folder, or a folder in the app, while it lasts (docs/modules/wine.md § "Links").
+/// store's folder, or a folder in the app, while it lasts (docs/modules/wine/drives-and-links.md § "Links").
 struct LinkMount: WrappaMountType {
   static let name = "link"
   static let usableIn: Set<Use> = [.build, .launch]
@@ -38,7 +38,7 @@ struct LinkMount: WrappaMountType {
       } else {
         try WineState.requireCreated(step.states, for: "a wine::link mount")
       }
-      // docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix.
+      // docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: never out of the prefix.
       do {
         guard try WindowsPath.read(target) != nil else {
           throw step.refuse("a wine::link mount's target \(target) isn't a Windows path")
@@ -109,7 +109,7 @@ struct LinkMount: WrappaMountType {
 
 /// The mount type `wine::registry` at build: a store's `.reg` file layered over the
 /// prefix's registry for the keys it owns, composed when placed and split when removed
-/// (docs/modules/wine.md § "Registry layers").
+/// (docs/modules/wine/registry.md § "Registry layers").
 struct RegistryMount: WrappaMountType {
   static let name = "registry"
   static let usableIn: Set<Use> = [.build, .launch]
@@ -179,7 +179,7 @@ struct RegistryMount: WrappaMountType {
 
   /// Warns, once, of the changes a build's `EDIT --registry` made that this launch's layer
   /// owns, each named with its line, as composing the layer overrides them at every launch
-  /// (`registry-edit-owned-at-launch`; docs/modules/wine.md § "Registry layers" - a
+  /// (`registry-edit-owned-at-launch`; docs/modules/wine/registry.md § "Registry layers" - a
   /// build's edit under a key a launch's layer owns).
   func warnOfBuildEdits(_ owners: [RegistryOwner], _ step: any StepContext) {
     let layer = RegistryLayer(

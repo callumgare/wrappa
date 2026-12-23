@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - `--clean-exit-log=<file>` and `--clean-exit-line=<text>`"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - `--clean-exit-log=<file>` and `--clean-exit-line=<text>`"
   ],
   "about": "A program that exits with a status other than 0 has quit cleanly when its --clean-exit-log, written since it started, has a line holding --clean-exit-line: the step succeeds and the launch log says so.",
   "mac": {

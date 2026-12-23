@@ -4,7 +4,7 @@ extension RegistryLayer {
   /// Whether composing the layer overrides a change made to the registry beneath it: a
   /// value it takes (`.value`), or a key (`.key`, the whole key removed) at, above or
   /// beneath one it owns, as composing clears what it owns and writes its own
-  /// (docs/modules/wine.md § "Registry layers" - composing).
+  /// (docs/modules/wine/registry.md § "Registry layers" - composing).
   public func overrides(_ change: RegistryOwner) -> Bool {
     switch change {
     case .value(let key, let name):

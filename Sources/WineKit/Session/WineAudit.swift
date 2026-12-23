@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// What an app's shadow changes from its image, files and registry values
-/// (docs/modules/wine.md § "Tools" - `audit`).
+/// (docs/modules/wine/prefix.md § "Tools" - `audit`).
 public enum WineAudit {
   /// How the shadow differs from the image.
   public enum Change: String, Codable, Sendable {

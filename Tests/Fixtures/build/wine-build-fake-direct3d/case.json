@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Direct3D 10 and 11\"",
-    "docs/modules/wine.md § \"Direct3D 10 and 11\" - exactly"
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\"",
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\" - exactly"
   ],
   "about": "WINE::DXMT lays DXMT's archive's one top folder in as SharedSupport/dxmt; WINE::DXVK copies the x64 d3d11.dll and d3d10core.dll into its --into, a Windows path, and nothing else; neither leaves its archive's folder behind.",
   "mac": {

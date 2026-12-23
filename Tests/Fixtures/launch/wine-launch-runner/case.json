@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"At launch\" - it's opened by the first of the module's steps that needs the prefix",
-    "docs/modules/wine.md § \"At launch\" - step 5's links",
-    "docs/modules/wine.md § \"At launch\" - it's closed once nothing of the module's needs it",
-    "docs/modules/wine.md § \"Running programs\" - it starts the desktop first",
-    "docs/modules/wine.md § \"Running programs\" - it gives every Wine process Wine's whole environment"
+    "docs/modules/wine/prefix.md § \"At launch\" - it's opened by the first of the module's steps that needs the prefix",
+    "docs/modules/wine/prefix.md § \"At launch\" - step 5's links",
+    "docs/modules/wine/prefix.md § \"At launch\" - it's closed once nothing of the module's needs it",
+    "docs/modules/wine/running-programs.md § \"Running programs\" - it starts the desktop first",
+    "docs/modules/wine/running-programs.md § \"Running programs\" - it gives every Wine process Wine's whole environment"
   ],
   "about": "A Wine RUN in a LAUNCH block opens Wine's session: the image attached at the app's fixed mount point with the app link beside it, C:\\windows\\temp linked into the temp store's windows folder, MachineGuid's layer made in the prefix-data store; Wine's desktop, then the program with WINEPREFIX the mount point; and once Wine is shut down after it, the session closed: nothing attached, no app link, no record, the shadow kept in the prefix-data store.",
   "mac": {

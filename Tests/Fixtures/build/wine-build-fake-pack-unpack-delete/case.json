@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"The prefix\""
+    "docs/modules/wine/prefix.md § \"The prefix\""
   ],
   "about": "--pack packs the prefix now (prefix packed), --unpack makes it a folder again from the image (prefix created), and --delete removes it (prefix none), so the build's end packs nothing.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\" - exactly, at build: through regedit only for the server's own prefix"
+    "docs/modules/wine/registry.md § \"Editing the registry\" - exactly, at build: through regedit only for the server's own prefix"
   ],
   "about": "EDIT --registry of another prefix's folder beside a started wineserver edits that folder's files directly, as the server doesn't hold it: no regedit is run, and the server's prefix is left as it was.",
   "mac": {

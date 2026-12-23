@@ -72,7 +72,7 @@ struct ToolsApp {
   }
 }
 
-/// @see docs/modules/wine.md § "Tools"
+/// @see docs/modules/wine/prefix.md § "Tools"
 @Suite struct WineToolsTests {
   @Test func anAppWithNoStoreHasNoShadows() throws {
     let app = try ToolsApp()
@@ -133,7 +133,7 @@ struct ToolsApp {
       try write("saved\n", to: shadow.appending(path: "drive_c/game/save.txt"))
       try write("changed\n", to: shadow.appending(path: "drive_c/game/base.txt"))
       try write("", to: shadow.appending(path: ".fseventsd/x"))
-      // docs/modules/wine.md § "Tools" - the migration's marker is left out
+      // docs/modules/wine/prefix.md § "Tools" - the migration's marker is left out
       try write("1\n", to: shadow.appending(path: PrefixMigration.markerName))
       try write(
         """
@@ -179,7 +179,7 @@ struct ToolsApp {
   }
 }
 
-/// @see docs/modules/wine.md § "Drives"
+/// @see docs/modules/wine/drives-and-links.md § "Drives"
 @Suite struct LaunchDriveTests {
   /// A launch's drive at a letter the image has a drive at replaces it for the launch.
   @Test func aLaunchsDriveOverTheImagesPutsItBackWhenRemoved() throws {
@@ -212,7 +212,7 @@ struct ToolsApp {
   }
 }
 
-/// @see docs/modules/wine.md § "Registry layers" - `MachineGuid` is the module's own layer
+/// @see docs/modules/wine/registry.md § "Registry layers" - `MachineGuid` is the module's own layer
 @Suite struct IdentityLayerTests {
   @Test func identityRegOwnsANewLowerCaseMachineGuid() throws {
     let guid = UUID()

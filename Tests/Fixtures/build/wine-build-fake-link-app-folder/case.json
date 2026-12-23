@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Links\" - a folder in the app: its files are never collected into it"
+    "docs/modules/wine/drives-and-links.md § \"Links\" - a folder in the app: its files are never collected into it"
   ],
   "about": "A wine::link file-pattern link to a folder in the app: its files are linked in while the step runs, and a file the program makes new in the target folder is never moved into the app's folder, staying where the program wrote it.",
   "mac": {

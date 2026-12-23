@@ -73,7 +73,7 @@ extension WineLaunchSession {
   /// than its last split is split into the layers (``splitIfSaved()``), a failure logged.
   /// Cancel the task before closing the session.
   ///
-  /// docs/modules/wine.md § "At launch" - Wine's saves are watched
+  /// docs/modules/wine/prefix.md § "At launch" - Wine's saves are watched
   public func watchSaves(
     every interval: Duration = .seconds(2), log: @escaping @Sendable (String) -> Void = { _ in }
   ) -> Task<Void, Never> {
@@ -113,7 +113,7 @@ extension WineLaunchSession {
   ///   the app's bundle is refused, as the app is signed and never written.
   /// - `fromStore: false`: a folder in the app, linked read-only.
   ///
-  /// docs/modules/wine.md § "Links"
+  /// docs/modules/wine/drives-and-links.md § "Links"
   @discardableResult
   public func placeLink(
     from source: URL, to windowsTarget: String, fromStore: Bool
@@ -146,7 +146,7 @@ extension WineLaunchSession {
   /// Adds a registry layer, composed after those placed, `identity.reg` always first; with
   /// Wine running it's refused.
   ///
-  /// docs/modules/wine.md § "Registry layers"
+  /// docs/modules/wine/registry.md § "Registry layers"
   public func addLayer(_ layer: RegistryLayer, log: @Sendable (String) -> Void = { _ in }) throws {
     try refuseWhileWineRuns("placing a registry layer")
     try recompose(log: log, change: { $0.append(layer) })

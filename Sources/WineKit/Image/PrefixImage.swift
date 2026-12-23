@@ -4,7 +4,7 @@ import Foundation
 /// The prefix in a disk image: packing it at the build's end, and turning it back into a
 /// folder.
 ///
-/// docs/modules/wine.md § "Packing"
+/// docs/modules/wine/prefix.md § "Packing"
 public struct PrefixImage: Sendable {
   /// The prefix's folder in the tree, at build.
   public static let folderName = "wine-prefix"
@@ -106,7 +106,7 @@ public struct PrefixImage: Sendable {
     for made in [".metadata_never_index", ".fseventsd", ".Trashes", ".Spotlight-V100"] {
       try? manager.removeItem(at: folder.appending(path: made))
     }
-    // docs/modules/wine.md § "The prefix" - a prefix of an older format is migrated; the
+    // docs/modules/wine/prefix.md § "The prefix" - a prefix of an older format is migrated; the
     // end packs it again in this format, so no marker is kept.
     if let older = packed.migratedFrom {
       try PrefixMigration.migrate(prefix: folder, from: older, migrations: migrations)
@@ -120,7 +120,7 @@ public struct PrefixImage: Sendable {
 /// Where a launch puts the prefix: its image attached at a fixed path for the app, so the
 /// Mac paths Wine writes stay the same between launches, and the `app` link beside it.
 ///
-/// docs/modules/wine.md § "At launch"
+/// docs/modules/wine/prefix.md § "At launch"
 public struct WineLaunchPlace: Sendable, Equatable {
   /// The folder for the app: `<caches>/wine/<app id>`.
   public var folder: URL
@@ -162,7 +162,7 @@ public struct WineLaunchPlace: Sendable, Equatable {
   public var appLink: URL { folder.appending(path: "app") }
 
   /// The shadow for an image, in the `prefix-data` store's folder, named by the image's
-  /// hash (docs/modules/wine.md § "Shadows").
+  /// hash (docs/modules/wine/prefix.md § "Shadows").
   public static func shadow(for record: PrefixRecord, prefixData: URL) -> URL {
     prefixData.appending(path: "shadow/\(record.shadowName)")
   }

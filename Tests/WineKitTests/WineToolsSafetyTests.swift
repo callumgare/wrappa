@@ -38,9 +38,9 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
   func isAttached(at mountPoint: URL) -> Bool { folder.isAttached(at: mountPoint) }
 }
 
-/// @see docs/modules/wine.md § "Tools"
+/// @see docs/modules/wine/prefix.md § "Tools"
 @Suite struct WineToolsSafetyTests {
-  /// @see docs/modules/wine.md § "Tools" - plain `shadows` takes none, as it only reads
+  /// @see docs/modules/wine/prefix.md § "Tools" - plain `shadows` takes none, as it only reads
   @Test func listingShadowsMakesNothing() throws {
     let app = try ToolsApp()
     _ = try app.makeShadow { _ in }
@@ -49,7 +49,7 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
     #expect(!FileManager.default.fileExists(atPath: prefix.place.folder.path))
   }
 
-  /// @see docs/modules/wine.md § "Tools" - refuses the shadow of an image that's attached
+  /// @see docs/modules/wine/prefix.md § "Tools" - refuses the shadow of an image that's attached
   @Test func aShadowIsntRemovedWhileAnImageIsAttachedAtTheAppsMountPoint() throws {
     let app = try ToolsApp()
     let shadow = try app.makeShadow { _ in }
@@ -64,7 +64,7 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
     #expect(FileManager.default.fileExists(atPath: shadow.path))
   }
 
-  /// @see docs/modules/wine.md § "Tools" - one attachment at a time, each detached by its own mount point
+  /// @see docs/modules/wine/prefix.md § "Tools" - one attachment at a time, each detached by its own mount point
   @Test func anAuditAttachesOneAtATimeAndDetachesByMountPoint() throws {
     let app = try ToolsApp()
     _ = try app.makeShadow { shadow in
@@ -79,7 +79,7 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
       ])
   }
 
-  /// @see docs/modules/wine.md § "Tools" - fails at once when the image is attached by a launch
+  /// @see docs/modules/wine/prefix.md § "Tools" - fails at once when the image is attached by a launch
   @Test func anAuditFailsAtOnceWhileTheAppsImageIsAttached() throws {
     let app = try ToolsApp()
     let shadow = try app.makeShadow { _ in }
@@ -95,7 +95,7 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
   }
 }
 
-/// @see docs/modules/wine.md § "Running programs" - `--clear=<path>[;<path>…]`
+/// @see docs/modules/wine/running-programs.md § "Running programs" - `--clear=<path>[;<path>…]`
 @Suite struct ClearTests {
   @Test func aPathInTheImageIsRemovedAndOneMissingPassedOver() throws {
     let root = try TemporaryFolder()

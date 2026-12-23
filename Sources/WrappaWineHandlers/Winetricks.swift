@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// `WINE::WINETRICKS <verb> [--script=<url> --checksum=sha256:<hash>]`: a winetricks verb
 /// run on the prefix as the runner runs a program, every download it makes asked of
-/// wrappa through a stand-in `curl` (docs/modules/wine.md § "Winetricks").
+/// wrappa through a stand-in `curl` (docs/modules/wine/prefix.md § "Winetricks").
 struct Winetricks: WrappaInstruction {
   static let keyword = "WINETRICKS"
   static let usableIn: Set<Use> = [.build]
@@ -93,7 +93,7 @@ struct Winetricks: WrappaInstruction {
 }
 
 /// `SharedSupport/.wine-winetricks/`: the script, `cabextract`, the stand-ins, the cache,
-/// and the stand-ins' requests (docs/modules/wine.md § "Winetricks" - exactly).
+/// and the stand-ins' requests (docs/modules/wine/prefix.md § "Winetricks" - exactly).
 struct WinetricksFolder {
   var script: URL
   var requests: URL
@@ -293,7 +293,7 @@ struct WinetricksRequests: Sendable {
     }
   }
 
-  /// docs/modules/wine.md § "Winetricks" - asked of wrappa as an unlisted download, with
+  /// docs/modules/wine/prefix.md § "Winetricks" - asked of wrappa as an unlisted download, with
   /// the SHA-256 the script gives on the URL's line; refused or failing, curl's 22.
   func download(_ url: String, to file: URL) async -> Int32 {
     let sha256 = Self.sha256(of: url, in: script)

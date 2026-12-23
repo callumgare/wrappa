@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Windows paths\" - with the prefix packed, a path into C:\\ fails the plan"
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\" - with the prefix packed, a path into C:\\ fails the plan"
   ],
   "about": "Once the prefix is packed, a path on another letter isn't refused as packed: it's resolved through the drives state as ever, so D: with no WINE::DRIVE fails as an unknown letter.",
   "mac": {"arch": "arm64", "macos": "15.4"},

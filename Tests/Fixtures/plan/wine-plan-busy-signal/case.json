@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Signals\""
+    "docs/modules/wine/running-programs.md § \"Signals\""
   ],
   "about": "WINE::BUSY-SIGNAL returns a signal, which a Wine RUN takes as --done-when, arming it with its process.",
   "mac": {

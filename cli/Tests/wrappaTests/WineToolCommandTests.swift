@@ -3,7 +3,7 @@ import Testing
 
 /// The wine module's tools, through the CLI, for an app never opened: its home folder a
 /// temporary one, so no test reads the real `~/Library`.
-/// @see docs/modules/wine.md § "Tools"
+/// @see docs/modules/wine/prefix.md § "Tools"
 @Suite struct WineToolCommandTests {
   /// An app with a bundle id and no prefix record, and a home folder of its own.
   struct App {
@@ -32,7 +32,7 @@ import Testing
     func remove() { removeFolder(folder) }
   }
 
-  /// @see docs/modules/wine.md § "Tools" - An app with no record, or whose store has never been made, has no shadows
+  /// @see docs/modules/wine/prefix.md § "Tools" - An app with no record, or whose store has never been made, has no shadows
   @Test func anAppNeverOpenedHasNoShadows() async throws {
     let app = try App()
     defer { app.remove() }

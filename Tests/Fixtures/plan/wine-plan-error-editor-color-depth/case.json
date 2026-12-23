@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - a program's ColorDepth needs color-depth"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - a program's ColorDepth needs color-depth"
   ],
   "about": "EDIT --registry of a Mac Driver's ColorDepth with a Wine that lacks color-depth fails the plan (feature-missing), naming the feature and the version.",
   "mac": {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "A {key, value} owner owns that one value, its name holding : and ,; the key's other values are left; a change to it is split into the layer.",
   "do": "registry-layers",

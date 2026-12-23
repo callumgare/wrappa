@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Links\" - a file-pattern link",
-    "docs/modules/wine.md § \"Links\" - exactly (Q17): a matching file seeds the store when the store has no file of that name, and otherwise the store's copy always wins"
+    "docs/modules/wine/drives-and-links.md § \"Links\" - a file-pattern link",
+    "docs/modules/wine/drives-and-links.md § \"Links\" - exactly (Q17): a matching file seeds the store when the store has no file of that name, and otherwise the store's copy always wins"
   ],
   "about": "A wine::link with a file pattern links each matching file into the store: the store's copy wins over the build's, a file only the build has seeds the store, and a matching file the program makes is moved into the store when it's removed; the build's files are put back after.",
   "mac": {

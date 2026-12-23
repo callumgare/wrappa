@@ -235,6 +235,6 @@ what it is.
 
 | Scheme | Module | Is |
 | --- | --- | --- |
-| `wine://`, short form `C:\…` | [wine](../modules/wine.md#windows-paths) | A Windows path in a Wine prefix: in the tree at build, through a drive's letter from the line after its `WINE::DRIVE` |
+| `wine://`, short form `C:\…` | [wine](../modules/wine/drives-and-links.md#windows-paths) | A Windows path in a Wine prefix: in the tree at build, through a drive's letter from the line after its `WINE::DRIVE` |
 
 A scheme a `.wap` file or another module registers is its own to document.

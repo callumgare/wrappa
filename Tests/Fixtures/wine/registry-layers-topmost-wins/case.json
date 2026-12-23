@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "Two layers owning one key: the one placed last has the final say, and a difference goes to it alone.",
   "do": "registry-layers",

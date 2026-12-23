@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Direct3D 10 and 11\""
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\""
   ],
   "about": "WINE::DXMT and WINE::DXVK each fetch their pinned archive through a fetch mount, unpacked; with a version that has view-layer, planning doesn't warn; WINE::BUILTIN-DIRECT3D is five EDIT --registry steps.",
   "mac": {

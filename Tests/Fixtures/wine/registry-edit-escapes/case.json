@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\""
+    "docs/modules/wine/registry.md § \"Editing the registry\""
   ],
   "about": "A string with quotes, backslashes and a letter outside ASCII is written so it reads back the same.",
   "do": "registry-edit",

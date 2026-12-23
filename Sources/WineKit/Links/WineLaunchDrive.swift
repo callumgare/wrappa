@@ -10,7 +10,7 @@ import Foundation
 /// try saves.place(in: session)
 /// ```
 ///
-/// docs/modules/wine.md § "Drives" - exactly, at launch
+/// docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch
 public struct WineLaunchDrive: Sendable, Equatable {
   /// Where its folder is, by its form.
   public enum Folder: Sendable, Equatable {

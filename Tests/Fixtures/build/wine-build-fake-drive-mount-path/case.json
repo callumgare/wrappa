@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: path is linked as it is, through the app link, and given the label and serial",
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: its remove step removes the label and serial it wrote into a path="
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - exactly, at build: path is linked as it is, through the app link, and given the label and serial",
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - exactly, at build: its remove step removes the label and serial it wrote into a path="
   ],
   "about": "A MOUNT of wine::drive with path=, a folder already in the tree, lends it a letter until its UNMOUNT: linked through the app link, given its label and serial, then the link removed, the label and serial it wrote removed, and the folder's own label put back.",
   "mac": {

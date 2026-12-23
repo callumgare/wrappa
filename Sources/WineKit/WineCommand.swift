@@ -1,7 +1,7 @@
 import Foundation
 
 /// A `RUN`'s or `START`'s command read Wine's way: the program it runs and its arguments
-/// (docs/modules/wine.md § "Running programs").
+/// (docs/modules/wine/running-programs.md § "Running programs").
 public struct WineCommand: Sendable, Equatable {
   /// The program run: `wine` or `wineserver` in the app's Wine.
   public var program: URL
@@ -100,7 +100,7 @@ public struct WineCommand: Sendable, Equatable {
   /// through one would reach outside the prefix, or remove a link a session placed.
   /// Whether there was anything to remove.
   ///
-  /// docs/modules/wine.md § "Running programs" - `--clear=<path>[;<path>…]`
+  /// docs/modules/wine/running-programs.md § "Running programs" - `--clear=<path>[;<path>…]`
   @discardableResult
   public static func clear(_ windowsPath: String, in prefix: URL) throws -> Bool {
     guard let read = try WindowsPath.read(windowsPath), read.letter == "c",

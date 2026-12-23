@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - where the folder can't be written when the drive is set up, the plan fails, naming the option"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - where the folder can't be written when the drive is set up, the plan fails, naming the option"
   ],
   "about": "WINE::DRIVE --label on a path of the Mac's fails the plan, naming --label, as a build can't write the Mac's folder.",
   "mac": {

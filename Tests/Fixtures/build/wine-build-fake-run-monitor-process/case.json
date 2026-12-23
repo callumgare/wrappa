@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - --monitor-process works, the program being the process"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - --monitor-process works, the program being the process"
   ],
   "about": "A Wine RUN given --monitor-process runs as any RUN (the desktop, then its program), the program its process: its end triggers the signal once, and the step passes.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

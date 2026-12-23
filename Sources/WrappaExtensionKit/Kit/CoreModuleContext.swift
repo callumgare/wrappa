@@ -44,7 +44,7 @@ package protocol CoreWorkHost: Sendable {
   /// Has `body` run once the launch has ended, after its processes have been stopped and
   /// its mounts removed: at launch alone, once for each `key` (a second with the same key
   /// is passed over), so a core module closes what its steps left open for the launch
-  /// (docs/modules/wine.md § "At launch" - at the launch's end, whatever is still open is
+  /// (docs/modules/wine/prefix.md § "At launch" - at the launch's end, whatever is still open is
   /// closed). Elsewhere it does nothing.
   func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async
 }

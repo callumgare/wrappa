@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\""
+    "docs/modules/wine/registry.md § \"Editing the registry\""
   ],
   "about": "Split at the last \\ before the first =: the data may hold both.",
   "do": "registry-edit",

@@ -86,9 +86,9 @@ EDIT --registry="HKCU\Software\SimonTatham\PuTTY\Sessions\Default%20Settings\Fon
 ```
 
 `--registry-remove` removes a value or key, and `--registry-import` imports
-a `.reg` file. If a [registry layer](../../modules/wine.md#registry-layers)
+a `.reg` file. If a [registry layer](../../modules/wine/registry.md#registry-layers)
 owns the key at launch, the layer's value wins. The rules are in
-[Editing the registry](../../modules/wine.md#editing-the-registry).
+[Editing the registry](../../modules/wine/registry.md#editing-the-registry).
 
 ## A complete example
 

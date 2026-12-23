@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// The editor for `EDIT --registry`, `--registry-remove` and `--registry-import`, whose
 /// default target is the prefix: the files written directly with nothing of Wine's
 /// alive, or a `.reg` of the change given to `wine regedit /S` beside a started server
-/// (docs/modules/wine.md § "Editing the registry").
+/// (docs/modules/wine/registry.md § "Editing the registry").
 struct RegistryEditor: WrappaEditor {
   /// One edit as written: its option and value.
   struct Written: Sendable {
@@ -30,7 +30,7 @@ struct RegistryEditor: WrappaEditor {
       case "registry-remove":
         _ = try Self.parse { try RegistryEdit.remove(item.value) }
       default:
-        // docs/modules/wine.md § "Editing the registry" - its file read as the step's own.
+        // docs/modules/wine/registry.md § "Editing the registry" - its file read as the step's own.
         imports[item.value] = try await step.fsAccess(item.value, checksum: nil)
       }
     }
@@ -44,7 +44,7 @@ struct RegistryEditor: WrappaEditor {
     // Which it is was decided when planned, and carried: a build's context has no `alive`.
     // Only the server's own prefix goes through regedit, as it's the tree the server
     // holds; another prefix is edited directly:
-    // docs/modules/wine.md § "Editing the registry" - exactly, at build
+    // docs/modules/wine/registry.md § "Editing the registry" - exactly, at build
     let throughRegedit: Bool
     if step.phase == .plan {
       throughRegedit =
@@ -62,7 +62,7 @@ struct RegistryEditor: WrappaEditor {
       }
       return
     }
-    // docs/modules/wine.md § "Editing the registry" - beside a live server, through
+    // docs/modules/wine/registry.md § "Editing the registry" - beside a live server, through
     // regedit, so the server takes it.
     let name = "wrappa-registry-\(Self.hash(written)).reg"
     let label = "edit the registry through regedit"
@@ -81,7 +81,7 @@ struct RegistryEditor: WrappaEditor {
 
   /// Records each change a set or remove makes to the prefix, and where, in the module's
   /// `registry-edits`, so a launch's `wine::registry` mount that owns one warns of it
-  /// (docs/modules/wine.md § "Registry layers" - a build's edit under a key a launch's
+  /// (docs/modules/wine/registry.md § "Registry layers" - a build's edit under a key a launch's
   /// layer owns). An import's keys aren't known until its file is read, in the work.
   static func record(_ written: [Written], _ step: any StepContext) async throws {
     var edits = step.states[WineState.registryEdits]?.arrayValue ?? []
@@ -143,7 +143,7 @@ struct RegistryEditor: WrappaEditor {
     }
   }
 
-  /// docs/modules/wine.md § "Running programs" - a program's `ColorDepth` needs
+  /// docs/modules/wine/running-programs.md § "Running programs" - a program's `ColorDepth` needs
   /// `color-depth` (`feature-missing`).
   static func checkFeatures(_ edit: RegistryEdit, _ step: any StepContext) throws {
     guard case .set(let key, let name, _) = edit, name?.lowercased() == "colordepth",

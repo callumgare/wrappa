@@ -140,11 +140,11 @@ struct RealWineTests {
     return found
   }
 
-  /// @see docs/modules/wine.md § "The prefix"
-  /// @see docs/modules/wine.md § "The Windows user"
-  /// @see docs/modules/wine.md § "Running programs"
-  /// @see docs/modules/wine.md § "Sharing a Wine server"
-  /// @see docs/modules/wine.md § "Per-session and per-Mac keys"
+  /// @see docs/modules/wine/prefix.md § "The prefix"
+  /// @see docs/modules/wine/prefix.md § "The Windows user"
+  /// @see docs/modules/wine/running-programs.md § "Running programs"
+  /// @see docs/modules/wine/running-programs.md § "Sharing a Wine server"
+  /// @see docs/modules/wine/registry.md § "Per-session and per-Mac keys"
   @Test func aPrefixIsMadeProgramsRunAndItsPackedAtTheEnd() async throws {
     let (app, work, lines) = try await build(
       """
@@ -190,7 +190,7 @@ struct RealWineTests {
     #expect(try await Self.wineProcesses(under: work).isEmpty)
   }
 
-  /// @see docs/modules/wine.md § "The prefix" - --delete removes the prefix
+  /// @see docs/modules/wine/prefix.md § "The prefix" - --delete removes the prefix
   @Test func anInstallerOnlyBuildDeletesThePrefix() async throws {
     let (app, work, _) = try await build(
       """

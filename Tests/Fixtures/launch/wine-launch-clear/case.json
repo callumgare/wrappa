@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - `--clear=<path>[;<path>…]`"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - `--clear=<path>[;<path>…]`"
   ],
   "about": "--clear removes each path, a file or a folder, from the attached image before the program starts, passing over one that isn't there.",
   "mac": {

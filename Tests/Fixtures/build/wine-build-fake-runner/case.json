@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\"",
-    "docs/modules/wine.md § \"Sharing a Wine server\" - a Wine RUN with no server alive starts one around its program and shuts it down after"
+    "docs/modules/wine/running-programs.md § \"Running programs\"",
+    "docs/modules/wine/running-programs.md § \"Sharing a Wine server\" - a Wine RUN with no server alive starts one around its program and shuts it down after"
   ],
   "about": "A RUN of a Windows program with no server alive: Wine's environment (no DYLD_*), the desktop started first (wine wineboot), then wine start /wait /unix with the program's Mac path through dosdevices, its arguments as written, and Wine shut down after.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

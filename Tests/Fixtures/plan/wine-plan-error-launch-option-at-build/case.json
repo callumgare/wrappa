@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - the launch options, exactly: a launch option on a build's RUN fails the plan, naming it as a launch's"
+    "docs/modules/wine/running-programs.md \u00a7 \"Running programs\" - the launch options, exactly: a launch option on a build's RUN fails the plan, naming it as a launch's"
   ],
   "about": "--graphics is a launch's option: on a build's RUN it fails the plan, naming it.",
   "mac": {

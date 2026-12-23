@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "A command starting with a Windows path is as if wine came before it, and \\ is an ordinary character unquoted.",
   "do": "command",

@@ -61,7 +61,7 @@ WINE::PREFIX --create
 
 The prefix is `SharedSupport/wine-prefix` in the app. When the build ends,
 the module packs it into a disk image for you
-([The prefix](../../modules/wine.md#the-prefix)).
+([The prefix](../../modules/wine/prefix.md#the-prefix)).
 
 ## Add PuTTY
 
@@ -76,7 +76,7 @@ ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a9083
 
 The destination is a Windows path. The wine module turns `C:\…` into the
 matching folder in the prefix
-([Windows paths](../../modules/wine.md#windows-paths)). Inside quotes, a `\`
+([Windows paths](../../modules/wine/drives-and-links.md#windows-paths)). Inside quotes, a `\`
 is an ordinary character, so you write the path as Windows does. The quotes
 are there because of the space in `Program Files`.
 
@@ -95,7 +95,7 @@ END
 These go after the `ADD`. A `LAUNCH` block holds steps
 that run each time someone opens the app. A command starting with `wine` is
 the wine module's to run: it starts Wine with everything it needs, then
-PuTTY ([Running programs](../../modules/wine.md#running-programs)).
+PuTTY ([Running programs](../../modules/wine/running-programs.md#running-programs)).
 
 ## Check it
 
@@ -164,7 +164,7 @@ PuTTY saves its sessions and the host keys it has seen in the Windows
 registry, under `HKEY_CURRENT_USER\Software\SimonTatham\PuTTY`. As it
 stands, they would live in the person's copy of the prefix. A rebuild that
 packs the prefix again would lose them
-([Shadows](../../modules/wine.md#shadows)).
+([Shadows](../../modules/wine/prefix.md#shadows)).
 
 Keep them in a store instead. Declare one near the top of the file, under
 the `USE`:
@@ -182,7 +182,7 @@ LAUNCH
 END
 ```
 
-A [registry layer](../../modules/wine.md#registry-layers) is a `.reg` file
+A [registry layer](../../modules/wine/registry.md#registry-layers) is a `.reg` file
 that owns some registry keys. Before Wine starts, the module writes the
 file's keys into Wine's registry. After Wine stops, it writes any changes
 to those keys back to the file. **Only the keys named by `owns` are kept;

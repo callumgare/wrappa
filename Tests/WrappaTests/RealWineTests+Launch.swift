@@ -8,9 +8,9 @@ extension RealWineTests {
   /// An app built with real Wine, opened headless twice: its program's write through a
   /// link is the store's, the shadow is kept for the next launch, which sees what the
   /// first wrote to the prefix, and each time the image is detached and no Wine is left.
-  /// @see docs/modules/wine.md § "At launch"
-  /// @see docs/modules/wine.md § "Shadows"
-  /// @see docs/modules/wine.md § "Links" - exactly, at launch
+  /// @see docs/modules/wine/prefix.md § "At launch"
+  /// @see docs/modules/wine/prefix.md § "Shadows"
+  /// @see docs/modules/wine/drives-and-links.md § "Links" - exactly, at launch
   @Test func anAppOpensWineInItsImageAndClosesItAtTheEnd() async throws {
     let (app, work, _) = try await build(
       """

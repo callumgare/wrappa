@@ -36,7 +36,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
   return prefix
 }
 
-/// @see docs/modules/wine.md § "Packing"
+/// @see docs/modules/wine/prefix.md § "Packing"
 @Suite struct PrefixImageTests {
   let version = WineVersion(id: "macfixes-11.23-build4", has: [.msync, .pluginHook])
 
@@ -121,7 +121,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     #expect(throws: WineError.self) { try image.pack(version: version, home: "/Users/x") }
   }
 
-  /// @see docs/modules/wine.md § "The prefix"
+  /// @see docs/modules/wine/prefix.md § "The prefix"
   @Test func unpackingTurnsTheImageBackIntoAFolder() throws {
     let root = try TemporaryFolder()
     let sharedSupport = try root.folder("Contents/SharedSupport")
@@ -141,7 +141,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     #expect(!FolderImaging().isAttached(at: mount))
   }
 
-  /// @see docs/modules/wine.md § "The prefix"
+  /// @see docs/modules/wine/prefix.md § "The prefix"
   @Test func unpackingRefusesAnotherMajorVersion() throws {
     let root = try TemporaryFolder()
     let sharedSupport = try root.folder("Contents/SharedSupport")
@@ -157,7 +157,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
   }
 }
 
-/// @see docs/modules/wine.md § "At launch"
+/// @see docs/modules/wine/prefix.md § "At launch"
 @Suite struct LaunchPlaceTests {
   @Test func attachesAtAFixedPathForTheApp() throws {
     let caches = try TemporaryFolder()
@@ -197,7 +197,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     #expect(!FileManager.default.fileExists(atPath: place.appLink.path))
   }
 
-  /// @see docs/modules/wine.md § "Shadows"
+  /// @see docs/modules/wine/prefix.md § "Shadows"
   @Test func namesTheShadowByTheImagesHash() {
     let record = PrefixRecord(
       wine: .init(version: "macfixes-11.23-build4", has: []), imageSHA256: "4c13ab")

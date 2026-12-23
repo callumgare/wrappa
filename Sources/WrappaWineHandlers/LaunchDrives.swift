@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// A drive at launch, `WINE::DRIVE`'s or a `wine::drive` mount's, as a `.wap` file writes it:
 /// its folder read by its form, then placed by `WineKit`'s `WineLaunchDrive`, as a caller's
-/// own launcher places one (docs/modules/wine.md § "Drives" - exactly, at launch).
+/// own launcher places one (docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch).
 struct LaunchDrive: Sendable {
   /// Where its folder is, by its form.
   enum Folder: Sendable, Equatable {
@@ -102,7 +102,7 @@ struct LaunchDrive: Sendable {
 
 extension Drive {
   /// `WINE::DRIVE` in a `LAUNCH` block: a drive for the rest of the launch, holding Wine's
-  /// session open until its end (docs/modules/wine.md § "Drives" - exactly, at launch).
+  /// session open until its end (docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch).
   func atLaunch(_ step: any StepContext) async throws {
     let letter = try LaunchDrive.letter(letter, step)
     let drive = LaunchDrive(

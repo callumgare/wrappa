@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// `WINE::DRIVE <letter> <folder> [--cdrom] [--seed] [--label] [--serial]` at build: the
 /// drive's link and registry type, kept in the prefix, and the `drives` state
-/// (docs/modules/wine.md § "Drives").
+/// (docs/modules/wine/drives-and-links.md § "Drives").
 struct Drive: WrappaInstruction {
   static let keyword = "DRIVE"
   static let usableIn: Set<Use> = [.build, .launch]
@@ -100,11 +100,11 @@ struct Drive: WrappaInstruction {
   }
 
   /// A drive's folder by its form: a Windows path in the prefix, a path of the Mac's, or
-  /// a path in the app (docs/modules/wine.md § "Drives" - exactly, at build).
+  /// a path in the app (docs/modules/wine/drives-and-links.md § "Drives" - exactly, at build).
   static func place(_ folder: String, _ step: any StepContext) throws -> Place {
     var text = folder
     if text.lowercased().hasPrefix("wine://") { text = String(text.dropFirst("wine://".count)) }
-    // docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix.
+    // docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: never out of the prefix.
     let windows: WindowsPath?
     do { windows = try WindowsPath.read(text) } catch let error as WineError {
       throw step.refuse("WINE::DRIVE's folder: \(error.message)")

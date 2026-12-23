@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\"",
-    "docs/modules/wine.md § \"Registry layers\" - at build",
-    "docs/modules/wine.md § \"Registry layers\" - exactly: a split writes each difference into the layer's file as REGEDIT4"
+    "docs/modules/wine/registry.md § \"Registry layers\"",
+    "docs/modules/wine/registry.md § \"Registry layers\" - at build",
+    "docs/modules/wine/registry.md § \"Registry layers\" - exactly: a split writes each difference into the layer's file as REGEDIT4"
   ],
   "about": "A RUN --mount of wine::registry: the store's .reg is composed into the prefix's registry for the keys it owns while the step runs; a program's changes there (a value changed, one deleted) are split back into the store's .reg after it, and the app's registry no longer holds the keys.",
   "mac": {

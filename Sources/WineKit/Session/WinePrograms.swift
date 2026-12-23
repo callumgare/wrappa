@@ -181,7 +181,7 @@ public struct WinePrograms: Sendable {
 
   /// Shuts Wine down, a session counting as done once only system programs and
   /// `leftovers` are left, each part waiting as long as `periods` say: the spec's grace
-  /// period and the rest, unless given (docs/modules/wine.md § "Sharing a Wine server").
+  /// period and the rest, unless given (docs/modules/wine/running-programs.md § "Sharing a Wine server").
   @discardableResult
   public func shutDown(
     leftovers: Set<String> = [], periods: WineServer.Periods = WineServer.Periods()

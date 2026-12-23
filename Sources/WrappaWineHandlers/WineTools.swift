@@ -7,7 +7,7 @@ import WrappaRuntime
 
 /// The module's tools, `shadows` and `audit`, run outside any build; adapters over
 /// `WineKit`, which is given the `prefix-data` store's folder and knows nothing of wrappa's
-/// stores (docs/modules/wine.md § "Tools").
+/// stores (docs/modules/wine/prefix.md § "Tools").
 enum WineTools {
   /// The `prefix-data` store's key (docs/modules/wine.md § "Its stores").
   static let prefixDataKey = "cafe.cals.wrappa.wine.prefix-data"
@@ -115,7 +115,7 @@ enum WineTools {
 
 /// `shadows <app> [--remove=<hash>]`: the app's shadows, each with its image's hash, its
 /// size, whether that image is in an app here, and whether it's attached; `--remove`
-/// removes one first, holding the store's lock (docs/modules/wine.md § "Tools" - exactly).
+/// removes one first, holding the store's lock (docs/modules/wine/prefix.md § "Tools" - exactly).
 struct ShadowsTool: WrappaTool {
   static let name = "shadows"
 
@@ -140,7 +140,7 @@ struct ShadowsTool: WrappaTool {
 }
 
 /// `audit <app>`: what the app's shadow changes from its image, files and registry values,
-/// holding the store's lock (docs/modules/wine.md § "Tools" - exactly).
+/// holding the store's lock (docs/modules/wine/prefix.md § "Tools" - exactly).
 struct AuditTool: WrappaTool {
   static let name = "audit"
 

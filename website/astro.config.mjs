@@ -132,7 +132,24 @@ export default defineConfig({
                 },
                 { label: 'Building', items: ['execution-model', 'building/layers', 'building/caching'] },
                 { label: 'Apps', items: ['app-runtime', 'isolation'] },
-                { label: 'Modules', items: ['modules/overview', 'modules/wine', 'modules/rosetta'] },
+                {
+                  label: 'Modules',
+                  items: [
+                    'modules/overview',
+                    {
+                      label: 'The wine module',
+                      collapsed: true,
+                      items: [
+                        'modules/wine',
+                        'modules/wine/prefix',
+                        'modules/wine/running-programs',
+                        'modules/wine/drives-and-links',
+                        'modules/wine/registry',
+                      ],
+                    },
+                    'modules/rosetta',
+                  ],
+                },
                 'check-ids',
                 'glossary',
               ],

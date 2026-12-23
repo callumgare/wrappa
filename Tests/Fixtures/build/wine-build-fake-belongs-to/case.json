@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Sharing a Wine server\" - Wine's own services belong to the started server, not the RUN: the runner's work hands them over",
+    "docs/modules/wine/running-programs.md § \"Sharing a Wine server\" - Wine's own services belong to the started server, not the RUN: the runner's work hands them over",
     "docs/extensions/protocol/needs.md § \"`belongs-to`: a started process's programs\""
   ],
   "about": "Beside a started server, a Wine system program a RUN's program left (services.exe) is handed to the server: the RUN's clean-up leaves it, with no warning, and it's stopped with the server.",

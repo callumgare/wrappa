@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\"",
-    "docs/modules/wine.md § \"Per-session and per-Mac keys\""
+    "docs/modules/wine/registry.md § \"Registry layers\"",
+    "docs/modules/wine/registry.md § \"Per-session and per-Mac keys\""
   ],
   "about": "A layer that names a per-session value itself takes it, as identity.reg takes MachineGuid.",
   "do": "registry-layers",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "wine64 isn't Wine's when the version doesn't ship it.",
   "do": "command",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Windows paths\" - in a LAUNCH block, anywhere but the module's own slots, the scheme fails the plan once the prefix is packed"
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\" - in a LAUNCH block, anywhere but the module's own slots, the scheme fails the plan once the prefix is packed"
   ],
   "about": "In a launch, a Windows path outside the module's own slots fails the plan once the prefix is packed (here, by the build's end).",
   "mac": {"arch": "arm64", "macos": "15.4"},

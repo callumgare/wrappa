@@ -153,5 +153,5 @@ Trigger a signal there instead, and let whoever runs the build follow it.
 - [SIGNAL](../../wrapp/instructions/signal.md),
   [ON](../../wrapp/instructions/on.md) and
   [TRIGGER](../../wrapp/instructions/trigger.md).
-- [Signals](../../modules/wine.md#signals) in the wine module: a signal for
+- [Signals](../../modules/wine/running-programs.md#signals) in the wine module: a signal for
   when Wine has gone idle.

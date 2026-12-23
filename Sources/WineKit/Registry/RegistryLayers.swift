@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a registry layer owns: a key, with its subkeys and every value in them, or one
-/// value of a key (docs/modules/wine.md § "Registry layers").
+/// value of a key (docs/modules/wine/registry.md § "Registry layers").
 public enum RegistryOwner: Hashable, Sendable, Codable {
   /// A key, with its subkeys and every value in them.
   case key(String)
@@ -86,7 +86,7 @@ public struct RegistryLayer: Hashable, Sendable, Codable {
 
 /// What composing recorded: the layers, in the order placed, and the composed files'
 /// owned keys and values once every layer was written, which a split compares Wine's
-/// files with (docs/modules/wine.md § "Registry layers").
+/// files with (docs/modules/wine/registry.md § "Registry layers").
 public struct RegistryComposition: Codable, Sendable, Equatable {
   /// A value written, and the layer it came from.
   public struct Origin: Codable, Sendable, Equatable {
@@ -127,7 +127,7 @@ public struct RegistryComposition: Codable, Sendable, Equatable {
 }
 
 /// Composing layers over the prefix's files, and splitting what Wine changed back into
-/// them (docs/modules/wine.md § "Registry layers").
+/// them (docs/modules/wine/registry.md § "Registry layers").
 public enum RegistryLayers {
   /// Composes layers over the files, in the order placed: what each owns is cleared, then
   /// what it owns of its file is written, so the last has the final say.
@@ -189,7 +189,7 @@ public enum RegistryLayers {
   }
 
   /// Clears what each layer owns from the files, leaving none of it: what a build's layer
-  /// was, once it's split and removed (docs/modules/wine.md § "Registry layers" - at
+  /// was, once it's split and removed (docs/modules/wine/registry.md § "Registry layers" - at
   /// build).
   public static func clear(_ layers: [RegistryLayer], in registry: inout PrefixRegistry) {
     let ownership = RegistryOwnership(layers)

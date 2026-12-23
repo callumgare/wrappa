@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Versions and their features\"",
-    "docs/modules/wine.md § \"The prefix\""
+    "docs/modules/wine/prefix.md § \"The prefix\""
   ],
   "about": "--unpack takes a prefix packed with another build of the same major version.",
   "do": "record-read",

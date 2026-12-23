@@ -18,7 +18,7 @@ public struct WineProcess: Sendable, Hashable {
 /// Wine's processes in a prefix, found from the Mac's process list, never by asking the
 /// server, so they're found when the server has gone.
 ///
-/// docs/modules/wine.md § "Sharing a Wine server" - Wine's processes in the prefix
+/// docs/modules/wine/running-programs.md § "Sharing a Wine server" - Wine's processes in the prefix
 public struct WineProcesses: Sendable {
   /// The folder the version's own files are in (`SharedSupport/wine`), real.
   public var wineFolder: String

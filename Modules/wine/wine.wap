@@ -3,10 +3,10 @@
 # Modules/wine/data/versions.json, which its stages below follow.
 USE rosetta
 
-# docs/modules/wine.md § "The Windows user"
+# docs/modules/wine/prefix.md § "The Windows user"
 CONST user = "wrappa"
 # The prefix's folder in the tree, the registry editor's default target
-# (docs/modules/wine.md § "Editing the registry").
+# (docs/modules/wine/registry.md § "Editing the registry").
 CONST prefix = "SharedSupport/wine-prefix"
 
 # The module's own states, set only by its handlers (docs/modules/wine.md).
@@ -48,11 +48,11 @@ REGISTER MOUNT-TYPE drive ./Handlers/
 REGISTER MOUNT-TYPE link ./Handlers/
 REGISTER MOUNT-TYPE registry ./Handlers/
 REGISTER WATCHABLE CPU-IDLE ./Handlers/
-# docs/modules/wine.md § "Tools"
+# docs/modules/wine/prefix.md § "Tools"
 REGISTER TOOL shadows ./Handlers/
 REGISTER TOOL audit ./Handlers/
 
-# docs/modules/wine.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
+# docs/modules/wine/running-programs.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
 REGISTER INSTRUCTION builtin-direct3d
   EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d8=builtin,native"
   EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d9=builtin,native"
@@ -61,7 +61,7 @@ REGISTER INSTRUCTION builtin-direct3d
   EDIT --registry="HKCU\Software\Wine\DllOverrides\dxgi=builtin,native"
 END
 
-# docs/modules/wine.md § "Signals": a signal on CPU-IDLE, given its process when armed.
+# docs/modules/wine/running-programs.md § "Signals": a signal on CPU-IDLE, given its process when armed.
 REGISTER INSTRUCTION busy-signal
   PARAM idle-after --option --kind=duration --default=10s
   RETURN SIGNAL
@@ -70,7 +70,7 @@ REGISTER INSTRUCTION busy-signal
   END
 END
 
-# docs/modules/wine.md § "The prefix": a block, as a code instruction can't register an
+# docs/modules/wine/prefix.md § "The prefix": a block, as a code instruction can't register an
 # ON BUILD END; exactly one form, which PREFIX-FORM checks.
 REGISTER INSTRUCTION prefix
   PARAM create --option --kind=bool

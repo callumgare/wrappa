@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Sharing a Wine server\"",
+    "docs/modules/wine/running-programs.md § \"Sharing a Wine server\"",
     "docs/extensions/protocol/actions.md § \"Stopping a started process\""
   ],
   "about": "START wineserver is the runner's process, ready once the server's socket is there; a RUN beside it skips the desktop's wineboot; STOP shuts Wine down (wineserver -k), so the server saves its registry.",

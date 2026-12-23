@@ -8,7 +8,7 @@ struct WinePin: Sendable {
   var sha256: String
   var headers: [String: String] = [:]
 
-  /// The module's pins (docs/modules/wine.md § "Direct3D 10 and 11", § "Winetricks").
+  /// The module's pins (docs/modules/wine/running-programs.md § "Direct3D 10 and 11", § "Winetricks").
   static let dxmt = WinePin(
     url: "https://github.com/3Shain/dxmt/releases/download/v0.80/dxmt-v0.80-builtin.tar.gz",
     sha256: "8f260e36b5739e68f3bad613381441385c4dc7b85b78ba8de653d5a6a264529d")
@@ -41,9 +41,9 @@ struct WinePin: Sendable {
 }
 
 /// What DXMT and DXVK share: Wine laid in, the warning without `view-layer`, and their
-/// archive through a `fetch` mount (docs/modules/wine.md § "Direct3D 10 and 11").
+/// archive through a `fetch` mount (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
 enum Direct3D {
-  /// docs/modules/wine.md § "Direct3D 10 and 11" - planning warns without `view-layer`,
+  /// docs/modules/wine/running-programs.md § "Direct3D 10 and 11" - planning warns without `view-layer`,
   /// as the module can't know whether a caller's launcher uses host mode.
   static func plan(_ step: any StepContext, _ what: String) throws {
     guard step.phase == .plan else { return }
@@ -73,7 +73,7 @@ enum Direct3D {
 }
 
 /// `WINE::DXMT`: DXMT 0.80 laid into `SharedSupport/dxmt`, where the runner points
-/// `WINEDLLPATH_DXMT` (docs/modules/wine.md § "Direct3D 10 and 11").
+/// `WINEDLLPATH_DXMT` (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
 struct DXMT: WrappaInstruction {
   static let keyword = "DXMT"
   static let usableIn: Set<Use> = [.build]
@@ -99,7 +99,7 @@ struct DXMT: WrappaInstruction {
 
 /// `WINE::DXVK --into=<folder>`: DXVK-macOS 1.10.3's 64-bit `d3d11.dll` and
 /// `d3d10core.dll` copied into a program's folder, a Windows path
-/// (docs/modules/wine.md § "Direct3D 10 and 11").
+/// (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
 struct DXVK: WrappaInstruction {
   static let keyword = "DXVK"
   static let usableIn: Set<Use> = [.build]

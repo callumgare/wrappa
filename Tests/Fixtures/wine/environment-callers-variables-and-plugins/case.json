@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\"",
+    "docs/modules/wine/running-programs.md § \"Running programs\"",
     "docs/modules/wine.md § \"The libraries\""
   ],
   "about": "A caller's own variables are added last, over the rest but never WINEPREFIX or USER; its plugins are WINEMAC_PLUGINS, joined by :, with plugin-hook.",

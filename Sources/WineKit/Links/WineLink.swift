@@ -4,7 +4,7 @@ import Foundation
 /// A link in the prefix that puts a folder in place of a folder or of files, so what a
 /// program writes there goes to a store, placed and removed on disk.
 ///
-/// docs/modules/wine.md § "Links"
+/// docs/modules/wine/drives-and-links.md § "Links"
 public struct WineLink: Codable, Sendable, Equatable {
   /// What it replaces: a folder, or the files in a folder matching a pattern.
   public enum Target: Codable, Sendable, Equatable {
@@ -231,7 +231,7 @@ public struct WineLink: Codable, Sendable, Equatable {
   /// to the folders `windows` and `user` in `folder` (the `temp` store at launch, a
   /// temporary folder of the session's own at build), never seeded.
   ///
-  /// docs/modules/wine.md § "The module's own links"
+  /// docs/modules/wine/drives-and-links.md § "The module's own links"
   public static func sessionTemp(prefix: URL, folder: URL, setAside: URL) -> [WineLink] {
     [
       ("windows/temp", "windows"), ("users/\(WinePrefix.user)/Temp", "user"),

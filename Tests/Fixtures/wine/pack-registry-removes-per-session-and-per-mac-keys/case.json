@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Packing\"",
-    "docs/modules/wine.md § \"Per-session and per-Mac keys\""
+    "docs/modules/wine/prefix.md § \"Packing\"",
+    "docs/modules/wine/registry.md § \"Per-session and per-Mac keys\""
   ],
   "about": "Packing removes the builder's fonts and home paths, the host name, devices, audio, Volatile Environment and MachineGuid, 32-bit views included, and leaves the rest.",
   "do": "pack-registry",

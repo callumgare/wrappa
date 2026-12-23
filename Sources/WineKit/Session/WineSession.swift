@@ -33,7 +33,7 @@ public struct WineSession: Sendable {
     /// belongs to, once a close detached that image with some of it left undone: the
     /// next launch recovers it against them, never another image.
     ///
-    /// docs/modules/wine.md § "At launch" - recovered against its own image and shadow
+    /// docs/modules/wine/prefix.md § "At launch" - recovered against its own image and shadow
     public var leftOn: Attachment?
     /// The links placed, each with where it set aside what it replaced.
     public var links: [WineLink]
@@ -238,7 +238,7 @@ public struct WineSession: Sendable {
   /// was attached); fails, once it has done what it could, when a step failed, the state
   /// keeping what's left for the next try.
   ///
-  /// docs/modules/wine.md § "Sharing a Wine server" - closing Wine's session
+  /// docs/modules/wine/running-programs.md § "Sharing a Wine server" - closing Wine's session
   @discardableResult
   public func close(prefix: URL?, imaging: any DiskImaging, wine: WineProcesses) throws -> Bool {
     try withLock {
@@ -274,7 +274,7 @@ public struct WineSession: Sendable {
   /// programs wrote collected, then its links and drives removed. The attachment is
   /// left, as the launch has just made it. What was collected, by name.
   ///
-  /// docs/modules/wine.md § "At launch"
+  /// docs/modules/wine/prefix.md § "At launch"
   @discardableResult
   public func recover(prefix: URL, wine: WineProcesses) throws -> [String] {
     try withLock {

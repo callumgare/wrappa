@@ -15,7 +15,7 @@ shows what the program draws in them.
   service, and the AppKit host that shows a program's windows as the
   app's own.
 - **It needs a Wine with `app-embedded`**, and `view-layer` for a program
-  that draws through Metal or Vulkan (docs/modules/wine.md § "Direct3D 10 and 11").
+  that draws through Metal or Vulkan (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
 - **It's for a caller's own launcher.** wrappa's own launch shows Wine's
   own windows, until its launcher uses host mode.
 - **What launch options and in-process helpers would arm** in a host isn't
@@ -330,7 +330,7 @@ Animation context the program's process exports the layer with.
 - **The host takes view layers only where `CALayerHost` exists** (logging
   when it doesn't), and the caller can turn them down: such a view then
   shows nothing, as it does on a Wine without `view-layer`
-  (docs/modules/wine.md § "Direct3D 10 and 11").
+  (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
 
 ## Event times
 
@@ -349,7 +349,7 @@ them all.
 A host can do more, armed by launch options or done with in-process
 helpers. None of it is `WineHostKit`'s, as the module has
 no in-process helpers and its runner's matching options do nothing
-(docs/modules/wine.md § "Running programs"). A caller's own launcher builds
+(docs/modules/wine/running-programs.md § "Running programs"). A caller's own launcher builds
 them on `WineHostKit`:
 
 - a window made fullscreen as it's first shown (`--wine.window=fullscreen`),

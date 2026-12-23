@@ -14,7 +14,7 @@ import Foundation
 /// try options.check()
 /// ```
 ///
-/// docs/modules/wine.md § "Running programs" - the launch options, exactly
+/// docs/modules/wine/running-programs.md § "Running programs" - the launch options, exactly
 public struct WineLaunchOptions: Sendable, Equatable {
   /// What the program draws with (`--graphics`).
   public enum Graphics: String, Sendable, CaseIterable {

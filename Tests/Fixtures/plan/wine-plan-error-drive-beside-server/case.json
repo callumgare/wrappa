@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - exactly, at build: nothing of Wine's alive (wine-alive)"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at build: nothing of Wine's alive (wine-alive)"
   ],
   "about": "WINE::DRIVE beside a started wineserver fails the plan (wine-alive), naming what's alive, as it writes the registry.",
   "mac": {

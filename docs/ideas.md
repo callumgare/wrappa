@@ -173,7 +173,7 @@ To check on real Macs, any of which could change the design:
 - **Wine's own DLLs in each image**: whether the prefix can hold Wine's
   small placeholder DLLs instead of `wineboot`'s copies, Wine loading its
   own builtins from `SharedSupport/wine`; or else relative links to them
-  through the `app` link beside the mount point ([modules/wine.md § "Drives"](modules/wine.md#drives)).
+  through the `app` link beside the mount point ([modules/wine/drives-and-links.md § "Drives"](modules/wine/drives-and-links.md#drives)).
 - **Disc labels**: that each Wine version reads `.windows-label` and
   `.windows-serial` at a drive's root.
 - **Discs in the image or beside it**: whether a 650 MB disc copy is

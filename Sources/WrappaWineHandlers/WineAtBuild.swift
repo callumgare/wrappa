@@ -5,7 +5,7 @@ import WrappaExtensionKit
 
 /// Running Wine's programs at build: each in the step's sandbox, with the rules Wine's
 /// server and the window server need beside it, which only a core module's runner is
-/// given (docs/modules/wine.md § "Running programs" - in a build, each Wine program runs
+/// given (docs/modules/wine/running-programs.md § "Running programs" - in a build, each Wine program runs
 /// in the step's sandbox).
 struct WineAtBuild: Sendable {
   let step: any StepContext
@@ -103,7 +103,7 @@ struct WineAtBuild: Sendable {
 
   // MARK: The sandbox
 
-  /// docs/modules/wine.md § "Running programs" - its server's rules: its folder under
+  /// docs/modules/wine/running-programs.md § "Running programs" - its server's rules: its folder under
   /// /private/tmp, unix sockets there, Mach names starting with it, and, for a version
   /// with msync, its `wine-…`.
   static func serverRules(for features: Set<WineFeature>) -> String {
@@ -121,7 +121,7 @@ struct WineAtBuild: Sendable {
     return rules
   }
 
-  /// docs/modules/wine.md § "Wine and the window server" - what a program that may show a
+  /// docs/modules/wine/running-programs.md § "Wine and the window server" - what a program that may show a
   /// window needs.
   static let windowServerRules = """
     (allow mach-lookup)
@@ -144,7 +144,7 @@ struct WineAtBuild: Sendable {
 
   /// Where Wine's server for a prefix keeps its socket: its folder under
   /// `/private/tmp/.wine-<uid>/`, named by the prefix folder's device and inode in hex
-  /// (docs/modules/wine.md § "Sharing a Wine server").
+  /// (docs/modules/wine/running-programs.md § "Sharing a Wine server").
   static func serverSocket(for prefix: URL) -> URL? {
     var status = stat()
     guard stat(prefix.path(percentEncoded: false), &status) == 0 else { return nil }

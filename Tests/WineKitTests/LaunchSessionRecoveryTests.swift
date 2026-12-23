@@ -113,7 +113,7 @@ final class LaunchedApp: @unchecked Sendable {
 
 /// A killed session's leftovers are recovered against its own image and shadow, never
 /// the image attached for the next launch.
-/// @see docs/modules/wine.md § "At launch"
+/// @see docs/modules/wine/prefix.md § "At launch"
 @Suite struct LaunchSessionRecoveryTests {
   @Test func aKilledSessionsLayerIsSplitOnItsOwnImageAfterARebuild() async throws {
     let app = try LaunchedApp()
@@ -174,7 +174,7 @@ final class LaunchedApp: @unchecked Sendable {
     try await next.close(server: app.server(next), log: app.log)
   }
 
-  /// @see docs/modules/wine.md § "At launch" - a link or drive whose recovery keeps failing is dropped
+  /// @see docs/modules/wine/prefix.md § "At launch" - a link or drive whose recovery keeps failing is dropped
   @Test func aLinkWhoseRecoveryKeepsFailingIsDroppedLeavingItsFiles() async throws {
     let app = try LaunchedApp()
     let killed = try await app.open()
@@ -191,7 +191,7 @@ final class LaunchedApp: @unchecked Sendable {
     try await next.close(server: app.server(next), log: app.log)
   }
 
-  /// @see docs/modules/wine.md § "At launch" - an open that fails partway closes what it opened
+  /// @see docs/modules/wine/prefix.md § "At launch" - an open that fails partway closes what it opened
   @Test func anOpenThatFailsPartwayDetachesTheImage() async throws {
     let app = try LaunchedApp()
     try FileManager.default.removeItem(at: app.temp)
@@ -202,7 +202,7 @@ final class LaunchedApp: @unchecked Sendable {
     #expect(try app.session().state.read().isEmpty)
   }
 
-  /// @see docs/modules/wine.md § "Drives" - a launch's drive at a letter the session holds is refused
+  /// @see docs/modules/wine/drives-and-links.md § "Drives" - a launch's drive at a letter the session holds is refused
   @Test func aSecondDriveAtALetterTheSessionHoldsIsRefused() async throws {
     let app = try LaunchedApp()
     let session = try await app.open()

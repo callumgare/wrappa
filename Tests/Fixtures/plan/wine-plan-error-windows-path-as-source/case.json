@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Windows paths\" - it's a path in the app, so taken only where one is: where something is read from, it fails the plan (wrong-kind), at the top level as in a stage"
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\" - it's a path in the app, so taken only where one is: where something is read from, it fails the plan (wrong-kind), at the top level as in a stage"
   ],
   "about": "A Windows path as ADD's source, at the top level, fails the plan (wrong-kind), never read as a file in the .wap file's folder.",
   "mac": {"arch": "arm64", "macos": "15.4"},

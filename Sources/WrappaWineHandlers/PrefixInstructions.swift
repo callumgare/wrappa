@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 // The code instructions WINE::PREFIX's block, in the module's `.wap` file, uses: one that
 // checks which form was given, then one for each form.
-// docs/modules/wine.md § "The prefix" - a block, its work done by code instructions
+// docs/modules/wine/prefix.md § "The prefix" - a block, its work done by code instructions
 
 /// The four forms' options, each a bool.
 private enum Forms {
@@ -12,7 +12,7 @@ private enum Forms {
 }
 
 /// Checks that exactly one form is given, and is expanded into nothing.
-/// docs/modules/wine.md § "The prefix" - which form: exactly one of the four is given
+/// docs/modules/wine/prefix.md § "The prefix" - which form: exactly one of the four is given
 struct PrefixForm: WrappaInstruction {
   static let keyword = "PREFIX-FORM"
   static let usableIn: Set<Use> = [.build]
@@ -27,7 +27,7 @@ struct PrefixForm: WrappaInstruction {
     // pass, checking only what it can: in the module's own block, each form is its
     // param, so it's checked for each use of WINE::PREFIX, when planned, rather than
     // noted as unchecked on every lint of a file that uses the module
-    // (docs/modules/wine.md § "The prefix" - which form).
+    // (docs/modules/wine/prefix.md § "The prefix" - which form).
     let slots = [_create, _pack, _unpack, _delete]
     if step.phase == .lint, slots.contains(where: \.box.isUnknown) {
       let known = zip(Forms.names, slots).filter { !$0.1.box.isUnknown && $0.1.wrappedValue }
@@ -77,7 +77,7 @@ private func checkForm(
 }
 
 /// `WINE::PREFIX --create`: `wine wineboot --init`, Wine shut down, then its defaults,
-/// letters, links and the `app` link (docs/modules/wine.md § "The prefix").
+/// letters, links and the `app` link (docs/modules/wine/prefix.md § "The prefix").
 struct PrefixCreate: WrappaInstruction {
   static let keyword = "PREFIX-CREATE"
   static let usableIn: Set<Use> = [.build]
@@ -98,7 +98,7 @@ struct PrefixCreate: WrappaInstruction {
       }
       // Run as the runner runs any Wine program: no display retried, its leftovers waited
       // for, Wine shut down after, and when it fails
-      // (docs/modules/wine.md § "The prefix" - wineboot).
+      // (docs/modules/wine/prefix.md § "The prefix" - wineboot).
       try await WineRunner.runProgram(
         WineCommand(program: wine.installation.wineProgram, arguments: ["wineboot", "--init"]),
         wine, step, server: nil, wait: WineRunner.leftoverWait(step, timeLeft: nil),
@@ -111,13 +111,13 @@ struct PrefixCreate: WrappaInstruction {
 }
 
 /// `WINE::PREFIX --pack`, and the build's end: the prefix packed into its image now.
-/// docs/modules/wine.md § "The prefix" - --pack
+/// docs/modules/wine/prefix.md § "The prefix" - --pack
 struct PrefixPack: WrappaInstruction {
   static let keyword = "PREFIX-PACK"
   static let usableIn: Set<Use> = [.build]
 
   /// Given by the module's own `ON BUILD END`, so a later path names the build's end,
-  /// not the line that created the prefix (docs/modules/wine.md § "Windows paths").
+  /// not the line that created the prefix (docs/modules/wine/drives-and-links.md § "Windows paths").
   @Option(name: "at-build-end") var atBuildEnd = false
 
   func body(_ step: any StepContext) async throws {
@@ -156,7 +156,7 @@ struct PrefixPack: WrappaInstruction {
 }
 
 /// `WINE::PREFIX --unpack`: a packed prefix made a folder again.
-/// docs/modules/wine.md § "The prefix" - --unpack
+/// docs/modules/wine/prefix.md § "The prefix" - --unpack
 struct PrefixUnpack: WrappaInstruction {
   static let keyword = "PREFIX-UNPACK"
   static let usableIn: Set<Use> = [.build]
@@ -183,7 +183,7 @@ struct PrefixUnpack: WrappaInstruction {
 }
 
 /// `WINE::PREFIX --delete`: the prefix removed.
-/// docs/modules/wine.md § "The prefix" - --delete
+/// docs/modules/wine/prefix.md § "The prefix" - --delete
 struct PrefixDelete: WrappaInstruction {
   static let keyword = "PREFIX-DELETE"
   static let usableIn: Set<Use> = [.build]

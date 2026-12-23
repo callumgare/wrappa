@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - --clean-exit-log and --clean-exit-line, given together or the plan fails"
+    "docs/modules/wine/running-programs.md \u00a7 \"Running programs\" - --clean-exit-log and --clean-exit-line, given together or the plan fails"
   ],
   "about": "--clean-exit-log without --clean-exit-line fails the plan.",
   "mac": {

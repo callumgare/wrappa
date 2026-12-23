@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - exactly, at build: the letter is one of d to y"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at build: the letter is one of d to y"
   ],
   "about": "WINE::DRIVE c fails the plan: C: is the prefix's.",
   "mac": {

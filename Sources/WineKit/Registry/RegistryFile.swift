@@ -1,6 +1,6 @@
 import Foundation
 
-/// A registry value's data, by its type (docs/modules/wine.md § "Editing the registry").
+/// A registry value's data, by its type (docs/modules/wine/registry.md § "Editing the registry").
 public enum RegistryData: Equatable, Hashable, Sendable {
   /// `REG_SZ`: `"text"`.
   case string(String)
@@ -98,7 +98,7 @@ public enum RegistryEntry: Equatable, Sendable {
 /// `userdef.reg`) or one regedit reads (`REGEDIT4`, or `Windows Registry Editor Version
 /// 5.00`), read and written losslessly enough to edit: every key and value, and Wine's own
 /// lines, are written back as read, though not always byte for byte
-/// (docs/modules/wine.md § "Editing the registry").
+/// (docs/modules/wine/registry.md § "Editing the registry").
 public struct RegistryFile: Equatable, Sendable {
   /// Which kind of `.reg` file it is.
   public enum Dialect: Equatable, Sendable {

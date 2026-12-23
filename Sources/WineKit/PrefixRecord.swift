@@ -3,7 +3,7 @@ import Foundation
 
 /// The prefix's record beside its image, `SharedSupport/wine-prefix.json`: the library's
 /// format, Wine's version and features, the image's hash, and the drives at a path of the
-/// Mac's (docs/modules/wine.md § "Packing").
+/// Mac's (docs/modules/wine/prefix.md § "Packing").
 public struct PrefixRecord: Codable, Sendable, Equatable {
   /// The format this library writes and reads.
   public static let currentFormat = 1
@@ -31,7 +31,7 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
   }
 
   /// A drive at a path of the Mac's, made each time Wine's session opens
-  /// (docs/modules/wine.md § "Drives").
+  /// (docs/modules/wine/drives-and-links.md § "Drives").
   public struct Drive: Codable, Sendable, Equatable {
     /// The drive's letter, lower-case.
     public var letter: String
@@ -88,7 +88,7 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
       imageSHA256: try Self.sha256(of: image), drives: drives)
   }
 
-  /// The shadow's name, from the image's hash (docs/modules/wine.md § "Shadows").
+  /// The shadow's name, from the image's hash (docs/modules/wine/prefix.md § "Shadows").
   public var shadowName: String { "\(image.sha256).shadow" }
 
   /// The record's features the library knows, by name.

@@ -599,7 +599,7 @@ for any `RUN`. Each `execute` of its work is sent **`time-left`**, the
 seconds the step has left as the request is sent, so a runner that waits
 for what its command leaves running can wait no longer than that (the
 wine module's leftover wait;
-[modules/wine.md § "Running programs"](../../modules/wine.md#running-programs)).
+[modules/wine/running-programs.md § "Running programs"](../../modules/wine/running-programs.md#running-programs)).
 A `RUN` with no `--timeout`, a `START` and a launch's steps send none.
 
 `lint` asks the runners registered above a command in its file, and at the
@@ -750,7 +750,7 @@ mount of it is described, when it's linted and planned:
   `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
   a launch's type checks what's alive as its remove step runs.
   (`wine::registry` and `wine::drive` refuse to be removed while a Wine
-  process is alive: [modules/wine.md § "Registry layers"](../../modules/wine.md#registry-layers).)
+  process is alive: [modules/wine/registry.md § "Registry layers"](../../modules/wine/registry.md#registry-layers).)
 
 ## Tools
 

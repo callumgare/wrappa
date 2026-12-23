@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - --monitor-process works, the program being the process",
+    "docs/modules/wine/running-programs.md § \"Running programs\" - --monitor-process works, the program being the process",
     "docs/extensions/executable-handlers.md § \"As a process\""
   ],
   "about": "A Wine RUN given --monitor-process or --fail-when is planned as a process the runner runs as any RUN, its one execute step the process, rather than refused as a START of a program other than wineserver.",

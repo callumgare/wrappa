@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\" - beside a started server, a .reg given to wine regedit /S"
+    "docs/modules/wine/registry.md § \"Editing the registry\" - beside a started server, a .reg given to wine regedit /S"
   ],
   "about": "EDIT --registry beside a started wineserver writes the change to a .reg in C:\\windows\\temp, named by a hash of the options as written, and runs wine regedit /S on it, then removes it.",
   "mac": {

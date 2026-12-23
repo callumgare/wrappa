@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Packing\"",
-    "docs/modules/wine.md § \"Shadows\""
+    "docs/modules/wine/prefix.md § \"Packing\"",
+    "docs/modules/wine/prefix.md § \"Shadows\""
   ],
   "about": "The record: format 1, the version and its features sorted, the image's SHA-256 in lower-case hex, no drives; the shadow is named by the hash.",
   "do": "record-write",

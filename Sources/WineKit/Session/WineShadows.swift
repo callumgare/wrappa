@@ -4,7 +4,7 @@ import Foundation
 
 /// An app's prefix on this Mac, as the module's tools, and a caller's own, find it: its
 /// bundle id, its record, its `prefix-data` store's folder, which the caller gives, and its
-/// launch place (docs/modules/wine.md § "Tools" - exactly).
+/// launch place (docs/modules/wine/prefix.md § "Tools" - exactly).
 public struct WineAppPrefix: Sendable {
   /// The app's bundle.
   public var app: URL
@@ -46,7 +46,7 @@ public struct WineAppPrefix: Sendable {
   /// The shadow for the app's image, where it is or would be; nil when the app has no
   /// prefix image.
   ///
-  /// docs/modules/wine.md § "Shadows"
+  /// docs/modules/wine/prefix.md § "Shadows"
   public var shadow: URL? {
     record.map { WineLaunchPlace.shadow(for: $0, prefixData: prefixData) }
   }
@@ -59,7 +59,7 @@ public struct WineAppPrefix: Sendable {
 }
 
 /// The app's shadows on this Mac: listing them, and removing one
-/// (docs/modules/wine.md § "Tools" - `shadows`).
+/// (docs/modules/wine/prefix.md § "Tools" - `shadows`).
 public enum WineShadows {
   /// One shadow, as listed.
   public struct Shadow: Codable, Sendable, Equatable {

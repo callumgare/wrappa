@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"At launch\" - once open, the next of them finds it open",
-    "docs/modules/wine.md § \"At launch\" - it's closed once nothing of the module's needs it",
-    "docs/modules/wine.md § \"Sharing a Wine server\""
+    "docs/modules/wine/prefix.md § \"At launch\" - once open, the next of them finds it open",
+    "docs/modules/wine/prefix.md § \"At launch\" - it's closed once nothing of the module's needs it",
+    "docs/modules/wine/running-programs.md § \"Sharing a Wine server\""
   ],
   "about": "A START wineserver at launch opens Wine's session; a Wine RUN beside it runs in the same session, with no desktop of its own, and the session stays open after it; STOP ends the server and closes the session.",
   "mac": {

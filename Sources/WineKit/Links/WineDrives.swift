@@ -4,7 +4,7 @@ import Foundation
 /// A drive: a link in the prefix's `dosdevices` to a folder, and its type in the
 /// registry.
 ///
-/// docs/modules/wine.md § "Drives"
+/// docs/modules/wine/drives-and-links.md § "Drives"
 public struct WineDrive: Codable, Sendable, Equatable {
   /// Its letter, lower-case.
   public var letter: String

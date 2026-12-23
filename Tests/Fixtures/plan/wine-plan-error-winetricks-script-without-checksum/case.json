@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Winetricks\" - the script is pinned, which --script and --checksum override"
+    "docs/modules/wine/prefix.md § \"Winetricks\" - the script is pinned, which --script and --checksum override"
   ],
   "about": "WINE::WINETRICKS --script without --checksum fails the plan: the script is pinned by its checksum.",
   "mac": {

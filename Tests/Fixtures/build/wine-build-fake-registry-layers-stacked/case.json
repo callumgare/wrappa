@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\" - the stack, bottom to top: each layer in the order placed",
-    "docs/modules/wine.md § \"Registry layers\" - splitting: each difference a layer owns goes to the topmost layer that owns it"
+    "docs/modules/wine/registry.md § \"Registry layers\" - the stack, bottom to top: each layer in the order placed",
+    "docs/modules/wine/registry.md § \"Registry layers\" - splitting: each difference a layer owns goes to the topmost layer that owns it"
   ],
   "about": "Two wine::registry layers on one RUN, the second owning a key inside the first's: composed with the second's values winning, and a program's change to that key split into the second layer's file alone, the first's copy left as it was.",
   "mac": {

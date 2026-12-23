@@ -177,7 +177,7 @@ extension LaunchSession {
     let environment = environment(step: number)
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let handed { sparing = { Set(handed.handedMembers()) } }
-    // docs/modules/wine.md § "At launch" - what a core module closes at the launch's end.
+    // docs/modules/wine/prefix.md § "At launch" - what a core module closes at the launch's end.
     // Made outside the task, which holds the session only while it runs.
     let launchEnd: CoreLaunchEnd = { [weak self] key, body in await self?.atLaunchEnd(key, body) }
     return Task { [request, sparing, setAside] in

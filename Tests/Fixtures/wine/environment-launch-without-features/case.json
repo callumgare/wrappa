@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\"",
-    "docs/modules/wine.md § \"Direct3D 10 and 11\""
+    "docs/modules/wine/running-programs.md § \"Running programs\"",
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\""
   ],
   "about": "At launch, a version without msync and no DXMT: neither msync's variables nor WINEDLLPATH_DXMT, and never the activation policy at launch.",
   "do": "environment",

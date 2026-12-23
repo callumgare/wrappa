@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - no display: it fails the step if it prints it again, saying the program found no display"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - no display: it fails the step if it prints it again, saying the program found no display"
   ],
   "about": "A program that finds no display (nodrv_CreateWindow) again when run once more fails the step, saying so.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

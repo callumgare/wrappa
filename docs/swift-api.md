@@ -940,7 +940,7 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   holder rather than writing it, and makes nothing of the store, so a link
   that's missing, or leads where no file can be made, fails, naming it. The wine
   module's tools take `prefix-data`'s lock this way
-  ([modules/wine.md § "Tools"](modules/wine.md#tools)).
+  ([modules/wine/prefix.md § "Tools"](modules/wine/prefix.md#tools)).
 
 ## In-process handlers
 

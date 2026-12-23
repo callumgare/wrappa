@@ -40,7 +40,7 @@ public struct WineInstallation: Sendable, Equatable {
   public var wine64: URL { wine.appending(path: "bin/wine64") }
 }
 
-/// The environment every Wine process gets (docs/modules/wine.md § "Running programs").
+/// The environment every Wine process gets (docs/modules/wine/running-programs.md § "Running programs").
 public enum WineEnvironment {
   /// What a message box's text reaches the log with.
   public static let debugChannels = "-all,err+all,trace+msgbox"
@@ -132,6 +132,6 @@ extension String {
 public enum WinePrefix {
   /// The Windows user every Wine process is given.
   ///
-  /// docs/modules/wine.md § "The Windows user"
+  /// docs/modules/wine/prefix.md § "The Windows user"
   public static let user = "wrappa"
 }

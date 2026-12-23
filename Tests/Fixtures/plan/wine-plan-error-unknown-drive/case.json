@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Windows paths\" - a letter neither C nor in drives fails the plan, naming it",
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\" - a letter neither C nor in drives fails the plan, naming it",
     "docs/extensions/protocol/actions.md § \"Example: a path scheme that resolves from a state\""
   ],
   "about": "A Windows path on a letter the prefix has no drive for fails the plan, naming it and WINE::DRIVE.",

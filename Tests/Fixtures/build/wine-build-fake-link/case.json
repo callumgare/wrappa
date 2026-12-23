@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Links\"",
-    "docs/modules/wine.md § \"Links\" - at build",
-    "docs/modules/wine.md § \"Links\" - what was in the folder seeds an empty store the first time"
+    "docs/modules/wine/drives-and-links.md § \"Links\"",
+    "docs/modules/wine/drives-and-links.md § \"Links\" - at build",
+    "docs/modules/wine/drives-and-links.md § \"Links\" - what was in the folder seeds an empty store the first time"
   ],
   "about": "A RUN --mount of wine::link to a store's folder: the Windows folder is a link into the store while the step runs, so what the program writes there is the store's; after it, the link is gone and the folder the prefix had is back; what the folder had seeds the empty store.",
   "mac": {

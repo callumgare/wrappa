@@ -85,7 +85,7 @@ package struct Require: WrappaInstruction {
   /// docs/modules/rosetta.md § "ROSETTA::REQUIRE" - in a launch, on Apple silicon without
   /// Rosetta: the helper opened, the launch's log saying what it waits for, and
   /// a wait with no time limit until the check passes. The wine module's session requires
-  /// it so too (docs/modules/wine.md § "At launch" - Rosetta).
+  /// it so too (docs/modules/wine/prefix.md § "At launch" - Rosetta).
   package static func requireAtLaunch(_ step: any StepContext) async throws {
     let rosetta = standIn(for: step) ?? RosettaInstaller()
     guard await !rosetta.isInstalled() else { return }

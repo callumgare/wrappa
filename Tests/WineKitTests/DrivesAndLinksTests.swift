@@ -11,7 +11,7 @@ func text(at url: URL) -> String? {
   try? String(contentsOf: url, encoding: .utf8)
 }
 
-/// @see docs/modules/wine.md § "Drives"
+/// @see docs/modules/wine/drives-and-links.md § "Drives"
 @Suite struct DriveTests {
   @Test func aFolderInThePrefixIsLinkedInsideIt() {
     #expect(WineDrive.linkInPrefix(#"C:\discs\disc-1"#) == "../drive_c/discs/disc-1")
@@ -80,7 +80,7 @@ func text(at url: URL) -> String? {
   }
 }
 
-/// @see docs/modules/wine.md § "Links"
+/// @see docs/modules/wine/drives-and-links.md § "Links"
 @Suite struct LinkTests {
   @Test func aFolderLinkSeedsAnEmptyStoreAndPutsTheFolderBack() throws {
     let root = try TemporaryFolder()
@@ -219,7 +219,7 @@ func text(at url: URL) -> String? {
   }
 }
 
-/// @see docs/modules/wine.md § "The module's own links"
+/// @see docs/modules/wine/drives-and-links.md § "The module's own links"
 @Suite struct SessionTempTests {
   @Test func linksWindowsTempAndTheUsersTempUnseeded() throws {
     let root = try TemporaryFolder()
@@ -242,7 +242,7 @@ func text(at url: URL) -> String? {
   }
 }
 
-/// @see docs/modules/wine.md § "Links" - a folder in the app, never collected into
+/// @see docs/modules/wine/drives-and-links.md § "Links" - a folder in the app, never collected into
 @Suite struct ReadOnlyLinkTests {
   @Test func aLinkThatDoesntCollectLeavesWhatAProgramWroteWhereItIs() throws {
     let root = try TemporaryFolder()
@@ -261,7 +261,7 @@ func text(at url: URL) -> String? {
   }
 }
 
-/// @see docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix
+/// @see docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: never out of the prefix
 @Suite struct WindowsPathTests {
   @Test func readsTheLetterAndFoldersWithDotsWorkedOut() throws {
     let read = try WindowsPath.read(#"wine://D:\a\.\b\..\c/d"#)

@@ -6,7 +6,7 @@ import Foundation
 /// turns into a Mac path is read here first, so none leads out of the prefix, or out of
 /// its drive's folder for another letter.
 ///
-/// docs/modules/wine.md § "Windows paths" - exactly
+/// docs/modules/wine/drives-and-links.md § "Windows paths" - exactly
 public struct WindowsPath: Sendable, Equatable {
   /// The drive's letter, lower-case.
   public var letter: String

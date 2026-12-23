@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"At launch\" - at the launch's end (by itself, by a failure, or by a quit) … whatever is still open is closed"
+    "docs/modules/wine/prefix.md § \"At launch\" - at the launch's end (by itself, by a failure, or by a quit) … whatever is still open is closed"
   ],
   "about": "Quitting while a Wine program runs stops it, then closes Wine's session: nothing attached, no app link, no record.",
   "mac": {

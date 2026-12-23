@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Versions and their features\"",
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "Without plugin-hook a program runs with no plugins.",
   "do": "environment",

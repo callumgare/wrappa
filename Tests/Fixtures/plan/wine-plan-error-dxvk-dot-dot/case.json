@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Windows paths\" - exactly: a path whose .. leads out of its drive is refused"
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\" - exactly: a path whose .. leads out of its drive is refused"
   ],
   "about": "WINE::DXVK --into a Windows path whose .. climbs above C:\\ fails the plan.",
   "mac": {

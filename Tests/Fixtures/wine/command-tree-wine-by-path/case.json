@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "The tree's wine by its path is read as wine, so it can't start Wine without its environment.",
   "do": "command",

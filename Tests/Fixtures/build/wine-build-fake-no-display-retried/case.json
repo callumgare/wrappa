@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - no display: a RUN whose program printed it is run once more, from its start, whatever the version"
+    "docs/modules/wine/running-programs.md § \"Running programs\" - no display: a RUN whose program printed it is run once more, from its start, whatever the version"
   ],
   "about": "A program that finds no display (nodrv_CreateWindow) is run once more, and the step passes when it then runs.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

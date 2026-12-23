@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\" - it's placed and removed only while nothing of Wine's is alive: checked when planned at build"
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - it's placed and removed only while nothing of Wine's is alive: checked when planned at build"
   ],
   "about": "A wine::drive mount beside a started wineserver fails the plan (wine-alive).",
   "mac": {

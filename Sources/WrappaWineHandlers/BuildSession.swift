@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// Wine's session at build: `C:\windows\temp` and the user's `Temp` linked to a folder of
 /// the session's own in the tree, and the drives at a path of the Mac's linked, while
 /// it's open; all of it gone once it closes, before any layer
-/// (docs/modules/wine.md § "The module's own links").
+/// (docs/modules/wine/drives-and-links.md § "The module's own links").
 struct BuildSession: Sendable {
   let installation: WineInstallation
 
@@ -42,7 +42,7 @@ struct BuildSession: Sendable {
       // Only the letter's blocked link, or a link to the drive's own path (one a session
       // made and a crash left), is replaced; anything else at its letter is refused rather
       // than lost. A wine::drive mount never lends that letter
-      // (docs/modules/wine.md § "A drive for some steps").
+      // (docs/modules/wine/drives-and-links.md § "A drive for some steps").
       if let left = try? manager.destinationOfSymbolicLink(atPath: link.path(percentEncoded: false))
       {
         guard left == drive.path || left == PrefixSetup.blocked else {

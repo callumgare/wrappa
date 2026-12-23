@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - --quit-confirm-key without --quit-key fails the plan"
+    "docs/modules/wine/running-programs.md \u00a7 \"Running programs\" - --quit-confirm-key without --quit-key fails the plan"
   ],
   "about": "--quit-confirm-key without --quit-key fails the plan.",
   "mac": {

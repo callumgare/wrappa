@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\""
+    "docs/modules/wine/registry.md § \"Editing the registry\""
   ],
   "about": "Data in quotes is a string, for one that starts like a prefix.",
   "do": "registry-edit",

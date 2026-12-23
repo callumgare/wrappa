@@ -122,7 +122,7 @@ extension LaunchSession {
     }
     signals.watchers.close()
     await endWatches()
-    // docs/modules/wine.md § "At launch" - once its processes are stopped and its mounts
+    // docs/modules/wine/prefix.md § "At launch" - once its processes are stopped and its mounts
     // removed, what a core module left open for the launch is closed, newest first.
     while let closer = launchClosers.popLast() {
       await closer.body()

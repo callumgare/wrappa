@@ -10,7 +10,7 @@ import WrappaTestSupport
 /// stand-in curl hands over, the checksum it's given, CPU-IDLE's duration and Wine
 /// folder, and the registry editor's file for regedit.
 @Suite struct WineExtrasHandlersTests {
-  /// @see docs/modules/wine.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
+  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadFromItsLineInTheScript() throws {
     let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -34,7 +34,7 @@ import WrappaTestSupport
 
   /// A URL that's the start of a longer one on another line isn't given that line's
   /// checksum: the URL is matched as a whole word.
-  /// @see docs/modules/wine.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
+  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadOnlyForTheWholeURL() throws {
     let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -50,7 +50,7 @@ import WrappaTestSupport
   /// The stand-in curl takes curl's options as winetricks passes them: its URL the one
   /// argument that isn't an option's value, `-o` made absolute from where it runs, and
   /// the handler's answer its exit status.
-  /// @see docs/modules/wine.md § "Winetricks" - exactly: the stand-in curl takes curl's own options as winetricks passes them
+  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the stand-in curl takes curl's own options as winetricks passes them
   @Test(arguments: [(0, Int32(0)), (22, Int32(22))])
   func theStandInCurlHandsOverItsURLAndFile(answer: Int, exits: Int32) async throws {
     let folder = testTemporaryDirectory.appending(
@@ -102,7 +102,7 @@ import WrappaTestSupport
     #expect(status == exits)
   }
 
-  /// @see docs/modules/wine.md § "Signals" - exactly: WINE::CPU-IDLE [<duration>] (10 seconds by default) takes its duration as an argument
+  /// @see docs/modules/wine/running-programs.md § "Signals" - exactly: WINE::CPU-IDLE [<duration>] (10 seconds by default) takes its duration as an argument
   @Test func cpuIdlesDurationIsDockersFormat() throws {
     #expect(try CPUIdle.seconds("10s") == 10)
     #expect(try CPUIdle.seconds("1m30s") == 90)
@@ -111,7 +111,7 @@ import WrappaTestSupport
     #expect(CPUIdle.defaultDuration == 10)
   }
 
-  /// @see docs/modules/wine.md § "Signals" - exactly: Wine's processes are those run from the same Wine as that process's program
+  /// @see docs/modules/wine/running-programs.md § "Signals" - exactly: Wine's processes are those run from the same Wine as that process's program
   @Test func cpuIdleFindsTheWineItsProcessWasRunFrom() {
     let wine = CPUIdle.wineFolder(of: "/Apps/Game.app/Contents/SharedSupport/wine/bin/wine")
     #expect(wine?.path == "/Apps/Game.app/Contents/SharedSupport/wine")
@@ -120,7 +120,7 @@ import WrappaTestSupport
 
   /// CPU time is counted per process: one that exits in a second never hides what the
   /// others used in it, and one new counts all it used.
-  /// @see docs/modules/wine.md § "Signals" - exactly: under 2% of one core over each second
+  /// @see docs/modules/wine/running-programs.md § "Signals" - exactly: under 2% of one core over each second
   @Test func cpuIdleCountsEachProcessOnItsOwn() {
     // 1 ended, having used 5 s; 2 used 0.5 s more in the second; 3 is new, with 0.25 s.
     let used = WineProcesses.used(from: [1: 5, 2: 1], to: [2: 1.5, 3: 0.25])
@@ -128,7 +128,7 @@ import WrappaTestSupport
     #expect(WineProcesses.used(from: [1: 5], to: [:]) == 0)
   }
 
-  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
+  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
   @Test func theFileForRegeditHoldsTheEditsInOrder() throws {
     let file = RegistryEditor.regeditFile([
       try RegistryEdit.set(#"HKCU\Software\Fixture\Name=value"#),
@@ -144,7 +144,7 @@ import WrappaTestSupport
 
   /// Wine's regedit reads `REGEDIT4` in the ANSI code page, so the file is Version 5.00,
   /// UTF-16 little-endian with its byte-order mark, and text that isn't ASCII survives.
-  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
+  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
   @Test func theFileForRegeditIsUTF16WithItsByteOrderMark() throws {
     let data = RegistryEditor.regeditFile([
       try RegistryEdit.set(#"HKCU\Software\Fixture\Name=Café 東京"#)
@@ -159,14 +159,14 @@ import WrappaTestSupport
         == .string("Café 東京"))
   }
 
-  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: through regedit only for the server's own prefix
+  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: through regedit only for the server's own prefix
   @Test func onlyTheModulesPrefixIsEditedThroughRegedit() {
     #expect(RegistryEditor.isThePrefix("SharedSupport/wine-prefix"))
     #expect(RegistryEditor.isThePrefix("./SharedSupport/wine-prefix/"))
     #expect(!RegistryEditor.isThePrefix("SharedSupport/other-prefix"))
   }
 
-  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: <hash> the first 16 hex digits of the SHA-256 of its options as written
+  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: <hash> the first 16 hex digits of the SHA-256 of its options as written
   @Test func regeditsFileIsNamedByItsOptions() {
     let one = RegistryEditor.hash([.init(option: "registry", value: "HKCU\\A\\b=1")])
     #expect(one.count == 16 && one.allSatisfy(\.isHexDigit))

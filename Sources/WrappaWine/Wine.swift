@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "06dce151d49f4c45",
+    name: "wine", fileText: fileText, revision: "d8c7a50b81e8e0a4",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -17,10 +17,10 @@ public enum Wine: CoreModule {
     # Modules/wine/data/versions.json, which its stages below follow.
     USE rosetta
 
-    # docs/modules/wine.md § "The Windows user"
+    # docs/modules/wine/prefix.md § "The Windows user"
     CONST user = "wrappa"
     # The prefix's folder in the tree, the registry editor's default target
-    # (docs/modules/wine.md § "Editing the registry").
+    # (docs/modules/wine/registry.md § "Editing the registry").
     CONST prefix = "SharedSupport/wine-prefix"
 
     # The module's own states, set only by its handlers (docs/modules/wine.md).
@@ -62,11 +62,11 @@ public enum Wine: CoreModule {
     REGISTER MOUNT-TYPE link ./Handlers/
     REGISTER MOUNT-TYPE registry ./Handlers/
     REGISTER WATCHABLE CPU-IDLE ./Handlers/
-    # docs/modules/wine.md § "Tools"
+    # docs/modules/wine/prefix.md § "Tools"
     REGISTER TOOL shadows ./Handlers/
     REGISTER TOOL audit ./Handlers/
 
-    # docs/modules/wine.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
+    # docs/modules/wine/running-programs.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
     REGISTER INSTRUCTION builtin-direct3d
       EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d8=builtin,native"
       EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d9=builtin,native"
@@ -75,7 +75,7 @@ public enum Wine: CoreModule {
       EDIT --registry="HKCU\Software\Wine\DllOverrides\dxgi=builtin,native"
     END
 
-    # docs/modules/wine.md § "Signals": a signal on CPU-IDLE, given its process when armed.
+    # docs/modules/wine/running-programs.md § "Signals": a signal on CPU-IDLE, given its process when armed.
     REGISTER INSTRUCTION busy-signal
       PARAM idle-after --option --kind=duration --default=10s
       RETURN SIGNAL
@@ -84,7 +84,7 @@ public enum Wine: CoreModule {
       END
     END
 
-    # docs/modules/wine.md § "The prefix": a block, as a code instruction can't register an
+    # docs/modules/wine/prefix.md § "The prefix": a block, as a code instruction can't register an
     # ON BUILD END; exactly one form, which PREFIX-FORM checks.
     REGISTER INSTRUCTION prefix
       PARAM create --option --kind=bool

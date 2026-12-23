@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - exactly, at launch",
-    "docs/modules/wine.md § \"At launch\" - a `WINE::DRIVE` in a `LAUNCH` block needs it until the launch's end"
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at launch",
+    "docs/modules/wine/prefix.md § \"At launch\" - a `WINE::DRIVE` in a `LAUNCH` block needs it until the launch's end"
   ],
   "about": "A WINE::DRIVE in a LAUNCH block links a kept store's folder as a drive, by a relative link, seeds the empty store from the prefix, writes its label into it, and keeps the session open until the launch's end, when the drive is removed and the session closed.",
   "mac": {

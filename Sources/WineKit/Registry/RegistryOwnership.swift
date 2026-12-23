@@ -3,7 +3,7 @@ import Foundation
 // What the per-session rules and the registry layers say of a key, worked out once a key,
 // not once a value, from rules and owners made normal once: a prefix's registry has tens of
 // thousands of values, and composing, splitting and packing ask of every one
-// (docs/modules/wine.md § "Registry layers", § "Per-session and per-Mac keys").
+// (docs/modules/wine/registry.md § "Registry layers", § "Per-session and per-Mac keys").
 
 /// A value's name as compared: nil for the key's default (`@` or nil), lower-cased.
 func normalName(_ name: String?) -> String? {
@@ -17,7 +17,7 @@ func normalFullPath(_ path: String) -> String {
 }
 
 /// A normal path through `CurrentControlSet` as `ControlSet001`'s
-/// (docs/modules/wine.md § "Per-session and per-Mac keys" - CurrentControlSet is ControlSet001).
+/// (docs/modules/wine/registry.md § "Per-session and per-Mac keys" - CurrentControlSet is ControlSet001).
 func throughControlSet(_ normal: String) -> String {
   let link = "hklm\\system\\currentcontrolset"
   guard RegistryPath.isAtOrUnderNormal(normal, link) else { return normal }

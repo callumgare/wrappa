@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Packing\""
+    "docs/modules/wine/prefix.md § \"Packing\""
   ],
   "about": "A record of another format is refused, naming both formats.",
   "do": "record-read",

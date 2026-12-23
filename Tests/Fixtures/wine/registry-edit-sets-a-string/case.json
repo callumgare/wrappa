@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\""
+    "docs/modules/wine/registry.md § \"Editing the registry\""
   ],
   "about": "A value's data replaced, split at the last \\ before the first =; the rest of user.reg is as it was.",
   "do": "registry-edit",

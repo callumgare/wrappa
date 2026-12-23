@@ -42,7 +42,7 @@ it starts in, `cd` to the store's folder in the `RUN` before starting it
 
 If the program is a Windows program run through the wine module, link the
 store where the program writes, with the module's `wine::link` mount
-([Links](../../modules/wine.md#links)).
+([Links](../../modules/wine/drives-and-links.md#links)).
 
 ## 3. Seed it with defaults, if the program needs them
 

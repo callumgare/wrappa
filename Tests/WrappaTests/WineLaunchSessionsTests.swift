@@ -12,7 +12,7 @@ private final class Counter: @unchecked Sendable {
   var count: Int { lock.withLock { value } }
 }
 
-/// @see docs/modules/wine.md § "Tools" - in the home folder `HOME` names, which must be an absolute path
+/// @see docs/modules/wine/prefix.md § "Tools" - in the home folder `HOME` names, which must be an absolute path
 @Test func aHomeMissingOrRelativeIsRefusedNotTakenForTheAccounts() throws {
   #expect(throws: (any Error).self) { try WineTree.home([:]) }
   #expect(throws: (any Error).self) { try WineTree.home(["HOME": "home/someone"]) }
@@ -21,7 +21,7 @@ private final class Counter: @unchecked Sendable {
 
 /// The sessions a launch holds open, by their bookkeeping alone: opened once however many
 /// hold it together, and closed once nothing holds it.
-/// @see docs/modules/wine.md § "At launch" - opened by the first of the module's steps that needs the prefix
+/// @see docs/modules/wine/prefix.md § "At launch" - opened by the first of the module's steps that needs the prefix
 @Suite struct WineLaunchSessionsTests {
   @Test func twoHoldersArrivingTogetherOpenItOnce() async throws {
     let sessions = WineLaunchSessions()

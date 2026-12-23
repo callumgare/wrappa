@@ -62,7 +62,7 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
       leaves it.
     - **A glob** uses `*` and `?` in the last part of the path only
       (`Resources/configs/*.conf`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
-      target does ([modules/wine.md § "Links"](../../modules/wine.md#links)).
+      target does ([modules/wine/drives-and-links.md § "Links"](../../modules/wine/drives-and-links.md#links)).
       Each matches as a shell's does: `*` any run of characters, `?` any
       one, case as written, a name starting with `.` only by a pattern
       starting with `.`; and only files match.

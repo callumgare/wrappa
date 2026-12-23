@@ -9,7 +9,7 @@ import WrappaTestSupport
 /// What a caller's own launcher does through `WineKit` alone, beyond what the module's
 /// launch half uses (Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher").
 @Suite struct CallerLauncherTests {
-  /// @see docs/modules/wine.md § "Running programs" - the launch options, exactly
+  /// @see docs/modules/wine/running-programs.md § "Running programs" - the launch options, exactly
   @Test func theRunnersLaunchOptionsAreReadAsValues() throws {
     let options = try WineLaunchOptions(options: [
       "graphics": "direct-3d", "window": "fullscreen", "mouse": "grab-early",
@@ -25,7 +25,7 @@ import WrappaTestSupport
     #expect(try WineLaunchOptions.DisplayMode(parsing: "640x480x16").text == "640x480x16")
   }
 
-  /// @see docs/modules/wine.md § "Running programs" - the launch options, exactly
+  /// @see docs/modules/wine/running-programs.md § "Running programs" - the launch options, exactly
   @Test(arguments: [
     ["graphics": "opengl"], ["clean-exit-log": #"C:\x.log"#], ["quit-confirm-key": "y"],
     ["clear": #"C:\"#], ["clear": #"D:\x"#], ["clear": #"C:\a\..\b"#],
@@ -35,7 +35,7 @@ import WrappaTestSupport
     #expect(throws: WineError.self) { try WineLaunchOptions(options: given) }
   }
 
-  /// @see docs/modules/wine.md § "Packing" - A record of another format, or none, is refused when the prefix is opened, naming both formats
+  /// @see docs/modules/wine/prefix.md § "Packing" - A record of another format, or none, is refused when the prefix is opened, naming both formats
   @Test func aRecordOfAFormatWithNoMigrationIsRefusedNamingBoth() throws {
     let folder = try TemporaryFolder()
     let file = folder.url.appending(path: PrefixRecord.fileName)
@@ -50,7 +50,7 @@ import WrappaTestSupport
 
   /// Format 1 has no older format, so the mechanism is tested with a step of the test's
   /// own, from a made-up format 0.
-  /// @see docs/modules/wine.md § "Packing" - unless the library can migrate it
+  /// @see docs/modules/wine/prefix.md § "Packing" - unless the library can migrate it
   @Test func aRecordOfAnOlderFormatIsMigratedAsItsRead() throws {
     #expect(PrefixRecord.migrations.isEmpty)
     let folder = try TemporaryFolder()
@@ -86,7 +86,7 @@ import WrappaTestSupport
 
   /// Two steps, the second failing: the marker says the first was done, so the next try
   /// goes on from the second, never running the first again.
-  /// @see docs/modules/wine.md § "Packing" - the marker is written after each step
+  /// @see docs/modules/wine/prefix.md § "Packing" - the marker is written after each step
   @Test func aMigrationThatFailsPartwayGoesOnFromTheStepAfterTheLastDone() throws {
     let folder = try TemporaryFolder()
     let prefix = folder.url
@@ -225,7 +225,7 @@ import WrappaTestSupport
     try await session.close(server: app.server(session), log: app.log)
   }
 
-  /// @see docs/modules/wine.md § "Drives" - exactly, at launch
+  /// @see docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch
   @Test func aLaunchDriveIsACall() async throws {
     #expect(throws: WineError.self) { try WineLaunchDrive(letter: "c", folder: .mac("/tmp")) }
     #expect(throws: WineError.self) {
@@ -250,7 +250,7 @@ import WrappaTestSupport
 
   /// The library refuses each folder `WINE::DRIVE` in a `LAUNCH` refuses, so a caller's
   /// own launcher can't place one the module wouldn't.
-  /// @see docs/modules/wine.md § "Drives" - exactly, at launch
+  /// @see docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch
   @Test(arguments: [
     WineLaunchDrive.Folder.app("../Elsewhere"), .app("SharedSupport/../../x"), .app(""),
     .app("./"), .app("/SharedSupport"), .mac("Volumes/Drift"), .image(#"..\x"#),
@@ -265,7 +265,7 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/modules/wine.md § "Drives" - exactly, at launch
+  /// @see docs/modules/wine/drives-and-links.md § "Drives" - exactly, at launch
   @Test func aLaunchDrivesFolderInTheAppOrImageMayClimbWithinIt() throws {
     for folder: WineLaunchDrive.Folder in [
       .app("SharedSupport/../SharedSupport/discs/"), .image(#"C:\Game\..\Discs"#),

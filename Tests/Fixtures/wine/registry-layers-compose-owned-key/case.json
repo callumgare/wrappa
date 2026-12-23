@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\""
+    "docs/modules/wine/registry.md § \"Registry layers\""
   ],
   "about": "Composing clears what a layer owns, then writes its keys; what it doesn't own is left as it was; what came from where is recorded.",
   "do": "registry-layers",

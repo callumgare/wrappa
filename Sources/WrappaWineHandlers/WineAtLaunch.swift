@@ -5,7 +5,7 @@ import WrappaRosettaHandlers
 
 /// Wine's session at launch, as the module's steps share it: opened by the first that
 /// needs the prefix, held by each that does while it does, and closed once nothing holds
-/// it, or at the launch's end (docs/modules/wine.md § "At launch").
+/// it, or at the launch's end (docs/modules/wine/prefix.md § "At launch").
 enum WineLaunch {
   /// The stores a step that may open the session needs, as its `stores` need declares
   /// them; the runner's needs `gstreamer` beside them (docs/modules/wine.md § "Its stores").
@@ -118,7 +118,7 @@ actor WineLaunchSessions {
       holder, key: key, opening: { try await Self.open(session, step) },
       watcher: { Self.watch(session, step) })
     guard installed else { return }
-    // docs/modules/wine.md § "At launch" - whatever is still open at the launch's end is
+    // docs/modules/wine/prefix.md § "At launch" - whatever is still open at the launch's end is
     // closed.
     let core = step as? any CoreModuleStepContext
     let server = WineLaunch.server(session, step)
@@ -165,7 +165,7 @@ actor WineLaunchSessions {
     }
   }
 
-  /// docs/modules/wine.md § "At launch" - Wine's saves are watched every two seconds.
+  /// docs/modules/wine/prefix.md § "At launch" - Wine's saves are watched every two seconds.
   private static func watch(_ session: WineLaunchSession, _ step: any StepContext) -> Task<
     Void, Never
   > {

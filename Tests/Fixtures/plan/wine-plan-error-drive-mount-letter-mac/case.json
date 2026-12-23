@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: never a letter WINE::DRIVE gave"
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - exactly, at build: never a letter WINE::DRIVE gave"
   ],
   "about": "A wine::drive mount on the letter of a drive at a path of the Mac's (mac-drives) fails the plan.",
   "mac": {

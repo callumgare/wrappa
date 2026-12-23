@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Per-session and per-Mac keys\" - HKLM\\System\\CurrentControlSet is Wine's ControlSet001"
+    "docs/modules/wine/registry.md § \"Per-session and per-Mac keys\" - HKLM\\System\\CurrentControlSet is Wine's ControlSet001"
   ],
   "about": "Wine's system.reg keeps HKLM\\System\\CurrentControlSet's keys under ControlSet001, as real Wine writes them: packing removes the host name, ComputerName, video and devices there too.",
   "do": "pack-registry",

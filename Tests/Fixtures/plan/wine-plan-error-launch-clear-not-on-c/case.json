@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - --clear: each path is a Windows path on C:, not C:\\ itself and with no . or .. part, or the plan fails"
+    "docs/modules/wine/running-programs.md \u00a7 \"Running programs\" - --clear: each path is a Windows path on C:, not C:\\ itself and with no . or .. part, or the plan fails"
   ],
   "about": "A --clear path on another drive fails the plan, naming it.",
   "mac": {

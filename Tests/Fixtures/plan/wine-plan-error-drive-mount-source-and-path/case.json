@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: exactly one of source and path"
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - exactly, at build: exactly one of source and path"
   ],
   "about": "A wine::drive mount given both source and path fails the plan.",
   "mac": {

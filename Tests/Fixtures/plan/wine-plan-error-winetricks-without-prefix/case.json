@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Winetricks\" - exactly: it needs WINE::INSTALL and the prefix created"
+    "docs/modules/wine/prefix.md § \"Winetricks\" - exactly: it needs WINE::INSTALL and the prefix created"
   ],
   "about": "WINE::WINETRICKS with no prefix created fails the plan (prefix-not-created).",
   "mac": {

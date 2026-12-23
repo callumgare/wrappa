@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\"",
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: the sources merged, the first given winning"
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\"",
+    "docs/modules/wine/drives-and-links.md § \"A drive for some steps\" - exactly, at build: the sources merged, the first given winning"
   ],
   "about": "A RUN --mount of wine::drive with two sources: they're merged into one drive, the first given winning where both have a file, linked through the app link while the step runs; the link, the registry type and the merged folder are gone after it.",
   "mac": {

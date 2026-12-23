@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"At launch\" - a launch that has none never opens it"
+    "docs/modules/wine/prefix.md § \"At launch\" - a launch that has none never opens it"
   ],
   "about": "A launch whose LAUNCH block has no step of the wine module's never opens Wine's session: nothing is made for Wine in the caches, and no MachineGuid layer in the prefix-data store.",
   "mac": {

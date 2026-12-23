@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Direct3D 10 and 11\" - --into, a Windows path"
+    "docs/modules/wine/running-programs.md § \"Direct3D 10 and 11\" - --into, a Windows path"
   ],
   "about": "WINE::DXVK --into a path that isn't a Windows path fails the plan.",
   "mac": {

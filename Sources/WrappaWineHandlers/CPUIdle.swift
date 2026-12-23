@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// The watchable `WINE::CPU-IDLE [<duration>]`: triggers once Wine's processes, those run
 /// from the same Wine as the process it's armed with, have together used under 2% of one
 /// core over each second for the whole duration, then counts again
-/// (docs/modules/wine.md § "Signals").
+/// (docs/modules/wine/running-programs.md § "Signals").
 struct CPUIdle: WrappaWatchable {
   static let keyword = "CPU-IDLE"
 

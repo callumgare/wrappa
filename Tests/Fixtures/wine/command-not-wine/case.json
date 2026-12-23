@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\""
+    "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "A command that isn't Wine's isn't claimed, a program merely starting with wine included.",
   "do": "command",

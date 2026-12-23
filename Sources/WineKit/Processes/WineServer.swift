@@ -4,7 +4,7 @@ import Foundation
 /// Shutting Wine down, more forcefully at each stage, and clearing what a killed session
 /// left.
 ///
-/// docs/modules/wine.md § "Sharing a Wine server" - Shutting Wine down
+/// docs/modules/wine/running-programs.md § "Sharing a Wine server" - Shutting Wine down
 public struct WineServer: Sendable {
   /// How long each stage is waited for, before stretching on a loaded Mac.
   public struct Periods: Sendable, Equatable {
@@ -86,7 +86,7 @@ public struct WineServer: Sendable {
   /// Wine's processes in the prefix killed; however it ends, any still there are killed
   /// last. `fromKill` begins at `wineserver -k`, with no grace period, as a started
   /// server's stop does, its programs being the session's
-  /// (docs/modules/wine.md § "Sharing a Wine server" - its stop begins at wineserver -k).
+  /// (docs/modules/wine/running-programs.md § "Sharing a Wine server" - its stop begins at wineserver -k).
   public func shutDown(fromKill: Bool = false) async throws -> Report {
     let factor: Double = isHeavilyLoaded() ? 3 : 1
     var killed: [pid_t: String] = [:]

@@ -28,7 +28,7 @@ extension StepContext {
 
 /// The module's own states, by their short names (docs/modules/wine.md).
 enum WineState {
-  /// `none`, `created` or `packed` (docs/modules/wine.md § "The prefix").
+  /// `none`, `created` or `packed` (docs/modules/wine/prefix.md § "The prefix").
   static let prefix = "prefix"
   /// The letters `WINE::DRIVE` gave, each to its folder in the app.
   static let drives = "drives"
@@ -41,7 +41,7 @@ enum WineState {
   /// The drives at a path of the Mac's, by letter, as the record lists them.
   static let macDrives = "mac-drives"
   /// Each change a build's `EDIT --registry` made to the prefix: `{"change", "at",
-  /// "edit"}`, the change as a layer's owner (docs/modules/wine.md § "Registry layers" -
+  /// "edit"}`, the change as a layer's owner (docs/modules/wine/registry.md § "Registry layers" -
   /// a build's edit under a key a launch's layer owns).
   static let registryEdits = "registry-edits"
 
@@ -70,7 +70,7 @@ enum WineState {
   }
 
   /// The prefix made and not packed, or the plan fails: a Wine `RUN` or `START` runs
-  /// in the prefix (docs/modules/wine.md § "Running programs" - the prefix is created).
+  /// in the prefix (docs/modules/wine/running-programs.md § "Running programs" - the prefix is created).
   static func requireCreated(_ states: [String: JSONValue], for what: String) throws {
     let state = states[prefix]?.stringValue ?? "none"
     guard state != "created" else { return }
@@ -84,7 +84,7 @@ enum WineState {
   }
 
   /// The prefix made, or the plan fails: at launch, a Wine `RUN` or `START` runs in the
-  /// app's packed prefix, attached (docs/modules/wine.md § "At launch").
+  /// app's packed prefix, attached (docs/modules/wine/prefix.md § "At launch").
   static func requireMade(_ states: [String: JSONValue], for what: String) throws {
     let state = states[prefix]?.stringValue ?? "none"
     guard state == "none" else { return }
@@ -154,7 +154,7 @@ enum WineState {
   }
 }
 
-/// Where Wine and its prefix are in a build's tree (docs/modules/wine.md § "The prefix").
+/// Where Wine and its prefix are in a build's tree (docs/modules/wine/prefix.md § "The prefix").
 enum WineTree {
   /// The installation in a tree, `Contents/`.
   static func installation(_ tree: URL, version: WineVersion) -> WineInstallation {

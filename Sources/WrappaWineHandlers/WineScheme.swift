@@ -3,7 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 /// `wine://C:\…`, short form `C:\…`: a Windows path, resolved to the prefix's folder in
-/// the tree when planned (docs/modules/wine.md § "Windows paths").
+/// the tree when planned (docs/modules/wine/drives-and-links.md § "Windows paths").
 struct WineScheme: WrappaPathScheme {
   static let name = "wine"
 
@@ -11,7 +11,7 @@ struct WineScheme: WrappaPathScheme {
     -> PathResolution
   {
     guard let resolved = try Self.inTree(path, states: context.states) else { return .notMine }
-    // docs/modules/wine.md § "Windows paths" - a path in the app, so taken only where a
+    // docs/modules/wine/drives-and-links.md § "Windows paths" - a path in the app, so taken only where a
     // path in the app is: never read from as the Mac's, which a plain path would be read
     // as there (docs/extensions/protocol/actions.md § "Resolving"). A drive at a path
     // of the Mac's is the Mac's, and read from as ever.
@@ -28,7 +28,7 @@ struct WineScheme: WrappaPathScheme {
   /// A Windows path's place in the tree, from `Contents/`, or nil when it isn't one.
   static func inTree(_ path: String, states: [String: JSONValue]) throws -> String? {
     let written = path.hasPrefix("wine://") ? String(path.dropFirst("wine://".count)) : path
-    // docs/modules/wine.md § "Windows paths" - exactly: one whose `..` leads out of its
+    // docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: one whose `..` leads out of its
     // drive, so out of the prefix or its drive's folder, is refused.
     let read: WindowsPath
     do {
@@ -52,7 +52,7 @@ struct WineScheme: WrappaPathScheme {
         "\(written) is on \(letter.uppercased()):, which the prefix has no drive for: add it "
           + "with WINE::DRIVE before this line")
     }
-    // docs/modules/wine.md § "Windows paths" - once it's packed, a path into the prefix
+    // docs/modules/wine/drives-and-links.md § "Windows paths" - once it's packed, a path into the prefix
     // fails; another letter's folder elsewhere in the app is reached as ever.
     if resolved.hasPrefix(Self.prefixFolder), states[WineState.prefix]?.stringValue == "packed" {
       let place = WineState.packedPlace(states[WineState.packedAt]?.stringValue)

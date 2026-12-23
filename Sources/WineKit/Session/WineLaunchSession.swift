@@ -22,7 +22,7 @@ import Foundation
 /// try await session.close(leftovers: ["gameoverlayui.exe"], log: log)
 /// ```
 ///
-/// docs/modules/wine.md § "At launch", § "A caller's own launcher"
+/// docs/modules/wine/prefix.md § "At launch", § "A caller's own launcher"
 public struct WineLaunchSession: Sendable {
   /// The app's `Contents/`.
   public var contents: URL

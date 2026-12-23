@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Drives\" - exactly, at build: the folder read by its form, and the drives and mac-drives states",
-    "docs/modules/wine.md § \"Windows paths\""
+    "docs/modules/wine/drives-and-links.md § \"Drives\" - exactly, at build: the folder read by its form, and the drives and mac-drives states",
+    "docs/modules/wine/drives-and-links.md § \"Windows paths\""
   ],
   "about": "WINE::DRIVE's folder is read by its form: a Windows path is in the prefix, a path starting / the Mac's, any other a path in the app; D:\\… paths resolve through the drives state, and the Mac's drive is kept in mac-drives.",
   "mac": {

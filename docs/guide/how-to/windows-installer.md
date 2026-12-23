@@ -38,7 +38,7 @@ RUN wine 'C:\setup\npp-installer.exe' /S
 
 A `RUN` that starts with `wine` runs a Windows program. The step waits for
 the installer and the programs it started, up to a time limit
-([Running programs](../../modules/wine.md#running-programs)). Quote a
+([Running programs](../../modules/wine/running-programs.md#running-programs)). Quote a
 Windows path that holds a space in `'…'`.
 
 ## Install from a disc
@@ -70,8 +70,8 @@ RUN wine 'D:\setup.exe'
 ```
 
 Give the disc when you build: `--input disc=disc-1.iso`. For several
-discs, a label and a serial, see [Discs](../../modules/wine.md#discs) and
-[A drive for some steps](../../modules/wine.md#a-drive-for-some-steps).
+discs, a label and a serial, see [Discs](../../modules/wine/drives-and-links.md#discs) and
+[A drive for some steps](../../modules/wine/drives-and-links.md#a-drive-for-some-steps).
 
 ## Clean up what the installer leaves
 
@@ -90,16 +90,16 @@ file below shows it.
 
 You don't need to do anything. At the end of the build, the module packs
 the prefix into a disk image, and the app opens it at each launch
-([The prefix in a disk image](../../modules/wine.md#the-prefix-in-a-disk-image)).
+([The prefix in a disk image](../../modules/wine/prefix.md#the-prefix-in-a-disk-image)).
 **What the program writes at launch can be lost when the prefix is packed
 again (a build on another Mac, `--cache off`), unless it's kept in a
 [store](../../wrapp/stores.md) or a registry layer**
-([Shadows](../../modules/wine.md#shadows)). The whole file below keeps
+([Shadows](../../modules/wine/prefix.md#shadows)). The whole file below keeps
 Notepad++'s settings folder, `%AppData%\Notepad++`, in a store with a
-`wine::link` mount ([Links](../../modules/wine.md#links)). The
+`wine::link` mount ([Links](../../modules/wine/drives-and-links.md#links)). The
 [PuTTY example](../examples.md#putty-a-windows-program-through-wine) keeps its settings that way. To pack
 earlier, or to remove a prefix you needed only to install, see
-`--pack` and `--delete` in [The prefix](../../modules/wine.md#the-prefix).
+`--pack` and `--delete` in [The prefix](../../modules/wine/prefix.md#the-prefix).
 
 ## The whole file
 

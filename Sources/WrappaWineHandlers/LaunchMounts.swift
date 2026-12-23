@@ -3,7 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 /// The module's mount types at launch: each placed in Wine's session, which it holds open
-/// until it's removed (docs/modules/wine.md § "At launch").
+/// until it's removed (docs/modules/wine/prefix.md § "At launch").
 enum LaunchMounts {
   /// Fails the step while any of Wine's processes runs: placing or removing a mount that
   /// writes the registry is done only while nothing of Wine's is alive.
@@ -30,7 +30,7 @@ enum LaunchMounts {
 extension LinkMount {
   var holder: String { "mount link \(shortHash(source + "\n" + target))" }
 
-  /// docs/modules/wine.md § "Links" - exactly, at launch: from a store's folder (any
+  /// docs/modules/wine/drives-and-links.md § "Links" - exactly, at launch: from a store's folder (any
   /// store) or a folder in the app, placed through the session's record.
   func placeAtLaunch(
     _ step: any StepContext, store: (root: String, inside: String)?, storeFolder: URL?
@@ -68,7 +68,7 @@ extension LinkMount {
 extension RegistryMount {
   var holder: String { "mount registry \(shortHash(source))" }
 
-  /// docs/modules/wine.md § "Registry layers" - at launch: placing one splits what's
+  /// docs/modules/wine/registry.md § "Registry layers" - at launch: placing one splits what's
   /// composed, then composes them all, `identity.reg` first, with Wine running failing
   /// the step.
   func placeAtLaunch(_ step: any StepContext, layer: RegistryLayer) async throws {
@@ -103,7 +103,7 @@ extension RegistryMount {
 extension DriveMount {
   var holder: String { "mount drive \(letter.lowercased())" }
 
-  /// docs/modules/wine.md § "A drive for some steps" - at launch: one `source` or `path`,
+  /// docs/modules/wine/drives-and-links.md § "A drive for some steps" - at launch: one `source` or `path`,
   /// linked as `WINE::DRIVE` at launch links it, never at a letter the record lists.
   func placeAtLaunch(_ step: any StepContext) async throws {
     let letter = try LaunchDrive.letter(letter, step)

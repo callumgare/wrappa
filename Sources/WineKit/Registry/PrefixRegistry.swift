@@ -1,7 +1,7 @@
 import Foundation
 
 /// The registry's roots and the prefix's file each is in
-/// (docs/modules/wine.md § "Editing the registry").
+/// (docs/modules/wine/registry.md § "Editing the registry").
 public enum RegistryRoot: String, CaseIterable, Codable, Sendable {
   /// `HKLM`, in `system.reg`.
   case machine = "HKLM"
@@ -213,7 +213,7 @@ public struct PrefixRegistry: Sendable {
   }
 
   /// Applies a file regedit reads, in order: its values set, `"name"=-` removing a value,
-  /// `[-key]` removing a key (docs/modules/wine.md § "Editing the registry").
+  /// `[-key]` removing a key (docs/modules/wine/registry.md § "Editing the registry").
   public mutating func apply(_ imported: RegistryFile) throws {
     for entry in imported.entries {
       switch entry {
@@ -244,7 +244,7 @@ public struct PrefixRegistry: Sendable {
 }
 
 /// What `EDIT --registry`, `--registry-remove` and `--registry-import` ask
-/// (docs/modules/wine.md § "Editing the registry").
+/// (docs/modules/wine/registry.md § "Editing the registry").
 public enum RegistryEdit: Equatable, Sendable {
   case set(key: String, name: String?, data: RegistryData)
   case removeValue(key: String, name: String?)

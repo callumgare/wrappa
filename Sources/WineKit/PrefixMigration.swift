@@ -9,7 +9,7 @@ import Foundation
 /// ``PrefixRecord/migrations`` has no step yet: a record of any format but 1 is refused,
 /// naming both.
 ///
-/// docs/modules/wine.md § "Packing" - unless the library can migrate it
+/// docs/modules/wine/prefix.md § "Packing" - unless the library can migrate it
 public struct PrefixMigration: Sendable {
   /// The format it migrates from, to the one after it.
   public var from: Int

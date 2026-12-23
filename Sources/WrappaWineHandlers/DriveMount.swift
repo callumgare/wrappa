@@ -5,7 +5,7 @@ import WrappaExtensionKit
 
 /// The mount type `wine::drive` at build: a drive for as long as the mount lasts, its
 /// sources merged into one folder, the first given winning
-/// (docs/modules/wine.md § "A drive for some steps").
+/// (docs/modules/wine/drives-and-links.md § "A drive for some steps").
 struct DriveMount: WrappaMountType {
   static let name = "drive"
   static let usableIn: Set<Use> = [.build, .launch]
@@ -22,7 +22,7 @@ struct DriveMount: WrappaMountType {
   static let drivesFolder = "SharedSupport/.wine-drives"
 
   /// The label's and serial's files it writes into a drive's folder
-  /// (docs/modules/wine.md § "Drives" - `--label` and `--serial`).
+  /// (docs/modules/wine/drives-and-links.md § "Drives" - `--label` and `--serial`).
   var labelFiles: [String] {
     (label == nil ? [] : [".windows-label"]) + (serial == nil ? [] : [".windows-serial"])
   }
@@ -52,7 +52,7 @@ struct DriveMount: WrappaMountType {
       _ = try WineState.requireInstalled(step.states, for: "a wine::drive mount")
       try WineState.requireCreated(step.states, for: "a wine::drive mount")
       try WineState.refuseAlive(step, "placing a wine::drive mount")
-      // docs/modules/wine.md § "A drive for some steps" - exactly: never a letter the
+      // docs/modules/wine/drives-and-links.md § "A drive for some steps" - exactly: never a letter the
       // prefix has already, which its removal would take with it.
       for state in [WineState.drives, WineState.macDrives]
       where step.states[state]?[letter] != nil {

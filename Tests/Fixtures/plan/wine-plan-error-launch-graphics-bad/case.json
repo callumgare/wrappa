@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - --graphics=direct-draw|direct-3d: any other value failing the plan"
+    "docs/modules/wine/running-programs.md \u00a7 \"Running programs\" - --graphics=direct-draw|direct-3d: any other value failing the plan"
   ],
   "about": "--graphics takes direct-draw or direct-3d; anything else fails the plan.",
   "mac": {

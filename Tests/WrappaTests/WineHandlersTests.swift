@@ -12,7 +12,7 @@ import WrappaTestSupport
 /// server is given, the sandbox's rules, a Windows path once the prefix is packed, and a
 /// stop that never signals a process it didn't start.
 @Suite struct WineHandlersTests {
-  /// @see docs/modules/wine.md § "Sharing a Wine server" - the runner adds --foreground when the command doesn't have it
+  /// @see docs/modules/wine/running-programs.md § "Sharing a Wine server" - the runner adds --foreground when the command doesn't have it
   @Test func aStartedServerIsKeptInTheForeground() {
     #expect(WineRunner.inForeground(["--persistent"]) == ["--foreground", "--persistent"])
     #expect(WineRunner.inForeground([]) == ["--foreground"])
@@ -22,7 +22,7 @@ import WrappaTestSupport
     #expect(WineRunner.inForeground(["-vf"]) == ["-vf"])
   }
 
-  /// @see docs/modules/wine.md § "Running programs" - with msync, Mach names starting wine-
+  /// @see docs/modules/wine/running-programs.md § "Running programs" - with msync, Mach names starting wine-
   @Test func msyncsMachNamesAreAllowedOnlyForAVersionWithIt() {
     let rule = #"(global-name-prefix "wine-")"#
     #expect(WineAtBuild.rules(for: [.msync]).contains(rule))
@@ -32,7 +32,7 @@ import WrappaTestSupport
 
   /// A Windows path once the prefix is packed: one into the prefix fails, naming where it
   /// was packed; another letter's folder elsewhere in the app resolves as ever.
-  /// @see docs/modules/wine.md § "Windows paths" - with the prefix packed, a path into C:\ fails the plan, naming the line whose WINE::PREFIX --pack (or the build's end) packed it
+  /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - with the prefix packed, a path into C:\ fails the plan, naming the line whose WINE::PREFIX --pack (or the build's end) packed it
   @Test func onlyAPathIntoThePrefixIsRefusedOncePacked() async throws {
     let context = RequestContext(
       [
@@ -61,7 +61,7 @@ import WrappaTestSupport
   /// A Windows path where something is read from: one in the app is refused, never
   /// answered as a plain path that wrappa would read in the `.wap` file's folder; one on a
   /// drive at a folder of the Mac's is read from that folder.
-  /// @see docs/modules/wine.md § "Windows paths" - it's a path in the app, so taken only where one is
+  /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - it's a path in the app, so taken only where one is
   @Test func aWindowsPathInTheAppIsRefusedWhereSomethingIsReadFrom() async throws {
     let context = RequestContext(
       [
@@ -106,7 +106,7 @@ import WrappaTestSupport
   /// The tools take the `prefix-data` store's lock themselves, through `WrappaRuntime`, as
   /// `WineKit` knows nothing of wrappa's stores: held by a launch, it fails at once naming
   /// the holder; taken, its holder is emptied; a store never made has none to take.
-  /// @see docs/modules/wine.md § "Tools" - try the prefix-data store's lock once, and fail at once when it's held, naming its holder
+  /// @see docs/modules/wine/prefix.md § "Tools" - try the prefix-data store's lock once, and fail at once when it's held, naming its holder
   @Test func theToolsLockFailsAtOnceNamingItsHolder() throws {
     let home = try temporaryFolder("wine-tools-lock")
     defer { try? FileManager.default.removeItem(at: home) }

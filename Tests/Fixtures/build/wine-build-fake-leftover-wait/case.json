@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Running programs\" - reaching the limit logs the Wine programs still running and ends them; it doesn't fail the step",
+    "docs/modules/wine/running-programs.md § \"Running programs\" - reaching the limit logs the Wine programs still running and ends them; it doesn't fail the step",
     "docs/testing.md § \"testcore and the modules' stand-ins\" - WRAPPA_TEST_WINE_WAIT"
   ],
   "about": "A program that leaves another running: the runner waits for it only to its limit (a test's 1 second here), logs it, shuts Wine down, ending it, and the step passes.",

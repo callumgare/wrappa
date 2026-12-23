@@ -132,7 +132,7 @@ private struct IjiSession {
 /// A Wine session's state is saved after each of its steps, so a launch killed at any
 /// point leaves the next one what it needs, and never loses a person's file.
 ///
-/// @see docs/modules/wine.md § "Links"
+/// @see docs/modules/wine/drives-and-links.md § "Links"
 @Suite struct ClosingTests {
   /// A close killed after putting the build's file back, before its record went: the
   /// next launch never takes the build's file for the person's.
@@ -177,7 +177,7 @@ private struct IjiSession {
   /// A launch killed while Wine ran: the next one, once it has attached the image
   /// again, splits the registry, collects new files, then removes the links.
   ///
-  /// @see docs/modules/wine.md § "At launch"
+  /// @see docs/modules/wine/prefix.md § "At launch"
   @Test func theNextLaunchRecoversAnUnclosedSession() throws {
     let iji = try IjiSession()
     let (layerFile, _) = try iji.composeLayer()
@@ -198,7 +198,7 @@ private struct IjiSession {
     #expect(linkTarget(at: iji.folder.appending(path: "iji.ini")) == nil)
   }
 
-  /// @see docs/modules/wine.md § "Registry layers"
+  /// @see docs/modules/wine/registry.md § "Registry layers"
   @Test func aFailedSplitKeepsTheComposition() throws {
     let iji = try IjiSession()
     let (_, composition) = try iji.composeLayer()
@@ -232,7 +232,7 @@ private struct IjiSession {
     #expect(try session.read().attached?.mountPoint == mount.path(percentEncoded: false))
   }
 
-  /// @see docs/modules/wine.md § "Sharing a Wine server" - the image is detached once
+  /// @see docs/modules/wine/running-programs.md § "Sharing a Wine server" - the image is detached once
   /// nothing else of Wine's needs it
   @Test func closingRefusesWhileWineRuns() async throws {
     let wine = try FakeWine()

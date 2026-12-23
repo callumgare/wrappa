@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Registry layers\"",
-    "docs/modules/wine.md § \"Per-session and per-Mac keys\""
+    "docs/modules/wine/registry.md § \"Registry layers\"",
+    "docs/modules/wine/registry.md § \"Per-session and per-Mac keys\""
   ],
   "about": "A layer owning HKCU\\Software\\Wine doesn't take Wine's font cache below it, but does take Wine's settings.",
   "do": "registry-layers",

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Packing\"",
-    "docs/modules/wine.md § \"Drives\""
+    "docs/modules/wine/prefix.md § \"Packing\"",
+    "docs/modules/wine/drives-and-links.md § \"Drives\""
   ],
   "about": "The drives at a path of the Mac's, each with cdrom, and a label and serial only when given.",
   "do": "record-write",

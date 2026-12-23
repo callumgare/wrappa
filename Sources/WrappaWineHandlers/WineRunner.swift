@@ -5,7 +5,7 @@ import WrappaExtensionKit
 
 /// The command runner for Wine's commands: `wine …`, `wineserver …`, a Windows path, or
 /// the tree's `wine` by its path, each run with Wine's environment, in the step's sandbox
-/// at build (docs/modules/wine.md § "Running programs").
+/// at build (docs/modules/wine/running-programs.md § "Running programs").
 struct WineRunner: WrappaCommandRunner {
   /// `RUN`'s and `START`'s own options, which a runner is given but never takes
   /// (docs/extensions/extension-points.md § "Its options").
@@ -21,7 +21,7 @@ struct WineRunner: WrappaCommandRunner {
   static let noDisplay = "nodrv_CreateWindow"
 
   /// The wait for what a program leaves running: 5 minutes, cut short to the time its
-  /// step's `--timeout` leaves (docs/modules/wine.md § "Running programs").
+  /// step's `--timeout` leaves (docs/modules/wine/running-programs.md § "Running programs").
   static let defaultWait: TimeInterval = 300
 
   func resolve(_ command: JSONValue, context: RequestContext) async throws -> CommandResolution {
@@ -39,7 +39,7 @@ struct WineRunner: WrappaCommandRunner {
     try Self.checkOptions(run.options, step, isStart: isStart && isServer)
     // A START's command is the session's server; a RUN given a signal that takes its
     // process (--monitor-process, --fail-when, --done-when) is run as any RUN is, its
-    // program the process (docs/modules/wine.md § "Running programs" - --monitor-process).
+    // program the process (docs/modules/wine/running-programs.md § "Running programs" - --monitor-process).
     let asProcess = run.process != nil && !isStart
     if isStart {
       guard isServer else {
@@ -98,7 +98,7 @@ struct WineRunner: WrappaCommandRunner {
   }
 
   /// `<w>x<h>[x<depth>]`, each size 320 to 8192, the depth 8, 16 or 32
-  /// (docs/modules/wine.md § "Running programs" - --display-mode at build).
+  /// (docs/modules/wine/running-programs.md § "Running programs" - --display-mode at build).
   static func checkDisplayMode(_ text: String, _ step: any StepContext) throws {
     let parts = text.split(separator: "x", omittingEmptySubsequences: false).map { Int($0) }
     let sizes = parts.prefix(2)

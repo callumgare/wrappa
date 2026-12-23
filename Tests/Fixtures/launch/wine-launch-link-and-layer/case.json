@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Links\" - exactly, at launch",
-    "docs/modules/wine.md § \"Registry layers\" - at launch",
-    "docs/modules/wine.md § \"At launch\" - it's closed once nothing of the module's needs it"
+    "docs/modules/wine/drives-and-links.md § \"Links\" - exactly, at launch",
+    "docs/modules/wine/registry.md § \"Registry layers\" - at launch",
+    "docs/modules/wine/prefix.md § \"At launch\" - it's closed once nothing of the module's needs it"
   ],
   "about": "At launch, a wine::link mount from a kept store links the program's folder into the store, so what it writes is the person's, and a wine::registry mount composes its layer into Wine's registry before the program and splits it back out when the session closes, Wine's change in its layer.",
   "mac": {

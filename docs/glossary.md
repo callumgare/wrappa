@@ -579,7 +579,7 @@ than a path (`USE wine`) ([modules/overview.md](modules/overview.md)).
 A Wine build's Mac driver handing a program's windows to the app that
 started Wine, which shows them as its own (the `app-embedded`
 [Wine feature](#wine-feature)). It's `WineHostKit`'s, not the wine
-module's ([modules/wine.md § "A program's windows in the app's own"](modules/wine.md#a-programs-windows-in-the-apps-own)).
+module's ([modules/wine/running-programs.md § "A program's windows in the app's own"](modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
 
 ### Module
 
@@ -600,13 +600,13 @@ A `.reg` file in a [store](#store), laid over a Wine prefix's registry
 for the keys it owns, by a `wine::registry` [mount](#mount): composed in
 before Wine starts, and split back out after it stops, so a game's
 settings or a sign-in outlive the [shadow](#shadow)
-([modules/wine.md § "Registry layers"](modules/wine.md#registry-layers)).
+([modules/wine/registry.md § "Registry layers"](modules/wine/registry.md#registry-layers)).
 
 ### Shadow
 
 The file that takes every write to a Wine prefix's disk image at launch,
 kept in the wine module's `prefix-data` [store](#store)
-([modules/wine.md § "Shadows"](modules/wine.md#shadows)).
+([modules/wine/prefix.md § "Shadows"](modules/wine/prefix.md#shadows)).
 
 ### Wine feature
 
@@ -621,4 +621,4 @@ when planning, and `WineKit` acts on them
 Wine running for an app's prefix, from its opening to its close: a started
 `wineserver`, or a Wine `RUN`'s own server when none is alive. It isn't a
 build's or launch's own [session](#session)
-([modules/wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server)).
+([modules/wine/running-programs.md § "Sharing a Wine server"](modules/wine/running-programs.md#sharing-a-wine-server)).

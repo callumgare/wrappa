@@ -7,7 +7,7 @@ import WrappaTestSupport
 extension RealWineTests {
   /// What the editor wrote is what Wine's own `reg query` reads, written with no Wine
   /// alive and through `regedit` beside a started server, text that isn't ASCII too.
-  /// @see docs/modules/wine.md § "Editing the registry"
+  /// @see docs/modules/wine/registry.md § "Editing the registry"
   @Test func theEditorsValuesAreReadBackByWine() async throws {
     let (app, work, lines) = try await build(
       """
@@ -43,7 +43,7 @@ extension RealWineTests {
 
   /// What a Windows program writes in a linked folder is the store's, and the prefix
   /// keeps none of it once the link is removed.
-  /// @see docs/modules/wine.md § "Links"
+  /// @see docs/modules/wine/drives-and-links.md § "Links"
   @Test func aProgramWritesThroughALinkIntoAStore() async throws {
     let (app, work, _) = try await build(
       """

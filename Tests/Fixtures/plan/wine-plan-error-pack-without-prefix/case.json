@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"The prefix\" - --pack: a prefix that isn't created fails the plan",
+    "docs/modules/wine/prefix.md § \"The prefix\" - --pack: a prefix that isn't created fails the plan",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "WINE::PREFIX --pack with no prefix made fails the plan.",
