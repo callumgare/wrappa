@@ -119,7 +119,8 @@ order:
 5. **Good to know**: defaults that would surprise someone, never collapsed.
 6. A "Familiar with Docker?" callout, if one applies.
 7. `<details><summary>Full rules: …</summary>`: the precise rules.
-8. `<details><summary>Errors</summary>`: a `| Check id | When |` table.
+8. `<details><summary>Errors</summary>`: a `| Check id | When |` table, each id
+   one that [check-ids.md](check-ids.md) gives a section of its own.
 
 A summary says what's inside ("Full rules: sources, destinations and
 checksums"), never "More" or "Details". A heading inside `<details>` keeps its
