@@ -141,8 +141,8 @@ import WrappaTestSupport
 
   /// An entry of an allowed folder wrappa can't hash, a FIFO or a file it can't read,
   /// never hides a change to the rest of the folder.
-  /// @see docs/building/what-builds-keep.md § "An allowed path's hash" - each entry beneath it is in
-  /// it on its own, so one entry that can't be read never hides a change to the rest
+  /// @see docs/building/what-builds-keep.md § "An allowed path's hash" - an entry wrappa can't
+  /// read never hides a change to the rest
   @Test func anUnreadableEntryNeverHidesAChangeBesideIt() async throws {
     let bench = try Bench("allowed-unreadable")
     defer { bench.remove() }

@@ -1,7 +1,7 @@
 // The program the GUI check's apps launch (Scripts/check-launcher-gui): an AppKit
 // executable, with no bundle, that opens one window after a while, as a game's does. It
 // never activates itself, so what brings it forward is the launcher's hand-off
-// (docs/app-runtime.md § "Launching", step 4). Compiled by the script with swiftc; never
+// (docs/app-runtime.md § "The Dock"). Compiled by the script with swiftc; never
 // shipped, and not part of the package.
 //
 //   window-program [--window-after=<seconds>] [--exit-after=<seconds>] [--exit=<status>]

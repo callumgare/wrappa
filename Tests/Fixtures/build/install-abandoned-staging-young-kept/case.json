@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Staging\" - an index entry that's empty or only a few seconds old may be a build's not locked yet, and is left alone",
-    "docs/swift-api.md § \"Staging\" - a folder with no index entry is removed only when it's named as wrappa names a build's and is a minute old"
+    "docs/internals/building.md § \"Staging\" - an index entry that's empty or only a few seconds old may be a build's not locked yet, and is left alone",
+    "docs/internals/building.md § \"Staging\" - a folder with no index entry is removed only when it's named as wrappa names a build's and is a minute old"
   ],
   "about": "What only looks abandoned is left alone when the next Wrappa is made: a staging folder whose index entry is fresh (its build may not have locked it yet), one whose entry is empty, a folder in the caches' staging/ with no entry that's younger than a minute, and one whose name isn't a build id.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

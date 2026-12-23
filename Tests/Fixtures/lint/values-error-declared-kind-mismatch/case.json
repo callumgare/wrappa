@@ -2,8 +2,7 @@
   "cites": [
     "docs/wrapp/types.md § \"A state's or constant's kind\"",
     "docs/wrapp/types.md § \"Values\"",
-    "docs/wrapp/types.md § \"Kinds\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/types.md § \"Kinds\""
   ],
   "about": "With --kind, a CONST's or STATE's value must match it: nothing is converted, a boolean is true not text, and an integer has no fraction.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

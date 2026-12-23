@@ -231,7 +231,7 @@ package enum SessionOwner: Sendable, Hashable {
 }
 
 /// The stores an app's `launch.json` records
-/// (docs/building/planning.md, docs/swift-api.md § "WrappaRuntime").
+/// (docs/formats/plan.md § "Its schema", docs/own-launcher.md § "WrappaRuntime").
 private struct RecordedStores: Decodable {
   var stores: [RecordedStore]?
 }

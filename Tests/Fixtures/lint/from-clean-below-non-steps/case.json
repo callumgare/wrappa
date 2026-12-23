@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/from.md § \"FROM\" - USE, declarations, SET, APP, LAUNCH, ON and REGISTER may come before it",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/instructions/from.md § \"FROM\" - USE, declarations, SET, APP, LAUNCH, ON and REGISTER may come before it"
   ],
   "about": "Declarations, SET, APP, LAUNCH, REGISTER and an IF of no steps above FROM are fine.",
   "mac": {

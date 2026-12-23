@@ -27,7 +27,7 @@ retention, whose it is, size and lock
 (`com.example.beneath-a-steel-sky.saves  keep  app com.example.beneath-a-steel-sky  12 KB  free`).
 
 `app` is `null` for a store shared by key; `size` is in bytes, the
-store's whole folder (`contents/` and `store.json`); `lock` is
+store's whole folder; `lock` is
 `null` for a store without one, and `holder` is `null` when it isn't held,
 otherwise as the lock's file records it.
 

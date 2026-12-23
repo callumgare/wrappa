@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 /// A statement's rows: its lines as `wrappa fmt` writes them, coloured as wrappa highlights
-/// Wrapp, each `${…}`'s value beneath it (docs/cli/build.md § "Values and labels").
+/// Wrapp, each `${…}`'s value beneath it.
 struct StatementRows {
   var depth: Int
   var muted: Bool
@@ -67,7 +67,7 @@ struct StatementRows {
 
   /// The rows beneath a line holding its values: as few as fit, the rightmost placed first, a
   /// value that would run into the one to its right on a later row, with `│` under its `$`
-  /// on the rows between (docs/cli/build.md § "Values and labels").
+  /// on the rows between.
   func valueRows(_ values: [(column: Int, text: String)]) -> [TableRow] {
     var pending = values.sorted { $0.column < $1.column }
     var rows: [TableRow] = []

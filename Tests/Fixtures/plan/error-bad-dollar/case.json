@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/syntax.md § \"Words and quoting\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/syntax.md § \"Words and quoting\""
   ],
   "about": "A $ followed by anything but { or $, outside a raw command, is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

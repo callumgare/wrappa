@@ -22,7 +22,7 @@ package struct HandlerImplementation: Sendable, Hashable {
   package var reads: [URL]
   /// What of `reads` is its own: itself, its interpreter's installation and the libraries
   /// they load, but not what the build may read. An execute step's sandbox allows only
-  /// these and its needs (docs/isolation.md § "Executable handlers' sandbox").
+  /// these and its needs (docs/extensions/executable-handlers.md § "What it may reach").
   package var own: [URL]
   /// Links met on the way to it or its interpreter, allowed exactly as they are.
   package var exact: [URL]
@@ -183,7 +183,7 @@ extension HandlerImplementation {
     if let resolved {
       let allowed = resolved.allowed
       implementation.reads += allowed.paths.map { URL(fileURLWithPath: $0) }
-      // docs/isolation.md § "Executable handlers' sandbox" - its own file, the libraries it
+      // docs/extensions/executable-handlers.md § "What it may reach" - its own file, the libraries it
       // loads and its interpreter's installation, but not the folder it's in: what's
       // beside a handler is the build's to allow, not its own.
       var own = [resolved.path] + resolved.libraries.map(\.path)

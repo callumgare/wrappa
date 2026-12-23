@@ -292,7 +292,7 @@ format**; until then the cases that use it are pending.
   - `app-info`: what `AppInfo(at:)` reads from the app, as
     `{"id", "name", "entitlements": [<sorted>], "executable": {"launcher":
     "<revision>"} | {"program": "MacOS/…"}, "plan-format"}`, the plan's
-    `app` names them ([planning.md § "Its schema"](../../docs/building/planning.md#its-schema)),
+    `app` names them ([formats/plan.md § "Its schema"](../../docs/formats/plan.md#its-schema)),
     `null` for what it doesn't have;
   - `signatures`: `{"<path from Contents/, or . for the app>": {"ad-hoc",
     "identifier", "entitlements": [<sorted keys>], "runtime"}}`, each

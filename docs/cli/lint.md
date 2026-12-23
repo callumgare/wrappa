@@ -4,211 +4,132 @@
 wrappa lint <file> [--target <stage>] [--input <name>=<value>]… [--allow-path <path>]… [--allow-net-req <url>]…
 ```
 
-Parses and checks a `.wap` file, given by its path (never a folder), planning its target for either kind of Mac when
-it's given the [inputs](../glossary.md#input) the target reads, without building it. The options are
-[`plan`](plan.md)'s. Warnings are printed too; they don't fail it.
+Checks a `.wap` file, and the [modules](../glossary.md#module) it uses, without
+building it. The file is given by its path, never a folder. The options are
+[`plan`](plan.md)'s. An error makes it fail (1); a warning doesn't.
+
+```text
+$ wrappa lint app.wap
+app.wap:4:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
+```
+
+Problems, warnings and notes are printed on stderr.
 
 ## What it checks
 
-`wrappa lint` checks a `.wap` file, and the [modules](../glossary.md#module) it uses, naming each
-problem's line:
+`wrappa lint` first checks the whole file, every [stage](../glossary.md#stage)
+and branch, whether or not the target reaches it. Each rule is on the page of
+the instruction or topic it belongs to, and each problem's
+[check id](../cli.md#check-ids) is explained in [check-ids.md](../check-ids.md):
 
-- every line parses ([wrapp/syntax.md](../wrapp/syntax.md)): an `=`
-  has a space on each side (`STATE foo={bar: 4}` is one [word](../glossary.md#word), explained
-  where a declaration's name has an `=` in it), and a `$` is followed by
-  `{` or `$`, outside a raw command (a `RUN`'s, a `START`'s), the message
-  suggesting `${…}` or `$$`;
-- every [statement](../glossary.md#statement) uses a core [instruction](../glossary.md#instruction), or a custom, module or code
-  instruction in [scope](../glossary.md#scope), and is given [options](../glossary.md#option) and [arguments](../glossary.md#argument) it takes, each [value](../glossary.md#value) of
-  its [kind](../glossary.md#kind) ([wrapp/types.md](../wrapp/types.md)). A `STATE` or `CONST`
-  given a `--kind` has a value that matches it, and one without has a value
-  other than `null`, an empty list or a list whose items differ in kind. A
-  `STATE` has a value, a `--kind` or both, and a kind admits `null` only
-  where its declaration's value or default is `null`. Every `SET` gives a value of its [state](../glossary.md#state)'s kind, declared
-  or taken from its value, an object's exactly its [fields](../glossary.md#field)
-  (`SET window = {widht: 900, …}` is an error)
-  ([wrapp/types.md § "A state's or constant's kind"](../wrapp/types.md#a-states-or-constants-kind)).
-  No `\"` is written in an expression, where a quote is `""`
-  ([wrapp/syntax.md § "After `=`"](../wrapp/syntax.md#after-)), and no list
-  or object is read into a word with anything else in it
-  ([wrapp/types.md § "A value in a word"](../wrapp/types.md#a-value-in-a-word)).
-  Something newer than this
-  wrappa (an instruction, an option, an operator) is an error naming it
-  ([wrapp/syntax.md § "How the syntax changes"](../wrapp/syntax.md#how-the-syntax-changes));
-- every path is in the app, or one outside it the build may read
-  ([isolation.md](../isolation.md#paths-outside-the-app)); nothing is written
-  outside the app. A `stage://<stage>/<path>` [source](../glossary.md#source) is checked against the stage
-  it's added from. A path a [custom instruction](../glossary.md#custom-instruction) writes, one a `${…}` starts, or
-  one with a scheme a module registers (`wine://…`), is checked when the
-  build is planned, in the stage that has it, so only in a stage the target
-  builds;
-- stage names follow Docker's rule, and a custom instruction's name the
-  rule for instruction names, and isn't a reserved word
-  ([REGISTER INSTRUCTION](../wrapp/instructions/register.md#register-instruction));
-- every value read (a `${…}` in a word, or a name in an [expression](../glossary.md#expression))
-  names something there is ([Values](../wrapp/value-expressions.md)), in any branch.
-  Every file it names is there, and one outside the app is allowed
-  ([isolation.md](../isolation.md#paths-outside-the-app)). A [handle](../glossary.md#handle) is written
-  by its name where one is taken, and a value read with `${…}`
-  ([wrapp/syntax.md § "Handles and values"](../wrapp/syntax.md#handles-and-values));
-- every stage, instruction, [signal](../glossary.md#signal), store, [lock](../glossary.md#lock) and input named is declared
-  where it can be used: above it in the [run order](../glossary.md#run-order), in its stage, in a stage
-  it's built `FROM`, or at the [top level](../glossary.md#top-level). Nothing reads what's declared
-  below it, at the top level as in a stage, whether or not a target is
-  given, as the same `.wap` file can be built either way
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-  No top-level statement that takes effect with a target uses a name only
-  the top level's `FROM` gives
-  ([FROM](../wrapp/instructions/from.md)).
-  No stage builds on or copies from itself, and no
-  stage declares a name it already has (counting what custom instructions'
-  [bodies](../glossary.md#body) declare there). No `FOR`, `REPEAT` or `WHILE` body declares anything, and no `FOR`'s name is
-  one an outer `CONST` has ([FOR](../wrapp/instructions/for.md)).
-  Every [statement](../glossary.md#statement) uses an instruction
-  its [context](../glossary.md#context) takes
-  ([wrapp/blocks-and-scope.md § "Contexts"](../wrapp/blocks-and-scope.md#contexts)):
-  a `PARAM` only first in a `REGISTER INSTRUCTION`, `SIGNAL` or
-  `REGISTER COMMAND-RUNNER` [block](../glossary.md#block), or at a module's top
-  level. A runner's `PARAM`s are only options, and none is one `RUN` or
-  `START` has. A module's are of no handle's kind, and none is named `checksum`,
-  `format`, `help` or `allow-path`. A `FIELD` is only in a `REGISTER KIND`
-  or `SIGNAL` block. Every `RETURN` is the last statement of its body, or of each branch of a final
-  `IF`, each returning a handle of the same kind, and that of its
-  `--kind`. Every statement of a custom
-  instruction gives its [parameters](../glossary.md#parameter), and nothing the instruction doesn't declare.
-  Every option a `RUN` or `START` doesn't have is declared by the runner
-  that runs its command, and every `EDIT`'s options are one [editor](../glossary.md#editor)'s, with
-  a target or that editor's default
-  ([Scope](../wrapp/blocks-and-scope.md#scope));
-- the top level has at most one `FROM` of its own, above its first step,
-  and no other context has one
-  ([FROM](../wrapp/instructions/from.md));
-- every `STAGE` is at the top level, no `REGISTER` or `USE` is inside an
-  `IF`, a loop or a `TRY`, a `FROM` given a value gives a path, every block
-  is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
-  `ELSE`);
-- every module's name is one it may have, and no two of a file's are the same;
-  every `USE` gives the module's params, and nothing it doesn't declare;
-  and no two `USE`s of one module give it different values, where they're
-  written out ([modules/overview.md § "Its params"](../modules/overview.md#its-params));
-- every store and `LOCK` shared by `key`, and every store a `RETURN STORE`
-  returns, gives `--key`. Every key written out is ASCII letters, digits,
-  `.`, `-` and `_`, not starting with `.`. No session store is shared by
-  `key`, and no store shared by `key` has a lock shared by `app-bundle-id`.
-  Two declarations of one store, in one build, declare it the same way
-  ([wrapp/instructions/store.md](../wrapp/instructions/store.md));
-- every store a [mount](../glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
-  that's there, and outside the app one it may read;
-- every `APP --store` is on an `APP` that gives `--executable`, and names a
-  store declared where the target can see it, never a session store
-  ([APP](../wrapp/instructions/app.md));
-- every `ADD --mirror` is on an `ADD` that gives `--checksum`, of a download
-  ([ADD](../wrapp/instructions/add.md));
-- every `rebuild-on-contents-change=false` is on an `ADD` or a mount whose
-  source is a store ([building/what-builds-keep.md](../building/what-builds-keep.md#layers));
-- every use of an [executable handler](../glossary.md#executable-handler) (a [code instruction](../glossary.md#code-instruction), a [path scheme](../glossary.md#path-scheme)'s
-  path, a command a runner takes, an `EDIT` of a registered [editor](../glossary.md#editor), a mount of a [mount type](../glossary.md#mount-type)) is one it accepts. A mount's settings and a registered [watchable](../glossary.md#watchable)'s watcher's arguments are first checked against its signature. `lint` asks each, in stages it
-  can't plan and `IF` branches a [plan](../glossary.md#plan) wouldn't take too, with what only a
-  plan knows marked unknown. A use the [handler](../glossary.md#handler) can't check without planning
-  is listed as unchecked, and doesn't fail it
-  ([extensions/protocol/actions.md § "The `lint` phase"](../extensions/protocol/actions.md#the-lint-phase));
-- where it plans, every executable handler's [steps](../glossary.md#step), needs, calls and
-  downloads pass the checks the same written out would, and what it needs is
-  allowed ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs));
-- every program a step uses (a `RUN`'s first word or `--uses`, an
-  executable handler's interpreter or `fs-access` program) is found, an `xcrun` stub's with
-  a developer folder, and named bare ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)).
-  A script's interpreter is found too, when it's known before the build
-  ([building/what-builds-keep.md § "A script's interpreter"](../building/what-builds-keep.md#a-scripts-interpreter));
-- nothing is used where it can't be, as each context allows
-  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
-  A `LAUNCH` block reaches nothing
-  build-only, and a build nothing launch-only, written there, in a custom
-  instruction's block used there, or among an executable handler's steps or
-  declared calls. `REPEAT`, `WHILE`, `BREAK` and `TRY` are only where values
-  are [known when reached](../glossary.md#known-when-reached) (a [launch](../glossary.md#launch)), and a `FOR`'s list is known where it's
-  reached. A launch mounts nothing of wrappa's own mount types, and
-  `EDIT`s no file known when planned (in the app, or the Mac's). `${store.…}` is read only in
-  a `LAUNCH` block;
-- states and signals are used as
-  [wrapp/states-and-signals.md](../wrapp/states-and-signals.md) allows.
-  An `ON` in a stage or at the top level holds only `TRIGGER`s, and `IF`s
-  around them. Every `--monitor-process` names a signal with parameters
-  (one with none is always [armed](../glossary.md#armed)). Every `--monitor-process`,
-  `--ready-when`, `--fail-when` and `--done-when` names a signal whose parameters,
-  if it has any, take a [process](../glossary.md#process). `TRIGGER` names only a signal whose
-  [watcher](../glossary.md#watcher) is `MANUAL TRIGGER`, checked in every stage and branch
-  where the file declares the signal itself, and where the plan reaches it for a signal
-  declared elsewhere (`manual-trigger-only`); a `MANUAL TRIGGER` signal has no
-  `PARAM`s, as nothing would arm it. No signal with no parameters declared
-  at the top level has a watcher that reads the [tree](../glossary.md#tree) (a `FILE` path),
-  whether or not a target is given. A [trigger](../glossary.md#trigger)'s data is read only in an
-  `ON` listening to its signal, and each field read is one its watcher
-  gives. No watcher's data is left unreadable (an `ON LOG … MATCHES` with
-  named groups). Every `STOP`, `WAIT` and
-  `UNMOUNT` names a process or mount alive there, once, and no process is
-  started twice. No signal is armed while it's already armed, where the plan
-  shows it, the error naming both causes
-  ([wrapp/states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)).
-  No launch names a process the build started. Where it plans, no two mounts in
-  place at once write one path (`mounts-collide`). No signal and state
-  share a name;
-- the file given, and each a `USE` imports, is a file, not a folder
-  (`not-a-file`), as `plan` and `build` require too;
-- the target (the top level, without `--target`) plans, for either kind of
-  Mac, with the inputs `lint` is given, and reaches a `LAUNCH` or has an
-  `APP --executable`, never both, so a problem only a plan shows fails the
-  check, not a build. Without the inputs a target reads, it's checked but not
-  planned. A file whose top level builds nothing
-  ([STAGE](../wrapp/instructions/stage.md)), given no
-  `--target`, is checked but not planned either, as it may be a [module](../glossary.md#module), which only a
-  `USE` builds; `plan` and `build` fail it (`nothing-to-build`).
-  Where it plans, its code instructions, command runners and editors, and
-  a launch's mount types, are asked in the `plan` phase, with the states as
-  they stand where each use is, so what a handler checks against them fails
-  the check as it fails a plan: a Wine `RUN` or `START` with no
-  `WINE::INSTALL` before it in the target's stages (`wine-not-installed`),
-  or with the prefix not created (`prefix-not-created`), and an
-  `EDIT --registry` needing a Wine feature the version lacks
-  (`feature-missing`). What they warn of is shown too, such as a build's
-  registry edit a launch's layer overrides
-  (`registry-edit-owned-at-launch`). A build's `RUN` or `START` whose options read an
-  input `lint` isn't given is asked in the `lint` phase instead
+| Checked | Rules | Check ids |
+| --- | --- | --- |
+| Each line parses | [wrapp/syntax.md](../wrapp/syntax.md) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
+| Each statement's instruction exists, takes the [options](../glossary.md#option) and [arguments](../glossary.md#argument) it's given, and may be used where it is | [wrapp/instructions.md](../wrapp/instructions.md), [Contexts](../wrapp/blocks-and-scope.md#contexts), [What may be computed when](../execution-model.md#what-may-be-computed-when) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
+| Each value is of the [kind](../glossary.md#kind) its place takes | [wrapp/types.md](../wrapp/types.md), [wrapp/value-expressions.md](../wrapp/value-expressions.md) | [Values and expressions](../check-ids.md#values-and-expressions) |
+| Each name used is declared where it can be used, and declared once | [Scope](../wrapp/blocks-and-scope.md#scope), [The top level](../wrapp/blocks-and-scope.md#the-top-level) | [Declarations, states and inputs](../check-ids.md#declarations-states-and-inputs) |
+| Each file named is there and may be read | [Paths outside the app](../isolation.md#paths-outside-the-app) | [Files and paths](../check-ids.md#files-and-paths) |
+| Stages and `FROM` | [STAGE](../wrapp/instructions/stage.md), [FROM](../wrapp/instructions/from.md) | [Stages and FROM](../check-ids.md#stages-and-from) |
+| Modules, and the params a `USE` gives | [modules/overview.md](../modules/overview.md), [USE](../wrapp/instructions/use.md) | [Modules](../check-ids.md#modules) |
+| Custom instructions, and what they return | [REGISTER INSTRUCTION](../wrapp/instructions/register.md#register-instruction), [RETURN](../wrapp/instructions/return.md) | [Custom instructions](../check-ids.md#custom-instructions) |
+| Downloads | [ADD](../wrapp/instructions/add.md), [Network access](../isolation.md#network-access) | [Downloads and ADD](../check-ids.md#downloads-and-add) |
+| Programs, processes and mounts | [Programs a step uses](../isolation.md#programs-a-step-uses), [wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md) | [Programs, processes and mounts](../check-ids.md#programs-processes-and-mounts) |
+| Stores and locks, and their keys | [STORE](../wrapp/instructions/store.md), [LOCK](../wrapp/instructions/lock.md) | [Stores and locks](../check-ids.md#stores-and-locks) |
+| Signals, their watchers and their data | [wrapp/states-and-signals.md](../wrapp/states-and-signals.md) | [Signals](../check-ids.md#signals) |
+| The app and its launch | [APP](../wrapp/instructions/app.md), [LAUNCH](../wrapp/instructions/launch.md) | [The app](../check-ids.md#the-app), [Launch](../check-ids.md#launch) |
+
+### Planning the target
+
+When the whole file has no error, `lint` plans the target too, as
+[`wrappa plan`](plan.md) does, so a problem only a plan shows fails the check
+rather than a build. The target is the [top level](../glossary.md#top-level)
+without `--target`. Some checks need the plan: a path a `${…}` starts, one a
+custom instruction writes, or one with a module's
+[scheme](../glossary.md#path-scheme) (`wine://…`) is checked only in a stage
+the target builds.
+
+A target is checked but not planned when:
+
+- it reads an [input](../glossary.md#input) `lint` isn't given;
+- no `--target` is given and the file's top level builds nothing
+  ([STAGE](../wrapp/instructions/stage.md)). It may be a module, which only a
+  `USE` builds. `plan` and `build` fail such a file (`nothing-to-build`).
+
+The plan is for the Mac `lint` runs on, as any plan is. The checks of the whole
+file cover the branches for the other kind of Mac.
+
+### Executable handlers
+
+`lint` asks each [executable handler](../glossary.md#executable-handler) whether
+it accepts each use of it: a
+[code instruction](../glossary.md#code-instruction), a
+[path scheme](../glossary.md#path-scheme)'s path, a command a runner takes, an
+`EDIT` of a registered [editor](../glossary.md#editor), or a mount of a
+[mount type](../glossary.md#mount-type).
+
+- **It asks in the `lint` phase**, in stages it can't plan and `IF` branches a
+  plan wouldn't take too, with what only a plan knows marked unknown
   ([extensions/protocol/actions.md § "The `lint` phase"](../extensions/protocol/actions.md#the-lint-phase)).
+- **Where it plans, it asks again in the `plan` phase**, with the
+  [states](../glossary.md#state) as they stand at each use. That covers code
+  instructions, command runners, editors and a launch's mount types. So a Wine
+  `RUN` with no `WINE::INSTALL` before it in the target's stages fails the
+  check (`wine-not-installed`), as it fails a plan. A build's `RUN` or `START`
+  whose options read an input `lint` isn't given is asked in the `lint` phase
+  instead.
+- **What a handler answers when planned is checked too**: its
+  [steps](../glossary.md#step), needs, calls and downloads pass the checks the
+  same written out would, and what it needs is allowed
+  ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
+- **A use that can't be checked is listed as unchecked**, as a `note:`, and
+  doesn't fail the check. The handler can't check it without planning, or its
+  program gave no [signature](../glossary.md#signature)
+  ([extensions/executable-handlers.md § "Its signature"](../extensions/executable-handlers.md#its-signature)).
 
-Warnings are shown as well, and they don't stop a build. A warning is
-given for:
+### Warnings
 
-- a file given or imported whose name doesn't end in `.wap`, which `lint`
-  alone warns about, as `plan` and `build` read any file;
-- a name in upper case;
-- an `INPUT`, `CONST` or `STATE` nothing reads, and an input given
-  with `--input` that the target never reads;
-- a line ending in a `\` that's part of a word;
-- a `-` between two names without a space on each side, which is part of a
-  name rather than subtraction;
-- a lower-case `as` ending a `START`'s raw command (`START say Save as draft`
-  runs `say Save` as a process named `draft`), in case quotes were meant
-  (`START say Save "as" draft`). As `fmt` writes it `AS`, it's seen only in
-  a file `fmt` hasn't formatted
-  ([wrapp/syntax.md § "A raw command"](../wrapp/syntax.md#a-raw-command));
+A warning doesn't stop a build. One is given for:
+
+- a file given or imported whose name doesn't end in `.wap`
+  ([`not-a-wap-file`](../check-ids.md#not-a-wap-file)). `lint` alone warns about
+  it, as `plan` and `build` read any file;
+- a stage's name written all in upper case
+  ([`uppercase-name`](../check-ids.md#uppercase-name)), and a custom instruction
+  named like one of wrappa's own from another context
+  ([`name-of-another-context`](../check-ids.md#name-of-another-context)). Using
+  it where wrappa's own is taken is an error;
+- where the target is planned, an `INPUT`, `CONST` or `STATE` nothing reads
+  ([`unused-declaration`](../check-ids.md#unused-declaration)), and an input
+  given with `--input` that the target never reads
+  ([`unread-input`](../check-ids.md#unread-input));
+- a line ending in a `\` that's part of a word
+  ([`backslash-ends-word`](../check-ids.md#backslash-ends-word)), a `-` between
+  two names without a space on each side
+  ([`dash-between-names`](../check-ids.md#dash-between-names)), and a lower-case
+  `as` ending a `START`'s raw command
+  ([`lowercase-as`](../check-ids.md#lowercase-as));
+- `*` given as an allowed path or request
+  ([`any-path-allowed`](../check-ids.md#any-path-allowed),
+  [`any-request-allowed`](../check-ids.md#any-request-allowed));
 - a store shared by `app-bundle-id`, other than a session store, with no
-  `--key` (renaming it would leave its data behind);
-- a store's or `LOCK`'s key shared by `key` with no `.`;
-- two declarations of one store from different files, unless both give
-  `--key`;
-- a file importing one module under two names;
-- a module's top-level steps and `FROM`, which never run when it's imported;
+  `--key` ([`store-no-key`](../check-ids.md#store-no-key)), and a store's or
+  `LOCK`'s key shared by `key` with no `.`
+  ([`store-key-no-dot`](../check-ids.md#store-key-no-dot));
+- two declarations of one store from different files, unless both give `--key`
+  ([`store-in-two-files`](../check-ids.md#store-in-two-files));
+- a file importing one module under two names
+  ([`module-under-two-names`](../check-ids.md#module-under-two-names)), and a
+  module's top-level steps and `FROM`, which never run when it's imported
+  ([`module-top-level-step`](../check-ids.md#module-top-level-step));
 - a top-level `APP` value or `LAUNCH` above the top level's `FROM` that the
-  stage's `APP` or `LAUNCH` replaces;
-- a process or mount still alive at its stage's end (at its `START` or
-  `MOUNT`);
-- a `RUN --mount` while a process is alive;
-- an `ON` in a launch that reads a state above the `ON` that sets it, for
-  the same signal;
-- an executable handler's own warnings.
-
-The uses no handler could check without planning, and those of a code
-instruction whose program gave no [signature](../glossary.md#signature), are
-shown with them
-([extensions/executable-handlers.md § "Its signature"](../extensions/executable-handlers.md#its-signature)).
+  stage's replaces ([`overridden-by-from`](../check-ids.md#overridden-by-from));
+- a named process or mount still alive at its stage's end
+  ([`alive-at-stage-end`](../check-ids.md#alive-at-stage-end)), and a
+  `RUN --mount` while a process is alive
+  ([`run-mount-while-alive`](../check-ids.md#run-mount-while-alive));
+- an `ON` in a launch that reads a state above the `ON` that sets it, for the
+  same signal ([ON](../wrapp/instructions/on.md));
+- whatever an executable handler warns of
+  ([`handler-warning`](../check-ids.md#handler-warning)), such as a build's
+  registry edit a launch's layer overrides
+  ([`registry-edit-owned-at-launch`](../check-ids.md#registry-edit-owned-at-launch)).

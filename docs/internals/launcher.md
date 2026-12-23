@@ -107,8 +107,12 @@ so it reads the window server's list then and at no other time.
   server's in an app, a list a test gives in `WrappaLaunchTests`, and
   none headless. `LaunchWindows` (`WrappaExecutor/Signals/`) reads it when
   the Dock asks for the launch's newest window. It keeps the windows that
-  count ([app-runtime.md § "The Dock"](../app-runtime.md#the-dock)) and
-  whose owner is the launch's.
+  count and whose owner is the launch's
+  ([app-runtime.md § "The Dock"](../app-runtime.md#the-dock)).
+- **A window counts once it's an ordinary window on screen**: not a menu, a
+  panel or the Dock's (its layer is 0), at least 2 points wide and 2 high, and
+  not wholly transparent. So a program's hidden or 1×1 window (Wine's own)
+  never counts.
 - **Whether an owner is the launch's is worked out once for each
   process**, by its pid and when it started. It's worked out from that
   process and its parents alone (`LaunchProcesses.isMember`), never a

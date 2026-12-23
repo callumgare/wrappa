@@ -25,7 +25,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER UNPACKER\n  PARAM a\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/cli/lint.md § "What it checks" - a runner's PARAMs are only options
+  /// @see docs/extensions/extension-points.md § "Its options" - a runner's PARAMs are only options
   @Test func aCommandRunnersParamsAreOptions() {
     #expect(
       bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM a --option\n  PARAM b\nEND") == [
@@ -199,7 +199,8 @@ private func bound(_ text: String) -> [String] {
       bound("SIGNAL s\n  PARAM p\n  ON MANUAL TRIGGER\nEND") == ["manual-trigger-with-params@3"])
   }
 
-  /// @see docs/cli/lint.md § "What it checks"
+  /// @see docs/modules/overview.md § "Its params"
+  /// @see docs/extensions/extension-points.md § "Its options"
   @Test func paramsAndUsesTheChecksList() {
     #expect(
       bound("PARAM checksum --option\nPARAM p --kind=process") == [

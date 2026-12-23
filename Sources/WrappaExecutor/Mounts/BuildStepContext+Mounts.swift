@@ -204,7 +204,7 @@ extension BuildStepContext {
     } else {
       let full = HostPath.full(source, folder: folder ?? contents)
       // Copied by wrappa: the step reads the copy, never the source.
-      // docs/isolation.md § "Executable handlers' sandbox"
+      // docs/extensions/executable-handlers.md § "What it may reach"
       from = try allowedRead(full, checksum: nil)
     }
     let real = Access.realPath(from)
@@ -265,7 +265,7 @@ extension MountSpec {
 }
 
 // What an execute step's work reaches: its needs granted, and the sandbox they make
-// (docs/isolation.md § "Executable handlers' sandbox").
+// (docs/extensions/executable-handlers.md § "What it may reach").
 extension BuildStepContext {
   /// A `stores` need: the store opened and locked until the step ends, and the folder in
   /// its `contents/` the work reaches.
@@ -301,7 +301,7 @@ extension BuildStepContext {
   /// write, with what its mounts and `stores` needs let it write; its own implementation,
   /// the paths and programs its needs name and the stores it reads, to read and run; the
   /// network only with `network-access`. Never what the build may read but it didn't say
-  /// it needs (docs/isolation.md § "Executable handlers' sandbox"). A download's, with no
+  /// it needs (docs/extensions/executable-handlers.md § "What it may reach"). A download's, with no
   /// tree, writes only its temporary folder and what its needs let it write
   /// (docs/extensions/protocol/actions.md § "Resolving").
   package func handlerSandbox(own: [URL], exact: [URL], network: Bool, tree: Bool = true) async

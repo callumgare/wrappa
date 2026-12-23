@@ -148,8 +148,8 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
 
   /// A build restoring a key holds it shared for its whole run; another keeping a layer
   /// for that key never waits for it, as the layer is there.
-  /// @see docs/building/what-builds-keep.md § "Layers" - a layer is put in place whole, under
-  /// a lock on its key
+  /// @see docs/internals/building.md § "A layer's folder" - a layer is renamed into place
+  /// under an exclusive lock on its key
   @Test(.timeLimit(.minutes(1)))
   func keepingNeverWaitsForABuildUsingTheKey() throws {
     let (store, folder) = try store("leased")

@@ -133,7 +133,7 @@ source, not more sources.
     one ([paths.md § "`http` and `https`"](../paths.md#http-and-https)), and a
     mirror needs no other allowing, as the checksum pins it.
   - **The plan lists the mirrors**, in order
-    ([building/planning.md](../../building/planning.md)). They're not in the
+    ([formats/plan.md](../../formats/plan.md)). They're not in the
     step's layer key, as the checksum already is.
 - **`--chmod=<mode>`** sets the mode of what's added, in octal (`755`,
   `0644`), as Docker's `ADD --chmod` does, written as text so a leading

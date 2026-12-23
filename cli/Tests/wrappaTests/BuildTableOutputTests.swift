@@ -19,7 +19,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "A step's output" - while a step runs, its last 6 lines, headed `… <n> earlier lines`
+  /// @see docs/cli/build.md § "Progress" - what a step writes is shown under it while it runs, its last few lines
   @Test func aRunningStepShowsItsLastSixLines() {
     let stream = Self.running(lines: 8)
     let live = stream.table(.pretty).liveRows().map {
@@ -34,7 +34,7 @@ import WrappaExtensionKit
     #expect(TableStream.status(live[0]).hasSuffix("1.0s"))
   }
 
-  /// @see docs/cli/build.md § "A step's output" - when it succeeds, its output is removed; debug keeps it
+  /// @see docs/cli/build.md § "Progress" - when it succeeds, its output is removed; debug keeps it
   @Test func aStepThatSucceedsLosesItsOutputButInDebug() {
     var stream = Self.running(lines: 2)
     stream.ended(1, "ran", duration: 1.4)
@@ -47,7 +47,7 @@ import WrappaExtensionKit
         ["RUN make", "  │ line 1", "  │ line 2", "  ╰─"]))
   }
 
-  /// @see docs/cli/build.md § "A step's output" - when it fails, its last 200 lines stay, in the default colour
+  /// @see docs/cli/build.md § "Progress" - when it fails, its last 200 lines stay
   @Test func aFailedStepKeepsItsLastTwoHundredLines() {
     var stream = Self.running(lines: 250)
     stream.ended(1, "failed", error: ["code": "step-failed", "message": "Exited with status 1"])
@@ -64,7 +64,7 @@ import WrappaExtensionKit
       })
   }
 
-  /// @see docs/cli/build.md § "The table as a log" - a step's output is written as it arrives, its time on its cap
+  /// @see docs/cli/build.md § "Reporters" - plain writes a step's output as it arrives
   @Test func plainWritesAStepsOutputAsItArrives() {
     var stream = Self.running(lines: 1)
     #expect(stream.drawn().suffix(2) == ["          │  RUN make", "          │    │ line 1"])
@@ -73,7 +73,7 @@ import WrappaExtensionKit
     #expect(stream.drawn().contains("     1.4s │    ╰─"))
   }
 
-  /// @see docs/cli/build.md § "A step's output" - a step's output is cleaned before it's drawn
+  /// @see docs/cli/build.md § "Progress" - escape sequences are removed, and a progress bar rewritten in place is one line
   @Test func aStepsOutputIsCleaned() {
     #expect(
       TableText.cleaned(
@@ -92,7 +92,7 @@ import WrappaExtensionKit
 
   // MARK: Display width
 
-  /// @see docs/cli/build.md § "The table's layout" - a row wider than the terminal is cut with `…`
+  /// @see docs/cli/build.md § "Reporters" - a row wider than the terminal is cut with `…`
   @Test func aRowIsCutByTheColumnsItTakes() {
     #expect(DisplayWidth.of("日本語") == 6)
     #expect(DisplayWidth.of("🎮") == 2)
@@ -137,7 +137,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "Triggers in the table" - one signal's triggers with no output between are one line, counted
+  /// @see docs/cli/build.md § "Progress" - one signal's triggers with no output between are one line, counted
   @Test func triggersOfOneSignalAreOneLineCountedAmongTheOutput() {
     let stream = Self.triggering()
     let live = stream.table(.pretty).liveRows().map {
@@ -151,7 +151,7 @@ import WrappaExtensionKit
       ])
   }
 
-  /// @see docs/cli/build.md § "The table as a log" - only a run of one signal's triggers is held back, written once it ends
+  /// @see docs/cli/build.md § "Reporters" - only a run of one signal's triggers is held back, written once it ends
   @Test func plainHoldsARunOfTriggersBackUntilItEnds() {
     var stream = Self.triggering()
     #expect(
@@ -166,7 +166,7 @@ import WrappaExtensionKit
         "  ├ copying signal triggered (total = 9, done = 9)"))
   }
 
-  /// @see docs/cli/build.md § "Triggers in the table" - they go with the output when the step succeeds; debug keeps them, muted
+  /// @see docs/cli/build.md § "Progress" - triggers go with the output when the step succeeds
   @Test func triggersGoWithTheOutputButInDebugMuted() {
     var stream = Self.triggering()
     stream.ended(1)
@@ -178,7 +178,7 @@ import WrappaExtensionKit
         "\u{1B}[1;2;3mcopying\u{1B}[0m\u{1B}[3;2m signal triggered"))
   }
 
-  /// @see docs/cli/build.md § "Triggers in the table" - a TRIGGER statement's trigger is a group of its own, and stays; an ON's is drawn as any other
+  /// @see docs/cli/build.md § "Progress" - a TRIGGER statement's own trigger stays under it
   @Test func aTriggerStatementsTriggerIsAGroupOfItsOwn() {
     var stream = Self.triggering()
     stream.ended(1)
@@ -204,7 +204,7 @@ import WrappaExtensionKit
     #expect(coloured.contains("\u{1B}[1;3;2;36mdone\u{1B}[0m\u{1B}[3;2;36m signal triggered"))
   }
 
-  /// @see docs/cli/build.md § "Triggers in the table" - a trigger replayed, or with no statement running, is shown in debug only
+  /// A trigger replayed, or with no statement running, is shown in debug only.
   @Test func aReplayedTriggerOrOneWithNoRunIsShownInDebugOnly() {
     var stream = TableStream()
     stream.statement(1, "TRIGGER", ["TRIGGER done"])
@@ -241,7 +241,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "A started process's output" - a live group of its own above the running step
+  /// @see docs/cli/build.md § "Progress" - a process START began has a group of its own while it lives
   @Test func aStartedProcessHasALiveGroupAboveTheRunningStep() {
     let stream = Self.serving()
     let live = stream.table(.pretty).liveRows().map {
@@ -255,7 +255,7 @@ import WrappaExtensionKit
       ])
   }
 
-  /// @see docs/cli/build.md § "A started process's output" - when it ends, a finished row; its lines go when it ended as it should
+  /// @see docs/cli/build.md § "Progress" - a row says how it ended, and its output stays only when it failed
   @Test func aStoppedProcessIsAFinishedRowItsLinesGone() {
     var stream = Self.serving()
     stream.ended(2)
@@ -271,7 +271,7 @@ import WrappaExtensionKit
     #expect(stream.drawn().contains("          │  server │ GET /x 200"))
   }
 
-  /// @see docs/cli/build.md § "A started process's output" - its lines stay when it didn't end as it should
+  /// @see docs/cli/build.md § "Progress" - its output stays only when it failed
   @Test func aFailedProcessKeepsItsLines() {
     var stream = Self.serving()
     stream.event(

@@ -3,7 +3,7 @@ import WrappaRuntime
 
 /// The stores a launch reads, `stores[].launch` in its `launch.json`, made or checked and
 /// locked before its first step, whatever its form, and their locks held until it ends
-/// (docs/wrapp/stores.md § "At launch", docs/app-runtime.md § "Stores and locks").
+/// (docs/wrapp/stores.md § "At launch", docs/app-runtime.md § "Before the first step").
 /// A store only the build uses is neither made, checked nor locked.
 package final class LaunchStores: Sendable {
   /// The launch's stores, in `launch.json`'s order.

@@ -135,7 +135,7 @@ extension Builder {
       onWarning: { message in
         events.send(.warning, BuildEvent.warningFields(message, at: at, run: run))
       })
-    // docs/building/what-builds-keep.md § "The download cache" - a download's lock records its
+    // docs/internals/building.md § "The download cache" - a download's lock records its
     // holder, in a store's lock's form.
     if let appID = plan.app.id { downloader.holder = .build(appID, name: plan.app.name) }
     guard let held else { return downloader }

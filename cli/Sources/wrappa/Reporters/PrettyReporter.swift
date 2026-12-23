@@ -92,7 +92,7 @@ final class PrettyReporter: BuildReporter {
     }
   }
 
-  /// Draws the live rows at the terminal's new size (docs/cli/build.md § "The table's layout").
+  /// Draws the live rows at the terminal's new size.
   func resized() {
     guard let size = output.size() else { return }
     state.withLock { state in

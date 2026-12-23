@@ -10,7 +10,7 @@ extension BuildTable {
   }
 
   /// The header: the file built, then what it was given.
-  /// docs/cli/build.md § "The header and the footer"
+  /// docs/cli/build.md § "Progress"
   func headerRows(_ plan: TablePlan) -> [TableRow] {
     var rows = [
       TableRow(
@@ -18,7 +18,7 @@ extension BuildTable {
         spans: [
           Self.rule("┬"), TableSpan(" Building "),
           // Its name, as the plan's places name it: the CLI gives the library its path in
-          // full (docs/cli/build.md § "The header and the footer").
+          // full.
           TableSpan(
             URL(fileURLWithPath: file).lastPathComponent, style: TableStyle.bold,
             link: fileLink(file)),
@@ -63,7 +63,7 @@ extension BuildTable {
     return normalized(url).absoluteString
   }
 
-  /// A link to a line of a file: `app.wap:20` (docs/cli/build.md § "Links in the table").
+  /// A link to a line of a file: `app.wap:20`.
   func link(_ at: TablePlan.Place) -> String {
     fileLink(at.file) + "#L\(at.line)"
   }
@@ -71,7 +71,7 @@ extension BuildTable {
   // MARK: Signing and installing
 
   /// Signing and installing, each a row of its own after a blank one
-  /// (docs/cli/build.md § "The header and the footer").
+  /// (docs/cli/build.md § "Progress").
   mutating func signingOrInstalling(_ kind: String, _ event: JSONValue, at time: Date) {
     flushPending()
     flushCached()
@@ -316,7 +316,7 @@ extension BuildTable {
   }
 
   /// A running step: its spinner and time, why it ran, what it's waiting for or downloading,
-  /// and its last lines (docs/cli/build.md § "A step's output").
+  /// and its last lines (docs/cli/build.md § "Progress").
   func runningRows(_ id: Int, _ state: RunState) -> [TableRow] {
     let notes = state.waiting.map { [$0] } ?? state.downloading.map(\.text)
     let tail = state.log.last(Self.tail)

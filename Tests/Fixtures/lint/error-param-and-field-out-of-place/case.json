@@ -2,8 +2,7 @@
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
     "docs/wrapp/instructions/param.md § \"PARAM\"",
-    "docs/wrapp/instructions/field.md § \"FIELD\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/instructions/field.md § \"FIELD\""
   ],
   "about": "A FIELD or PARAM in a stage, a PARAM after another statement of a REGISTER INSTRUCTION block, and a FIELD in one, are each written where their context doesn't take them.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

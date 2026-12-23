@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/layer-hint.md § \"LAYER-HINT\" - where a layer is worth keeping: once, after its last step, and none inside it",
     "docs/building/what-builds-keep.md § \"Layers\" - LAYER-HINT is a hint, not a promise: it says its steps are worth one layer, kept after the last, and none between them",
-    "docs/building/what-builds-keep.md § \"Layers\" - today, a layer is kept at the end of a LAYER-HINT block, but not inside one"
+    "docs/building/what-builds-keep.md § \"Where a layer is kept\" - a layer is kept at the end of a LAYER-HINT block, but not inside one"
   ],
   "about": "No layer is kept inside a LAYER-HINT, so changing its last step runs all of its steps again; one is kept at its end, so changing the step after it restores all three.",
   "mac": {"arch": "arm64", "macos": "15.4"},

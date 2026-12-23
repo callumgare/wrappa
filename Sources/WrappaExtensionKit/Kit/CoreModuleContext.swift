@@ -2,14 +2,14 @@ import Foundation
 
 // What a core module's handlers get that a third party's can't: their work run in-process,
 // held to their needs by code rather than a sandbox, and the capabilities only wrappa's own
-// code is given (docs/isolation.md § "Executable handlers' sandbox" - a core module's
+// code is given (docs/internals/sandbox-and-processes.md § "Core modules" - a core module's
 // handlers run inside wrappa, and wrappa's code holds them to their needs). Package
 // access, never the kit's public API:
 // docs/internals/handlers.md § "What a core module is given".
 
 /// What runs a core module's work's programs, in-process: in the step's sandbox at build,
 /// unsandboxed at launch, their output the step's.
-/// docs/isolation.md § "Executable handlers' sandbox".
+/// docs/internals/sandbox-and-processes.md § "Core modules".
 package protocol CoreWorkHost: Sendable {
   /// Runs a program, starting in `folder`, and waits for it; its exit status, or 128 plus
   /// the signal that ended it. It's started as the kit's `runProgram` starts one in a
@@ -70,7 +70,7 @@ extension CoreWorkHost {
 package struct CoreProgramOptions: Sendable {
   /// Rules in Apple's sandbox profile language, added to the step's at build: what only
   /// a core module's runner is given, such as Wine's server's
-  /// (docs/isolation.md § "Executable handlers' sandbox").
+  /// (docs/internals/sandbox-and-processes.md § "Core modules").
   package var sandboxRules: String
   /// A file each line of its output and errors is added to.
   package var output: URL?
@@ -169,7 +169,7 @@ package protocol CoreModuleStepContext: StepContext {
 
 /// A core module's work context: a work context whose reach outside the tree is checked
 /// against its step's needs as granted, at build, as its code isn't sandboxed; whose
-/// programs run through the host (docs/isolation.md § "Executable handlers' sandbox").
+/// programs run through the host (docs/internals/sandbox-and-processes.md § "Core modules").
 final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked Sendable {
   private let host: any CoreWorkHost
 

@@ -109,7 +109,7 @@ struct WindowedLaunch {
   }
 
   /// A window of a process outside the launch isn't its window.
-  /// @see docs/app-runtime.md § "The Dock" - a window counts once it's owned by one of
+  /// @see docs/internals/launcher.md § "The window list" - a window counts once it's owned by one of
   /// the launch's processes
   @Test(.timeLimit(.minutes(1)))
   func aWindowOfAProcessOutsideTheLaunchIsIgnored() async throws {
@@ -153,7 +153,7 @@ struct WindowedLaunch {
   }
 
   /// Only an ordinary window (layer 0) counts: not a menu, a panel or the like above it.
-  /// @see docs/app-runtime.md § "The Dock" - exactly
+  /// @see docs/internals/launcher.md § "The window list"
   @Test(.timeLimit(.minutes(1)))
   func aWindowOnAnotherLayerIsIgnored() async throws {
     let launch = try WindowedLaunch("/bin/sleep", ["30"])

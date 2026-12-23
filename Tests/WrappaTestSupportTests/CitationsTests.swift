@@ -7,7 +7,7 @@ import WrappaTestSupport
     let (found, malformed) = Citations.find(
       inLine: #"/// @see docs/cli/lint.md § "wrappa lint" - exit codes"#, location: "x:1")
     #expect(malformed.isEmpty)
-    #expect(found.map(\.doc) == ["docs/cli.md"])
+    #expect(found.map(\.doc) == ["docs/cli/lint.md"])
     #expect(found.map(\.heading) == ["wrappa lint"])
   }
 

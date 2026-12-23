@@ -197,8 +197,8 @@ package struct DownloadCache: Sendable {
   /// store's lock does, unless the file can only be read (another account's); refused, it
   /// tells `onWaiting` once who holds it, as the file records it, naming a holder only
   /// while its process is running.
-  /// docs/building/what-builds-keep.md § "The download cache" - the build holding that lock writes
-  /// its holder into the lock's file
+  /// docs/internals/building.md § "The download cache" - the build holding it writes its
+  /// holder into the lock's file
   package func lock(
     _ checksum: Checksum, in root: URL, holder: LockHolder? = nil,
     onWaiting: @escaping @Sendable (LockHolder?) -> Void = { _ in }

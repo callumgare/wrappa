@@ -246,7 +246,7 @@ private func makeApp(at app: URL, id: String) throws {
   }
 }
 
-/// docs/cli/build.md § "Signing" - one already signed ad hoc with exactly the entitlements it
+/// docs/internals/building.md § "Signing the app" - one already signed ad hoc with exactly the entitlements it
 /// would be given is left as it is, read from its own signature.
 @Suite struct MachOSignatureTests {
   @Test func readsAnAdHocSignaturesEntitlements() async throws {

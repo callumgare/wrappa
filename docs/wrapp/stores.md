@@ -253,7 +253,7 @@ RUN --mount=type=store,source=sign-in,target=sign-in/ ./sign-in.sh   # waits whi
 - **A program left running doesn't hold a lock** past the end of the build or
   launch that started it, as a `wineserver` that lingers would.
 - **A program run in the launcher's place takes locks through `WrappaRuntime`**
-  ([swift-api.md § "WrappaRuntime"](../swift-api.md#wrapparuntime)), as wrappa
+  ([own-launcher.md § "WrappaRuntime"](../own-launcher.md#wrapparuntime)), as wrappa
   does, never by a store's files. One that uses a locked store any other way
   can corrupt what a build is using.
 - **Locks work on a local disk only.** A home folder on a network volume isn't

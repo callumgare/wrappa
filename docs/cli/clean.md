@@ -4,12 +4,11 @@
 wrappa clean layers [--prune]
 ```
 
-Removes every layer ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)), or, with
-`--prune`, only those the pruning policy would: unused for 30 days, then
-the least recently used beyond 40 GB. Neither touches a layer a build is
-using. Removing every layer also clears what's kept beside them: the hash
-cache, the [interpreter record](../building/what-builds-keep.md#a-scripts-interpreter),
-the [record of the step after each key](../internals/building.md#the-record-of-the-step-after-each-key),
-the [record of run keys](../internals/building.md#the-record-of-run-keys), and
-every layer lock's file no build holds. It leaves
-stores and the download cache alone.
+Removes every [layer](../glossary.md#layer), and what's kept beside the layers.
+With `--prune`, it removes only the layers the pruning policy would: those
+unused for 30 days, then the least recently used beyond 40 GB
+([building/what-builds-keep.md § "Layers"](../building/what-builds-keep.md#layers)).
+
+Neither touches a layer a build is using. Both leave
+[stores](../glossary.md#store) and the
+[download cache](../building/what-builds-keep.md#the-download-cache) alone.

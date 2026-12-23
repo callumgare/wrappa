@@ -65,7 +65,7 @@ import WrappaTestSupport
     #expect(package.closure(of: "wrappa-launcher").contains("CWrappaSystem"))
   }
 
-  /// @see docs/swift-api.md § "WrappaRuntime"
+  /// @see docs/own-launcher.md § "WrappaRuntime"
   @Test func theRuntimeNeedsNoPlannerAndNoAppKit() async throws {
     let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "WrappaRuntime") == ["WrappaRuntime"])
@@ -136,7 +136,7 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/modules/rosetta.md § "A caller's own launcher" - plain Swift, with no AppKit, depending on none of wrappa's other targets and named without "wrappa"
+  /// @see Sources/RosettaKit/RosettaKit.docc/RosettaKit.md § "Overview" - plain Swift, with no AppKit, depending on none of wrappa's other targets and named without "wrappa"
   @Test func rosettaKitStandsAlone() async throws {
     let package = try await DescribedPackage.root.value
     #expect(package.closure(of: "RosettaKit") == ["RosettaKit"])

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"What it may reach\" - its process has the network only when it declares network-access",
-    "docs/isolation.md § \"Executable handlers' sandbox\" - it may reach the network only when it declares network-access"
+    "docs/extensions/executable-handlers.md § \"What it may reach\" - it may reach the network only when it declares network-access"
   ],
   "about": "An execute step that declares no network-access can't reach even the local test server from its sandbox: the server gets no request, and the step goes on.",
   "mac": {

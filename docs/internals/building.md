@@ -7,9 +7,11 @@ it's built as it is.
 
 ## The build's output, drawn from its events
 
-`wrappa build` draws its progress table from the builder's events alone. The spec for both
-is [cli/build.md § "Progress"](../cli/build.md#progress) and
-[formats/events.md § "The builder's events"](../formats/events.md).
+`wrappa build` draws its progress table from the builder's events alone. The events are
+specified in [formats/events.md § "The builder's events"](../formats/events.md). The table is
+only described, in [cli/build.md § "Progress"](../cli/build.md#progress): its exact layout is
+the code's in `cli/Sources/wrappa/BuildTable/`, and its golden files' in
+`cli/Tests/wrappaTests/GoldenText/`.
 
 - **The CLI draws only what the builder's events say.** `wrappa build`'s
   table (`--reporter pretty` and `plain`) is a function of the events and
@@ -32,41 +34,116 @@ is [cli/build.md § "Progress"](../cli/build.md#progress) and
   the example. They hold what a test doesn't make: the downloads, other
   volumes and other builds' locks.
 
-## Run keys
+## Layer keys
 
-A statement worked out while planning, such as an `IF` or a `FOR`, has a run key, which
-tells a later build whether it's unchanged. The spec is
-[building/what-builds-keep.md § "Statements unchanged since an earlier build"](../building/what-builds-keep.md#statements-unchanged-since-an-earlier-build).
+What's in a step's key, as an author relies on it, is in
+[building/what-builds-keep.md § "What makes a step run again"](../building/what-builds-keep.md#what-makes-a-step-run-again).
+`KeyWorker` works keys out, as the SHA-256 of their inputs' JSON.
 
-- **A statement worked out while planning has no layer key**, so it gets a
-  run key. That's a hash of two things. The first is the key of the last step
-  before it in its chain (its stage's base for the first). The second is the
-  planned forms, in order, of every statement worked out while planning since
-  that step, its own last.
-- **A planned form** is the statement's display text with its run's values,
-  the branch an `IF` took, a `FOR`'s rounds' values and its result.
-- **Run keys are worked out beside the step keys** (`KeyWorker`, with
-  `StageKeys`), and recorded in `LayerStore`.
-- **A statement's `unchanged` is known when it's reported.** The builder sets
-  `unchanged` and `cache-miss-reason` in its walk of statements and stages.
-  The restore point `openStage` chooses decides what's restored before the
-  stage starts. A deeper restore only turns a step that would run into one
-  restored.
-- **No extra rule says which statements change later ones.** A statement
-  whose change reaches a step's key makes that step run, and the steps' keys
-  carry it on.
-- **Each recorded run key is a file named by its hash.** Its modification time
-  is when a build last reached it. The records are pruned by that time, as the
-  records that explain misses are.
+- **Every key holds its parent's**, the key before it. A stage's first step's
+  parent is the last key of the stage it's built `FROM`, an empty tree's key,
+  or, for `FROM <path>`, a key made from the folder's fingerprint.
+- **A download's `headers` are left out** of an execute step's needs in its
+  key, as they say how it's fetched, not what. A URL it didn't pin is in its
+  needs only, as a `RUN`'s request is in its command.
+- **A registered handler that's a block** is in the key as its steps are,
+  planned. A command runner's steps are in it as an execute step's calls are:
+  each with its sources, stores and programs.
+- **What a path scheme's program resolved is keyed on the program**, by its
+  hash, as its answer may change with it. That's why one that only resolves a
+  path counts.
+- **An `ADD` that unpacks holds every registered unpacker that could unpack
+  each level**, newest first, rather than which one does. Which one does
+  follows from them and the archive, which the key holds already. So the key is
+  the same whether it's chosen while planning or when built, and a layer kept
+  by a build that chose it when built is restored by one that chose it while
+  planning.
+- **An unpacker's program is in the key with the context it's asked in.** Its
+  folder is written from the `.wap` file's folder (`.`, `modules/zstd`), and in
+  full only when it's outside it, so where the project is doesn't change that
+  part of the key.
+- **Fingerprinting a store doesn't take its lock**
+  ([A store's lock file](#a-stores-lock-file)).
+
+### The hash cache
+
+A file or folder is hashed again only when it has changed. The hash cache,
+beside the layer cache, keeps each file's hash by its device, inode, size, mode,
+and modification and change times. It keeps each folder's by the same of every
+entry beneath it. The change time shows a change of contents or mode even with
+a modification time put back.
+
+### An allowed path's entries
+
+An allowed path's hash (`SourceHashing.allowedHash`) isn't the published folder
+checksum. Each entry beneath the path is in it on its own, by its path and kind,
+so one that can't be read never hides a change to the rest:
+
+- a file by its hash and whether its owner may run it, a link by its target, a
+  folder by its name;
+- a file wrappa can't read by its size, mode and modification time, and a
+  folder it can't list by the same;
+- a special file (a FIFO, a socket, a device) by its kind alone, as reading one
+  could wait forever or never end.
+
+What's left out, wherever it is beneath the path
+([building/what-builds-keep.md § "An allowed path's hash"](../building/what-builds-keep.md#an-allowed-paths-hash)),
+is known so:
+
+- **an app wrappa built** is a folder ending `.app` that holds
+  `Contents/Resources/wrappa/launch.json`;
+- **an app being staged** is `.<app name>.wrappa-staging-<build id>`, beside its
+  destination ([swift-api.md § "Staging"](../swift-api.md#staging)). The
+  destination is left out too;
+- **wrappa's caches** are the layer cache, the hash cache, staging and the
+  download cache.
+
+### Finding a script's interpreter
+
+The tree a step starts from is fixed by the key before it, so a script's
+shebang is a fact of that key, and planning finds it without running anything:
+
+1. **The interpreter record**, beside the layer cache, maps the key before and
+   the script's path to its shebang. If it's there, the interpreter is resolved
+   on this Mac, and the keys carry on.
+2. **Otherwise, the layer at that key**, if one was kept, is read for the
+   shebang.
+3. **Otherwise, the step's source**, if an `ADD` of a file of the Mac's put the
+   script there and nothing since could have changed it, is read.
+4. **Only when none of these knows** does the key wait until the build reaches
+   the step, and reads the script in its tree.
+
+What's found is recorded. A plan reads the hash cache and the interpreter
+record, to work out its keys, but writes neither, and nor does a build with
+`--cache off`: only a build keeping layers does.
+
+## A layer's folder
+
+`LayerStore` keeps each layer in `~/Library/Caches/wrappa/layers/<key>/`: its
+tree, a record of its key's inputs, its size and when it was made, and a file
+whose modification time is when a build last used it.
+
+- **A layer is made beside the cache, then renamed into place** under an
+  exclusive lock on its key. A build restoring one holds a shared lock on the
+  key, which pruning, taking it exclusively without waiting, skips.
+- **Restoring clones the tree** with `clonefile`, and copies it where it can't
+  (across volumes).
+
+## Why a step ran
+
+The reasons, and when each is given, are in
+[building/what-builds-keep.md § "Why a step ran"](../building/what-builds-keep.md#why-a-step-ran).
+This is how `Builder+Why.swift` finds one.
 
 ### The record of the step after each key
 
 - **Each step that runs is recorded** under the key before it (its
-  parent's key, above), together with the built
+  parent's key), together with the built
   `.wap` file's real path, the target and the stage's name in the run
   order. The record holds the step's own key, its key's inputs, and its
   statement's planned text: its `display` with its run's values in place
-  ([planning.md](../building/planning.md)), and the values themselves, so a `${…}` that
+  ([formats/plan.md § "Content and spans"](../formats/plan.md#content-and-spans)),
+  and the values themselves, so a `${…}` that
   differs is named by its expression. Each holds the latest record only, so builds
   that alternate (`--input edition=cd`, then `floppy`) each find the
   other's, and say `changed`, which is true.
@@ -88,8 +165,8 @@ tells a later build whether it's unchanged. The spec is
     fingerprint is the key before it.
 - **Restoring a step marks its record as reached**, without writing it
   again, so the record of a step that's always restored isn't pruned.
-- **The record is kept beside the layer cache**, and pruned with it
-  (above). A build with `--cache off` neither reads nor writes it.
+- **The record is kept beside the layer cache**, and pruned with it. A build
+  with `--cache off` neither reads nor writes it.
 
 ### A different step
 
@@ -106,7 +183,21 @@ A deleted step leaves the step after it finding the deleted one's record:
 the same test says `new` when the two have different instructions, and
 `changed`, with their texts, when they share one.
 
-</details>
+## Run keys
+
+A statement worked out while planning, such as an `IF` or a `FOR`, has no layer key. It
+has a run key, which tells a later build whether it's unchanged. The spec is
+[building/what-builds-keep.md § "Statements unchanged since an earlier build"](../building/what-builds-keep.md#statements-unchanged-since-an-earlier-build).
+
+- **A statement's `unchanged` is known when it's reported.** The builder sets
+  `unchanged` and `cache-miss-reason` in its walk of statements and stages.
+  The restore point `openStage` chooses decides what's restored before the
+  stage starts. A deeper restore only turns a step that would run into one
+  restored.
+- **No extra rule says which statements change later ones.** A statement
+  whose change reaches a step's key makes that step run, and the steps' keys
+  carry it on. One worked out while planning changes those after it, until the
+  next step, as their run keys hold it.
 
 ### A run key
 
@@ -124,7 +215,7 @@ Each run of a statement worked out while planning has a run key: a hash of
 A statement's planned form is its text as the plan shows it (as `fmt`
 writes it, comments removed), its run's values, the branch an `IF` took, a
 `FOR`'s rounds' values, and its result
-([planning.md](../building/planning.md)). Where it was written (its file, line and
+([formats/plan.md § "The run order"](../formats/plan.md#the-run-order)). Where it was written (its file, line and
 column) isn't in it, so a comment added above it changes nothing.
 
 ### The record of run keys
@@ -134,12 +225,51 @@ column) isn't in it, so a comment added above it changes nothing.
   two builds of a file at once never count each other's. A statement is
   unchanged when its run key is in the record and every step before it in
   its chain was restored.
-- **The record is kept beside the layer cache**, and pruned with it: a run
-  key no build has reached for as long as an unused layer is kept (30 days)
-  is removed, and `wrappa clean layers` removes every one (above).
+- **The record is kept beside the layer cache** (`LayerStore`), and pruned
+  with it. Each run key is a file named by its hash, whose modification time is
+  when a build last reached it. One no build has reached for as long as an
+  unused layer is kept (30 days) is removed, and `wrappa clean layers` removes
+  every one.
 - A build with `--cache off` neither reads nor writes it.
 
-</details>
+## The download cache
+
+What an author or a caller relies on is in
+[building/what-builds-keep.md § "The download cache"](../building/what-builds-keep.md#the-download-cache).
+This is how `DownloadCache` and `Downloader` keep it.
+
+- **The shared folder is writable by everyone, with the sticky bit set** (as
+  `/tmp` is), so any account can add a file but only the one that added it can
+  remove it. Each file is readable by every account. The account's own folder is
+  used where the shared one can't be made or written, is a link, or can be
+  written by others without the sticky bit, and for a file that didn't match its
+  hash in the shared one.
+- **A file an account added itself is taken to be what its name says**, so
+  someone who changes one on purpose (to test something) gets what they asked
+  for. The exception is a file with another name (a hard link, which another
+  account could make) or in a folder another account owns (which could rename
+  it): it's checked as another account's is.
+- **A file another account added is cloned first**, and the clone hashed and
+  used, so a change its owner makes after the check can't reach the build. Each
+  account remembers which files it has checked, so a file is hashed once for
+  each account that uses it.
+- **A file is downloaded beside the cache** under a name of its own, checked,
+  then moved into place in one step. A file already in place is never replaced:
+  a build that finds one has appeared while it downloaded keeps that one and
+  throws its own away.
+- **A download in progress holds a lock on its hash.** The build holding it
+  writes its holder into the lock's file, in the form a store's lock's
+  [holder](#the-holder) takes: `pid`, `kind` `"build"`, `app`, `name` and
+  `since`. A build that can only read the lock's file, as another account made
+  it, writes no holder. A waiting build names a holder only while that holder's
+  process is still running, so one left in the file by an earlier build is never
+  named.
+- **An interrupted download is resumed with `Range`** where the server allows
+  it, asking with `If-Range` for the same file (its ETag or Last-Modified), and
+  taking only a part that starts where the download ended. Otherwise it starts
+  again. A download that isn't pinned is resumed only where the server names the
+  file so, as no hash would catch two files joined together. Files are asked for
+  as stored (`Accept-Encoding: identity`).
 
 ## The builder's revision
 
@@ -157,6 +287,64 @@ change doesn't need the launcher rebuilt. `Scripts/format` and
 It's one revision for all of wrappa, not one for each instruction. That's
 coarser than the spec allows: any change to wrappa makes every old layer
 unrestorable.
+
+## Signing the app
+
+What a build signs, and with which entitlements, is in
+[cli/build.md § "Signing"](../cli/build.md#signing). `Signing` runs `codesign` on each file,
+deepest first, and `MachOSignature` says which files an ad hoc build may leave as they are.
+
+- **Signing rewrites a file**, so it stops sharing its blocks with its APFS clones in other
+  apps and layers. For Wine's programs and libraries that's hundreds of megabytes in each
+  app. So an ad hoc build leaves a file that already has what it would be given.
+- **A program is left when it's signed ad hoc with exactly the entitlements it would be
+  given**: none, when it would be given none.
+- **A library is left whoever signed it.** It's given no entitlements, and an ad hoc app's
+  programs have no hardened runtime, so they load a library signed by anyone (Wine's have
+  wine-mac-builds' Developer ID).
+- **What a file has is read from its own Mach-O signature**: its code directory's flags and
+  its entitlements, alike in every architecture of a universal file. One the linker alone
+  signed counts as not signed, as it can carry no entitlements.
+- **Whether its signature still matches is checked in-process**, with the Security framework.
+  A file a `RUN` or an `EDIT` changed since it was signed is signed again, as macOS would
+  refuse it.
+- **The app's executable and the app are always signed**, and a `--sign` build leaves nothing
+  as it is.
+- **A bundle wrappa adds itself**, which is signed with no entitlements, is known by its
+  bundle identifier, which starts `cafe.cals.wrappa.`.
+
+## Staging
+
+Where a built app waits to be installed, and what a caller relies on, is in
+[swift-api.md § "Staging"](../swift-api.md#staging). The code is `Staging.swift`,
+`StagedApp.swift` and `Installing.swift`, in `Sources/Wrappa/`. A build has up to three things
+on disk, each under `~/Library/Caches/wrappa/` or the caller's own caches folder:
+
+| Path | Is |
+| --- | --- |
+| `builds/<build id>/` | Its trees, beside the layers, so restoring one is a clone. Removed when the build ends. |
+| `staging/<build id>/` | Its staging folder, when it has no destination. With one, it's `.<app name>.wrappa-staging-<build id>/`, beside the destination. |
+| `staging-index/<build id>` | A file holding the path of its staging folder. It's also the staging's lock. |
+
+- **The index finds a staging folder beside a destination**, which could be
+  anywhere. Its entry is written before either folder is made, and removed with the
+  staging folder.
+- **The entry is held with `flock`** for as long as the build or its `StagedApp` lives, so
+  the kernel lets go of it however the process ends. One whose lock is free is abandoned.
+  The build's `builds/` and `staging/` folders go with it, and the folder it names.
+- **An entry that's empty, or under 5 seconds old, is left alone**, as it may be a build's
+  that hasn't locked it yet.
+- **A folder with no index entry is abandoned too**, in `builds/` or `staging/`, when it's
+  named as wrappa names a build's (a lowercase UUID) and is at least a minute old.
+- **`Wrappa.init` removes nothing on its caller's thread.** It renames an abandoned
+  `staging/` folder aside, into `removing/`, and the rest is done in the background. What
+  the build left running is stopped before its `builds/` folder is renamed too
+  ([When wrappa ends mid-build](sandbox-and-processes.md#when-wrappa-ends-mid-build)).
+- **A folder beside a destination is removed with its entry's lock held**, and the entry
+  after it. So one that a process ending first didn't finish is found again by the next
+  `Wrappa.init`.
+- **An app is swapped into place with `renamex_np`'s `RENAME_SWAP`.** On a volume that can't
+  swap, it's `FileManager.replaceItemAt`, which isn't one step.
 
 ## A store's folder
 

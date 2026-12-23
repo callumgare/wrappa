@@ -4,8 +4,7 @@
     "docs/wrapp/instructions/repeat.md § \"REPEAT\"",
     "docs/wrapp/instructions/while.md § \"WHILE\"",
     "docs/wrapp/instructions/try.md § \"TRY\"",
-    "docs/wrapp/instructions/break.md § \"BREAK\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/instructions/break.md § \"BREAK\""
   ],
   "about": "REPEAT, WHILE, TRY and BREAK are taken only in a launch: each in a stage is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

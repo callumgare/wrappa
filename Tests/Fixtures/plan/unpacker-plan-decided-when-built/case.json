@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Which one is used\" - otherwise it's read when the build fetches it, and the handler is chosen then; the plan shows decided when built and the candidates, newest first (zstd:2, wrappa); a handler's checks run when it's chosen: one that needs a program the Mac doesn't have fails the build only if it's the one chosen, not for being a candidate",
-    "docs/formats/plan.md § \"Handlers a step uses\" - unpacker null with its candidates when it's decided when built; an unpacker decided when built has no handled-by entry",
-    "docs/building/what-builds-keep.md § \"Layers\" - an archive only a build has is read to choose its unpacker; the plan shows such a key as worked out when built"
+    "docs/formats/plan.md § \"Handlers a step uses\" - unpacker null with its candidates when it's decided when built; an unpacker decided when built has no handled-by entry; its key is known all the same"
   ],
   "about": "A pinned download not in the download cache can't be read while planning, so the ADD's unpacker is decided when built: unpacker null, its candidates the zstd module's (by its magic) then wrappa's; the module's need of zstd, which this Mac lacks, doesn't fail the plan, as it's only a candidate.",
   "mac": {

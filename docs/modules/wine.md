@@ -229,7 +229,7 @@ whatever the importer calls the module, and never the same as an app's own
 ## A caller's own launcher
 
 An app with `APP --executable` has no launch of wrappa's
-([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)),
+([own-launcher.md § "A launcher of your own"](../own-launcher.md)),
 so its own launcher does Wine's launch half, through `WineKit` (and
 `WineHostKit`, for host mode). It finds the module's stores by the names
 the `.wap` file gives them on `APP`, or by their fixed keys

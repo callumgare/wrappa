@@ -52,7 +52,7 @@ RUN ./configure.sh
 
 | Check id | When |
 | --- | --- |
-| [`manual-trigger-only`](../../check-ids.md#manual-trigger-only) | A signal whose watcher isn't `MANUAL TRIGGER`. |
+| [`manual-trigger-only`](../../check-ids.md#manual-trigger-only) | A signal whose watcher isn't `MANUAL TRIGGER`. `lint` checks it in every stage and branch for a signal the file declares, and where the plan reaches the `TRIGGER` for one declared elsewhere. |
 | [`missing-option`](../../check-ids.md#missing-option) | A field with no `--default` left out. |
 | [`unknown-option`](../../check-ids.md#unknown-option) | An option that's no field of the signal. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A field given a value of another kind. |

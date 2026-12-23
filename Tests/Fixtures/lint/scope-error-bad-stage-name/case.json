@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/syntax.md § \"Names' rules\" - stage names start with a letter followed by letters, digits, -, _ and .",
-    "docs/cli/lint.md § \"What it checks\" - stage names follow Docker's rule"
+    "docs/wrapp/syntax.md § \"Names' rules\" - stage names start with a letter followed by letters, digits, -, _ and ."
   ],
   "about": "A stage name that doesn't start with a letter, or has a character other than letters, digits, -, _ and ., is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

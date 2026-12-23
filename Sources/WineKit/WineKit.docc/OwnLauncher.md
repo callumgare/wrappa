@@ -1,7 +1,7 @@
 # A caller's own launcher
 
 An app with `APP --executable` has no launch of wrappa's
-(docs/app-runtime.md § "Another executable"),
+(docs/own-launcher.md § "A launcher of your own"),
 so its own launcher does Wine's launch half, through `WineKit` (and
 `WineHostKit`, for host mode):
 
@@ -14,7 +14,7 @@ APP --executable=MacOS/my-launcher \
   on `APP` (docs/wrapp/instructions/app.md § "APP"),
   or by their fixed keys (docs/modules/wine.md § "Its stores"). It holds their locks
   through `WrappaRuntime`
-  (docs/swift-api.md § "WrappaRuntime"), and
+  (docs/own-launcher.md § "WrappaRuntime"), and
   gives the library their folders. The library knows nothing of wrappa's
   stores.
 - **Launch-time Wine setup isn't written in its `.wap` file**: `wine::link`

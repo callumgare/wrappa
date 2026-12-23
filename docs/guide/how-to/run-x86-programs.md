@@ -64,10 +64,11 @@ program starts.
 
 If the person declines, the launch may fail, saying the app needs Rosetta
 and how to get it. Or it may wait until they quit the app from its Dock
-menu. Which one happens isn't settled yet
-([Not decided yet](../../modules/rosetta.md#not-decided-yet)).
+menu. Which one happens isn't known yet
+([`ROSETTA::REQUIRE`](../../modules/rosetta.md#rosettarequire)).
 
-Without the launch's `ROSETTA::REQUIRE`, macOS never offers Rosetta. The
+Without the launch's `ROSETTA::REQUIRE`, macOS
+[never offers Rosetta](../../modules/rosetta.md#why-a-module-and-not-an-x86_64-app). The
 program fails with "Bad CPU type in executable" instead
 ([An app won't open](../troubleshooting/app-wont-open.md#bad-cpu-type-in-executable-or-the-app-needs-rosetta)).
 

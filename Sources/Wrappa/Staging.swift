@@ -4,7 +4,7 @@ import WrappaCoreInstructions
 import WrappaExecutor
 
 /// Where a build's work and its staging go, in the caches folder
-/// (docs/swift-api.md § "Staging"):
+/// (docs/internals/building.md § "Staging"):
 ///
 /// - `builds/<build id>/`, where the build's trees are built, beside the layer cache, so
 ///   restoring a layer is a clone;
@@ -192,7 +192,7 @@ enum BackgroundRemoval {
 
 /// A build's staging lock: its index entry, held open and `flock`ed while the build or
 /// its `StagedApp` lives, recording where its staging folder is
-/// (docs/swift-api.md § "Staging" - each staging folder holds a lock while its build or
+/// (docs/internals/building.md § "Staging" - each staging folder holds a lock while its build or
 /// `StagedApp` lives). The kernel releases it when the process ends, however it ends.
 final class StagingLock: @unchecked Sendable {
   let id: String

@@ -141,7 +141,7 @@ out.
   ([extensions/protocol/messages.md](extensions/protocol/messages.md)).
   A launch is recorded in the app as its parts, its `IF`s and `ON`s
   kept, its values filled in where they're known
-  ([building/planning.md](building/planning.md)).
+  ([formats/plan.md § "A launch's nodes"](formats/plan.md#a-launchs-nodes)).
 
 ## What may be computed when
 

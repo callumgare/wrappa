@@ -18,7 +18,7 @@ import WrappaExtensionKit
     #expect(!ran.output.contains("replay"))
   }
 
-  /// @see docs/cli/build.md § "The table as a log"
+  /// @see docs/cli/build.md § "Reporters"
   @Test func itDrawsALogAsPlainAtItsDetailLevel() async throws {
     for (flags, level) in [([String](), "compact"), (["-v"], "full"), (["-vv"], "debug")] {
       let ran = try await runWrappa(
@@ -121,7 +121,7 @@ import WrappaExtensionKit
 
   /// A replay that calls `exit` with the cursor hidden (a debug build's hook for this
   /// test) shows it again on its way out.
-  /// @see docs/cli/build.md § "Reporters" - the cursor is hidden while it draws, and shown again
+  /// @see docs/cli/build.md § "Reporters" - pretty leaves the terminal as it found it, its cursor shown,
   /// however wrappa ends
   @Test func exitingShowsTheCursorAgain() async throws {
     let ran = try await runWrappa(

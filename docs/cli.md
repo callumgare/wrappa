@@ -141,16 +141,12 @@ app.wap:1:1: warning[unread-input]: --input fullscreen is given, but the target 
 error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
 ```
 
-`lint`, `plan` and `build` print problems so. `build` prints planning's
-errors so, and draws no table; it draws planning's warnings in its table,
-under their statements, each ending with its id
-([Warnings in the table](cli/build.md#warnings-in-the-table)). A failure that isn't a problem in a `.wap` file
-mostly has no id. A step's failure is shown in its row's cap
-(`╰─ Exited with status 1`), followed by `[<check-id>]` when it has one
-([Failures in the table](cli/build.md#failures-in-the-table)). A warning the build
-comes across as it runs, such as a `LAYER-HINT` not followed, is shown
-under its statement ([Warnings in the table](cli/build.md#warnings-in-the-table)). The language server shows the id beside the problem, linked to
-its section on the website
+`lint` and `plan` print problems so, and `build` prints planning's errors so.
+`build` shows planning's warnings, and a failure once it has started, in its
+table, each ending with its id if it has one
+([Failures in the table](cli/build.md#failures-in-the-table)). A failure that
+isn't a problem in a `.wap` file mostly has none. The language server shows the
+id beside the problem, linked to its section on the website
 ([language-support.md § "The language server"](language-support.md#the-language-server)).
 Each id is explained in
 [check-ids.md](check-ids.md), with an example of its mistake and its fix

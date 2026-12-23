@@ -22,7 +22,7 @@ package enum HandlerSandbox: Sendable, Hashable {
   case planning
   /// An execute step's, made from its needs: its process's own temporary folder is
   /// written as well.
-  /// docs/isolation.md § "Executable handlers' sandbox"
+  /// docs/extensions/executable-handlers.md § "What it may reach"
   case step(SandboxProfile)
 }
 

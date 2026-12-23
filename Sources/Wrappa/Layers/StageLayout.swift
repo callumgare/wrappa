@@ -2,8 +2,8 @@ import WrappaPlanner
 import WrappaSyntax
 
 /// Where a stage's layers are kept, and where something's alive
-/// (docs/building/what-builds-keep.md § "Layers" - today, a layer is kept after a step where
-/// one is worth it).
+/// (docs/building/what-builds-keep.md § "Where a layer is kept" - a layer is kept after a
+/// step where one is worth it).
 ///
 /// - after a `RUN` or an execute step, but not inside a `LAYER-HINT`;
 /// - at the end of a `LAYER-HINT`, whatever its steps are;

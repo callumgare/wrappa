@@ -251,6 +251,12 @@ while the steps' needs are the same.
 - **The names**: `START` reuses Docker's container command; `SPAWN` would
   leave nothing of an old meaning behind.
 
+## The download cache: not decided yet
+
+Whether downloads are pruned, as layers are, and a command to
+clear them. As the folder is shared, an account can remove only the files it
+added.
+
 ## What a `.wap` file may compute: not decided yet
 
 From [execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when).
@@ -274,3 +280,22 @@ From [extension-points.md](extensions/extension-points.md).
 - **Whether a watchable's handler may also be a block**, a watchable made of
   other watchers.
 - **A `fetch` mount's unpacker chosen when built**, as an `ADD`'s is.
+
+## Rosetta: not decided yet
+
+- **To check on a Mac without Rosetta** (a VM): that starting an x86_64
+  program from a native one fails with `EBADARCH` rather than offering
+  Rosetta, that opening the helper does offer it, and what
+  `LSOpenFromURLSpec` returns while macOS's prompt is up. It's asked to
+  open the helper without waiting for it (`kLSLaunchDefaults`), so it may
+  return before the person answers, and declining can't be told from the
+  open. Either:
+  - **it succeeds, with nothing installed**: a person who declines or
+    ignores the prompt waits until they quit the app from its Dock menu,
+    as a launch's wait has no time limit; or
+  - **it fails at once**, with `kLSNoRosettaEnvironmentErr` (-10665), say,
+    while the prompt is still up: the check once more finds no Rosetta,
+    and the launch fails wrongly, while the person may still accept.
+
+  A check in a VM decides which, and so whether a failed open should wait
+  as a successful one does. This hasn't been checked yet.

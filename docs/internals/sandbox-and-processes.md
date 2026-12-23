@@ -21,7 +21,8 @@ other ways of sandboxing don't fit:
   deny-default profile and inside an app signed with the App Sandbox
   entitlement.
 
-`sandbox-exec` prints no deprecation warning; only its manual says it's deprecated.
+`sandbox-exec` is deprecated, but works on macOS 15, 26 and 27. It prints no warning;
+only its manual says so. What would replace it if macOS dropped it is open.
 
 ## A step's profile
 
@@ -36,6 +37,11 @@ needs these:
   `/private/var/select/sh`); `/dev/null` and the tty; `process-exec` on
   the system folders. `/` needs `file-read-data` on the literal path, not
   only metadata, or every program aborts silently (exit 134).
+- **Real paths**: the kernel checks `/private/var/…`, not the `/var/…` link, so
+  each path is resolved before it's written into the profile.
+- **The details of the folders above what the step may reach**, not their
+  listings or what else is in them, so a program can work out its own real
+  path (Xcode's `python3` does, as it starts).
 - **The network** (`--network=default`) needs `network-outbound`,
   `system-socket` and Mach services that include `dnssd`, `configd`,
   `trustd` and `com.apple.TrustEvaluationAgent`. Without the last, HTTPS
@@ -91,14 +97,40 @@ its process group, and a process can leave its session. `Container`, in
   it serves a whole launch), audit sessions (they need root) and `kqueue`'s
   `NOTE_TRACK` (removed: `ENOTSUP`).
 
+## Core modules
+
+A [core module](../glossary.md#core-module)'s executable handlers, and wrappa's own, run
+inside wrappa, not in a sandbox. They declare what they need as a third party's do
+([extensions/executable-handlers.md § "What it may reach"](../extensions/executable-handlers.md#what-it-may-reach)),
+and wrappa's code holds them to it:
+
+- **What they reach outside the tree, they reach through what wrappa gives them.** A path
+  of the Mac's, a URL or a program their work asks for that its step didn't declare is
+  refused, as a sandbox would refuse it. A download is wrappa's, as anyone's is. A store
+  its `stores` need doesn't let it write is given to it to read only: asking to write it is
+  refused, as a sandbox would refuse the write. What their watching reaches is held to
+  their watchable's `needs` the same way.
+- **The programs they start run under `sandbox-exec`**, with the profile their step's needs
+  make, as a third party's whole process does, their output the step's. At launch, as any
+  launch step's, they run unsandboxed ([isolation.md § "At launch"](../isolation.md#at-launch)).
+- **What only a core module may do is named, one capability at a time**, given by a context
+  only wrappa's own code gets, never by a need. None is recorded in the plan. They are:
+  - for the Wine programs the wine module starts, the rules Wine's server and the window
+    server need beside a step's own
+    ([wine.md § "The sandbox's rules"](wine.md#the-sandboxs-rules));
+  - from wrappa itself, what's [outside the sandbox](#outside-the-sandbox), below;
+  - writing in a launch's log what it waits for.
+- **They can't be ended as a process can**: their work stops when it's cancelled, as
+  wrappa's own code does.
+
+The context is in [handlers.md § "What a core module is given"](handlers.md#what-a-core-module-is-given).
+
 ## Outside the sandbox
 
 A core module's code may run, from wrappa itself and outside any sandbox, what can't run
 in a step's sandbox. Each is done through a capability of its own, never a need: `hdiutil`
 (the attach lock's, through `DiskImages`), and Wine's shutdown (`wineserver -k` and signals
-to its own Wine processes), as
-[isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)
-says.
+to its own Wine processes).
 
 ## Finding a launch's processes
 

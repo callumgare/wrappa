@@ -121,7 +121,7 @@ in its body, a watcher, or a code instruction's handler. The events and their JS
 - **Whoever runs a build can follow any signal in its plan**, by name. A
   signal in an `IF` branch not taken, or in a stage the target doesn't need,
   isn't in the plan, so a caller can check before the build starts that it
-  has the signals it needs ([building/planning.md](../building/planning.md)).
+  has the signals it needs ([formats/plan.md](../formats/plan.md)).
   An `ON` with its watcher written in place is an unnamed signal, so it has
   no name to follow: it isn't in the plan, and its own triggers aren't
   reported, only the signals its body triggers.
@@ -148,7 +148,7 @@ in its body, a watcher, or a code instruction's handler. The events and their JS
 - **A caller can check a signal's shape before anything is built**: the
   plan gives each signal it can follow with its data's schema, the JSON
   form of its `FIELD`s ([types.md § "The JSON form"](types.md#the-json-form),
-  [building/planning.md](../building/planning.md)). So a caller that
+  [formats/plan.md](../formats/plan.md)). So a caller that
   expects a shape (a `name` that's one of its phases) checks the plan with
   any JSON Schema validator, and refuses to build one that doesn't fit. The
   values a field may take are the `.wap` file's to say, with `--one-of`

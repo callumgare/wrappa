@@ -419,7 +419,7 @@ that specifies it:
 | --- | --- | --- |
 | The layer cache | `~/Library/Caches/wrappa/layers/` | [building/what-builds-keep.md](building/what-builds-keep.md#layers) |
 | The download cache | `/Library/Caches/wrappa/downloads/`, shared by every account | [building/what-builds-keep.md § "The download cache"](building/what-builds-keep.md#the-download-cache) |
-| A build's work, while it runs | `~/Library/Caches/wrappa/builds/<build id>/` | [swift-api.md § "Staging"](swift-api.md#staging) |
+| A build's work, while it runs | `~/Library/Caches/wrappa/builds/<build id>/` | [internals/building.md § "Staging"](internals/building.md#staging) |
 | A built app, before it's installed | Beside its destination, hidden, or `~/Library/Caches/wrappa/staging/` | [swift-api.md § "Staging"](swift-api.md#staging) |
 | Stores | The app's `Application Support` or `Caches` folder, or wrappa's for one shared by key | [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives) |
 | Sessions | `$TMPDIR/wrappa/sessions/` for a build, `$TMPDIR/<app id>/sessions/` for a launch | [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives) |

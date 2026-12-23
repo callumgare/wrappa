@@ -96,7 +96,7 @@ public struct Watching: Sendable {
   public let process: JSONValue?
   /// A core module's watch, served in-process: what it reaches outside wrappa it reaches
   /// through this, held to its watchable's `needs` at build, as its code isn't sandboxed
-  /// (docs/isolation.md § "Executable handlers' sandbox"). Nil in a program, whose
+  /// (docs/internals/sandbox-and-processes.md § "Core modules"). Nil in a program, whose
   /// sandbox holds it. Never the kit's public API.
   package let held: (any CoreModuleStepContext)?
   private let send: @Sendable ([String: JSONValue]) async throws -> Void

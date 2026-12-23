@@ -10,7 +10,7 @@ import WrappaExtensionKit
 @Suite struct BuildTableTests {
   // MARK: Muting
 
-  /// @see docs/cli/build.md § "What's muted"
+  /// @see docs/building/what-builds-keep.md § "Statements unchanged since an earlier build"
   @Test func whatAnEarlierBuildReachedTheSameIsMutedItsEndTooAndItsTimeNever() {
     var stream = TableStream.stage(
       "RUN make ${const.x}", spans: [(9, 19, "expression")], values: ["a"])
@@ -30,7 +30,7 @@ import WrappaExtensionKit
       lines.contains("   \u{1B}[2mcached\u{1B}[0m \u{1B}[2m│\u{1B}[0m  \u{1B}[2mEND\u{1B}[0m"))
   }
 
-  /// @see docs/cli/build.md § "What's muted" - a status's time is never muted
+  /// A status's time is never muted.
   @Test func aStatementThatChangedIsntMutedAndATimeNeverIs() {
     var stream = TableStream.stage("RUN make")
     stream.start()
@@ -64,7 +64,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "Blocks in the table" - an END names its block when it's 10 or more rows below its first row
+  /// An END names its block when it's 10 or more rows below its first row.
   @Test func anEndNamesItsBlockFromTenRowsBelowItsFirst() {
     // The FOR's row and its value's: 2 rows, then 2 a round.
     let nine = Self.loop(rounds: 4).drawn().map(TableStream.content)  // END 10 rows below
@@ -74,7 +74,7 @@ import WrappaExtensionKit
     #expect(!eight.contains { $0.contains("(of") })
   }
 
-  /// @see docs/cli/build.md § "Blocks in the table" - a FOR's rounds are each headed
+  /// @see docs/cli/build.md § "Detail levels" - a FOR's rounds are each headed
   @Test func aForsRoundsAreHeadedAndItsValueIsBeneathIt() {
     let lines = Self.loop(rounds: 2).drawn().map(TableStream.content)
     #expect(
@@ -86,7 +86,7 @@ import WrappaExtensionKit
     #expect(lines.contains("         └ [0, 1]"))
   }
 
-  /// @see docs/cli/build.md § "Blocks in the table" - a branch not taken keeps its row, its body `(Not taken)`
+  /// @see docs/cli/build.md § "Detail levels" - a branch not taken shows `(Not taken)`
   @Test func aBranchNotTakenIsNotTakenAndAnElseIfAfterTheTakenOneHasNoValues() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN a"])
@@ -115,7 +115,7 @@ import WrappaExtensionKit
       ])
   }
 
-  /// @see docs/cli/build.md § "Blocks in the table" - a block whose step failed or was cancelled has no END row
+  /// A block whose step failed or was cancelled has no END row.
   @Test func aBlockWhoseStepFailedHasNoEnd() {
     var stream = TableStream.stage("RUN make")
     stream.start()
@@ -129,7 +129,7 @@ import WrappaExtensionKit
     #expect(lines.contains("    ╰─ Exited with status 2"))
   }
 
-  /// @see docs/cli/build.md § "Blocks in the table" - a definition's body is drawn, with no status and no values
+  /// A definition's body is drawn, with no status and no values.
   @Test func aDefinitionsBodyIsDrawnUnderIt() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN ./game ${store.saves}"], spans: [[(11, 25, "expression")]])
@@ -147,7 +147,7 @@ import WrappaExtensionKit
 
   // MARK: Values
 
-  /// @see docs/cli/build.md § "Values and labels" - a row's values take as few rows as fit, the rightmost placed first
+  /// A row's values take as few rows as fit, the rightmost placed first.
   @Test func valuesArePlacedRightmostFirstAJoinedValueOnALaterRow() {
     var stream = TableStream()
     // `$` at 8 and 18: "aaaaaaaaaaaaaa" (16 wide with its └) runs into the second.
@@ -165,7 +165,7 @@ import WrappaExtensionKit
         ["RUN echo ${a.x} ${b.y}", "         │      └ \"b\"", "         └ \"aaaaaaaaaaaa\""]))
   }
 
-  /// @see docs/cli/build.md § "Values and labels" - values that fit share a row
+  /// Values that fit share a row.
   @Test func valuesThatFitShareARow() {
     var stream = TableStream()
     stream.statement(
@@ -208,13 +208,13 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "Checksums in the table" - compact, always
+  /// @see docs/cli/build.md § "Detail levels" - compact's checksums are shortened
   @Test func compactAlwaysShortensAChecksum() {
     let lines = Self.checksumStream().drawn(.plain, .compact).map(TableStream.content)
     #expect(lines.contains("ADD --checksum=sha256:5614527f…4598 x.zip Resources/"))
   }
 
-  /// @see docs/cli/build.md § "Checksums in the table" - full, only on a row that wouldn't otherwise fit
+  /// Full shortens a checksum only on a row that wouldn't otherwise fit.
   @Test func fullShortensAChecksumOnlyWhereItWouldntFit() {
     let wide = Self.checksumStream().drawn(.pretty, .full, TableDrawing(width: 140)).map(
       TableStream.content)
@@ -224,15 +224,14 @@ import WrappaExtensionKit
     #expect(narrow.contains("ADD --checksum=sha256:5614527f…4598 x.zip Resources/"))
   }
 
-  /// @see docs/cli/build.md § "Checksums in the table" - debug, never: a row too wide is cut
+  /// @see docs/cli/build.md § "Detail levels" - debug shortens no checksum
   @Test func debugNeverShortensAChecksum() {
     let narrow = Self.checksumStream().drawn(.pretty, .debug, TableDrawing(width: 50)).map(
       TableStream.content)
     #expect(narrow.contains("ADD --checksum=sha256:5614527fa57ffc…"))
   }
 
-  /// @see docs/cli/build.md § "Checksums in the table" - in a failure's cap, never
-  /// @see docs/cli/build.md § "Failures in the table" - never shortened
+  /// A checksum in a failure's cap is never shortened.
   @Test func aFailuresCapIsNeverShortened() {
     var stream = TableStream()
     stream.statement(1, "ADD", ["ADD x.zip Resources/"])
@@ -250,7 +249,7 @@ import WrappaExtensionKit
     )
   }
 
-  /// @see docs/cli/build.md § "Checksums in the table" - a checksum is 32 or more hexadecimal digits with no letter or digit either side
+  /// A checksum is 32 or more hexadecimal digits with no letter or digit either side.
   @Test func aChecksumIsThirtyTwoDigitsOrMoreWithNothingBesideIt() {
     #expect(
       TableText.shortened("sha1:" + String(repeating: "a", count: 32)) == "sha1:aaaaaaaa…aaaa")
@@ -264,7 +263,7 @@ import WrappaExtensionKit
 
   // MARK: Paths
 
-  /// @see docs/cli/build.md § "The header and the footer" - a path under the home folder starts `~/`, quoted after it
+  /// A path under the home folder starts `~/`, quoted after it.
   @Test func aPathUnderTheHomeFolderStartsTildeAndIsQuotedAfterIt() {
     #expect(
       TableText.path("/Users/you/Games/Beneath a Steel Sky.app", home: "/Users/you")
@@ -276,7 +275,7 @@ import WrappaExtensionKit
     #expect(TableText.path("/Users/you/\"$x\"", home: "/Users/you") == "~/\"\\\"\\$x\\\"\"")
   }
 
-  /// @see docs/cli/build.md § "The header and the footer" - installing
+  /// `Moved to` says the app's path, and copying to another volume is said while it runs.
   @Test func movedToSaysItsPathAndCopyingAcrossVolumesIsSaidWhileItRuns() {
     var stream = TableStream()
     stream.target = nil

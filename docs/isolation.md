@@ -1,7 +1,9 @@
 # Isolation
 
 What a build, and the [app](glossary.md#app) it makes, can reach outside the app: the Mac's
-files, the network, other apps' [stores](glossary.md#store). The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) involved
+files and the network.
+What it may reach of a [store](glossary.md#store) is in
+[wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach). The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) involved
 are specified in [wrapp/overview.md](wrapp/overview.md), and what the app does when
 opened in [app-runtime.md](app-runtime.md).
 
@@ -41,7 +43,6 @@ A build may **read** a path outside the app only when one of these allows it.
 Reading includes running: a program a step may read, it may run, and there's
 no separate permission for it.
 
-
 1. **Whoever runs the build allowed it** with an allowed path
    ([Allowed paths](#allowed-paths)).
 2. **Its contents are pinned by a checksum** (`ADD --checksum=sha256:<hash>` with a
@@ -67,17 +68,18 @@ What macOS installs and keeps itself, and nothing a person or another
 installer adds:
 
 - `/System`, `/bin`, `/sbin`, and `/usr` except `/usr/local`;
-- `/Library/Apple`, and `/private/etc`, `/private/var/db/timezone` and
-  `/private/var/db/dyld`, which programs read as they start;
+- `/Library/Apple`, and `/private/etc`, `/private/var/select` (which shell
+  `/bin/sh` is), `/private/var/db/timezone` and `/private/var/db/dyld`, which
+  programs read as they start, but nothing in them is run;
 - the devices every program uses: `/dev/null`, `/dev/zero`, `/dev/random`,
-  `/dev/urandom`, `/dev/tty` and `/dev/fd`.
+  `/dev/urandom`, `/dev/tty`, `/dev/fd` and `/dev/dtracehelper`;
+- the names of what's in `/`, and the details, never the contents, of the
+  folders above a path it may read.
 
 Not `/usr/local` (Intel Homebrew's), `/opt` (Apple silicon Homebrew's and
 MacPorts'), the rest of `/Library`, or `/Applications`: a program there is
 allowed only as a program a step uses
-([Programs a step uses](#programs-a-step-uses)) or by an allowed path. What
-else a program turns out to need as it starts is added to this list when
-it's found, tried on macOS 15 and 26.
+([Programs a step uses](#programs-a-step-uses)) or by an allowed path.
 
 The `.wap` file's own folder isn't allowed for being the `.wap` file's. A file
 beside it is read only when one of these allows it, usually an allowed
@@ -130,28 +132,41 @@ the program, so what's run is still written down.
   [command runner](extensions/extension-points.md#register-command-runner)
   rewrote it to, if one did. Only the first word: wrappa doesn't parse the shell,
   so `cd x && node …`, `env A=1 node …` or a pipeline's later commands
-  aren't seen. A first word that names no program is skipped: an
-  assignment (`A=1`), one of the shell's reserved words, unquoted (`if`,
-  `for`, `time`, `{`, `!`, …, or a `(`), or one of its built-ins, quoted
-  or not. Quoting stops only a reserved word from being one: `'exec'` and
-  `"export"` run the built-in, so a value read into the first word, quoted
-  as a value is, can name one. The built-ins skipped are the special ones
-  (`export`, `set`, `exec`, …), those the shell runs itself though macOS
-  has a program of their name, and the rest of `/bin/sh`'s (bash's:
-  `declare`, `local`, `pushd`, `shopt`, …), which macOS has no program of.
-  For those (`cd`, `read`, `wait`, `command`, …), the program on macOS
-  is only a script that runs the built-in. One the shell also has built
-  in, but that macOS has as a program of its own (`echo`, `test`, `printf`, `true`, `false`, `kill`, `pwd`), is a
-  program, found as one (`/bin/echo`), though
-  the shell runs its own: so a launch's `RUN echo …` records `echo`, which
-  every Mac has. A word the shell works out (`$CC`, a
-  glob) names none wrappa can know either. So
-  `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
+  aren't seen. One that names no program (`export`, `if`, `A=1`) is skipped.
+  So `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
   and `--uses` names one it should.
 - **Each a `RUN` names with `--uses`**, for those
   ([RUN](wrapp/instructions/run.md)).
 - **An executable handler's own file**, and each program it says it needs
   (`fs-access` with a `program`, [extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)).
+
+<details>
+<summary>Full rules: the shell's reserved words and built-ins</summary>
+
+A first word that names no program is skipped:
+
+- **An assignment** (`A=1`).
+- **One of the shell's reserved words, unquoted** (`if`, `for`, `time`, `{`,
+  `!`, …, or a `(`).
+- **One of its built-ins, quoted or not.** Quoting stops only a reserved word
+  from being one: `'exec'` and `"export"` run the built-in, so a value read
+  into the first word, quoted as a value is, can name one. The built-ins
+  skipped are:
+  - the special ones (`export`, `set`, `exec`, …);
+  - those the shell runs itself though macOS has a program of their name
+    (`cd`, `read`, `wait`, `command`, …), as that program is only a script
+    that runs the built-in;
+  - the rest of `/bin/sh`'s (bash's: `declare`, `local`, `pushd`, `shopt`, …),
+    which macOS has no program of.
+- **A word the shell works out** (`$CC`, a glob), as wrappa can't know what it
+  names.
+
+A built-in that macOS also has as a program of its own (`echo`, `test`,
+`printf`, `true`, `false`, `kill`, `pwd`) is a program, found as one
+(`/bin/echo`), though the shell runs its own. So a launch's `RUN echo …`
+records `echo`, which every Mac has.
+
+</details>
 
 ### How one is resolved
 
@@ -171,24 +186,30 @@ When the build is planned:
    ([building/what-builds-keep.md § "A script's interpreter"](building/what-builds-keep.md#a-scripts-interpreter)).
 4. **One of Apple's `xcrun` stubs** (`/usr/bin/swift`, `/usr/bin/python3`,
    `/usr/bin/git`) hands off to the active developer folder
-   (`xcode-select -p`), so that folder's program is the one resolved. A
-   stub is an executable in `/usr/bin` that links `libxcselect.dylib`, and
-   the program it hands off to is the one of its name in `<developer
-   folder>/usr/bin/`, or else in
-   `<developer folder>/Toolchains/XcodeDefault.xctoolchain/usr/bin/`. With
+   (`xcode-select -p`), so that folder's program is the one resolved. With
    no developer folder, the plan fails, naming the program and that it
-   needs Xcode's Command Line Tools (`needs-command-line-tools`).
-   - **The stub itself can't run in a step's sandbox**: it reads
-     `/var/db/xcode_select_link` and Xcode's own files, runs `xcodebuild`,
-     and writes a cache outside the step. So the program it hands off to
-     is what runs, found first on the step's `PATH`
-     ([The search path](#the-search-path)).
-   - **So a stub is named bare** (`git`, `#!/usr/bin/env python3`). Named
-     by its path, as a `RUN`'s first word, a `--uses` or a shebang
-     (`/usr/bin/git`, `#!/usr/bin/python3`), it would be the stub that
-     runs, so the plan fails (`developer-tool-by-path`), saying to name it
-     bare.
+   needs Xcode's Command Line Tools (`needs-command-line-tools`). A stub is
+   named bare (`git`, `#!/usr/bin/env python3`): named by its path, it fails
+   the plan (`developer-tool-by-path`).
 5. **One that isn't found fails the plan**, naming it and the step.
+
+<details>
+<summary>Full rules: Apple's <code>xcrun</code> stubs</summary>
+
+- **A stub is an executable in `/usr/bin` that links `libxcselect.dylib`.** The
+  program it hands off to is the one of its name in `<developer
+  folder>/usr/bin/`, or else in
+  `<developer folder>/Toolchains/XcodeDefault.xctoolchain/usr/bin/`.
+- **The stub itself can't run in a step's sandbox**: it reads
+  `/var/db/xcode_select_link` and Xcode's own files, runs `xcodebuild`,
+  and writes a cache outside the step. So the program it hands off to
+  is what runs, found first on the step's `PATH`
+  ([The search path](#the-search-path)).
+- **Named by its path**, as a `RUN`'s first word, a `--uses` or a shebang
+  (`/usr/bin/git`, `#!/usr/bin/python3`), it would be the stub that
+  runs, so the plan fails, saying to name it bare.
+
+</details>
 
 A program in macOS's own folders needs nothing more, unless it was found
 through a link elsewhere (`/opt/homebrew/bin/x` leading to `/bin/zsh`):
@@ -277,32 +298,22 @@ fixed as it starts
   [programs it uses](#programs-a-step-uses);
 - **reach the network** only with `--network=default`, and then all of it,
   as the sandbox can't allow one host and refuse another
-  ([Network access](#network-access));
+  ([Network access](#network-access)). With it, the step also reads what
+  finding a host and checking a server's certificate need:
+  `/Library/Keychains` (the Mac's keychains, not the person's),
+  `/private/var/db/mds` and `/private/var/run`;
 - **reach a started process** alive beside it only as the process's command
   runner allows (Wine's server socket);
 - **reach Wine's server and the window server**, for a program the
   [wine module](modules/wine/running-programs.md#running-programs) runs, which
-  may show a window;
+  may show a window. To do so it may talk to any macOS service, and read
+  and write Wine's server's folder, `/private/tmp/.wine-<uid>`;
 - and do **nothing else**: not read the person's files, nor write outside the
   app.
 
 Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
 ([RUN](wrapp/instructions/run.md)).
 
-- **The profile names real paths.** The kernel checks `/private/var/…`, not
-  the `/var/…` link, so each path is resolved before it's written into the
-  profile.
-- **`/` itself must be readable**, the folder alone, not what's in it, or the
-  shell stops before it starts. Its listing must be readable too, not only
-  its details.
-- **The folders above what it may reach have their details readable**, not
-  their listings or what else is in them, so a program can work out its
-  own real path (Xcode's `python3` does, as it starts).
-- **`sandbox-exec` is deprecated**, but works on macOS 15, 26 and 27. What
-  would replace it if macOS dropped it is open: App Sandbox can't, as its
-  entitlements are fixed when a program is signed, not given a profile for
-  each step
-  ([internals/sandbox-and-processes.md § "Why sandbox-exec"](internals/sandbox-and-processes.md#why-sandbox-exec)).
 - **A denial looks like the program failing**: "Operation not permitted", or,
   for a program the step doesn't use, the shell not finding it.
 - **User names can't be looked up**: `id -un` prints the user's number.
@@ -311,103 +322,11 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
 > profile's fixed list, such as `security`, or `ditto` copying extended
 > attributes.
 
-## Executable handlers' sandbox
-
-An [executable handler](extensions/executable-handlers.md)'s own work, an
-execute step or a download, runs under `sandbox-exec`, with a profile built
-from what it said it needs when the build was planned
-([extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)):
-its `fs-access`. It may:
-
-- **read and write** the step's tree, its own temporary folder, and the
-  stores its mounts link to;
-- **read** its own implementation, the Mac's own system files, and each path
-  it said it needs, once [the rules above](#paths-outside-the-app) allow it
-  (a checksum it gives is checked before the step). Its own implementation
-  is its file (a bundle, all of it), the libraries it loads, and its
-  shebang's interpreter with that interpreter's installation, but not the
-  folder it's in: a file beside it, even one the build may read, is out of
-  its reach unless it says it needs it. A `bind` mount's source is copied
-  into its tree by wrappa before it starts, so it reads the copy; the
-  source itself is out of its reach unless it says it needs it too;
-- **read and run** the programs its `fs-access` names, each with its
-  installation and libraries, as a `RUN`'s `--uses` are, and **write** the
-  stores its `stores` need lets it write, read the others;
-- **reach the network** only when it declares `network-access`, and then
-  all of it, as a `RUN` with `--network=default` does
-  ([Programs' own requests](#programs-own-requests));
-- and do **nothing else**.
-
-The URLs it declares (`network-access`) are checked against
-[the rules for a request wrappa makes](#requests-wrappa-makes) when the build
-is planned, and again as its step is given them. So its network is turned
-on only for needs that were checked (an unpacker's steps a `describe`
-answers as the build runs are checked then). Each must be allowed, or
-beneath an input's URL: a checksum on one doesn't allow it, as
-wrappa never sees what the handler fetches itself, so can't check it.
-So are the paths it declares it may have wrappa download
-(`downloads`), which wrappa downloads for it on request. One that declares
-`unlisted-downloads` may also have wrappa download paths it couldn't list,
-each checked against the same rules when it's asked for, so its own process
-still needs no network. A request it makes itself that it didn't declare
-isn't stopped, as for a `RUN`.
-
-The programs it starts run in its sandbox with it. Each instruction it calls
-is run by wrappa under that instruction's own rules. What it needs is shown
-by `wrappa plan`, so everything a step reaches outside the tree is written
-down before the build runs. While it's linted or planned, and while it
-answers whether an archive or a path is its own, it may read only its own
-implementation, the system's files and what the build may read, with no
-network ([extensions/protocol/needs.md § "The planning sandbox"](extensions/protocol/needs.md#the-planning-sandbox)).
-
-A [command runner](extensions/extension-points.md#register-command-runner)'s
-work for a `RUN` or `START` runs in the same sandbox, from its own needs
-alone: the `RUN`'s `--uses`, `--network` and `--mount` aren't added to it,
-though its mounts are in place while it runs. Whatever it starts is
-contained as a `RUN`'s programs are
-([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)),
-but for programs it hands to a started process (`belongs-to`). The `stop`
-that ends a process it `START`ed runs in that `execute`'s sandbox too, with
-one more allowance: it may signal processes outside it, as the process it
-stops is in another sandbox, its `execute`'s, by then
-([extensions/protocol/actions.md § "Stopping a started process"](extensions/protocol/actions.md#stopping-a-started-process)). What the `stop` starts is still contained, as a
-step's programs are, and ended once it has answered. A pid a runner's work names in `started` or `belongs-to` must
-be a process in its own sandbox, as wrappa signals it later from outside
-any
-([extensions/protocol/needs.md § "`started`: the process's program"](extensions/protocol/needs.md#started-the-processs-program)).
-
-A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
-not a sandbox. They declare what they need the same way, and wrappa's code
-holds them to it:
-
-- **What they reach outside the tree, they reach through what wrappa
-  gives them.** A path of the Mac's, a URL or a program their work asks
-  for that its step didn't declare is refused, as a sandbox would refuse
-  it; a download is wrappa's, as anyone's is. A store its `stores` need
-  doesn't let it write is given to it to read only: asking to write it is
-  refused, as a sandbox would refuse the write.
-  What their watching reaches is held to their watchable's `needs` the
-  same way.
-- **The programs they start run under `sandbox-exec`**, with the profile
-  their step's needs make, as a third party's whole process does, their
-  output the step's. At launch, as any launch step's, they run
-  unsandboxed ([At launch](#at-launch)).
-- **What only a core module may do is named, one capability at a time**,
-  given by a context only wrappa's own code gets, never by a need. So a
-  third party's handler can't ask for it in v1. For the Wine programs the
-  wine module starts, they're the rules Wine's server and the window
-  server need beside a step's own. From wrappa itself, they're running
-  `hdiutil`, which can't run in a step's sandbox, and signalling its own
-  Wine processes to shut Wine down. One more is writing in a launch's
-  log what it waits for.
-  None is recorded in the plan.
-  Wine's server's rules are a folder, a socket and Mach names of its own;
-  the window server's, which every Wine program at build gets as it may
-  show a window, are every `mach-lookup`, and `iokit-open` and
-  `ipc-posix-shm` of the names a window needs
-  ([internals/wine.md § "The sandbox's rules"](internals/wine.md#the-sandboxs-rules)).
-- **They can't be ended as a process can**: their work stops when it's
-  cancelled, as wrappa's own code does.
+An [executable handler](extensions/executable-handlers.md)'s work runs in a
+sandbox too, made from what it said it needs
+([extensions/executable-handlers.md § "What it may reach"](extensions/executable-handlers.md#what-it-may-reach)).
+How a step's sandbox is made is in
+[internals/sandbox-and-processes.md § "A step's profile"](internals/sandbox-and-processes.md#a-steps-profile).
 
 ## Network access
 
@@ -498,45 +417,26 @@ it, as a host allowed alone allows only `https` and `http`.
   `network-access`**, and then all of it, for the same reason. Each URL it
   declares is checked, so a build that doesn't allow one is refused when
   it's planned; one it didn't declare, once it has the network, isn't
-  stopped ([Executable handlers' sandbox](#executable-handlers-sandbox)).
+  stopped ([extensions/executable-handlers.md § "What it may reach"](extensions/executable-handlers.md#what-it-may-reach)).
 - **The program a launch starts reaches whatever it likes**, as it runs
   unsandboxed ([At launch](#at-launch)).
 
-## Stores
-
-- **A store is the app's own** unless it is declared
-  `--shared-by=key`, with a key the `.wap` file chose, which makes it an
-  explicit connection shared by every app that declares the same key (one
-  sign-in serving several games). An app's id is never invented for it,
-  since the id decides which stores it reaches
-  ([wrapp/instructions/store.md](wrapp/instructions/store.md)).
-- **A build never reaches a kept store**: no step mounts, seeds or reads
-  one, so nothing of the person's gets into an app built on their Mac, and
-  no build changes what they made. A build's own data is in cache and
-  session stores
-  ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
-- **A build reads a store by its path only as a mount could**:
-  `ADD store://defaults/scummvm.ini …` reads a cache or session store, with
-  its lock, and its fingerprint in the step's key
-  ([wrapp/paths.md § "`store://`"](wrapp/paths.md#store)).
-
 ## At launch
 
-**A launch is unsandboxed in wrappa's first version**, on purpose. A program the core starts runs as the
+**A launch is unsandboxed.** A program the launcher starts runs as the
 person, starting in the app's `Contents/`
-([app-runtime.md § "Launching"](app-runtime.md#launching)), and each step of
+([app-runtime.md § "Launching"](app-runtime.md#launching)). Each step of
 a `LAUNCH` [block](glossary.md#block), an executable handler's included,
 runs as the person too. It can reach whatever the person can.
 
-- **Why**: a game run through Wine reaches the window server, audio,
-  controllers and often the network, and what a sandbox would have to allow
-  for that hasn't been worked out
-  ([internals/wine.md § "What the spike found"](internals/wine.md#what-the-spike-found)
-  has what was found). A sandbox that refused something a program needs
-  would fail in front of the person, not at build time.
-- **A later version may sandbox a launch's `RUN`s**, with rules like a
-  build's (the app and its stores readable, its stores writable, the
-  network allowed), as a change recorded here.
+A game run through Wine reaches the window server, audio, controllers and
+often the network, and what a sandbox would have to allow for that hasn't been
+worked out ([internals/wine.md § "What the spike found"](internals/wine.md#what-the-spike-found)
+has what was found). A sandbox that refused something a program needs
+would fail in front of the person, not at build time.
+
+> **Not yet supported:** a sandbox for a launch's `RUN`s, with rules like a
+> build's.
 
 ## Tools
 

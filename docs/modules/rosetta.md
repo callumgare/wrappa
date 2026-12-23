@@ -25,22 +25,25 @@ Wine. One that runs some other x86_64 program writes it itself.
 
 ## Why a module, and not an x86_64 app
 
-macOS offers to install Rosetta only when Launch Services opens an app
-whose code is all x86_64. An app with any native code is never offered it.
-Building every app that might need Rosetta as x86_64 would make each need
-Rosetta whether it runs x86_64 code or not, and runs
-its launcher translated.
+An app that runs no x86_64 code never needs Rosetta, as wrappa's launcher is
+universal. One that does says so with `ROSETTA::REQUIRE`, which puts a small
+helper app in it, to have macOS offer Rosetta when it's missing.
 
-- **The app stays native**: its launcher is universal, as wrappa's release
-  builds it
-  ([architecture.md § "The targets"](../architecture.md#the-targets)),
-  so an app that runs no x86_64 code never needs Rosetta.
+<details>
+<summary>Why the app isn't x86_64 itself, and what the helper is for</summary>
+
+- **macOS offers to install Rosetta only when Launch Services opens an app
+  whose code is all x86_64.** An app with any native code is never offered it.
+- **Building every app that might need Rosetta as x86_64** would make each need
+  Rosetta whether it runs x86_64 code or not, and run its launcher translated.
 - **Starting an x86_64 program from a native one doesn't offer Rosetta**:
   it fails with "Bad CPU type in executable" (`EBADARCH`). So the module
   puts a tiny x86_64-only app in the app, its helper, which it opens
   through Launch Services when Rosetta is missing, to have macOS offer it.
 - **It's a module of its own**, not the wine module's, so any module that
   runs x86_64 code asks for Rosetta the same way.
+
+</details>
 
 ## ROSETTA::REQUIRE
 
@@ -67,10 +70,9 @@ usable in a build and a launch, doing different things in each.
   no check, as a restored step runs nothing.
 - **In a launch**, on Apple silicon, it checks for Rosetta, as a build
   does. Without it:
-  1. it opens the helper through Launch Services (its CoreServices call,
-     `LSOpenFromURLSpec`, so no AppKit is needed),
-     which shows macOS's own prompt to install Rosetta, asking for an
-     administrator's password itself;
+  1. it opens the helper through Launch Services, which shows macOS's
+     own prompt to install Rosetta, asking for an administrator's password
+     itself;
   2. the launch's log says it's waiting for Rosetta ("waiting for
      Rosetta to be installed"), and the step waits until the check
      passes, looking again every second, with no time limit, as other
@@ -79,9 +81,8 @@ usable in a build and a launch, doing different things in each.
      open can fail after Rosetta got installed: there, the launch goes
      on; if it still isn't, the person counts as having declined, and the
      launch fails, saying the app needs Rosetta and how to get it.
-Whether declining fails the open at all isn't
-     known yet ([Not decided yet](#not-decided-yet)): when it doesn't,
-     the wait lasts until the person quits the app from its Dock menu,
+     Whether declining fails the open at all isn't
+     known yet. When it doesn't, the wait lasts until the person quits the app from its Dock menu,
      which ends it as it ends any launch.
 
   Used in a launch whose app has no helper (no `ROSETTA::REQUIRE` in its
@@ -96,10 +97,8 @@ Whether declining fails the open at all isn't
 
 ## The helper
 
-- **It's built by a script when wrappa is**, `Scripts/rebuild-rosetta-helper`
-  with Xcode's tools, and ships prebuilt in the module, compiled into
-  wrappa: a small x86_64-only program that exits, and an `Info.plist`.
-  Nothing on the Mac that builds an app compiles it
+- **It ships prebuilt with wrappa**: a small x86_64-only program that exits, and
+  an `Info.plist`. Nothing on the Mac that builds an app compiles it
   ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install)).
 - **It's a background app** (`LSUIElement`), so opening it never shows a
   Dock icon, and its program exits at once when it runs.
@@ -107,57 +106,12 @@ Whether declining fails the open at all isn't
   no entitlements: the app's are for the app's own programs, and the
   helper needs none
   ([cli/build.md § "Signing"](../cli/build.md#signing)).
-- **It isn't a slice of a system program** such as `/usr/bin/true`, as
-  that's Apple's to distribute.
 
 ## A caller's own launcher
 
-An app with `APP --executable` has no launch of wrappa's
-([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)),
-so its own launcher does the launch half: it checks for Rosetta, and opens
-the helper the build put in the app. The module's library, `RosettaKit`,
-offers both, and the wait until Rosetta is there, which cancelling its
-task ends at once, as quitting ends a launch's: plain Swift, with no
-AppKit, depending on none of wrappa's other targets and named without
-"wrappa", as `WineKit` is. It's a product of its own, as is the module,
-`WrappaRosetta`, whose `Rosetta` a caller gives in `coreModules:`
-([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
-
-```swift
-import RosettaKit
-
-let rosetta = RosettaInstaller()
-if await !rosetta.isInstalled() {
-  let helper = Bundle.main.bundleURL.appending(path: "Contents/" + RosettaInstaller.helperPath)
-  try await rosetta.waitUntilInstalled(openingHelper: helper) { showWaitingForRosetta() }
-}
-```
-
-Exactly: `isInstalled()` is the check
-`ROSETTA::REQUIRE` makes (true on an Intel Mac), `openHelper(at:)` opens
-the helper the build put at `Contents/Helpers/Install Rosetta.app`
-(`RosettaInstaller.helperPath`), failing when it isn't there.
-`waitUntilInstalled(openingHelper:)` does both, then waits. It tells the
-caller once that it's waiting, so the caller can say so, as wrappa's
-launcher does in its log. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
-a caller's own launcher does this first
-([wine.md § "A caller's own launcher"](wine.md#a-callers-own-launcher)).
-
-## Not decided yet
-
-- **To check on a Mac without Rosetta** (a VM): that starting an x86_64
-  program from a native one fails with `EBADARCH` rather than offering
-  Rosetta, that opening the helper does offer it, and what
-  `LSOpenFromURLSpec` returns while macOS's prompt is up. It's asked to
-  open the helper without waiting for it (`kLSLaunchDefaults`), so it may
-  return before the person answers, and declining can't be told from the
-  open. Either:
-  - **it succeeds, with nothing installed**: a person who declines or
-    ignores the prompt waits until they quit the app from its Dock menu,
-    as a launch's wait has no time limit; or
-  - **it fails at once**, with `kLSNoRosettaEnvironmentErr` (-10665), say,
-    while the prompt is still up: the check once more finds no Rosetta,
-    and the launch fails wrongly, while the person may still accept.
-
-  A check in a VM decides which, and so whether a failed open should wait
-  as a successful one does. This hasn't been checked yet.
+An app with `APP --executable` has no launch of wrappa's, so its own launcher
+checks for Rosetta and opens the helper the build put in the app
+([A launcher of your own](../own-launcher.md)). The module's library,
+`RosettaKit`, does both, and waits until Rosetta is there. Its article
+[*RosettaKit*](../../Sources/RosettaKit/RosettaKit.docc/RosettaKit.md) has an
+example.

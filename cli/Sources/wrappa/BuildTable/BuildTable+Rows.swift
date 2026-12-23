@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 extension BuildTable {
-  /// How many of a running step's last lines are shown (docs/cli/build.md § "A step's output").
+  /// How many of a running step's last lines are shown.
   static let tail = 6
   /// How many of a failed step's last lines stay.
   static let failureLines = 200
@@ -87,7 +87,7 @@ extension BuildTable {
     }
   }
 
-  /// `<signal> signal triggered ×<n> (<field> = <value>, …)` (docs/cli/build.md § "Triggers in the table").
+  /// `<signal> signal triggered ×<n> (<field> = <value>, …)`.
   func triggerSpans(_ signal: String, _ data: String, _ count: Int, muted: Bool, column: Int)
     -> [TableSpan]
   {
@@ -204,7 +204,7 @@ extension BuildTable {
       let kept = state.log.last(Self.failureLines)
       return (kept.lines, kept.earlier, "")
     }
-    // docs/cli/build.md § "Triggers in the table" - debug keeps a step's triggers, muted; a `TRIGGER`
+    // docs/cli/build.md § "Detail levels" - debug keeps a step's triggers, muted; a `TRIGGER`
     // statement's stays
     if isDebug {
       return (state.log.lines[...], state.log.earlier, TableStyle.muted)

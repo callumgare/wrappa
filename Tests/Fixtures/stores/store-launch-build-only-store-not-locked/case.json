@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"At launch\" - only the stores the launch reads are the launch's: a store only the build uses is neither made, checked nor locked when the app is opened",
-    "docs/app-runtime.md § \"Stores and locks\" - an app makes, checks and locks only the stores its launch reads"
+    "docs/wrapp/stores.md § \"At launch\" - only the stores the launch reads are the launch's: a store only the build uses is neither made, checked nor locked when the app is opened"
   ],
   "about": "An exclusive cache store only a build step uses isn't locked while the launch runs: its lock is free to the program, and its file still names the build as the last holder once the launch has ended.",
   "launch": true,

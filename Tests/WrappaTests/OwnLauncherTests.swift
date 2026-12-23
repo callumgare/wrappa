@@ -26,7 +26,7 @@ import WrappaTestSupport
     let app = try await Self.build(run, roots: roots)
 
     // The stores, found by their names in the `.wap` file, and the locks of those that
-    // have one held for as long as Wine runs: docs/app-runtime.md § "Another executable".
+    // have one held for as long as Wine runs: docs/own-launcher.md § "WrappaRuntime".
     var locks: [StoreLock] = []
     defer { for lock in locks { lock.release() } }
     var folders: [String: URL] = [:]

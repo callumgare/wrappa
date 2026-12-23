@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - written twice, it's an error, as the top level is one stage",
-    "docs/check-ids.md § \"`from-twice`\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/check-ids.md § \"`from-twice`\""
   ],
   "about": "A second top-level FROM is from-twice, at the second.",
   "mac": {

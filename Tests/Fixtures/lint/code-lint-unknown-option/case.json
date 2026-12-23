@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"When it's linted\" - wrappa checks the use against the instruction's signature first: each option's name, the number of arguments, each value's kind",
-    "docs/extensions/protocol/actions.md § \"Signatures\" - wrappa checks every use against it before sending describe: each option's name",
-    "docs/cli/lint.md § \"What it checks\" - every instruction is a code instruction in scope, given options and arguments it takes"
+    "docs/extensions/protocol/actions.md § \"Signatures\" - wrappa checks every use against it before sending describe: each option's name"
   ],
   "about": "An option a code instruction's signature doesn't have is wrappa's own error, unknown-option at the use's line, found from the signature.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

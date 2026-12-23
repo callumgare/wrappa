@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli/lint.md § \"What it checks\"",
+    "docs/check-ids.md § \"`wrong-argument-count`\"",
     "docs/cli.md § \"Check ids\"",
     "docs/wrapp/instructions/store.md § \"STORE\"",
     "docs/wrapp/instructions/break.md § \"BREAK\"",

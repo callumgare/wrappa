@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"The actions\" - execute does a step's work, the same for every provider",
     "docs/extensions/executable-handlers.md § \"What it may reach\" - its sandbox is built from what it says: an fs-access path is checked before the step, and its sandbox allows nothing else; it never writes outside the app",
-    "docs/isolation.md § \"Executable handlers' sandbox\" - it may read and write the step's tree and its own temporary folder, read each path it said it needs, and do nothing else"
+    "docs/extensions/executable-handlers.md § \"What it may reach\" - it may read and write the step's tree and its own temporary folder, read each path it said it needs, and do nothing else"
   ],
   "about": "A runner's execute step that needs data/needed.txt reads it into the tree; data/secret.txt, which the build may read but the step didn't say it needs, is refused by its sandbox, as is a write beside the case.",
   "mac": {

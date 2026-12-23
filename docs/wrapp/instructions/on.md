@@ -187,7 +187,7 @@ END
   ([execution-model.md § "The run order"](../../execution-model.md#the-run-order)).
 - **It's planned like any step**, and the plan lists the end steps after
   the stages', in the order they'll run
-  ([building/planning.md](../../building/planning.md)).
+  ([formats/plan.md](../../formats/plan.md)).
 - **The end steps keep one layer**, of the finished tree, keyed on the
   target's last step's key and their own, so a build restored entirely
   from the cache runs none of them again

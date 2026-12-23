@@ -11,7 +11,7 @@ import WrappaTestSupport
 
 /// A download in progress holds its hash's lock, and writes its holder into the lock's
 /// file in a store's lock's form, so a build waiting for it can say who it waits for.
-/// @see docs/building/what-builds-keep.md § "The download cache" - the build holding that lock writes its holder into the lock's file, in the form a store's lock's holder takes: pid, kind "build", app, name and since
+/// @see docs/internals/building.md § "The download cache" - the build holding that lock writes its holder into the lock's file, in the form a store's lock's holder takes: pid, kind "build", app, name and since
 @Suite struct DownloadLockHolderTests {
   let root: URL
 

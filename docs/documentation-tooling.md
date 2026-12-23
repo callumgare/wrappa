@@ -181,7 +181,8 @@ the website. To keep it in one place:
   `docs/modules/*.md`, `docs/cli/*.md`, `docs/formats/*.md`,
   `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture.md`, `docs/app-runtime.md`, `docs/cli.md`,
-  `docs/check-ids.md`, `docs/swift-api.md`, `docs/language-support.md`,
+  `docs/check-ids.md`, `docs/swift-api.md`, `docs/own-launcher.md`,
+  `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/testing.md`, `docs/internals/*.md` and this file are published on the
   site; `docs/ideas.md` isn't.
@@ -226,7 +227,8 @@ the website. To keep it in one place:
     `docs/extensions/`, opening with the tutorial
     `docs/extensions/first-handler.md`, then the Reference pages.
   - **Library API Reference**, for apps that embed wrappa's Swift library:
-    `docs/swift-api.md` and the DocC reference.
+    `docs/swift-api.md`, a launcher of a caller's own (`docs/own-launcher.md`)
+    and the DocC reference.
   - **Architecture**, for people working on wrappa itself: the syntax
     (`docs/wrapp/syntax.md`), planning (`docs/building/planning.md`),
     the goals and principles and the architecture glossary, and under

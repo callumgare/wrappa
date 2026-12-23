@@ -1,7 +1,7 @@
 import Foundation
 
 /// Keeps App Nap off for as long as the launcher runs: a napped launcher behind the program
-/// couldn't see it end, or quit when asked (docs/app-runtime.md § "The Dock").
+/// couldn't see it end, or quit when asked (docs/internals/launcher.md § "Activation and the Dock").
 package protocol ActivityHolder: Sendable {
   /// Begins an activity that keeps the process from napping, and returns what ends it.
   func begin(_ options: ProcessInfo.ActivityOptions, reason: String) -> any NSObjectProtocol

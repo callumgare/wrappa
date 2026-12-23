@@ -142,7 +142,7 @@ package actor LaunchSession {
   /// Runs the launch to its end and says how it ended; the launcher then exits with its
   /// status.
   package func run() async -> LaunchOutcome {
-    // docs/app-runtime.md § "The Dock" - App Nap is kept off for as long as it runs.
+    // docs/internals/launcher.md § "Activation and the Dock" - App Nap is kept off for as long as it runs.
     let activity = settings.activities.begin(
       .launch, reason: "\(settings.app.name) is running its launch")
     defer { settings.activities.end(activity) }

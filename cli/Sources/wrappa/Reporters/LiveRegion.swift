@@ -1,7 +1,7 @@
 import Foundation
 
 /// The bottom of a terminal that `pretty` redraws: the rows of what's still running, beneath
-/// the rows already final (docs/cli/build.md § "The table's layout"). A pure value: given the rows
+/// the rows already final (docs/cli/build.md § "Progress"). A pure value: given the rows
 /// each frame, it says what bytes take the screen from the last frame to this one, so it's
 /// tested without a terminal.
 ///

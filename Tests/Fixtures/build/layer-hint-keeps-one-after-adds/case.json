@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/what-builds-keep.md § \"Layers\" - today, a layer is kept at the end of a LAYER-HINT block, whatever its steps are (ADDs alone included)"
+    "docs/building/what-builds-keep.md § \"Where a layer is kept\" - a layer is kept at the end of a LAYER-HINT block, whatever its steps are (ADDs alone included)"
   ],
   "about": "A LAYER-HINT of ADDs alone keeps a layer at its end, though an ADD keeps none, so changing the step after it restores both ADDs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

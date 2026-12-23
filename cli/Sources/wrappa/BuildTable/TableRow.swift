@@ -35,7 +35,7 @@ struct TableSpan: Equatable, Sendable {
   }
 }
 
-/// The table's colours, as SGR parameters (docs/cli/build.md § "Colour in the table").
+/// The table's colours, as SGR parameters.
 enum TableStyle {
   static let muted = "2"
   static let bold = "1"
@@ -58,7 +58,7 @@ enum TableStyle {
 }
 
 /// One row of `wrappa build`'s table: a status in its gutter and its content, or the header's
-/// or footer's rule (docs/cli/build.md § "The table's layout").
+/// or footer's rule (docs/cli/build.md § "Progress").
 struct TableRow: Equatable, Sendable {
   enum Status: Equatable, Sendable {
     case none
@@ -72,7 +72,7 @@ struct TableRow: Equatable, Sendable {
     case cancelled
   }
 
-  /// When its checksums are shortened (docs/cli/build.md § "Checksums in the table").
+  /// When its checksums are shortened.
   enum Shortening: Equatable, Sendable {
     /// Always: compact.
     case always
@@ -96,7 +96,7 @@ struct TableRow: Equatable, Sendable {
   static let gutter = 13
   static let statusWidth = 9
 
-  /// The spinner's frames: one a tenth of a second (docs/cli/build.md § "The status column").
+  /// The spinner's frames: one a tenth of a second.
   static let spinner = Array("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")
   static let asciiSpinner = Array("|/-\\")
 
@@ -129,7 +129,7 @@ struct TableDrawing: Equatable, Sendable {
     self.ascii = ascii
   }
 
-  /// ASCII's stand-ins for wrappa's glyphs (docs/cli/build.md § "ASCII").
+  /// ASCII's stand-ins for wrappa's glyphs.
   static let asciiGlyphs: [Character: String] = [
     "│": "|", "╰": "-", "─": "-", "└": "^", "├": "+", "┬": "+", "┴": "+", "›": ">",
     "…": "...", "×": "x",
@@ -259,7 +259,7 @@ extension TableRow {
     return drawing.colour && !style.isEmpty ? "\u{1B}[\(style)m\(shown)\u{1B}[0m" : shown
   }
 
-  /// The status column: nine columns wide, right-aligned (docs/cli/build.md § "The status column").
+  /// The status column: nine columns wide, right-aligned.
   private func statusText(_ drawing: TableDrawing, now: Date) -> String {
     let text: String
     let style: String

@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - a stage that builds on or adds from itself, directly or through others, is an error",
-    "docs/wrapp/paths.md § \"`stage://`\" - one that names itself, directly or through others, is an error",
-    "docs/cli/lint.md § \"What it checks\" - no stage builds on or copies from itself"
+    "docs/wrapp/paths.md § \"`stage://`\" - one that names itself, directly or through others, is an error"
   ],
   "about": "A stage built FROM itself, or adding from itself with stage://, is an error, though the default build needs neither.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -421,8 +421,11 @@ fails, as an `ADD` of it would.
 Without saying so, it can always:
 
 - **read and write** its tree and its temporary folder;
-- **read** its own implementation, its shebang's interpreter with that
-  interpreter's installation and libraries, and the Mac's system files;
+- **read** its own implementation and the Mac's system files. Its
+  implementation is its file (a bundle, all of it), the libraries it loads, and
+  its shebang's interpreter with that interpreter's installation and
+  libraries. The folder it's in isn't: a file beside it, even one the build
+  may read, is out of its reach unless it says it needs it;
 - **start** macOS's own programs, its own interpreter's, and those its
   `fs-access` allows, which run in its sandbox with it. Its `PATH` is a `RUN`'s
   ([isolation.md § "The search path"](../isolation.md#the-search-path)).
@@ -431,6 +434,37 @@ In a build, it never writes outside the app, except to the stores it mounts
 and those its `stores` need lets it write. A request it makes itself is
 cached on the step's key, as a `RUN`'s download is. A download it has wrappa
 make is kept in the download cache when it's pinned.
+
+- **Its needs are checked when the build is planned, and again as its step is
+  given them.** An unpacker's steps that a `describe` answers as the build
+  runs are checked then. `wrappa plan` shows them, so everything a step
+  reaches outside the tree is written down before the build runs.
+- **A `bind` mount's source is copied into its tree** by wrappa before it
+  starts, so it reads the copy. The source itself is out of its reach unless
+  it says it needs it too.
+- **Each instruction it calls is run by wrappa**, under that instruction's own
+  rules, not in its sandbox.
+- **While it's linted or planned**, and while it answers whether an archive or
+  a path is its own, it's in the planning sandbox, with no network
+  ([protocol/needs.md § "The planning sandbox"](protocol/needs.md#the-planning-sandbox)).
+
+**A [command runner](extension-points.md#register-command-runner)'s work** for a
+`RUN` or `START` runs in the same sandbox, from its own needs alone. The
+`RUN`'s `--uses`, `--network` and `--mount` aren't added to it, though its
+mounts are in place while it runs. Whatever it starts is contained as a `RUN`'s
+programs are
+([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
+except programs it hands to a started process (`belongs-to`). A process it
+names in `started` or `belongs-to` must be one its own work started
+([protocol/needs.md § "`started`: the process's program"](protocol/needs.md#started-the-processs-program)).
+Its `stop` runs in the sandbox of the work that started the process
+([protocol/actions.md § "Stopping a started process"](protocol/actions.md#stopping-a-started-process)).
+
+**A [core module](../modules/overview.md#core-modules)'s handlers run inside
+wrappa**, held by its code to the needs they declare, and in a build the programs they
+start run in the step's sandbox, as in a launch they run in none. A few things only a core module may have done outside the
+sandbox: attaching and making disk images, and shutting down its own Wine processes.
+A third party's handler can't, as no need gives them.
 
 ## Where it can be used
 

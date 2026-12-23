@@ -20,7 +20,7 @@ package struct SandboxProfile: Sendable, Hashable {
   /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
   package var containerRules = ""
   /// Rules only a core module's work is given for a program it starts, ending the profile
-  /// (docs/isolation.md § "Executable handlers' sandbox").
+  /// (docs/internals/sandbox-and-processes.md § "Core modules").
   package var extraRules = ""
 
   package init(readWrite: [URL], readOnly: [URL] = [], network: Bool = false, exact: [URL] = []) {

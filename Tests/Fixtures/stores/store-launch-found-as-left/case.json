@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"At launch\" - the launcher checks the declaration of each store the launch reads that does exist",
-    "docs/app-runtime.md § \"Stores and locks\" - a store's recorded declaration is checked at every launch"
+    "docs/wrapp/stores.md § \"At launch\" - the launcher checks the declaration of each store the launch reads that does exist"
   ],
   "about": "A kept store an earlier launch left, its store.json recording the same declaration, is used as it is: the program finds what was in it, and its contents and store.json are left unchanged.",
   "launch": true,

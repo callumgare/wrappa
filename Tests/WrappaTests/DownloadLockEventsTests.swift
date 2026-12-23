@@ -8,7 +8,7 @@ import WrappaTestSupport
 /// A build waiting for another build's download of the same file reports the wait, naming
 /// the lock by its checksum and its holder as the lock's file records it.
 /// @see docs/formats/events.md § "Locks" - a lock is the lock's kind, store or download, and its key; a download's key is its checksum
-/// @see docs/building/what-builds-keep.md § "The download cache" - the build holding that lock writes its holder into the lock's file, so a build waiting for it can say who it's waiting for
+/// @see docs/building/what-builds-keep.md § "The download cache" - a second build that needs a file another is downloading waits for it, and says which build it's waiting for
 @Suite struct DownloadLockEventsTests {
   static let body = "drift\n"
   static let sha256 = "deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3"

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/paths.md § \"`store://`\" - store://<store>/<path> is a file or folder in a store's folder; ADD reads one",
-    "docs/isolation.md § \"Stores\" - a build reads a store by its path only as a mount could: ADD store://defaults/drift.ini reads a cache or session store"
+    "docs/wrapp/stores.md § \"What a build may reach\" - a build reaches a cache or session store in three ways, one a step reading its store:// path"
   ],
   "about": "ADD reads a file from a cache store by its store:// path, from the store's contents/.",
   "mac": {"arch": "arm64", "macos": "15.4"},

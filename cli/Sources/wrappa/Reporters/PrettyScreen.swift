@@ -36,7 +36,7 @@ struct PrettyScreen: Sendable {
   }
 
   /// The terminal's new size: the live rows are drawn at it from the next frame, and the
-  /// finished rows left as they were (docs/cli/build.md § "The table's layout").
+  /// finished rows left as they were.
   mutating func resize(width: Int, height: Int) {
     drawing.width = Self.rowWidth(width)
     self.width = max(width, 1)

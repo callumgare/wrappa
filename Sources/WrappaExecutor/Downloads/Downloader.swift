@@ -30,7 +30,7 @@ package struct Downloader: Sendable {
   /// (docs/extensions/extension-points.md § "Downloading").
   package var handlers: [String: @Sendable (URL) async throws -> Void] = [:]
   /// Who holds a download's lock while this downloads it, written in the lock's file.
-  /// docs/building/what-builds-keep.md § "The download cache"
+  /// docs/internals/building.md § "The download cache"
   package var holder: LockHolder?
   /// A download's lock another holds, waited for: its checksum and holder, as its file
   /// records it.

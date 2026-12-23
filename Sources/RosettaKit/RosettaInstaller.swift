@@ -143,7 +143,7 @@ public struct RosettaInstaller: Sendable {
   /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE"), without
   /// waiting for it, so it may return before the person answers macOS's offer: an error
   /// is thrown as ``RosettaError/declined(_:)``, though whether declining gives one isn't
-  /// known yet (docs/modules/rosetta.md § "Not decided yet").
+  /// known yet.
   public static func openThroughLaunchServices(_ app: URL) throws {
     var spec = LSLaunchURLSpec(
       appURL: Unmanaged.passUnretained(app as CFURL), itemURLs: nil, passThruParams: nil,

@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/stage.md § \"STAGE\" - a file with stages whose top level has no step and no FROM can't be built without a --target",
-    "docs/cli/lint.md § \"What it checks\" - the target (the top level, without --target) has something to build"
+    "docs/wrapp/instructions/stage.md § \"STAGE\" - a file with stages whose top level has no step and no FROM can't be built without a --target"
   ],
   "about": "A file with stages whose top level has no steps, built without a target, fails rather than building its last stage as Docker would.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"A state's or constant's kind\"",
-    "docs/wrapp/instructions/state.md § \"STATE\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/instructions/state.md § \"STATE\""
   ],
   "about": "A declared kind admits null only when the declaration's value is null.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

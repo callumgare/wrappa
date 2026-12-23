@@ -87,7 +87,7 @@ struct SessionApp {
 }
 
 @Suite struct LaunchSessionTests {
-  /// @see docs/app-runtime.md § "The Dock" - it keeps App Nap off for as long as it runs
+  /// @see docs/internals/launcher.md § "Activation and the Dock" - it keeps App Nap off for as long as it runs
   @Test func appNapIsKeptOffForTheWholeLaunch() async throws {
     let app = try SessionApp(launchJSON: nil)
     defer { app.remove() }

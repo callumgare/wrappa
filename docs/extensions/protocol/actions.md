@@ -669,8 +669,9 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
 - **It's sent to a process of its own**, as any request may be
   ([Processes](messages.md#processes)): it must stop the process from its `input` and
   `pid` alone. At build, it runs in the sandbox of the `execute` that started
-  the process, which also lets it signal that process
-  ([isolation.md § "Executable handlers' sandbox"](../../isolation.md#executable-handlers-sandbox)).
+  the process, with one more allowance: it may signal processes outside that
+  sandbox, as the process it stops is in another. What the `stop` itself starts
+  is contained as a step's programs are, and ended once it has answered.
 - **Its output is the `START`'s**, as the process's is.
 
 ## Mount types

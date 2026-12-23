@@ -92,8 +92,8 @@ Close the other copy of the app, or let the build finish, then open it again.
 ## "Bad CPU type in executable", or the app needs Rosetta
 
 An x86_64 program can't start on Apple silicon without Rosetta. Started from
-a native app, it fails with "Bad CPU type in executable", and macOS doesn't
-offer Rosetta.
+a native app, it fails with "Bad CPU type in executable", and macOS
+[doesn't offer Rosetta](../../modules/rosetta.md#why-a-module-and-not-an-x86_64-app).
 
 `ROSETTA::REQUIRE`, from the rosetta module, fixes this. Write it in the
 build and in the `LAUNCH` block, before the program runs. At launch it asks

@@ -130,8 +130,8 @@ export default defineConfig({
                     'wrapp/processes-and-mounts',
                   ],
                 },
-                { label: 'Building', items: ['execution-model', 'building/what-builds-keep'] },
-                { label: 'Apps', items: ['app-runtime', 'isolation'] },
+                { label: 'Building', items: ['execution-model', 'building/what-builds-keep', 'isolation'] },
+                { label: 'Apps', items: ['app-runtime'] },
                 {
                   label: 'Modules',
                   items: [
@@ -188,6 +188,7 @@ export default defineConfig({
               icon: 'seti:swift',
               items: [
                 'swift-api',
+                'own-launcher',
                 // DocC's own site, under /api/: not a Starlight page.
                 { label: 'Swift API reference', link: '/api/documentation/' },
               ],

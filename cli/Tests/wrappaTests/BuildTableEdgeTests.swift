@@ -32,7 +32,7 @@ import WrappaExtensionKit
 
   // MARK: Waits
 
-  /// @see docs/cli/build.md § "Waits and downloads" - an app holds it: by its `name`, or its `app` id with none, then its pid
+  /// An app holds it: by its `name`, or its `app` id with none, then its pid.
   @Test func anAppHoldingALockIsNamedByItsNameOrElseItsID() {
     let named = Self.waiting(holder: [
       "pid": 3870, "kind": "app", "app": "com.example.sky", "name": "Beneath a Steel Sky",
@@ -49,7 +49,7 @@ import WrappaExtensionKit
     )
   }
 
-  /// @see docs/cli/build.md § "Waits and downloads" - a wait given up says why in the cap
+  /// A wait given up says why in the cap.
   @Test func aWaitThatTimedOutSaysWhyInTheCap() {
     var stream = Self.waiting(holder: [
       "pid": 3870, "kind": "app", "app": "com.example.sky", "name": "Sky", "since": "x",
@@ -67,7 +67,7 @@ import WrappaExtensionKit
 
   // MARK: Started processes
 
-  /// @see docs/cli/build.md § "A started process's output" - `failed`, `(Ended by SIGKILL)` when a signal not wrappa's ended it
+  /// @see docs/cli/build.md § "Progress" - `failed`, `(Ended by SIGKILL)` when a signal not wrappa's ended it
   @Test func aProcessASignalEndedSaysWhichAndKeepsItsLines() {
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
@@ -119,7 +119,7 @@ import WrappaExtensionKit
 
   // MARK: Output
 
-  /// @see docs/cli/build.md § "A step's output" - lines the builder dropped are one line where they would have been
+  /// @see docs/cli/build.md § "Progress" - lines the builder dropped are one line where they would have been
   @Test func droppedLinesAreOneLineInTheirPlace() {
     var stream = BuildTableOutputTests.running(lines: 1)
     stream.event("output-dropped", after: 0.1, ["run": 1, "count": 3184])
@@ -133,7 +133,7 @@ import WrappaExtensionKit
 
   // MARK: Why a step ran
 
-  /// @see docs/cli/build.md § "Why a step ran"
+  /// @see docs/building/what-builds-keep.md § "Why a step ran"
   @Test func aFolderBuiltFromAndAStepThatAlwaysRunsSaySo() {
     let table = BuildTable(
       options: .init(reporter: .plain, detail: .full, home: "/Users/you"))
@@ -173,7 +173,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "Notes in debug" - `(Nothing to restore: no earlier build)` when the cache is on
+  /// `(Nothing to restore: no earlier build)` when the cache is on.
   @Test func nothingToRestoreIsSaidOnlyWithTheCacheOn() {
     let on = Self.firstStep(cache: "all").drawn(.plain, .debug).map(TableStream.content)
     #expect(TableStream.hasRun(on, ["  RUN make", "      (Nothing to restore: no earlier build)"]))
@@ -183,7 +183,7 @@ import WrappaExtensionKit
 
   // MARK: Layers
 
-  /// @see docs/cli/build.md § "Layers in the table" - a layer kept once a process has ended hangs from the statement that ended it
+  /// A layer kept once a process has ended hangs from the statement that ended it.
   @Test func aDeferredKeepHangsFromTheStopRow() {
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
@@ -213,7 +213,7 @@ import WrappaExtensionKit
 
   // MARK: Downloads
 
-  /// @see docs/cli/build.md § "Waits and downloads" - while a step downloads, its progress hangs from it
+  /// @see docs/cli/build.md § "Progress" - how much of a download has arrived
   @Test func eachDownloadOfAStepHasItsOwnProgress() {
     var stream = TableStream()
     stream.statement(1, "ADD", ["ADD https://x/a.zip https://x/b.zip Resources/"])
@@ -251,7 +251,7 @@ import WrappaExtensionKit
 
   /// A step that arms a signal runs the signal's `PARAM`s inside it, and is still a step: its
   /// status, spinner and output (the M3a review's item 1)
-  /// @see docs/cli/build.md § "A step's output" - while a step runs, the last 6 lines it wrote are shown
+  /// @see docs/cli/build.md § "Progress" - what a step writes is shown under it while it runs, its last few lines
   @Test func aStepThatArmsASignalKeepsItsLiveRow() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN --monitor-process=copying ./install.sh"])
@@ -276,7 +276,7 @@ import WrappaExtensionKit
     #expect(!TableStream.status(live[0]).isEmpty)
   }
 
-  /// @see docs/cli/build.md § "A step's output" - escape sequences are removed
+  /// @see docs/cli/build.md § "Progress" - escape sequences are removed
   @Test func aCharacterSetEscapeIsRemovedWhole() {
     // `tput sgr0`'s `ESC ( B`, an intermediate then a final byte, before a CSI.
     #expect(TableText.cleaned("\u{1B}(B\u{1B}[mdone") == "done")
@@ -344,7 +344,7 @@ import WrappaExtensionKit
     #expect(drawn.filter { $0.contains("Exited with status 2") }.count == 1, "\(drawn)")
   }
 
-  /// @see docs/cli/build.md § "The header and the footer" - the file's name
+  /// @see docs/cli/build.md § "Progress" - the first rows name the file
   @Test func theHeaderNamesTheFileGivenInFull() {
     var stream = TableStream()
     stream.target = nil

@@ -1,8 +1,7 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"A state's or constant's kind\"",
-    "docs/wrapp/instructions/set.md § \"SET\"",
-    "docs/cli/lint.md § \"What it checks\""
+    "docs/wrapp/instructions/set.md § \"SET\""
   ],
   "about": "A state takes its value's kind: a SET of text to a number state, or of an object with other fields, is an error; one with exactly its fields isn't.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

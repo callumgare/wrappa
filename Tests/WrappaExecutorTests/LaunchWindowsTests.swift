@@ -31,7 +31,7 @@ final class MembershipAsked: @unchecked Sendable {
 
 /// The launch's windows are its processes' ordinary windows, read from the window list.
 ///
-/// @see docs/app-runtime.md § "The Dock" - a window counts once it's an ordinary window
+/// @see docs/internals/launcher.md § "The window list" - a window counts once it's an ordinary window
 /// owned by one of the launch's processes: its own, or that of a process it started
 @Suite struct LaunchWindowsTests {
   /// Every process started at its pid's time, so later pids are newer.
@@ -47,7 +47,7 @@ final class MembershipAsked: @unchecked Sendable {
     #expect(windows.owners(isMember: asked.isMember) == [700])
   }
 
-  /// @see docs/app-runtime.md § "Launching" - exactly: a window counts once it's at least 2 points wide and 2 high, and not wholly transparent
+  /// @see docs/internals/launcher.md § "The window list" - a window counts once it's at least 2 points wide and 2 high, and not wholly transparent
   @Test func aHiddenOrTinyWindowDoesntCount() {
     let asked = MembershipAsked(members: [700, 701, 702, 703])
     var windows = LaunchWindows(

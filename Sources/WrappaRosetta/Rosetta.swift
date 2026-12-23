@@ -6,7 +6,7 @@ import WrappaRosettaHandlers
 public enum Rosetta: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "rosetta", fileText: fileText, revision: "b9d33471c7af9b0e",
+    name: "rosetta", fileText: fileText, revision: "d8f4b95caa80af11",
     handlers: RosettaHandlers.handlers,
     uses: [])
 

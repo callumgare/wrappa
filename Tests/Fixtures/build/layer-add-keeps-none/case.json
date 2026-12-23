@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/add.md § \"ADD\" - no layer is kept after it",
-    "docs/building/what-builds-keep.md § \"Layers\" - today, a layer is kept after a RUN or an execute step",
+    "docs/building/what-builds-keep.md § \"Where a layer is kept\" - a layer is kept after a RUN or an execute step",
     "docs/building/what-builds-keep.md § \"Layers\" - every step has a key: its text as planned"
   ],
   "about": "With the second ADD's text changed (the .wap file is left out of the allowed path's hash, so the RUN's key holds), the build restores the layer after the RUN and runs both ADDs again, as no layer was kept after the first.",

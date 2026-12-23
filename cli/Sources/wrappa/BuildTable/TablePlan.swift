@@ -150,7 +150,7 @@ struct TablePlan {
   }
 
   /// Whether a statement is a block, whose body is shown under it: one with bodies, a custom
-  /// or code instruction's use, or a `USE` (docs/cli/build.md § "Blocks in the table").
+  /// or code instruction's use, or a `USE`.
   func isBlock(_ statement: Statement) -> Bool {
     statement.bodies != nil || statement.registeredBy != nil || statement.keyword == "USE"
   }

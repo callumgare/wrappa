@@ -3,7 +3,7 @@ import WrappaSyntax
 
 /// What a whole `.wap` file declares and reads, every stage and branch, whatever the target:
 /// for the checks that hold of the file rather than of a plan
-/// (docs/cli/lint.md § "What it checks" - in any branch).
+/// (docs/cli/lint.md § "What it checks" - every stage and branch).
 struct FileValues {
   /// A declaration of a value: `INPUT`, `CONST` or `STATE`.
   struct Declaration {

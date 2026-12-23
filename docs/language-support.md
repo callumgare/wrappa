@@ -185,5 +185,5 @@ colours each statement in its table by its parts, as this page says, and
 dims one that's muted. What wrappa adds around them has colours of its own:
 the values beneath a statement's `${…}`, its labels and notes in italic faint
 cyan, warnings in italic yellow, and a failure in red
-([cli/build.md § "Colour in the table"](cli/build.md#colour-in-the-table)). Nothing is
+([cli/build.md § "Reporters"](cli/build.md#reporters)). Nothing is
 coloured when `NO_COLOR` is set (not empty) or `TERM` is `dumb`.

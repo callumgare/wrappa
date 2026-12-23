@@ -7,7 +7,7 @@ import WrappaExtensionKit
 /// requests go to the responder as a program's would. The programs its work runs are
 /// started as a program's would be, in its sandbox (the step's, at build) or unsandboxed
 /// (at launch), their output its own, and its code is held to its step's needs by its
-/// context (docs/isolation.md § "Executable handlers' sandbox").
+/// context (docs/internals/sandbox-and-processes.md § "Core modules").
 ///
 /// Ended, what its work is doing is cancelled and waited for, and what it started is
 /// ended, but what's spared: a started process's program.
@@ -158,7 +158,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     for task in tasks { task.cancel() }
     // Work that ignores its cancellation can't be stopped in-process: it's given the
     // time a program is given to end, then left.
-    // docs/isolation.md § "Executable handlers' sandbox" - they can't be ended as a process can
+    // docs/internals/sandbox-and-processes.md § "Core modules" - they can't be ended as a process can
     let stopped: Void? = await RunnerProcess.within(Self.workGrace) {
       for task in tasks { _ = await task.value }
     }

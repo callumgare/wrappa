@@ -219,7 +219,8 @@ checked-in file is what wrappa's release checks anyway.
   `Modules/rosetta/Install Rosetta.app`. `Scripts/rebuild-rosetta-helper` builds
   it from `Modules/rosetta/helper/` with Xcode's tools and checks it in. It
   records the hash of what it was built from in `helper/built-from`, which a
-  test checks ([modules/rosetta.md § "The helper"](../modules/rosetta.md#the-helper)).
+  test checks. Its program isn't a slice of a system one such as `/usr/bin/true`, as
+  that's Apple's to distribute ([modules/rosetta.md § "The helper"](../modules/rosetta.md#the-helper)).
 - **The script checks each `REGISTER` path** in a module's `.wap` file is
   `./Handlers/` and its target is there. It can't run the parser, so
   linting the `.wap` file is a test's job.

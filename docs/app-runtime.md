@@ -22,14 +22,13 @@ as a Mac app does:
 ```text
 ~/Library/Application Support/<bundle id>/
   stores/<key>/      the app's kept stores: the program's saves, and the settings it keeps beside them
-  locks/<key>        the lock files of the locks it shares by app (internals/building.md § "A store's lock file")
-  app-settings/    wrappa's own settings for the app
+  locks/<key>        its stores' locks shared by app
+  app-settings/      wrappa's own settings for the app
 ```
 
 - **These are the app's own [stores](glossary.md#store)**, which its launch reads by their paths
   ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)).
-  Its cache stores are in `~/Library/Caches/<bundle id>/stores/`, and the
-  stores it shares with other apps by key are in wrappa's own folders
+  Its cache stores, and the stores it shares with other apps, are elsewhere
   ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
 - **The app's bundle is never written to** by its launch: a program that
   writes its files beside itself, or to the folder it starts in, is started
@@ -38,8 +37,8 @@ as a Mac app does:
 - **`app-settings/` is made by the launcher at every launch**, empty if
   it isn't there, so an app whose launch reads no store still has it.
   Nothing goes in it yet. An app with
-  [`APP --executable`](#another-executable) has no launcher, and its
-  program owns its folders.
+  `APP --executable` has no launcher, and its program owns its folders
+  ([A launcher of your own](own-launcher.md)).
 
 ## Launching
 
@@ -54,7 +53,8 @@ the app or an absolute path on this Mac, it:
    showing meanwhile ([The Dock](#the-dock)).
 2. **Starts the program**: the file at its place under the app's `Contents/`,
    or at its absolute path, which the launcher first checks is on this Mac
-   and can be run, failing the launch naming it if it isn't, with the launch's [arguments](glossary.md#argument). It starts in the
+   and can be run, failing the launch naming it if it isn't, with the launch's [arguments](glossary.md#argument). It runs as the
+   person, unsandboxed ([isolation.md § "At launch"](isolation.md#at-launch)). It starts in the
    app's `Contents/`, as a `LAUNCH` block's `RUN` does, so a relative path
    means the app wherever a launch is written, and with the launcher's own
    environment, plus `WRAPPA_LAUNCH` ([The launch's processes](#the-launchs-processes)).
@@ -62,19 +62,18 @@ the app or an absolute path on this Mac, it:
    starts in is started by a `LAUNCH` block from a store's folder instead.
    Its output goes to the launch's log ([Logs](#logs)). A program that isn't there, or can't
    be run, fails the launch.
-3. **The program is the game's own [process](glossary.md#process).** The core shows no save warning.
-4. **A launch that fails** (its program exiting non-zero or ended by a
+3. **A launch that fails** (its program exiting non-zero or ended by a
    signal it wasn't sent by a quit, or the launcher failing before it, as
    below) gets the [error window](glossary.md#error-window), rather than
    the app vanishing ([The error window](#the-error-window)). One the
    person quit shows nothing, as they asked for it to go
    ([Quitting](#quitting)).
-5. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
+4. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
    in front, or a SIGTERM, SIGINT or SIGHUP to
    the launcher) ends the program ([Quitting](#quitting)). That is a quit,
    not a failure, whatever signal the program got. Once the program is in
    front, ⌘Q is the program's own, and quitting it is the program ending.
-6. **When the program has ended**, and everything it started with it
+5. **When the program has ended**, and everything it started with it
    ([The launch's processes](#the-launchs-processes)), the launcher exits,
    with the program's exit status (0 after a quit,
    [When a launch ends](#when-a-launch-ends)).
@@ -110,6 +109,9 @@ what it waits on can no longer arrive.
 
 ### Before the first step
 
+**While a launch waits for a lock, nothing on screen says so.** Its log names
+who holds the lock, and Quit in the Dock menu ends the wait.
+
 Before it starts the program, or a block's first step, the launcher:
 
 - **Reads the launch**, failing it if `launch.json` can't be read, is of a
@@ -124,15 +126,10 @@ Before it starts the program, or a block's first step, the launcher:
   ([The person's files](#the-persons-files)).
 - **Makes or checks each store the launch reads, and takes their locks**,
   all of them, before anything starts
-  ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)):
-  each `launch.json` marks `launch: true`, whatever the launch's form, one
-  program included, though a one-program `LAUNCH` the planner plans never
-  reads one. A store declared otherwise than it was made fails the launch,
-  naming the store's key and both declarations (how it was declared when it
-  was made, and what the launch declares).
-  A lock another holds is waited for without end, the log naming the
-  holder; nothing on screen says what it's waiting for, and Quit in the
-  Dock menu ends the wait.
+  ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)). A store
+  declared otherwise than it was made fails the launch, naming the store's key
+  and both declarations. A lock another holds is waited for without end, the
+  log naming the holder.
 - **Puts back what a crashed launch set aside** in those stores: what a
   mount type's `set-aside` moved, recorded in the store's `set-asides/`,
   whose launch isn't still running
@@ -246,16 +243,12 @@ The launcher stays in the Dock beside the program, from the moment the app
 is opened, with Quit in its Dock menu. Clicked there, or chosen in ⌘-Tab,
 it brings forward the newest process of the launch with a window on
 screen; with none, the error window, if one is showing; otherwise nothing.
-Exactly: a window counts once it's an ordinary window (not a menu, a panel
-or the Dock's) on screen, owned by one of the launch's processes, at least
-2 points wide and 2 high, and not wholly transparent. So a program's
-hidden or 1×1 window (Wine's own) never counts. The launch's processes are
+Only a window the person can see counts, so a program's hidden or 1×1
+window (Wine's own) never does. The launch's processes are
 those it starts and those they start in turn, however far down: Wine's windows are a
 grandchild's, which may have left its session. A program that has a Dock
 icon of its own (Wine's does) shows it as well: the launcher can't hide
-another program's. It keeps App Nap off for as long as it runs, as a
-napped launcher behind the program couldn't see the program end or quit
-when asked.
+another program's.
 
 ### Logs
 
@@ -275,70 +268,6 @@ Every launch keeps its log in
   output and error, as they write it.
 - **The newest 10 are kept**, this one included: older ones are removed as
   a launch starts.
-
-## Another executable
-
-An app built with [`APP --executable`](wrapp/instructions/app.md) has
-that program as its executable, and no launcher: it runs when the app is
-opened, and the app is whatever it does. wrappa records no launch for it,
-but does record its stores, in the app's `launch.json`, whose `launch` is
-then `null` ([building/planning.md](building/planning.md)): those the
-build uses, and those the `.wap` file names with `APP --store`.
-
-```wrapp
-APP --executable=MacOS/my-launcher \
-    --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
-```
-
-What the launcher would have done that touches what wrappa's builds share
-is the program's to do, through the package's `WrappaRuntime` product, which
-does it as the builder does
-([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)):
-
-- **A store is found by its key, retention, sharing and lock**, which
-  the program can give itself, or look up by the store's name in the
-  `.wap` file (`platform::sign-in`) in what the app records. The record holds
-  each store's [store key](glossary.md#store-key) as the build worked it
-  out, so a program needn't repeat a key the `.wap` file made from an input
-  or a module's param.
-- **Only a recorded store is found by its name.** One the build doesn't
-  use is recorded only if `APP --store` names it, so the `.wap` file says
-  which of its stores the program reaches. A session store can't be named,
-  as nothing makes or removes a session for the program
-  ([APP](wrapp/instructions/app.md)).
-- **A store's folder** is where
-  [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)
-  says, from the app's id and the store's key. `WrappaRuntime` makes it if it's
-  missing.
-- **A store's lock** is held for as long as the program uses the store
-  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)),
-  so a build and the app never use one at once. The program takes it through
-  `WrappaRuntime`, never by the lock's file: one that locks another way can
-  corrupt a store a build is using.
-- **A store's recorded declaration** is checked as `WrappaRuntime` opens the
-  store, and a store declared otherwise is refused, as the launcher would.
-
-Everything else (its windows, its log, starting a program, a save warning,
-cleaning up) is its own. An app that embeds wrappa uses this for what
-wrappa's launch can't do yet.
-
-## Stores and locks
-
-- **A store's recorded declaration is checked at every launch.** One declared
-  otherwise than it was made is refused, naming both.
-- **A store's lock is held by its user for as long as it uses it**, by a build
-  for each step and by an app while its launch runs. Another build or app
-  waits for it ([wrapp/stores.md](wrapp/stores.md)).
-- **An app makes, checks and locks only the stores its launch reads**, so
-  a cache store only its build uses never holds up rebuilding the app while
-  it runs ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)).
-
-## Isolation
-
-A program the core starts runs as the person, unsandboxed, starting in the
-app's `Contents/`, as does each step of a `LAUNCH` block: in wrappa's first
-version, a launch isn't sandboxed, by decision
-([isolation.md § "At launch"](isolation.md#at-launch)).
 
 ## Licence
 

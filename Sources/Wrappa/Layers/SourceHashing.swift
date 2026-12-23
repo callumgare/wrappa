@@ -226,9 +226,10 @@ package struct SourceHashing: Sendable {
     return "modes:" + hasher.finalize().map { String(format: "%02x", $0) }.joined()
   }
 
-  /// A fingerprint, quick to read, that changes when the contents do: for a file, its
-  /// size, mode and modification time; for a folder, each entry beneath it, at every
-  /// depth, by its path, kind, size, mode and modification time, and each link's target.
+  /// A fingerprint, quick to read, that stands for the contents: for a file, its size, mode
+  /// and modification time; for a folder, each entry beneath it, at every depth: a file by
+  /// its path, size, mode and modification time, a folder by its path and mode, a link by
+  /// its path and target.
   /// A path that isn't there has one too, saying so. Returned as a hash, in hex.
   package func fingerprint(_ url: URL) throws -> String {
     var hasher = SHA256()

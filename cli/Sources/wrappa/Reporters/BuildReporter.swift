@@ -55,9 +55,9 @@ struct ReporterSettings: Sendable {
   /// `pretty`, `plain`, `json` or `none`: never `auto`, resolved already.
   var reporter: Reporter
   var detail: BuildTable.Detail
-  /// Whether `pretty` colours (docs/cli/build.md § "Colour in the table").
+  /// Whether `pretty` colours (docs/cli/build.md § "Reporters").
   var colour: Bool
-  /// Whether the table is drawn in ASCII (docs/cli/build.md § "ASCII").
+  /// Whether the table is drawn in ASCII (docs/cli/build.md § "Reporters").
   var ascii: Bool
   var home: String?
   /// The folder the `.wap` file is found from, for links to it.
@@ -100,7 +100,7 @@ struct ReporterSettings: Sendable {
     }
   }
 
-  /// Whether the locale's character set is UTF-8 (docs/cli/build.md § "ASCII"): the locale named
+  /// Whether the locale's character set is UTF-8 (docs/cli/build.md § "Reporters"): the locale named
   /// as the C library names it, `LC_ALL`, then `LC_CTYPE`, then `LANG`, the first set (none
   /// is `C`, which is ASCII), and its character set as the C library reads it.
   static func localeIsUTF8(_ environment: [String: String]) -> Bool {
@@ -176,7 +176,7 @@ final class LinesReporter: BuildReporter {
 }
 
 /// `--reporter plain`: the table's rows, each written once as it becomes final, never
-/// redrawn, never cut to a width, never coloured (docs/cli/build.md § "The table as a log").
+/// redrawn, never cut to a width, never coloured (docs/cli/build.md § "Reporters").
 final class PlainReporter: BuildReporter {
   private struct State {
     var table: BuildTable

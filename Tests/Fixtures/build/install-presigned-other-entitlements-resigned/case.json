@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli/build.md § \"Signing\" - a file in the tree that's already signed is signed again, unless signed ad hoc with exactly the entitlements it would be given",
+    "docs/internals/building.md § \"Signing the app\" - a file in the tree that's already signed is signed again, unless signed ad hoc with exactly the entitlements it would be given",
     "docs/cli/build.md § \"Signing\" - with the entitlements the .wap file's APPs add up to, and none it doesn't name"
   ],
   "about": "A program signed ad hoc with an entitlement the app isn't given is signed again, without it.",

@@ -108,7 +108,7 @@ APP --executable=MacOS/my-launcher \
     what Wine needs and a stage built from it adds its own. None is ever
     taken away.
   - **The plan lists the whole set**
-    ([building/planning.md](../../building/planning.md)), so what the app is
+    ([formats/plan.md](../../formats/plan.md)), so what the app is
     allowed is seen before it's built.
 - **`--executable=<path>`** makes a program in the app the app's executable
   (`CFBundleExecutable`) in place of wrappa's
@@ -116,7 +116,7 @@ APP --executable=MacOS/my-launcher \
   all. It's for a [caller](../../glossary.md#caller)'s own launcher that runs the app itself
   (`APP --executable=MacOS/my-launcher`), until wrappa's launch
   can do what it does
-  ([app-runtime.md § "Another executable"](../../app-runtime.md#another-executable)).
+  ([own-launcher.md § "A launcher of your own"](../../own-launcher.md)).
   - **It's a path in the app's `MacOS/`**, as macOS looks for a bundle's
     executable only there, once `.` and `..` are taken out
     (`MacOS/../Resources/x` isn't), and must be an executable file once the
@@ -133,7 +133,7 @@ APP --executable=MacOS/my-launcher \
     counts, so an update never keeps an old launcher by accident.
 - **`--store=<store>`**, as many as needed, names a
   [store](../../glossary.md#store) the app's program can find by its name
-  ([app-runtime.md § "Another executable"](../../app-runtime.md#another-executable)).
+  ([own-launcher.md § "A launcher of your own"](../../own-launcher.md)).
   It takes a store, so it's a [handle](../../glossary.md#handle) written bare.
   - **Only with `--executable`**, on the same `APP`: without it, `lint`
     fails. wrappa's launcher finds the stores its `LAUNCH` uses already.

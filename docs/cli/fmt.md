@@ -74,7 +74,3 @@ fails on one that isn't:
   after a statement kept the distance from it it had. A comment line is
   indented as the lines of the body it's in are, and the comment lines
   leading into a `STAGE` (with no blank line between) move with it.
-
-It reads a file into a syntax tree that loses nothing (comments, blank lines
-and continued lines included) and writes it back from that; planning reads the
-parser's tree instead and ignores all of it.

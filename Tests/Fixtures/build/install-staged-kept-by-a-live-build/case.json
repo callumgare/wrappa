@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Staging\" - each staging folder holds a lock while its StagedApp lives, so only one whose lock is free is abandoned"
+    "docs/internals/building.md § \"Staging\" - each staging folder holds a lock while its StagedApp lives, so only one whose lock is free is abandoned"
   ],
   "about": "Another Wrappa made while an app is staged, whose init removes abandoned staging, leaves the staged app alone: it's still installed afterwards.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

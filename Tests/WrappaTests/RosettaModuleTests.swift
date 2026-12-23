@@ -13,7 +13,7 @@ import WrappaTestSupport
   static let program = app.appending(path: "Contents/MacOS/Install Rosetta")
 
   /// Catches the helper's sources changed without it being built again.
-  /// @see docs/modules/rosetta.md § "The helper" - it's built by a script when wrappa is, and ships prebuilt in the module
+  /// @see docs/modules/rosetta.md § "The helper" - it ships prebuilt with wrappa
   @Test func theHelperIsCurrent() async throws {
     let script = Repo.root.appending(path: "Scripts/rebuild-rosetta-helper")
     let result = try await runProgram("/bin/zsh", [script.path(percentEncoded: false), "--check"])
@@ -36,7 +36,7 @@ import WrappaTestSupport
     #expect(data.count < 64 * 1024)
   }
 
-  /// @see docs/modules/rosetta.md § "The helper" - it isn't a slice of a system program such as /usr/bin/true
+  /// It isn't a slice of a system program such as /usr/bin/true, as that's Apple's to distribute.
   @Test func theHelperIsNoSliceOfASystemProgram() throws {
     let helper = try Data(contentsOf: Self.program)
     for system in ["/usr/bin/true", "/usr/bin/false", "/usr/bin/arch"] {

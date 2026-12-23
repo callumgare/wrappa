@@ -174,7 +174,7 @@ private func fixture(_ path: String) -> URL {
 
   /// @see docs/cli/build.md § "Reporters" - `auto` is `plain` off a terminal, on stderr, and the
   /// build's stdout holds nothing.
-  /// @see docs/cli/build.md § "The table as a log"
+  /// @see docs/cli/build.md § "Reporters"
   @Test func printsPlainProgressOffATerminal() async throws {
     let (ran, app) = try await buildWarning(nil)
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -198,7 +198,7 @@ private func fixture(_ path: String) -> URL {
   /// A real build of a small `.wap` file twice through the CLI: the second restores every
   /// step from the first's layers, one row for them, muted (here uncoloured).
   /// @see docs/cli/build.md § "Detail levels" - a stage's steps restored from a layer are one row
-  /// @see docs/cli/build.md § "The header and the footer"
+  /// @see docs/cli/build.md § "Progress"
   @Test func aSecondBuildIsAllRestored() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)

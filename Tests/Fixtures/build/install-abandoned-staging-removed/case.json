@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Staging\" - one a crash left is removed by the next Wrappa.init: its lock is free, so it's abandoned; one beside a destination is found through the staging index",
+    "docs/internals/building.md § \"Staging\" - one a crash left is removed by the next Wrappa.init: its lock is free, so it's abandoned; one beside a destination is found through the staging index",
     "docs/swift-api.md § \"Configuring\" - init removes staging left by a build that crashed"
   ],
   "about": "Staging folders a crashed build left, one beside a destination (found through its staging-index entry) and one in the caches, with no lock held, both an hour old, are removed when the next Wrappa is made, their index entry with them.",

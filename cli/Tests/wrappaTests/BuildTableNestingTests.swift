@@ -8,7 +8,7 @@ import WrappaExtensionKit
 @Suite struct BuildTableNestingTests {
   // MARK: Why a step ran
 
-  /// @see docs/cli/build.md § "Why a step ran"
+  /// @see docs/building/what-builds-keep.md § "Why a step ran"
   @Test func whyAStepRanIsALabelUnderIt() {
     let table = BuildTable(options: .init(reporter: .plain, detail: .full))
     let labels = { (reason: JSONValue) in table.whyLabels(reason).map { $0.map(\.text).joined() } }
@@ -43,7 +43,7 @@ import WrappaExtensionKit
         == ["(Runs on every build: what it downloads is only known when built)"])
   }
 
-  /// @see docs/cli/build.md § "Why a step ran" - from when it starts, in full and debug
+  /// @see docs/cli/build.md § "Detail levels" - full and debug say why a step ran
   @Test func whyIsSaidWhileItRunsInFullButNotCompact() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN make"])
@@ -65,7 +65,7 @@ import WrappaExtensionKit
 
   // MARK: Warnings
 
-  /// @see docs/cli/build.md § "Warnings in the table"
+  /// @see docs/cli/build.md § "Progress"
   @Test func aWarningIsUnderItsStatementOrInCompactARowSayingWhereItsWritten() {
     var stream = TableStream()
     stream.statement(1, "CONST", ["CONST arch = \"x86\""], line: 20)
@@ -97,7 +97,7 @@ import WrappaExtensionKit
 
   // MARK: Waits
 
-  /// @see docs/cli/build.md § "The table as a log" - a wait is written when it starts and when it ends, compact too
+  /// @see docs/cli/build.md § "Reporters" - a wait is written when it starts and when it ends, compact too
   @Test func plainWritesAWaitAtEveryDetailLevel() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN --mount=store:saves make"])
@@ -123,7 +123,6 @@ import WrappaExtensionKit
   // MARK: Nesting
 
   /// Two identical statements in one `FOR` body, each round's runs its own
-  /// @see docs/cli/build.md § "Blocks in the table"
   @Test func twoIdenticalStatementsInOneForBody() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN make"])
@@ -156,7 +155,7 @@ import WrappaExtensionKit
   }
 
   /// A nested `FOR`, and an `IF` inside a `FOR`, and debug's short form naming each `FOR`'s value
-  /// @see docs/cli/build.md § "Detail levels" - a step's short form
+  /// @see docs/cli/build.md § "Detail levels" - debug shows the three slowest steps
   @Test func aNestedForAndAnIfInsideAFor() {
     var stream = TableStream()
     stream.statement(
@@ -197,7 +196,7 @@ import WrappaExtensionKit
   }
 
   /// A custom instruction used twice in a round: each use's statements under it, headed by where it's registered
-  /// @see docs/cli/build.md § "Custom instructions and modules in the table"
+  /// @see docs/cli/build.md § "Detail levels"
   @Test func aCustomInstructionUsedTwiceInARound() {
     var stream = TableStream()
     stream.statement(
@@ -241,7 +240,7 @@ import WrappaExtensionKit
   }
 
   /// A code instruction's statements, headed by its program, unlinked
-  /// @see docs/cli/build.md § "Custom instructions and modules in the table"
+  /// @see docs/cli/build.md § "Detail levels"
   @Test func aCodeInstructionsStatements() {
     var stream = TableStream()
     stream.statement(
@@ -301,7 +300,7 @@ import WrappaExtensionKit
 
   // MARK: Live rows
 
-  /// @see docs/cli/build.md § "The status column" - a spinner and the time so far, yellow
+  /// @see docs/cli/build.md § "Progress" - a spinner and the time so far
   @Test func aRunningStepHasASpinnerAndItsTimeSoFar() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN make"])
@@ -319,7 +318,6 @@ import WrappaExtensionKit
         "   \u{1B}[33m⠋ 0.0s\u{1B}[0m"))
   }
 
-  /// @see docs/cli/build.md § "The status column" - times
   @Test func timesHaveOneDecimalThenMinutesThenHours() {
     #expect(TableText.time(0.061) == "0.1s")
     #expect(TableText.time(59.94) == "59.9s")
@@ -327,7 +325,7 @@ import WrappaExtensionKit
     #expect(TableText.time(3725) == "1h 2m")
   }
 
-  /// @see docs/cli/build.md § "Waits and downloads" - while a step downloads, its progress hangs from it
+  /// @see docs/cli/build.md § "Progress" - how much of a download has arrived
   @Test func aDownloadsProgressHangsFromItsStep() {
     var stream = TableStream()
     stream.statement(1, "ADD", ["ADD https://x/y.zip Resources/"])
@@ -346,7 +344,7 @@ import WrappaExtensionKit
     #expect(stream.drawn().allSatisfy { !$0.contains("Downloading") })
   }
 
-  /// @see docs/cli/build.md § "Layers in the table" - a note while a layer's kept, kept by debug
+  /// @see docs/cli/build.md § "Progress" - that a layer is being kept
   @Test func keepingALayerIsANoteThenDebugsLabel() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN make"])
@@ -369,7 +367,7 @@ import WrappaExtensionKit
     #expect(!stream.drawn(.pretty).contains { $0.contains("layer") })
   }
 
-  /// @see docs/cli/build.md § "The header and the footer" - the header and footer
+  /// @see docs/cli/build.md § "Progress" - the first rows and the last
   @Test func theHeaderAndFooter() {
     var stream = TableStream()
     stream.inputs = ["edition": "cd"]

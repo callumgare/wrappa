@@ -3,7 +3,7 @@ import Wrappa
 
 /// How many terminal columns text takes: an East Asian wide character or an emoji two, a
 /// combining mark none, anything else one. A small `wcwidth`, so the table cuts a row and
-/// places a value by what a terminal shows (docs/cli/build.md § "The table's layout").
+/// places a value by what a terminal shows.
 enum DisplayWidth {
   /// Wide and fullwidth blocks (East Asian Width W and F), from Markus Kuhn's `wcwidth`.
   private static let wide: [ClosedRange<UInt32>] = [
@@ -46,7 +46,7 @@ enum DisplayWidth {
 /// (docs/cli/build.md § "Progress").
 enum TableText {
   /// A value as the table shows it: JSON, with a space after each `,` and `:`, an object's
-  /// keys in `order` first, then sorted (docs/cli/build.md § "Values and labels").
+  /// keys in `order` first, then sorted.
   static func json(_ value: JSONValue, order: [String] = []) -> String {
     switch value {
     case .null: return "null"
@@ -100,8 +100,7 @@ enum TableText {
   }
 
   /// A time: one decimal under a minute (`0.0s` to `59.9s`), then minutes and seconds
-  /// (`1m 2s`), and from an hour, hours and minutes (`1h 2m`)
-  /// (docs/cli/build.md § "The status column").
+  /// (`1m 2s`), and from an hour, hours and minutes (`1h 2m`).
   static func time(_ seconds: Double) -> String {
     // A time from a file replayed may be anything: none is under 0 or over a year.
     let seconds = seconds.isFinite ? min(max(seconds, 0), 366 * 24 * 3600) : 0
@@ -128,8 +127,7 @@ enum TableText {
   }
 
   /// A path as the table shows it: `~/` for the home folder, and quoted after it when it
-  /// has a space or anything else a shell reads, so it pastes into one
-  /// (docs/cli/build.md § "The header and the footer").
+  /// has a space or anything else a shell reads, so it pastes into one.
   static func path(_ path: String, home: String?) -> String {
     if let home, !home.isEmpty {
       let home = home.hasSuffix("/") ? String(home.dropLast()) : home
@@ -154,8 +152,7 @@ enum TableText {
     return result + "\""
   }
 
-  /// A failure's message as a cap says it, starting with a capital letter
-  /// (docs/cli/build.md § "A step's output").
+  /// A failure's message as a cap says it, starting with a capital letter.
   static func capitalised(_ text: String) -> String {
     guard let first = text.first else { return text }
     return first.uppercased() + text.dropFirst()
@@ -163,7 +160,7 @@ enum TableText {
 
   /// Where each checksum in `characters` is shortened: the digits between its first 8 and
   /// its last 4. A checksum is `<kind>:<hex>`, 32 or more hexadecimal digits, with no letter
-  /// or digit on either side (docs/cli/build.md § "Checksums in the table").
+  /// or digit on either side.
   static func checksumMiddles(_ characters: [Character]) -> [Range<Int>] {
     func word(_ character: Character) -> Bool {
       character.isASCII && (character.isLetter || character.isNumber)
@@ -199,7 +196,7 @@ enum TableText {
 
   /// A line of a step's output as it's drawn: its escape sequences removed, a line rewritten
   /// with `\r` as its last part, tabs expanded, and nothing else that moves the cursor
-  /// (docs/cli/build.md § "A step's output").
+  /// (docs/cli/build.md § "Progress").
   static func cleaned(_ line: String) -> String {
     var text = withoutEscapes(line)
     if text.contains("\r") {

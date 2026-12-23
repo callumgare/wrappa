@@ -213,7 +213,7 @@ import WrappaTestSupport
     #expect(StoreCatalog.indexedApps(roots: temporary.roots) == ["com.example.drift"])
   }
 
-  /// @see docs/swift-api.md § "WrappaRuntime" - StoreLocation(app:named:) finds only a recorded store
+  /// @see docs/own-launcher.md § "WrappaRuntime" - StoreLocation(app:named:) finds only a recorded store
   @Test func aStoreIsFoundByItsNameInTheAppsLaunchJSON() throws {
     let temporary = try TemporaryRoots()
     let app = temporary.base.appending(path: "Drift.app")

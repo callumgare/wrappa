@@ -76,7 +76,7 @@ A `RUN`'s command runs in a sandbox. It can read the paths your inputs and
 rest of your files, or write outside the app, except to the stores it
 mounts ([RUN's sandbox](../../isolation.md#runs-sandbox)). A command that tries
 fails with "Operation not permitted". A build never reads a store the app
-keeps your data in, either ([Stores](../../isolation.md#stores)).
+keeps your data in, either ([What a build may reach](../../wrapp/stores.md#what-a-build-may-reach)).
 
 ## A complete example
 

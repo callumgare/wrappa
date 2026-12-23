@@ -78,7 +78,7 @@ import WrappaTestSupport
 
   /// A core watchable's watch reaches only what its watchable declares it needs: testcore's
   /// REACHES declares `true` alone, so asking for `true` is allowed and `cp` refused.
-  /// @see docs/isolation.md § "Executable handlers' sandbox" - what their watching reaches is held to their watchable's needs
+  /// @see docs/internals/sandbox-and-processes.md § "Core modules" - what their watching reaches is held to their watchable's needs
   @Test func aCoreWatchIsHeldToItsWatchablesNeeds() async throws {
     let (session, folder) = try Self.session("testcore", handlers: Testcore.source.handlers)
     defer { FixtureTree.remove(folder) }
@@ -115,7 +115,7 @@ import WrappaTestSupport
 
   /// A core module's work is held to its step's needs as granted: a URL or a program it
   /// didn't declare is refused, as a sandbox would refuse it.
-  /// @see docs/isolation.md § "Executable handlers' sandbox" - a path of the Mac's, a URL or a program their work asks for that its step didn't declare is refused
+  /// @see docs/internals/sandbox-and-processes.md § "Core modules" - a path of the Mac's, a URL or a program their work asks for that its step didn't declare is refused
   @Test(arguments: [
     (["url": "http://example.com/other"], "network-access"),
     (["program": "cp"], "fs-access"),
@@ -149,7 +149,7 @@ import WrappaTestSupport
   }
 
   /// A store its step may only read is refused a write; one it may write isn't.
-  /// @see docs/isolation.md § "Executable handlers' sandbox" - a store its stores need doesn't let it write is given to it to read only
+  /// @see docs/internals/sandbox-and-processes.md § "Core modules" - a store its stores need doesn't let it write is given to it to read only
   @Test(arguments: [false, true])
   func aStoreGrantedReadOnlyIsRefusedAWrite(writable: Bool) async throws {
     let (session, folder) = try Self.session("reach")
@@ -171,7 +171,7 @@ import WrappaTestSupport
   }
 
   /// testcore's PEEK --directly reads a path its step declared, itself, in-process.
-  /// @see docs/isolation.md § "Executable handlers' sandbox" - what they reach outside the tree, they reach through what wrappa gives them
+  /// @see docs/internals/sandbox-and-processes.md § "Core modules" - what they reach outside the tree, they reach through what wrappa gives them
   @Test func aDeclaredReadDirectlyIsAllowed() async throws {
     let (session, folder) = try Self.session("testcore", handlers: Testcore.source.handlers)
     defer { FixtureTree.remove(folder) }

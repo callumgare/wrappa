@@ -141,7 +141,7 @@ import let WrappaTestSupport.testTemporaryDirectory
     #expect(checks.withLock { $0 } == 2)
   }
 
-  /// @see docs/modules/rosetta.md § "A caller's own launcher" - the wait lasts until its task is cancelled
+  /// @see Sources/RosettaKit/RosettaKit.docc/RosettaKit.md § "Overview" - the wait lasts until its task is cancelled
   @Test func cancellingEndsTheWait() async throws {
     let rosetta = RosettaInstaller(isAppleSilicon: { true }, check: { false }, open: { _ in })
     let helper = try helper()

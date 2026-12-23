@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/what-builds-keep.md § \"Layers\" - every step has a key: the key of a stage it copies from",
     "docs/building/what-builds-keep.md § \"What a source adds to a key\" - stage://<stage>/<path> is in the key as the key of that stage's last step",
-    "docs/building/what-builds-keep.md § \"Layers\" - today, a layer is kept at the end of a stage another is built or copied from",
+    "docs/building/what-builds-keep.md § \"Where a layer is kept\" - a layer is kept at the end of a stage another is built or copied from",
     "docs/building/what-builds-keep.md § \"Layers\" - a build restores the deepest layer each stage has kept"
   ],
   "about": "A stage another copies from is restored when it hasn't changed, and still reported, as a step still to run reads it; changed, it runs, and the step copying from it runs again while the steps before that step are restored from the first build's layers.",

@@ -18,7 +18,7 @@ import Wrappa
 /// ```
 ///
 /// `plain` reads only `takeFinishedRows`, which for it hold a step's output and triggers as
-/// they arrive (docs/cli/build.md § "The table as a log").
+/// they arrive (docs/cli/build.md § "Reporters").
 struct BuildTable {
   /// Which reporter the rows are for: `pretty` redraws what's running, `plain` never redraws.
   enum Reporter: Sendable { case pretty, plain }
@@ -64,7 +64,7 @@ struct BuildTable {
     /// or a step's, when a stage it needs is built in it.
     var headed = false
     var headedForChild = false
-    /// The table's row count at its first row, for its `END` (docs/cli/build.md § "Blocks in the table").
+    /// The table's row count at its first row, for its `END`.
     var firstRow = 0
     /// A `FOR`'s round last headed.
     var round: Int?
@@ -89,7 +89,7 @@ struct BuildTable {
     var hiddenInCompact = false
   }
 
-  /// A process a `START` began, while it lives (docs/cli/build.md § "A started process's output").
+  /// A process a `START` began, while it lives (docs/cli/build.md § "Progress").
   struct ProcessState {
     var run: Int
     var name: String
