@@ -1,0 +1,16 @@
+APP --default-id=com.example.module
+IF platform.arch == "arm64"
+  RUN echo in-if
+END
+FOR name IN ["a", "b"]
+  RUN echo in-for
+END
+LAYER-HINT
+  RUN echo in-layer-hint
+END
+ON BUILD END
+  RUN echo at-the-end
+END
+LAUNCH
+  RUN /usr/bin/true
+END

@@ -1,0 +1,6 @@
+{"errors": [], "warnings": [
+  {"check": "module-top-level-step", "at": {"file": "modules/noisy.wap", "line": 3}},
+  {"check": "module-top-level-step", "at": {"file": "modules/noisy.wap", "line": 6}},
+  {"check": "module-top-level-step", "at": {"file": "modules/noisy.wap", "line": 9}},
+  {"check": "module-top-level-step", "at": {"file": "modules/noisy.wap", "line": 12}}
+]}

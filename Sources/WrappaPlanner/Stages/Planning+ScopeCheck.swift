@@ -298,7 +298,8 @@ extension Planning {
           NameKey.value([], "const", name), file: file, at: syntax.location, names: &inner,
           what: "const.\(name)")
       }
-      checkBody(node.body ?? [], file: file, names: &inner, params: params, topLevel: false)
+      checkBody(
+        node.body ?? [], file: file, names: &inner, params: params, topLevel: moduleTopLevel)
       return
     case "LAYER-HINT":
       checkBody(
@@ -354,8 +355,11 @@ extension Planning {
     if let body = node.body {
       var inner = names
       let inEnd = checked.inEndBody
-      checked.inEndBody = inEnd || keyword.name == "ON BUILD END"
-      checkBody(body, file: file, names: &inner, params: params, topLevel: false)
+      let endBlock = keyword.name == "ON BUILD END"
+      checked.inEndBody = inEnd || endBlock
+      // An ON BUILD END's steps are the module's own build's, never its importer's.
+      checkBody(
+        body, file: file, names: &inner, params: params, topLevel: moduleTopLevel && endBlock)
       checked.inEndBody = inEnd
     }
   }

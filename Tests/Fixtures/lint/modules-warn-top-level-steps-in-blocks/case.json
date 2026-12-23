@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/use.md § \"USE\" - what needs a tree never runs, and lint warns of each",
+    "docs/wrapp/instructions/use.md § \"USE\" - a module's LAUNCHes and ON BUILD ENDs are its own default build's, and never the importer's"
+  ],
+  "about": "Steps at an imported module's top level never run whichever block they're in, so lint warns of each: in an IF, a FOR, a LAYER-HINT and an ON BUILD END. Its LAUNCH block's steps aren't top-level steps, so they give no warning.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}
