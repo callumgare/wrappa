@@ -268,7 +268,7 @@ extension Planning {
       }
       return schema
     case .module, .unknown:
-      // docs/wrapp/types.md § "REGISTER KIND" - a kind of the `.wap` file's own, by its
+      // docs/wrapp/instructions/register.md § "REGISTER KIND" - a kind of the `.wap` file's own, by its
       // name, or a module's, through the module's name.
       if let declared = declaredKind(name) { return declared }
       if Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {

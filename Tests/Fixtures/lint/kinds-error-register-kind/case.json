@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/types.md § \"REGISTER KIND\" - a kind holds values only: each FIELD is of a value's kind, never a handle's",
-    "docs/wrapp/types.md § \"REGISTER KIND\" - a FIELD takes the same --kind and options as a PARAM; a field with no default is required",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a kind holds values only: each FIELD is of a value's kind, never a handle's",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a FIELD takes the same --kind as a PARAM, with its options, and --default; a field with no default is required",
     "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a value of it is an object with those fields, each of its own kind",
     "docs/wrapp/types.md § \"Kinds\" - a value of another kind is an error where it's given, naming the slot's kind and the value's",
     "docs/cli.md § \"Check ids\" - unknown-kind, bad-name, declared-twice"

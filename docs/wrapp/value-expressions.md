@@ -8,11 +8,11 @@ where it comes from: `${const.install-dir}` in a word, or
 | Namespace | What it is | Declared by |
 | --- | --- | --- |
 | `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](instructions/input.md)) | [`INPUT`](instructions/input.md) |
-| `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([Handles and values](#handles-and-values)) | [`PARAM`](instructions.md) |
+| `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([syntax.md § "Handles and values"](syntax.md#handles-and-values)) | [`PARAM`](instructions.md) |
 | `handler.<name>` | in an unpacker's, path scheme's or command runner's `REGISTER` block, what the handler is given ([Extension points](../extensions/extension-points.md)) | the extension point |
 | `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions/const.md), `FOR` |
 | `state.<name>` | a value that can change, read as it stands where it's read ([States](states-and-signals.md#states)) | [`STATE`](instructions/state.md), changed by [`SET`](instructions/set.md) |
-| `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](#a-triggers-data)) | [`SIGNAL`](instructions/signal.md) |
+| `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](states-and-signals.md#a-triggers-data)) | [`SIGNAL`](instructions/signal.md) |
 | `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions/start.md) |
 | `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions/store.md) |
 | `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | `TRY` ([instructions.md](instructions.md)) |
@@ -33,61 +33,28 @@ A module's are read through its name: `${wine::const.bin}`
   So has a `FOR`'s name, read until its `END`, and an `${error.…}`, read
   only in a `TRY`'s `ELSE`. An `IF` makes no scope
   ([blocks-and-scope.md § "Scope"](blocks-and-scope.md#scope)).
-- **By convention, though nothing checks it, a stage's `INPUT`s come before its
-  `CONST`s and `STATE`s**: what it's given, then what it works out.
 - **Reading or naming something undeclared is an error everywhere**, in any
-  branch, reached or not. An `INPUT`, `PARAM`, `CONST` or `STATE` nothing reads
-  is a warning.
+  branch, reached or not. An `INPUT`, `CONST` or `STATE` nothing reads is
+  a warning.
 
 `wrappa plan` and `wrappa build` take inputs with `--input <name>=<value>`
 ([INPUT § "Giving one"](instructions/input.md#giving-one)).
 
 ## Values
 
-- **Values are JSON**: text, a number, `true` or `false`, `null`, a list or
-  an object. Their kinds, and the schema language `--kind=` writes, are
-  [types.md](types.md).
+What a value can be, its kind, and how a word holding one is read are
+[types.md](types.md)'s.
+
 - **A list or object is written as JSON**, extended so a key may be left
   unquoted and a last comma is allowed, and each item is an expression:
   `SET window = {width: 800, height: state.height}`. A bare key is a key by
   where it is, so `{bar: state.x}` reads `state.x` into the key `bar`
-  ([syntax.md](syntax.md)).
-- **A word that's exactly one `${…}` keeps its value's kind**:
-  `--attempt=${state.attempt}` gives a number. A word with `${…}` and
-  anything else in it (`"${state.attempt} of 3"`, `Resources/${const.dir}`)
-  is text, and a list or object read into one is an error. A word with no
-  `${…}`, given to a slot whose kind isn't text, is read as JSON:
-  `--port=8123` is a number
-  ([types.md § "A value in a word"](types.md#a-value-in-a-word)).
-- **Text with a meaning** (an app-relative or host-relative path, a URL) is text, checked where
-  it's given ([types.md](types.md)).
+  ([syntax.md § "After `=`"](syntax.md#after-)).
 - **Brackets hold a key worked out from another value**:
   `${const.patches[param.id].url}`, or a list's item by its position,
   from 0 (`${const.sizes[0]}`). A key that isn't there, or a position past
   the list's end, is an error. A `${…}` never holds another, and there are
   no modifiers (`:-`).
-
-## Handles and values
-
-A [handle](../glossary.md#handle) is a declared thing: a state, signal,
-process, store, lock, stage or mount. It's written by its name, bare,
-wherever a line takes one, and a value is read with `${…}`
-([syntax.md](syntax.md)):
-
-| A line takes… | Written | Examples |
-| --- | --- | --- |
-| a handle | its name, bare | `SET mode`, `STOP server`, `ON SIGNAL copying`, `ON STATE CHANGE renderer`, `--monitor-process=copying`, `FROM base` |
-| a value | text, with `${…}` reading a value into it | `ADD ${input.disc} Resources/game/`, `--title="${state.players} online"` |
-| an expression | the expression, `${…}` left out | `IF platform.arch == "arm64"`, `SET n = state.total` |
-
-- **A handle's fields are values**: `${process.server.output}`,
-  `${store.saves}`.
-- **Handles aren't values**: one can't be held in a state or written in a
-  `CONST`.
-- **A `PARAM` of a handle's kind is a handle in the body, under its name**:
-  given a bare name, written bare where a handle is taken
-  (`ON PROCESS installer --end`), its fields read as
-  `${param.installer.output}`.
 
 ## Expressions
 
@@ -154,7 +121,8 @@ it (`too-deep`).
   text (`"${state.attempt} of 3"`). **`-`, `*`, `/` and `%`** take
   numbers only; `/` may give a fraction (`7 / 2` is `3.5`), and `%` is the
   remainder. Dividing by zero is an error.
-- **There are no functions yet.**
+
+> **Not yet supported:** functions.
 
 ## The Mac
 
@@ -183,21 +151,3 @@ anywhere but a `TRY`'s `ELSE` (in its body, after it, or in a launch with
 no `TRY`) reads a name that isn't declared there, `undeclared-name`, as
 any name read outside its scope is. In a `TRY` inside an `ELSE`, the inner
 `ELSE` reads its own failure.
-
-## A trigger's data
-
-Each trigger of a signal carries what its watcher found, or what
-`TRIGGER` gave it
-([states-and-signals.md § "A trigger's data"](states-and-signals.md#a-triggers-data)):
-
-- **It's read as `${signal.<name>.<field>}`**
-  (`${wine::signal.<name>.<field>}` for a module's), **only in an `ON`
-  listening to that signal**. Read anywhere else, it fails the plan.
-- **A regex's named group is text**, as it's what was matched, unless the
-  signal's `FIELD` says otherwise ([types.md](types.md)).
-
-```wrapp
-ON SIGNAL copying
-  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
-END
-```

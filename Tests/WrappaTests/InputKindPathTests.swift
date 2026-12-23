@@ -9,7 +9,7 @@ import WrappaTestSupport
 /// input's are, through the kind's fields: from the current directory, checked to be there,
 /// and allowed.
 /// @see docs/wrapp/instructions/input.md § "What it allows"
-/// @see docs/wrapp/types.md § "REGISTER KIND" - a path in one of its fields is resolved
+/// @see docs/wrapp/instructions/register.md § "REGISTER KIND" - a path in one of its fields is resolved
 /// where the value is given
 @Suite struct InputKindPathTests {
   static let fileText = """

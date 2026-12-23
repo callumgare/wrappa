@@ -157,7 +157,7 @@ private func echoed(_ command: String?) -> String? {
 
   /// A module's kind, given a value by its importer: the importer's folder; a field left
   /// out, its default, the module's.
-  /// @see docs/wrapp/types.md § "REGISTER KIND" - a path in one of its fields is resolved
+  /// @see docs/wrapp/instructions/register.md § "REGISTER KIND" - a path in one of its fields is resolved
   /// where the value is given
   @Test func aModulesKindGivenByTheImporterIsInTheImportersFolder() async throws {
     let flow = try FlowCase(

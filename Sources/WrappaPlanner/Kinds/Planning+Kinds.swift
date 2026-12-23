@@ -2,7 +2,6 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `REGISTER KIND`, a kind of a `.wap` file's own, and `--kind` naming one:
-// - docs/wrapp/types.md § "REGISTER KIND"
 // - docs/wrapp/instructions/register.md § "REGISTER KIND"
 // - docs/wrapp/types.md § "The JSON form" - a slot of one is a `$ref` into `$defs`
 extension Planning {

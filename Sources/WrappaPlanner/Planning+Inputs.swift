@@ -84,7 +84,7 @@ extension Planning {
   }
 
   /// Each path and URL a value holds, found by its kind, through a kind a `REGISTER KIND`
-  /// declares too (docs/wrapp/types.md § "REGISTER KIND"): a `host-relative-path`
+  /// declares too (docs/wrapp/instructions/register.md § "REGISTER KIND"): a `host-relative-path`
   /// resolved, checked to be there and allowed; a `url` checked and allowed.
   private mutating func resolvePaths(
     in value: JSONValue, _ given: Schema, declaration: String, at location: SourceLocation,
@@ -179,7 +179,7 @@ extension Planning {
   /// What's worth knowing once the target is planned: an `INPUT`, `CONST` or `STATE`
   /// nothing reads, and an input given that the target never reads, which is only that.
   /// See:
-  /// - docs/wrapp/value-expressions.md § "Values"
+  /// - docs/wrapp/value-expressions.md § "Value expressions"
   /// - docs/wrapp/instructions/input.md § "Giving one"
   mutating func readWarnings() {
     for declaration in file.declarations {

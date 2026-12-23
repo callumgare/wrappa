@@ -15,7 +15,7 @@ extension Planning {
     }
     let values = paramValues(of: module, given: syntax)
     if let instance = instances[module] {
-      // docs/modules/overview.md § "Its params" - one instance in a build: two USEs giving
+      // docs/wrapp/instructions/use.md § "USE" - one instance in a build: two USEs giving
       // it different values fail the plan, at the second.
       let known = { (values: [String: Evaluated]) in
         values.values.allSatisfy { if case .value = $0 { true } else { false } }

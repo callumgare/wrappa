@@ -69,7 +69,7 @@ END
   `HEALTHCHECK CMD`. The set is wrappa's: a module can register for
   an extension point, but can't add one. `REGISTER KIND` registers no
   handler: it declares a kind
-  ([wrapp/types.md § "REGISTER KIND"](../wrapp/types.md#register-kind)).
+  ([wrapp/instructions/register.md § "REGISTER KIND"](../wrapp/instructions/register.md#register-kind)).
 - **Its options are the extension point's own**: an instruction's name, an
   unpacker's matchers, a path scheme's name and patterns, an editor's
   options and default target, a command runner's pattern, a mount type's

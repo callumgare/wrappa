@@ -193,8 +193,7 @@ extension Planning {
   /// expression, `${"123"}`, which keeps it text, and a number, list or object is never
   /// written bare or quoted, which a slot of text would read as text: a word that's
   /// exactly one `${…}` keeps its value's kind
-  /// (docs/wrapp/value-expressions.md § "Values" - a word that's exactly one `${…}`
-  /// keeps its value's kind; docs/wrapp/types.md § "A value in a word").
+  /// (docs/wrapp/types.md § "A value in a word").
   static func word(_ value: JSONValue) throws(LineUnwritable) -> String {
     guard case .string(let string) = value else { return "${" + (try expression(value)) + "}" }
     if breaksLine(string) { throw LineUnwritable(message: "a value is one line") }

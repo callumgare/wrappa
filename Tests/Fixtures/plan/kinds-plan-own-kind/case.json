@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/types.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module",
     "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a PARAM, FIELD, STATE or RETURN can then name it in its --kind",
-    "docs/wrapp/types.md § \"REGISTER KIND\" - a kind holds values only, so a value of the kind can be a STATE's, a CONST's or an INPUT's",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a kind holds values only, so a value of the kind can be a STATE's, a CONST's or an INPUT's",
     "docs/wrapp/types.md § \"Kinds\" - --default=<value> is its value when it isn't given"
   ],
   "about": "A kind the .wap file declares is named by an INPUT (given as JSON), a CONST, a list's --of and an instruction's PARAM; each value's fields left out take their defaults, which the body reads.",

@@ -42,17 +42,10 @@ as, and what a state, `CONST`, input or trigger's data holds.
 
 ### Handles
 
-A [handle](../glossary.md#handle) is a declared thing (a state, signal,
-process, store, lock, stage or mount), written by its name
-([syntax.md § "Handles and values"](syntax.md#handles-and-values)).
-
-- **A handle isn't a value.** It can't be stored in a state, written in a
-  `CONST`, or be part of a list or object.
-- **Its fields are values**: `${process.server.output}`, `${store.saves}`.
-- **A slot can take one**: a `PARAM` or a `RETURN` of a handle's kind
-  (`--kind=process`). A `FIELD` can't, a kind's or a signal's data's, as a
-  record is a value ([REGISTER KIND](#register-kind)): something that needs a
-  record and a handle takes them as two parameters.
+A [handle](../glossary.md#handle), such as a process or a store, isn't a value,
+so it can't be a `FIELD`'s kind or part of a list or object. A `PARAM` or a
+`RETURN` can take one (`--kind=process`). How a handle and its fields are
+written is [syntax.md § "Handles and values"](syntax.md#handles-and-values)'s.
 
 ### Text with a meaning
 
@@ -102,7 +95,7 @@ is the line that writes it:
   watcher's data** is what it found, never resolved.
 - **Through what holds it**: a list's items, a map's values, and a
   record's fields, by each field's kind, a `REGISTER KIND`'s too
-  ([REGISTER KIND](#register-kind)).
+  ([REGISTER KIND](instructions/register.md#register-kind)).
 - **A path with a scheme stays as written where it's given**
   (`stage://…`, `store://…`, `wine://…`), and is resolved where a path is
   taken
@@ -131,9 +124,9 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   - **`state`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
     **`stage`**, **`mount`**: a handle of that kind;
   - **`<module>::<name>`**: a kind a module declares
-    ([`REGISTER KIND`](#register-kind)).
+    ([`REGISTER KIND`](instructions/register.md#register-kind)).
 - **An `INPUT`, `PARAM` or `FIELD` without `--kind` takes text**, as a
-  regex group is ([A trigger's data](#a-triggers-data)).
+  regex group is ([states-and-signals.md § "A trigger's data"](states-and-signals.md#a-triggers-data)).
 - **`--of=<kind>`** is the kind of each item of a `list`, or each value of
   an `object` used as a map from text.
 - **`--one-of=<value>,<value>…`** allows only those values. It takes a
@@ -232,7 +225,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
   and a slot of one is a `$ref` into them (`"#/$defs/wine::session"`), a
   reference within the document, so a validator never tries to fetch one. A
   signature wrappa sends a handler holds the `$defs` its slots use
-  ([REGISTER KIND](#register-kind)).
+  ([REGISTER KIND](instructions/register.md#register-kind)).
   - **Each schema is a document of its own** (a slot's, a signature's
     `options`, `arguments` or `returns`, a plan's `schema`): its `$ref`s are
     `#/$defs/<name>`, naming one of the `$defs` at its own root. One
@@ -260,13 +253,14 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 
 ### Left out
 
-To keep what a kind can say easy to check and to explain, these are left
-out for now: unions beyond optional and `null`; JSON Schema's other
-`anyOf`s, `oneOf`, `allOf` and `if`/`then`; custom validators; and
-generics beyond `--of=`. Optional means having a default. `null` means
-having `null` as a value or default, a `type` list that only adds
-`"null"`, or for a kind a `$ref` names, `anyOf` it and `null`. Each
-left-out feature is an error if written, by the strict subset's rule.
+> **Not yet supported:** unions beyond optional and `null`; JSON Schema's other
+> `anyOf`s, `oneOf`, `allOf` and `if`/`then`; custom validators; and generics
+> beyond `--of=`.
+
+Each is an error if written, by the strict subset's rule. Optional means
+having a default. `null` means having `null` as a value or default: a `type`
+list that only adds `"null"`, or for a kind a `$ref` names, `anyOf` it and
+`null`.
 
 ## A state's or constant's kind
 
@@ -317,90 +311,3 @@ A `STATE` or `CONST` needn't say its kind:
   - **The slot decides, an argument's as an option's.**
 - **The slot's kind checks it**, so a number given where text is wanted is
   an error `wrappa lint` names, not a surprise.
-
-## A trigger's data
-
-A [trigger](../glossary.md#trigger)'s data is an object, its fields declared
-in the schema language ([states-and-signals.md](states-and-signals.md)):
-
-- **A signal triggered by hand** (`ON MANUAL TRIGGER`) declares its data
-  with `FIELD`s in its `SIGNAL` block, and `TRIGGER` gives them as options.
-- **A watcher's data has the fields it finds**: a `MATCHES`'s named groups,
-  a `FILE`'s `path`. A regex group is text, as it's what was matched, and so
-  is a `FIELD` without `--kind`, unless
-  its `FIELD` says otherwise (`FIELD done --kind=number`): the text is then
-  converted, or it's an error naming the line.
-
-```wrapp
-SIGNAL progress
-  ON MANUAL TRIGGER
-  FIELD done --kind=number
-  FIELD total --kind=number
-END
-
-TRIGGER progress --done=3 --total=12
-```
-
-## REGISTER KIND
-
-```wrapp
-REGISTER KIND <name>
-  FIELD <name> [--kind=<kind>] [<its options>]…
-  …
-END
-```
-
-Declares a kind of object, with the fields its `FIELD`s give, so a module
-can say what its instructions take and give:
-
-```wrapp
-# Part of the wine module
-REGISTER KIND session
-  FIELD prefix --kind=app-relative-path
-  FIELD drives --kind=list --of=text --default=["C:"]
-END
-```
-
-```json
-{ "$defs": { "wine::session": {
-    "type": "object",
-    "properties": {
-      "prefix": { "type": "string", "format": "wrappa:app-relative-path" },
-      "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
-    "required": ["prefix"],
-    "additionalProperties": false } } }
-```
-
-- **A kind holds values only**: each `FIELD` is of a value's kind, never a
-  handle's, so a value of the kind can be a `STATE`'s, a `CONST`'s or an
-  `INPUT`'s, as any value can. The wine module's server, a process, is a
-  `PARAM` of its own beside the session
-  (`PARAM server --kind=process`).
-
-- **A value of it takes exactly its fields**, as an object a `STATE` takes
-  its kind from does, so a misspelt field is an error
-  (`"additionalProperties": false`). **A field it leaves out is its
-  default**, filled in wherever the value is checked against the kind (when
-  planned, or by the launcher when it's reached), so
-  `${param.session.drives}` reads `["C:"]` for a session given only its
-  `prefix`. That includes a trigger's data: a `FIELD` of the kind, given by a `TRIGGER` or found by a watcher, has its
-  defaults filled in, in a build and in a launch.
-- **A path in one of its fields is resolved where the value is given**, as
-  any text with a meaning is ([Text with a meaning](#text-with-a-meaning)),
-  in its lists' items and its fields' own records too. A session given by
-  an importer, `{prefix: "assets/p"}`, has its `host-relative-path` in the
-  importer's folder, not the module's.
-- **It's used as a kind by its name**: `--kind=session` in the module, and
-  `--kind=wine::session` where it's imported, as anything a module defines
-  is named ([modules/overview.md](../modules/overview.md)). It's declared,
-  with inherited scope, once its block ends, so a `FIELD` can't name its own
-  kind, and a kind is declared once where it's seen (`declared-twice`). Its
-  name follows an instruction's rule, and is never one of wrappa's own kinds
-  (`text`, `process`, …), which `--kind=<name>` names first (`bad-name`).
-- **A `FIELD` takes the same `--kind` and options as a `PARAM`**, and is
-  written only in a `REGISTER KIND` block, a `SIGNAL` block, or another
-  body whose [context](../glossary.md#context) takes one. A field with no
-  default is required.
-- **It describes a shape, made of the kinds above**, and adds nothing else:
-  no new kind of primitive, no behaviour, no methods, no generics and no
-  custom equality.

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/value-expressions.md § \"Values\"",
+    "docs/wrapp/value-expressions.md § \"Value expressions\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "Reading something undeclared is an error, in a word, a raw command or an expression.",

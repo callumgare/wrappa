@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/param.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name; it's given by a handle's name, and has no default",
     "docs/wrapp/blocks-and-scope.md § \"Finding a name\" - naming something undeclared is an error",
-    "docs/wrapp/value-expressions.md § \"Handles and values\" - a PARAM of a handle's kind has its fields read as ${param.<name>.…}"
+    "docs/wrapp/syntax.md § \"Handles and values\" - a PARAM of a handle's kind has its fields read as ${param.<name>.…}"
   ],
   "about": "A PARAM of kind process given a name nothing declares, or the name of a lock, is an error at the use; one with a --default is an error; and a lock, which has nothing to read, can't be read as ${param.l}. Given a process, it's stopped in the body by its param's name.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

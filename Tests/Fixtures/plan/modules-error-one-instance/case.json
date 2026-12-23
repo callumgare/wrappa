@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/modules/overview.md § \"Its params\" - a module has one instance in a build; two USEs of it with different values fail the plan, whatever names they import it under",
-    "docs/wrapp/instructions/use.md § \"USE\""
+    "docs/wrapp/instructions/use.md § \"USE\" - a module has one instance in a build; two USEs of it with different values fail the plan, whatever names they import it under"
   ],
   "about": "Two USEs of one module file, under two names, whose params work out to different values when planned fail the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

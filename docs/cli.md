@@ -157,10 +157,8 @@ problem's line:
   or object is read into a word with anything else in it
   ([wrapp/types.md § "A value in a word"](wrapp/types.md#a-value-in-a-word)).
   Something newer than this
-  wrappa (an instruction, an option, an operator) is an error naming it and,
-  where wrappa can tell, the version that added it. A `.wap` file's own
-  instruction sharing a name a later wrappa gave a core instruction is an
-  error saying so, fixed by renaming its own;
+  wrappa (an instruction, an option, an operator) is an error naming it
+  ([wrapp/syntax.md § "How the syntax changes"](wrapp/syntax.md#how-the-syntax-changes));
 - every path is in the app, or one outside it the build may read
   ([isolation.md](isolation.md#paths-outside-the-app)); nothing is written
   outside the app. A `stage://<stage>/<path>` [source](glossary.md#source) is checked against the stage
@@ -169,7 +167,8 @@ problem's line:
   build is planned, in the stage that has it, so only in a stage the target
   builds;
 - stage names follow Docker's rule, and a custom instruction's name the
-  rule for instruction names, and isn't a core instruction's;
+  rule for instruction names, and isn't a reserved word
+  ([REGISTER INSTRUCTION](wrapp/instructions/register.md#register-instruction));
 - every value read (a `${…}` in a word, or a name in an [expression](glossary.md#expression))
   names something there is ([Values](wrapp/value-expressions.md)), in any branch.
   Every file it names is there, and one outside the app is allowed
@@ -307,7 +306,7 @@ given for:
 - a file given or imported whose name doesn't end in `.wap`, which `lint`
   alone warns about, as `plan` and `build` read any file;
 - a name in upper case;
-- an `INPUT`, `PARAM`, `CONST` or `STATE` nothing reads, and an input given
+- an `INPUT`, `CONST` or `STATE` nothing reads, and an input given
   with `--input` that the target never reads;
 - a line ending in a `\` that's part of a word;
 - a `-` between two names without a space on each side, which is part of a

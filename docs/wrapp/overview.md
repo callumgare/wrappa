@@ -10,37 +10,20 @@ language:
 
 | Page | Covers |
 | --- | --- |
-| This page | What a `.wap` file is, a summary of its syntax, and a map of these pages |
-| [syntax.md](syntax.md) | The line grammar: words, quoting, `$`, `=`, the naming rule (a name first, or after `AS`), handles and values, case, the rules for names, and how the syntax changes |
-| [paths.md](paths.md) | Paths: in the app or on the Mac, paths with a scheme and where one can be written, wrappa's own schemes (`stage://`, `http`, `https`) and those core modules add |
-| [instructions.md](instructions.md) | Every instruction, from `ADD` to `WHILE` |
-| [types.md](types.md) | Values (JSON), their kinds, the schema language `--kind=` writes, and `REGISTER KIND` |
-| [INPUT](instructions/input.md) | Inputs: values a build is given from outside |
-| [blocks-and-scope.md](blocks-and-scope.md) | Contexts (what each kind of body holds); scope blocks (`STAGE`, `REGISTER`, `SIGNAL`) and plain blocks (`IF`, `FOR`, `LAUNCH`, `LAYER-HINT`, `ON` and the rest); the two types of scope, inherited scope (passed on through `FROM`) and lexical (`PARAM`); the top level, with and without a tree |
+| [syntax.md](syntax.md) | How a statement is written: words, quoting, `$`, `=`, `AS`, names and case |
+| [paths.md](paths.md) | Paths in the app and on the Mac, and paths with a scheme (`stage://`, `store://`, `https://`) |
+| [instructions.md](instructions.md) | Every instruction, a page each |
+| [types.md](types.md) | Values, their kinds, and the schema language `--kind=` writes |
+| [value-expressions.md](value-expressions.md) | `${…}`, its namespaces, and expressions |
+| [blocks-and-scope.md](blocks-and-scope.md) | What each kind of body holds, and where a name can be used |
 | [stores.md](stores.md) | Stores and locks: data kept outside the app |
-| [states-and-signals.md](states-and-signals.md) | States (values that can change) and what can read them; following a build; signals, their parameters, arming them, `ON`, `TRIGGER`, and watching a process |
-| [processes-and-mounts.md](processes-and-mounts.md) | Processes that outlive a step (`START`, `STOP`, `WAIT`) and mounts with a lifetime of their own (`MOUNT`, `UNMOUNT`): what's alive when, layers, what ends them, in a launch |
-| [value-expressions.md](value-expressions.md) | `${…}`, namespaces, expressions and scopes |
+| [states-and-signals.md](states-and-signals.md) | Values that can change, following a build, and signals |
+| [processes-and-mounts.md](processes-and-mounts.md) | Processes and mounts that outlive a step |
+| [execution-model.md](../execution-model.md) | How a `.wap` file is run, and when each of its values is known |
 
-How a `.wap` file is run, from `lint` to a launch, and when each of its values
-is known, is [execution-model.md](../execution-model.md). The words this
-spec gives a meaning of its own are in [glossary.md](../glossary.md).
-
-Extending the language is specified in [`extensions/`](../extensions):
-[extension-points.md](../extensions/extension-points.md) covers `REGISTER`
-(custom instructions, unpackers, path schemes such as `wine://…` and
-`stage://…`, editors for `EDIT`, command runners, and which handler is used), and
-[executable-handlers.md](../extensions/executable-handlers.md) and
-[extension-protocol.md](../extensions/extension-protocol.md) cover
-handlers implemented by a program, executable handlers.
-
-How a build works a target out, and what it caches, is in
-[building/](../building/planning.md). Checking a `.wap` file and its style are
-`wrappa lint` and `wrappa fmt` ([cli.md](../cli.md)); what the built app does
-when someone opens it is [app-runtime.md](../app-runtime.md); modules,
-`.wap` files imported by another, are
-[modules/overview.md](../modules/overview.md); the rules behind them all are
-[goals-and-principles.md](../goals-and-principles.md).
+The other topics build on it: [modules](../modules/overview.md),
+[extending the language](../extensions/extension-points.md),
+[the built app](../app-runtime.md) and [the CLI](../cli.md).
 
 ```wrapp
 # The inputs the build is given, the stores the app keeps, and a fixed value
@@ -83,14 +66,14 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   `= <expression>` and an `AS <name>` where it takes them, and a body ending
   with `END` where it opens one. A lone `\` ending a line continues it, and
   `\` is special nowhere else, so Windows paths are written as they are
-  (`HKCU\Software\Wine`), but in a raw command, which the shell reads.
+  (`HKCU\Software\Wine`), except in a raw command, which the shell reads.
 - **Keywords are case-insensitive, upper case by convention**, as in Docker,
   and so are `AS` and an expression's operators (`AND`, `OR`, `NOT`, `IN`,
   `HAS`).
 - **Words are split on spaces**, and double quotes make one word of what's
   between them; a `RUN`'s or `START`'s command is handed to the shell as
   written, values quoted for it. `#` at the start of a word starts a
-  comment, but in a raw command, where only a line of its own is one
+  comment, except in a raw command, where only a line of its own is one
   ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **Options are `--name` or `--name=value`**, and come before a line's `=`:
   `STATE window --kind=object = {width: 800, height: 600}`.
@@ -99,7 +82,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   (`${const.install-dir}`); where the line expects a whole expression (after
   `=`, an `IF`'s condition) it's written without `${…}`
   ([value-expressions.md](value-expressions.md)). `$$` is a `$`, and a `$`
-  followed by anything else is an error, but in a raw command, where it's
+  followed by anything else is an error, except in a raw command, where it's
   the shell's.
 - **A name that's the identity of what's defined comes first** (`STAGE game`,
   `STATE mode`); **one that labels what a line makes comes after `AS`**

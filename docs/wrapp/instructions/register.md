@@ -136,7 +136,8 @@ ADD-GAME --checksum=sha256:5320… \
 
 ## REGISTER KIND
 
-Declares a kind of its own, a record made of [`FIELD`](field.md)s.
+Declares a kind of object, a record made of [`FIELD`](field.md)s, so a module
+can say what its instructions take and give.
 
 ```wrapp
 REGISTER KIND <name>
@@ -154,16 +155,63 @@ END
 STATE current --kind=session = {prefix: "SharedSupport/prefix"}   # drives takes its default
 ```
 
-A `PARAM`, `FIELD`, `STATE` or `RETURN` can then name the kind in its `--kind`
-(`--kind=session`, or `--kind=wine::session` from the module's importer).
-A value of it is an object with those fields, each of its own kind.
+A `PARAM`, `FIELD`, `STATE` or `RETURN` can then name the kind in its `--kind`:
+`--kind=session` in the module, and `--kind=wine::session` where it's
+imported, as anything a module defines is named
+([modules/overview.md](../../modules/overview.md#its-namespace)). A value of it
+is an object with those fields, each of its own kind.
 
-- **Its body holds only `FIELD`s, each of a value's kind**: a record is a
-  value, and a handle isn't one, so a `FIELD` of a handle's kind is an error
-  ([types.md § "Handles"](../types.md#handles)). Something that takes a record
-  and a process takes them as two `PARAM`s.
-- **It has inherited scope**, as any declaration.
-- **What a kind may say, and its JSON form**, are in [types.md](../types.md).
+<details>
+<summary>Full rules: its fields, their defaults and paths, its name, and its JSON form</summary>
+
+- **Its body holds only `FIELD`s, each of a value's kind**, never a handle's
+  ([types.md § "Handles"](../types.md#handles)). So a value of the kind can be
+  a `STATE`'s, a `CONST`'s or an `INPUT`'s, as any value can. Something that
+  takes a record and a process takes them as two `PARAM`s, as the wine
+  module's server is one of its own beside the session
+  (`PARAM server --kind=process`).
+- **A `FIELD` takes the same `--kind` as a `PARAM`, with its options, and
+  `--default`**
+  ([types.md § "Kinds"](../types.md#kinds)). A field with no default is
+  required.
+- **A value of it takes exactly its fields**, as an object a `STATE` takes
+  its kind from does, so a misspelt field is an error.
+- **A field a value leaves out is its default**, filled in wherever the value is
+  checked against the kind: when planned, or by the launcher when it's
+  reached. So `${param.session.drives}` reads `["C:"]` for a session given only
+  its `prefix`. That includes a trigger's data: a signal's `FIELD` of the kind,
+  given by a `TRIGGER` or found by a watcher, has its defaults filled in, in a
+  build and in a launch.
+- **A path in one of its fields is resolved where the value is given**, as
+  any text with a meaning is
+  ([types.md § "Text with a meaning"](../types.md#text-with-a-meaning)),
+  in its lists' items and its fields' own records too. Where a
+  kind has a `host-relative-path` field, `disc`, an importer giving
+  `{disc: "assets/p"}` names a path in the importer's folder, not the
+  module's.
+- **It has inherited scope**, as any declaration, from the end of its block,
+  so a `FIELD` can't name its own kind. A kind is declared once where it's
+  seen.
+- **Its name follows an instruction's rule**, and is never one of wrappa's own
+  kinds (`text`, `process`, …), which `--kind=<name>` names first.
+- **It describes a shape, made of the kinds [types.md](../types.md#kinds)
+  lists**, and adds nothing else: no new kind of primitive, no behaviour, no
+  methods, no generics and no custom equality.
+- **In JSON, it's a schema under `$defs`**, by its full name
+  ([types.md § "The JSON form"](../types.md#the-json-form)). The session above,
+  from the wine module:
+
+  ```json
+  { "$defs": { "wine::session": {
+      "type": "object",
+      "properties": {
+        "prefix": { "type": "string", "format": "wrappa:app-relative-path" },
+        "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
+      "required": ["prefix"],
+      "additionalProperties": false } } }
+  ```
+
+</details>
 
 <details>
 <summary>Errors</summary>
@@ -172,8 +220,8 @@ A value of it is an object with those fields, each of its own kind.
 | --- | --- |
 | [`wrong-context`](../../check-ids.md#wrong-context) | Anything but a `FIELD` in its body. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A `FIELD` of a handle's kind, or a `--default` not of its field's kind. |
-| [`unknown-kind`](../../check-ids.md#unknown-kind) | A `FIELD`'s `--kind` naming no kind. |
-| [`bad-name`](../../check-ids.md#bad-name) | A name that breaks the rule for names. |
+| [`unknown-kind`](../../check-ids.md#unknown-kind) | A `FIELD`'s `--kind` naming no kind, its own kind's included. |
+| [`bad-name`](../../check-ids.md#bad-name) | A name that breaks the rule for names, or is one of wrappa's own kinds. |
 | [`declared-twice`](../../check-ids.md#declared-twice) | A kind already declared where it can be named. |
 
 </details>

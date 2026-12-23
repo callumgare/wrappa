@@ -26,32 +26,30 @@ END
 
 ## Lines
 
-The parser reads a `.wap` file as [nodes](../architecture.md#node),
-in one shape, whatever their keyword; each node of a correct file is a
-[statement](../glossary.md#statement):
+A `.wap` file is read as [statements](../glossary.md#statement), all in one
+shape, whatever their keyword:
 
 ```text
-node    := keyword item* [ "=" expression ] [ "AS" name ] [ body ]
-item    := option | word
-body    := NEWLINE node* closing
-closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
+statement := keyword item* [ "=" expression ] [ "AS" name ] [ body ]
+item      := option | word
+body      := NEWLINE statement* closing
+closing   := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 ```
 
 - **The parser knows nothing about any instruction except what its
   [signature](../glossary.md#signature) tells it**
   ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
-  Which instruction a node uses, and whether its
-  [context](../glossary.md#context) takes it, is binding's to say, not the
-  syntax's: a node that passes is a statement; one that doesn't is
-  `unknown-instruction` or `wrong-context`
-  ([blocks-and-scope.md](blocks-and-scope.md)).
+  Which instruction a statement uses, and whether its
+  [context](../glossary.md#context) takes it, isn't the syntax's to say: one
+  that names no instruction is `unknown-instruction`, and one out of place
+  `wrong-context` ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=` and `AS` are the only infix words the grammar reserves.** Every
   other connecting word stays where it reads naturally (`FROM`, `MATCHES`,
   `DIRECTLY`, `STATE CHANGE`, `MANUAL TRIGGER`), as a word the signature
   expects, as Docker's `HEALTHCHECK CMD` is: `STAGE game FROM base`,
   `ON LOG "setup.log" MATCHES "(\d+)%"`.
-- **One node a line**, with its continuations
-  ([Words and quoting](#words-and-quoting)). A body's nodes follow on the
+- **One statement a line**, with its continuations
+  ([Words and quoting](#words-and-quoting)). A body's statements follow on the
   lines after it, up to its closing line.
 - **`END` closes the innermost open body**, unless its signature names
   another closing word: `UNTIL <condition>` closes a `REPEAT`. `ELSE IF` and
@@ -86,8 +84,7 @@ ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar h
 
 ### What a signature tells the parser
 
-A keyword's signature tells the parser four things, and nothing else about
-it:
+A keyword's signature decides four things about how a line is read:
 
 - **Whether the line opens a body, in each context it's used in.** `ON` has
   one in a stage or a launch, and none as a `SIGNAL`'s watcher.
@@ -104,9 +101,9 @@ it:
 - **Its closing lines other than `END`**: `ELSE` and `ELSE IF` for `IF`,
   `UNTIL` for `REPEAT`.
 
-A code instruction's signature opens no body and has no raw rest in v1:
-its use is one line of words
-([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
+> **Not yet supported:** a code instruction with a body or a raw command. Its
+> use is one line of words
+> ([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
 
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and
@@ -130,7 +127,7 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   `files="a b;*.hs"` is the one word `files=a b;*.hs`.
 - **`#` starts a comment** at the start of a word, outside quotes, to the
   end of the line; a `#` inside a word is ordinary. A comment may follow a
-  node on its line, except a raw command's
+  statement on its line, except a raw command's
   ([A raw command](#a-raw-command)), where only a line of its own is a
   comment.
 - **A line whose last word, outside quotes, is a lone `\`** (a `\` with a
@@ -335,11 +332,8 @@ Where a line's name goes depends on what it names:
   unquoted. Anywhere else it's an ordinary word, and a
   literal "as" in that place is quoted.
 - **`AS` is case-insensitive**, as every keyword is ([Case](#case)), so a
-  lower-case `as` before a line's last word ends a `START`'s raw command:
-  `START say Save as draft` runs `say Save` as a process named `draft`, and
-  `START say Save "as" draft` keeps the word
-  ([A raw command](#a-raw-command)). `wrappa fmt` writes it `AS`, which
-  shows what wrappa reads.
+  lower-case `as` can end a `START`'s command
+  ([A raw command](#a-raw-command)). `wrappa fmt` writes it `AS`.
 
 ## Handles and values
 
@@ -423,10 +417,11 @@ made its `version:` obsolete.
 - **After the first release, the syntax only grows**: new instructions,
   options and operators, never a changed meaning.
 - **A file using something newer than the wrappa reading it is an error**,
-  naming what's unknown and, where wrappa can tell, the version that added
-  it.
+  naming what's unknown. That wrappa can't support the file, and needs
+  updating.
 - **A new core instruction may take a `.wap` file's own instruction's name.**
-  The file then fails, with an error saying the name is now a core
-  instruction's, and is fixed by renaming its own.
+  Where the core instruction's contexts take it, the core one is used, and the
+  file gets a warning (`name-of-another-context`). Renaming its own fixes it
+  ([REGISTER INSTRUCTION](instructions/register.md#register-instruction)).
 - **If a breaking change is ever unavoidable**, a version line comes then,
   and a file without one is the version before it.

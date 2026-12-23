@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/types.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module, and --kind=wine::session where it's imported",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module, and --kind=wine::session where it's imported",
     "docs/wrapp/types.md § \"The JSON form\" - a module's kinds are under the schema's $defs, by their full names, and a slot of one is a $ref into them",
     "docs/building/planning.md § \"A launch's nodes\" - in a launch, a CONST, STATE or SET node has schema: the kind of the constant or state it declares or sets, as a schema",
     "docs/wrapp/types.md § \"Kinds\" - --default=<value> is its value when it isn't given"

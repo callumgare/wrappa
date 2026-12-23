@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/value-expressions.md § \"Values\"",
+    "docs/wrapp/value-expressions.md § \"The Mac\"",
     "docs/execution-model.md § \"When a value is known\"",
     "docs/wrapp/types.md § \"A value in a word\""
   ],

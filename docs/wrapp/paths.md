@@ -85,7 +85,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning)).
   So are paths in a list's items, a map's values and a record's fields
   of those kinds, through a `$ref` to a kind
-  ([types.md § "REGISTER KIND"](types.md#register-kind)).
+  ([REGISTER KIND](instructions/register.md#register-kind)).
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
@@ -180,13 +180,12 @@ END
 - **Its store is known when planned**, as a store is a
   [handle](../glossary.md#handle), whose name never comes from a value. So
   wherever the path is written, the plan treats the store as used: made or
-  checked, locked for as long as what uses it lasts, and in a build, what
-  it holds fingerprinted into the step's key
-  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
-- **A build reaches only a cache or session store with it**, as it could
-  by mounting one: a `store://` path naming a kept store in a build fails
-  the plan, and `lint`
-  ([stores.md § "What a build may reach"](stores.md#what-a-build-may-reach)). A launch may name any store.
+  checked, and locked for as long as what uses it lasts
+  ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
+- **A build reaches only a cache or session store with it**: naming a kept
+  store fails the plan, and `lint`
+  ([stores.md § "What a build may reach"](stores.md#what-a-build-may-reach)).
+  A launch may name any store.
 - **It's written where a path is read from**, as `stage://` is: `ADD`'s
   source, a `store` or `bind` mount's `source=`, and an
   [executable handler](../glossary.md#executable-handler)'s options of a
@@ -194,16 +193,16 @@ END
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
   In a launch, it's also `EDIT`'s target and a watcher's path (`ON FILE
   store://flags/done.flag`), each making the store the launch's
-  ([stores.md § "At launch"](stores.md#at-launch)). Written with a value
-  after the store's name (`store://saves/${state.file}`), it's still the
-  store written; with its name from a value (`store://${state.s}/x`), the
-  plan fails (`known-when-reached`). A whole path from a value
-  (`${state.target}`) names no store the plan can see: it works only with
-  a store the launch has for another reason, and otherwise fails the step.
-  Whether a use reads the store or writes it is its slot's: `ADD` and a
-  `bind` mount read it, a `store` mount and a launch's `EDIT` write it. As
-  `ADD`'s destination, or any build step's, it's an error: a build step
-  writes a store only through a mount of it.
+  ([stores.md § "At launch"](stores.md#at-launch)).
+- **A value may come after the store's name**
+  (`store://saves/${state.file}`), never be it: `store://${state.s}/x` fails
+  the plan (`known-when-reached`). A whole path from a value
+  (`${state.target}`) works only with a store the launch has for another
+  reason, and otherwise fails the step.
+- **Its slot says whether it's read or written**: `ADD` and a `bind` mount
+  read it, and a `store` mount and a launch's `EDIT` write it. As `ADD`'s
+  destination, or any build step's, it's an error: a build step writes a
+  store only through a mount of it.
 - **Never in a `RUN`'s or `START`'s command**, as no scheme is: a command's
   text is the shell's, so a `store://` in it is left as written, and never
   makes its store the step's or the launch's. A launch's command takes

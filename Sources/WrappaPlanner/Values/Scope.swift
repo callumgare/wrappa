@@ -29,7 +29,7 @@ final class Scope: ValueEnvironment {
   var states: [DeclID: StateSlot] = [:]
   /// Each `REGISTER KIND`'s record, by its declaration: its schema, the kinds its fields
   /// name under its `$defs`, by their names where it's declared
-  /// (docs/wrapp/types.md § "REGISTER KIND").
+  /// (docs/wrapp/instructions/register.md § "REGISTER KIND").
   var kinds: [DeclID: Schema] = [:]
   /// The names the stage, or top level, being planned has where it's being planned.
   var names: NameTable = [:]
@@ -258,7 +258,7 @@ final class Scope: ValueEnvironment {
     return .reached(["read": .string(launchRead(lookup))])
   }
 
-  /// docs/wrapp/value-expressions.md § "Values" - in a build, the Mac building; at
+  /// docs/wrapp/value-expressions.md § "The Mac" - in a build, the Mac building; at
   /// launch, the Mac the app is opened on.
   private func readPlatform(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated

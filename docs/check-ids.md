@@ -409,7 +409,7 @@ Reported where the nesting passes the limit, such as at the 65th `[` of a list w
 
 ### `bad-name`
 
-A name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)). It's also a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind)), or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as.
+A name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)). It's also a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/instructions/register.md § "REGISTER KIND"](wrapp/instructions/register.md#register-kind)), or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as.
 
 Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind) and [`STAGE`](wrapp/instructions/stage.md).
 

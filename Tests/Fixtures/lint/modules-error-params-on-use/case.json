@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/overview.md § \"Its params\" - a value for a param the module doesn't declare, or a param with no default left out, fails lint; two USEs with different values fail lint when the values are written out",
-    "docs/wrapp/instructions/use.md § \"USE\"",
+    "docs/modules/overview.md § \"Its params\" - a value for a param the module doesn't declare, or a param with no default left out, fails lint",
+    "docs/wrapp/instructions/use.md § \"USE\" - two USEs with different values fail lint when the values are written out",
     "docs/cli.md § \"What it checks\" - every USE gives the module's params, and nothing it doesn't declare"
   ],
   "about": "A USE leaving out a param with no default, or giving one the module doesn't declare, is an error, as are two USEs of one module whose written-out values differ.",

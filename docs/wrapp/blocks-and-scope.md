@@ -81,7 +81,7 @@ list of exceptions:
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
 | a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
 | a signal | [`SIGNAL`](instructions/signal.md)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
-| a kind | `REGISTER KIND` ([types.md](types.md)) | `FIELD`s | when planned |
+| a kind | [`REGISTER KIND`](instructions/register.md#register-kind) | `FIELD`s | when planned |
 
 When a value is known, and what may be computed then, is
 [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).

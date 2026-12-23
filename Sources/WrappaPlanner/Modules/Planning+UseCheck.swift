@@ -162,7 +162,7 @@ extension Planning {
             location: use.location))
       }
     }
-    // docs/modules/overview.md § "Its params" - two USEs giving different values fail lint
+    // docs/wrapp/instructions/use.md § "USE" - two USEs giving different values fail lint
     // when the values are written out.
     guard let values else { return }
     if let first = checked.writtenValues[module] {
@@ -184,7 +184,7 @@ extension Planning {
   }
 
   /// Two `USE`s of one module giving it different values, naming both lines and the
-  /// values that differ (docs/modules/overview.md § "Its params").
+  /// values that differ (docs/wrapp/instructions/use.md § "USE").
   func valuesDiffer(
     _ module: Int, _ first: [String: JSONValue], _ firstAt: SourceLocation,
     _ second: [String: JSONValue], _ at: SourceLocation

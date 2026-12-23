@@ -16,7 +16,7 @@ extension Planning {
   /// which is reported (docs/wrapp/paths.md § "Where a path can have a scheme";
   /// docs/wrapp/types.md § "Text with a meaning").
   /// A record's fields, through a kind a `$ref` names, by their own kinds, and a map's
-  /// values, are resolved too (docs/wrapp/types.md § "REGISTER KIND" - in its lists'
+  /// values, are resolved too (docs/wrapp/instructions/register.md § "REGISTER KIND" - in its lists'
   /// items and its fields' own records too).
   mutating func schemesResolved(
     _ value: JSONValue, schema given: Schema, at location: SourceLocation, depth: Int = 0

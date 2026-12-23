@@ -56,7 +56,7 @@ struct ScopeCheck {
 // - docs/wrapp/blocks-and-scope.md § "Inherited scope"
 // - docs/wrapp/blocks-and-scope.md § "Finding a name"
 // - docs/wrapp/blocks-and-scope.md § "The top level"
-// - docs/modules/overview.md § "Importing"
+// - docs/wrapp/instructions/use.md § "USE"
 extension Planning {
   /// Checks the names of every file read, and every stage in it.
   mutating func checkScopes() {

@@ -11,6 +11,7 @@ name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing
 ```wrapp
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
 USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
+USE <core module> [--<param>=<value>]… [AS <name>]
 ```
 
 ```wrapp
@@ -31,6 +32,15 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
 <details>
 <summary>Full rules: where it's written, params, one instance, and its top level</summary>
 
+- **It has inherited scope.** It's written at the top level, in a stage or in
+  a `REGISTER` block, where it's the using stage's. What the module defines can
+  be used from the next statement on, in the build's run order: in that stage and
+  the stages built `FROM` it. Imported at the top level, it can be used in the
+  top level below it and the stages that run after it
+  ([blocks-and-scope.md § "Inherited scope"](../blocks-and-scope.md#inherited-scope)).
+- **Naming one of its things before its `USE` is an error**, as reading any
+  declaration from below it is, whether or not a target is given
+  ([blocks-and-scope.md § "The top level"](../blocks-and-scope.md#the-top-level)).
 - **It's never written inside an `IF`, a `FOR`, a `REPEAT`, a `WHILE` or a
   `TRY`**, as a `REGISTER` isn't, so the instructions a statement can name never
   depend on a value
@@ -42,15 +52,16 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
   module doesn't declare, or a param without a default left out, fails
   `lint` ([modules/overview.md § "Its params"](../../modules/overview.md#its-params)).
 - **A module has one instance in a build**, so it's imported with one set
-  of values: two `USE`s of it with different values fail the plan, whatever
-  names they import it under, naming both statements and the values that
-  differ, and `lint` when the values are written out. Two with the same
-  values are the same module, under each name. "It" is the module's file,
-  by its resolved path, or a core module by its name.
+  of values. Two `USE`s of it with different values fail the plan, whatever
+  names they import it under. The error is at the second, naming both statements
+  and the values that differ, and `lint` gives it when the values are written
+  out. Two with the same values are the same module, under each name. "It" is
+  the module's file, by its resolved path, or a core module by its name, so two
+  copies of one file are two modules.
 - **The module's top level runs once, without a
   [tree](../../glossary.md#tree)**, the first time the build reaches a `USE`
   of it, so a second `USE` doesn't set its states again. Its declarations and
-  `SET`s take effect. What needs a tree (`ADD`, `RUN`, `EDIT`, `START`, `STOP`,
+  `SET`s take effect, in its own order. What needs a tree (`ADD`, `RUN`, `EDIT`, `START`, `STOP`,
   `WAIT`, `MOUNT` and `UNMOUNT`, and its `FROM`) never runs, and `lint` warns
   of each. So a code instruction's use with an execute
   step sets nothing there, as at the top level of a build given a target

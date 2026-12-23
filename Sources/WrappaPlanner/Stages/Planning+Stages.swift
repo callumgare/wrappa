@@ -35,7 +35,7 @@ struct TopFrom {
 }
 
 /// A module's one instance in a build: the values its `USE` gave it, and what its top
-/// level declared, run once (docs/modules/overview.md § "Its params").
+/// level declared, run once (docs/wrapp/instructions/use.md § "USE").
 struct ModuleInstance {
   var values: [String: Evaluated]
   var names: NameTable

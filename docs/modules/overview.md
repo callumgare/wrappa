@@ -45,11 +45,8 @@ END
 
 ## Importing
 
-```wrapp
-USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
-USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
-USE <core module> [--<param>=<value>]… [AS <name>]
-```
+[`USE`](../wrapp/instructions/use.md) imports a module. Its page has the
+statement's own rules.
 
 - **`<path>` is the module's file, and starts with `./`, `../` or `/`**,
   as a path in Node's `import` does. It's a file, never a folder: a folder
@@ -72,18 +69,8 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   fails the plan. Each `USE` is held to this, a second `USE` of a file read
   already too, and one not allowed fails the same way whether or not the file
   is there, as nothing about it is looked at before it's allowed.
-- **`USE` has inherited scope**: it's written at the top level, in a stage or
-  in a `REGISTER` block (where it's the using stage's). It's never written
-  inside an `IF`, a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER`
-  can't be, so which modules a line can name never depends on a value
-  ([blocks-and-scope.md § "Scope blocks"](../wrapp/blocks-and-scope.md#scope-blocks)). What the module defines can
-  be used from the next line on, in the build's run order: in that stage and the
-  stages built `FROM` it, or, imported at the top level, in the top level below
-  it and the stages that run after it ([blocks-and-scope.md § "Inherited
-  scope"](../wrapp/blocks-and-scope.md#inherited-scope)). Naming one of its
-  things before its `USE` is an error, as reading any declaration from below it
-  is, whether or not a target is given ([blocks-and-scope.md § "The top
-  level"](../wrapp/blocks-and-scope.md#the-top-level)).
+- **What it defines can be used from the statement after its `USE` on**, as
+  any declaration can ([USE](../wrapp/instructions/use.md)).
 - **A module is a whole `.wap` file**, checked as one ([cli.md § "What it
   checks"](../cli.md#what-it-checks)), with one exception: it declares no
   `INPUT`s. An input is a value from whoever runs the build; a module is
@@ -91,14 +78,9 @@ USE <core module> [--<param>=<value>]… [AS <name>]
 - **Importing doesn't build anything.** A module's stages are built only when
   a target needs one, like any stage.
 - **A module's [top level](../glossary.md#top-level) runs once, without a
-  [tree](../glossary.md#tree)**, the first time the build reaches a `USE` of
-  it, so a second `USE`, with the same values, doesn't set its states again
-  ([Its params](#its-params)). Its declarations and
-  `SET`s take effect, in its own order; its steps (`ADD`, `RUN`, `EDIT`),
-  `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`, and its
-  [`FROM`](../wrapp/instructions/from.md), never run. Its `APP`s and
-  `LAUNCH`es are its own default build's, and never the importer's
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+  [tree](../glossary.md#tree)**: its declarations and `SET`s take effect, and
+  its steps never run ([USE](../wrapp/instructions/use.md)). Its `APP`s and
+  `LAUNCH`es are its own default build's, and never the importer's.
 - **A module that imports itself**, directly or through others, is an error.
 
 ## Its name
@@ -119,9 +101,7 @@ Everything a module defines is the importer's under the module's name:
 - **The same module imported twice, under two names, is one module under
   two namespaces**: its top level runs once, and its stores are the same,
   as a store is found by its key ([Its stores](#its-stores)). `lint` warns
-  about one file doing this. A module that a file and one of its imports
-  both use (an app and the wine module both using `rosetta`) is ordinary,
-  and isn't warned about.
+  about one file doing this ([USE](../wrapp/instructions/use.md)).
 
 ## Its namespace
 
@@ -167,13 +147,13 @@ INPUT account --default=default
 USE ./modules/platform.wap --account=${input.account} AS platform
 ```
 
-- **A module declares its params with `PARAM`** at the start of its top
-  level, as a custom instruction does at the start of its body, and its
-  importer gives them on its `USE`, `--<name>=<value>`
+- **A module declares its params with `PARAM`** at the start of its top level,
+  as a custom instruction does at the start of its body, and its importer
+  gives them on its `USE`, `--<name>=<value>`
   ([PARAM](../wrapp/instructions/param.md)). They're always options, so
-  `--option` needn't be written, and values only, not handles, for now.
-  None is named `checksum`, `USE`'s own option, nor `format`, `help` or
-  `allow-path`, which `wrappa module` takes.
+  `--option` needn't be written, and never of a handle's kind. None is named
+  `checksum`, `USE`'s own option, nor `format`, `help` or `allow-path`, which
+  `wrappa module` takes.
 - **They're read anywhere in the module's file** as `${param.<name>}`,
   inside its instructions' bodies too. Their scope is lexical: the
   closest `PARAM` of a name is the one read, so an instruction's own hides
@@ -184,13 +164,8 @@ USE ./modules/platform.wap --account=${input.account} AS platform
   or a module passing its own on to one it imports), never a state. A
   value for a param the module doesn't declare, or a param with no default
   left out, fails `lint`.
-- **A module has one instance in a build**, so it's imported with one set
-  of values. Two `USE`s of it with different values fail the plan, whatever
-  names they import it under, at the second, naming both lines and the
-  values that differ, and `lint` when the values are written out. Two with the same
-  values are the same module. It's the same module when its file's
-  resolved path is the same, or, for a core module, its name: two copies
-  of one file are two modules.
+- **A module has one instance in a build**, so two `USE`s of it with
+  different values are an error ([USE](../wrapp/instructions/use.md)).
 - **A module built rather than imported** (its own default build, or any
   `.wap` file with `PARAM`s at its top level) gives each its default, and
   one without a default fails the build.

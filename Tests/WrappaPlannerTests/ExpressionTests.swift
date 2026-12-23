@@ -220,8 +220,8 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure("const.n.x", ["const.n": 1]) == "wrong-operand")
   }
 
-  /// @see docs/wrapp/value-expressions.md § "Values" - reading something undeclared
-  /// is an error, in any branch
+  /// @see docs/wrapp/value-expressions.md § "Value expressions" - reading something
+  /// undeclared is an error, in any branch
   @Test func everyOperandIsWorkedOut() {
     #expect(failure("false AND const.nothing") == "undeclared-name")
   }
