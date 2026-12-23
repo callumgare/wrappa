@@ -98,6 +98,9 @@ public struct AliveEntry: Sendable, Hashable {
   /// For a mount, the paths in the app it writes: a mount type's `writes`, or the target
   /// of one of wrappa's own (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
   package var writes: [String] = []
+  /// For a mount, its target as written: a module's type's `target` setting, nil for one
+  /// with none.
+  package var target: String?
   /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
   /// beside it has in its key (docs/wrapp/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null

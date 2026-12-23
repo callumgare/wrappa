@@ -1,0 +1,10 @@
+USE ./modules/drives.wap
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.mount-type-plan
+RUN mkdir -p Resources && touch Resources/user.reg
+MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS disc
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+EDIT Resources/user.reg --registry=a=1
+UNMOUNT answers
+UNMOUNT disc
+LAUNCH /usr/bin/true

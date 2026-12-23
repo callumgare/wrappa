@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"The actions\" - alive: each mount is its as and its target: its target as written in the app at build, and, for a module's type, its target setting, or null for a type with none"
+  ],
+  "about": "An editor told what's alive beside its EDIT is given a module's mount that has no target setting with a null target, never its settings, and a bind mount with its target, in the order they were mounted.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "rules-script": {"bin/reg": "rules.json", "modules/bin/drive": "drive-rules.json"}
+}

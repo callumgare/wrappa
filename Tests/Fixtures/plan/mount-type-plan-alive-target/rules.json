@@ -1,0 +1,3 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan",
+           "context": {"alive": [{"as": "disc", "target": null}, {"as": "answers", "target": "setup.iss"}]}},
+  "answer": {"statements": [{"execute": {"set": "a=1"}, "label": "registry", "needs": {}, "calls": []}]}, "times": 1}]

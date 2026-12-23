@@ -74,9 +74,11 @@ extension Planning {
       // a mount placed beside it mustn't.
       if let typed = step.handledBy.first(where: { $0.point == .mountType }) {
         entry.writes = typed.writes
+        entry.target = typed.mountTarget
         entry.removal = takePendingRemoval()
       } else if let value = step.arguments.first, let spec = try? MountSpec.parse(value) {
         entry.writes = Self.ownWrites(spec)
+        entry.target = spec.target
       }
       processes.alive.insert(entry, at: 0)
     case "UNMOUNT":
@@ -178,16 +180,16 @@ extension Planning {
     }
   }
 
-  /// What's alive beside the use: each process its `as`, its command, and whether this
-  /// handler runs it (`by-this-handler`: a use of this instruction started it, or this
-  /// runner runs it), and each mount its `target`, in the order they were started or
-  /// mounted (docs/extensions/protocol/actions.md § "The actions" - `alive`).
+  /// What's alive beside the use: each process its `as`, its command, and whether this handler
+  /// runs it (`by-this-handler`: a use of this instruction started it, or this runner runs
+  /// it), and each mount its `target`, null for one with none, in the order they were started
+  /// or mounted (docs/extensions/protocol/actions.md § "The actions" - `alive`).
   func codeAlive(_ useName: String, runner: String? = nil) -> [JSONValue] {
     processes.alive.reversed().map { entry in
-      let argument = entry.node["arguments"]?.arrayValue?.first ?? .null
       let name = entry.name.map(JSONValue.string) ?? .null
       switch entry.kind {
       case .process:
+        let argument = entry.node["arguments"]?.arrayValue?.first ?? .null
         let command =
           WrappaExtensionKit.RawCommand(json: argument).flatMap { try? $0.shellText() }
           .map(JSONValue.string) ?? argument
@@ -195,7 +197,7 @@ extension Planning {
           runner.map { entry.runBy == $0 } ?? (!useName.isEmpty && entry.via.contains(useName))
         return ["as": name, "command": command, "by-this-handler": .bool(ours)]
       case .mount:
-        return ["as": name, "target": argument["target"] ?? argument]
+        return ["as": name, "target": entry.target.map(JSONValue.string) ?? .null]
       }
     }
   }
