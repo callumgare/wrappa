@@ -108,6 +108,11 @@ A warning doesn't stop a build. One is given for:
   ([`dash-between-names`](../check-ids.md#dash-between-names)), and a lower-case
   `as` ending a `START`'s raw command
   ([`lowercase-as`](../check-ids.md#lowercase-as));
+- in a `LAUNCH` block, an `ON` that reads a state set by an `ON` written below it
+  for the same signal or state
+  ([`on-reads-state-set-below`](../check-ids.md#on-reads-state-set-below));
+- an `APP --icon` outside the app that isn't an `.icns`
+  ([`icon-not-icns`](../check-ids.md#icon-not-icns));
 - `*` given as an allowed path or request
   ([`any-path-allowed`](../check-ids.md#any-path-allowed),
   [`any-request-allowed`](../check-ids.md#any-request-allowed));

@@ -116,7 +116,8 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 - **For one trigger, `ON`s run in the order they're written**, each finishing
   before the next starts. So at launch an `ON` that sets states another
   reads comes first, and `lint` warns when one that reads a state is
-  written above the one that sets it, for the same signal.
+  written above the one that sets it, for the same signal or state
+  (`on-reads-state-set-below`).
 - **`ON BUILD END` isn't a trigger**, but steps run at the end of the
   build ([below](#on-build-end)).
 
@@ -210,6 +211,7 @@ END
 | [`wrong-context`](../../check-ids.md#wrong-context) | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
 | [`signal-data-outside-on`](../../check-ids.md#signal-data-outside-on) | A trigger's data is read outside an `ON` listening to that signal. |
 | [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level `ON` with its watcher written in place reads the tree. |
+| [`on-reads-state-set-below`](../../check-ids.md#on-reads-state-set-below) | A warning: in a `LAUNCH` block, an `ON` reads a state that one below it, listening to the same signal or state, sets. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
 
 </details>

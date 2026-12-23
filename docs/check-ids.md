@@ -21,11 +21,11 @@ pages and sections whose Errors table lists it.
 | [Modules](#modules) | [`unknown-module`](#unknown-module), [`module-cycle`](#module-cycle), [`module-name-needed`](#module-name-needed), [`input-in-module`](#input-in-module), [`module-values-differ`](#module-values-differ), [`module-under-two-names`](#module-under-two-names), [`module-top-level-step`](#module-top-level-step), [`checksum-mismatch`](#checksum-mismatch) |
 | [Custom instructions](#custom-instructions) | [`recursive-instruction`](#recursive-instruction), [`not-written-out`](#not-written-out), [`name-of-another-context`](#name-of-another-context), [`name-taken-by-wrappa`](#name-taken-by-wrappa), [`return-not-last`](#return-not-last), [`missing-return`](#missing-return), [`ambiguous-return`](#ambiguous-return), [`too-many-steps`](#too-many-steps) |
 | [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`signal-schemas-differ`](#signal-schemas-differ), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle) |
-| [The app](#the-app) | [`no-app-id`](#no-app-id), [`reserved-app-id`](#reserved-app-id), [`app-store-needs-executable`](#app-store-needs-executable), [`app-store-session`](#app-store-session) |
+| [The app](#the-app) | [`no-app-id`](#no-app-id), [`reserved-app-id`](#reserved-app-id), [`app-store-needs-executable`](#app-store-needs-executable), [`app-store-session`](#app-store-session), [`icon-not-icns`](#icon-not-icns) |
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
 | [Stores and locks](#stores-and-locks) | [`kept-store-in-build`](#kept-store-in-build), [`rebuild-without-store`](#rebuild-without-store), [`store-key-needed`](#store-key-needed), [`bad-store-key`](#bad-store-key), [`store-key-no-dot`](#store-key-no-dot), [`store-no-key`](#store-no-key), [`session-shared-by-key`](#session-shared-by-key), [`lock-shared-differently`](#lock-shared-differently), [`store-declared-differently`](#store-declared-differently), [`store-in-two-files`](#store-in-two-files) |
-| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-with-params`](#manual-trigger-with-params), [`manual-trigger-only`](#manual-trigger-only), [`not-a-process-signal`](#not-a-process-signal), [`armed-twice`](#armed-twice), [`signal-data-outside-on`](#signal-data-outside-on), [`unknown-field`](#unknown-field), [`unreadable-watcher-data`](#unreadable-watcher-data), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name) |
+| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-with-params`](#manual-trigger-with-params), [`manual-trigger-only`](#manual-trigger-only), [`not-a-process-signal`](#not-a-process-signal), [`armed-twice`](#armed-twice), [`signal-data-outside-on`](#signal-data-outside-on), [`unknown-field`](#unknown-field), [`unreadable-watcher-data`](#unreadable-watcher-data), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
 | [Launch](#launch) | [`no-launch`](#no-launch), [`launch-and-executable`](#launch-and-executable), [`launch-writes-app`](#launch-writes-app), [`launch-edit-outside-stores`](#launch-edit-outside-stores), [`mount-type-not-at-launch`](#mount-type-not-at-launch) |
 | [Wine and Rosetta](#wine-and-rosetta) | [`wine-not-installed`](#wine-not-installed), [`feature-missing`](#feature-missing), [`prefix-not-created`](#prefix-not-created), [`wine-alive`](#wine-alive), [`registry-edit-owned-at-launch`](#registry-edit-owned-at-launch), [`rosetta-helper-missing`](#rosetta-helper-missing) |
 | [Formatting and unfinished features](#formatting-and-unfinished-features) | [`signature-unknown`](#signature-unknown), [`not-yet-supported`](#not-yet-supported) |
@@ -3017,6 +3017,50 @@ STATE phase = "starting"
 SIGNAL phase-changed ON MANUAL TRIGGER
 RUN echo ${state.phase}
 LAUNCH /usr/bin/true
+```
+
+### `on-reads-state-set-below`
+
+A warning: in a `LAUNCH` block, an `ON` reads a state that an `ON` written below it, listening to the same signal or state, sets. For one trigger, `ON`s run in the order they're written, so the first reads the value from before.
+
+Raised by: [`ON`](wrapp/instructions/on.md).
+
+<!-- expect: on-reads-state-set-below -->
+```wrapp
+STATE phase = "starting"
+SIGNAL ready
+  ON MANUAL TRIGGER
+END
+LAUNCH
+  ON SIGNAL ready
+    RUN echo ${state.phase}   # "starting"
+  END
+  ON SIGNAL ready
+    SET phase = "ready"
+  END
+  TRIGGER ready
+  RUN /usr/bin/caffeinate -d
+END
+```
+
+The fix: write the `ON` that sets the state first.
+
+<!-- lint-clean -->
+```wrapp
+STATE phase = "starting"
+SIGNAL ready
+  ON MANUAL TRIGGER
+END
+LAUNCH
+  ON SIGNAL ready
+    SET phase = "ready"
+  END
+  ON SIGNAL ready
+    RUN echo ${state.phase}   # "ready"
+  END
+  TRIGGER ready
+  RUN /usr/bin/caffeinate -d
+END
 ```
 
 ## Launch

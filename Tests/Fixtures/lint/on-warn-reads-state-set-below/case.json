@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/on.md § \"ON\" - lint warns when an ON that reads a state is written above the one that sets it, for the same signal"
+  ],
+  "about": "In a launch, an ON that reads a state in its body (line 9) or its --when (line 12) above the ON that sets it for the same signal (line 15) is warned of, once each. One below it isn't, nor one that sets the state itself, one listening to another signal, or one in the other branch of an IF.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": "com.example.x",
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

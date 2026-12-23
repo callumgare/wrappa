@@ -1,0 +1,37 @@
+STATE phase = "starting"
+SIGNAL ready
+  ON MANUAL TRIGGER
+END
+SIGNAL other
+  ON MANUAL TRIGGER
+END
+LAUNCH
+  ON SIGNAL ready
+    RUN echo ${state.phase}
+  END
+  ON SIGNAL ready --when=${state.phase == "ready"}
+    RUN echo ready
+  END
+  ON SIGNAL ready
+    SET phase = "ready"
+  END
+  ON SIGNAL ready
+    RUN echo ${state.phase}
+  END
+  ON SIGNAL other
+    SET phase = "other"
+    RUN echo ${state.phase}
+  END
+  IF ${platform.arch} == "arm64"
+    ON SIGNAL other
+      RUN echo ${state.phase}
+    END
+  ELSE
+    ON SIGNAL other
+      SET phase = "intel"
+    END
+  END
+  TRIGGER ready
+  TRIGGER other
+  RUN /usr/bin/true
+END

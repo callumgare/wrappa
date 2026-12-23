@@ -65,6 +65,7 @@ extension Planning {
       await $0.launchNodes(pending.node.body ?? [])
     }
     let steps = placeHeldLaunchOns(nodes)
+    warnOnsReadingStatesSetBelow(in: steps)
     scope.inLaunch = false
     flow.inLaunch = false
     enter(outside)
