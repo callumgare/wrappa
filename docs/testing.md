@@ -195,7 +195,7 @@ they place it, and why a test never deletes one while it runs.
   reading the file at the path macOS names it by. That may be another case's link, deleted
   with its folder just then. The read then fails (`ENOENT`) and syspolicyd sends
   `SIGKILL`, logging "Unable (errno: 2) to read file … for pid: N" and "Terminating
-  process due to Malware rejection: N". The test sees a handler that "exited (signal 9)
+  process due to Malware rejection: N" (or "Gatekeeper rejection"). The test sees a handler that "exited (signal 9)
   before it answered hello" a few milliseconds after it started, or a launcher that never
   wrote `started`. Load widens the window, but it isn't the cause. A rename is the same as
   a delete here.
@@ -206,15 +206,31 @@ they place it, and why a test never deletes one while it runs.
   `placeExecutable` removes what ended processes kept: no process runs through those links
   any more, so none is named by one. A folder holding a placed link is removed with
   `FixtureTree.remove`, never `FileManager.removeItem`.
-- **Each test process links to its own copy**, made the first time it places that file
-  (under `$TMPDIR/wrappa-placed-executables/<pid>-<start time>/`), never to the build's
+- **macOS can name a process by a path that never existed.** It makes the path from the
+  file's folder and its name, which it can read from two different links while others are
+  being made and run. `a/bin/fonts` and `b/bin/hosts` give `a/bin/hosts`, and syspolicyd
+  kills the process though nothing was deleted. A small C program that did only that lost
+  some of its 6,000 processes in 11 runs of 12. **So every link to one file has the same
+  name**, the copy's included, and any such mix is a link that's there. That program then
+  lost none in 12 runs.
+- **Each test process links to its own copies**, one for each file and name, made the first time
+  it places one (under `$TMPDIR/wrappa-placed-executables/<pid>-<start time>/`), never to the build's
   file. Links to the build's file would share one vnode with the file every process runs.
   A test running `.build/debug/wrappa-test-handler` directly, or another test process,
   could then start a process named by an ended process's link just as the sweep deleted
   it. Keeping links to the build's file until the process ended failed this way within a
   few runs. A copy only one process links to is run by nothing once that process has
   ended.
-- **If it happens again**, run `Scripts/check --record-signals`. Its `eslogger signal`
+- **If it happens again**, first ask the kernel which path it named the process by, with
+  the pid and time from the test's failure:
+
+  ```sh
+  /usr/bin/log show --start "2026-12-24 03:13:52" --end "2026-12-24 03:13:55" \
+    --predicate 'process == "kernel" AND eventMessage CONTAINS "would not allow process"'
+  ```
+
+  If no test placed a file at that path, two links' paths were mixed. If one did, it was
+  deleted: run `Scripts/check --record-signals`. Its `eslogger signal`
   names the sender, `/usr/libexec/syspolicyd`, with a target path in another case's
   folder. It also keeps every program started, file deleted and file renamed on a test's
   paths (a `wrappa-…` name, `Tests/Fixtures/`), each with its inode

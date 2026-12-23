@@ -56,10 +56,14 @@ import Testing
     try Data("#!/bin/sh\n".utf8).write(to: program)
     let root = try folder("copies")
     defer { FixtureTree.removeAll(root) }
-    let first = root.appending(path: "first")
-    let second = root.appending(path: "second")
-    try placeExecutable(program, at: first)
-    try placeExecutable(program, at: second)
+    let first = root.appending(path: "a/handler")
+    let second = root.appending(path: "b/handler")
+    let renamed = root.appending(path: "b/other")
+    for target in [first, second, renamed] {
+      try FileManager.default.createDirectory(
+        at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try placeExecutable(program, at: target)
+    }
 
     func inode(_ file: URL) -> ino_t {
       var info = stat()
@@ -68,8 +72,12 @@ import Testing
     }
     #expect(inode(first) == inode(second))
     #expect(inode(first) != inode(program))
-    let copy = try PlacedExecutables.copy(of: program)
+    let copy = try PlacedExecutables.copy(of: program, named: "handler")
     #expect(inode(copy) == inode(first))
+    // Every link to one file has one name, the copy too, so macOS never names a process by
+    // one link's folder and another's name.
+    #expect(copy.lastPathComponent == "handler")
+    #expect(inode(renamed) != inode(first))
     #expect(
       copy.path(percentEncoded: false).hasPrefix(PlacedExecutables.own.path(percentEncoded: false)))
   }

@@ -19,9 +19,10 @@
 # --record-signals records every SIGKILL and SIGTERM sent on the Mac while the tests run,
 # with who sent it (eslogger, as root through sudo), and at the end shows what was sent to
 # each handler a test saw exit before it answered hello. Use it only when hunting a
-# handler killed before hello: nothing else names its killer.
+# handler killed before hello whose path was deleted: the kernel's log names the path
+# (docs/testing.md § "Hard-linked executables").
 # It needs sudo, jq and gtimeout (brew install jq coreutils).
-# To remove after 2027-02-20 if no handler has been killed before hello since 2026-12-20
+# To remove after 2027-02-20 if no handler has been killed before hello since 2026-12-24
 # (the option, its code here, AGENTS.md's line and documentation-tooling.md's paragraph);
 # the hunt it served is docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md.
 #

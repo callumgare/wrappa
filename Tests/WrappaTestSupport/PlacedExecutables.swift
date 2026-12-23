@@ -19,6 +19,11 @@ import Synchronization
 // never records `started`. So `FixtureTree.remove` keeps a placed link, and the folders on
 // its path, until the test process has ended; the next test process removes them.
 //
+// Why a copy for each file name: macOS makes that path from the vnode's folder and its
+// name, and can read them from two links as another is made or run: `a/bin/fonts` and
+// `b/bin/hosts` give `a/bin/hosts`, which never existed, and the process is killed as above.
+// With one name for every link to a file, the copy included, each such path is a link's.
+//
 // Why a copy of this process's own: the links an ended test process kept are deleted
 // while this one runs, so they must not be links to a file anything still runs. Linked
 // to the build's own file, they would be: a test running `.build/debug/…` directly, or
@@ -27,14 +32,14 @@ import Synchronization
 // to a file nothing runs any more.
 
 /// Puts a built executable at `target` as a hard link to this test process's copy of it
-/// (made the first time), or a copy where a link can't be made (another volume). Only for
+/// under that name (made the first time), or a copy where a link can't be made (another volume). Only for
 /// a file nothing changes in place, and that doesn't change while the tests run: a later
 /// change to `source` isn't seen. Remove a folder holding one with
 /// ``FixtureTree/remove(_:)``, never `FileManager.removeItem`, which deletes the link while
 /// the test process runs (see the top of this file).
 public func placeExecutable(_ source: URL, at target: URL) throws {
   PlacedExecutables.removeLeftByEndedProcesses()
-  let copy = try PlacedExecutables.copy(of: source)
+  let copy = try PlacedExecutables.copy(of: source, named: target.lastPathComponent)
   do {
     try FileManager.default.linkItem(at: copy, to: target)
   } catch {
@@ -55,8 +60,9 @@ struct FileID: Hashable {
 
 enum PlacedExecutables {
   struct State {
-    /// This process's copy of each source placed, by the source's path.
-    var copies: [String: URL] = [:]
+    /// This process's copy of each source placed, by the name it's placed under and the
+    /// source's path.
+    var copies: [[String]: URL] = [:]
     /// Those copies: every link to one is a placed link.
     var files: Set<FileID> = []
     /// Whether the links left by ended test processes have been removed yet.
@@ -83,14 +89,15 @@ enum PlacedExecutables {
   /// This process's list of folders kept, a folder a line.
   static var record: URL { own.appending(path: "kept") }
 
-  /// This process's copy of `source`, made the first time it's asked for.
-  static func copy(of source: URL) throws -> URL {
-    let key = realPath(source)
+  /// This process's copy of `source` for links named `name`, made the first time it's
+  /// asked for.
+  static func copy(of source: URL, named name: String) throws -> URL {
+    let key = [name, realPath(source)]
     return try state.withLock { state in
       if let copy = state.copies[key] { return copy }
       let folder = own.appending(path: "copies/\(state.copies.count)", directoryHint: .isDirectory)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let copy = folder.appending(path: source.lastPathComponent)
+      let copy = folder.appending(path: name)
       try FileManager.default.copyItem(at: source, to: copy)
       var info = stat()
       guard lstat(copy.path(percentEncoded: false), &info) == 0 else {
