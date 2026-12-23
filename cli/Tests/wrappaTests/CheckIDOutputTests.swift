@@ -57,6 +57,16 @@ private func appFolder(_ text: String) throws -> URL {
     #expect(ran.errorOutput.hasPrefix("app.wap:1:1: error[unknown-instruction]: "))
   }
 
+  /// docs/cli/plan.md § "wrappa plan" - its warnings are printed on stderr, the plan on stdout.
+  @Test func planPrintsItsWarnings() async throws {
+    let folder = try appFolder("STAGE GAME\n  LAUNCH /usr/bin/true\nEND\n")
+    defer { removeFolder(folder) }
+    let ran = try await runWrappa(["plan", "app.wap", "--target", "GAME"], in: folder)
+    #expect(ran.status == 0)
+    #expect(ran.errorOutput.contains("app.wap:1:7: warning[uppercase-name]: "))
+    #expect(!ran.output.contains("uppercase-name"))
+  }
+
   /// @see docs/check-ids.md § "`no-app-id`"
   /// @see docs/wrapp/instructions/app.md § "APP" - with neither, the build fails
   @Test func noAppIDIsReportedByBuildAloneWithItsID() async throws {

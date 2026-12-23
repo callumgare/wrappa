@@ -137,6 +137,13 @@ func failureExit(_ error: any Error, printing: Bool) -> ExitCode {
   }
 }
 
+/// Prints problems on stderr, each naming its file and line.
+private func printProblems(_ problems: [Problem], level: String) {
+  for problem in problems {
+    FileHandle.standardError.write(Data((problemLine(problem, level: level) + "\n").utf8))
+  }
+}
+
 struct Lint: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "Checks a .wap file, planning its target, without building it.")
@@ -148,11 +155,8 @@ struct Lint: WrappaRunnable {
     let wrappa = try makeWrappa()
     let request = try planning.request()
     let report = try await reportingFailure { try await wrappa.lint(request) }
-    for (problem, level) in report.problems.map({ ($0, "error") })
-      + report.warnings.map({ ($0, "warning") })
-    {
-      FileHandle.standardError.write(Data((problemLine(problem, level: level) + "\n").utf8))
-    }
+    printProblems(report.problems, level: "error")
+    printProblems(report.warnings, level: "warning")
     for use in report.unchecked {
       let place = "\(use.location.file):\(use.location.line):\(use.location.column): "
       FileHandle.standardError.write(
@@ -176,7 +180,10 @@ struct Plan: WrappaRunnable {
     let request = try planning.request()
     let plan = try await reportingFailure { try await wrappa.plan(request) }
     switch format {
-    case .plain: print(plan.text, terminator: "")
+    case .plain:
+      // docs/cli/plan.md § "wrappa plan" - its warnings on stderr, as lint prints them.
+      printProblems(plan.warnings, level: "warning")
+      print(plan.text, terminator: "")
     case .json: print(String(decoding: try plan.jsonData(), as: UTF8.self))
     }
   }
