@@ -8,7 +8,7 @@ struct WinePin: Sendable {
   var sha256: String
   var headers: [String: String] = [:]
 
-  /// The module's pins (docs/modules/wine/running-programs.md § "Direct3D 10 and 11", § "Winetricks").
+  /// The module's pins (docs/modules/wine/running-programs.md § "Direct3D 10 and 11", docs/modules/wine/prefix.md § "Winetricks").
   static let dxmt = WinePin(
     url: "https://github.com/3Shain/dxmt/releases/download/v0.80/dxmt-v0.80-builtin.tar.gz",
     sha256: "8f260e36b5739e68f3bad613381441385c4dc7b85b78ba8de653d5a6a264529d")
@@ -16,9 +16,10 @@ struct WinePin: Sendable {
     url: "https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/"
       + "dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz",
     sha256: "acd1520ad105d8ef124a09c8e11a259a5dc8bdc565ad18e0e52693f9807b2477")
-  /// Sikarugir's macOS fork of winetricks, `20260125-next`.
+  /// Sikarugir's macOS fork of winetricks, `20260125-next`, at a commit: its branch moves on.
   static let winetricks = WinePin(
-    url: "https://raw.githubusercontent.com/Sikarugir-App/winetricks/sikarugir/src/winetricks",
+    url: "https://raw.githubusercontent.com/Sikarugir-App/winetricks/"
+      + "bbdf2b7d227d4b0f30b01a1e4668f35612a4cd45/src/winetricks",
     sha256: "24d4ce89419fa883c466bf34a6ffd6229cd0cc862fca6a98182bc6ca550611a5")
   /// wine-mac-builds' standalone `cabextract`, from its package registry, which serves an
   /// anonymous pull only with the header.
