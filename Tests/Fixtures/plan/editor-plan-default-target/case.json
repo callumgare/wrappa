@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - --default-target=<path> is what an EDIT with no target changes: a path in the app, read where the editor is registered (${const.…} there is the module's); the plan shows a default target as the EDIT's argument, as if it had been written",
-    "docs/extensions/executable-handlers.md § \"Editors\" - it's given the target, the EDIT's or its default",
+    "docs/extensions/protocol/actions.md § \"The actions\" - it's given the target, the EDIT's or its default",
     "docs/wrapp/instructions/edit.md § \"EDIT\" - its target may be left out when the editor has a default target, which the plan shows",
     "docs/extensions/protocol/actions.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler"
   ],

@@ -2,7 +2,7 @@ import Foundation
 
 // The kit's protocols for the extension points other than an instruction, each answered
 // by the same server as an instruction, a fresh value for each request
-// (docs/extensions/swift-handlers.md § "Writing a handler in Swift" - unpackers, path
+// (docs/extensions/swift-handlers.md § "Handlers for the other extension points" - unpackers, path
 // schemes and command runners; editors, mount types, tools and watchables).
 
 /// What an asking action may depend on: `context`

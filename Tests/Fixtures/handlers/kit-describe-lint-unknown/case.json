@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The `lint` phase\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
+    "docs/extensions/swift-handlers.md § \"When it's planned, built and linted\""
   ],
   "about": "Linted, a body that reads an option whose value only a plan knows ends the check, answering unchecked.",
   "do": "kit"

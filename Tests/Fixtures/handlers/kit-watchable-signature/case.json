@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Watching\" - signature gives its arguments and fields in the schema language's JSON form, and the needs its watching has",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - watchables conform to WrappaWatchable: its arguments and fields"
+    "docs/extensions/swift-handlers.md § \"Handlers for the other extension points\" - watchables conform to WrappaWatchable: its arguments and fields"
   ],
   "about": "A WrappaWatchable answers signature with its @Argument declarations as arguments, its fields as an object schema, and its needs, none.",
   "do": "kit"

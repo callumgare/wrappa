@@ -15,7 +15,7 @@ private enum UnpackChoice {
 // archive can be read, and planned where the step is.
 // - docs/extensions/extension-points.md § "REGISTER UNPACKER"
 // - docs/extensions/extension-points.md § "Which one is used"
-// - docs/extensions/executable-handlers.md § "Unpackers"
+// - docs/extensions/protocol/actions.md § "The actions"
 extension Planning {
   /// An `ADD --unpack`'s unpackers: each level's, chosen and planned, or the candidates
   /// when it's decided when built; `unpacker` names the registered one that handles a

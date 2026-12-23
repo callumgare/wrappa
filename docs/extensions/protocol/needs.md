@@ -140,15 +140,17 @@ a code instruction's work
   aside, and clears the record. A record naming a path
   outside the store's folder is left alone, and logged; one naming the
   folder itself, which an older launch may have set aside, is put back.
-A build needs
-  none, as its tree is thrown away when it ends.
+  A build needs none, as its tree is thrown away when it ends.
 - **Putting back never crosses onto another volume**, at build, at launch
   and after a crash alike. What's at the path is removed only if none of
   it is on another volume than the folder it's in. If it is a mount point, or holds one (a volume a crash left
   attached there), nothing is removed, what was set aside stays where it
   was moved, and the record is kept, with a warning in the log naming
-  where it is and why. Recovery runs none of the type's `remove` statements
-  ([extension-points.md § "REGISTER MOUNT-TYPE"](../extension-points.md#register-mount-type)).
+  where it is and why.
+- **Recovery after a crash runs none of the type's `remove` statements**, as
+  the handling that placed the mount ended with the crash. So anything they
+  would have saved from the crashed launch (changes written through the mount,
+  copied back to where they're kept) is lost.
 - **The path must be where the mount may write**: at build, in the tree,
   in a path its `writes` names. At launch, it's a path outside the app
   that its needs reach, in a folder they let it write but never that folder
@@ -346,24 +348,9 @@ word.
   that doesn't match fails the step before the handler runs. As
   everywhere in isolation, this guards against accidents: a file changed
   after it's checked isn't caught.
-- **Its process has the network only when it declares `network-access`**,
-  as a `RUN` has it only with `--network=default`, and then all of it, as
-  `sandbox-exec` can refuse the network but not tell one host from another
-  ([isolation.md § "Network access"](../../isolation.md#network-access)). So
-  one URL declared lets it reach any: a request it didn't declare isn't
-  stopped once it has the network. It should still declare each URL it will
-  reach, so that wrappa can refuse one this build doesn't allow before
-  anything runs, with a reason, rather than the handler finding out halfway. A request it makes itself is cached
-  on the step's key, as a `RUN`'s download is; one it has wrappa make is
-  kept in the download cache when pinned.
-- **It can always**: read and write its tree and its temporary folder, read
-  its own implementation (with its shebang's interpreter, its installation
-  and libraries) and the Mac's system files, and start
-  macOS's programs and those its `fs-access` allows, which run in its
-  sandbox with it. Its `PATH` is a `RUN`'s
-  ([isolation.md § "The search path"](../../isolation.md#the-search-path)). It
-  can never write outside the app, but to the stores it mounts and those
-  its `stores` need lets it write.
+- **What it can always reach, and what declaring `network-access` gives it**,
+  is in
+  [executable-handlers.md § "What it may reach"](../executable-handlers.md#what-it-may-reach).
 - **Calls need no needs**: each is run by wrappa under its own
   instruction's rules, and its own needs are its own.
 - **A core module's handlers**, run inside wrappa, declare their needs the

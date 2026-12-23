@@ -56,6 +56,27 @@ Every message is an object with a `type`.
 | `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches or does a code instruction's work), then the action's own properties |
 | `response` | wrappa | `id`, then the action's own properties; or `error` |
 
+One process, from its start to its end:
+
+```mermaid
+sequenceDiagram
+  participant W as wrappa
+  participant H as The handler
+  W->>H: start it, with descriptor 3
+  W->>H: hello, the versions wrappa speaks
+  H-->>W: hello, the version it chose
+  loop each request, one at a time
+    W->>H: request, such as execute
+    opt while it handles execute, download or watch
+      H->>W: request, such as call
+      W-->>H: response
+    end
+    H-->>W: response
+  end
+  W->>H: close descriptor 3
+  H-->>W: exit
+```
+
 ### The handshake
 
 ```json
@@ -116,11 +137,10 @@ Every message is an object with a `type`.
   `REGISTER` writes it (`wine`, `drive`, `audit`). An unpacker, an editor
   and a command runner register no name
   ([extension-points.md § "Which one is used"](../extension-points.md#which-one-is-used)),
-  and their requests have none. So one program can serve several
-  registrations, telling them apart by `provider` and `name`: the wine
-  module's `./Handlers/` is two tools, an editor and mount types, among
-  others. A
-  program asked for a name it doesn't serve answers with an `error`, and
+  and their requests have none. A program that serves several registrations
+  tells them apart by `provider` and `name`
+  ([executable-handlers.md § "Registering one"](../executable-handlers.md#registering-one)).
+  A program asked for a name it doesn't serve answers with an `error`, and
   the registration fails where it's first asked.
 - **An action's properties sit beside them**, at the top level: `type`,
   `id`, `provider`, `action`, `phase` and, for a registration with a name,
@@ -198,9 +218,6 @@ from the start:
   descriptor 3 with a request unanswered, and hasn't exited two seconds
   later, fails it as if it had exited.
 
-wrappa may, for now, start one process for each step and keep one for the
-whole plan; nothing promises it stays that way.
-
 ## At launch
 
 In a [`LAUNCH` block](../../wrapp/instructions/launch.md#the-block-form), the app's
@@ -245,7 +262,8 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   recorded it. What only the launch knows is added as in a build: each
   `stores` need's `folder`, in the store as the launch opened it (made, for
   one it writes). The launcher still answers only declared calls and
-  downloads (a launch can't declare `unlisted-downloads`).
+  downloads (a launch can't declare `unlisted-downloads`), and triggers of the
+  signals the use declared.
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers

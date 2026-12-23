@@ -35,7 +35,7 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
 - **Whichever URL filled it, any later build finds it**: a download's main
   URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
   `fetch` mount's `mirror=`), tried in order when the one before fails
-  ([wrapp/instructions.md § "ADD"](../wrapp/instructions/add.md)).
+  ([ADD](../wrapp/instructions/add.md)).
   A file a mirror gave is checked against the hash as any download is.
 - **The folder is shared by every account.** wrappa makes it, if it isn't
   there, writable by everyone with the sticky bit set (as `/tmp` is), so any

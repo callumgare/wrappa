@@ -262,3 +262,15 @@ From [execution-model.md § "What may be computed when"](execution-model.md#what
 - **A value read from a file is left out for now**, while building and at
   launch. While building it would be a build feeding planning, as Nix's
   import from derivation is.
+
+## Handlers: not decided yet
+
+From [extension-points.md](extensions/extension-points.md).
+
+- **An editor's block form**, which would need a `PARAM` that can be given
+  more than once.
+- **A mount type's block form**, with one body that places a mount and one
+  that removes it.
+- **Whether a watchable's handler may also be a block**, a watchable made of
+  other watchers.
+- **A `fetch` mount's unpacker chosen when built**, as an `ADD`'s is.

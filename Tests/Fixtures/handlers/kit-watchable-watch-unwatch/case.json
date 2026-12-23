@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Watching\" - each thing it finds it sends as a trigger, its data an object of its fields; wrappa answers each",
     "docs/extensions/protocol/actions.md § \"The actions\" - watch: nothing, once wrappa has sent unwatch; unwatch: watch, the watch request's id",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - watch(_:), calling trigger(_:) for each thing it finds until it's cancelled"
+    "docs/extensions/swift-handlers.md § \"Handlers for the other extension points\" - watch(_:), calling trigger(_:) for each thing it finds until it's cancelled"
   ],
   "about": "Watching, a WrappaWatchable sends a trigger naming the watch for each thing it finds, each once the last is answered; unwatched, it answers the unwatch, then the watch.",
   "do": "kit"

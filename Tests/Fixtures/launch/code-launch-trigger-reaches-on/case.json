@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"In a launch\" - the launcher answers triggers of the signals it declared",
+    "docs/extensions/protocol/messages.md § \"At launch\" - the launcher answers triggers of the signals it declared",
     "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - only its handler triggers one, while one of its execute steps runs; it's armed while the step runs, and an ON reached before the step hears it",
     "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, naming one of the signals its use's describe declared; wrappa answers it, and the signal is triggered with it"
   ],

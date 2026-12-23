@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"Where it can be used\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
+    "docs/extensions/swift-handlers.md § \"What it takes, and where it's used\""
   ],
   "about": "A use planned where the type can't be used (a build-only instruction in a launch) is refused, saying where it can be.",
   "do": "kit"

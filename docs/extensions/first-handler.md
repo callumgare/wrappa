@@ -52,7 +52,7 @@ let package = Package(
 ```
 
 The package depends on wrappa's and links only its `WrappaExtensionKit`
-library ([WrappaExtensionKit](swift-handlers.md#writing-a-handler-in-swift)).
+library ([WrappaExtensionKit](swift-handlers.md)).
 wrappa has no release yet, so we follow its `main` branch.
 
 ## Write the instruction

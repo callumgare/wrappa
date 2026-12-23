@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Example: a command runner\" - the first is rewritten: the runner reads the command its own way, keeping the \\, and quotes it for the shell",
     "docs/extensions/protocol/actions.md § \"Running a command\" - resolve is given a RUN's command, the whole of it, as written, never split into words; command: a rewritten command, run by the same RUN",
-    "docs/extensions/executable-handlers.md § \"Command runners\" - an executable handler with --match is asked only about the commands it matches; a rewritten command may read the command its own way: Windows' \\",
+    "docs/extensions/extension-points.md § \"Its forms\" - an executable handler with --match is asked only about the commands it matches; a rewritten command may read the command its own way: Windows' \\",
     "docs/extensions/extension-points.md § \"Its forms\" - a Windows program is an executable handler's to run: a shell reads \\ in a command, so a runner for wine reads the command its own way and quotes what it hands on",
     "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],

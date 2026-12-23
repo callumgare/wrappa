@@ -9,7 +9,6 @@ import WrappaRuntime
 // steps in the `RUN`'s place, part of its step, its mounts in place for all of them; a
 // process its runner's work runs, started, ready and stopped as the runner says.
 // - docs/extensions/extension-points.md § "Its forms"
-// - docs/extensions/executable-handlers.md § "Command runners"
 // - docs/extensions/executable-handlers.md § "As a process"
 // - docs/extensions/protocol/actions.md § "Running a command"
 // - docs/extensions/protocol/actions.md § "Stopping a started process"

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Editors\" - its execute steps run as a code instruction's do",
+    "docs/extensions/protocol/actions.md § \"The actions\" - its execute steps run as a code instruction's do",
     "docs/extensions/protocol/actions.md § \"The actions\" - an editor's execute answers nothing, or error"
   ],
   "about": "An editor's execute answering with an error fails the build at the EDIT's step, with the handler's message.",

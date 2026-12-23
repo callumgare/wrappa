@@ -138,7 +138,7 @@ it (`too-deep`).
 ## The failure a `TRY` reads
 
 In a `TRY`'s `ELSE`, `${error.<field>}` reads the failure that ran it
-([instructions.md § "TRY"](instructions/try.md)):
+([TRY](instructions/try.md)):
 
 | Field | Is |
 | --- | --- |

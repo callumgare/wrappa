@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Mount types\" - the plan shows each mount's steps under the step or MOUNT that places it: a MOUNT's remove steps too, which run at its UNMOUNT or wherever wrappa removes it, and nothing under the UNMOUNT",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - the plan shows each mount's steps under the step or MOUNT that places it: a MOUNT's remove steps too, which run at its UNMOUNT or wherever wrappa removes it, and nothing under the UNMOUNT",
     "docs/building/planning.md § \"Handlers a step uses\" - a mount type's handled-by has place and remove, on the MOUNT, its remove too (an UNMOUNT has none)",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - two mounts collide when both are in place at once; two mounts one after the other never collide"
   ],

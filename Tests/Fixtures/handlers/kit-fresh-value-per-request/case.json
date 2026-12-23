@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\"",
+    "docs/extensions/swift-handlers.md § \"When it's planned, built and linted\"",
     "docs/extensions/protocol/messages.md § \"Processes\""
   ],
   "about": "Each request is answered with a fresh value of the type: an option given in one request isn't carried into the next.",

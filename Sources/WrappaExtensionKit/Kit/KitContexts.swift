@@ -2,7 +2,7 @@ import Foundation
 
 /// What a body is given when it's asked to `describe` a use, in `lint` or `plan`: each
 /// instruction and need recorded, not made, and `step.work` skipped
-/// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
+/// (docs/extensions/swift-handlers.md § "When it's planned, built and linted").
 ///
 /// The instructions before the first `step.work` become instruction steps; from it on,
 /// everything is one execute step, and its instructions are its calls. One with no

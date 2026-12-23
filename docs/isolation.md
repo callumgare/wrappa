@@ -149,7 +149,7 @@ the program, so what's run is still written down.
   `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
   and `--uses` names one it should.
 - **Each a `RUN` names with `--uses`**, for those
-  ([wrapp/instructions.md § "RUN"](wrapp/instructions/run.md)).
+  ([RUN](wrapp/instructions/run.md)).
 - **An executable handler's own file**, and each program it says it needs
   (`fs-access` with a `program`, [extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)).
 
@@ -284,7 +284,7 @@ fixed as it starts
   app.
 
 Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
-([wrapp/instructions.md § "RUN"](wrapp/instructions/run.md)).
+([RUN](wrapp/instructions/run.md)).
 
 - **The profile names real paths.** The kernel checks `/private/var/…`, not
   the `/var/…` link, so each path is resolved before it's written into the
@@ -441,7 +441,7 @@ without `--checksum` must be allowed by the first or third rule. A
 [mirror](glossary.md#mirror) (`ADD --mirror`, a `fetch` mount's `mirror=`)
 is pinned by the same checksum, which it can't be given without, so it
 needs no allowing either
-([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md)).
+([ADD](wrapp/instructions/add.md)).
 
 ### How a URL is resolved
 
@@ -484,7 +484,7 @@ it, as a host allowed alone allows only `https` and `http`.
 ### Programs' own requests
 
 - **A `RUN` reaches the network only with `--network=default`**, written in
-  the `.wap` file ([wrapp/instructions.md § "RUN"](wrapp/instructions/run.md)).
+  the `.wap` file ([RUN](wrapp/instructions/run.md)).
   Its sandbox can refuse the network, but not allow one host and refuse
   another, so a `RUN` has none of it or all of it. Like Docker's, a `RUN`
   that downloads is cached on its text, not on what it downloaded

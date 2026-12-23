@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The actions\" - an editor's describe, for each EDIT given its options, given target, options, create and context, answers steps in plan, a check's answer in lint",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - editors conform to WrappaEditor, with a body"
+    "docs/extensions/swift-handlers.md § \"Handlers for the other extension points\" - editors conform to WrappaEditor, with a body"
   ],
   "about": "A WrappaEditor described in plan answers its body's execute step; one it refuses, in lint, is answered with its error.",
   "do": "kit"

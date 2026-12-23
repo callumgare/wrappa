@@ -4,7 +4,7 @@ What an [app](glossary.md#app) wrappa built does when someone opens it: how its
 [launch](glossary.md#launch) runs, where the person's files are kept, and what they see
 when something fails. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
 `STORE`) are specified in
-[wrapp/instructions.md § "LAUNCH"](wrapp/instructions/launch.md), [§ "APP"](wrapp/instructions/app.md) and
+[LAUNCH](wrapp/instructions/launch.md), [§ "APP"](wrapp/instructions/app.md) and
 [§ "Stores"](wrapp/stores.md).
 
 A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
@@ -34,7 +34,7 @@ as a Mac app does:
 - **The app's bundle is never written to** by its launch: a program that
   writes its files beside itself, or to the folder it starts in, is started
   by a `LAUNCH` block from a store's folder
-  ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions/launch.md)).
+  ([LAUNCH](wrapp/instructions/launch.md)).
 - **`app-settings/` is made by the launcher at every launch**, empty if
   it isn't there, so an app whose launch reads no store still has it.
   Nothing goes in it yet. An app with
@@ -81,7 +81,7 @@ the app or an absolute path on this Mac, it:
 
 **A launch of steps.** A `LAUNCH` written as a block runs its steps in
 order, each when the one before it ends, in place of starting one program
-([wrapp/instructions.md § "The block form"](wrapp/instructions/launch.md#the-block-form)).
+([LAUNCH § "The block form"](wrapp/instructions/launch.md#the-block-form)).
 The launch is all of them. The stores its steps read are made or checked
 once, before the first, and their [locks](glossary.md#lock) held until the
 last ends ([Before the first step](#before-the-first-step)). Quitting ends
@@ -305,7 +305,7 @@ does it as the builder does
   use is recorded only if `APP --store` names it, so the `.wap` file says
   which of its stores the program reaches. A session store can't be named,
   as nothing makes or removes a session for the program
-  ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)).
+  ([APP](wrapp/instructions/app.md)).
 - **A store's folder** is where
   [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)
   says, from the app's id and the store's key. `WrappaRuntime` makes it if it's

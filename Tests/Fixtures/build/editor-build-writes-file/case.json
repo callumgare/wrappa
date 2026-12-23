@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Editors\" - its steps are part of the EDIT's step, as an unpacker's are, and its execute steps run as a code instruction's do; with nothing alive, it writes the file itself",
-    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - its steps are part of the EDIT's step, as an unpacker's are of the step that unpacks",
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - the statements that make the change are part of the EDIT's step",
     "docs/extensions/protocol/actions.md § \"The actions\" - an editor's execute, in build, when one of its execute steps runs, given input, tree, temp and granted"
   ],
   "about": "With nothing alive, the editor answers an execute step that writes the file itself: built, its execute is sent its input and the tree, and appends the setting to Resources/user.reg, all as the one EDIT step.",

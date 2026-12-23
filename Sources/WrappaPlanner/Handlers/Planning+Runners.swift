@@ -164,7 +164,6 @@ struct RunnerOutcome {
 
 // Command runners, asked about each `RUN`'s and `START`'s command while planning:
 // - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER"
-// - docs/extensions/executable-handlers.md § "Command runners"
 // - docs/extensions/protocol/actions.md § "Running a command"
 extension Planning {
   /// The `RUN` and `START` options a runner's `describe` is given, beside its own: the

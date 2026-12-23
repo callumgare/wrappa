@@ -57,7 +57,7 @@ public protocol StepContext: Sendable {
 
   /// Declares a URL the work will request itself, pinned by a checksum or not. Its
   /// process has the whole network once it declares one, as the sandbox can't allow one
-  /// host and refuse another (docs/extensions/protocol/needs.md § "What it needs").
+  /// host and refuse another (docs/extensions/executable-handlers.md § "What it may reach").
   func networkAccess(_ url: String, checksum: String?) async throws
 
   /// Declares a path wrappa will download for the work, in any scheme that downloads,
@@ -86,7 +86,7 @@ public protocol StepContext: Sendable {
 
   /// An instruction: before the first `work`, an instruction step wrappa plans as if
   /// written in the `.wap` file; from it on, a call the work makes, run by wrappa
-  /// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
+  /// (docs/extensions/swift-handlers.md § "When it's planned, built and linted").
   func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws
 
   /// Declares a signal the use's work may trigger, with its data's fields
@@ -132,7 +132,7 @@ public protocol StepContext: Sendable {
 
   /// The states as they stand at the use, by the names its handler gives them, when it's
   /// planned (`context.states`); empty when it's linted or built
-  /// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
+  /// (docs/extensions/swift-handlers.md § "States and signals").
   var states: [String: JSONValue] { get }
 
   /// Sets a state when the use is planned, as if a `SET` were written after its steps,

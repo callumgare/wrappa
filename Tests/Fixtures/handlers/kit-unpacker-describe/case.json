@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The actions\" - an unpacker's describe, once it's chosen, given source, destination and context, answers steps",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - unpackers conform to WrappaUnpacker, besides a body for their steps"
+    "docs/extensions/swift-handlers.md § \"Handlers for the other extension points\" - unpackers conform to WrappaUnpacker, besides a body for their steps"
   ],
   "about": "A WrappaUnpacker described answers its body's execute step, with its label and needs.",
   "do": "kit"

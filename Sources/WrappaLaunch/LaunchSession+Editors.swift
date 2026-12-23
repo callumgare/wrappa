@@ -6,7 +6,6 @@ import WrappaExtensionKit
 // execute step sent to the app's copy of its program as the editor's, with what's alive
 // as it's sent.
 // - docs/extensions/extension-points.md § "REGISTER EDITOR"
-// - docs/extensions/executable-handlers.md § "Editors"
 // - docs/extensions/protocol/actions.md § "The actions"
 extension LaunchSession {
   /// The editor whose steps an `EDIT` is, if a registered one's.

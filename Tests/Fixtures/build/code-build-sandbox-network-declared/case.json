@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/protocol/needs.md § \"What it needs\" - its process has the network only when it declares network-access, and then all of it",
+    "docs/extensions/executable-handlers.md § \"What it may reach\" - its process has the network only when it declares network-access, and then all of it",
     "docs/isolation.md § \"Executable handlers' sandbox\" - it may reach the network only when it declares network-access; the URLs it declares are checked against the rules for a request wrappa makes when the build is planned",
     "docs/isolation.md § \"Programs' own requests\""
   ],

@@ -15,7 +15,7 @@ private struct InstallFonts: WrappaInstruction {
   func body(_ step: any StepContext) async throws {}
 }
 
-/// @see docs/extensions/swift-handlers.md § "Writing a handler in Swift"
+/// @see docs/extensions/swift-handlers.md § "What it takes, and where it's used"
 @Suite struct SignatureTests {
   /// @see docs/extensions/protocol/actions.md § "Signatures"
   @Test func isDerivedFromTheDeclarations() {

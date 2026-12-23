@@ -8,7 +8,7 @@ in [what a handler asks for](needs.md).
 
 ## The actions
 
-| Provider | Action | Phase | Asked | Properties | Response |
+| Provider | Action | Phase | [Asked](../executable-handlers.md#when-its-asked) | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
 | `instruction` | `signature` | `lint` | once for each implementation and name, before any use is checked, and again only when its executable changes | `name` | `signature` ([Signatures](#signatures)) |
 | `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `statements`, and optionally `sets`, `returns`, `signals` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
@@ -67,24 +67,28 @@ in [what a handler asks for](needs.md).
     ([wrapp/processes-and-mounts.md](../../wrapp/processes-and-mounts.md)).
     Each process is its `as` (the name `AS` gave it, or `null`), its
     `command`, and `by-this-handler`, whether a use of this instruction
-    started it. Each mount is its `as` and its `target`.
-    `platform`, `states` and `alive` are sent in a build's `plan` phase
-    only: a launch's are known only when it's reached. There are three
-    exceptions. A module's handler is sent `states` in a launch's `plan`
-    phase: its own module's states, at their values where the launch
-    starts, the build's end. Only the module's own handlers set them, so
-    they're known when planned
+    started it. Each mount is its `as` and its `target`: its target as
+    written in the app at build, and, for a module's type, its `target`
+    setting, or `null` for a type with none. A runner uses `alive` to allow
+    what a step needs to reach a process it runs.
+- **`platform`, `states` and `alive` are sent in a build's `plan` phase
+  only**, as a launch's are known only when it's reached. These are the
+  exceptions:
+  - **A module's handler is sent `states` in a launch's `plan` phase**: its own
+    module's states, at their values where the launch starts, the build's end.
+    Only the module's own handlers set them, so they're known when planned
     ([wrapp/states-and-signals.md § "Known when planning"](../../wrapp/states-and-signals.md#known-when-planning)).
     So a module's launch use reads what its build use set, as
-    `ROSETTA::REQUIRE` does. A command runner's `execute` in the `launch`
-    phase is sent `context.alive` as it is when the request is sent, its
-    processes only, for `belongs-to` to name one by. An editor's or a mount
-    type's `execute` in the `launch` phase is sent it the same way, as each
-    is told what's alive when its step runs. There, it's sent with the
-    mounts of a module's type in place too. A mount's `target`
-    is its target as written in the app at build, and, for a module's type,
-    its `target` setting, or `null` for a type with none.
-    A runner uses it to allow what a step needs to reach a process it runs.
+    `ROSETTA::REQUIRE` does. Its path scheme's `resolve` in the `launch` phase
+    is sent the same.
+  - **An unpacker chosen when built is sent all three** in the `build` phase,
+    as the plan would have sent them.
+  - **A command runner's `execute` in the `launch` phase is sent
+    `context.alive`** as it is when the request is sent, its processes only,
+    for `belongs-to` to name one by.
+  - **An editor's or a mount type's `execute` in the `launch` phase is sent it
+    the same way**, as each is told what's alive when its step runs. There,
+    it's sent with the mounts of a module's type in place too.
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
   as an option's meaning can depend on both (`ADD`'s `--unpack`). The
@@ -134,11 +138,32 @@ in [what a handler asks for](needs.md).
   [`trigger`](needs.md#trigger-a-code-instructions-signal)
   ([wrapp/states-and-signals.md § "A code instruction's signals"](../../wrapp/states-and-signals.md#a-code-instructions-signals)).
 - **A state or signal is named as it is where the handler was registered**,
-  in `context.states`, `sets` and `signals`. A module's handler names its
-  own module's states by their short names, whatever the importer called
-  the module, and may set them. It names its signals by theirs
-  (`download`, which the importer reads as `steam::download`)
+  in `context.states`, `sets` and `signals`: a module's handler names its own
+  module's by their short names
   ([executable-handlers.md § "When the build is planned"](../executable-handlers.md#when-the-build-is-planned)).
+
+- **What an editor's `describe` is sent**:
+  - **`target`**: the path in the app as a plan writes one, from `Contents/`
+    (a glob as written), once any path scheme has resolved it. It's the
+    `EDIT`'s, or the editor's default. In a launch, one written `store://…` is
+    sent as written, and a target known only when
+    reached is `{ "unknown": "<its source text>" }`, which its execute steps'
+    input may carry for the launcher to fill in
+    ([At launch](messages.md#at-launch)).
+  - **`options`**: each option as `{ "name", "value" }` (no `value` for one
+    given bare), in the order written, a repeat a separate entry.
+  - **`create`**: `true` or `false`, whether `--create` was given.
+  - **`context`**, as above. An editor is registered under no name, so its
+    requests carry no `name`.
+- **An unpacker chosen when built is asked `describe` in the `build` phase**,
+  its `context` as the plan would have sent it. It's chosen before its step
+  starts where the archive can be had then: fetched while looking for a layer,
+  downloaded into the download cache by its checksum, a file of the Mac's, or
+  another stage's. An archive inside another, or one a registered scheme
+  downloads, is read only as the step unpacks it. The unpacker may answer only
+  execute steps, needing only `fs-access` and `network-access`, each checked as
+  a plan checks it ([What it needs](needs.md#what-it-needs)). Anything else,
+  `calls` included, fails the step.
 
 ### Example: an unpacker that recognises its own archives
 
@@ -334,7 +359,7 @@ program, the one place it's written, before any of its uses is checked:
 - **`used-in`** says where it may be used, `build`, `launch` or both, as
   `context.used-in` says where a use is, and as WrappaExtensionKit's
   `usableIn` declares it
-  ([swift-handlers.md § "Writing a handler in Swift"](../swift-handlers.md#writing-a-handler-in-swift)).
+  ([swift-handlers.md § "What it takes, and where it's used"](../swift-handlers.md#what-it-takes-and-where-its-used)).
   wrappa expands it to the [contexts](../../glossary.md#context) the
   instruction may be written in: `build` to the top level, a stage and a
   handler, `launch` to a launch. A use anywhere else fails `lint`, naming
@@ -564,6 +589,10 @@ value, or, in [the `lint` phase](#the-lint-phase), one that reads what
 `--match` is matched against the command with each unknown as its source
 text.
 
+A command a runner handles itself in a `LAUNCH` block is run by the app's
+copy of the runner's program: `execute`, and a `START`'s `stop`, are sent in
+the `launch` phase.
+
 **A build's `RUN` given `--timeout` keeps it wrappa's**: the runner isn't
 given the option, and running out ends its work and fails the step, as
 for any `RUN`. Each `execute` of its work is sent **`time-left`**, the
@@ -686,7 +715,6 @@ mount of it is described, when it's linted and planned:
   `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
   its `place` and `remove` statements can't depend on it, but their input may
   carry it, filled in when the step runs ([At launch](messages.md#at-launch)).
-
 - **wrappa checks each mount against the signature first**, as it does a
   code instruction's use: a setting the schema doesn't have, one of
   another kind, a required one left out. A mount that fails that check
@@ -697,6 +725,9 @@ mount of it is described, when it's linted and planned:
   its `UNMOUNT`, or wherever wrappa removes what's in place, whatever
   happened. A `mounts` need of wrappa's own types is placed before the
   first `place` step and removed after the last `remove` step.
+- **The plan shows each mount's statements** under the step or `MOUNT` that
+  places it. A `MOUNT`'s `remove` statements are shown there too, and nothing
+  under its `UNMOUNT`.
 - **`writes`** is every path in the tree its steps change, for wrappa to
   refuse two mounts that collide; at launch, `[]`, as a launch's mount
   writes outside the app. A path that leaves the app, or any path at
@@ -704,9 +735,8 @@ mount of it is described, when it's linted and planned:
 - **It's asked again only when its request changes**, as any asking action
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
-- **A `MOUNT`'s removal is described again where it's removed**,
-as what's alive there may differ from where it
-  was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
+- **A `MOUNT`'s removal is described again where it's removed**, as what's
+  alive there may differ from where it was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
   end. wrappa sends `describe` once more, with the same `settings`,
   `"part": "remove"`, and the `context` as it stands there: the states
   then, and `alive` without the mount itself; at a stage's end, only what's
@@ -824,7 +854,7 @@ then, each time a signal it's the watcher of is
   the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
   dropped: it's answered `{ "ok": true }`, so a handler waiting for its
   answer goes on to answer the `unwatch`, but the signal isn't triggered.
-One that doesn't answer within its time (a minute) is ended as a
+  One that doesn't answer within its time (a minute) is ended as a
   process wrappa stops is, with a warning in the log, failing nothing, as
   the signal is disarmed already. A signal is
   disarmed, and `unwatch` sent, however what armed it ends, a failure

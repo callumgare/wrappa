@@ -1,7 +1,6 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Mount types\" - a mounts need of wrappa's own types is placed before the first place step and removed after the last remove step",
-    "docs/extensions/executable-handlers.md § \"Mount types\" - it answers with what its steps need (the folders they read, through wrappa's own mounts)",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - what it reads outside the tree is its needs, allowed by the rules a bind mount's source is"
   ],
   "about": "A mount type's first place step needs a bind of the disc: it's in place for both place steps, the RUN's command (which reads through it) and both remove steps, each checking, and gone from the app afterwards.",

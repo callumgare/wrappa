@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Mount types\" - each mount of it is described: settings are the mount's, type aside, each resolved by its kind (a path in full), a repeated one a list, one whose schema is an array a list of one when given once; it answers place, remove and writes",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - written after type= through the module's namespace; written as a word, a setting given more than once is a list, and one given bare is true; written as an object, each is a field",
-    "docs/extensions/executable-handlers.md § \"Mount types\" - for each mount of it, two lists of steps: those that place it and those that remove it; given the mount's settings, resolved, and what's alive; the plan shows each mount's steps under the step that places it",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - for each mount of it, two lists of steps: those that place it and those that remove it; given the mount's settings, resolved, and what's alive; the plan shows each mount's steps under the step that places it",
     "docs/extensions/protocol/actions.md § \"The actions\" - a mount type's describe carries its name, settings and context",
     "docs/building/planning.md § \"Handlers a step uses\" - a mount type's handled-by entry has place and remove in place of steps, on the RUN whose --mount it is"
   ],

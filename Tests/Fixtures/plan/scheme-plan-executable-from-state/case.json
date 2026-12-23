@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Example: a path scheme that resolves from a state\" - WINE::DRIVE records the drive in the module's drives state, which the scheme's resolve reads, so D:\\… resolves from the next line, both naming the state by its short name",
     "docs/extensions/protocol/actions.md § \"Resolving\" - resolve is given a path in the scheme's full form, written in either form, and its use: app for ADD's destination; it answers a path as if written where the original was",
-    "docs/extensions/executable-handlers.md § \"Path schemes\" - an executable handler resolves a path when the scheme has no --match and --to, asked while planning"
+    "docs/extensions/extension-points.md § \"Resolving\" - an executable handler resolves a path when the scheme has no --match and --to, asked while planning"
   ],
   "about": "The protocol's WINE::DRIVE example with test handlers: one rules script is the module's DRIVE instruction and its wine scheme; the use sets drives, and each later path, short (D:\\patch.exe) or full (wine://D:\\notes.txt), is sent to resolve in full with use app and the state as it stands, and planned as the path it answers.",
   "mac": {

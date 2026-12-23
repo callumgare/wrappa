@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Signatures\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
+    "docs/extensions/swift-handlers.md § \"What it takes, and where it's used\""
   ],
   "about": "The kit answers signature from the type's @Option and @Argument declarations and usableIn, without running its body.",
   "do": "kit"

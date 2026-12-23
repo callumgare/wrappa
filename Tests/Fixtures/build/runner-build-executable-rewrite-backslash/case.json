@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Example: a command runner\" - the first is rewritten: the runner reads the command its own way, keeping the \\, and quotes it for the shell",
     "docs/extensions/extension-points.md § \"Its forms\" - a Windows program is an executable handler's to run: a runner for wine reads the command its own way and quotes what it hands on",
-    "docs/extensions/executable-handlers.md § \"Command runners\" - a rewritten command, which the same RUN runs instead, with the same options"
+    "docs/extensions/protocol/actions.md § \"Running a command\" - a rewritten command, which the same RUN runs instead, with the same options"
   ],
   "about": "The protocol's wine example built: the module's runner program rewrites wine \"C:\\setup.exe\" /S to the app's wine (a stand-in script), quoting C:\\setup.exe for the shell, which hands it on with its \\.",
   "mac": {

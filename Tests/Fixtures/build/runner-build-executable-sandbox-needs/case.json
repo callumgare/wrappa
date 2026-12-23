@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Command runners\" - its execute steps' work is done as a code instruction's is",
+    "docs/extensions/protocol/actions.md § \"The actions\" - execute does a step's work, the same for every provider",
     "docs/extensions/executable-handlers.md § \"What it may reach\" - its sandbox is built from what it says: an fs-access path is checked before the step, and its sandbox allows nothing else; it never writes outside the app",
     "docs/isolation.md § \"Executable handlers' sandbox\" - it may read and write the step's tree and its own temporary folder, read each path it said it needs, and do nothing else"
   ],

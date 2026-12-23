@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/isolation.md § \"Executable handlers' sandbox\" - it may read and write the step's tree and its own temporary folder, read each path it said it needs, and do nothing else",
-    "docs/extensions/protocol/needs.md § \"What it needs\" - granted, in execute, is its needs as checked; it can never write outside the app",
-    "docs/extensions/executable-handlers.md § \"What it may reach\" - its sandbox is built from what it says; an fs-access path is checked before the step, and its sandbox allows nothing else",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - granted, in execute, is its needs as checked",
+    "docs/extensions/executable-handlers.md § \"What it may reach\" - its sandbox is built from what it says; an fs-access path is checked before the step, and its sandbox allows nothing else; it never writes outside the app",
     "docs/extensions/protocol/actions.md § \"The actions\" - a relative path of the Mac's in the steps it answers with is read from context.folder"
   ],
   "about": "An execute step that needs data/needed.txt (relative, read from the use's folder) is granted it and reads it into the tree; data/secret.txt, which the build may read but the step didn't say it needs, is refused by its sandbox, as is a write beside the case; its tree and temporary folder are its own to write.",

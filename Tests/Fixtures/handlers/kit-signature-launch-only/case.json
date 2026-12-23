@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Signatures\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\"",
+    "docs/extensions/swift-handlers.md § \"What it takes, and where it's used\"",
     "docs/extensions/executable-handlers.md § \"Where it can be used\""
   ],
   "about": "A type usable only in a launch says so in its signature's used-in.",

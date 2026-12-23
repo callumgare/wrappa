@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Command runners\" - a command that runs in a LAUNCH block runs as any launch step does",
+    "docs/extensions/protocol/actions.md § \"Running a command\" - a command that runs in a LAUNCH block runs as any launch step does",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - COMMAND-RUNNER at launch: do this step's work",
     "docs/extensions/executable-handlers.md § \"In a launch\" - it isn't planned again; a value only the launch knows reaches its work, not its plan; the build puts it in the app",
     "docs/extensions/protocol/messages.md § \"At launch\" - the launcher sends execute for each execute step, wherever the planned input holds an unknown replacing it with the value as it stands when the app reaches the step; tree is the app's Contents/"

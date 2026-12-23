@@ -28,6 +28,8 @@ import WrappaExtensionKit
 }
 ```
 
+## When it's planned, built and linted
+
 - **When it's planned**, each instruction (`step.add`, `step.run`,
   `step.edit(_:ini:)` and `step.edit(_:plist:)`, or
   `step.call(_:options:arguments:)` for any instruction) and each need
@@ -43,6 +45,55 @@ import WrappaExtensionKit
   is expanded.
 - **When it's built**, it's run from the first `step.work`: the work is
   done, and the calls and downloads are made, in order.
+- **When it's linted**, its options are parsed with unknown values marked.
+  Reading one that's unknown ends the check, answering that the use can't be
+  checked without planning, so a body that's right when planned needs
+  nothing more to be linted.
+- **Work that changes which calls are made** (a call whose arguments came
+  from the tree) makes the two phases differ, and the build's check fails
+  the step, naming the call.
+- **The kit answers each request with a fresh value**, so its properties
+  never carry one request's state into the next. Shared state is only
+  what's kept outside it, which must only save time.
+- **It's what wrappa's own instructions that do work are written with**:
+  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
+  `TRIGGER` and `APP` use the same `StepContext`
+  ([internals/handlers.md § "Two transports, one protocol"](../internals/handlers.md#two-transports-one-protocol)),
+  and a third party's statements and calls may include any of them
+  ([What it may call](executable-handlers.md#what-it-may-call)).
+
+## What it takes, and where it's used
+
+- **Options and arguments are declared as properties** (`@Option`,
+  `@Argument`), each given its name as the `.wap` file writes it, and
+  checked when it's linted and planned. Its keyword is `static let
+  keyword`, upper case. A property's
+  Swift type gives its kind: `String` is `text`, `Int` is `integer`,
+  `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
+  element's kind. With
+  `returns` and `usableIn`, below, they're its signature, which the kit
+  answers `signature` with, without running `body`
+  ([Its signature](executable-handlers.md#its-signature)).
+- **The kind of handle it returns** is `static var returns: Schema?`,
+  `nil` (none) unless it says otherwise, answered as the signature's
+  `returns`.
+- **Where it can be used** is `static let usableIn: Set<Use>`, `[.build,
+  .launch]` unless it says otherwise, answered as the signature's `used-in`
+  (`["build", "launch"]`), and `step.usedIn` (`.build` or `.launch`) tells
+  one where it's used. The kit refuses a use anywhere else by itself,
+  before `body` runs (`INSTALL-FONTS can only be used in a build`).
+
+`InstallFonts` above adds files to the app for good, so it's build-only:
+
+```swift
+@main struct InstallFonts: WrappaInstruction {
+  static let usableIn: Set<Use> = [.build]   // in a LAUNCH block: "INSTALL-FONTS can only be used in a build"
+  …
+}
+```
+
+## States and signals
+
 - **States** are read with `step.states`, the states as they stand at the
   use (`context.states`, by the names its handler gives them), and set with
   `step.set(_:to:)`, answered as `sets`
@@ -55,51 +106,28 @@ import WrappaExtensionKit
 - **Its signals** are declared with `step.signal(_:fields:)`, recorded when
   it's planned, and triggered from its work with `trigger(_:)` on what that
   returns, at any point.
-- **When it's linted**, its options are parsed with unknown values marked.
-  Reading one that's unknown ends the check, answering that the use can't be
-  checked without planning, so a body that's right when planned needs
-  nothing more to be linted.
-- **It's what wrappa's own instructions that do work are written with**:
-  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
-  `TRIGGER` and `APP` use the same `StepContext`
-  ([internals/handlers.md § "Two transports, one protocol"](../internals/handlers.md#two-transports-one-protocol)),
-  and a third party's statements and calls may include any of them
-  ([What it may call](executable-handlers.md#what-it-may-call)).
-- **Work that changes which calls are made** (a call whose arguments came
-  from the tree) makes the two phases differ, and the build's check fails
-  the step, naming the call.
-- **Options and arguments are declared as properties** (`@Option`,
-  `@Argument`), each given its name as the `.wap` file writes it, and
-  checked when it's linted and planned. Its keyword is `static let
-  keyword`, upper case. A property's
-  Swift type gives its kind: `String` is `text`, `Int` is `integer`,
-  `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
-  element's kind. With
-  `usableIn`, below, and `returns`, they're its signature, which the kit
-  answers `signature` with, without running `body`
-  ([Its signature](executable-handlers.md#its-signature)).
-- **The kind of handle it returns** is `static var returns: Schema?`,
-  `nil` (none) unless it says otherwise, answered as the signature's
-  `returns`.
-- **The kit answers each request with a fresh value**, so its properties
-  never carry one request's state into the next. Shared state is only
-  what's kept outside it, which must only save time.
-- **Where it can be used** is `static let usableIn: Set<Use>`, `[.build,
-  .launch]` unless it says otherwise, answered as the signature's `used-in`
-  (`["build", "launch"]`), and `step.usedIn` (`.build` or `.launch`) tells
-  one where it's used. The kit refuses a use anywhere else by itself,
-  before `body` runs (`INSTALL-FONTS can only be used in a build`).
-- **Unpackers, path schemes and command runners** conform to
-  `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
-  `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
-  answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their statements. **Editors** conform to `WrappaEditor`, with a `body`.
-  **Mount types** conform to `WrappaMountType`: its settings, and the
-  statements that place and remove a mount. **Tools** conform to
-  `WrappaTool`: its options, arguments and `returns`, and the work it does
-  when run. **Watchables** conform to `WrappaWatchable`: its arguments and fields, and
+
+## Handlers for the other extension points
+
+Each extension point has a protocol of the kit's to conform to:
+
+- **Unpackers** conform to `WrappaUnpacker`: `matches(_:)`, and a `body` for
+  their statements.
+- **Path schemes** conform to `WrappaPathScheme`: `resolve(_:)` and
+  `download(_:)`, whose needs and calls are declared as a `body`'s are.
+- **Command runners** conform to `WrappaCommandRunner`: `resolve(_:)`, answering
+  `.notMine`, `.rewrite(_:)` or `.handle`, and a `body` for their statements.
+- **Editors** conform to `WrappaEditor`, with a `body`.
+- **Mount types** conform to `WrappaMountType`: its settings, and the
+  statements that place and remove a mount.
+- **Tools** conform to `WrappaTool`: its options, arguments and `returns`, and
+  the work it does when run.
+- **Watchables** conform to `WrappaWatchable`: its arguments and fields, and
   `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
   cancelled ([protocol/actions.md § "Watching"](protocol/actions.md#watching)).
+
+## One program, several handlers
+
 - **One program can be several of them**: `@main` on one type serves that
   type alone, under whatever name it's registered with, as a program of one
   type needs none to tell it apart. On a `WrappaHandlerProgram`, listing
@@ -114,14 +142,7 @@ import WrappaExtensionKit
   one with none (`nil`, unless it says otherwise) never is
   ([swift-api.md § "In-process handlers"](../swift-api.md#in-process-handlers)).
 
-`InstallFonts` above adds files to the app for good, so it's build-only:
-
-```swift
-@main struct InstallFonts: WrappaInstruction {
-  static let usableIn: Set<Use> = [.build]   // in a LAUNCH block: "INSTALL-FONTS can only be used in a build"
-  …
-}
-```
+## Different work in a build and a launch
 
 `SetResolution` sets the game's resolution in its settings file. Used while
 the app is built, it sets the default in the app; used in a launch, it

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The `lint` phase\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
+    "docs/extensions/swift-handlers.md § \"When it's planned, built and linted\""
   ],
   "about": "Linted, a use the body finds nothing wrong with is answered with nothing: no error, no steps, not unchecked.",
   "do": "kit"

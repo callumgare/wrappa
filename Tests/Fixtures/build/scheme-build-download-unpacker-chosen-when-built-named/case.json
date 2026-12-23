@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Handlers a step uses\" - statement-ended's, for one that was run, are every handler that took part: statement-reached's first, then those chosen only as it ran (the unpacker of an archive inside another, or of one a registered scheme downloads)",
-    "docs/extensions/extension-points.md § \"Which one is used\" - an archive a registered scheme downloads is read only as the step unpacks it, so the one chosen for it then is named in statement-ended, not statement-reached"
+    "docs/swift-api.md § \"Handlers a step uses\" - statement-ended's, for one that was run, are every handler that took part: statement-reached's first, then those chosen only as it ran (the unpacker of an archive inside another, or of one a registered scheme downloads)"
   ],
   "about": "A block scheme downloads mirror://drift/patch.pak, and the registered unpacker matching its first bytes (PAK1) unpacks it, chosen only once the step has it: statement-reached names the scheme alone, and statement-ended both.",
   "mac": {"arch": "arm64", "macos": "15.4"},

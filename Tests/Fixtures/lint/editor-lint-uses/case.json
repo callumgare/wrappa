@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - an EDIT given options of two editors is an error; without a default target, an EDIT of its options must name a target; an EDIT of an option no editor in the stage takes, one registered below it included, is unknown-option",
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - an EDIT given options of two editors is an error; without a default target, an EDIT of its options must name a target; an EDIT of an option no editor in the stage takes, one registered below it included, is unknown-option; the editor refuses what it can't read after an option's =, in lint as in plan",
     "docs/extensions/extension-points.md § \"Which one is used\" - one registered below a step never applies to it",
-    "docs/extensions/executable-handlers.md § \"Editors\" - it checks what follows each option's =, and refuses what it can't read, in lint as in plan; describe is sent target, options in the order written, create, and context; an editor's requests carry no name",
+    "docs/extensions/protocol/actions.md § \"The actions\" - describe is sent target, options in the order written, create, and context; an editor's requests carry no name",
     "docs/extensions/protocol/actions.md § \"The `lint` phase\" - lint sends an editor's describe in the lint phase for every use it finds; what isn't known yet is marked {\"unknown\": …}; context has only used-in, stage and folder; error fails lint at the use's line; unchecked: true is listed, and doesn't fail lint",
     "docs/wrapp/instructions/edit.md § \"EDIT\" - an EDIT uses one editor; its target may be left out when the editor has a default target",
     "docs/cli.md § \"Check ids\""

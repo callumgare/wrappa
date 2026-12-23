@@ -37,8 +37,7 @@ struct HandlingPlace: Sendable {
 // - docs/extensions/extension-points.md § "Downloading"
 // - docs/extensions/extension-points.md § "REGISTER UNPACKER"
 // - docs/extensions/extension-points.md § "Which one is used"
-// - docs/extensions/executable-handlers.md § "Path schemes"
-// - docs/extensions/executable-handlers.md § "Unpackers"
+// - docs/extensions/protocol/actions.md § "Resolving"
 extension Builder {
   /// What the step's handlers do of it; nil when none takes part.
   func stepHandling(_ planned: PlannedStatement, at place: HandlingPlace) -> StepHandling? {

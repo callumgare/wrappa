@@ -411,7 +411,7 @@ its JSON Schema,
   `statement-ended`, or the block, before its.
 - **A `MOUNT` isn't a step, but the build runs it**: it's ended as a step
   is, its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
-  fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions/mount.md)).
+  fails the build naming its line ([MOUNT](wrapp/instructions/mount.md)).
   Its `handled-by` names its mount type when that's a registered handler's
   ([Handlers a step uses](#handlers-a-step-uses)).
   So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
@@ -570,7 +570,7 @@ block that failed because a run in it did carries none: that run's
   chosen only as it ran. Those are the unpacker of an archive inside
   another, or of one a registered scheme downloads, read only as the step
   unpacks it
-  ([extension-points.md § "Which one is used"](extensions/extension-points.md#which-one-is-used)).
+  ([extensions/protocol/actions.md § "The actions"](extensions/protocol/actions.md#the-actions)).
 - **A code instruction's calls are part of its execute step**, with no
   runs of their own: their output is the step's
   ([extensions/executable-handlers.md § "When it's built"](extensions/executable-handlers.md#when-its-built)).
@@ -1075,7 +1075,7 @@ needs them too.
 **`WrappaExtensionKit`** is what an executable handler written in Swift
 links, and only it: its package depends on wrappa's by URL, and the kit
 depends on none of wrappa's other targets, and on Foundation alone
-([extensions/swift-handlers.md § "Writing a handler in Swift"](extensions/swift-handlers.md#writing-a-handler-in-swift)).
+([extensions/swift-handlers.md § "Writing a handler in Swift"](extensions/swift-handlers.md)).
 A caller's [in-process handlers](#in-process-handlers) are its types.
 
 For Wine there are two, each plain Swift that knows nothing of `.wap` files,

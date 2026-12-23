@@ -84,7 +84,7 @@ struct WrittenMount {
 /// A mount's settings checked against its type's signature: each value read by its
 /// schema, a path in full, a list where the schema is one; what's unknown sent as
 /// `{"unknown": "<its source text>"}` (docs/extensions/extension-points.md
-/// § "REGISTER MOUNT-TYPE", docs/extensions/executable-handlers.md § "Mount types").
+/// § "REGISTER MOUNT-TYPE", docs/extensions/protocol/actions.md § "Mount types").
 struct CheckedMountSettings {
   var settings: [String: JSONValue] = [:]
   /// Each unknown's expression, by its source text, for its steps' input at launch.

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Running a command\" - it answers null, not its own; command, a rewritten command; or handle: true, its own",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - command runners conform to WrappaCommandRunner: resolve(_:), answering .notMine, .rewrite(_:) or .handle"
+    "docs/extensions/swift-handlers.md § \"Handlers for the other extension points\" - command runners conform to WrappaCommandRunner: resolve(_:), answering .notMine, .rewrite(_:) or .handle"
   ],
   "about": "A WrappaCommandRunner answers resolve with a rewritten command, handle: true, or null, as its resolve says.",
   "do": "kit"

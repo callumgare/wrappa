@@ -18,7 +18,7 @@ struct PlacedTypeMount: Sendable {
 // placed, its place steps run, then, once its step is done or at its `UNMOUNT`, its remove
 // steps, whatever happened, and what was set aside put back.
 // - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
-// - docs/extensions/executable-handlers.md § "Mount types"
+// - docs/extensions/protocol/actions.md § "Mount types"
 // - docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 extension Builder {
   /// The step without its mounts of registered types: what its own instruction runs.
@@ -111,7 +111,7 @@ extension Builder {
             + "target")
       }
     }
-    // docs/extensions/executable-handlers.md § "Mount types" - a mounts need of wrappa's
+    // docs/extensions/protocol/actions.md § "Mount types" - a mounts need of wrappa's
     // own types is placed before the first place step and removed after the last remove
     // step.
     var specs: [MountSpec] = []

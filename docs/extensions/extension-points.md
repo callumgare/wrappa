@@ -13,7 +13,7 @@ eight extension points:
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
 | [`TOOL`](#register-tool) | A command a module offers outside any build, run as `wrappa module <module> <tool>` | Its name, where a module's tool is run | Its arguments and options (an executable handler only) |
 | [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, after `type=`, where a mount is given | Its settings, and what's alive (an executable handler only) |
-| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([protocol/actions.md § "Watching"](protocol/actions.md#watching)) |
+| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | The arguments it's written with (an executable handler only) |
 
 wrappa's own support is registered the same way, before anything in a
 `.wap` file:
@@ -162,19 +162,9 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 - **A handler's checks run when it's chosen.** One that needs a program the
   Mac doesn't have (`zstd`) fails the build only if it's the one chosen, not
   for being a candidate.
-- **Chosen when built, an unpacker is chosen before its step starts**
-  where the archive can be had then (fetched while looking for a layer,
-  downloaded into the download cache by its checksum, a file of the Mac's,
-  or another stage's), so the step's `statement-reached` event names it.
-  An archive inside another, or one a registered scheme downloads, is read
-  only as the step unpacks it, so the one chosen for it then isn't named
-  there, but in its `statement-ended`
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)). A program chosen then is asked `describe` in the
-  `build` phase, its `context` as the plan would have sent it. It may answer
-  only execute steps, needing only `fs-access` and `network-access`, each
-  checked as a plan checks it (a path allowed or pinned, a URL allowed as a
-  request wrappa makes or pinned); anything else fails the step.
-
+- **The build's events name the unpacker that was used**, one chosen when
+  built included
+  ([swift-api.md § "Handlers a step uses"](../swift-api.md#handlers-a-step-uses)).
 
 ## REGISTER INSTRUCTION
 
@@ -191,7 +181,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 Defines a custom instruction, used by its name like any other: made of the
 statements in its body, or implemented by an executable handler, a code
 instruction. Its rules are with the other instructions
-([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions/register.md#register-instruction))
+([REGISTER INSTRUCTION](../wrapp/instructions/register.md#register-instruction))
 and, for an executable handler, in
 [executable-handlers.md § "Code instructions"](executable-handlers.md#code-instructions).
 
@@ -228,8 +218,10 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
   `28b52ffd`.
 - **A block needs at least one**, and matches an archive if any of them
   does. Each may be given more than once. An executable handler without
-  either is asked whether each archive is its own
-  ([executable-handlers.md § "Unpackers"](executable-handlers.md#unpackers)).
+  either is asked whether each archive is its own, given the file: while
+  planning for a file of the Mac's, and while building for any other, a
+  download, another stage's file or an archive inside another
+  ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 - **`${handler.source}`** is the archive, and **`${handler.destination}`**
   the folder to unpack all of it into. Both are paths in the tree, or in the
   step's temporary folder, so a block's `RUN` can use them as they are.
@@ -240,13 +232,21 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 - **A `fetch` mount's archive** is unpacked into the step's temporary
   folder, and the mount placed from there. Its unpacker is chosen while
   planning, by the archive's name, or by its first bytes when it's in the
-  download cache; in v1, one only the build could read is unpacked by
-  wrappa's own (v1.x: chosen when built, as an `ADD`'s is).
+  download cache.
 - **A block's statements are part of the step that unpacks**, not steps of
   their own. They share its temporary folder and what it's allowed to reach
   (an `ADD`'s source, a `fetch` mount's download). Each `RUN` in them is
   held to its own options (`--uses`, `--network`), and no layer is kept
   between or after them. A failure among them fails that step.
+- **An executable handler, once chosen, is asked for the statements** that
+  unpack the archive into the destination. They're part of that step too, and
+  its execute steps run as a
+  [code instruction's](executable-handlers.md#when-its-built) do.
+
+> **Not yet supported:** choosing a `fetch` mount's unpacker while building. An
+> archive that isn't in the download cache is matched by its name alone, and an
+> executable handler without `--extension` or `--magic` is never asked about
+> one. With no match, wrappa's own unpacks it.
 
 ## REGISTER PATH-SCHEME
 
@@ -357,9 +357,11 @@ already seen is an error, naming the chain.
   outside the app, through `..` or a symbolic link, is an error.
 
 **By an executable handler**, when the scheme has no `--match` and `--to`:
-it's asked to resolve each path, told how it's used, and can read the
-states as they stand
-([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).
+it's asked to resolve each path, given its full form and how it's used, and
+can read the states as they stand. It answers with a path, that the path isn't
+its own, or an error. It's asked while planning, while linting for a path
+that's written out, and while launching for a path only a launch knows
+([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 A block can't resolve, so a scheme with a block handler resolves each path
 to itself, and only downloads.
 
@@ -395,7 +397,7 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
   from the download cache never changes the step's tree ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 - **An executable handler downloads the paths it resolves to its own
   scheme**, saying when it resolves them what it will reach and call
-  ([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).
+  ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 - **What's downloaded is then wrappa's**, as for an `https://` URL: checked
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`, kept in the
   [download cache](../building/caching.md#the-download-cache) when it's
@@ -427,14 +429,6 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
 - **Where the request goes is held to the isolation rules**: a download is
   a request wrappa makes, and must be allowed or pinned
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
-
-## The `stage` and `store` schemes
-
-`stage://<stage>/<path>`, a file or folder in another stage's tree, and
-`store://<store>/<path>`, one in a store, are wrappa's own, and can't be
-registered or replaced. They're specified with wrappa's other schemes, in
-[wrapp/paths.md § "`stage://`"](../wrapp/paths.md#stage) and
-[§ "`store://`"](../wrapp/paths.md#store).
 
 ## REGISTER EDITOR
 
@@ -474,7 +468,8 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
 - **What follows an option's `=` is the editor's to read**, in its own
   syntax, so a format whose names hold a `.` or `=` isn't held to
   `--ini`'s rules. An option may be given more than once; the editor gets
-  them in the order written.
+  them in the order written. It refuses what it can't read, in `lint` as in
+  `plan`.
 - **`--default-target=<path>`** is what an `EDIT` with no target changes:
   a path in the app, read where the editor is registered (`${const.…}`
   there is the module's). Without it, an `EDIT` of its options must name a
@@ -482,25 +477,22 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   plan shows a default target as the `EDIT`'s argument, as if it had been
   written.
 - **In a `LAUNCH` block**, an `EDIT` of a registered editor keeps
-  `EDIT`'s rules for a target it names: one known when planned fails the
-  plan, and one known only when reached must be in one of the launch's
-  stores, checked before its editor's work is sent
-  ([wrapp/instructions.md § "EDIT"](../wrapp/instructions/edit.md)).
+  `EDIT`'s rules for a target it names. It must be in one of the launch's
+  stores: one known when planned is a `store://` path, or the plan fails, and
+  one known only when reached is checked before its editor's work is sent
+  ([EDIT](../wrapp/instructions/edit.md)).
   One with no target is given the editor's default target all the same, a
   path in the app as registered, which `launch-writes-app` doesn't apply
   to. The editor, told the use is in a launch, places the change outside
   the app where its module says (a Wine prefix in the image the launch
   attached), or refuses the use.
 - **It's an executable handler**, asked for the statements that make the
-  change as an unpacker is, given the target, its options, whether `--create` was
-  given, and what's alive beside the step, so it can make the change
-  through a process that holds the target
-  ([executable-handlers.md § "Editors"](executable-handlers.md#editors)).
-  Its statements are part of the `EDIT`'s step, as an unpacker's are of the step
-  that unpacks.
+  change, which are part of the `EDIT`'s step
+  ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
+  It's told what's alive beside the step, so it can make the change through a
+  process that holds the target, by calling an instruction.
 
-Not decided yet: a block form, which would need a `PARAM` that can be given
-more than once.
+> **Not yet supported:** a block as an editor's handler.
 
 ## REGISTER COMMAND-RUNNER
 
@@ -585,7 +577,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   three ways, and, for a command it handles itself, is then asked for its
   statements, as a code instruction is, and given the `RUN`'s options, its own
   among them
-  ([executable-handlers.md § "Command runners"](executable-handlers.md#command-runners)).
+  ([protocol/actions.md § "Running a command"](protocol/actions.md#running-a-command)).
   Its statements run as part of the `RUN`'s step, one layer, as a block's do,
   with the `RUN`'s mounts in place for all of them; what they may reach is
   what they say they need, not the `RUN`'s `--uses` or `--network`, which
@@ -624,11 +616,11 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 ```
 
 - **A block declares them with `PARAM … --option`**, read as
-  `${param.<name>}` ([wrapp/instructions.md § "PARAM"](../wrapp/instructions/param.md)).
+  `${param.<name>}` ([PARAM](../wrapp/instructions/param.md)).
   Every one is an option: the command is its only argument. An executable
   handler is given them with the `RUN`'s own and checks them, as a code
-  instruction checks its options
-  ([executable-handlers.md § "Command runners"](executable-handlers.md#command-runners)).
+  instruction checks its options, refusing one it doesn't take
+  ([protocol/actions.md § "Running a command"](protocol/actions.md#running-a-command)).
 - **They go to the runner that runs the command itself.** A runner that
   rewrites the command passes them on with it, and a declarative runner
   (`--match` and `--to`) only rewrites, so it has none.
@@ -685,13 +677,13 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   mount's settings before anything runs. `type=` is wrappa's. Written as a
   word, a setting given more than once is a list, and one given bare is
   `true`; written as an object, each is a field
-  ([wrapp/instructions.md § "RUN"](../wrapp/instructions/run.md)).
+  ([RUN](../wrapp/instructions/run.md)).
   `rebuild-on-contents-change` is wrappa's too, and can't be one of a
   type's settings: given on a mount of a type whose source is a store, it
   says whether the store's contents are in the step's key, as on a `store`
   mount
   ([wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)).
- A setting the signature doesn't have is
+  A setting the signature doesn't have is
   `unknown-option`, one of another kind `wrong-kind`, and a required one
   left out `missing-option`, each naming the type; a setting whose schema
   is a list is one even when given once. A signature declaring `type` or
@@ -704,10 +696,9 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   kind `text` is handed over as written, for a path the type reads its own
   way (a Windows path, which the wine module's types resolve against the
   prefix when the mount is placed).
-- **It's an executable handler**, asked for its signature, then, for each
-  mount of it, for the statements that place it and those that remove it, what
-  they need, and where they write
-  ([executable-handlers.md § "Mount types"](executable-handlers.md#mount-types)).
+- **It's an executable handler**, asked for the statements that place each
+  mount and those that remove it
+  ([protocol/actions.md § "Mount types"](protocol/actions.md#mount-types)).
   Its remove statements run whatever happens, as any mount's removal does.
 - **wrappa's rules hold on what it does**: what it reads outside the tree
   is its needs, allowed by the rules a `bind` mount's source is
@@ -716,8 +707,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   ([wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)). Two mounts writing the
   same path collide, which fails the plan: a type says where it writes,
   its `target=` or what it writes instead (a drive's link, and its entry
-  in the registry).
- Two mounts collide when both are in place at
+  in the registry). Two mounts collide when both are in place at
   once (two `--mount`s of one `RUN`, a `MOUNT` in place beside a `RUN`'s
   `--mount` or another `MOUNT`) and a path one writes is the same as one
   the other writes, or inside it. What a type writes is its `writes`;
@@ -729,32 +719,24 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   mount's does, unless the type replaces its target (below). wrappa knows
   no other setting's meaning.
 - **A type may replace its target**, saying so in its signature. Its
-  target may then exist, unlike any other mount's. As the mount is placed,
-  the handler asks wrappa to set the target aside, and wrappa puts it back
-  when the mount is removed, whatever happens. At launch, that includes a
-  crash, as what's set aside is recorded in its store first, and the next
-  launch puts back what a launch that crashed left
+  target may then exist, unlike any other mount's: what's there is set aside
+  as the mount is placed, and put back when the mount is removed, whatever
+  happens, a launch's crash included
   ([protocol/needs.md § "`set-aside`: moving a target's contents aside"](protocol/needs.md#set-aside-moving-a-targets-contents-aside)).
-  Putting back after a crash runs none of the type's `remove` statements,
-  as the handling that placed the mount ended with the crash. What is in
-  place of the target is removed (never crossing onto another volume) and
-  what was set aside renamed back. So anything those statements would have
-  saved from the crashed launch (changes written through the mount, copied
-  back to where they're kept) is lost. It's the one exception to "a
-  mount never hides a file"
-  ([wrapp/instructions.md § "RUN"](../wrapp/instructions/run.md)),
+  It's the one exception to "a mount never hides a file"
+  ([RUN](../wrapp/instructions/run.md)),
   for a type that replaces a folder (a link to a store in place of the
   folder a program writes to).
-- **It's told what's alive**, when it's planned and when it's placed, as
-  an editor is, so a type that changes what a running process holds (Wine's
-  registry) can refuse, or make the change through that process.
+- **It's told what's alive**, so a type that changes what a running process
+  holds (Wine's registry) can refuse, or make the change through that process
+  ([protocol/actions.md § "Mount types"](protocol/actions.md#mount-types)).
 - **Where it can be used** is its handler's to say
   ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)),
   its signature's `used-in`: a mount of it anywhere else fails `lint` and
   the plan (`wrong-context`), naming the chain that reached it.
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
-  ([wrapp/instructions.md § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
+  ([LAUNCH § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
   A `target` setting that's a path in the app by its kind
   (`wrappa:app-relative-path`) fails the plan (`launch-writes-app`);
   one that resolves inside the app bundle when the launch reaches it, as
@@ -762,8 +744,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   that isn't an absolute path (a `store://` path, or text the type reads
   its own way) isn't checked.
 
-Not decided yet: a block form, with one body that places a mount and one
-that removes it.
+> **Not yet supported:** a block as a mount type's handler.
 
 ## REGISTER TOOL
 
@@ -858,8 +839,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
 - **A watcher's arguments and fields** are its watchable's to give, in the
   [schema language](../wrapp/types.md), so `lint` checks a watcher's
   arguments and every `${signal.<name>.<field>}` read of its data before
-  anything runs.
- A registered watcher takes arguments only, as its
+  anything runs. A registered watcher takes arguments only, as its
   signature gives no options: an option on it other than `ON`'s own
   (`--when`, `--latest`) is `unknown-option`, too few or too many arguments
   `wrong-argument-count`, and one of another kind `wrong-kind`. Its data's
@@ -876,11 +856,9 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   path the build may not read is `path-not-allowed`, a URL it may not
   request `request-not-allowed`. In a build, its `watch` runs in the
   sandbox those needs make, and nothing else.
-
 - **Its handler is a program**, asked for its signature, then to watch for
   as long as a signal it's the watcher of is armed, sending a trigger for
   each thing it finds
   ([protocol/actions.md § "Watching"](protocol/actions.md#watching)).
 
-Not decided yet: whether its handler may also be a block, a watchable made
-of other watchers.
+> **Not yet supported:** a block as a watchable's handler.

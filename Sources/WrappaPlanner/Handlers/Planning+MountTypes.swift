@@ -14,7 +14,7 @@ struct TypeMount {
 // settings checked against its type's signature, then described, its place and remove
 // steps and what they write under its step's `handled-by`.
 // - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
-// - docs/extensions/executable-handlers.md § "Mount types"
+// - docs/extensions/protocol/actions.md § "Mount types"
 extension Planning {
   /// wrappa's own mount types' names.
   static let ownMountTypeNames: Set<String> = ["store", "bind", "fetch"]

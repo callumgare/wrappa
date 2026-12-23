@@ -21,7 +21,7 @@ package final class HandlerProcess: @unchecked Sendable {
   let temporary: URL
   let log: @Sendable (String) -> Void
   /// Where its output goes while it works, by stream, in place of `log`: a step's output
-  /// (docs/extensions/executable-handlers.md § "When it's built").
+  /// (docs/extensions/protocol/messages.md § "Messages").
   var output: (@Sendable (OutputStream, String) -> Void)?
   let lock = NSLock()
   /// Guards the socket's descriptor, so it's never closed under a read or a write.

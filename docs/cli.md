@@ -183,11 +183,11 @@ problem's line:
   ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree)).
   No top-level statement that takes effect with a target uses a name only
   the top level's `FROM` gives
-  ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md)).
+  ([FROM](wrapp/instructions/from.md)).
   No stage builds on or copies from itself, and no
   stage declares a name it already has (counting what custom instructions'
   [bodies](glossary.md#body) declare there). No `FOR`, `REPEAT` or `WHILE` body declares anything, and no `FOR`'s name is
-  one an outer `CONST` has ([wrapp/instructions.md § "FOR"](wrapp/instructions/for.md)).
+  one an outer `CONST` has ([FOR](wrapp/instructions/for.md)).
   Every [statement](glossary.md#statement) uses an instruction
   its [context](glossary.md#context) takes
   ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)):
@@ -206,7 +206,7 @@ problem's line:
   ([Scope](wrapp/blocks-and-scope.md#scope));
 - the top level has at most one `FROM` of its own, above its first step,
   and no other context has one
-  ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md));
+  ([FROM](wrapp/instructions/from.md));
 - every `STAGE` is at the top level, no `REGISTER` or `USE` is inside an
   `IF`, a loop or a `TRY`, a `FROM` given a value gives a path, every block
   is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
@@ -225,9 +225,9 @@ problem's line:
   that's there, and outside the app one it may read;
 - every `APP --store` is on an `APP` that gives `--executable`, and names a
   store declared where the target can see it, never a session store
-  ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md));
+  ([APP](wrapp/instructions/app.md));
 - every `ADD --mirror` is on an `ADD` that gives `--checksum`, of a download
-  ([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md));
+  ([ADD](wrapp/instructions/add.md));
 - every `rebuild-on-contents-change=false` is on an `ADD` or a mount whose
   source is a store ([building/layers.md](building/layers.md));
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
@@ -419,8 +419,8 @@ progress on stderr as it goes ([Progress](#progress)).
 | `--out <app>` | Where the app is written. An app already there is replaced if its bundle id is the one being built; otherwise the build fails before it starts, naming both ids, unless `--force` is given. Anything else there (a file, a folder that isn't an app) fails it too. The app is built in a staging folder beside it, then swapped into place in one step, so a failed build leaves what was there as it was; an app there that's running (any process whose executable is inside it) fails the build at the swap, naming its processes ([swift-api.md § "Installing"](swift-api.md#installing)) |
 | `--force` | Replaces whatever is at `--out`, whatever its id |
 | `--target`, `--input`, `--allow-path`, `--allow-net-req` | As for [`plan`](#wrappa-plan) |
-| `--app-id <id>` | The app's id, over the `.wap` file's `APP --default-id`; never `wrappa` ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)) |
-| `--icon <path>` | The app's icon, an `.icns`, over the `.wap` file's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` as one from outside the app is ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)), and is allowed by being given, as an input's path is. |
+| `--app-id <id>` | The app's id, over the `.wap` file's `APP --default-id`; never `wrappa` ([APP](wrapp/instructions/app.md)) |
+| `--icon <path>` | The app's icon, an `.icns`, over the `.wap` file's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` as one from outside the app is ([APP](wrapp/instructions/app.md)), and is allowed by being given, as an input's path is. |
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
 | `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrapp/types.md](wrapp/types.md)); 30 minutes by default ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)) |
@@ -1162,7 +1162,7 @@ that isn't signed, and the build has changed what it copied in (the
   hoc.
 - **Either way, with the entitlements the `.wap` file's `APP`s add up to**
   (`APP --entitlement`), and none it doesn't name
-  ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)).
+  ([APP](wrapp/instructions/app.md)).
   They're the app's own programs': the app, its executable, and what's in
   its tree. A library is given none, as codesign puts entitlements in a
   program only: what a library loads with is its program's. A bundle wrappa adds itself, such as the
@@ -1361,7 +1361,7 @@ wrappa hash <path>
 ```
 
 Prints the checksum `ADD --checksum` takes for a path
-([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md)), ready to
+([ADD](wrapp/instructions/add.md)), ready to
 paste: `sha256:<hash>`, of a file's bytes or a folder's NAR serialisation.
 A symlink in a folder is hashed as a symlink, not followed; the path given,
 if it's a symlink itself, is followed, as an `ADD`'s source is resolved. It reads only the path it's given, and exits non-zero if it can't

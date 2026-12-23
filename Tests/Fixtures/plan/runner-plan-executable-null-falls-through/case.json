@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Command runners\" - an executable handler without --match is asked about every command; not its own, and the next runner is asked",
+    "docs/extensions/extension-points.md § \"Its forms\" - an executable handler without --match is asked about every command",
     "docs/extensions/protocol/actions.md § \"Running a command\" - null: not its own, and the next runner is asked; a rewritten command is asked about again from the newest runner",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - a runner answers with a rewritten command, run instead by the same RUN with the same options, and asked about again from the newest runner",
     "docs/extensions/extension-points.md § \"Which one is used\" - an UNPACKER or COMMAND-RUNNER registers no name; they're tried newest first, and the first that matches is used: the stage's own above the step, then up its FROM chain, then the top level's, the last written first, then wrappa's own"

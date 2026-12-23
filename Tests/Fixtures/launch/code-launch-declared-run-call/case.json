@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"In a launch\" - it runs as a launch's RUN does; the launcher answers only the calls it declared",
+    "docs/extensions/protocol/messages.md § \"At launch\" - it runs as a launch's RUN does; the launcher answers only the calls it declared",
     "docs/isolation.md § \"At launch\" - each step of a LAUNCH block, an executable handler's included, runs as the person",
     "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - a call is run by wrappa, held to its own instruction's rules; the response is ok: true"
   ],

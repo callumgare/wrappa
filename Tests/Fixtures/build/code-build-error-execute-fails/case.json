@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The actions\" - execute answers nothing, or error",
-    "docs/extensions/executable-handlers.md § \"When it's built\" - what it writes to standard error is its log, kept with the step's output",
+    "docs/extensions/protocol/messages.md § \"Messages\" - what it writes to standard error is its log, kept with the step's output",
     "docs/swift-api.md § \"Failing\" - a step that fails fails the build, with the step"
   ],
   "about": "An execute answered with an error fails the step and the build, which names the use's line and the handler's text, and keeps the line it wrote to standard error with the step's output; the step after it never runs.",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Its signature\" - its answer is cached against the implementation's checksum and the name, in memory while wrappa runs",
+    "docs/extensions/protocol/actions.md § \"Signatures\" - its answer is cached against the implementation's checksum and the name, in memory while wrappa runs",
     "docs/extensions/protocol/actions.md § \"The actions\" - signature is asked once for each implementation and name, before any use is checked; describe for each use of the instruction"
   ],
   "about": "Two uses of one code instruction, in a stage and at the top level, ask its signature once and describe twice.",

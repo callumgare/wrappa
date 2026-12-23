@@ -10,7 +10,6 @@ import WrappaSyntax
 // in the step's temporary folder, and one read only when built decided first.
 // - docs/extensions/extension-points.md § "REGISTER UNPACKER"
 // - docs/extensions/extension-points.md § "Which one is used"
-// - docs/extensions/executable-handlers.md § "Unpackers"
 
 /// The registered handlers chosen as a step runs, by name, for its `statement-ended`:
 /// an unpacker of an archive inside another, or of one a registered scheme downloads,

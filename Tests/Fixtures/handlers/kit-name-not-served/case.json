@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/messages.md § \"Requests and responses\"",
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
+    "docs/extensions/swift-handlers.md § \"One program, several handlers\""
   ],
   "about": "A program asked for a name none of its types serves answers with an error.",
   "do": "kit"

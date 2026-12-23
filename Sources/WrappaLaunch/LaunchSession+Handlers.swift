@@ -300,9 +300,8 @@ extension LaunchSession {
   }
 
   /// A declared download, fetched as the build allowed it: a pinned one checked and kept
-  /// in the Mac's download cache, one that isn't fetched each time
-  /// (docs/extensions/executable-handlers.md § "In a launch"), with its headers
-  /// (docs/extensions/protocol/messages.md § "At launch").
+  /// in the Mac's download cache, one that isn't fetched each time,
+  /// with its headers (docs/extensions/protocol/messages.md § "At launch").
   static func fetch(
     _ path: String, checksum: String?, headers: [String: String] = [:], into temp: URL,
     downloader: Downloader

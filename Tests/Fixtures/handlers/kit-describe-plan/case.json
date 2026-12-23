@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\"",
+    "docs/extensions/swift-handlers.md § \"When it's planned, built and linted\"",
     "docs/extensions/protocol/actions.md § \"Statements\"",
     "docs/extensions/protocol/actions.md § \"The actions\""
   ],

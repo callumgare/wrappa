@@ -1,7 +1,6 @@
 {
   "cites": [
     "docs/extensions/protocol/messages.md § \"At launch\" - the launcher still answers only declared calls and downloads",
-    "docs/extensions/executable-handlers.md § \"In a launch\" - the launcher answers only the calls and downloads it declared",
     "docs/extensions/protocol/needs.md § \"The handler's requests\" - one it didn't declare is answered with an error and fails the step"
   ],
   "about": "At launch, a call the use didn't declare is answered with an error and never run, and the launch fails with the error window, though the handler answers its execute as done.",

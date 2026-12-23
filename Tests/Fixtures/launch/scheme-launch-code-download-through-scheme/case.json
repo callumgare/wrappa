@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/messages.md § \"At launch\" - a declared download is fetched as a launch's own: one pinned by a checksum is checked against it, and kept in the download cache of the Mac opening the app; it's downloaded by its scheme's handler, sent download in the launch phase",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - PATH-SCHEME at launch: download it",
-    "docs/extensions/executable-handlers.md § \"In a launch\" - a download it declared is fetched at launch as the build allowed it when the use was planned; the build puts the one file that runs in the app"
+    "docs/extensions/executable-handlers.md § \"In a launch\" - the build puts the one file that runs in the app"
   ],
   "about": "A launch-only code instruction declared a pinned download in a registered ftp scheme, whose handler resolved it to its own when the app was built. At launch the launcher sends the scheme's handler download in the launch phase, checks what it wrote against the checksum, keeps it in the Mac's download cache, and answers the work with its path, which it copies into the person's home.",
   "mac": {

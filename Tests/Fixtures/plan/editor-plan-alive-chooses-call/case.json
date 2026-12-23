@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"Editors\" - it can make the change through a process that's alive, rather than in the file, by calling an instruction; it writes the file itself when nothing is alive, and otherwise calls RUN; the plan shows which it chose",
-    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - it's given what's alive beside the step, so it can make the change through a process that holds the target",
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - it can make the change through a process that's alive, rather than in the file, by calling an instruction",
     "docs/extensions/protocol/actions.md § \"The actions\" - context.alive: the processes started and alive at that step, each its as, its command and by-this-handler",
     "docs/building/planning.md § \"A step's run\" - an execute step's calls are each a node, fully planned"
   ],

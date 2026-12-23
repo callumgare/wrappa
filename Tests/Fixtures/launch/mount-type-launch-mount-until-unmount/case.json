@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in it is of a module's mount type usable at launch, by a RUN's --mount or a MOUNT, lasting until its step ends, its UNMOUNT, or the launch's end",
     "docs/wrapp/instructions/mount.md § \"MOUNT\" - in a launch, only a mount of a type usable there, whose target is outside the app; it lasts until its UNMOUNT or the launch's end",
-    "docs/extensions/executable-handlers.md § \"Mount types\" - its steps' work is done as a code instruction's is, unsandboxed at launch; the steps that place it run at its MOUNT, those that remove it at its UNMOUNT",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - the steps that place it run at its MOUNT, those that remove it at its UNMOUNT",
     "docs/extensions/protocol/actions.md § \"Mount types\" - in a launch, a setting known only when reached is {\"unknown\": …}, carried in its steps' input and filled in when the step runs",
     "docs/extensions/protocol/actions.md § \"The actions\" - a mount type's execute in the launch phase is sent context.alive as it is when the request is sent"
   ],

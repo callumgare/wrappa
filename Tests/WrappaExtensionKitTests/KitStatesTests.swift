@@ -7,7 +7,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
 /// `step.set(_:to:)` in each phase: answered as `sets` in `plan`, ignored in `lint`, and
 /// refused when the step is built or launched.
-/// @see docs/extensions/swift-handlers.md § "Writing a handler in Swift" - a set is ignored when it's linted, and refused outside the plan when it's built or launched
+/// @see docs/extensions/swift-handlers.md § "States and signals" - a set is ignored when it's linted, and refused outside the plan when it's built or launched
 @Suite struct KitStatesTests {
   /// Sets `mode` before its work.
   struct SetsMode: WrappaInstruction {

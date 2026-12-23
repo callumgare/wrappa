@@ -174,7 +174,7 @@ extension Builder {
     try Task.checkCancellation()
     await reach(given.before, bus: bus, built: built)
     let started = Date()
-    // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided
+    // docs/extensions/protocol/actions.md § "The actions" - an unpacker decided
     // when built is decided before the step starts, where its archive can be had, so
     // it's among the handlers its statement-reached names
     // (docs/swift-api.md § "Handlers a step uses").
