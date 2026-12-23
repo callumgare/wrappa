@@ -129,7 +129,8 @@ it once.
 - **An instruction is a kind, a statement one use of it**: `RUN` is an instruction; the
   `RUN …` on line 3 is a statement. Docker's "instruction" covers both; wrappa's docs and
   code don't. A statement isn't a "line" (it can span several). "Node" (the parser's
-  view) is said only in the code and the Architecture topic's docs.
+  view) is said only in the code, the Architecture topic's docs, and the plan's format
+  (`wrappa-plan/1`, whose fields name nodes), which links it to its definition.
 
 ## Commits
 

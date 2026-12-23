@@ -87,7 +87,8 @@ leaning or agreed.
 - **An instruction is a kind, a statement one use of it**: `RUN` is an
   instruction, and the `RUN …` on line 3 is a statement. A statement isn't a
   "line", as it can span several.
-- **"Node"** is said only in the Architecture topic's pages.
+- **"Node"** is said only in the Architecture topic's pages and the plan's format page, which
+  links it to [its definition](architecture.md#node).
 - **Glossary links:** in the Reference, link a term's first use in each section
   (`[trigger](glossary.md#trigger)`), never several in one sentence. In the
   Guide, link a term only where the page hasn't explained it.
