@@ -88,7 +88,7 @@ public struct WinePrograms: Sendable {
   public func processes() -> [WineProcess] { WineProcesses(installation).list() }
 
   /// Wine's processes whose exe is `name` (`game.exe`), matched without case: a game a
-  /// launch through Steam or Big Fish starts, which isn't the program the caller started.
+  /// launch through a store's client (Steam) starts, which isn't the program the caller started.
   public func processes(named name: String) -> [WineProcess] {
     WineProcesses(installation).named(name)
   }

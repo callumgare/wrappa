@@ -9,7 +9,7 @@ import Foundation
 /// `WineKit` doesn't have: they're read and checked, and do nothing (``inert``).
 ///
 /// ```swift
-/// var options = try WineLaunchOptions(options: ["clear": #"C:\Game\wmLaunch.tmp"#])
+/// var options = try WineLaunchOptions(options: ["clear": #"C:\Game\started.tmp"#])
 /// options.cleanExit = .init(log: #"C:\Game\game.log"#, line: "Shutdown complete")
 /// try options.check()
 /// ```

@@ -26,8 +26,8 @@ APP --executable=MacOS/my-launcher \
 - **What only a launcher needs** is the library's alone, with nothing in a
   `.wap` file. A build has no watchable for a Windows process, and the runner
   no `--env`. It's:
-  - watching a Windows process by its exe's name, for a launch through Steam
-    or Big Fish, where the game isn't the program started;
+  - watching a Windows process by its exe's name, for a launch through a
+    store's client (Steam), where the game isn't the program started;
   - giving a program the caller's environment variables and plugins;
   - streaming a program's output;
   - naming leftovers: programs that outlive the one that matters and never end

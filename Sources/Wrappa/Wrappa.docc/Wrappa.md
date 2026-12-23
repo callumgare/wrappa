@@ -22,15 +22,14 @@ let app = try await wrappa.build(request) { event in print(event.kind) }
 
 The Wrapp language, the runtime of the apps wrappa builds and the CLI
 are documented on the rest of this site, and the shape of this API, call by
-call, in *The Swift API* (`docs/swift-api.md`).
+call, in *The Swift API* (`docs/swift-api.md`). How the package is put together,
+for someone working on it, is in `docs/architecture.md`.
 
 ## Topics
 
 ### Essentials
 
 - <doc:IntegratingWrappa>
-- <doc:Architecture>
-- <doc:BuildPipeline>
 - ``Wrappa/Wrappa``
 - ``Configuration``
 

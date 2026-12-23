@@ -14,7 +14,7 @@ EDIT [<target>] --<editor option>=<value>… [--create]
 EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true --ini=cpu.cycles=max
 EDIT Resources/scummvm.ini --ini=scummvm.language=en  # the [scummvm] section's language key
 EDIT Resources/configs/ --ini=sdl.fullscreen=false    # every .ini directly in the folder
-EDIT "C:\Iji\*.ini" --ini=Options.Fullscreen=0        # with the wine module, each match
+EDIT "C:\OpenTTD\*.ini" --ini=misc.fullscreen=0       # with the wine module, each match
 EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapable:bool=true
 ```
 
@@ -61,7 +61,7 @@ EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapa
       starting with `.` (an AppleDouble `._dosbox.ini`) left out, as a glob
       leaves it.
     - **A glob** uses `*` and `?` in the last part of the path only
-      (`Resources/configs/*.conf`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
+      (`Resources/configs/*.conf`, `"C:\OpenTTD\*.ini"`), as a `wine::link` mount's
       target does ([modules/wine/drives-and-links.md § "Links"](../../modules/wine/drives-and-links.md#links)).
       Each matches as a shell's does: `*` any run of characters, `?` any
       one, case as written, a name starting with `.` only by a pattern

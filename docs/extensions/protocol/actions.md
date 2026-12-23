@@ -373,7 +373,7 @@ program, the one place it's written, before any of its uses is checked:
   option's name, the number of arguments, each value known without
   planning against its schema. A use that fails that check isn't sent
   `describe`. `describe` checks the rest.
-- **A code instruction takes no body** in v1: its signature has no field
+- **A code instruction takes no body**: its signature has no field
   for one, nor for a raw rest of the line, so its use is one line of
   words ([wrapp/syntax.md § "What a signature tells the parser"](../../wrapp/syntax.md#what-a-signature-tells-the-parser)).
 - **With no answer** (the program is missing, or built for another kind of
@@ -610,6 +610,9 @@ checked again when the target is planned.
 
 ### Example: a command runner
 
+This module isn't wrappa's own wine module: its runner and `--until-window`
+are made up, to show both of a runner's answers.
+
 ```wrapp
 # Part of a module for Wine
 REGISTER COMMAND-RUNNER --match=^wine\s tools/wine-runner
@@ -765,7 +768,9 @@ mount of it is described, when it's linted and planned:
 → { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "shadows",
     "options": [], "arguments": ["/Users/me/Applications/Notepad++.app"], "params": { … },
     "temp": "/private/var/folders/…/T/wrappa-tool-5d1e" }
-← { "type": "response", "id": "t1", "value": [ { "image": "4c13…", "size": 81264640, "in-an-app": true } ] }
+← { "type": "response", "id": "t1", "value": [
+      { "hash": "4c13…", "size": 81264640, "path": "/Users/me/Library/…/shadow/4c13….shadow",
+        "in-app": true, "attached": false } ] }
 ```
 
 - **Its signature** gives its `options` and `arguments`, as a code

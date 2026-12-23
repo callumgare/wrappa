@@ -241,8 +241,9 @@ looking for a layer to restore, below.
 
 - **A fingerprint is quick to read**, and stands for the contents: for a
   file, its size, mode and modification time; for a folder, each entry
-  beneath it, at every depth: a file by its path, size, mode and modification
-  time, a folder by its path and mode, and a link by its path and target. A
+  beneath it, at every depth. A file in it counts by its path, size, mode and
+  modification time, a folder by its path and mode, and a link by its path and
+  target. A
   file changed with all of those kept isn't noticed. An input's path is fingerprinted
   rather than hashed, as a disc or an installed game can be gigabytes, and
   the person gives it again on every build.

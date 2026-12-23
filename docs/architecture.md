@@ -322,7 +322,7 @@ sequenceDiagram
   work out as it reaches it.
 
 The DocC article
-[*The build pipeline*](../Sources/Wrappa/Wrappa.docc/BuildPipeline.md) tells
+[*Integrating wrappa into an app*](../Sources/Wrappa/Wrappa.docc/IntegratingWrappa.md) tells
 the same story from a caller's side.
 
 ### The parser and the planner
@@ -470,7 +470,8 @@ The public libraries document themselves in DocC:
 
 ## Terms
 
-These terms are used only in the architecture docs. Every term in the
+These terms are used only in the architecture docs, except
+[node](#node), which the plan's format has too ([formats/plan.md](formats/plan.md)). Every term in the
 [glossary](glossary.md) means the same here.
 
 ### Node

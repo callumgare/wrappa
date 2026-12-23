@@ -61,7 +61,7 @@ docs under `docs/` (though some of those are also published; see
 | Layer | Tool | Where its source lives |
 | --- | --- | --- |
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
-| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s); *A program's windows in the app's own* (`WineHostKit`'s); *A caller's own launcher* (`WineKit`'s) | `Sources/<Target>/<Target>.docc/` |
+| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Integrating wrappa into an app* (`Wrappa`'s); *A program's windows in the app's own* (`WineHostKit`'s); *A caller's own launcher* (`WineKit`'s) | `Sources/<Target>/<Target>.docc/` |
 | CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrapp reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
@@ -207,8 +207,7 @@ the website. To keep it in one place:
   "you": getting started, concepts, how-tos and troubleshooting. It says less
   than the Reference and links to it, and tests never cite it. Every other
   published page is Reference, the spec of wrappa's public contracts, in
-  the third person, and what tests cite. The exceptions are the notes in the Architecture topic (the goals
-  and principles, the implementation notes and this file) and the tutorial
+  the third person, and what tests cite. The exceptions are the pages of the Architecture topic and the tutorial
   that opens the Creating Modules & Extensions topic
   (`docs/extensions/first-handler.md`), which teaches as the Guide does.
 - **The site is in six topics**, each with a sidebar of its own and a
@@ -218,23 +217,23 @@ the website. To keep it in one place:
     editors", `docs/language-support.md`, a Reference page that beginners
     look for early.
   - **Reference**, for people writing `.wap` files who want an exact rule:
-    the language (except its syntax's grammar), building, the app runtime,
-    isolation, modules, the check ids and the glossary.
+    the language, building, isolation, the app runtime, the core modules,
+    the check ids and the glossary.
   - **CLI Reference**, for people running `wrappa`: `docs/cli.md`, a page
     per command (`docs/cli/`), the formats it prints (`docs/formats/`), and a
     page per command generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
-    `docs/extensions/`, opening with the tutorial
-    `docs/extensions/first-handler.md`, then the Reference pages.
+    `docs/modules/overview.md`, then `docs/extensions/`, the tutorial
+    `docs/extensions/first-handler.md` before the Reference pages.
   - **Library API Reference**, for apps that embed wrappa's Swift library:
     `docs/swift-api.md`, a launcher of a caller's own (`docs/own-launcher.md`)
     and the DocC reference.
-  - **Architecture**, for people working on wrappa itself: the syntax
-    (`docs/wrapp/syntax.md`), planning (`docs/building/planning.md`),
-    the goals and principles and the architecture glossary, and under
-    "Contributing" the implementation notes and this file. Only these pages, and any
-    other that uses an architecture term, link to the architecture glossary;
-    the Guide never says "node".
+  - **Architecture**, for people working on wrappa itself: the overview
+    (`docs/architecture.md`), the goals and principles, planning
+    (`docs/building/planning.md`), a page per part (`docs/internals/`), and
+    under "Contributing" testing and this file. A page elsewhere that uses one
+    of its terms links to architecture.md § "Terms"; the Guide never says
+    "node".
 - Published pages use only Markdown that renders correctly both on GitHub and
   in Starlight (no MDX components), so `docs/` stays readable in the repo.
 - **A Reference section collapses its precise rules** in `<details>`, which

@@ -8,7 +8,7 @@ import WineHostProtocol
 /// ```swift
 /// let service = try WineHostService(wineFolder: session.installation.wine)
 /// let host = WineWindowHost(service: service, clock: WineHostClock(features: features))
-/// host.onCloseRequested = { window in host.askToQuit(window, name: "Iji") }
+/// host.onCloseRequested = { window in host.askToQuit(window, name: "My Game") }
 /// host.installWindowMenu()
 /// ```
 ///

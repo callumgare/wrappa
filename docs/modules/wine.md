@@ -255,7 +255,7 @@ article
   `.wap` file's, with a code instruction of its own after `WINE::INSTALL`.
 - **cnc-ddraw's settings** (`ddraw.ini`): core `EDIT --ini` with
   `--keys-must-exist`, after `WINE::WINETRICKS cnc_ddraw`.
-- **Steam and Big Fish**: modules of their own, built on this one.
+- **A store's own client** (Steam's, say): a module of its own, built on this one.
 - **In-process helpers** (native fullscreen, the notch, the quit watch):
   what's good for everyone is patched into `wine-mac-builds` (its patches
   in `wine-mac-binaries`); what's one program's is its caller's, loaded

@@ -56,7 +56,7 @@ public struct WineLink: Codable, Sendable, Equatable {
     self.collects = collects ? nil : false
   }
 
-  /// A link to a target given as a Windows path (`C:\Iji\*.ini`), resolved against the
+  /// A link to a target given as a Windows path (`C:\OpenTTD\*.ini`), resolved against the
   /// prefix where it is now; one that leads out of its drive is refused (`WindowsPath`).
   public init(
     source: URL, windowsTarget: String, prefix: URL, setAside: URL, seeds: Bool = true,

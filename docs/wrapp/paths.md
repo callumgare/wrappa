@@ -43,8 +43,8 @@ from `/tmp/game` or `/private/tmp/game`, or through a link to a project
 folder, it holds the real path.
 
 A path written in a `.wap` file is made absolute and has `.` and `..` taken
-out, a relative one from the `.wap` file's real folder, and is kept otherwise
-as written: a link in it is followed only when the path is checked
+out, a relative one from the `.wap` file's real folder. It's kept otherwise as
+written. A link in it is followed only when the path is checked
 ([isolation.md § "How a path is resolved"](../isolation.md#how-a-path-is-resolved)).
 
 ## Paths with a scheme
@@ -102,7 +102,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   `store://` path it resolves to fails the step unless it names a store
   the launch already uses, as a store named only by a value never becomes
   the launch's
-  ([`store://`](#store)). In v1, that's `EDIT`'s file, the slot of a
+  ([`store://`](#store)). That's `EDIT`'s file, the slot of a
   `LAUNCH` block that takes a path in the app and reads one known when
   reached. Any other path known only when reached (a watcher's, read from
   a state) isn't resolved: one with a scheme fails the step, as it's never

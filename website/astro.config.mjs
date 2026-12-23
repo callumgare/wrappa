@@ -116,6 +116,7 @@ export default defineConfig({
                   label: 'Wrapp',
                   items: [
                     'wrapp/overview',
+                    'wrapp/syntax',
                     {
                       label: 'Instructions',
                       collapsed: true,
@@ -128,14 +129,14 @@ export default defineConfig({
                     'wrapp/stores',
                     'wrapp/states-and-signals',
                     'wrapp/processes-and-mounts',
+                    'execution-model',
                   ],
                 },
-                { label: 'Building', items: ['execution-model', 'building/what-builds-keep', 'isolation'] },
+                { label: 'Building', items: ['building/what-builds-keep', 'isolation'] },
                 { label: 'Apps', items: ['app-runtime'] },
                 {
-                  label: 'Modules',
+                  label: 'Core modules',
                   items: [
-                    'modules/overview',
                     {
                       label: 'The wine module',
                       collapsed: true,
@@ -195,11 +196,12 @@ export default defineConfig({
             },
             {
               label: 'Creating Modules & Extensions',
-              link: '/extensions/extension-points/',
+              link: '/modules/overview/',
               // Its label wraps: tighter, so the topics stay evenly spaced (src/styles/custom.css).
               attrs: { class: 'topic-wraps' },
               icon: 'puzzle',
               items: [
+                'modules/overview',
                 'extensions/first-handler',
                 'extensions/extension-points',
                 'extensions/executable-handlers',
@@ -216,7 +218,6 @@ export default defineConfig({
               items: [
                 'architecture',
                 'goals-and-principles',
-                'wrapp/syntax',
                 'building/planning',
                 {
                   label: 'Inside wrappa',

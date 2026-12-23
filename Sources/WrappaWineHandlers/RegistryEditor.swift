@@ -17,8 +17,8 @@ struct RegistryEditor: WrappaEditor {
   func body(_ step: any StepContext, editing edit: EditorUse) async throws {
     guard step.usedIn == .build else {
       throw step.refuse(
-        "the wine module's registry editor in a launch comes in a later milestone: only a "
-          + "build's EDIT is built yet")
+        "the wine module's registry editor isn't taken in a launch: keep a key's values with "
+          + "a wine::registry mount")
     }
     let written = edit.options.map { Written(option: $0.name, value: $0.value?.stringValue ?? "") }
     var imports: [String: URL] = [:]

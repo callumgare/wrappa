@@ -104,7 +104,7 @@ extension WineLaunchSession {
 
   // MARK: Links
 
-  /// Places a link at a Windows path (`C:\Iji\*.ini`, a folder or the files in it a pattern
+  /// Places a link at a Windows path (`C:\OpenTTD\*.ini`, a folder or the files in it a pattern
   /// matches) to `source`, which the caller says is one of two kinds, as nothing about a
   /// folder tells:
   ///

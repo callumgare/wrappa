@@ -62,12 +62,33 @@ says which inputs each target reads, without needing them.
 
 ### Check, plan and build
 
+wrappa goes through four *phases*, named as the extension protocol names
+them. The first three have a call here.
+
+| Phase | Started by | Does |
+| --- | --- | --- |
+| `lint` | ``Wrappa/Wrappa/lint(_:)`` | Parses and checks every stage and branch, and plans the target when nothing else is wrong. Changes nothing. |
+| `plan` | ``Wrappa/Wrappa/plan(_:)``, and every build first | Works the target out into a ``Plan``: its steps in run order, custom instructions expanded, what's known filled in, `IF`s decided. |
+| `build` | ``Wrappa/Wrappa/build(_:onEvent:)`` | Runs the plan's steps, restoring what layers it can, then signs and installs the app. |
+| `launch` | someone opening the app | Runs the launch the build recorded, as the person's app. |
+
 ``Wrappa/Wrappa/lint(_:)`` reports every problem, each at its line, and
-``Wrappa/Wrappa/plan(_:)`` gives the ``Plan`` a build would carry out.
+``Wrappa/Wrappa/plan(_:)`` gives the ``Plan`` a build would carry out. A plan
+is deterministic: the same `.wap` file, inputs, Mac and target give the same
+steps, in the same order, reading the same values. It encodes to the JSON
+`wrappa plan --format json` prints, and decodes from it.
 ``Wrappa/Wrappa/build(_:onEvent:)`` builds, reporting each ``BuildEvent`` as
 it happens, and returns the ``StagedApp``: installed already when the request
 had a destination, otherwise staged until ``StagedApp/install(at:replacing:)``
-or ``StagedApp/discard()``.
+or ``StagedApp/discard()``. The app is installed in one swap, so a failed
+build leaves what was at the destination as it was.
+
+The events are those `wrappa build --reporter json` prints. The first after
+the start carries the plan's JSON. Each later one about a statement names its
+run in that plan, so a reader looks the statement, its place and its values up
+there.
+
+``AppInfo`` reads what a built app recorded, without running it.
 
 For a build that outlives the task that started it (a window's),
 ``Wrappa/Wrappa/startBuild(_:)`` gives a ``BuildHandle`` whose events one
