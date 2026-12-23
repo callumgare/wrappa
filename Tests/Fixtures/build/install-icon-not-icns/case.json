@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/app.md § \"APP\" - an icon in the app that isn't an .icns is warned of when the app is built"
+  ],
+  "about": "An icon a RUN makes in the app is checked as the app is finished: one that isn't an .icns is a warning event with its check, and the app is built with it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

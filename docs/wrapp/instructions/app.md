@@ -65,7 +65,10 @@ APP --executable=MacOS/my-launcher \
     there, fails the plan at the `APP` (`path-not-allowed`, `file-missing`).
   - **One in the app is checked only when it's built**: an icon the build
     doesn't find there fails the build (`file-missing`), so `lint` can't
-    report it. Neither checks that the file's name ends in `.icns`.
+    report it.
+  - **One that isn't an `.icns` is a warning** (`icon-not-icns`), by its
+    contents, whatever its name ends in, as macOS won't show it. One outside the
+    app is checked when planned, one in it when it's built.
   - **Why `Resources/`**: it's a limit of macOS, not a choice. The
     system looks for a bundle's icon only in its `Resources/` folder
     ([Apple's Information Property List Key Reference, `CFBundleIconFile`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html)).
@@ -184,6 +187,7 @@ APP --executable=MacOS/my-launcher \
 | [`reserved-app-id`](../../check-ids.md#reserved-app-id) | The app's id is `wrappa`, the caller's or `--default-id`. |
 | [`path-not-allowed`](../../check-ids.md#path-not-allowed) | An icon outside the app isn't allowed. |
 | [`file-missing`](../../check-ids.md#file-missing) | The icon isn't there: one outside the app when planned, one in it when built. |
+| [`icon-not-icns`](../../check-ids.md#icon-not-icns) | A warning: the icon isn't an `.icns`. |
 | [`app-store-needs-executable`](../../check-ids.md#app-store-needs-executable) | `--store` is given on an `APP` with no `--executable`. |
 | [`app-store-session`](../../check-ids.md#app-store-session) | `--store` names a session store. |
 | [`undeclared-name`](../../check-ids.md#undeclared-name) | `--store` names no store declared above. |

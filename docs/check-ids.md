@@ -563,7 +563,7 @@ Expressions, kinds, and values read into text or a raw command.
 
 ### `wrong-kind`
 
-A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from (as the wine module's Windows paths are refused there too, [modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)), or a path in the app that leaves it. It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
 Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`WHILE`](wrapp/instructions/while.md).
 
@@ -2093,6 +2093,21 @@ STORE saves --key=com.example.scummvm.saves
 APP --default-id=com.example.scummvm --executable=MacOS/scummvm --store=saves
 RUN /usr/bin/true
 ```
+
+### `icon-not-icns`
+
+A warning: the app's icon isn't an `.icns` file, by its contents, so macOS won't show it.
+
+Raised by: [`APP`](wrapp/instructions/app.md).
+
+Reported when planned for an icon outside the app, `wrappa build --icon`'s included, and when the app is built for one in it:
+
+```sh
+$ wrappa lint app.wap --allow-path .
+app.wap:1:1: warning[icon-not-icns]: the app's icon /Users/someone/apps/putty/icon.png isn't an .icns file, so macOS won't show it
+```
+
+The fix: make an `.icns` from the picture, with Xcode's `actool` or `iconutil`.
 
 ## Downloads and ADD
 

@@ -103,7 +103,7 @@ extension Planning {
     var recorded = use
     for (option, _) in typed.options { recorded.options.append(option) }
     if let record = await context.app {
-      merge(record)
+      merge(record, at: node.location)
       return
     }
     // One wrong is reported, and the step still planned, so what follows it isn't.

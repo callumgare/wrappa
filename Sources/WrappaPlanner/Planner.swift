@@ -350,6 +350,7 @@ struct Planning {
       throw PlanningFailed(problems: problems, warnings: Self.once(warnings))
     }
     warnings += Self.accessWarnings(request.access)
+    if let icon = request.icon { warnUnlessIcns(icon, at: nil) }
     var plan = Plan(
       target: target.map { graph.stages[$0]!.display },
       app: PlannedApp(

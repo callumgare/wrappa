@@ -13,7 +13,7 @@ progress on stderr as it goes ([Progress](#progress)).
 | `--force` | Replaces whatever is at `--out`, whatever its id |
 | `--target`, `--input`, `--allow-path`, `--allow-net-req` | As for [`plan`](plan.md) |
 | `--app-id <id>` | The app's id, over the `.wap` file's `APP --default-id`; never `wrappa` ([APP](../wrapp/instructions/app.md)) |
-| `--icon <path>` | The app's icon, an `.icns`, over the `.wap` file's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` ([APP](../wrapp/instructions/app.md)), and is allowed by being given, as an input's path is. |
+| `--icon <path>` | The app's icon, an `.icns` (any other file is a warning), over the `.wap` file's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` ([APP](../wrapp/instructions/app.md)), and is allowed by being given, as an input's path is. |
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)) |
 | `--lock-wait <duration>` | How long a step waits for a store's [lock](../glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrapp/types.md](../wrapp/types.md)); 30 minutes by default ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)) |

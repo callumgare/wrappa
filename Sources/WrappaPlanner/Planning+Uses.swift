@@ -1,3 +1,4 @@
+import Foundation
 import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
@@ -61,14 +62,24 @@ extension Planning {
     return !foreign.isEmpty
   }
 
+  /// An icon on the Mac is read when it's planned; one in the app, when it's built
+  /// (docs/wrapp/instructions/app.md § "APP").
+  mutating func warnUnlessIcns(_ icon: String, at location: SourceLocation?) {
+    guard icon.hasPrefix("/"),
+      let message = IconFile.warning(for: URL(fileURLWithPath: icon), named: icon)
+    else { return }
+    warnings.append(Problem(check: "icon-not-icns", message: message, location: location))
+  }
+
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up
   /// (docs/wrapp/instructions/app.md § "APP").
-  mutating func merge(_ record: AppRecord) {
+  mutating func merge(_ record: AppRecord, at location: SourceLocation? = nil) {
     app.defaultID = record.defaultID ?? app.defaultID
     app.name = record.name ?? app.name
     if let icon = record.icon {
       app.icon = icon
       app.iconChecksum = record.iconChecksum
+      if let location, request.icon == nil { warnUnlessIcns(icon, at: location) }
     }
     app.entitlements += record.entitlements
     // `--executable` and its `--store`s together, as one.

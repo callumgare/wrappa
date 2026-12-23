@@ -51,6 +51,11 @@ extension Builder {
             path: icon)
         }
       }
+      // One on the Mac was checked when planned.
+      if !icon.hasPrefix("/"), let message = IconFile.warning(for: from, named: icon) {
+        events.send(
+          .warning, BuildEvent.warningFields(message, at: nil, check: "icon-not-icns"))
+      }
       if let inApp, inApp.hasPrefix("Resources/") {
         return (String(inApp.dropFirst("Resources/".count)), nil)
       }

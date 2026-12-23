@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/app.md § \"APP\" - an icon outside the app that isn't an .icns is warned of when planned"
+  ],
+  "about": "An icon on the Mac whose bytes aren't an .icns's is a warning at the APP, whatever its name ends in, and one that is an .icns isn't.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {
+      "icon-file": "$CASE_DIR/art/picture.icns"
+    }
+  }
+}

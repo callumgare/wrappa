@@ -164,12 +164,14 @@ extension BuildEvent {
   /// about one, and where it's written, if anywhere (docs/formats/events.md § "Runs reached and ended" - the plan's warnings are
   /// in the plan).
   static func warningFields(
-    _ message: String, at location: SourceLocation?, statement: Int? = nil, run: Int? = nil
+    _ message: String, at location: SourceLocation?, statement: Int? = nil, run: Int? = nil,
+    check: String? = nil
   ) -> [String: JSONValue] {
     var fields: [String: JSONValue] = ["message": .string(message)]
     if let location { fields["at"] = location.eventJSON }
     if let statement { fields["statement"] = .number(Double(statement)) }
     if let run { fields["run"] = .number(Double(run)) }
+    if let check { fields["check"] = .string(check) }
     return fields
   }
 

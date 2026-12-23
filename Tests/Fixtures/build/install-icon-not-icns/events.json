@@ -1,0 +1,3 @@
+[
+  {"$inOrder": [{"kind": "warning", "check": "icon-not-icns", "message": {"$matches": "Resources/made\\.icns"}}], "$only": {"kind": "warning"}}
+]
