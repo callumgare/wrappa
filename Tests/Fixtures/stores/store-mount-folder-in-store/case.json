@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Stores\" - a mount's source= takes one (source=store://sign-in/config, a folder within the store), with the same lock, and the same part in the step's key, as a mount of the store",
+    "docs/wrapp/stores.md § \"Mounting a store\" - a mount's source= takes one (source=store://sign-in/config, a folder within the store), with the same lock, and the same part in the step's key, as a mount of the store",
     "docs/wrapp/paths.md § \"`store://`\" - a store mount writes it"
   ],
   "about": "A store mount whose source= is a folder within the store, by its store:// path, links that folder at the target: what the step writes there is in the store's contents/config/.",

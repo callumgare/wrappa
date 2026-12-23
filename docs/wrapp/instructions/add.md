@@ -201,7 +201,8 @@ source, not more sources.
   so the step isn't run again when only the store's contents change. What
   it adds is copied from the store, so a layer may then hold a stale copy:
   that's the author's to accept
-  ([stores.md](../stores.md), [building/layers.md](../../building/layers.md)).
+  ([What a build may reach](../stores.md#what-a-build-may-reach),
+  [building/layers.md](../../building/layers.md)).
   With any other source it's an error (`rebuild-without-store`).
 - **No layer is kept after it**: a download is in the download cache
   already, and the rest is a copy or an unpack, quick to do again

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"At launch\" - a lock another holds is waited for without end, each refusal named with its holder in the launch's log",
-    "docs/wrapp/stores.md § \"How a lock is held\" - refused, read the holder, report it (a line in a launch's log), and try again each second; a launch's wait never ends",
+    "docs/wrapp/stores.md § \"At launch\" - a lock another holds is waited for without end, and the launch's log names its holder",
+    "docs/internals/building.md § \"A store's lock file\" - refused, read the holder, report it (a line in a launch's log), and try again each second; a launch's wait never ends",
     "docs/app-runtime.md § \"Before the first step\" - a lock another holds is waited for without end, the log naming the holder"
   ],
   "about": "An exclusive store whose lock another app holds: the launch's log names the holder's app, the program doesn't start until the holder lets go (once the log has named it), and then runs with the lock its own, the lock's file naming the launch as its holder.",

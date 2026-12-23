@@ -28,7 +28,7 @@ import WrappaTestSupport
     return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
   }
 
-  /// @see docs/wrapp/stores.md § "How a lock is held" - the holder is a JSON object written over the file's contents once it's locked: pid, kind, app, name, since, written as RFC 3339 does
+  /// @see docs/internals/building.md § "A store's lock file" - the holder is a JSON object written over the file's contents once it's locked: pid, kind, app, name, since, written as RFC 3339 does
   @Test func aHashsLockFileRecordsItsHolder() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let sum = checksum(of: "drift\n")

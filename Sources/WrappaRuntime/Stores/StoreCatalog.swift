@@ -3,7 +3,7 @@ import Foundation
 /// The kept and cache stores on the Mac, as `wrappa store list` and `remove` find them:
 /// through the index of apps with stores, then those apps' `stores/`, and wrappa's own
 /// stores shared by key; never other folders, never session stores
-/// (docs/wrapp/stores.md § "Where each lives", docs/cli.md § "wrappa store").
+/// (docs/internals/building.md § "A store's folder", docs/cli.md § "wrappa store").
 package enum StoreCatalog {
   /// One store found.
   package struct Entry: Sendable, Hashable {
@@ -182,7 +182,7 @@ package enum StoreCatalog {
   /// Removes one store's folder: takes its lock without waiting (held, it's left alone),
   /// empties its holder, renames the folder to a hidden sibling, releases the lock, then
   /// deletes what was renamed. A store without a lock is removed regardless
-  /// (docs/wrapp/stores.md § "How a lock is held").
+  /// (docs/internals/building.md § "A store's lock file").
   ///
   /// `declaredLock` is the lock's file as a declaration gives it (`.some(nil)`: it has
   /// none); without a declaration, it's worked out from `store.json`, or failing that from

@@ -49,6 +49,22 @@ it as an executable handler instead, which only the apps using it carry.
     checksum updated each release; it would be worth it only if the
     repo's size came to matter.
 
+## A launch's session folder
+
+What the folder holds, and that it's always removed, is in
+[wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives). The code is
+`LaunchSessionFolder`, in `WrappaRuntime`.
+
+- **It's named by a new UUID** each time the app is opened. It holds `session.lock`, which
+  the launcher holds with `flock` while the launch runs.
+- **A launch first removes the app's abandoned ones**: each session folder whose
+  `session.lock` no one holds. One with no `session.lock` is removed too, as nothing holds a
+  lock that isn't there.
+- **A folder appears under its name only once its lock is held.** It's made under a hidden
+  name (`.making-<id>`), its lock taken, then renamed, so no other launch finds it without a
+  lock. A hidden one is left alone until it's an hour old. Then the launch making it must
+  have ended midway, and it's removed if its lock is free.
+
 ## Windows and the Dock
 
 Outside the tests, the launcher is an `NSApplication`, with a Dock icon, an

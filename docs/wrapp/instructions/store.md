@@ -35,7 +35,7 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 > the job of `RUN --mount=type=cache`.
 
 <details>
-<summary>Full rules: retention, sharing, keys and locks</summary>
+<summary>Full rules: retention, sharing, keys, names, locks and two declarations</summary>
 
 - **`--retention` says how long it lasts, and so where it is**. `keep` (the
   default) lasts until someone removes it, in Application Support, and is
@@ -47,19 +47,53 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
   default) is one for each app id, so every build and copy of an app has the
   same one. `key` is one for every app that declares the same key: a
   platform module's sign-in, serving every game that imports the module
-  with the same account ([Stores](../stores.md)). It's the same wherever the
-  store is declared: an app's `.wap` file, a module or an instruction's body.
+  with the same account. Where the store is declared doesn't matter (an app's
+  `.wap` file, a module or an instruction's body): apps share one only when a
+  `.wap` file says `--shared-by=key`, with a key it chose.
 - **`--key` says which store it is**: its
-  [store key](../../glossary.md#store-key), which names its folder and its
-  lock. It defaults to the store's name when it's shared by
-  `app-bundle-id`, with a `lint` warning (renaming the store would leave
-  its data behind), and is required when it's shared by `key`. It's
-  ASCII letters, digits, `.`, `-` and `_`, case-insensitive, and known when the
-  build is planned ([stores.md](../stores.md)).
+  [store key](../../glossary.md#store-key), which names its folder
+  ([stores.md § "Where each lives"](../stores.md#where-each-lives)) and the
+  lock its `--exclusive` means.
+  - **Shared by `app-bundle-id`, it defaults to the store's name.** `lint`
+    warns about one with no `--key`, naming the key it falls back to, unless
+    it's a session store. Renaming a store with no key moves it to a new,
+    empty folder, leaving its data behind, and two unrelated declarations with
+    the same name share one.
+  - **Shared by `key`, it's required**, and one without fails `lint`, so
+    sharing between apps is always a key chosen on purpose. `lint` warns about
+    one with no `.`, as these keys are one namespace for every app on the Mac:
+    reverse DNS (`com.example.platform.sign-in.alice`) keeps them apart.
+  - **It's ASCII letters, digits, `.`, `-` and `_`**, and doesn't start with
+    `.`. Anything else fails the plan, or `lint` when it's written out.
+  - **It's case-insensitive**, and lower-cased for everything on disk, so
+    `Saves` and `saves` are one store, in `saves/`.
+  - **It must be known when the build is planned**: written out, or an input,
+    a const, or a param whose value is, never a state
+    ([execution-model.md](../../execution-model.md)). It decides the store's
+    folder, its lock and the key of every step that reaches it.
+- **A store is named in a `.wap` file by its name**, as anything is: its short
+  name in the file that declares it, and through the module's
+  [namespace](../../glossary.md#namespace) elsewhere (`platform::sign-in`).
+  Its key only says which folder it is, so renaming a store that has one keeps
+  its data. The CLI names a store by its key
+  ([cli.md § "wrappa store"](../../cli.md#wrappa-store)).
 - **`--exclusive` says one user at a time.** On its own, the store uses
   the lock with its own key, shared as the store is; `--exclusive=<lock>`
-  names a `LOCK`, which every store naming it shares
+  names a [`LOCK`](lock.md), which every store naming it shares. A store
+  without `--exclusive` has no lock
   ([stores.md § "How a lock is held"](../stores.md#how-a-lock-is-held)).
+- **Two declarations of one store**, which land on the same folder (the
+  same retention, sharing and key), are one store if they declare it the
+  same way (the same lock), and fail the plan, naming both, if they don't.
+  `lint` warns about two from different files unless both give `--key`,
+  which shows the sharing is meant, at the second.
+- **A store keeps the declaration it was made with.** One declared otherwise
+  later (another retention, sharing or lock) is refused, naming both: it
+  fails the step that would use the store (`step-failed`), as only the store
+  shows it, or the launch. A store that changes gets a new key, or the old
+  one is removed. What counts is the lock's key and sharing, never a `LOCK`'s
+  name: `--exclusive`, and an `--exclusive=<lock>` whose `LOCK` has the
+  store's own key and sharing, are the same declaration.
 
 </details>
 

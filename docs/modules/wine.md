@@ -1605,7 +1605,8 @@ whatever the importer calls the module, and never the same as an app's own
 - **No store shared by the app is reached at build**, so Wine's install
   and `WINE::PREFIX --create` stay one layer for every app
   ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
-  is keyed to that app ([wrapp/stores.md](../wrapp/stores.md)).
+  is keyed to that app
+  ([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
   `gstreamer-build` is shared by key, so it doesn't key a step to an app.
   It's a cache store rather than a session one, as a step that writes
   a session store is never restored, nor is anything after it in its stage
@@ -1698,7 +1699,7 @@ and its
     build is using the store), naming its holder, rather than waiting for
     an app to quit. Plain `shadows` takes none, as it only reads, and
     makes nothing. They take it as
-    [wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)
+    [internals/building.md § "The holder"](../internals/building.md#the-holder)
     says something taking it for a moment does, through `WrappaRuntime`
     (its file's device and inode checked against the lock's file, and its
     holder emptied). They fail, saying why, when it can't be opened (its

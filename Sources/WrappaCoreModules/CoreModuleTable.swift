@@ -19,7 +19,7 @@ package enum CoreModuleTable {
         handlers: RosettaHandlers.handlers))
     sets.append(
       CoreHandlerSet(
-        module: "wine", path: "./Handlers/", revision: "6b4d60b5aec421c9",
+        module: "wine", path: "./Handlers/", revision: "7d34577fece65ba2",
         handlers: WineHandlers.handlers))
     #if DEBUG
       sets.append(

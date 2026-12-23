@@ -2,7 +2,8 @@ import Foundation
 
 /// Where a store is on the Mac, worked out from its declaration as the builder and the app
 /// both do: its folder, `contents/`, its lock link and its lock's file
-/// (docs/wrapp/stores.md § "Where each lives", § "How a lock is held").
+/// (docs/wrapp/stores.md § "Where each lives",
+/// docs/internals/building.md § "A store's lock file").
 public struct StoreLocation: Sendable, Hashable {
   /// What's recorded in its `store.json`.
   public let declaration: StoreDeclaration
@@ -25,7 +26,7 @@ public struct StoreLocation: Sendable, Hashable {
   /// `<store>/store.json`, the recorded declaration.
   public var declarationFile: URL { folder.appending(path: "store.json") }
   /// `<store>/set-asides/`, what a launch's mount set aside in the store and hasn't yet
-  /// put back (docs/wrapp/stores.md § "Where each lives").
+  /// put back (docs/internals/building.md § "Set-asides").
   package var setAsidesFolder: URL {
     folder.appending(path: "set-asides", directoryHint: .isDirectory)
   }
@@ -189,7 +190,7 @@ public struct StoreLocation: Sendable, Hashable {
 
   /// The app id a store's `store.json` records: the app's, for a store shared by it that
   /// isn't a build's session store, which has no app id
-  /// (docs/wrapp/stores.md § "Where each lives").
+  /// (docs/internals/building.md § "A store's folder").
   static func recordedApp(
     _ app: String, sharedBy: StoreSharing, retention: StoreRetention, session: SessionOwner?
   ) -> String? {

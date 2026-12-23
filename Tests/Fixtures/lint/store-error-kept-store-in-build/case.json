@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Stores\" - a build never reaches a kept store: no step mounts one, seeds one, or reads a snapshot of one, and a mount of one fails the plan, and lint",
+    "docs/wrapp/stores.md § \"What a build may reach\" - a build never reaches a kept store: no step mounts one, seeds one, or reads a snapshot of one, and a mount of one fails the plan, and lint",
     "docs/wrapp/paths.md § \"`store://`\" - a store:// path naming a kept store in a build fails the plan, and lint"
   ],
   "about": "lint fails each build step that reaches a kept store: a RUN --mount of it, a MOUNT of it, an ADD of its store:// path, and a mount whose source= is its store:// path.",

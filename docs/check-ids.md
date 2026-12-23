@@ -2452,7 +2452,7 @@ Stores, their keys, and locks.
 
 ### `kept-store-in-build`
 
-A build step reaching a kept store: a mount of one, or its `store://` path, or a code instruction's execute step needing one (`mounts`, `stores`) ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+A build step reaching a kept store: a mount of one, or its `store://` path, or a code instruction's execute step needing one (`mounts`, `stores`) ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
 
 Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md), [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
 
@@ -2474,7 +2474,7 @@ LAUNCH /usr/bin/true
 
 ### `rebuild-without-store`
 
-`rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+`rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
 
 Raised by: [`ADD`](wrapp/instructions/add.md), [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md) and [Stores](wrapp/stores.md).
 
@@ -2503,9 +2503,9 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
 
 ### `store-key-needed`
 
-A store or `LOCK` shared by key with no `--key`, or a `RETURN STORE` or `RETURN LOCK` with none ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+A store or `LOCK` shared by key with no `--key`, or a `RETURN STORE` or `RETURN LOCK` with none ([STORE](wrapp/instructions/store.md)).
 
-Raised by: [`LOCK`](wrapp/instructions/lock.md), [`RETURN`](wrapp/instructions/return.md), [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`LOCK`](wrapp/instructions/lock.md), [`RETURN`](wrapp/instructions/return.md) and [`STORE`](wrapp/instructions/store.md).
 
 <!-- expect: store-key-needed -->
 ```wrapp
@@ -2527,7 +2527,7 @@ LAUNCH /usr/bin/true
 
 A store key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param.
 
-Raised by: [`STORE`](wrapp/instructions/store.md), [`LOCK`](wrapp/instructions/lock.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md) and [`LOCK`](wrapp/instructions/lock.md).
 
 <!-- expect: bad-store-key -->
 ```wrapp
@@ -2549,7 +2549,7 @@ LAUNCH /usr/bin/true
 
 A warning: a key shared by key with no `.` in it.
 
-Raised by: [`STORE`](wrapp/instructions/store.md), [`LOCK`](wrapp/instructions/lock.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md) and [`LOCK`](wrapp/instructions/lock.md).
 
 <!-- expect: store-key-no-dot -->
 ```wrapp
@@ -2571,7 +2571,7 @@ LAUNCH /usr/bin/true
 
 A warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`, naming the key it falls back to.
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md).
 
 <!-- expect: store-no-key -->
 ```wrapp
@@ -2593,7 +2593,7 @@ LAUNCH /usr/bin/true
 
 A session store shared by key ([wrapp/instructions.md § "STORE"](wrapp/instructions/store.md)).
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md).
 
 <!-- expect: session-shared-by-key -->
 ```wrapp
@@ -2613,9 +2613,9 @@ LAUNCH /usr/bin/true
 
 ### `lock-shared-differently`
 
-A store shared by `key` whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id` ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+A store shared by `key` whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id` ([LOCK](wrapp/instructions/lock.md)).
 
-Raised by: [`LOCK`](wrapp/instructions/lock.md), [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`LOCK`](wrapp/instructions/lock.md) and [`STORE`](wrapp/instructions/store.md).
 
 <!-- expect: lock-shared-differently -->
 ```wrapp
@@ -2639,7 +2639,7 @@ LAUNCH /usr/bin/true
 
 Two declarations of one store (the same retention, sharing and key) with different locks, naming both.
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md).
 
 <!-- expect: store-declared-differently -->
 ```wrapp
@@ -2662,7 +2662,7 @@ LAUNCH /usr/bin/true
 
 A warning: two declarations of one store from different files, unless both give `--key`.
 
-Raised by: [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`STORE`](wrapp/instructions/store.md).
 
 Reported by `wrappa lint` only for a `.wap` file that uses another, so one file alone never shows it. Here `app.wap` and the module it uses each declare a session store named `scratch`, with no `--key`:
 

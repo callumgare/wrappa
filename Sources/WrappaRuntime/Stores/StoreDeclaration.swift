@@ -1,6 +1,6 @@
 import Foundation
 
-/// How long a store is kept: docs/wrapp/stores.md § "Stores" (`--retention`).
+/// How long a store is kept: docs/wrapp/instructions/store.md § "STORE" (`--retention`).
 public enum StoreRetention: String, Codable, Sendable, Hashable, CaseIterable {
   /// What the person made: never reached by a build.
   case keep
@@ -10,7 +10,7 @@ public enum StoreRetention: String, Codable, Sendable, Hashable, CaseIterable {
   case session
 }
 
-/// Who shares a store or a lock: docs/wrapp/stores.md § "Stores" (`--shared-by`).
+/// Who shares a store or a lock: docs/wrapp/instructions/store.md § "STORE" (`--shared-by`).
 public enum StoreSharing: String, Codable, Sendable, Hashable, CaseIterable {
   /// One for each app id.
   case appBundleID = "app-bundle-id"
@@ -19,7 +19,7 @@ public enum StoreSharing: String, Codable, Sendable, Hashable, CaseIterable {
 }
 
 /// A lock, as a store's declaration names it: its key and sharing, never a `.wap` file's
-/// name for a `LOCK` (docs/wrapp/stores.md § "How a lock is held").
+/// name for a `LOCK` (docs/wrapp/instructions/store.md § "STORE").
 public struct StoreLockKey: Codable, Sendable, Hashable {
   /// The lock's key, lower-cased.
   public var key: String
@@ -46,7 +46,7 @@ public struct StoreLockKey: Codable, Sendable, Hashable {
 }
 
 /// A store's recorded declaration, its `store.json`:
-/// docs/wrapp/stores.md § "Where each lives".
+/// docs/internals/building.md § "A store's folder".
 public struct StoreDeclaration: Codable, Sendable, Hashable {
   /// `wrappa-store/1`.
   public static let format = "wrappa-store/1"
@@ -138,7 +138,7 @@ func jsonString(_ text: String) -> String {
   return data.map { String(decoding: $0, as: UTF8.self) } ?? "\"\""
 }
 
-/// The rules for a store key, and a lock's: docs/wrapp/stores.md § "Stores".
+/// The rules for a store key, and a lock's: docs/wrapp/instructions/store.md § "STORE".
 public enum StoreKey {
   /// What's wrong with a key, or nil when it's a key: letters, digits, `.`, `-` and `_`,
   /// not starting with `.`.
@@ -164,7 +164,7 @@ public enum StoreKey {
 }
 
 /// The rules for an app id a store's folders are worked out from:
-/// docs/wrapp/stores.md § "Where each lives".
+/// docs/wrapp/instructions/app.md § "APP".
 public enum StoreAppID {
   /// What's wrong with an app id for a store, or nil. `wrappa` is refused, so an app's
   /// folders are never the ones stores shared by key use; and one that isn't a single

@@ -35,6 +35,20 @@ WINE::BUSY-SIGNAL AS patcher-busy
 SERVER AS api
 ```
 
+A returned store's key can be the caller's to give:
+
+```wrapp
+# Part of the wine module
+REGISTER INSTRUCTION download-cache
+  PARAM key --option
+  RETURN STORE --retention=cache --key=${param.key}
+END
+
+# putty.wap, using it
+WINE::DOWNLOAD-CACHE --key=com.example.putty.downloads AS downloads
+RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
+```
+
 **Good to know**
 
 - **It's the last statement of the body**, or of each branch of a final
@@ -121,12 +135,15 @@ SERVER AS api
   (`ambiguous-return`), unless `--kind` says which
   (`RETURN --kind=process server`); the other keeps inherited scope, as
   anything else the body declares does.
-- **A returned store must give `--key`**, which says which store it is;
-  the caller's `AS` name is its name in the caller's file. One without
-  fails `lint`
-  ([stores.md § "A returned store"](../stores.md#a-returned-store)). So must
-  a returned `LOCK` made by the `RETURN` (`RETURN LOCK --key=…`), as its
-  key would otherwise be its name (`store-key-needed`).
+- **A returned store must give `--key`** (`RETURN STORE --key=…`), and one
+  without fails `lint`. The module gives the store's shape (retention,
+  sharing, lock) and its key, and the caller's `AS` name is only its name in
+  the caller's file. A module that gives each caller a store of its own takes
+  the key, or part of it, as a param. The store is declared where the caller
+  names it, as a [`STORE`](store.md) written there would be.
+- **A returned `LOCK` must give one too**, when it's made by the `RETURN`
+  (`RETURN LOCK --key=…`), as its key would otherwise be its name
+  (`store-key-needed`).
 - **A custom instruction returns handles only**, never a value.
 
 > **Not yet supported:** a custom instruction returning a value.

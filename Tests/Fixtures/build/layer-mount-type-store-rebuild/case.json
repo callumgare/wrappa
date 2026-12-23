@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - rebuild-on-contents-change, given on a mount of a type whose source is a store, says whether the store's contents are in the step's key, as on a store mount; it applies to each setting whose value is a store:// path",
     "docs/building/layers.md § \"Build layers\" - each store a step reaches: its identity, always, and a fingerprint of what it holds unless the step says the store's changes don't change what it writes: rebuild-on-contents-change=false on the mount (a module's mount type's included)",
-    "docs/wrapp/stores.md § \"Stores\" - rebuild-on-contents-change=false leaves the fingerprint out, keeping the identity: a setting of a module's mount type whose source is a store",
+    "docs/building/layers.md § \"Build layers\" - rebuild-on-contents-change=false leaves the fingerprint out, keeping the identity: a setting of a module's mount type whose source is a store",
     "docs/wrapp/instructions/run.md § \"RUN\" - rebuild-on-contents-change=false, on a mount whose source is a store (a module's mount type included), keys the step on the store without what it holds"
   ],
   "about": "Two RUNs each mount a registered type whose source setting is a store:// path, the first with rebuild-on-contents-change=false. Changing what the store holds restores the first and runs the second again; declaring the store under another key, another store, runs both again.",

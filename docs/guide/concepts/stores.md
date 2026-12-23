@@ -49,7 +49,7 @@ A kept store holds the person's own work, so a build never reaches one.
 It can't read it, seed it or change it. Nothing of the person's gets into an app built on their Mac, which they
 might share, and no build changes what they made. A build's own data goes
 in a `cache` or `session` store, which a build step mounts
-([Which retention do I want?](../../wrapp/stores.md#stores)).
+([Which retention do I want?](../../wrapp/stores.md#which-retention)).
 
 ## Keys, and who shares a store
 
@@ -64,7 +64,7 @@ app shares it, and every other app has stores of its own. Apps share a store onl
 `.wap` file says `--shared-by=key` with the same key. Two ScummVM games could
 keep their saves in one folder that way. Nothing is shared by accident,
 because sharing always names a key someone chose
-([sharing and store keys](../../wrapp/stores.md#stores)).
+([sharing and store keys](../../wrapp/instructions/store.md)).
 
 ## Locks at a glance
 

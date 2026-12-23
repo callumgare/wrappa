@@ -1,6 +1,6 @@
 import Foundation
 
-/// Making and checking a store, in docs/wrapp/stores.md § "How a lock is held"'s order:
+/// Making and checking a store, in docs/internals/building.md § "A store's lock file"'s order:
 /// `prepare()` makes the lock's folder, the store's folder and its link; the lock is taken;
 /// then `complete()` makes or checks `contents/` and `store.json`.
 extension StoreLocation {
@@ -10,14 +10,14 @@ extension StoreLocation {
   /// Whether a failed call's `errno` means a folder on its path vanished meanwhile: gone
   /// (`ENOENT`), renamed aside and being deleted (`EINVAL`, as APFS gives for a folder
   /// being removed), or replaced on the way (`ENOTDIR`). Each is tried again
-  /// (docs/wrapp/stores.md § "How a lock is held" - trying again if a folder vanishes).
+  /// (docs/internals/building.md § "A store's lock file" - trying again if a folder vanishes).
   static func vanished(_ code: Int32) -> Bool {
     code == ENOENT || code == EINVAL || code == ENOTDIR
   }
 
   /// Checks `store.json`, if there's one: it must record this declaration, or the store
   /// was declared otherwise, which is refused, naming both
-  /// (docs/wrapp/stores.md § "Stores").
+  /// (docs/wrapp/instructions/store.md § "STORE").
   public func checkDeclaration() throws {
     // Another maker may be writing it this moment: an empty or partial one is read again,
     // for up to a second.
@@ -167,7 +167,7 @@ extension StoreLocation {
 
   /// Adds the app to the index of apps with stores: an empty file named after its id in
   /// `~/Library/Application Support/wrappa/apps/`, one each, so no two writers share one
-  /// (docs/wrapp/stores.md § "Where each lives").
+  /// (docs/internals/building.md § "A store's folder").
   func addToIndex() throws {
     let index = roots.applicationSupport.appending(path: "wrappa/apps", directoryHint: .isDirectory)
     try Self.makeFolder(index, key: key)

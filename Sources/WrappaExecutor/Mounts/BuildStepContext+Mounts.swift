@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaRuntime
 
 // Mounts and stores, when a step is built: docs/wrapp/instructions/run.md § "RUN" (its
-// mounts), § "MOUNT", § "UNMOUNT", and docs/wrapp/stores.md § "Stores".
+// mounts), § "MOUNT", § "UNMOUNT", and docs/wrapp/stores.md § "Mounting a store".
 extension BuildStepContext {
   /// Checked again as it's placed: a bind's path of the Mac's when it's read.
   package func checkMount(_ mount: MountSpec) async throws {}
@@ -157,7 +157,7 @@ extension BuildStepContext {
   /// A store: a link to its `contents/` (or a folder in it), so what the step changes
   /// there it changes in the store; with `snapshot`, or for a `bind` of its `store://`
   /// path, a clone of what it holds, so what it changes is thrown away
-  /// (docs/wrapp/stores.md § "Stores", docs/wrapp/instructions/run.md § "RUN").
+  /// (docs/wrapp/stores.md § "Mounting a store", docs/wrapp/instructions/run.md § "RUN").
   private func placeStore(
     _ spec: MountSpec, at target: URL, into mount: inout MountInPlace, clone: Bool = false
   ) async throws {

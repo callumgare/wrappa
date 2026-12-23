@@ -249,7 +249,7 @@ extension Planning {
       }
       scope.names[name] = entry
     }
-    // docs/wrapp/stores.md § "A returned store" - declared where the caller names it,
+    // docs/wrapp/instructions/return.md § "RETURN" - declared where the caller names it,
     // by its AS name alone.
     if let returnedStore, let name = frame.asName {
       let key = NameKey.value([], "store", name)

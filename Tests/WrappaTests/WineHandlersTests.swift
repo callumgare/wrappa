@@ -130,7 +130,7 @@ import WrappaTestSupport
 
   /// A store whose lock can't be opened, or whose link leads elsewhere, is never gone ahead
   /// with: the tool fails, saying why.
-  /// @see docs/wrapp/stores.md § "How a lock is held" - its `fstat` device and inode must match a `stat` of the lock's file
+  /// @see docs/internals/building.md § "A store's lock file" - its `fstat` device and inode must match a `stat` of the lock's file
   @Test func theToolsLockFailsWhenItCantBeOpenedOrIsntTheLocksFile() throws {
     let home = try temporaryFolder("wine-tools-lock-broken")
     defer { try? FileManager.default.removeItem(at: home) }

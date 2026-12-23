@@ -91,7 +91,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
     outside it, so the same project in another folder keeps its layers;
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
-    kept one, [wrapp/stores.md](../wrapp/stores.md)):
+    kept one, [wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)):
     - **its identity**, always: its retention, its sharing, its
       [store key](../glossary.md#store-key), and its app id when it's
       shared by `app-bundle-id`, which is what decides its folder. So a

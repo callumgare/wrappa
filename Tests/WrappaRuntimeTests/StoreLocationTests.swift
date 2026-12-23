@@ -44,7 +44,7 @@ import WrappaTestSupport
     #expect(throws: StoreError.self) { try temporary.location(app: "Wrappa", key: "k") }
   }
 
-  /// @see docs/wrapp/stores.md § "How a lock is held" - its file is in Application Support for every retention
+  /// @see docs/internals/building.md § "A store's lock file" - its file is in Application Support for every retention
   @Test func lockLinksAreRelativeForKeptAndCacheStoresAndAbsoluteForSessionStores() throws {
     let temporary = try TemporaryRoots()
     let cache = try temporary.location(
@@ -69,7 +69,7 @@ import WrappaTestSupport
         .map(path) == path(cache.lockFile))
   }
 
-  /// @see docs/wrapp/stores.md § "How a lock is held" - a session store with --exclusive on its own has no lock file
+  /// @see docs/internals/building.md § "A store's lock file" - a session store with --exclusive on its own has no lock file
   @Test func aSessionStoresOwnLockHasNoFileAndNoLink() throws {
     let temporary = try TemporaryRoots()
     let session = try temporary.location(
@@ -85,7 +85,7 @@ import WrappaTestSupport
     #expect(session.declaration.lock == StoreLockKey(key: "scratch", sharedBy: .appBundleID))
   }
 
-  /// @see docs/wrapp/stores.md § "How a lock is held" - a store shared by key has a lock shared by key
+  /// @see docs/wrapp/instructions/lock.md § "LOCK" - a store shared by key has a lock shared by key
   @Test func aStoreSharedByKeyCantHaveALockSharedByApp() throws {
     let temporary = try TemporaryRoots()
     #expect(throws: StoreError.self) {
@@ -94,13 +94,13 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/wrapp/stores.md § "Stores" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
+  /// @see docs/wrapp/instructions/store.md § "STORE" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
   @Test(arguments: ["com.example.drift.saves", "A_b-9", "x"])
   func aKeyOfAllowedCharactersIsAKey(key: String) {
     #expect(StoreKey.problem(key) == nil)
   }
 
-  /// @see docs/wrapp/stores.md § "Stores" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
+  /// @see docs/wrapp/instructions/store.md § "STORE" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
   @Test(arguments: ["", ".hidden", "a/b", "a b", "café", "a:b", ".."])
   func anyOtherKeyIsRefused(key: String) throws {
     #expect(StoreKey.problem(key) != nil)
@@ -108,7 +108,7 @@ import WrappaTestSupport
     #expect(throws: StoreError.self) { try temporary.location(key: key) }
   }
 
-  /// @see docs/wrapp/stores.md § "Stores" - it's case-insensitive, and lower-cased for everything on disk
+  /// @see docs/wrapp/instructions/store.md § "STORE" - it's case-insensitive, and lower-cased for everything on disk
   @Test func aKeyIsLowerCasedOnDisk() throws {
     let temporary = try TemporaryRoots()
     let location = try temporary.location(
@@ -124,7 +124,7 @@ import WrappaTestSupport
   /// A home given by its real path, `/private/var/…`: the store's folder exists once
   /// made and its lock's file doesn't yet, and the link is worked out from the paths as
   /// given, not from which of them exist, so it still leads to the lock.
-  /// @see docs/wrapp/stores.md § "How a lock is held" - the link is relative, so it survives the home folder being renamed or moved
+  /// @see docs/internals/building.md § "A store's lock file" - the link is relative, so it survives the home folder being renamed or moved
   @Test func aLockLinkFromAPrivateVarHomeLeadsToItsLock() throws {
     let temporary = try TemporaryRoots()
     let real = try #require(realpath(temporary.roots.home.path(percentEncoded: false), nil))
@@ -149,7 +149,7 @@ import WrappaTestSupport
   }
 }
 
-/// @see docs/wrapp/stores.md § "Where each lives" - store.json records the declaration
+/// @see docs/internals/building.md § "A store's folder" - store.json records the declaration
 @Suite struct StoreDeclarationTests {
   @Test func makingWritesStoreJSONAndContents() throws {
     let temporary = try TemporaryRoots()
@@ -164,7 +164,7 @@ import WrappaTestSupport
     #expect(!exists(location.lockLink))
   }
 
-  /// @see docs/wrapp/stores.md § "How a lock is held" - a maker that finds one already written reads it and compares
+  /// @see docs/internals/building.md § "A store's lock file" - a maker that finds one already written reads it and compares
   @Test func aStoreMadeAgainTheSameWayIsUsedAsItIs() throws {
     let temporary = try TemporaryRoots()
     let location = try temporary.location(key: "dl")
@@ -179,7 +179,7 @@ import WrappaTestSupport
       try String(contentsOf: location.contents.appending(path: "a.txt"), encoding: .utf8) == "kept")
   }
 
-  /// @see docs/wrapp/stores.md § "Stores" - one declared otherwise later (another retention, sharing or lock) is refused, naming both
+  /// @see docs/wrapp/instructions/store.md § "STORE" - one declared otherwise later (another retention, sharing or lock) is refused, naming both
   @Test func aStoreDeclaredOtherwiseIsRefusedAndGetsNoLink() throws {
     let temporary = try TemporaryRoots()
     try temporary.location(key: "dl").make()
@@ -194,7 +194,7 @@ import WrappaTestSupport
     #expect(throws: StoreError.self) { try locked.checkDeclaration() }
   }
 
-  /// @see docs/wrapp/stores.md § "Stores" - --exclusive and an --exclusive=<lock> whose LOCK has the store's own key and sharing are the same declaration
+  /// @see docs/wrapp/instructions/store.md § "STORE" - --exclusive and an --exclusive=<lock> whose LOCK has the store's own key and sharing are the same declaration
   @Test func aStoresOwnLockAndANamedLockWithItsKeyAreOneDeclaration() throws {
     let temporary = try TemporaryRoots()
     try temporary.location(key: "dl", lock: StoreLockKey(key: "dl", sharedBy: .appBundleID)).make()
@@ -202,7 +202,7 @@ import WrappaTestSupport
       .checkDeclaration()
   }
 
-  /// @see docs/wrapp/stores.md § "Where each lives" - each app with a store is indexed
+  /// @see docs/internals/building.md § "A store's folder" - each app with a store is indexed
   @Test func aStoreSharedByAppIndexesTheApp() throws {
     let temporary = try TemporaryRoots()
     let index = temporary.roots.applicationSupport.appending(path: "wrappa/apps")

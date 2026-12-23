@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Where each lives\" - wrappa store list reads the index, then those apps' stores/, and never looks through other apps' folders",
+    "docs/internals/building.md § \"A store's folder\" - wrappa store list reads the index, then those apps' stores/, and never looks through other apps' folders",
     "docs/wrapp/stores.md § \"Where each lives\" - wrappa store list shows the kept and cache stores on the Mac"
   ],
   "about": "A store in the folders of an app that isn't in the index isn't listed, nor is a build's session store, and an index entry for an app whose folder is gone is harmless: the list is empty.",

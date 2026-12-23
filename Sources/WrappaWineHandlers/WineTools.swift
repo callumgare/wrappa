@@ -54,7 +54,7 @@ enum WineTools {
   /// opened (its link missing or leading nowhere a file can be made) or isn't the lock's
   /// file. A store never made has nothing in it, and no lock to take: nil.
   ///
-  /// docs/wrapp/stores.md § "How a lock is held" - something that takes the lock only
+  /// docs/internals/building.md § "A store's lock file" - something that takes the lock only
   /// for a moment
   static func takeLock(appID: String, home: URL) throws -> StoreLock? {
     let location = try location(appID: appID, home: home)

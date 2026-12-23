@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"What it needs\" - wrappa checks each need when the build is planned and fails the plan for one the rules don't allow: mounts as a RUN's mount (a store declared, a bind source allowed, a fetch pinned); stores, in a build, a cache or session store, never a kept one",
-    "docs/wrapp/stores.md § \"Stores\" - a build never reaches a kept store"
+    "docs/wrapp/stores.md § \"What a build may reach\" - a build never reaches a kept store"
   ],
   "about": "A build use's execute steps each need something the rules refuse: a kept store's folder, a mount of a store not declared, a bind of /etc, which isn't allowed, a fetch with no sha256, and a mount of the kept store; each fails the plan at the use.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

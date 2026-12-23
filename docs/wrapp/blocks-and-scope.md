@@ -423,7 +423,7 @@ command runner's handler works the same way, used by the step it handles:
 - **So using it twice in one stage declares its names twice**, which is an
   error ([Finding a name](#finding-a-name)), unless what it declares can be
   declared again: a store or lock whose declarations agree
-  ([stores.md](stores.md)). The same goes for using it in a stage and in a
+  ([STORE](instructions/store.md)). The same goes for using it in a stage and in a
   stage built `FROM` that one. What it returns is the exception
   ([Returning a handle](#returning-a-handle)).
 
@@ -522,7 +522,7 @@ END
   `USE … DIRECTLY` ([modules/overview.md](../modules/overview.md#its-namespace)).
 - **A store or lock is the same one wherever it's declared**: its
   retention, sharing and [store key](../glossary.md#store-key) say which it
-  is ([stores.md](stores.md)), and declaring it in a stage, a module or an
+  is ([STORE](instructions/store.md)), and declaring it in a stage, a module or an
   instruction's body only says where its name can be used. Two declarations
   of one store must agree.
 

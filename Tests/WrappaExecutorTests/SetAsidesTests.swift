@@ -178,7 +178,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
   /// Launches of a store without `--exclusive` recovering at once: each record is claimed
   /// by one of them only, so nothing one puts back is removed by another.
-  /// @see docs/wrapp/stores.md § "Where each lives" - a record is claimed before it's acted on
+  /// @see docs/internals/building.md § "Set-asides" - a record is claimed before it's acted on
   @Test func launchesRecoveringAtOnceLoseNothing() async throws {
     // Each round, every contender that finds something to put back is held just before it
     // does, until each has either got there or finished, then let on one at a time: the
@@ -220,7 +220,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
   /// A claim whose launch has ended (a crash during recovery) is claimed again; one whose
   /// launch is running is left to it.
-  /// @see docs/wrapp/stores.md § "Where each lives" - a claim left by a launch that has ended is claimed again
+  /// @see docs/internals/building.md § "Set-asides" - a claim left by a launch that has ended is claimed again
   @Test(arguments: [true, false])
   func aClaimIsLeftOnlyWhileItsLaunchRuns(_ running: Bool) async throws {
     let folders = try store()

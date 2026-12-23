@@ -29,7 +29,7 @@ public struct PlannedStore: Sendable, Hashable {
   }
 
   /// What decides its folder: its retention, sharing and key
-  /// (docs/wrapp/stores.md § "Stores" - two declarations of one store).
+  /// (docs/wrapp/instructions/store.md § "STORE" - two declarations of one store).
   var folder: StoreFolder { StoreFolder(retention: retention, sharedBy: sharedBy, key: key) }
 }
 
@@ -78,7 +78,7 @@ struct StorePlanning {
 }
 
 // `STORE`, `LOCK` and `RETURN STORE` along the run order, and the stores steps reach.
-// - docs/wrapp/stores.md § "Stores"
+// - docs/wrapp/stores.md § "What a build may reach"
 // - docs/wrapp/instructions/store.md § "STORE", § "LOCK"
 extension Planning {
   /// `STORE <name> …`: declared for what's below it.
@@ -99,7 +99,7 @@ extension Planning {
   }
 
   /// `RETURN STORE …` in a custom instruction's body: declared where the use's `AS` names
-  /// it (docs/wrapp/stores.md § "A returned store").
+  /// it (docs/wrapp/instructions/return.md § "RETURN").
   mutating func planReturnedStore(_ node: BoundStatement) {
     let id = declID(node.syntax.location)
     // Its name is the caller's, given when the use's expansion ends; until then it's the
@@ -153,7 +153,7 @@ extension Planning {
       }
       return (StoreKey.onDisk(name), false)
     }
-    // docs/wrapp/stores.md § "Stores" - known when the build is planned, never a state.
+    // docs/wrapp/instructions/store.md § "STORE" - known when the build is planned, never a state.
     let evaluated = optionEvaluated(option, .text)
     if case .reached = evaluated {
       problems.append(
@@ -171,7 +171,7 @@ extension Planning {
           location: location))
       return (nil, true)
     }
-    // docs/wrapp/stores.md § "Stores" - a key shared by key with no `.` warns: a
+    // docs/wrapp/instructions/store.md § "STORE" - a key shared by key with no `.` warns: a
     // reverse-DNS key keeps two apps' from clashing by accident.
     if sharedBy == .key && !key.contains(".") {
       warnings.append(
@@ -207,7 +207,7 @@ extension Planning {
     var (key, given) = storeKey(
       options, name: name, sharedBy: sharedBy, what: what, at: node.location)
     if returned && !given { key = nil }
-    // docs/wrapp/stores.md § "Stores" - lint warns about one with no --key, naming
+    // docs/wrapp/instructions/store.md § "STORE" - lint warns about one with no --key, naming
     // the key it falls back to, unless it's a session store.
     if !returned && !given && sharedBy == .appBundleID && retention != .session {
       warnings.append(
@@ -283,7 +283,7 @@ extension Planning {
     store.lockKnown = lock != nil
   }
 
-  /// docs/wrapp/stores.md § "How a lock is held" - a store shared by key has a lock
+  /// docs/wrapp/instructions/lock.md § "LOCK" - a store shared by key has a lock
   /// shared by key, as every app's declaration shares its one link.
   private mutating func reportLockSharedDifferently(
     _ what: String, _ lockName: String, at location: SourceLocation
@@ -297,7 +297,7 @@ extension Planning {
         location: location))
   }
 
-  /// docs/wrapp/stores.md § "Stores" - two declarations landing on one folder are one
+  /// docs/wrapp/instructions/store.md § "STORE" - two declarations landing on one folder are one
   /// store if they declare it the same way, and fail the plan, naming both, if they
   /// don't; `lint` warns about two from different files unless both give `--key`.
   private mutating func checkOneStore(_ store: DeclaredStore, id: DeclID) {
@@ -329,8 +329,9 @@ extension Planning {
   }
 
   /// The store a step names, as written (`downloads`, `platform::sign-in`), with what
-  /// the build may reach of it: a kept store never (docs/wrapp/stores.md § "Stores" -
-  /// a build never reaches a kept store). Recorded as used; nil when it's reported.
+  /// the build may reach of it: a kept store never
+  /// (docs/wrapp/stores.md § "What a build may reach" - a build never reaches a kept store).
+  /// Recorded as used; nil when it's reported.
   mutating func buildStore(_ written: String, at location: SourceLocation) -> PlannedStore? {
     guard let (store, _) = resolveStore(written, at: location) else { return nil }
     if store.retention == .keep {

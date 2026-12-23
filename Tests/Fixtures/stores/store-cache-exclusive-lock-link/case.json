@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"How a lock is held\" - its file is in Application Support for every retention: ~/Library/Application Support/<app id>/locks/<key>",
-    "docs/wrapp/stores.md § \"How a lock is held\" - a store reaches its lock at <store>/lock, a symlink to the lock's file; the link is relative, so it survives the home folder being renamed or moved",
-    "docs/wrapp/stores.md § \"How a lock is held\" - the holder: kind is build for the builder, with app the id of the app being built; a file with a holder written in it and nobody holding the lock is free",
-    "docs/wrapp/stores.md § \"Where each lives\" - store.json: lock is the lock's key and shared-by"
+    "docs/internals/building.md § \"A store's lock file\" - its file is in Application Support for every retention: ~/Library/Application Support/<app id>/locks/<key>",
+    "docs/internals/building.md § \"A store's lock file\" - a store reaches its lock at <store>/lock, a symlink to the lock's file; the link is relative, so it survives the home folder being renamed or moved",
+    "docs/internals/building.md § \"A store's lock file\" - the holder: kind is build for the builder, with app the id of the app being built; a file with a holder written in it and nobody holding the lock is free",
+    "docs/internals/building.md § \"A store's folder\" - store.json: lock is the lock's key and shared-by"
   ],
   "about": "A cache store with --exclusive has a relative lock link, ../../../../Application Support/<app id>/locks/<key>, leading to the lock's file in Application Support, where the build wrote itself as the holder (kind build, the app being built); store.json records the lock.",
   "mac": {"arch": "arm64", "macos": "15.4"},

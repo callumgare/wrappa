@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Stores\" - one that finds it taken says so, waits, and fails after the lock wait (wrappa build --lock-wait, or the Swift API's equivalent), naming who held it",
+    "docs/wrapp/stores.md § \"How a lock is held\" - one that finds it taken says so, waits, and fails after the lock wait (wrappa build --lock-wait, or the Swift API's equivalent), naming who held it",
     "docs/swift-api.md § \"Failing\" - lock-timed-out: a lock wasn't free within the lock wait; also has the lock, the stores using it, its holder",
     "docs/swift-api.md § \"The builder's events\" - lock-waiting"
   ],

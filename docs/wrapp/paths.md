@@ -169,7 +169,7 @@ END
   is named where the path is: its short name, or through a module's
   [namespace](../glossary.md#namespace) (`store://wine::temp`).
   `store://saves` is the store's folder: the `contents/` of its folder on
-  disk, never its lock or `store.json`
+  disk, never what's beside it
   ([stores.md § "Where each lives"](stores.md#where-each-lives)). A `..`
   never leaves it: one that would is an error, in the plan when the path
   is known then, and failing the step when it's reached.
@@ -186,7 +186,7 @@ END
 - **A build reaches only a cache or session store with it**, as it could
   by mounting one: a `store://` path naming a kept store in a build fails
   the plan, and `lint`
-  ([stores.md](stores.md)). A launch may name any store.
+  ([stores.md § "What a build may reach"](stores.md#what-a-build-may-reach)). A launch may name any store.
 - **It's written where a path is read from**, as `stage://` is: `ADD`'s
   source, a `store` or `bind` mount's `source=`, and an
   [executable handler](../glossary.md#executable-handler)'s options of a

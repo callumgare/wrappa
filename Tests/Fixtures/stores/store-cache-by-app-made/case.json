@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Where each lives\" - cache, shared by app-bundle-id: ~/Library/Caches/<app id>/stores/<key>/, holding contents/ and store.json; lock only if it's --exclusive",
-    "docs/wrapp/stores.md § \"Where each lives\" - store.json records the declaration: format, key, retention, shared-by, app (the app id for a store shared by app-bundle-id), lock (null without --exclusive)",
-    "docs/wrapp/stores.md § \"Where each lives\" - each app with a store is indexed: an empty file named after the app's id in ~/Library/Application Support/wrappa/apps/",
-    "docs/wrapp/stores.md § \"Stores\" - the target is a link to the store's folder while the step runs, so what the step changes there it changes in the store, then the link goes"
+    "docs/wrapp/stores.md § \"Where each lives\" - cache, shared by app-bundle-id: ~/Library/Caches/<app id>/stores/<key>/",
+    "docs/internals/building.md § \"A store's folder\" - store.json records the declaration: format, key, retention, shared-by, app (the app id for a store shared by app-bundle-id), lock (null without --exclusive)",
+    "docs/internals/building.md § \"A store's folder\" - each app with a store is indexed: an empty file named after the app's id in ~/Library/Application Support/wrappa/apps/",
+    "docs/wrapp/stores.md § \"Mounting a store\" - the target is a link to the store's folder while the step runs, so what the step changes there it changes in the store, then the link goes"
   ],
   "about": "A cache store shared by app, mounted by a step, is made in the app's caches folder under its lower-cased key: what the step wrote is in contents/, store.json records it, there's no lock link, the app is indexed, and the mount's target isn't left in the app.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"How a lock is held\" - refused, read the holder, report it (one of the builder's events), and try again each second, until the lock wait ends",
+    "docs/internals/building.md § \"A store's lock file\" - refused, read the holder, report it (one of the builder's events), and try again each second, until the lock wait ends",
     "docs/swift-api.md § \"The builder's events\" - lock-waiting: a lock is taken by another, and the step waits, with lock and holder; lock-taken: the lock it waited for is its",
     "docs/swift-api.md § \"The builder's events\" - a lock is the lock's key and sharing, with the names of the stores in this build that use it"
   ],

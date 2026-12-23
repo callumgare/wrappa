@@ -221,7 +221,7 @@ problem's line:
   `.`, `-` and `_`, not starting with `.`. No session store is shared by
   `key`, and no store shared by `key` has a lock shared by `app-bundle-id`.
   Two declarations of one store, in one build, declare it the same way
-  ([wrapp/stores.md](wrapp/stores.md));
+  ([wrapp/instructions/store.md](wrapp/instructions/store.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
   that's there, and outside the app one it may read;
 - every `APP --store` is on an `APP` that gives `--executable`, and names a
@@ -424,7 +424,7 @@ progress on stderr as it goes ([Progress](#progress)).
 | `--icon <path>` | The app's icon, an `.icns`, over the `.wap` file's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` as one from outside the app is ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)), and is allowed by being given, as an input's path is. |
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
-| `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrapp/types.md](wrapp/types.md)); 30 minutes by default ([wrapp/stores.md](wrapp/stores.md)) |
+| `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrapp/types.md](wrapp/types.md)); 30 minutes by default ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)) |
 | `--reporter <reporter>` | How it shows its progress: `auto` (the default), `pretty`, `plain`, `json` or `none` ([Reporters](#reporters)) |
 | `-v`, `--verbose` | Shows more of the build: `-v` every statement it reaches, `-vv` (`--verbose` twice) that and what only debugging needs. `json` and `none` ignore it ([Detail levels](#detail-levels)) |
 
@@ -894,7 +894,7 @@ where the statement is reached in the run order, saying where it's written:
 
 While a step waits for a [lock](glossary.md#lock), a note hangs from it
 saying who holds it, from what the lock's holder recorded
-([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)):
+([swift-api.md § "Locks"](swift-api.md#locks)):
 
 - **A build holds it** (`kind` `build`): `(wrappa build, pid <pid>)`, as in
   `Waiting for another build to finish downloading this (wrappa build, pid 4121)`,
@@ -1306,7 +1306,7 @@ wrappa store remove <key> (--app <id> | --all-apps | --shared) [--retention keep
 with its retention, whether it's shared by an app (which) or by key, its
 size, and whether its lock is held. It finds the stores shared by an app
 through the index of apps with stores, never by looking through every
-app's folders ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
+app's folders ([internals/building.md § "A store's folder"](internals/building.md#a-stores-folder)).
 `--format json` prints them as one JSON document, every field always
 present:
 
@@ -1326,9 +1326,7 @@ store's whole folder (`contents/` and `store.json`); `lock` is
 `null` for a store without one, and `holder` is `null` when it isn't held,
 otherwise as the lock's file records it.
 
-`remove` removes one, as
-[wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
-says:
+`remove` removes one:
 
 - **Whose is required**: `--app <id>`, one app's store shared by its app;
   `--all-apps`, that key's store for every app in the index; or

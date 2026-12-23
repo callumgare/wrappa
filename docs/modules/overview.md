@@ -217,7 +217,8 @@ STORE saves --key=org.scummvm.saves
   account, so the person signs in once for each. A store shared by
   `app-bundle-id`, the default, is one for each app. Anything that declares
   the same key and sharing reaches the same store, so two modules that
-  must share one each declare it ([wrapp/stores.md](../wrapp/stores.md)).
+  must share one each declare it
+  ([wrapp/instructions/store.md](../wrapp/instructions/store.md)).
 - **A new store is a new key**: a module that wants a fresh store (a
   cache made in a new format) gives it a new key.
 

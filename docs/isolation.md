@@ -506,11 +506,12 @@ it, as a host allowed alone allows only `https` and `http`.
   explicit connection shared by every app that declares the same key (one
   sign-in serving several games). An app's id is never invented for it,
   since the id decides which stores it reaches
-  ([wrapp/stores.md](wrapp/stores.md)).
+  ([wrapp/instructions/store.md](wrapp/instructions/store.md)).
 - **A build never reaches a kept store**: no step mounts, seeds or reads
   one, so nothing of the person's gets into an app built on their Mac, and
   no build changes what they made. A build's own data is in cache and
-  session stores ([wrapp/stores.md](wrapp/stores.md)).
+  session stores
+  ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
 - **A build reads a store by its path only as a mount could**:
   `ADD store://defaults/scummvm.ini …` reads a cache or session store, with
   its lock, and its fingerprint in the step's key

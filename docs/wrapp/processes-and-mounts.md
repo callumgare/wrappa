@@ -95,7 +95,7 @@ already ended) fails the plan.
   as long as it runs. So an `UNMOUNT` removes the link at once, but the
   store's lock is let go only when the last such process ends (its `STOP`
   or `WAIT`, or its stage's end), as it's still using the store
-  ([stores.md § "Stores"](stores.md#stores)).
+  ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
 - **A failed step, or a cancelled build**, stops everything alive, newest
   first, each as its command runner says, so nothing is left running.
 - **A process that ends by itself before a `WAIT` or `STOP`** isn't an error

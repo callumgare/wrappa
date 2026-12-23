@@ -542,14 +542,14 @@ block that failed because a run in it did carries none: that run's
 - **A `lock`** is the lock's `kind`, `store` or `download`, and its `key`.
   A store's lock has its sharing (`shared-by`) and the names of the
   stores in this build that use it (`stores`), which say which lock it is
-  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+  ([wrapp/instructions/lock.md](wrapp/instructions/lock.md)).
   A download's key is its checksum
   ([building/caching.md § "The download cache"](building/caching.md#the-download-cache)).
 - **A `holder`** is the holder the lock's file records,
   `{"pid", "kind", "app", "name"?, "since"}`: the process holding it, `build`
   or `app`, the id of the app being built or run, the app's name when the
-  holder knows it, and when it took the lock
-  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+  holder knows it, and when it took the lock, written as RFC 3339 does
+  (`2026-12-01T10:00:00+11:00`).
   It's absent when the file records none.
 
 #### Handlers a step uses
@@ -928,11 +928,11 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   (`wine::prefix-data`, `platform::sign-in`), matched against the names
   `launch.json` records
   ([building/planning.md § "Its schema"](building/planning.md#its-schema)).
-- **Making a store, and taking its lock**, follow
-  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
-  exactly: the order, the link to the lock's file, and the check that the
-  link reached it. Making a store shared by app adds the app to the index
-  of apps with stores ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
+- **Making a store, and taking its lock**, are done exactly as wrappa's own
+  builds and launches do them: the order, the link to the lock's file, and the
+  check that the link reached it
+  ([internals/building.md § "A store's lock file"](internals/building.md#a-stores-lock-file)). Making a store shared by app adds the app to the index
+  of apps with stores ([internals/building.md § "A store's folder"](internals/building.md#a-stores-folder)).
 - **Taking a lock for a moment**:
   `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
   store that's there, to read or change what's in it without being its

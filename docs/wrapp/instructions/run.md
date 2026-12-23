@@ -175,13 +175,14 @@ no further into it ([syntax.md](../syntax.md)).
   - **`type=store,source=<store>,target=<path>`**: a cache or session store,
     never a kept one, which a build doesn't reach, with `snapshot` for a
     clone of what it holds rather than the store itself
-    ([Stores](../stores.md)).
+    ([Mounting a store](../stores.md#mounting-a-store)).
   - **`rebuild-on-contents-change=false`**, on a mount whose source is a
     store (`store`, a `bind` of a `store://` path, or a module's mount
     type), keys the step on the store without what it holds, so it isn't
     run again when only the store's contents change (a sign-in whose tokens
     are refreshed). wrappa reads it before a mount type sees its settings,
-    so no mount type has a setting of that name ([stores.md](../stores.md)).
+    so no mount type has a setting of that name
+    ([What a build may reach](../stores.md#what-a-build-may-reach)).
     On a `bind` of anything else, or a `fetch`, it's an error
     (`rebuild-without-store`).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the

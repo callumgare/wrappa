@@ -220,7 +220,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// docs/building/planning.md § "A launch's nodes".
   package var schema: JSONValue?
   /// The stores the step reaches, by the name it writes each under: its store mounts' and
-  /// its `store://` paths' (docs/wrapp/stores.md § "Stores").
+  /// its `store://` paths' (docs/wrapp/stores.md § "What a build may reach").
   package var stores: [String: PlannedStore] = [:]
   /// The folder a mount's relative source is in: its line's file's, in full.
   package var folder: String?

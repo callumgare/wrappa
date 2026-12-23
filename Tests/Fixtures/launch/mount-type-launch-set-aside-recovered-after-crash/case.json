@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - at launch, each set-aside is recorded in its store's set-asides/ before it's moved; the next launch puts back, before its first step, whatever a launch that ended without putting it back left recorded, in place of what's at the path, and clears the record",
-    "docs/wrapp/stores.md § \"Where each lives\" - set-asides/, beside contents/, records what a launch's mount set aside in the store and hasn't put back"
+    "docs/internals/building.md § \"Set-asides\" - set-asides/, beside contents/, records what a launch's mount set aside in the store and hasn't put back"
   ],
   "about": "A launch that crashed left a store's config folder set aside (its sibling .config.wrappa-set-aside-…), its mount's own folder in its place, and the record in set-asides/ naming a session no launch holds. The next launch puts the original back before its first step, which reads it; the mount's folder, the sibling and the record are gone.",
   "mac": {"arch": "arm64", "macos": "15.4"},

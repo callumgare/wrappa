@@ -76,8 +76,8 @@ extension Planning {
     }
     let use = planned.use
     guard let made = made(instruction, planned, at: node.location) else { return }
-    // docs/wrapp/stores.md § "Stores" - the stores a step reaches, each one a build
-    // may reach; APP --store's, each one the app's program may find.
+    // docs/wrapp/stores.md § "What a build may reach" - the stores a step reaches, each one
+    // a build may reach; APP --store's, each one the app's program may find.
     guard let reached = storesReached(by: signature.keyword, use, at: node.location) else {
       return
     }

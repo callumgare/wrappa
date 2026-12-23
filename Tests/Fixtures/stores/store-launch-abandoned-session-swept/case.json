@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Where each lives\" - one a launch couldn't remove is removed by the app's next launch, which removes each session folder whose session.lock no one holds before it makes its own",
+    "docs/internals/launcher.md § \"A launch's session folder\" - one a launch couldn't remove is removed by the app's next launch, which removes each session folder whose session.lock no one holds before it makes its own",
     "docs/app-runtime.md § \"Before the first step\" - it removes the folders of the app's earlier sessions whose lock is free, then makes this launch's"
   ],
   "about": "Two session folders an earlier launch left: one whose session.lock no one holds is gone, store and all, before the program starts; one whose session.lock is held (a launch still running) is left alone.",

@@ -75,7 +75,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     }
   }
 
-  /// @see docs/wrapp/stores.md § "A returned store" - declared where the caller names
+  /// @see docs/wrapp/instructions/return.md § "RETURN" - declared where the caller names
   /// it, by its AS name alone
   @Test func aDeclaredStoreReturnedIsTheCallersByItsAsNameAlone() async throws {
     let flow = try FlowCase(

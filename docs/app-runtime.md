@@ -22,7 +22,7 @@ as a Mac app does:
 ```text
 ~/Library/Application Support/<bundle id>/
   stores/<key>/      the app's kept stores: the program's saves, and the settings it keeps beside them
-  locks/<key>        the lock files of the locks it shares by app (wrapp/stores.md § "How a lock is held")
+  locks/<key>        the lock files of the locks it shares by app (internals/building.md § "A store's lock file")
   app-settings/    wrappa's own settings for the app
 ```
 
@@ -128,8 +128,8 @@ Before it starts the program, or a block's first step, the launcher:
   each `launch.json` marks `launch: true`, whatever the launch's form, one
   program included, though a one-program `LAUNCH` the planner plans never
   reads one. A store declared otherwise than it was made fails the launch,
-  naming the store's key and both declarations (what its `store.json`
-  records, and what the launch declares).
+  naming the store's key and both declarations (how it was declared when it
+  was made, and what the launch declares).
   A lock another holds is waited for without end, the log naming the
   holder; nothing on screen says what it's waiting for, and Quit in the
   Dock menu ends the wait.
@@ -291,7 +291,9 @@ APP --executable=MacOS/my-launcher \
 ```
 
 What the launcher would have done that touches what wrappa's builds share
-is the program's to do the same way:
+is the program's to do, through the package's `WrappaRuntime` product, which
+does it as the builder does
+([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)):
 
 - **A store is found by its key, retention, sharing and lock**, which
   the program can give itself, or look up by the store's name in the
@@ -306,21 +308,16 @@ is the program's to do the same way:
   ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)).
 - **A store's folder** is where
   [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)
-  says, from the app's id and the store's key, made as
-  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
-  says if it's missing.
-- **A store's lock** is held exactly as
-  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
-  says, for as long as the program uses the store, so a build and the app
-  never use one at once. This is the part that must match: a program that
-  locks another way can corrupt a store a build is using.
-- **A store's recorded declaration** (its `store.json`) is
-  checked, and a store declared otherwise left alone, as the launcher
-  would.
+  says, from the app's id and the store's key. `WrappaRuntime` makes it if it's
+  missing.
+- **A store's lock** is held for as long as the program uses the store
+  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)),
+  so a build and the app never use one at once. The program takes it through
+  `WrappaRuntime`, never by the lock's file: one that locks another way can
+  corrupt a store a build is using.
+- **A store's recorded declaration** is checked as `WrappaRuntime` opens the
+  store, and a store declared otherwise is refused, as the launcher would.
 
-The package's `WrappaRuntime` product does these as the builder does,
-for a program written in Swift to link
-([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)).
 Everything else (its windows, its log, starting a program, a save warning,
 cleaning up) is its own. An app that embeds wrappa uses this for what
 wrappa's launch can't do yet.

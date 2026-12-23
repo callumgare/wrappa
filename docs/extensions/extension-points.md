@@ -690,7 +690,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   type's settings: given on a mount of a type whose source is a store, it
   says whether the store's contents are in the step's key, as on a `store`
   mount
-  ([wrapp/stores.md](../wrapp/stores.md)).
+  ([wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)).
  A setting the signature doesn't have is
   `unknown-option`, one of another kind `wrong-kind`, and a required one
   left out `missing-option`, each naming the type; a setting whose schema
@@ -713,7 +713,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   is its needs, allowed by the rules a `bind` mount's source is
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
   and a kept store only at launch
-  ([wrapp/stores.md](../wrapp/stores.md)). Two mounts writing the
+  ([wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)). Two mounts writing the
   same path collide, which fails the plan: a type says where it writes,
   its `target=` or what it writes instead (a drive's link, and its entry
   in the registry).

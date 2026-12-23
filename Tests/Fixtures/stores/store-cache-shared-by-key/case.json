@@ -1,7 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Where each lives\" - cache, shared by key: ~/Library/Caches/wrappa/stores/<key>/; app is null otherwise",
-    "docs/wrapp/stores.md § \"How a lock is held\" - shared by key: ~/Library/Application Support/wrappa/locks/<key>; the link is relative (../../../../Application Support/wrappa/locks/<key>)"
+    "docs/wrapp/stores.md § \"Where each lives\" - cache, shared by key: ~/Library/Caches/wrappa/stores/<key>/",
+    "docs/internals/building.md § \"A store's folder\" - app is null for a store shared by key",
+    "docs/internals/building.md § \"A store's lock file\" - shared by key: ~/Library/Application Support/wrappa/locks/<key>; the link is relative (../../../../Application Support/wrappa/locks/<key>)"
   ],
   "about": "A cache store shared by key is in wrappa's caches folder, its lock link leads to wrappa's locks folder, and store.json records no app.",
   "mac": {"arch": "arm64", "macos": "15.4"},

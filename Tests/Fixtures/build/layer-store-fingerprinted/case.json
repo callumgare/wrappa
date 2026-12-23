@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/building/layers.md § \"Build layers\" - each store it mounts: a fingerprint of what it holds, as an input's path is fingerprinted, so a step that reads a cache store runs again when it changes",
-    "docs/wrapp/stores.md § \"Stores\" - a step that reaches a store has the store's identity in its key, and a fingerprint of what it holds"
+    "docs/wrapp/stores.md § \"What a build may reach\" - a step that reaches a store has the store's identity in its key, and a fingerprint of what it holds"
   ],
   "about": "A step mounting a cache store is restored while the store holds what it held, and runs again once a file in it changes.",
   "mac": {"arch": "arm64", "macos": "15.4"},

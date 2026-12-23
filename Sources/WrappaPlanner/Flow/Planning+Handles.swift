@@ -218,7 +218,7 @@ extension Planning {
 
   /// A `RETURN LOCK` with no `--key`, reported: as a returned store's, a returned lock's
   /// key says which it is, the caller's `AS` name being only its name there
-  /// (docs/wrapp/stores.md § "A returned store").
+  /// (docs/wrapp/instructions/return.md § "RETURN").
   mutating func keylessReturnedLock(_ name: String, _ options: KindOptions, at node: Node)
     -> Bool
   {

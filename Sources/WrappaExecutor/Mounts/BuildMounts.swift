@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaRuntime
 
 /// A store a step reaches, as the plan worked it out: its key, retention, sharing and
-/// lock (docs/wrapp/stores.md § "Stores").
+/// lock (docs/wrapp/instructions/store.md § "STORE").
 package struct BuildStore: Sendable, Hashable {
   package var key: String
   package var retention: StoreRetention
@@ -111,7 +111,7 @@ package actor BuildMounts {
 
   /// Opens a store for a step: its folder and link made, its lock taken if it has one,
   /// then `contents/` and `store.json` made or checked
-  /// (docs/wrapp/stores.md § "How a lock is held" - to make or open a store). Returns
+  /// (docs/internals/building.md § "A store's lock file" - to make or open a store). Returns
   /// the lock taken, for the caller to release.
   package func open(_ store: BuildStore) async throws -> (StoreLocation, StoreLockKey?) {
     let location: StoreLocation

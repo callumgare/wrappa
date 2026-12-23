@@ -79,7 +79,7 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
   - the build holding that lock writes its holder into the lock's file, in
     the form a store's lock's holder takes: `pid`, `kind` `"build"`, `app`,
     `name` and `since`
-    ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
+    ([swift-api.md § "Locks"](../swift-api.md#locks)).
     So a build waiting for it can say who it's waiting for
     ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
     A build that can only read the lock's file, as another account made it,

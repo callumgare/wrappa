@@ -238,7 +238,7 @@ package actor BuildStepContext: CoreStepContext {
   /// read and run what the build may read outside the app (its allowed paths, and what it
   /// declared; `*` allows any path) and the programs it uses.
   /// What its mounts link to outside the tree, a store's folder, may be written too
-  /// (docs/wrapp/stores.md § "Stores" - what the step changes there it changes in the
+  /// (docs/wrapp/stores.md § "Mounting a store" - what the step changes there it changes in the
   /// store).
   private func sandbox(temporary: URL) async -> SandboxProfile {
     let allowed =

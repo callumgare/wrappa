@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/stores.md § \"Stores\" - a store's declaration is recorded beside it (store.json); one declared otherwise later (another retention, sharing or lock) is refused, naming both"
+    "docs/wrapp/instructions/store.md § \"STORE\" - a store keeps the declaration it was made with; one declared otherwise later (another retention, sharing or lock) is refused, naming both"
   ],
   "about": "A store whose store.json records no lock, declared now with --exclusive, is refused: the build fails, naming the store's key, and leaves its contents and store.json as they were. The error's code isn't stated, so only its message is checked.",
   "mac": {"arch": "arm64", "macos": "15.4"},

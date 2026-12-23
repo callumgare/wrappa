@@ -25,7 +25,7 @@ public struct BuildRequest: Sendable {
   public var destination: Destination?
   /// How long a step waits for a store's lock another build or app holds before the
   /// build fails (`--lock-wait`); 30 minutes by default
-  /// (docs/wrapp/stores.md § "Stores").
+  /// (docs/wrapp/stores.md § "How a lock is held").
   public var lockWait: Duration = .seconds(30 * 60)
   /// Whether each line a step or started process writes is an `output` event; false
   /// leaves output out of the events (docs/swift-api.md § "Building").

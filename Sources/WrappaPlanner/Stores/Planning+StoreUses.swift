@@ -120,7 +120,7 @@ extension Planning {
 }
 
 extension Planning {
-  /// docs/wrapp/stores.md § "A returned store" - a `RETURN STORE` must give `--key`,
+  /// docs/wrapp/instructions/return.md § "RETURN" - a `RETURN STORE` must give `--key`,
   /// and one without fails `lint` wherever it is, its instruction used or not.
   mutating func checkReturnedStoreKeys() {
     func walk(_ nodes: [BoundStatement]) {

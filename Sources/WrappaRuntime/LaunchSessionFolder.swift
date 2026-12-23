@@ -5,7 +5,7 @@ import Synchronization
 /// as the launch (its session stores, under `stores/`), and `session.lock`, held with
 /// `flock` while the launch runs. Making it first removes the app's earlier sessions
 /// whose lock no one holds, a launch a crash ended
-/// (docs/wrapp/stores.md § "Where each lives" - a launch's session).
+/// (docs/internals/launcher.md § "A launch's session folder" - a launch's session).
 package final class LaunchSessionFolder: Sendable {
   /// The session's id, a UUID.
   package let id: String
