@@ -1,0 +1,31 @@
+REGISTER INSTRUCTION try
+  PARAM what
+  RUN echo ${param.what}
+END
+REGISTER INSTRUCTION run
+  START /usr/bin/true AS p
+  STOP p
+END
+
+STAGE base
+  REGISTER INSTRUCTION add
+    START /usr/bin/true AS q
+    STOP q
+  END
+  TRY custom
+END
+
+STAGE game FROM base
+  ADD tool MacOS/
+  LAUNCH
+    TRY
+      START /usr/bin/true
+    END
+  END
+END
+
+STAGE apart
+  ADD tool MacOS/
+  RUN echo hi
+  LAUNCH MacOS/tool
+END

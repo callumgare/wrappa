@@ -420,8 +420,9 @@ made its `version:` obsolete.
   naming what's unknown. That wrappa can't support the file, and needs
   updating.
 - **A new core instruction may take a `.wap` file's own instruction's name.**
-  Where the core instruction's contexts take it, the core one is used, and the
-  file gets a warning (`name-of-another-context`). Renaming its own fixes it
+  Where the core instruction is taken, using the name is then an error
+  (`name-taken-by-wrappa`), so the file never quietly does something else.
+  Renaming its own fixes it
   ([REGISTER INSTRUCTION](instructions/register.md#register-instruction)).
 - **If a breaking change is ever unavoidable**, a version line comes then,
   and a file without one is the version before it.

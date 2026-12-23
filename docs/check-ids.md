@@ -19,7 +19,7 @@ pages and sections whose Errors table lists it.
 | [Files and paths](#files-and-paths) | [`file-missing`](#file-missing), [`not-a-file`](#not-a-file), [`not-a-wap-file`](#not-a-wap-file), [`path-not-allowed`](#path-not-allowed), [`any-path-allowed`](#any-path-allowed), [`two-editors`](#two-editors), [`create-with-glob`](#create-with-glob) |
 | [Stages and FROM](#stages-and-from) | [`stage-cycle`](#stage-cycle), [`nothing-to-build`](#nothing-to-build), [`unknown-target`](#unknown-target), [`from-twice`](#from-twice), [`from-below-step`](#from-below-step), [`read-only-through-from`](#read-only-through-from), [`overridden-by-from`](#overridden-by-from) |
 | [Modules](#modules) | [`unknown-module`](#unknown-module), [`module-cycle`](#module-cycle), [`module-name-needed`](#module-name-needed), [`input-in-module`](#input-in-module), [`module-values-differ`](#module-values-differ), [`module-under-two-names`](#module-under-two-names), [`module-top-level-step`](#module-top-level-step), [`checksum-mismatch`](#checksum-mismatch) |
-| [Custom instructions](#custom-instructions) | [`recursive-instruction`](#recursive-instruction), [`not-written-out`](#not-written-out), [`name-of-another-context`](#name-of-another-context), [`return-not-last`](#return-not-last), [`missing-return`](#missing-return), [`ambiguous-return`](#ambiguous-return), [`too-many-steps`](#too-many-steps) |
+| [Custom instructions](#custom-instructions) | [`recursive-instruction`](#recursive-instruction), [`not-written-out`](#not-written-out), [`name-of-another-context`](#name-of-another-context), [`name-taken-by-wrappa`](#name-taken-by-wrappa), [`return-not-last`](#return-not-last), [`missing-return`](#missing-return), [`ambiguous-return`](#ambiguous-return), [`too-many-steps`](#too-many-steps) |
 | [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`signal-schemas-differ`](#signal-schemas-differ), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle) |
 | [The app](#the-app) | [`no-app-id`](#no-app-id), [`reserved-app-id`](#reserved-app-id), [`app-store-needs-executable`](#app-store-needs-executable), [`app-store-session`](#app-store-session) |
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
@@ -1599,13 +1599,13 @@ LAUNCH MacOS/putty
 
 ### `name-of-another-context`
 
-A warning: a custom instruction named like an instruction of a context it isn't used in (a custom `TRY`, used in a stage), which that context's own instruction comes before ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+A warning: a custom instruction named like one of wrappa's own from another context (a custom `TRY`, used in a stage), which can't be used in that context ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
 
 Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction).
 
 <!-- expect: name-of-another-context -->
 ```wrapp
-REGISTER INSTRUCTION try   # a launch's TRY comes before it there
+REGISTER INSTRUCTION try   # TRY is a launch's own instruction
   RUN mkdir -p Resources
 END
 TRY
@@ -1620,6 +1620,32 @@ REGISTER INSTRUCTION prepare
   RUN mkdir -p Resources
 END
 PREPARE
+LAUNCH /usr/bin/true
+```
+
+### `name-taken-by-wrappa`
+
+A statement whose name means both a custom instruction in scope and one of wrappa's own that's taken there. Neither is used, so a wrappa that adds an instruction never quietly changes what a file does ([wrapp/syntax.md § "How the syntax changes"](wrapp/syntax.md#how-the-syntax-changes)).
+
+Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction).
+
+<!-- expect: name-taken-by-wrappa -->
+```wrapp
+REGISTER INSTRUCTION run
+  START /usr/bin/true
+END
+RUN mkdir -p Resources   # wrappa's RUN, or the custom one?
+LAUNCH /usr/bin/true
+```
+
+The fix: rename the custom instruction.
+
+<!-- lint-clean -->
+```wrapp
+REGISTER INSTRUCTION run-quietly
+  RUN mkdir -p Resources
+END
+RUN-QUIETLY
 LAUNCH /usr/bin/true
 ```
 

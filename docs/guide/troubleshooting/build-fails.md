@@ -9,7 +9,7 @@ A problem in the `.wap` file is found before any step runs. It's reported at
 its place, as `file:line:column: error[<check id>]:` and the reason:
 
 ```text
-app.wap:2:1: error[unknown-instruction]: CMD isn't an instruction wrappa knows
+app.wap:2:1: error[unknown-instruction]: CMD isn't an instruction this wrappa knows: if it's a newer wrappa's, this one can't support it and needs updating
 ```
 
 The word in brackets, `unknown-instruction`, is the problem's *check id*.

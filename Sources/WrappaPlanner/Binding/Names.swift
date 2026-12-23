@@ -58,7 +58,7 @@ extension Binder {
   static let reservedInstructionNames: Set<String> = ["PARAM", "RETURN", "END", "ELSE", "UNTIL"]
 
   /// A custom instruction's name that's reserved (`reserved-name`), or a keyword of
-  /// contexts where the language's is used instead (`name-of-another-context`, a warning).
+  /// contexts the custom one can't be used in (`name-of-another-context`, a warning).
   ///
   /// docs/wrapp/blocks-and-scope.md § "Contexts"
   mutating func checkInstructionName(_ name: String, at location: SourceLocation) {
@@ -78,9 +78,72 @@ extension Binder {
           check: "name-of-another-context",
           message: "\(upper) is the language's instruction in "
             + places.joined(separator: ", ")
-            + ": there it's used, and this one only where it isn't taken",
+            + ": this one can be used only where that isn't taken",
           location: location))
     }
+  }
+}
+
+// A custom instruction named like one of wrappa's own, where that one is taken.
+extension Binder {
+  /// A statement of wrappa's own instruction where a custom one of its name is in scope
+  /// (`name-taken-by-wrappa`): never quietly the core one, as a wrappa that adds an
+  /// instruction would change what the file does.
+  ///
+  /// docs/wrapp/syntax.md § "How the syntax changes"
+  mutating func checkNameTaken(by keyword: Keyword, at location: SourceLocation) {
+    guard keyword.words.count == 1, clashes.contains(keyword.name) else { return }
+    let line = custom[keyword.name]?.location.map { " (line \($0.line))" } ?? ""
+    report(
+      "name-taken-by-wrappa",
+      "\(keyword.name) is one of wrappa's own instructions here, and also the name of a "
+        + "custom one\(line): rename the custom one", at: location)
+  }
+
+  /// Moves what's in scope past a statement's first line, and returns what was: a
+  /// `STAGE`'s body has what the stage it's `FROM` had, and what a `USE … DIRECTLY` brings
+  /// is in scope from it on.
+  mutating func enterClashes(of node: Node, _ meaning: BoundStatement.Meaning) -> Set<String> {
+    let outside = clashes
+    guard case .keyword(let keyword) = meaning else { return outside }
+    let words = node.items.compactMap { item in
+      if case .word(let word) = item { word.literal } else { nil }
+    }
+    if keyword.name == "STAGE", words.count == 3, words[1].uppercased() == "FROM" {
+      clashes.formUnion(stageClashes[words[2]] ?? [])
+    } else if keyword.name == "USE", words.last?.uppercased() == "DIRECTLY" {
+      clashes.formUnion(
+        custom.filter { name, instruction in
+          instruction.location?.file != node.location.file && Self.isWrappas(name)
+        }.keys)
+    }
+    return outside
+  }
+
+  /// What's in scope after a statement and its body: what was before a block with a scope
+  /// of its own, and what a `REGISTER INSTRUCTION` or `USE … DIRECTLY` adds.
+  mutating func leaveClashes(
+    of node: Node, _ meaning: BoundStatement.Meaning, to outside: Set<String>
+  ) {
+    guard case .keyword(let keyword) = meaning else { return }
+    if keyword.name == "STAGE", let name = node.firstPlainWord?.literal {
+      stageClashes[name] = clashes
+    }
+    if ["STAGE", "REGISTER", "SIGNAL", "LAUNCH", "ON"].contains(keyword.words[0]) {
+      clashes = outside
+    }
+    if keyword.name == "REGISTER INSTRUCTION",
+      let name = node.firstPlainWord?.literal?.uppercased(), Self.isWrappas(name)
+    {
+      clashes.insert(name)
+    }
+  }
+
+  /// Whether a name is one of wrappa's own instructions of one word; `PARAM` and `RETURN`,
+  /// which no custom instruction may be named, are reported where it's registered.
+  private static func isWrappas(_ name: String) -> Bool {
+    !reservedInstructionNames.contains(name)
+      && KeywordTable.keyword(startingWith: [name])?.words == [name]
   }
 }
 

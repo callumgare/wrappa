@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"How the syntax changes\"",
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\"",
+    "docs/wrapp/blocks-and-scope.md § \"Contexts\""
+  ],
+  "about": "Where one of wrappa's own instructions is taken and a custom one of its name is in scope, neither is used: it's an error. In scope is as for any use: from its REGISTER on, in the stages below it, and in a stage built FROM the one that registers it, but not in a stage apart (line 28's ADD).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": "com.example.x",
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

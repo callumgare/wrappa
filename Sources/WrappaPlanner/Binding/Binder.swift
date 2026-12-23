@@ -21,6 +21,11 @@ package struct Binder {
   /// For each `REGISTER INSTRUCTION` body being bound, whether a line so far has made it a
   /// build's or a launch's, and which line.
   var bodyModes: [(mode: CustomInstruction.Mode, line: Int)?] = []
+  /// The custom instructions in scope where the binder is, of those named like one of
+  /// wrappa's own (`nameTaken`).
+  var clashes: Set<String> = []
+  /// Those in scope at the end of each stage bound so far, which a stage `FROM` it has.
+  var stageClashes: [String: Set<String>] = [:]
 
   /// Binds a parsed `.wap` file, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
@@ -82,6 +87,7 @@ package struct Binder {
     {
       bound.meaning = .keyword(keyword)
       checkName(of: node, keyword: keyword)
+      checkNameTaken(by: keyword, at: node.location)
       if accept(keyword, node, in: &frame) {
         let form = Self.form(of: keyword, node, named: true)
         bound.form = form
@@ -92,6 +98,7 @@ package struct Binder {
     } else {
       bound.meaning = bindUse(node, in: &frame, into: &bound, checkingContext: true)
     }
+    let outside = enterClashes(of: node, bound.meaning)
     if let body = node.body {
       if point == "INSTRUCTION" {
         bodyHandles.append(Self.handleNames(in: body, depth: 0))
@@ -104,6 +111,7 @@ package struct Binder {
         bodyModes.removeLast()
       }
     }
+    leaveClashes(of: node, bound.meaning, to: outside)
     if point == "INSTRUCTION", let body = bound.body { checkReturns(in: body) }
     bound.isWellFormed = problems.count == before
     return bound
@@ -213,6 +221,7 @@ package struct Binder {
       returnHandleOrUse(node, into: &bound)
       return .none
     }
+    checkNameTaken(by: keyword, at: node.location)
     bound.returned = keyword
     var form = Self.form(of: keyword, node, named: false)
     if keyword.namesFirst, let name = form.slots.firstIndex(where: { $0.role == .argument }) {
@@ -271,7 +280,9 @@ package struct Binder {
     let isModules = name.contains("::") && usesModules
     guard custom != nil || isModules else {
       report(
-        "unknown-instruction", "\(node.keyword) isn't an instruction wrappa knows",
+        "unknown-instruction",
+        "\(node.keyword) isn't an instruction this wrappa knows: "
+          + "if it's a newer wrappa's, this one can't support it and needs updating",
         at: node.location)
       return .unknown
     }

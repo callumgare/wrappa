@@ -1,0 +1,1 @@
+{"errors": [{"check": "name-taken-by-wrappa", "at": {"line": 19}}, {"check": "name-taken-by-wrappa", "at": {"line": 21}}, {"check": "name-taken-by-wrappa", "at": {"line": 29}}], "warnings": [{"check": "name-of-another-context", "at": {"line": 1}}, {"check": "name-of-another-context", "at": {"line": 5}}, {"check": "name-of-another-context", "at": {"line": 11}}]}

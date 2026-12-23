@@ -88,11 +88,11 @@ When a value is known, and what may be computed then, is
 
 - **An instruction belongs to the contexts that take it.** `FIELD` used in
   a stage is an error (`wrong-context`), naming the contexts that take it.
-  A custom instruction may share a name with one of the language's. In a
-  context that takes the language's instruction, the name means the
-  language's; in any other context, it means the custom one. Sharing a name
-  is still a warning (`name-of-another-context`), so a module's element or
-  field names never take a name from the language.
+  A custom instruction may share a name with one of the language's, with a
+  warning (`name-of-another-context`). In a context that doesn't take the
+  language's instruction, the name means the custom one. In one that does,
+  where the custom one is in scope, using the name is an error
+  (`name-taken-by-wrappa`).
   **`PARAM` and `RETURN` are reserved** everywhere: no custom instruction
   may be named either.
 - **`PARAM` is the signature context's**, written first in its block. In a

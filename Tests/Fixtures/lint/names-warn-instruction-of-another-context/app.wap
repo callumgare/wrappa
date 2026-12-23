@@ -9,6 +9,11 @@ STAGE game
   END
   RUN setup other.icns
   RUN echo game
+  LAUNCH /usr/bin/true
+END
+
+STAGE other
+  RUN echo other
   LAUNCH
     TRY
       RUN echo try

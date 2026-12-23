@@ -37,7 +37,8 @@ private func appFolder(_ text: String) throws -> URL {
     #expect(ran.status == 1)
     #expect(
       ran.errorOutput == "app.wap:1:1: error[unknown-instruction]: CMD isn't an instruction "
-        + "wrappa knows\n")
+        + "this wrappa knows: if it's a newer wrappa's, this one can't support it and needs "
+        + "updating\n")
   }
 
   @Test func lintPrintsAWarningsID() async throws {
