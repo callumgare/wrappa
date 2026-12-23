@@ -167,8 +167,8 @@ block it's written in, and ends at that block's `END`
 
 What makes a [store](#store) one user at a time, across builds and running
 apps (`LOCK`, `--exclusive=`). It's named by a [store key](#store-key), so
-every store locked with the same key, whatever app declares it, shares one
-lock ([wrapp/instructions/lock.md](wrapp/instructions/lock.md)).
+stores locked with the same key, shared the same way, share one lock: within
+one app by default, or across apps with `--shared-by=key` ([wrapp/instructions/lock.md](wrapp/instructions/lock.md)).
 
 ### Mount
 

@@ -65,7 +65,8 @@ set under `app.entitlements`.
 ## 4. Notarise it yourself
 
 wrappa doesn't notarise the app. That's left to you, with Apple's tools,
-after the build and before you share it.
+after the build and before you share it. Until it's notarised, another Mac
+refuses it as it does an ad hoc signed one.
 
 ## If the build fails while signing
 

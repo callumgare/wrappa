@@ -55,7 +55,7 @@ END
 
 - **Whoever runs the build gives the inputs of the file and its stages**, by
   name, one value for every `INPUT` of that name: `--input
-  <name>=<value>` to `wrappa lint`, `plan` and `build` ([cli.md](../../cli.md)),
+  <name>=<value>` to `wrappa lint`, `plan` and `build` ([cli/plan.md](../../cli/plan.md)),
   or the [Swift API](../../swift-api.md).
 - **Every input is given before the build starts**, and none is asked for
   while it runs: a build never asks anything

@@ -22,7 +22,7 @@ STATE window = {width: 800, height: 600}         # an object with exactly those 
   match it.** An object's kind is exactly its fields, so
   `SET window = {widht: 900, …}` is an error.
 - Reading a state before anything has set it is an error
-  ([Values](../value-expressions.md)).
+  ([`state-not-set`](../../check-ids.md#state-not-set)).
 - A state has one value along the run order, in whichever stage reads it.
   A caller following a build doesn't see it.
 

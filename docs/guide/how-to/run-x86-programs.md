@@ -93,7 +93,8 @@ END
 ```
 
 Check it with `wrappa plan app.wap --allow-path my-program`. The plan shows
-both uses, each as `rosetta::require: require Rosetta`.
+both uses of `ROSETTA::REQUIRE`: the build's with `require: require Rosetta`
+under it, the launch's with `› rosetta::require: require Rosetta`.
 
 ## If your app has its own launcher
 

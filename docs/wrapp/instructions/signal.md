@@ -18,7 +18,7 @@ END
 
 ```wrapp
 STAGE game
-  # One statement: no parameters, so it's armed from here to the stage's end.
+  # One statement: no parameters, so it's armed from here on, in this stage and those built FROM it.
   SIGNAL stuck ON STALLED "Resources/games" --for=10m   # the folder's size hasn't changed in ten minutes
 END
 

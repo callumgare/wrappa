@@ -1,9 +1,11 @@
 # Instructions
 
 Every instruction a stage, a handler, a launch and the top level can use,
-grouped by what it's for. Each page says which [contexts](../glossary.md#context)
-take it; one used in another context fails the plan, and `lint`
-([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)). How a
+grouped by what it's for. Which [contexts](../glossary.md#context) take
+each is [blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts), and
+what a launch takes is
+[LAUNCH § "The block form"](instructions/launch.md#the-block-form). One used in
+another context fails the plan, and `lint`. How a
 statement is written is [syntax.md](syntax.md).
 
 What the "Is" column means:

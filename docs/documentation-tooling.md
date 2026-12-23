@@ -61,7 +61,8 @@ docs under `docs/` (though some of those are also published; see
 | Layer | Tool | Where its source lives |
 | --- | --- | --- |
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
-| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Integrating wrappa into an app* (`Wrappa`'s); *A program's windows in the app's own* (`WineHostKit`'s); *A caller's own launcher* (`WineKit`'s) | `Sources/<Target>/<Target>.docc/` |
+| Package system/component docs | **Hand-written Markdown**: [architecture.md](architecture.md) and `docs/internals/` | `docs/` |
+| A library's articles for its callers | **DocC articles** in the target's `.docc` catalog: *Integrating wrappa into an app* (`Wrappa`'s); *A program's windows in the app's own* (`WineHostKit`'s); *A caller's own launcher* (`WineKit`'s) | `Sources/<Target>/<Target>.docc/` |
 | CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrapp reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
@@ -181,15 +182,15 @@ Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
 via `AGENTS.md` and [README.md](README.md), the map of the repository and its docs) and
 the website. To keep it in one place:
 
-- `docs/guide/` (every page in it, and its pictures), `docs/wrapp/*.md`,
-  `docs/building/*.md`, `docs/extensions/*.md`,
-  `docs/modules/*.md`, `docs/cli/*.md`, `docs/formats/*.md`,
+- `docs/guide/` (every page in it, and its pictures), `docs/wrapp/`,
+  `docs/building/`, `docs/extensions/`, `docs/modules/`, `docs/cli/`,
+  `docs/formats/` and `docs/internals/` (each with its subfolders),
   `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/check-ids.md`, `docs/swift-api.md`, `docs/own-launcher.md`,
   `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
-  `docs/testing.md`, `docs/internals/*.md` and this file are published on the
+  `docs/testing.md` and this file are published on the
   site; `docs/ideas.md` isn't.
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A JSON
@@ -200,8 +201,7 @@ the website. To keep it in one place:
   repository, [github.com/callumgare/wrappa](https://github.com/callumgare/wrappa)
   (`Scripts/build-website` gives the build its URL as `WRAPPA_REPO_URL`, which
   may be set to another; without it, such a link is kept as its text), and
-  each page links to its source there. Their "Status" notes are removed once
-  the feature ships.
+  each page links to its source there.
 - Everything else in `docs/` (plans, [README.md](README.md), [writing-docs.md](writing-docs.md),
   the rules for writing the docs, and [releasing.md](releasing.md), how a
   release is cut) is contributor-only and not published.

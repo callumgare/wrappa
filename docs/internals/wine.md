@@ -458,8 +458,8 @@ its own.
 
 ## What the spike found
 
-Spikes with a real Wine measured what the wine module's tests can do within the testing
-strategy's "no large downloads", what the prefix's disk image needs, and how far Wine
+Spikes with a real Wine measured what the wine module's tests can do without downloading a
+Wine of their own ([Testing Wine](../testing.md#testing-wine)), what the prefix's disk image needs, and how far Wine
 can be sandboxed. They ran on macOS 27.2; times varied up to three times with the Mac's
 load.
 
@@ -595,7 +595,7 @@ These findings come from a spike with Wine 11.0.
   name, so it's dropped. One program is unaffected; Wine programs passing focus to each
   other may not be. `distributed-notification-post` can be allowed. It takes no name
   filter, so allowing it allows every notification, to any listener.
-- **Not tried**: a program with a window, audio, controllers, or the network.
+- **Not tried**: audio, controllers, or the network.
 
 ## Host mode
 

@@ -27,7 +27,7 @@ ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zi
 | --- | --- |
 | `--checksum=sha256:<hash>` | Pins the source: the step fails if it differs. `wrappa hash <path>` prints one. |
 | `--mirror=<url>` | Another URL for the same pinned download, tried when the ones before it fail. |
-| `--unpack[=<path in archive>]` | Unpacks an archive into `<dest>`, or takes one file out of it. |
+| `--unpack[=<path in archive>]` | Unpacks an archive into `<dest>`, or takes one file or folder out of it, put at `<dest>`. |
 | `--accept-license` | Accepts the licence agreement a disk image asks for when it's attached. |
 | `--chmod=<mode>` | Sets the mode of what's added, in octal (`755`). |
 | `--rebuild-on-contents-change=false` | For a source in a store: the step isn't run again when only the store's contents change. |

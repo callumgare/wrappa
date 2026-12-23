@@ -537,7 +537,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   SHA-256, so two uses of it are one copy. A core module's is part of the
   launcher already, and nothing is copied for it. The launch records which:
   a core module's by its module, path and revision
-  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema)),
+  ([formats/plan.md § "A step's run"](../formats/plan.md#a-steps-run)),
   and a launcher whose revision of it isn't the plan's fails the step that
   would run it (`step-failed`), naming the module, the path and both
   revisions. Nothing beside it is copied:

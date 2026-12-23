@@ -279,7 +279,7 @@ The revision must change with any of wrappa's code, the builder's and the
 planner's included, or a fixed bug's layers would still be restored.
 
 `Scripts/rebuild-revision` writes a hash of `Package.swift` and everything
-under `Sources/` into `Sources/Wrappa/BuilderRevision.swift`, and a test fails
+under `Sources/`, but the DocC catalogs, dotfiles and the revision file itself, into `Sources/Wrappa/BuilderRevision.swift`, and a test fails
 while it's stale. It's kept apart from the launcher's revision, so a builder
 change doesn't need the launcher rebuilt. `Scripts/format` and
 `Scripts/rebuild-launcher` run it.

@@ -29,6 +29,10 @@ RUN --fail-when=stuck --timeout=2h wine setup.exe      # with the wine module, a
 
 **Good to know**
 
+- **These are a build's rules.** In a `LAUNCH` block a `RUN` isn't sandboxed:
+  it runs as the person who opened the app, with the launcher's environment,
+  and reaches the network and their files
+  ([LAUNCH § "The block form"](launch.md#the-block-form)).
 - **A `RUN` has no network unless it's given `--network=default`.** A
   download is better made by `ADD --checksum` or a `fetch` mount, which
   wrappa caches.

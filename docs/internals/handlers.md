@@ -52,20 +52,21 @@ one either in-process or over the JSON protocol, and treats both the same way.
   instruction value, with no static state (Swift 6's strict concurrency
   catches most). It cooperates with `Task` cancellation in long loops, as
   it can't be killed.
-- **Tests run each core instruction both ways**, in-process and built as an
-  executable from the same source, comparing the results, so the two
-  transports can't drift. A test also lints every embedded [`.wap` file](../glossary.md#wap-file).
+- **Tests ask testcore's and the rosetta module's handlers both ways**,
+  in-process and built as a program from the same source, comparing the
+  answers, so the two transports can't drift
+  ([testing.md § "testcore and the modules' stand-ins"](../testing.md#testcore-and-the-modules-stand-ins)). A test also lints every embedded [`.wap` file](../glossary.md#wap-file).
 - **Processes**: the protocol lets wrappa reuse an instruction's process
   across requests, or restart it between any two
   ([extensions/protocol/messages.md § "Processes"](../extensions/protocol/messages.md#processes)).
-  When planning, a `Wrappa` keeps a pool of processes for each implementation and
-  sandbox. A request goes to one that's waiting, or a new one, so two asked at once
+  While planning, processes are kept in a pool
+  ([Pools and copies](#pools-and-copies)). A request goes to one that's waiting, or a new one, so two asked at once
   never share a process. One that's gone when a request is sent to it is replaced,
   and the request sent again, once. A process that fails or breaks the protocol is
-  ended, and `endHandlers` ends them all. A build or a launch starts a process for
-  each step and ends it when the step is done. The planner asks through a
+  ended. A build's and a launch's work start a process for each step, and end it
+  when the step is done. The planner asks through a
   `HandlerAsking` protocol of its own, which `Wrappa` gives it, so it never depends
-  on the executor. A build's and a launch's work start a process for each step.
+  on the executor.
 
 ## A handler's socket
 
@@ -140,7 +141,8 @@ and both sides writing at once.
 ### Pools and copies
 
 - **A pool for each operation.** `HandlerHost` (one per `Wrappa`) keeps
-  the signature cache. Each lint, plan, inspect or build runs in
+  the signature cache. Each lint, plan, inspect or format, a build's
+  planning, and each choice of an unpacker while building, runs in
   `handlers.operation { … }` with a `HandlerPool` of its own, closed as it
   ends. So no handler outlives the operation that started it, however
   long the `Wrappa` lives. A closed pool starts no more, and one started while

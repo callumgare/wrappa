@@ -57,8 +57,9 @@ END
 ```
 
 wrappa decides where to keep layers itself. It keeps one after a `RUN`, at
-the end of a stage another builds on or copies from, and at the end of a `LAYER-HINT`
-block. An `ADD` on its own keeps none, so the block above asks for one
+the end of a stage another builds on or copies from, at the end of a
+`LAYER-HINT` block, and of the finished app at the build's end. An `ADD`
+partway through a build keeps none of its own, so the block above asks for one
 layer after the two downloads
 ([LAYER-HINT](../../wrapp/instructions/layer-hint.md)).
 

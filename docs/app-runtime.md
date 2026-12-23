@@ -4,8 +4,8 @@ What an [app](glossary.md#app) wrappa built does when someone opens it: how its
 [launch](glossary.md#launch) runs, where the person's files are kept, and what they see
 when something fails. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
 `STORE`) are specified in
-[LAUNCH](wrapp/instructions/launch.md), [§ "APP"](wrapp/instructions/app.md) and
-[§ "Stores"](wrapp/stores.md).
+[LAUNCH](wrapp/instructions/launch.md), [APP](wrapp/instructions/app.md) and
+[wrapp/stores.md](wrapp/stores.md).
 
 A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
 `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may

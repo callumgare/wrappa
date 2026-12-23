@@ -64,9 +64,9 @@ in a build is decided then
 ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
 So the plan shows, for every step, the processes and mounts alive beside it
 (in JSON, the step's `alive`,
-[formats/plan.md § "Its schema"](../formats/plan.md#its-schema)),
-and a `STOP`, `WAIT` or `UNMOUNT` of one not alive there (never started, or
-already ended) fails the plan.
+[formats/plan.md § "A step's run"](../formats/plan.md#a-steps-run)),
+and a `STOP`, `WAIT` or `UNMOUNT` of one not alive there (never started or
+mounted, or already stopped, waited for or unmounted) fails the plan.
 
 ## Layers
 
@@ -198,8 +198,10 @@ END
 ```
 
 - **What's alive at a line is known only as the launch runs**, as an `IF`
-  there is decided then. A `STOP` or a `WAIT` of a process that isn't alive
-  does nothing.
+  there is decided then. A `STOP` or a `WAIT` of a process never started, or
+  already stopped or waited for, does nothing. A `WAIT` of one that has ended by
+  itself returns at once, and fails if the process did
+  ([WAIT](instructions/wait.md)).
 - **A started process's output is kept** in the launch's session folder,
   as `${process.<name>.stdout}`, `stderr` and `output`, and written to the
   launch's log as well
@@ -257,6 +259,6 @@ A command runner that takes a `START`'s command runs it as it would a
 A `RUN` a runner handles keeps its `--timeout`: it covers all of the
 runner's steps, or its work, at build and at launch, and what's still
 running when it's reached is ended as a `RUN`'s command is, failing the
-step: `SIGTERM`, then `SIGKILL` once the grace has
-passed. What its work handed to a started process (`belongs-to`) is never
+step: `SIGTERM`, then `SIGKILL` ten seconds
+later. What its work handed to a started process (`belongs-to`) is never
 sent either: it's left to that process.

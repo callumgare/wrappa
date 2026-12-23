@@ -114,7 +114,7 @@ a code instruction's work
 
 ```json
 ← { "type": "request", "id": "a1", "action": "set-aside",
-    "path": "/Users/me/Library/Caches/wrappa/wine/com.example.notepad-plus-plus/prefix/drive_c/users/wrappa/Documents" }
+    "path": "/Users/me/Library/Application Support/com.example.scummvm/stores/com.example.scummvm.settings/contents/config" }
 → { "type": "response", "id": "a1", "ok": true }
 ```
 

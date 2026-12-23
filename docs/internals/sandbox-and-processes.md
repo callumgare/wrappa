@@ -15,9 +15,10 @@ other ways of sandboxing don't fit:
   ([isolation.md § "RUN's sandbox"](../isolation.md#runs-sandbox)). An XPC
   service per kind of step would only approximate it.
 - **`sandbox-exec` can't run inside a sandbox**, so a sandboxed app using
-  the library can't build. Its builds would need a helper outside its
-  sandbox, or the library says plainly that building needs an unsandboxed
-  caller. `sandbox_apply` fails with "Operation not permitted" inside a
+  the library can't build: `build` throws `caller-is-sandboxed`
+  ([swift-api.md § "Requirements"](../swift-api.md#requirements)). Building
+  from one would need a helper outside its sandbox, which wrappa doesn't
+  have. `sandbox_apply` fails with "Operation not permitted" inside a
   deny-default profile and inside an app signed with the App Sandbox
   entitlement.
 

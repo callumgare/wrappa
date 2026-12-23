@@ -1185,7 +1185,7 @@ The fix: give each editor its own `EDIT`, of the file it edits.
 ```wrapp
 RUN mkdir -p Resources
 EDIT Resources/putty.ini --ini=Window.Columns=120
-EDIT Info.plist --plist=Fast:bool=true
+EDIT Info.plist --create --plist=Fast:bool=true
 LAUNCH MacOS/putty
 ```
 
@@ -2013,7 +2013,7 @@ LAUNCH MacOS/stay-awake
 
 ```sh
 $ wrappa build app.wap --out "Stay Awake.app"
-error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
+   failed │  The app has no id: give it one with APP --default-id, or the build's app id [no-app-id]
 ```
 
 ### `reserved-app-id`
@@ -2357,7 +2357,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `not-alive`
 
-A `STOP` or `WAIT` of a process that isn't alive there, or an `UNMOUNT` of a mount that isn't in place there: never started or mounted, or already ended ([wrapp/processes-and-mounts.md § "Known when planning"](wrapp/processes-and-mounts.md#known-when-planning)).
+A `STOP` or `WAIT` of a process that isn't alive there, or an `UNMOUNT` of a mount that isn't in place there: never started or mounted, or already stopped, waited for or unmounted ([wrapp/processes-and-mounts.md § "Known when planning"](wrapp/processes-and-mounts.md#known-when-planning)).
 
 Raised by: [`STOP`](wrapp/instructions/stop.md), [`UNMOUNT`](wrapp/instructions/unmount.md) and [`WAIT`](wrapp/instructions/wait.md).
 

@@ -59,15 +59,16 @@ developer. The person on that Mac can still allow it, as Apple's
 [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)
 describes.
 
-To share an app, sign it with your Developer ID:
+To share an app, sign it with your Developer ID, then notarise it:
 
 ```sh
 wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh \
     --sign "Developer ID Application: …"
 ```
 
-wrappa doesn't notarise the app. That's left to you, before you share it
-([Signing](../../cli/build.md#signing)).
+Signing alone isn't enough: until the app is notarised, another Mac refuses
+it as it does an ad hoc signed one. wrappa doesn't notarise it. That's left
+to you, before you share it ([Signing](../../cli/build.md#signing)).
 
 ## Only the Dock icon appears, and nothing happens
 

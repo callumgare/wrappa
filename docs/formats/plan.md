@@ -241,10 +241,10 @@ statements, in order. Each statement is:
 - **`content`** is its text, in [chunks](#content-and-spans): one for a
   statement that isn't a [block](../glossary.md#block). A block has one for
   its first line, then one for each `ELSE IF` and `ELSE`, and one for its
-  `END`.
+  `END`, or a `REPEAT`'s `UNTIL`.
 - **`bodies`** lines up with `content`. For each chunk, it's the ids of the
   statements in the body after that chunk, in order, or `null` where no
-  body follows (an `END`'s). It's absent for a statement that isn't a
+  body follows (an `END`'s or an `UNTIL`'s). It's absent for a statement that isn't a
   block. **Every body is there, run or not**: a branch not taken, a
   `LAUNCH`'s, an `ON`'s, a `SIGNAL`'s and a `REGISTER`'s. A `STAGE` is a
   block statement, its steps its body.
@@ -1342,7 +1342,7 @@ calls and a handler's statements in `handled-by`:
 - **`written`** is the statement as written, continuation lines joined (a
   block's, its first line); for one a handler's answer made, the text the
   handler gave. Nothing is built at launch, so a launch's nodes have no
-  key, and what they read is worked out when reached.
+  key (an execute step's is `null`), and what they read is worked out when reached.
 - **`result`** is on a node in a build that was given a value: a command
   runner's `PARAM` in a step's `handled-by`, with the value the `RUN` gave
   it. A node has no `alive`: what's alive beside a step is on its run

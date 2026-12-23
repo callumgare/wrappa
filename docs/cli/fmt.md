@@ -7,14 +7,14 @@ wrappa fmt <file or folder>… [--check] [--allow-path <path>]…
 Writes `.wap` files in the one style, in place, a folder searched, with the
 folders inside it, for files ending in `.wap` (a
 module's, [modules/overview.md](../modules/overview.md)), hidden files and
-folders left out. A file that doesn't parse isn't formatted: its problems are
+folders, and what's inside a package such as an `.app`, left out. A file that doesn't parse isn't formatted: its problems are
 printed as `lint` prints them, and fmt fails (1) once it has done the other
 files. A line it can't place is printed as a `note:`, which doesn't fail it.
 
 | Option | Meaning |
 | --- | --- |
 | `--check` | Changes nothing, names each file that isn't formatted (a line each, on standard output), and fails if any isn't |
-| `--allow-path <path>` | A folder or file `fmt` may read to find a signature: a code instruction's program, or a module a file uses, outside the paths it's given. As for [`plan`](plan.md). Repeatable. |
+| `--allow-path <path>` | A folder or file `fmt` may read to find a signature: a code instruction's program, or a module a file uses. One beside the file needs allowing too, unless it's pinned with `--checksum`. Without it, the lines that use it keep their spacing, with a `note:`. As for [`plan`](plan.md). Repeatable. |
 
 ## The style
 

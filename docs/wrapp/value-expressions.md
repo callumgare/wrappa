@@ -8,14 +8,14 @@ where it comes from: `${const.install-dir}` in a word, or
 | Namespace | What it is | Declared by |
 | --- | --- | --- |
 | `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](instructions/input.md)) | [`INPUT`](instructions/input.md) |
-| `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([syntax.md § "Handles and values"](syntax.md#handles-and-values)) | [`PARAM`](instructions.md) |
+| `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([syntax.md § "Handles and values"](syntax.md#handles-and-values)) | [`PARAM`](instructions/param.md) |
 | `handler.<name>` | in an unpacker's, path scheme's or command runner's `REGISTER` block, what the handler is given ([Extension points](../extensions/extension-points.md)) | the extension point |
 | `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions/const.md), `FOR` |
 | `state.<name>` | a value that can change, read as it stands where it's read ([States](states-and-signals.md#states)) | [`STATE`](instructions/state.md), changed by [`SET`](instructions/set.md) |
 | `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](states-and-signals.md#a-triggers-data)) | [`SIGNAL`](instructions/signal.md) |
 | `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions/start.md) |
 | `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions/store.md) |
-| `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | `TRY` ([instructions.md](instructions.md)) |
+| `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | [`TRY`](instructions/try.md) |
 | `platform.arch`, `platform.macos` | the Mac: in a build, the one building; in a launch, the one the app is opened on, which may not be the one that built it ([The Mac](#the-mac)) | the core |
 
 A module's are read through its name: `${wine::const.bin}`
@@ -29,7 +29,9 @@ A module's are read through its name: `${wine::const.bin}`
 - **An input, `CONST` or `STATE` has inherited scope**: it's read below its
   declaration in its stage, and in every stage built `FROM` that one, and a
   top-level one by every stage that runs after it. **A param has lexical
-  scope**: it's read only in its `REGISTER INSTRUCTION` or `SIGNAL` block.
+  scope**: it's read only in its `REGISTER INSTRUCTION`,
+  `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or, for a module's, anywhere in
+  the module's file.
   So has a `FOR`'s name, read until its `END`, and an `${error.…}`, read
   only in a `TRY`'s `ELSE`. An `IF` makes no scope
   ([blocks-and-scope.md § "Scope"](blocks-and-scope.md#scope)).

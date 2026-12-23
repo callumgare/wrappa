@@ -16,16 +16,16 @@ in [what a handler asks for](needs.md).
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
 | `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `statements` |
 | `unpacker` | `execute` | `build` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
-| `path-scheme` | `resolve` | `lint` or `plan`, or `launch` for a path only a launch knows | for each path that might be its own, if it's registered without `--match` and `--to` | `path`, `use`, `context` | `path`, or `null`: not its own ([Resolving](#resolving)) |
+| `path-scheme` | `resolve` | `lint` or `plan`, or `launch` for a path only a launch knows | for each path that might be its own, if it's registered without `--match` and `--to` | `path`, `use`, `context` | `path`: the path, or `null` for one that's not its own ([Resolving](#resolving)) |
 | `path-scheme` | `download` | `build` or `launch` | when a path it resolved to its own scheme is read | `path`, `temp`, `granted` | `path`: the file or folder it wrote in `temp` |
-| `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `statements`; in `lint`: [a check's answer](#the-lint-phase) |
+| `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `statements`, and optionally `sets` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `editor` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
-| `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
+| `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`: a rewritten one, or `null` for one that's not its own; or `handle: true` ([Running a command](#running-a-command)) |
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `statements`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
-| `mount-type` | `describe` | `lint` or `plan` | for each mount of the type, and again where a `MOUNT`'s is removed | `settings`, `context`, and `part: "remove"` for its removal ([Mount types](#mount-types)) | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
+| `mount-type` | `describe` | `lint` or `plan` | for each mount of the type, and again where a `MOUNT`'s is removed | `settings`, `context`, and `part: "remove"` for its removal ([Mount types](#mount-types)) | in `plan`: `place`, `remove` and `writes`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `tool` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
 | `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `params`, `temp` | `value`, or `error` |
@@ -184,7 +184,7 @@ The archive is only there once the build has downloaded it, so `match` and
 → { "type": "request", "id": "u3", "provider": "unpacker", "action": "execute", "phase": "build",
     "input": { "cab": "/private/var/folders/x7/…/step-6/tmp/data.cab", "to": "Resources/data/" },
     "tree": "…/game/Contents", "temp": "…/step-6/tmp",
-    "granted": { "fs-access": [ { "program": "/opt/homebrew/bin/cabextract" } ] } }
+    "granted": { "fs-access": [ { "program": "cabextract", "found": "/opt/homebrew/bin/cabextract" } ] } }
 ← { "type": "response", "id": "u3" }
 ```
 
@@ -248,7 +248,7 @@ The archive is only there once the build has downloaded it, so `match` and
   ([formats/plan.md § "Statements"](../../formats/plan.md#statements)).
   In a launch, its node's `at` is the use's line, its `via` gaining the
   instruction, as a block custom instruction's statements' does
-  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
+  ([formats/plan.md § "A launch's nodes"](../../formats/plan.md#a-launchs-nodes)).
 
 ### Example: a code instruction
 
@@ -268,7 +268,7 @@ When the build is planned:
 → { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
     "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/windows-game",
-                 "platform": { "arch": "arm64" }, "states": {} } }
+                 "platform": { "arch": "arm64", "macos": "15.7" }, "states": {}, "alive": [] } }
 ← { "type": "response", "id": "f1",
     "statements": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
                  "needs": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ],
@@ -284,7 +284,9 @@ When it's built:
     "name": "INSTALL-FONTS", "input": { "fonts": ["arial", "times"] },
     "tree": "/private/var/folders/x7/…/wrappa/build-91c2/game/Contents",
     "temp": "/private/var/folders/x7/…/wrappa/build-91c2/step-7/tmp",
-    "granted": { "fs-access": [ { "path": "/Library/Fonts/fonts.table" } ] } }
+    "granted": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ],
+                 "downloads": [ { "path": "https://example.com/arial.zip", "checksum": "sha256:4c13…" },
+                                { "path": "https://example.com/times.zip", "checksum": "sha256:9a1f…" } ] } }
 ← { "type": "request", "id": "d1", "action": "download", "path": "https://example.com/arial.zip" }
 → { "type": "response", "id": "d1", "path": "/private/var/folders/x7/…/step-7/tmp/downloads/arial.zip" }
 ← { "type": "request", "id": "d2", "action": "download", "path": "https://example.com/times.zip" }
@@ -349,6 +351,11 @@ program, the one place it's written, before any of its uses is checked:
   without one, and it may be given a value, `--name=${param.create}` or
   `--name=false`
   ([wrapp/types.md § "Booleans given bare"](../../wrapp/types.md#booleans-given-bare)).
+- **`arguments` lists each argument's schema in `prefixItems`**, in order. The
+  first `minItems` of them must be given, and the rest may be left out.
+  `items` is the schema of every argument after them. For a use that takes
+  none after them, `maxItems` is how many `prefixItems` there are:
+  `{ "type": "array", "prefixItems": [ { "type": "string" } ], "minItems": 1, "maxItems": 1 }`.
 - **An option that may be given more than once** is declared
   `"type": "array"` with `"wrappa:repeat": true`, its `items` the schema of
   each giving: `--ini=…` written three times is three entries in the use's
@@ -400,10 +407,10 @@ it.
 ```json
 → { "type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint",
     "name": "INSTALL", "instruction": "FONTS::INSTALL",
-    "options": [ { "name": "fnots", "value": "arial" } ],
+    "options": [ { "name": "fonts", "value": ["comic-sans"] } ],
     "arguments": [ { "unknown": "${input.disc}/Fonts" } ],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/windows-game" } }
-← { "type": "response", "id": "k1", "error": "FONTS::INSTALL takes no option --fnots; did you mean --fonts?" }
+← { "type": "response", "id": "k1", "error": "FONTS::INSTALL has no font \"comic-sans\"" }
 ```
 
 - **What isn't known yet is marked, not left out.** An argument, option
@@ -425,9 +432,9 @@ it.
   `resolve` in `lint` may also answer `path` or `null`, as in `plan`, when
   the path is known: wrappa then checks the result as it would a written
   path.
-- **A handler should let unknowns pass**, checking only what it can: an
-  option's name, the number of arguments, a literal value. A code
-  instruction's signature has already been checked by wrappa
+- **A handler should let unknowns pass**, checking only the values it's
+  given. wrappa has already checked a code instruction's option names, its
+  number of arguments and their kinds against its signature
   ([Signatures](#signatures)).
 - **An unpacker has no `lint` phase**: there's nothing to check without the
   archive.
@@ -444,7 +451,7 @@ A path scheme's `resolve` is given a path in the scheme's full form
   source, a `bind` or `fetch` mount's source, `APP --icon`).
 
 It answers with a **`path` as if written where the original was**, or
-`null`, not its own, for a short form another scheme may claim
+`"path": null`, not its own, for a short form another scheme may claim
 ([extension-points.md § "Which one is used"](../extension-points.md#which-one-is-used)).
 What wrappa does with the path depends on its scheme:
 
@@ -565,7 +572,7 @@ it, as written, `${…}` substituted, and never split into words
 ([extension-points.md § "REGISTER COMMAND-RUNNER"](../extension-points.md#register-command-runner)).
 It answers:
 
-- **`null`**: not its own, and the next runner is asked;
+- **`"command": null`**: not its own, and the next runner is asked;
 - **`command`**: a rewritten command, run by the same `RUN` with the same
   options, and asked about again from the newest runner;
 - **`handle: true`**: its own. wrappa then sends `describe`, with the
@@ -688,17 +695,17 @@ mount of it is described, when it's linted and planned:
       "settings": { "type": "object",
         "properties": { "letter": { "type": "string" }, "cdrom": { "type": "boolean" },
                         "source": { "type": "array", "items": { "type": "string", "format": "wrappa:host-relative-path" } } },
-        "required": ["letter", "source"] },
-      "used-in": ["build"], "replaces-target": false } }
+        "required": ["letter"] },
+      "used-in": ["build", "launch"], "replaces-target": false } }
 
 → { "type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan", "name": "drive",
     "settings": { "letter": "d", "cdrom": true, "source": ["/Users/me/discs/disc-1"] },
-    "context": { "used-in": "build", "alive": { … }, … } }
+    "context": { "used-in": "build", "alive": [], … } }
 ← { "type": "response", "id": "m1",
     "place": [ { "execute": { "place": "d" }, "label": "drive D:",
-                 "needs": { "mounts": [ { "type": "bind", "source": "/Users/me/discs/disc-1", "target": "SharedSupport/.wine-drives/d" } ] } } ],
+                 "needs": { "mounts": [ { "type": "bind", "source": "/Users/me/discs/disc-1", "target": "SharedSupport/.wine-drives/d-1" } ] } } ],
     "remove": [ { "execute": { "remove": "d" } } ],
-    "writes": [ "SharedSupport/wine-prefix/dosdevices/d:", "SharedSupport/wine-prefix/system.reg" ] }
+    "writes": [ "SharedSupport/wine-prefix/dosdevices/d:", "SharedSupport/.wine-drives/d" ] }
 ```
 
 - **`settings`** in its signature is a schema, an object with a field for
@@ -762,7 +769,7 @@ mount of it is described, when it's linted and planned:
 → { "type": "request", "id": "g1", "provider": "tool", "action": "signature", "phase": "lint", "name": "shadows" }
 ← { "type": "response", "id": "g1", "signature": {
       "options": { "type": "object", "properties": { "remove": { "type": "string" } } },
-      "arguments": { "type": "array", "items": [ { "type": "string" } ], "minItems": 1, "maxItems": 1 },
+      "arguments": { "type": "array", "prefixItems": [ { "type": "string" } ], "minItems": 1, "maxItems": 1 },
       "returns": { "type": "array", "items": { "type": "object" } } } }
 
 → { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "shadows",
@@ -834,8 +841,8 @@ then, each time a signal it's the watcher of is
   started, and fails what armed the signal, as a watch that can't start
   does.
 - **A signal given a process** (`START --ready-when`, `--monitor-process`)
-  sends it as `process`, as a use run as a process is given it
-  ([Processes](messages.md#processes)), its `pid` and, once known, its `path`.
+  sends it as `process`: its `pid` and, once known, its `path`. It isn't the
+  `process` a use run as a process is given ([The actions](#the-actions)).
 - **What `watch` is sent**: `name`, `arguments`, `context` and `process`.
   `name` is the keyword as registered, in upper case, without the
   importer's namespace (`PORT-OPEN`). `arguments` are the watcher's,

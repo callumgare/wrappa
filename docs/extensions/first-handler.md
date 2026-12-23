@@ -53,7 +53,7 @@ let package = Package(
 
 The package depends on wrappa's and links only its `WrappaExtensionKit`
 library ([WrappaExtensionKit](swift-handlers.md)).
-wrappa has no release yet, so we follow its `main` branch.
+`from: "0.1.0"` takes wrappa's newest release from 0.1.0 on, below 1.0.
 
 ## Write the instruction
 

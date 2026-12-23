@@ -109,7 +109,7 @@ something else allows it.
 
 ### Allowed paths
 
-- **Whoever runs the build gives them**: `--allow-path` ([cli.md](cli.md)), or
+- **Whoever runs the build gives them**: `--allow-path` ([cli/plan.md § "wrappa plan"](cli/plan.md)), or
   the [Swift API](swift-api.md). None is allowed unless given.
 - **Each is a folder or a file**, anywhere on the Mac. Given on the command
   line, a relative one is from the current directory
@@ -246,7 +246,7 @@ sandbox to allow it; what exactly is still to be tried.
 (`# uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation
 /opt/homebrew/Cellar/node/23.1.0`, then its interpreter in brackets), and
 the JSON form has them as the step's `programs`
-([formats/plan.md § "Its schema"](formats/plan.md#its-schema)). A [layer](glossary.md#layer)'s key
+([formats/plan.md § "A step's run"](formats/plan.md#a-steps-run)). A [layer](glossary.md#layer)'s key
 holds a hash of each, and of each interpreter, so a step run with another
 version is run again ([building/what-builds-keep.md](building/what-builds-keep.md#layers)).
 
@@ -394,7 +394,7 @@ it, as a host allowed alone allows only `https` and `http`.
 
 ### Allowed requests
 
-- **Whoever runs the build gives them**: `--allow-net-req` ([cli.md](cli.md)),
+- **Whoever runs the build gives them**: `--allow-net-req` ([cli/plan.md § "wrappa plan"](cli/plan.md)),
   or the Swift API. None is allowed unless given.
 - **Each is a URL**, allowing it and everything beneath it
   (`https://example.com/downloads/`), or a host alone, allowing every `https`

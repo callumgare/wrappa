@@ -179,7 +179,8 @@ limited is *when*, to keep three properties:
 - **`TRY … ELSE … END` is a launch's only.** It handles a step failing,
   which in a build would be the build steering what runs next, feeding
   planning. A build ends a step on a signal with `RUN --fail-when=` or
-  `--done-when=` instead ([wrapp/instructions.md](wrapp/instructions.md)).
+  `--done-when=` instead
+  ([wrapp/processes-and-mounts.md § "Ending a process early"](wrapp/processes-and-mounts.md#ending-a-process-early)).
 - **Custom instructions are macros**, expanded while planning, and never
   recursive, directly or through others: a cycle is one error, at the
   first `REGISTER INSTRUCTION` of it in the file, naming the chain, as a

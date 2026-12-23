@@ -29,7 +29,9 @@ retention, whose it is, size and lock
 `app` is `null` for a store shared by key; `size` is in bytes, the
 store's whole folder; `lock` is
 `null` for a store without one, and `holder` is `null` when it isn't held,
-otherwise as the lock's file records it.
+otherwise who holds it: `pid`, its process; `kind`, `build` or `app`;
+`app`, the id of the app being built or run; and `since`, when it took the
+lock.
 
 `remove` removes one:
 

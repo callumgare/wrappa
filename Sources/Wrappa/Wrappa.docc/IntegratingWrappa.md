@@ -14,8 +14,9 @@ dependencies: [
 ```
 
 - term `Wrappa`: checking, planning, building and installing, and reading a
-  built app. The launcher every built app carries ships compiled inside it,
-  so a caller adds nothing to its own build for it.
+  built app. The launcher every built app carries ships compiled in its
+  resource bundle, `wrappa_Wrappa.bundle`, which the caller's app must hold
+  in `Contents/Resources` or beside its executable.
 - term `WrappaWine`, `WrappaRosetta`: the core modules, each linked only by
   a caller whose `.wap` files `USE` it, and given to ``Configuration``.
 - term `WrappaRuntime`, `WineKit`, `WineHostKit`, `RosettaKit`: for a

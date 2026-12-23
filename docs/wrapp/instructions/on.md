@@ -179,7 +179,7 @@ END
   when its body ends. A build that fails runs none.
 - **Its body holds what a stage's does except a declaration**: steps, `SET`,
   processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
-  `APP`, `LAUNCH`, an `ON`, or a declaration
+  `APP`, `LAUNCH`, `LAYER-HINT`, an `ON`, or a declaration
   ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
 - **It may change states**, by `SET` or a code instruction's, as the
   [run order](../../glossary.md#run-order) carries on through the end steps.

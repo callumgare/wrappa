@@ -2,8 +2,8 @@
 
 For people working on wrappa: how its tests are set up, and the traps they work around.
 How to run them is in [AGENTS.md](../AGENTS.md#commands); this page says why they're built
-as they are. Each hook it describes is read by a debug build alone, and none of them is
-spec.
+as they are. Each `WRAPPA_TEST_…` variable it describes is read by a debug build alone, and
+none of its hooks is spec.
 
 ## The CLI's tests
 

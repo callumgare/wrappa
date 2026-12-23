@@ -108,7 +108,7 @@ A keyword's signature decides four things about how a line is read:
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and
 says so, and `wrappa lint` reports the statements that use it as unchecked rather than wrong
-([cli.md](../cli.md)).
+([cli/fmt.md](../cli/fmt.md), [cli/lint.md](../cli/lint.md)).
 
 ## Words and quoting
 
@@ -389,6 +389,9 @@ The slot decides how a word is read, never the word:
   ([REGISTER INSTRUCTION](instructions/register.md#register-instruction)).
 - **A module's name follows the rule for stage names**, and can't be `app`
   ([modules/overview.md](../modules/overview.md)).
+- **A value's, store's or signal's name** (`CONST`, `INPUT`, `STATE`, `PARAM`,
+  `STORE`, `SIGNAL`) is case-sensitive: `${const.Dir}` doesn't find
+  `CONST dir`.
 - **A letter in a name is an ASCII one** (`a` to `z`, `A` to `Z`), and a
   digit `0` to `9`, so a name reads the same however it's typed or
   displayed. `wrappa lint` reports a name a `STAGE`, `REGISTER INSTRUCTION`

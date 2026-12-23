@@ -33,7 +33,7 @@ the rules; this page says where things are. Read the docs row for what you're to
 `docs/` is in two layers: the Guide (`docs/guide/`), which teaches in "you", and the
 Reference, the spec of wrappa's public contracts that tests cite
 ([writing-docs.md](writing-docs.md)). Unpublished pages: this one,
-[writing-docs.md](writing-docs.md), [releasing.md](releasing.md) and `historical-plans/`.
+[writing-docs.md](writing-docs.md), [releasing.md](releasing.md), [ideas.md](ideas.md) and `historical-plans/`.
 
 | Doc | Read it when |
 | --- | --- |
@@ -82,7 +82,7 @@ Reference, the spec of wrappa's public contracts that tests cite
 | [docs/releasing.md](releasing.md) | Cutting a release of wrappa, or touching `release.yml`, `Scripts/build-release` or `Scripts/set-version`: the version (cocogitto's, or given) and pre-releases, the version commit `main` holds, what the workflow does, what the download holds and how it's signed and notarised, the `release` environment's secrets, the Homebrew tap's bump, recovering from a failed run; unpublished |
 | [docs/documentation-tooling.md](documentation-tooling.md) | Touching the website, DocC catalogs or doc generators, or deciding where a piece of documentation belongs: which docs are published, the checks that keep docs current (doc examples parsed, spec–parser and `--help` agreement, DocC warnings and coverage), building the site and deploying it with `cf` |
 | [docs/writing-docs.md](writing-docs.md) | Writing or changing any page in `docs/`, the README or a DocC article: the two layers, what must not break (cited headings), what's kept out of published pages, sentences, words, callouts ("Not yet supported", "Familiar with Docker?", Errors tables), a Reference section's shape, examples and their markers; unpublished |
-| [docs/internals/building.md](internals/building.md) | Working on the builder, or on stores and locks on disk: how a build's output is drawn from its events, how run keys are worked out, the builder's revision, a store's folder (`store.json`, set-asides, the index of apps), a store's lock file (`flock`, its link, its holder) |
+| [docs/internals/building.md](internals/building.md) | Working on the builder, or on stores and locks on disk: how a build's output is drawn from its events, layer keys and a layer's folder, how run keys are worked out, the download cache, the builder's revision, signing, staging, a store's folder (`store.json`, set-asides, the index of apps), a store's lock file (`flock`, its link, its holder) |
 | [docs/internals/sandbox-and-processes.md](internals/sandbox-and-processes.md) | Working on a step's sandbox or on finding and stopping processes: the profile's rules, containing a step's processes, a launch's processes, what wrappa does when it ends mid-build, programs a handler names |
 | [docs/internals/handlers.md](internals/handlers.md) | Working on handlers or core modules: the two transports, a handler's socket, core modules compiled in, what a core module's code is given |
 | [docs/internals/launcher.md](internals/launcher.md) | Working on the launcher: how it ships (compiled, checked in, its revision), a launch's session folder (`session.lock`), its windows, the Dock and quitting |

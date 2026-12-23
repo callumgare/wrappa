@@ -17,6 +17,8 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa fmt` | `wrappa.format(_:file:access:) async throws -> FormatResult`: a file's text in, `result.text` formatted and `result.notes` the lines it couldn't place; a file that doesn't parse throws `.problems` |
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
+| `wrappa module` | `wrappa.modules.tools(of:)`, `.runTool(…)` ([Modules' tools](#modules-tools)) |
+| `wrappa --version` | `Wrappa.version`, `Wrappa.builderRevision` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
 | `wrappa lsp`, and `--reporter pretty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]` and `Wrappa.lintSyntax(_:file:)`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
 
@@ -91,6 +93,7 @@ let wrappa = try Wrappa(configuration: .init(
   caches: .standard,                      // or .isolated(at: folder)
   downloadProviders: [ShippedDownloads()],
   searchPath: .explicit(shellPATH),       // default: the caller's own process's
+  resourceFolder: nil,                    // optional: where wrappa_Wrappa.bundle is
   log: { entry in record(entry) },        // optional
   layerPruning: .standard,                // or .limits(…), or .never
   inProcess: [MyInstall.self]             // optional (In-process handlers, below)
@@ -124,6 +127,10 @@ let wrappa = try Wrappa(configuration: .init(
   ([isolation.md § "The search path"](isolation.md#the-search-path)). A GUI
   app started by `launchd` has only macOS's folders on its own, so getting
   the person's shell's is the caller's job.
+- **`resourceFolder`** is a folder holding `wrappa_Wrappa.bundle`, for a caller
+  that packaged it somewhere wrappa doesn't look. It looks beside the binary
+  it's linked into, beside the main executable, and in the main bundle's
+  resources.
 - **`log`** is given every entry wrappa logs, each a `LogEntry`: its build's
   id, a level, a category (`layers`, `locks`, `steps`, `downloads`,
   `handlers`, …) and the message. That's what the spec says the builder logs (a layer missed
@@ -327,6 +334,8 @@ build had a destination, its `url` the destination's.
   whose process ended first is removed by the next `Wrappa.init`, below.
   Installing or discarding one that's already been
   installed or discarded is an `invalid-request`.
+- **It has the `plan` it was built from**, its `buildID` (as its events carry
+  it), its `url` (`nil` once discarded) and `isInstalled`.
 - **One a crash left is removed** by the next `Wrappa.init`, or the next
   `wrappa build`, whether it's beside a destination or in the caches. What the
   build left running is stopped first, and the disk images it attached are
@@ -492,7 +501,8 @@ try await wrappa.layers.removeAll()
 await wrappa.layers.waitForPruning()              // the pruning builds started, finished
 ```
 
-As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
+As `wrappa store` and `wrappa clean layers`
+([cli/store.md](cli/store.md), [cli/clean.md](cli/clean.md)).
 
 ## Modules' tools
 
@@ -584,7 +594,8 @@ depends on none of wrappa's other targets, and on Foundation alone
 A caller's [in-process handlers](#in-process-handlers) are its types.
 
 For Wine there are two, each plain Swift that knows nothing of `.wap` files,
-depending on none of wrappa's other targets and named without "wrappa"
+depending on none of wrappa's targets but the small ones beneath them
+(`DiskImages`, `WineHostProtocol`), and named without "wrappa"
 ([modules/wine.md § "The libraries"](modules/wine.md#the-libraries)):
 
 - **`WineKit`** manages Wine in general (prefixes, running programs,
@@ -616,5 +627,10 @@ brings `Rosetta`.
 
 The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
-product, so a caller adds nothing to its own build for it
+product, so a caller compiles nothing for it. It's in the product's
+resource bundle, `wrappa_Wrappa.bundle`, which **the caller's packaging must
+ship**: beside its executable, or in its app's `Contents/Resources`. A caller
+that keeps it elsewhere gives that folder as `resourceFolder`
+([Configuring](#configuring)). Without it, a build fails (`step-failed`),
+naming the folders it looked in
 ([internals/launcher.md § "How it ships"](internals/launcher.md#how-it-ships)).

@@ -70,6 +70,25 @@ try saves.complete()  // holding the lock, makes or checks what's in the folder
 - **A lock is held for as long as the program uses the store**, so a build and
   the app never use one at once
   ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+- **`StoreLock.take` waits without end** while another holds the lock, trying
+  each second, so the program should show that it's waiting. `onWaiting:` is
+  told the holder once, as the wait starts. `wait:` limits the wait: it then
+  throws `LockTimedOut`, with the holder. Cancelling the task ends it too.
+- **To try without waiting**, `StoreLock.tryTake(for:holder:)` gives `.taken`
+  or `.refused`, with the holder. `StoreLock.state(of:)` says whether a lock
+  is held, and by whom, without keeping it.
+- **Any other failure of a store or its lock is a `StoreError`**, with a
+  `message` and a `kind`, extensible as `WrappaError`'s codes are:
+
+  | `kind` | When |
+  | --- | --- |
+  | `declared-otherwise` | the store was made with another declaration, or its record can't be read |
+  | `unrecorded` | the app records no store of that name |
+  | `no-lock` | the store has no lock to take |
+  | `lock-elsewhere` | the store's link to its lock leads somewhere else |
+  | `invalid` | a key or app id breaks the rules, or the declaration can't be |
+  | `failed` | a file operation failed |
+
 - **A store without a lock is only made**, with `make()`, which does what
   `prepare()` and `complete()` do. `StoreLock` refuses one.
 - **Taking a lock for a moment**: `StoreLock.tryTakeForAMoment(for:)` tries

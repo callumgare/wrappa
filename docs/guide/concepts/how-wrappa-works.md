@@ -104,7 +104,7 @@ If the launch fails, the app shows an error window and keeps a log
 A build that doesn't know the app's id stops before running anything:
 
 ```text
-error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
+   failed │  The app has no id: give it one with APP --default-id, or the build's app id [no-app-id]
 ```
 
 Every Mac app needs an id. Give it one in the `.wap` file with

@@ -15,7 +15,7 @@ EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true --ini=cpu.cycles=max
 EDIT Resources/scummvm.ini --ini=scummvm.language=en  # the [scummvm] section's language key
 EDIT Resources/configs/ --ini=sdl.fullscreen=false    # every .ini directly in the folder
 EDIT "C:\OpenTTD\*.ini" --ini=misc.fullscreen=0       # with the wine module, each match
-EDIT Info.plist --plist=LSMinimumSystemVersion=15.0 --plist=NSHighResolutionCapable:bool=true
+EDIT Info.plist --create --plist=NSHighResolutionCapable:bool=true   # the build writes the rest of it after the last step
 ```
 
 | Option | Does |

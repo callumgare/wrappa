@@ -25,8 +25,8 @@ Five kinds of people meet wrappa, and each meets a different part of it:
 - **The person opening an app** never sees wrappa. They see the app and its
   launcher, which runs what the build recorded ([app-runtime.md](app-runtime.md)).
 
-Each of them depends on a contract the docs specify, so the docs come before
-the code for anything they can see ([AGENTS.md](../AGENTS.md#docs-and-code)).
+Each of them depends on a contract the docs specify, so a contract is
+documented before or with its code ([AGENTS.md](../AGENTS.md#docs-and-code)).
 
 ## The repository's parts
 
@@ -52,7 +52,7 @@ flowchart LR
   subgraph building ["Building"]
     builder["The CLI or a caller<br/>(the builder)"]
     steps["Steps<br/>each in its own sandbox"]
-    pool["Executable handlers<br/>(the handler pool)"]
+    pool["Executable handlers"]
     watch["The build watcher<br/>wrappa-launcher --watch-build"]
   end
   subgraph app ["The built app, when it's opened"]
@@ -78,12 +78,14 @@ flowchart LR
   inside another.
 - **An executable handler is a program wrappa talks to** in JSON lines on its
   descriptor 3 ([extensions/protocol/messages.md](extensions/protocol/messages.md)).
-  The handler pool keeps each process between requests, and sends a request
-  to one that isn't busy, or starts another. A pool serves one lint, plan,
-  build or launch, and ends its processes when that ends. A handler is asked
-  questions while planning, in a planning sandbox, and does a step's work in a
-  sandbox built from what it said it needs. A core module's handlers, and a
-  caller's in-process ones, are answered in the builder's own process instead.
+  A handler is asked questions while planning, in a planning sandbox. A pool
+  keeps each process between those requests: it sends a request to one that
+  isn't busy, or starts another, and ends them all when the planning ends. A
+  step's work gets a process of its own, ended with the step, in a sandbox
+  built from what the handler said it needs. A core module's handlers run in
+  the builder's own process instead. So do a caller's in-process ones while
+  they're only asked questions: their work still goes to their program
+  ([swift-api.md § "In-process handlers"](swift-api.md#in-process-handlers)).
 - **The build watcher** is the launcher that the `Wrappa` library ships,
   started with `--watch-build` as each build starts. It reads a pipe that
   only the builder holds. When the pipe ends without the word `done`, the
@@ -308,8 +310,8 @@ sequenceDiagram
   questions. The plan holds every value each step reads, which is what a
   [layer](glossary.md#layer)'s key is made from
   ([building/planning.md](building/planning.md)).
-- **A caller follows the build by its events.** Each event after
-  `build-planned` names a run in the plan's run order, so a reader looks the
+- **A caller follows the build by its events.** Each event about a
+  statement after `build-planned` names a run in the plan's run order, so a reader looks the
   statement up in the plan's JSON. The CLI's table and `--reporter json` both
   draw from these events (`wrappa-events/1`,
   [formats/events.md § "The builder's events"](formats/events.md)).

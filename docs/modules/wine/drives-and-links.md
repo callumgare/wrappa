@@ -29,7 +29,8 @@ RUN wine 'D:\setup.exe'                            # C:\discs\setup.exe
   another stage's prefix is read with
   `stage://<stage>/SharedSupport/wine-prefix/drive_c/…`.
 - **In a `LAUNCH` block, only the module's own slots take one**: the runner's
-  command, `wine::link`'s `target=`, and `WINE::DRIVE`'s folder and `--seed`.
+  command, its `--clear` and `--clean-exit-log`, `wine::link`'s `target=`, and
+  `WINE::DRIVE`'s folder and `--seed`.
   A launch is planned at build but runs when the prefix is the attached
   image, so they take the path as text and resolve it when it's used.
 - **It never leads out of its drive**: `C:\..\..\Users` is refused.

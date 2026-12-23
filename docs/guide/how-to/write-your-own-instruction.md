@@ -122,6 +122,9 @@ GAME-SAVES beneath-a-steel-sky AS saves
 
 ## Good to know
 
+- **Don't give it the name of one of wrappa's own instructions.** Using it
+  where wrappa's own can be used is an error
+  ([REGISTER INSTRUCTION](../../wrapp/instructions/register.md#register-instruction)).
 - **An instruction reads the names declared where it's defined, not where
   it's used.** A `CONST` of the stage using it doesn't reach its body:
   pass the value in as a parameter.

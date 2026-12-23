@@ -28,7 +28,7 @@ in a `.wap` file names its file and line, and every problem its [check id](#chec
 | Code | Means |
 | --- | --- |
 | 0 | It succeeded. Warnings don't change it. |
-| 1 | It failed: a build or plan that failed, `lint` finding an error (warnings alone exit 0), `fmt --check` finding a file that isn't formatted, a store that couldn't be removed. |
+| 1 | It failed: a build or plan that failed, `lint` finding an error (warnings alone exit 0), `fmt --check` finding a file that isn't formatted, a file `fmt` or `hash` couldn't read, a store that couldn't be removed, a module's tool that failed. |
 | 2 | The command line was wrong: an unknown command or option, a missing argument, a value that doesn't parse. Nothing was done. |
 | 128 + the signal's number | A build was stopped by a signal and cancelled: 130 for Ctrl-C (`SIGINT`), 143 for `SIGTERM`, 129 for `SIGHUP`, as a shell reports a program a signal ended ([Stopping a build](cli/build.md#stopping-a-build)). |
 
@@ -138,7 +138,7 @@ ShellCheck does: where it is, if anywhere, then `error[<id>]:` or
 ```text
 app.wap:4:1: error[path-not-allowed]: /Users/you/stay-awake/stay-awake.sh is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input
 app.wap:1:1: warning[unread-input]: --input fullscreen is given, but the target never reads input.fullscreen
-error[no-app-id]: the app has no id: give it one with APP --default-id, or the build's app id
+warning[any-path-allowed]: any path outside the app may be read: paths aren't being checked
 ```
 
 `lint` and `plan` print problems so, and `build` prints planning's errors so.

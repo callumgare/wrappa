@@ -35,10 +35,10 @@ it as an executable handler instead, which only the apps using it carry.
   - **wrappa finds the resource bundle itself**, rather than through
     `Bundle.module`, which looks only beside the main executable and calls
     `fatalError` when it's missing. A caller adds nothing to its build,
-    but its packaging must ship `<package>_Wrappa.bundle` beside its
-    binary (or in an app's `Contents/Resources`). wrappa throws a typed
-    error when it can't find the bundle, and takes a path to look in
-    instead.
+    but its packaging must ship `wrappa_Wrappa.bundle` beside its
+    binary (or in an app's `Contents/Resources`). A build that can't find
+    the bundle fails, naming the folders it looked in, and
+    `Configuration.resourceFolder` gives another to look in.
   - **A build never needs `lipo`**, which is a Command Line Tools stub.
     Re-signing uses `/usr/bin/codesign`, which is macOS's own.
   - **Two other ways to ship it were turned down.** A build-tool plugin

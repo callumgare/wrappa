@@ -84,7 +84,7 @@ is the line that writes it:
   the `.wap` file whose line gives it with its expression, a path of the
   building Mac's as for a value known when planned. The launcher resolves
   the value's paths through its kind as the planner would
-  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema)).
+  ([formats/plan.md § "A launch's nodes"](../formats/plan.md#a-launchs-nodes)).
 - **A `--default` is given where it's declared**, in the declaring file's
   folder: an `INPUT`'s, a `PARAM`'s (a module's or an instruction's, in the
   module's folder), a `FIELD`'s, a `REGISTER KIND` field's (so a field of a
@@ -156,7 +156,7 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   known.
 - **A kind's options are known when planned**, even on a declaration in a
   `LAUNCH` block: the plan records the kind as a schema
-  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema)),
+  ([formats/plan.md § "A launch's nodes"](../formats/plan.md#a-launchs-nodes)),
   so an option reading a value known only when reached
   (`--one-of=${platform.arch}` in a launch) is an error
   (`known-when-reached`).

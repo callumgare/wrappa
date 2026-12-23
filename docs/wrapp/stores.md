@@ -222,7 +222,7 @@ Mac lost power) is removed by the app's next launch.
 sizes and whether one's lock is held; `wrappa store remove <key>` removes
 one, with `--app <id>`, `--all-apps` or `--shared` saying whose. A store whose
 lock is held is left alone, and one without `--exclusive`, having no lock,
-is removed even while something uses it ([cli.md](../cli.md)). Clearing
+is removed even while something uses it ([cli/store.md](../cli/store.md)). Clearing
 the layer cache leaves stores alone.
 
 ## How a lock is held

@@ -72,7 +72,7 @@ keeps nothing.
 
 The code that manages Wine is in two libraries. Both are plain Swift that
 knows nothing of `.wap` files or the protocol, depend on none of wrappa's
-targets, and are products of the package named without "wrappa"
+targets but the small ones beneath them (`DiskImages`, `WineHostProtocol`), and are products of the package named without "wrappa"
 ([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
 
 - **`WineKit` manages Wine in general**, with no AppKit: prefixes and their

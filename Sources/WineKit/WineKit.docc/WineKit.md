@@ -7,8 +7,8 @@ drives and shutting Wine down.
 
 `WineKit` is plain Swift that knows nothing of `.wap` files and uses no
 AppKit. The `wine` core module is built on it, and a caller's own launcher
-uses it directly, opening a ``WineSession`` through the same code the
-module's launch runs.
+uses it directly, opening a ``WineLaunchSession`` through the same code
+the module's launch runs.
 
 - ``WineInstallation`` and ``WineVersion``: a Wine laid into an app, and
   what it can do.
@@ -19,6 +19,10 @@ module's launch runs.
 - ``RegistryFile`` and ``RegistryLayers``: reading and layering the
   registry.
 - ``WineServer``: shutting Wine down.
+- ``WineLaunchSession`` and ``WinePrograms``: opening the prefix for a launch,
+  and running programs in it.
+- ``WineAppPrefix``, ``WineShadows`` and ``WineAudit``: an app's shadows, and
+  what one changed.
 
 ## Topics
 

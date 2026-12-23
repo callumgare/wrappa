@@ -14,7 +14,7 @@ import WrappaExtensionKit
 
 @main struct InstallFonts: WrappaInstruction {
   static let keyword = "INSTALL-FONTS"
-  @Option(name: "fonts") var fonts: [String]
+  @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
 
   func body(_ step: any StepContext) async throws {
     for font in fonts {
@@ -49,6 +49,12 @@ import WrappaExtensionKit
   Reading one that's unknown ends the check, answering that the use can't be
   checked without planning, so a body that's right when planned needs
   nothing more to be linted.
+- **The work can start programs**: `step.runProgram(_:arguments:environment:)`
+  runs one in the step's sandbox and gives its exit status.
+- **A use run as a process** says so with `step.process(ready:stop:)`, which
+  gives the step's `ready` and `stop`. Its work calls `step.started(_:pid:)`
+  once the program is running, then `step.ready()` if it declared `ready`
+  ([protocol/needs.md § "`started`: the process's program"](protocol/needs.md#started-the-processs-program)).
 - **Work that changes which calls are made** (a call whose arguments came
   from the tree) makes the two phases differ, and the build's check fails
   the step, naming the call.
@@ -70,7 +76,11 @@ import WrappaExtensionKit
   keyword`, upper case. A property's
   Swift type gives its kind: `String` is `text`, `Int` is `integer`,
   `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
-  element's kind. With
+  element's kind. `kind:` gives another (`kind: .text(.appRelativePath)`).
+  An optional property may be left out, and one with a default takes it
+  when left out. On an array, `@Option(name:, repeating:)` is an option
+  given any number of times, and `@Argument(name:, variadic:)` takes every
+  argument left. With
   `returns` and `usableIn`, below, they're its signature, which the kit
   answers `signature` with, without running `body`
   ([Its signature](executable-handlers.md#its-signature)).
@@ -111,15 +121,21 @@ import WrappaExtensionKit
 
 Each extension point has a protocol of the kit's to conform to:
 
-- **Unpackers** conform to `WrappaUnpacker`: `matches(_:)`, and a `body` for
+- **Unpackers** conform to `WrappaUnpacker`: `static matches(_:name:)`, and a `body` for
   their statements.
-- **Path schemes** conform to `WrappaPathScheme`: `resolve(_:)` and
-  `download(_:)`, whose needs and calls are declared as a `body`'s are.
-- **Command runners** conform to `WrappaCommandRunner`: `resolve(_:)`, answering
-  `.notMine`, `.rewrite(_:)` or `.handle`, and a `body` for their statements.
+- **Path schemes** conform to `WrappaPathScheme`: `resolve(_:use:context:)`,
+  answering `.notMine`, `.path(_:)` or `.download`, and
+  `download(_:into:_:)`, whose needs and calls are declared as a `body`'s are.
+- **Command runners** conform to `WrappaCommandRunner`: `resolve(_:context:)`,
+  answering `.notMine`, `.rewrite(_:)` or `.handle`, and a `body` for their
+  statements. Its `stop(_:pid:)` stops a process it started, and
+  `step.belongsTo(_:process:)` hands programs its work started to a process
+  that's already running.
 - **Editors** conform to `WrappaEditor`, with a `body`.
 - **Mount types** conform to `WrappaMountType`: its settings, and the
-  statements that place and remove a mount.
+  statements that place and remove a mount. A type that replaces its target
+  moves what's there aside with `step.setAside(_:)`
+  ([protocol/needs.md § "The handler's requests"](protocol/needs.md#the-handlers-requests)).
 - **Tools** conform to `WrappaTool`: its options, arguments and `returns`, and
   the work it does when run.
 - **Watchables** conform to `WrappaWatchable`: its arguments and fields, and
@@ -151,12 +167,13 @@ written to then:
 
 ```swift
 @main struct SetResolution: WrappaInstruction {
-  @Option var width: Int
-  @Option var height: Int
-  @Option var file = "Resources/game/scummvm.ini"   // --file: the settings file
-  @Option var asDefault = false                     // --as-default
+  static let keyword = "SET-RESOLUTION"
+  @Option(name: "width") var width: Int
+  @Option(name: "height") var height: Int
+  @Option(name: "file") var file = "Resources/game/scummvm.ini"   // the settings file
+  @Option(name: "as-default") var asDefault = false
 
-  func body(_ step: StepContext) async throws {
+  func body(_ step: any StepContext) async throws {
     let values = ["Video.Width": "\(width)", "Video.Height": "\(height)"]
     switch step.usedIn {
     case .build:

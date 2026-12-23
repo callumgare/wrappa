@@ -31,9 +31,10 @@ END
   item is in a list or a key in an object, `HAS` whether text holds text
   or a list an item. Operators are case-insensitive,
   upper case by convention. Comparison is by value, so `"0" == 0` is false
-  ([syntax.md](../syntax.md), [types.md](../types.md)). This is the only grammar
-  for a condition: [`ON CONDITION`](on.md)'s, `--when=`'s, `WHILE`'s and
-  `UNTIL`'s are written the same way.
+  ([value-expressions.md § "Expressions"](../value-expressions.md#expressions)).
+  [`ON CONDITION`](on.md), `WHILE` and `UNTIL` take a condition written the same
+  way. An `ON`'s `--when=` takes the same expression inside `${…}`, as an
+  option's value is a word: `--when=${state.phase != "done"}`.
 - **It's decided when its values are known**: when planning in a stage, so a
   branch not taken is dropped from the plan; when the app reaches it in a
   `LAUNCH` block ([The block form](launch.md#the-block-form))

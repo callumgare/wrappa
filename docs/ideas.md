@@ -141,17 +141,9 @@ the launcher's Dock icon (no loading window since 2026-12-13)
 
 ## Hiding the developer tools in tests
 
-*Idea, from the same spike; not used for now (Callum, 2026-12-09).* A
-build can't run inside this profile, as each `RUN`'s own sandbox can't
-nest in it, and a step's deny-default profile already refuses the tools.
-The no-Xcode goal is tested on a Mac without them instead. If it's taken
-up for lint, plan or launch tests: the child also needs `DEVELOPER_DIR`,
-`SDKROOT` and `TOOLCHAINS` cleared, or the stubs fail with another error
-(`swift test` passes `SDKROOT` on).
-
-Tests that check wrappa and its apps work
+*Idea; not used for now (Callum, 2026-12-09).* Tests that check wrappa and its apps work
 without Xcode or the Command Line Tools
-([goals-and-principles.md](goals-and-principles.md)) run under a profile
+([goals-and-principles.md](goals-and-principles.md)) could run under a profile
 that denies reading, checking and running `/Library/Developer/CommandLineTools`
 and `^/Applications/Xcode[^/]*\.app`, **and** the Mach service
 `com.apple.dt.CommandLineTools.installondemand`. The `/usr/bin` stubs
@@ -159,6 +151,15 @@ and `^/Applications/Xcode[^/]*\.app`, **and** the Mach service
 Mac without the tools ("xcode-select: error: No developer tools were
 found…"). Without the Mach rule a stub opens macOS's install dialog. Don't
 deny `/var/db/xcode_select_link`, which gives a different error.
+
+It isn't used because a
+build can't run inside this profile, as each `RUN`'s own sandbox can't
+nest in it, and a step's deny-default profile already refuses the tools.
+The no-Xcode goal is tested on a Mac without them instead. If it's taken
+up for lint, plan or launch tests: the child also needs `DEVELOPER_DIR`,
+`SDKROOT` and `TOOLCHAINS` cleared, or the stubs fail with another error
+(`swift test` passes `SDKROOT` on).
+
 
 ## Checks on real Macs
 

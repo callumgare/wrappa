@@ -19,7 +19,7 @@ pages are published and the checks that keep them current.
   app does, the formats other programs read, the CLI, the Swift API and the
   check ids (AGENTS.md § "Docs and code"). How wrappa does something
   internally isn't spec: the code is the truth for it, and it's explained,
-  where that helps, in a DocC article of the target or a code comment.
+  where that helps, in a contributor page ([internals/](internals/)) or a code comment.
 - **A rule is stated in the Reference first.** A Guide page never states one the
   Reference doesn't. When you find one, add it to the Reference.
 - **Each page is one kind** ([Diátaxis](https://diataxis.fr)): a tutorial teaches
@@ -28,6 +28,10 @@ pages are published and the checks that keep them current.
 - **The extension tutorial** ([extensions/first-handler.md](extensions/first-handler.md))
   is a Guide-kind page in the Creating Modules & Extensions topic. Its rules
   are the Guide's.
+- **The Architecture topic's pages** (architecture.md, goals-and-principles.md,
+  internals/, testing.md, documentation-tooling.md) are for people working on
+  wrappa. They're published but aren't the spec: they explain how it's built,
+  and code may cite them for why.
 
 ## What must not break
 

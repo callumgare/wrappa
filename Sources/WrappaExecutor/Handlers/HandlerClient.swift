@@ -85,7 +85,7 @@ package struct HandlerClient: Sendable {
 /// for it. One that's gone by the time it's sent to (it exited between requests) is
 /// replaced, and the request sent again, once.
 ///
-/// One serves one operation (a lint, a plan, a build, a launch), which closes it as it
+/// One serves one operation (a lint, a plan, a build's planning), which closes it as it
 /// ends: every process it started is ended, and it starts no more
 /// (docs/internals/handlers.md § "A handler's socket" - a pool for each operation).
 package actor HandlerPool {

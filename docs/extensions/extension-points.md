@@ -780,7 +780,9 @@ wrappa module ./modules/platform.wap --account=alice sign-out
   schema ([wrapp/types.md](../wrapp/types.md)). So the CLI parses
   its command line from it, refusing what doesn't match before the tool
   runs, and prints the value it returns
-  ([protocol/actions.md § "Tools"](protocol/actions.md#tools)).
+  ([protocol/actions.md § "Tools"](protocol/actions.md#tools)). It can't
+  declare an option `format`, `help` or `allow-path`, which `wrappa module`
+  takes itself: that fails the `REGISTER` line (`reserved-option`).
 - **It's an executable handler only**, as it runs outside any build, with
   no tree for a block's statements.
 - **It runs unsandboxed, as a launch does**

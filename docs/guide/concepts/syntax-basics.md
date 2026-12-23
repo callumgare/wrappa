@@ -12,9 +12,9 @@ APP --name="Hello" --default-id=com.example.hello
 CONST greeting = "Hello from wrappa"
 STATE mode --one-of=window,fullscreen = "window"     # options go before the =
 
-RUN echo "${const.greeting}, built on macOS $(sw_vers -productVersion)" > Resources/greeting.txt
 RUN mkdir -p Resources/logs && \
     touch Resources/logs/first-run
+RUN echo "${const.greeting}, built on macOS $(sw_vers -productVersion)" > Resources/greeting.txt
 IF state.mode == "fullscreen"
   RUN echo fullscreen > Resources/mode.txt
 END
@@ -49,8 +49,9 @@ An option is `--name=value`, as in a Dockerfile: `ADD --chmod=755 …`. A
 yes-or-no option can be written alone, `--accept-license`, to mean yes.
 
 Options can go anywhere among a statement's words, as long as they come
-before an `=` and before a `RUN` command. Anything after those belongs to
-the value or the command.
+before an `=`, before a `RUN`'s or `START`'s command, and before a
+`LAUNCH`'s program. Anything after those belongs to the value, the command
+or the program.
 
 ## Values: `${…}` and `=`
 

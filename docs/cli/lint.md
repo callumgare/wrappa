@@ -132,8 +132,6 @@ A warning doesn't stop a build. One is given for:
   ([`alive-at-stage-end`](../check-ids.md#alive-at-stage-end)), and a
   `RUN --mount` while a process is alive
   ([`run-mount-while-alive`](../check-ids.md#run-mount-while-alive));
-- an `ON` in a launch that reads a state above the `ON` that sets it, for the
-  same signal ([ON](../wrapp/instructions/on.md));
 - whatever an executable handler warns of
   ([`handler-warning`](../check-ids.md#handler-warning)), such as a build's
   registry edit a launch's layer overrides

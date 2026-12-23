@@ -53,7 +53,7 @@ Every message is an object with a `type`.
 | `hello` | the handler, in reply | `protocol`: the one it chose; optionally `revision` and `serves` |
 | `request` | wrappa | `id`, `provider`, `action`, `phase`, `name` for a registration with one, then the action's own properties |
 | `response` | the handler | `id`, then the action's own properties; or `error` |
-| `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches or does a code instruction's work), then the action's own properties |
+| `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, `belongs-to`, `set-aside`, or `trigger` while it watches or does a code instruction's work: [The handler's requests](needs.md#the-handlers-requests)), then the action's own properties |
 | `response` | wrappa | `id`, then the action's own properties; or `error` |
 
 One process, from its start to its end:
@@ -242,7 +242,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **The plan records what each unknown reads**, as the launcher reads no
   `.wap` file: each execute step's `unknowns` pair the source text with its
   expression, in the plan's own form
-  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
+  ([formats/plan.md § "A launch's nodes"](../../formats/plan.md#a-launchs-nodes)).
   The launcher replaces every object in `input` that's exactly
   `{ "unknown": <text> }`, at any depth, with the value of the expression
   recorded for that text. Two with the same text are the same value, as
@@ -272,7 +272,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   would have sent there (`used-in` `launch`, its `folder`). The plan
   records the schemes visible where the path is written in the statement's
   `path-schemes`
-  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
+  ([formats/plan.md § "A launch's nodes"](../../formats/plan.md#a-launchs-nodes)).
   The launcher resolves through them as the plan does: `--match` and
   `--to` itself, a chain in turn, an endless one an error. An answer that's
   the scheme's own fails the step, as a launch downloads only what its work

@@ -156,7 +156,7 @@ END
 STATE current --kind=session = {prefix: "SharedSupport/prefix"}   # drives takes its default
 ```
 
-A `PARAM`, `FIELD`, `STATE` or `RETURN` can then name the kind in its `--kind`:
+An `INPUT`, `PARAM`, `FIELD`, `CONST` or `STATE` can then name the kind in its `--kind`:
 `--kind=session` in the module, and `--kind=wine::session` where it's
 imported, as anything a module defines is named
 ([modules/overview.md](../../modules/overview.md#its-namespace)). A value of it
