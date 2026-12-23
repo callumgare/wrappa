@@ -19,7 +19,7 @@ its JSON Schema,
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |
 | --- | --- | --- |
 | `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
-| `build-planned` | planning is done | `plan`: the plan's JSON, as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
+| `build-planned` | planning is done | `plan`: the plan's JSON (`wrappa-plan/1`), as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
 | `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
 | `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](../glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
@@ -68,33 +68,30 @@ its JSON Schema,
   `statement-ended`. A `USE` whose module's statements run in it brackets
   them so, and a `SIGNAL`'s `PARAM`s come after the `statement-reached` of
   the step that arms it, before its `statement-ended`.
-- **`unchanged`** is `true` when an earlier build reached the run in the
-  same planned form, after the same statements worked out while planning,
-  and every step before it in its chain (its stage, and the stages it's
-  built `FROM`) was restored; a step is `unchanged` when it's restored
-  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)). With `--cache off`, nothing
-  is.
+- **`unchanged`** is `true` when an earlier build reached the run the same way:
+  a step when it's restored, and any other statement as
+  [building/what-builds-keep.md § "Statements unchanged since an earlier build"](../building/what-builds-keep.md#statements-unchanged-since-an-earlier-build)
+  says. With `--cache off`, nothing is.
 - **A restored step has `statement-ended` too**, its outcome `restored`
   and its duration 0. Each step and `MOUNT` a restored layer covers is
   reached and ended so. The restore itself (`layer-restoring-*`) is on the
   run of the step whose layer is restored. It comes as the build reaches
   that step's stage, before the stage it's built `FROM` and the statements
-  written before it, so before every run it restores is reached; one found
+  written before it, so before every run it restores is reached. One found
   partway through a stage, as a key is worked out when built, comes before
   the `statement-reached` of the first step it covers. Only a layer that's
   restored makes its runs `restored` and its lasting triggers `replayed`. A restore
   that fails ends `failed`, the steps it covered then run instead, and a
-  `warning` says the layer couldn't be restored. A stage a restored layer
-  covers, which isn't built as nothing still to run reads it
-  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)), is reported where the run
-  order would have built it, its runs reached and ended `restored`, with
-  no layer events of its own. So a build reports every run in the plan,
+  `warning` says the layer couldn't be restored. A stage that isn't built, as
+  nothing still to run reads it
+  ([building/what-builds-keep.md § "Restoring a layer"](../building/what-builds-keep.md#restoring-a-layer)),
+  is reported where the run order would have built it. Its runs are reached and
+  ended `restored`, with no layer events of its own. So a build reports every run in the plan,
   whether it ran or not.
 - **A block's `outcome`** is `failed` when a run in it failed,
-  `cancelled` when the build was cancelled while it ran, `restored` when
-  every step in it was restored, and `ran`
-  otherwise, a block with no step that ran or was restored included (an
-  `IF` whose branch holds only a `TRIGGER`).
+  `cancelled` when the build was cancelled while it ran, and `restored` when
+  every step in it was restored. Otherwise it's `ran`, for a block with no step
+  that ran or was restored too (an `IF` whose branch holds only a `TRIGGER`).
 - **A step's `duration` is its run alone**, waiting for what it left
   running included
   ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)).
@@ -102,7 +99,7 @@ its JSON Schema,
   run), and counts toward its block's `duration`, as restoring a layer
   found partway through the block does (a stage's layer is restored before
   its `STAGE` is reached, so not in its `duration`). A layer that can't be kept as the step ends, as a process is alive
-  or a mount in place ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)), is kept
+  or a mount in place ([building/what-builds-keep.md § "Where a layer is kept"](../building/what-builds-keep.md#where-a-layer-is-kept)), is kept
   once nothing is, with `after` naming the step. It's reported on the run
   at whose end that is: the `STOP`, `WAIT` or `UNMOUNT`, after its
   `statement-ended`, or the block, before its.
@@ -143,21 +140,21 @@ a run it can't look up.
 ## Why a step ran
 
 `cache-miss-reason` says why a step ran rather than being restored. It's on
-the first step of its chain that ran (a step after it ran because it did).
+the first step of its chain that ran, as a step after it ran because it did.
 That's past any that ran with their own key unchanged and keep no layer,
-such as an `ADD` ([building/what-builds-keep.md § "Why a step ran"](../building/what-builds-keep.md#why-a-step-ran)).
-It's also on a stage's first step that ran because the stage or folder it's
-built `FROM` changed. It's never on a restored step, a statement worked out while
-planning, a build with `--cache off`, or a build with nothing to compare
-to. How it's found is in [building/what-builds-keep.md](../building/what-builds-keep.md#layers).
+such as an `ADD`. It's also on a stage's first step that ran because the stage
+or folder it's built `FROM` changed. It's never on a restored step, a statement
+worked out while planning, a build with `--cache off`, or a build with nothing
+to compare to. When each reason is given is in
+[building/what-builds-keep.md § "Why a step ran"](../building/what-builds-keep.md#why-a-step-ran).
 
-| `kind` | When |
-| --- | --- |
-| `changed`, with `differs` | an earlier build ran another key after the same key before it: the step, or something it reads, changed |
-| `new` | no earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a different step |
-| `pruned` | its key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer |
-| `from`, with `stage` or `folder` | a stage's first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` holds something else |
-| `always`, with `reason` (`session-store`, `known-when-built`) | it can never be restored: it writes a session store, or what it downloads is known only when built |
+| `kind` | With | In short |
+| --- | --- | --- |
+| `changed` | `differs`, a list | the step, or something it reads, changed |
+| `new` | | no earlier build had a step here |
+| `pruned` | | nothing changed, but its layer is gone |
+| `from` | `stage`, its name, or `folder`, its path | what its stage is built `FROM` changed |
+| `always` | `reason`: `session-store` or `known-when-built` | it can never be restored |
 
 Each of `differs` is `{"input", "name"?, "before"?, "after"?}`. `input` is the
 part of the key that differs: `text`, `source`, `store`, `program`, `path`,
@@ -202,12 +199,15 @@ block that failed because a run in it did carries none: that run's
   keyword and where it's written: `RUN (app.wap:46) failed: exited with status 1`.
 - **Where it happened**, when it happened somewhere: `run`, `statement`
   and `at`, so a reader needs no plan to say where.
-- **What else it knows**, where it applies: `problems` (planning's, each
-  `{"check", "severity", "at"?, "message"}`, printed as `lint` prints
-  them; `at` is absent for one about no place in a file), `failures` (a download's, each `{"url", "reason"}`, in the order
-  tried), `exit-code`, `last-lines`, and `lock` and `holder` (the lock it
-  waited for and its holder, as `lock-waiting` has them). What else a
-  [code](../swift-api.md#failing) has beyond these is in its `message` only.
+- **What else it knows**, where it applies. What else a
+  [code](../swift-api.md#failing) has beyond these is in its `message` only:
+  - `problems`, planning's: each `{"check", "severity", "at"?, "message"}`,
+    printed as `lint` prints them. `at` is absent for one about no place in a
+    file.
+  - `failures`, a download's: each `{"url", "reason"}`, in the order tried.
+  - `exit-code` and `last-lines`.
+  - `lock` and `holder`: the lock it waited for and its holder, as
+    `lock-waiting` has them.
 - **A planning failure** has no plan: `build-finished` follows
   `build-started` at once, its `error` the `problems`.
 
@@ -242,12 +242,13 @@ block that failed because a run in it did carries none: that run's
   ([wrapp/instructions/lock.md](../wrapp/instructions/lock.md)).
   A download's key is its checksum
   ([building/what-builds-keep.md § "The download cache"](../building/what-builds-keep.md#the-download-cache)).
-- **A `holder`** is the holder the lock's file records,
-  `{"pid", "kind", "app", "name"?, "since"}`: the process holding it, `build`
+- **A `holder`** is who holds the lock, as its holder recorded itself
+  ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)):
+  `{"pid", "kind", "app", "name"?, "since"}`. That's the process holding it, `build`
   or `app`, the id of the app being built or run, the app's name when the
   holder knows it, and when it took the lock, written as RFC 3339 does
   (`2026-12-01T10:00:00+11:00`).
-  It's absent when the file records none.
+  It's absent when none is recorded.
 
 ## Handlers a step uses
 
@@ -279,6 +280,9 @@ From a build of the example in
 whose runs these name, with only its icon changed since the build before,
 except where an example says otherwise. Every event has `build` and `time`,
 left out here after the first.
+
+<details>
+<summary>The events of a build, from its start to its end, and of builds that fail or are cancelled</summary>
 
 **The start.** `build-planned`'s `plan` is that example's.
 
@@ -424,3 +428,5 @@ layer holding run 38's result is kept once the server is stopped:
 ```json
 {"kind": "build-finished", "outcome": "failed", "duration": 0.21, "steps": {"ran": 0, "restored": 0, "failed": 0, "cancelled": 0}, "error": {"code": "problems", "message": "app.wap:37:5: /Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input", "problems": [{"check": "path-not-allowed", "severity": "error", "at": {"file": "app.wap", "line": 37, "column": 5}, "message": "/Users/you/beneath-a-steel-sky/icon.icns is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input"}]}}
 ```
+
+</details>

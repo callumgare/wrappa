@@ -34,6 +34,7 @@ export const published = [
   'cli.md',
   'check-ids.md',
   'swift-api.md',
+  'own-launcher.md',
   'language-support.md',
   'goals-and-principles.md',
   'isolation.md',

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://wrappa.cals.cafe/building/wrappa-events-1.schema.json",
   "title": "An event of wrappa-events/1",
-  "description": "One event of the builder's events, as `wrappa build --reporter json` prints them, one to a line (docs/swift-api.md, \"The builder's events\"). It describes what this format holds, and is open: a reader ignores a kind and a field it doesn't know, as a later wrappa may add both, so no object here refuses a property it doesn't list. Each of $defs keeps to the subset of JSON Schema wrappa's kinds take (docs/wrapp/types.md, \"The JSON form\"), and an event's is the one named by its kind; a build-planned's plan is described in docs/building/planning.md, \"Its schema\".",
+  "description": "One event of the builder's events, as `wrappa build --reporter json` prints them, one to a line (docs/formats/events.md). It describes what this format holds, and is open: a reader ignores a kind and a field it doesn't know, as a later wrappa may add both, so no object here refuses a property it doesn't list. Each of $defs keeps to the subset of JSON Schema wrappa's kinds take (docs/wrapp/types.md, \"The JSON form\"), and an event's is the one named by its kind; a build-planned's plan is described in docs/formats/plan.md, and by its own schema, https://wrappa.cals.cafe/formats/wrappa-plan-1.schema.json.",
   "oneOf": [
     {"$ref": "#/$defs/build-started"},
     {"$ref": "#/$defs/build-planned"},

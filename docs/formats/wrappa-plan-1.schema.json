@@ -1,0 +1,469 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wrappa.cals.cafe/formats/wrappa-plan-1.schema.json",
+  "title": "A plan, wrappa-plan/1",
+  "description": "A plan as `wrappa plan --format json` prints it and a build-planned event holds it, described in docs/formats/plan.md. An app's launch.json is $defs' launch-document. It's open: a reader ignores a field it doesn't know, as a later wrappa may add one, so no object here refuses a property it doesn't list. Each of $defs keeps to the subset of JSON Schema wrappa's kinds take (docs/wrapp/types.md, \"The JSON form\"), which has no way to say a value is one of several forms: a slot that takes any JSON value, or one of several, is {} here.",
+  "$ref": "#/$defs/plan",
+  "$defs": {
+    "id": {"type": "integer", "minimum": 1},
+    "id-or-null": {"type": ["integer", "null"], "minimum": 1},
+    "place": {
+      "type": "object",
+      "properties": {"file": {"type": "string"}, "line": {"$ref": "#/$defs/id"}, "column": {"$ref": "#/$defs/id"}},
+      "required": ["file", "line", "column"]
+    },
+    "place-via": {
+      "type": "object",
+      "properties": {
+        "file": {"type": "string"},
+        "line": {"$ref": "#/$defs/id"},
+        "column": {"$ref": "#/$defs/id"},
+        "via": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["file", "line", "column", "via"]
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "id": {"type": ["string", "null"]},
+        "name": {"type": ["string", "null"]},
+        "icon": {"type": ["string", "null"]},
+        "executable": {
+          "type": "object",
+          "properties": {"launcher": {"type": "string"}, "program": {"type": "string"}}
+        },
+        "entitlements": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["id", "name", "icon", "executable", "entitlements"]
+    },
+    "shared-by": {"type": "string", "enum": ["app-bundle-id", "key"]},
+    "lock": {
+      "type": "object",
+      "properties": {"key": {"type": "string"}, "shared-by": {"$ref": "#/$defs/shared-by"}},
+      "required": ["key", "shared-by"]
+    },
+    "store": {
+      "type": "object",
+      "properties": {
+        "names": {"type": "array", "items": {"type": "string"}},
+        "key": {"type": "string"},
+        "retention": {"type": "string", "enum": ["keep", "cache", "session"]},
+        "shared-by": {"$ref": "#/$defs/shared-by"},
+        "lock": {"anyOf": [{"$ref": "#/$defs/lock"}, {"type": "null"}]},
+        "launch": {"type": "boolean"}
+      },
+      "required": ["names", "key", "retention", "shared-by", "lock", "launch"]
+    },
+    "schema": {"type": "object"},
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "data": {"type": "object"},
+        "after-step": {"$ref": "#/$defs/id-or-null"},
+        "at": {"$ref": "#/$defs/place-via"}
+      },
+      "required": ["data", "after-step", "at"]
+    },
+    "signal": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "schema": {"$ref": "#/$defs/schema"},
+        "triggers": {"type": ["array", "null"], "items": {"$ref": "#/$defs/trigger"}}
+      },
+      "required": ["name", "schema", "triggers"]
+    },
+    "span": {
+      "type": "object",
+      "properties": {
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "kind": {"type": "string", "enum": ["expression", "path"]}
+      },
+      "required": ["start", "end", "kind"]
+    },
+    "chunk": {
+      "type": "object",
+      "properties": {
+        "display": {"type": "string"},
+        "text": {"type": "string"},
+        "at": {"$ref": "#/$defs/place"},
+        "spans": {"type": "array", "items": {"$ref": "#/$defs/span"}}
+      },
+      "required": ["display"]
+    },
+    "slot": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "schema": {"$ref": "#/$defs/schema"}},
+      "required": ["name", "schema"]
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "arguments": {"type": "array", "items": {"$ref": "#/$defs/slot"}},
+        "options": {"type": "array", "items": {"$ref": "#/$defs/slot"}},
+        "block": {"type": "boolean"}
+      },
+      "required": ["arguments", "options", "block"]
+    },
+    "registers": {
+      "type": "object",
+      "properties": {
+        "keyword": {"type": "string"},
+        "context": {"type": "string", "enum": ["stage", "launch", "any"]},
+        "signature": {"$ref": "#/$defs/signature"},
+        "handler": {"type": "string"}
+      },
+      "required": ["keyword", "context", "signature"]
+    },
+    "statement": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "instruction": {},
+        "content": {"type": "array", "items": {"$ref": "#/$defs/chunk"}},
+        "bodies": {"type": "array", "items": {"type": ["array", "null"], "items": {"$ref": "#/$defs/id"}}},
+        "registers": {"$ref": "#/$defs/registers"},
+        "origin": {
+          "type": "object",
+          "properties": {"use": {"$ref": "#/$defs/id"}, "handler": {"type": "string"}},
+          "required": ["use", "handler"]
+        },
+        "execute": {"type": "boolean"}
+      },
+      "required": ["id", "instruction", "content"]
+    },
+    "from": {"type": "object", "properties": {"stage": {"type": "string"}, "folder": {"type": "string"}}},
+    "program": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "path": {"type": ["string", "null"]},
+        "interpreter": {},
+        "installation": {"type": ["string", "null"]}
+      },
+      "required": ["name", "path"]
+    },
+    "alive": {
+      "type": "object",
+      "properties": {
+        "run": {"$ref": "#/$defs/id"},
+        "process": {"type": ["string", "null"]},
+        "mount": {"type": ["string", "null"]}
+      },
+      "required": ["run"]
+    },
+    "handler": {
+      "type": "object",
+      "properties": {
+        "core": {"type": "string"},
+        "path": {"type": "string"},
+        "revision": {"type": "string"},
+        "program": {"type": "string"},
+        "sha256": {"type": "string"}
+      }
+    },
+    "declared-call": {
+      "type": "object",
+      "properties": {
+        "instruction": {"type": "string"},
+        "options": {},
+        "arguments": {},
+        "nodes": {"type": "integer", "minimum": 0}
+      },
+      "required": ["instruction", "options", "arguments", "nodes"]
+    },
+    "code-signal": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "schema": {"$ref": "#/$defs/schema"}},
+      "required": ["name", "schema"]
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "input": {},
+        "label": {"type": ["string", "null"]},
+        "needs": {"type": "object"},
+        "calls": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "process": {"type": "boolean"},
+        "ready": {"type": "boolean"},
+        "stop": {},
+        "name": {"type": "string"},
+        "declared": {"type": "array", "items": {"$ref": "#/$defs/declared-call"}},
+        "signals": {"type": "object", "additionalProperties": {"$ref": "#/$defs/code-signal"}}
+      },
+      "required": [
+        "input",
+        "label",
+        "needs",
+        "calls",
+        "process",
+        "ready",
+        "stop",
+        "name",
+        "declared",
+        "signals"
+      ]
+    },
+    "handling": {
+      "type": "object",
+      "properties": {
+        "point": {
+          "type": "string",
+          "enum": ["unpacker", "path-scheme", "command-runner", "editor", "mount-type", "watchable"]
+        },
+        "by": {"type": "string"},
+        "handler": {"anyOf": [{"$ref": "#/$defs/handler"}, {"type": "null"}]},
+        "statements": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "place": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "remove": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "writes": {"type": "array", "items": {"type": "string"}},
+        "replaces-target": {"type": "boolean"},
+        "name": {"type": "string"},
+        "as": {"type": "string"},
+        "target": {"type": "string"},
+        "target-reached": {},
+        "needs": {"type": "object"},
+        "url": {"type": "string"},
+        "destination": {"type": "string"},
+        "source": {"type": "string"},
+        "level": {"type": "integer", "minimum": 0},
+        "into-destination": {"type": "boolean"},
+        "calls": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "declared": {"type": "array", "items": {"$ref": "#/$defs/declared-call"}}
+      },
+      "required": ["point", "by", "handler"]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run": {"$ref": "#/$defs/id"},
+        "statement": {"$ref": "#/$defs/id"},
+        "in": {"$ref": "#/$defs/id"},
+        "round": {"type": "integer", "minimum": 0},
+        "stage": {"type": ["string", "null"]},
+        "from": {"anyOf": [{"$ref": "#/$defs/from"}, {"type": "null"}]},
+        "branch-taken": {"type": ["integer", "null"], "minimum": 0},
+        "rounds": {"type": "array"},
+        "values": {"type": "array"},
+        "result": {},
+        "handler": {"$ref": "#/$defs/handler"},
+        "key": {"type": ["string", "null"]},
+        "programs": {"type": "array", "items": {"$ref": "#/$defs/program"}},
+        "search-path": {"type": "array", "items": {"type": "string"}},
+        "alive": {"type": "array", "items": {"$ref": "#/$defs/alive"}},
+        "unpacker": {"type": ["string", "null"]},
+        "candidates": {"type": "array", "items": {"type": "string"}},
+        "handled-by": {"type": "array", "items": {"$ref": "#/$defs/handling"}},
+        "rewritten-by": {"type": "array", "items": {"type": "string"}},
+        "command": {"$ref": "#/$defs/command"},
+        "work": {"$ref": "#/$defs/work"}
+      },
+      "required": ["run", "statement"]
+    },
+    "command": {"type": "object", "properties": {"command": {"type": "array"}}, "required": ["command"]},
+    "option": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "value": {}},
+      "required": ["name"]
+    },
+    "branch": {
+      "type": "object",
+      "properties": {"condition": {}, "body": {"type": "array", "items": {"$ref": "#/$defs/node"}}},
+      "required": ["condition", "body"]
+    },
+    "watcher": {
+      "type": "object",
+      "properties": {
+        "watchable": {"type": "string"},
+        "path": {},
+        "contains": {},
+        "matches": {},
+        "for": {},
+        "signals": {"type": "array", "items": {"type": "string"}},
+        "event": {"type": "string"},
+        "process": {"type": "string"},
+        "named": {},
+        "name": {"type": "string"},
+        "handler": {"anyOf": [{"$ref": "#/$defs/handler"}, {"type": "null"}]},
+        "arguments": {"type": "array"},
+        "fields": {},
+        "context": {}
+      },
+      "required": ["watchable"]
+    },
+    "listens": {
+      "type": "object",
+      "properties": {
+        "signal": {"type": "string"},
+        "state": {"type": "string"},
+        "condition": {},
+        "watcher": {"$ref": "#/$defs/watcher"}
+      }
+    },
+    "path-scheme": {
+      "type": "object",
+      "properties": {
+        "scheme": {"type": "string"},
+        "by": {"type": "string"},
+        "short": {"type": ["string", "null"]},
+        "match": {},
+        "to": {},
+        "separator": {},
+        "handler": {"anyOf": [{"$ref": "#/$defs/handler"}, {"type": "null"}]},
+        "context": {},
+        "block": {"type": "boolean"}
+      },
+      "required": ["scheme", "by", "short"]
+    },
+    "unknown": {
+      "type": "object",
+      "properties": {"unknown": {"type": "string"}, "expression": {}, "path": {"type": "boolean"}},
+      "required": ["unknown", "expression"]
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "at": {"$ref": "#/$defs/place-via"},
+        "keyword": {"type": "string"},
+        "written": {"type": "string"},
+        "options": {"type": "array", "items": {"$ref": "#/$defs/option"}},
+        "arguments": {"type": "array"},
+        "as": {"type": ["string", "null"]},
+        "body": {"type": ["array", "null"], "items": {"$ref": "#/$defs/node"}},
+        "branches": {"type": "array", "items": {"$ref": "#/$defs/branch"}},
+        "condition": {},
+        "name": {"type": "string"},
+        "list": {},
+        "value": {},
+        "result": {},
+        "schema": {"$ref": "#/$defs/schema"},
+        "handler": {"$ref": "#/$defs/handler"},
+        "statements": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "handled-by": {"type": "array", "items": {"$ref": "#/$defs/handling"}},
+        "rewritten-by": {"type": "array", "items": {"type": "string"}},
+        "programs": {"type": "array", "items": {"$ref": "#/$defs/program"}},
+        "key": {"type": ["string", "null"]},
+        "search-path": {"type": "array", "items": {"type": "string"}},
+        "unpacker": {"type": ["string", "null"]},
+        "candidates": {"type": "array", "items": {"type": "string"}},
+        "listens": {"$ref": "#/$defs/listens"},
+        "watcher": {"$ref": "#/$defs/watcher"},
+        "path-schemes": {"type": "array", "items": {"$ref": "#/$defs/path-scheme"}},
+        "execute": {},
+        "unknowns": {"type": "array", "items": {"$ref": "#/$defs/unknown"}},
+        "label": {"type": ["string", "null"]},
+        "needs": {"type": "object"},
+        "calls": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "process": {"type": "boolean"},
+        "ready": {"type": "boolean"},
+        "stop": {},
+        "declared": {"type": "array", "items": {"$ref": "#/$defs/declared-call"}},
+        "signals": {"type": "object", "additionalProperties": {"$ref": "#/$defs/code-signal"}}
+      },
+      "required": ["at"]
+    },
+    "launch": {
+      "type": "object",
+      "properties": {
+        "program": {
+          "type": "object",
+          "properties": {"path": {"type": "string"}, "arguments": {"type": "array"}},
+          "required": ["path", "arguments"]
+        },
+        "statements": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+        "states": {"type": "object"},
+        "signals": {"type": "array", "items": {"$ref": "#/$defs/node"}}
+      }
+    },
+    "space": {
+      "type": "object",
+      "properties": {
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "volume": {"type": "string"},
+              "path": {"type": "string"},
+              "for": {"type": "string"},
+              "at-least": {"type": "number", "minimum": 0}
+            },
+            "required": ["volume", "path", "for", "at-least"]
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "run": {"$ref": "#/$defs/id-or-null"},
+              "stage": {"type": ["string", "null"]},
+              "keyword": {"type": "string"}
+            },
+            "required": ["run", "stage", "keyword"]
+          }
+        }
+      },
+      "required": ["volumes", "unknown"]
+    },
+    "warning": {
+      "type": "object",
+      "properties": {
+        "check": {"type": "string"},
+        "message": {"type": "string"},
+        "at": {"anyOf": [{"$ref": "#/$defs/place"}, {"type": "null"}]},
+        "statement": {"$ref": "#/$defs/id-or-null"}
+      },
+      "required": ["check", "message", "at", "statement"]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "format": {"type": "string", "pattern": "^wrappa-plan/1$"},
+        "wrappa": {"type": "string"},
+        "target": {"type": ["string", "null"]},
+        "app": {"$ref": "#/$defs/app"},
+        "inputs": {"type": "object"},
+        "stores": {"type": "array", "items": {"$ref": "#/$defs/store"}},
+        "signals": {"type": "array", "items": {"$ref": "#/$defs/signal"}},
+        "files": {
+          "type": "object",
+          "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+        },
+        "statements": {"type": "array", "items": {"$ref": "#/$defs/statement"}},
+        "run-order": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+        "build-end": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+        "space": {"$ref": "#/$defs/space"},
+        "launch": {"anyOf": [{"$ref": "#/$defs/launch"}, {"type": "null"}]},
+        "warnings": {"type": "array", "items": {"$ref": "#/$defs/warning"}}
+      },
+      "required": [
+        "format",
+        "wrappa",
+        "target",
+        "app",
+        "inputs",
+        "stores",
+        "signals",
+        "files",
+        "statements",
+        "run-order",
+        "build-end",
+        "space",
+        "launch",
+        "warnings"
+      ]
+    },
+    "launch-document": {
+      "type": "object",
+      "properties": {
+        "format": {"type": "string", "pattern": "^wrappa-plan/1$"},
+        "launch": {"anyOf": [{"$ref": "#/$defs/launch"}, {"type": "null"}]},
+        "stores": {"type": "array", "items": {"$ref": "#/$defs/store"}},
+        "app": {"$ref": "#/$defs/app"}
+      },
+      "required": ["format", "launch", "stores", "app"]
+    }
+  }
+}

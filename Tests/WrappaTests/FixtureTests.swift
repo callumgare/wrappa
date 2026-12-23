@@ -140,6 +140,7 @@ extension WrappaTestSupport.JSONValue {
         let difference = JSONSubset.difference(
           expected: try fixture.expectedJSON("plan.json"), actual: actual)
         #expect(difference == nil, "\(difference!)\nplan: \(actual)")
+        checkPlanSchema(plan.json)
         // docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading
         // a recorded one: read back from its JSON, it has the same JSON, a step's fields
         // (its programs among them) kept on its run as read.
@@ -286,7 +287,13 @@ extension WrappaTestSupport.JSONValue {
     let actual = try await describe(app, expected: expected, work: work)
     let difference = JSONSubset.difference(expected: expected, actual: actual)
     #expect(difference == nil, "\(difference!)\napp: \(actual)")
-    _ = contents
+    let launch = contents.appending(path: "Resources/wrappa/launch.json")
+    if FileManager.default.fileExists(atPath: launch.path(percentEncoded: false)) {
+      let document = try WrappaExtensionKit.JSONValue(
+        json: String(contentsOf: launch, encoding: .utf8))
+      let problem = try PlanSchema.load().problem(withLaunchDocument: document)
+      #expect(problem == nil, "launch.json doesn't fit wrappa-plan/1: \(problem!)")
+    }
   }
 
   func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) async throws
