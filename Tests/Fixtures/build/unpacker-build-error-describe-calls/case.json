@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"The actions\" - the unpacker may answer only execute steps, needing only fs-access and network-access; anything else fails the step"
+  ],
+  "about": "An unpacker chosen only when built answers describe with an execute step declaring a call: nothing planned what it calls, so the step fails before its work runs, rather than the call being dropped.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "allow-net-reqs": ["$SERVER/data.cab"]},
+  "rules-script": {"bin/cab": "rules.json"},
+  "server": {"routes": {}}
+}

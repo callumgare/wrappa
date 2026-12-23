@@ -1,0 +1,3 @@
+[{"when": {"provider": "unpacker", "action": "match", "phase": "build"}, "answer": {"matches": true}},
+ {"when": {"provider": "unpacker", "action": "describe", "phase": "build"}, "answer": {"statements": [{"execute": {"to": "${REQUEST_DESTINATION}"}, "label": "unpack", "needs": {}, "calls": [{"instruction": "RUN", "options": [], "arguments": ["/usr/bin/true"]}]}]}},
+ {"when": {"provider": "unpacker", "action": "execute", "phase": "build"}, "do": [{"sh": "mkdir -p \"$TREE/$INPUT_TO\" && touch \"$TREE/$INPUT_TO/a\""}], "answer": {}, "times": 0}]

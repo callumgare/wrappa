@@ -21,7 +21,7 @@ extension PlannedStatement {
 }
 
 // A handling in a step's key, and what a handler answers when the build is run, held to the
-// rules the plan's answers are (docs/extensions/extension-points.md § "Which one is used").
+// rules the plan's answers are (docs/extensions/protocol/actions.md § "The actions").
 extension PlannedHandling {
   /// Its part in its step's layer key: what it runs and does, but not where it was
   /// registered (docs/building/layers.md § "Build layers").
@@ -43,7 +43,7 @@ extension PlannedHandling {
 
   /// An unpacker's execute steps, as its program's `describe` answered them while the
   /// step was built: only execute steps, each run as a code instruction's is, part of the
-  /// step (docs/extensions/executable-handlers.md § "Unpackers").
+  /// step (docs/extensions/protocol/actions.md § "The actions").
   package static func answeredWhenBuilt(
     _ answered: [JSONValue], handler: PlannedHandler, access: Access, folder: URL,
     at location: SourceLocation
@@ -53,6 +53,12 @@ extension PlannedHandling {
         throw HandlerAnswerProblem(
           "its describe, asked as the step was built, answered a step that isn't an execute "
             + "step: \(answer.jsonText)")
+      }
+      // Nothing planned what it would call.
+      if let calls = answer["calls"], calls != .null, calls != [] {
+        throw HandlerAnswerProblem(
+          "its describe, asked as the step was built, answered a step that declares calls, "
+            + "which only one planned with the build may")
       }
       let given = answer["needs"].flatMap { $0 == .null ? nil : $0 } ?? [:]
       guard given.objectValue != nil else {
