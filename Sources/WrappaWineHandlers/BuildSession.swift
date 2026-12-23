@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// Wine's session at build: `C:\windows\temp` and the user's `Temp` linked to a folder of
 /// the session's own in the tree, and the drives at a path of the Mac's linked, while
 /// it's open; all of it gone once it closes, before any layer
-/// (docs/modules/wine/drives-and-links.md § "The module's own links").
+/// (docs/internals/wine.md § "The session at build").
 struct BuildSession: Sendable {
   let installation: WineInstallation
 

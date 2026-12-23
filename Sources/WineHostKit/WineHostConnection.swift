@@ -131,7 +131,7 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// from the main thread, in milliseconds: one the driver isn't reading is dropped
   /// rather than stall the app's every window.
   ///
-  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - a full queue
+  /// docs/internals/wine.md § "The service's messages" - a full queue
   static let mainThreadSendTimeout: UInt32 = 10
 
   // MARK: The driver's answers
@@ -167,7 +167,7 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// queue, and so the driver's other messages, wait until it ends. The answer is read
   /// where the receiving queue put it.
   ///
-  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a drag onto a window
+  /// docs/internals/wine.md § "The windows" - a drag onto a window
   public func answer(to serial: UInt32, within limit: Duration) -> Answer? {
     defer { stopWaiting(for: serial) }
     let deadline = ContinuousClock.now + limit

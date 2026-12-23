@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine/prefix.md § \"Packing\""
+    "docs/internals/wine.md § \"Packing\""
   ],
   "about": "A record of the library's format is read.",
   "do": "record-read",

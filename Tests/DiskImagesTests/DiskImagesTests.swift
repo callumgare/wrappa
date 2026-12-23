@@ -26,7 +26,7 @@ import WrappaTestSupport
   }
 
   /// What a killed session left attached is found by its mount point.
-  /// @see docs/modules/wine/prefix.md § "At launch" - `hdiutil detach -force` of any old attachment
+  /// @see docs/internals/wine.md § "The session at launch" - `hdiutil detach -force` of any old attachment
   @Test func findsTheDisksMountedAtAFolder() {
     let info = """
       <?xml version="1.0" encoding="UTF-8"?>

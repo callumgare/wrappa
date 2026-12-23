@@ -4,7 +4,7 @@ import Foundation
 /// The prefix in a disk image: packing it at the build's end, and turning it back into a
 /// folder.
 ///
-/// docs/modules/wine/prefix.md § "Packing"
+/// docs/internals/wine.md § "Packing"
 public struct PrefixImage: Sendable {
   /// The prefix's folder in the tree, at build.
   public static let folderName = "wine-prefix"

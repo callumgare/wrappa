@@ -79,7 +79,7 @@ private let diskImagesWanted = ProcessInfo.processInfo.environment["WRAPPA_TEST_
 struct DiskImageTests {
   let imaging = HDIUtilImaging()
 
-  /// @see docs/modules/wine/prefix.md § "Packing"
+  /// @see docs/internals/wine.md § "Packing"
   @Test func packsAttachesThroughAShadowAndDetaches() async throws {
     let root = try TemporaryFolder("winekit-dmg")
     let sharedSupport = try root.folder("Contents/SharedSupport")

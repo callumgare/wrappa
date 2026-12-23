@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine/running-programs.md § \"Sharing a Wine server\" - the runner adds --foreground when the command doesn't have it",
-    "docs/modules/wine/running-programs.md § \"Sharing a Wine server\" - its stop shuts Wine down beginning at wineserver -k"
+    "docs/internals/wine.md § \"Starting a server\" - its stop shuts Wine down beginning at wineserver -k"
   ],
   "about": "START wineserver without --foreground is run with it, so the process is the server, and its stop begins at wineserver -k, with no grace period first.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

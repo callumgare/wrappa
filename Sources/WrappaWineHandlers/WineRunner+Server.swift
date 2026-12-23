@@ -7,7 +7,7 @@ import os
 // `START wineserver`: Wine's session at build, and its stop
 // (docs/modules/wine/running-programs.md § "Sharing a Wine server").
 extension WineRunner {
-  /// docs/modules/wine/running-programs.md § "Sharing a Wine server" - START wineserver: leftovers cleared,
+  /// docs/internals/wine.md § "Starting a server" - START wineserver: leftovers cleared,
   /// kept in the foreground, ready once its socket is there.
   static func startServer(
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext,
@@ -15,7 +15,7 @@ extension WineRunner {
     launch: LaunchServer? = nil
   ) async throws {
     try await wine.server.clearLeftovers()
-    // docs/modules/wine/drives-and-links.md § "The module's own links" - the server's session, closed at
+    // docs/internals/wine.md § "The session at build" - the server's session, closed at
     // its stop, or once its program has ended by itself and Wine's processes are gone.
     try await open()
     let output = FileManager.default.temporaryDirectory.appending(
@@ -60,7 +60,7 @@ extension WineRunner {
   /// The server's arguments, `--foreground` first unless they keep it in the foreground
   /// already (`--foreground`, `-f`, or `f` among short options run together), so the
   /// process started is the server, never one that forks it away
-  /// (docs/modules/wine/running-programs.md § "Sharing a Wine server" - the runner adds --foreground).
+  /// (docs/internals/wine.md § "Starting a server" - the runner adds --foreground).
   static func inForeground(_ arguments: [String]) -> [String] {
     let foreground = arguments.contains { argument in
       if argument == "--foreground" { return true }
@@ -76,7 +76,7 @@ extension WineRunner {
   }
 
   /// Stops a started server: Wine shut down beginning at its `wineserver -k`, as its
-  /// programs are the session's (docs/modules/wine/running-programs.md § "Sharing a Wine server"). A pid
+  /// programs are the session's (docs/internals/wine.md § "Starting a server"). A pid
   /// that's no longer a `wineserver` is never signalled: gone, it's stopped; anything
   /// else is refused, and wrappa ends its own process itself.
   func stop(_ input: JSONValue, pid: Int32) async throws {

@@ -73,7 +73,7 @@ import WineHostProtocol
     return true
   }
 
-  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a frame whose size isn't its surface's
+  /// @see docs/internals/wine.md § "The windows" - a frame whose size isn't its surface's
   @Test func aFrameWhoseSizeIsntItsSurfacesIsDroppedAndTheSurfaceGivenBack() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -84,7 +84,7 @@ import WineHostProtocol
     #expect(window.hosted.pictureLayer.contents == nil)
   }
 
-  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a surface is given back once a newer picture has replaced it
+  /// @see docs/internals/wine.md § "The windows" - a surface is given back once a newer picture has replaced it
   @Test func aSurfaceIsGivenBackOnceANewerPictureReplacesIt() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -108,7 +108,7 @@ import WineHostProtocol
     #expect(!window.isVisible)
   }
 
-  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The pointer" - a system cursor the driver names
+  /// @see docs/internals/wine.md § "The windows" - a system cursor the driver names
   @Test func aSystemCursorIsNamedAsNSCursorsClassMethodAndAnythingElseIsTheArrow() {
     #expect(WineWindowHost.systemCursor(named: "IBeamCursor") == NSCursor.iBeam)
     #expect(WineWindowHost.systemCursor(named: "pointingHandCursor") == NSCursor.pointingHand)

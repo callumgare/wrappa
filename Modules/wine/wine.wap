@@ -70,7 +70,7 @@ REGISTER INSTRUCTION busy-signal
   END
 END
 
-# docs/modules/wine/prefix.md § "The prefix": a block, as a code instruction can't register an
+# docs/internals/wine.md § "Making a prefix": a block, as a code instruction can't register an
 # ON BUILD END; exactly one form, which PREFIX-FORM checks.
 REGISTER INSTRUCTION prefix
   PARAM create --option --kind=bool

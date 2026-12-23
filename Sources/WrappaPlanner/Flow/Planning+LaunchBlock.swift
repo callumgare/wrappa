@@ -314,7 +314,7 @@ extension Planning {
   }
 
   /// `WHILE <condition>`, or `REPEAT` … `UNTIL <condition>`, kept with its condition
-  /// (docs/wrapp/instructions/while.md § "WHILE", § "REPEAT").
+  /// (docs/wrapp/instructions/while.md § "WHILE", docs/wrapp/instructions/repeat.md § "REPEAT").
   mutating func launchLoop(_ node: BoundStatement, _ keyword: String) async -> PlannedStatement? {
     let expression =
       keyword == "WHILE" ? node.syntax.expression : node.syntax.branches.first?.expression

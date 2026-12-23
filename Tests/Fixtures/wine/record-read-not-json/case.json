@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine/prefix.md § \"Packing\""
+    "docs/internals/wine.md § \"Packing\""
   ],
   "about": "A record that isn't JSON is refused, naming the file.",
   "do": "record-read",

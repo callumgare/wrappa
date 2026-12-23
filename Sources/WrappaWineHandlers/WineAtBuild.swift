@@ -103,7 +103,7 @@ struct WineAtBuild: Sendable {
 
   // MARK: The sandbox
 
-  /// docs/modules/wine/running-programs.md § "Running programs" - its server's rules: its folder under
+  /// docs/internals/wine.md § "The sandbox's rules" - its server's rules: its folder under
   /// /private/tmp, unix sockets there, Mach names starting with it, and, for a version
   /// with msync, its `wine-…`.
   static func serverRules(for features: Set<WineFeature>) -> String {
@@ -121,7 +121,7 @@ struct WineAtBuild: Sendable {
     return rules
   }
 
-  /// docs/modules/wine/running-programs.md § "Wine and the window server" - what a program that may show a
+  /// docs/internals/wine.md § "The sandbox's rules" - what a program that may show a
   /// window needs.
   static let windowServerRules = """
     (allow mach-lookup)
@@ -144,7 +144,7 @@ struct WineAtBuild: Sendable {
 
   /// Where Wine's server for a prefix keeps its socket: its folder under
   /// `/private/tmp/.wine-<uid>/`, named by the prefix folder's device and inode in hex
-  /// (docs/modules/wine/running-programs.md § "Sharing a Wine server").
+  /// (docs/internals/wine.md § "Starting a server").
   static func serverSocket(for prefix: URL) -> URL? {
     var status = stat()
     guard stat(prefix.path(percentEncoded: false), &status) == 0 else { return nil }

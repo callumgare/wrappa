@@ -35,7 +35,7 @@ private func bootedPrefix(in root: TemporaryFolder) throws -> URL {
   return prefix
 }
 
-/// @see docs/modules/wine/prefix.md § "The prefix"
+/// @see docs/internals/wine.md § "Making a prefix"
 @Suite struct PrefixSetupTests {
   @Test func everyLinkOutOfThePrefixIsRemovedAndAProfileFolderMadePlain() throws {
     let root = try TemporaryFolder()

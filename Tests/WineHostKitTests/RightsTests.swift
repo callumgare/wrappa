@@ -8,7 +8,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
 /// What a driver in another process can make the host hold or let go of: its rights are
 /// checked here, in the host's own rights space.
-/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service"
+/// @see docs/internals/wine.md § "The service's messages"
 @MainActor @Suite struct RightsTests {
   let service: WineHostService
   let host = RecordingHost()

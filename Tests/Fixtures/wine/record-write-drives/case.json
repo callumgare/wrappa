@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine/prefix.md § \"Packing\"",
+    "docs/internals/wine.md § \"Packing\"",
     "docs/modules/wine/drives-and-links.md § \"Drives\""
   ],
   "about": "The drives at a path of the Mac's, each with cdrom, and a label and serial only when given.",

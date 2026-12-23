@@ -73,7 +73,7 @@ extension WineLaunchSession {
   /// than its last split is split into the layers (``splitIfSaved()``), a failure logged.
   /// Cancel the task before closing the session.
   ///
-  /// docs/modules/wine/prefix.md § "At launch" - Wine's saves are watched
+  /// docs/internals/wine.md § "The session at launch" - Wine's saves are watched
   public func watchSaves(
     every interval: Duration = .seconds(2), log: @escaping @Sendable (String) -> Void = { _ in }
   ) -> Task<Void, Never> {

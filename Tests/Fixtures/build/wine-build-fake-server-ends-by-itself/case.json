@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine/drives-and-links.md § \"The module's own links\" - at build: the session closes once its server has ended"
+    "docs/internals/wine.md § \"The session at build\" - the session closes once its server has ended"
   ],
   "about": "A started wineserver that ends by itself (the fake's .fake-server-lifetime) closes its session once it has: by the step after a WAIT for it, .wine-session is gone, as are C:\\windows\\temp's link and a Mac drive's.",
   "mac": {

@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "d8c7a50b81e8e0a4",
+    name: "wine", fileText: fileText, revision: "0d057f394d2ff9df",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -84,7 +84,7 @@ public enum Wine: CoreModule {
       END
     END
 
-    # docs/modules/wine/prefix.md § "The prefix": a block, as a code instruction can't register an
+    # docs/internals/wine.md § "Making a prefix": a block, as a code instruction can't register an
     # ON BUILD END; exactly one form, which PREFIX-FORM checks.
     REGISTER INSTRUCTION prefix
       PARAM create --option --kind=bool

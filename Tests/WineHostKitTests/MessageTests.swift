@@ -179,7 +179,7 @@ import WineHostProtocol
   /// The driver's answers to the host's questions are kept where a wait reads them, not
   /// handed to the main actor, which is waiting: the main queue doesn't run meanwhile, and
   /// the answer, sent only once the wait has begun, still reaches it.
-  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a drag onto a window
+  /// @see docs/internals/wine.md § "The service's messages" - a drag onto a window
   @Test func theDriversAnswersToResizesAndDragsAreKeptForTheWait() async throws {
     defer { service.stop() }
     let (driver, connection) = try await connected()
@@ -220,7 +220,7 @@ import WineHostProtocol
     #expect(connection.answer(to: 999, within: .milliseconds(20)) == nil)
   }
 
-  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - a late or unknown answer is dropped
+  /// @see docs/internals/wine.md § "The service's messages" - a late or unknown answer is dropped
   @Test func onlyAnswersStillWaitedOnAreKept() async throws {
     defer { service.stop() }
     let (_, connection) = try await connected()

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine/registry.md § \"Editing the registry\" - exactly, at build: with Wine alive, wine regedit /S on a .reg in C:\\windows\\temp, Version 5.00 in UTF-16, the edits in order"
+    "docs/internals/wine.md § \"The registry\" - beside a started server: with Wine alive, wine regedit /S on a .reg in C:\\windows\\temp, Version 5.00 in UTF-16, the edits in order"
   ],
   "about": "EDIT --registry beside a started wineserver writes each EDIT's change, its edits in order, as a Windows Registry Editor Version 5.00 file (UTF-16, so Café survives) in C:\\windows\\temp, runs wine regedit /S on it beside the server, in the EDITs' order, and removes it.",
   "mac": {

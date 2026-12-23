@@ -10,7 +10,7 @@ import WrappaValues
 // steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger ends or fails.
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 // - docs/wrapp/states-and-signals.md § "Arming a signal"
-// - docs/wrapp/instructions/on.md § "ON", § "TRIGGER"
+// - docs/wrapp/instructions/on.md § "ON", docs/wrapp/instructions/trigger.md § "TRIGGER"
 extension LaunchSession {
   /// How often the watchers are read: once a second
   /// (docs/wrapp/states-and-signals.md § "Signals").

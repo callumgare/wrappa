@@ -232,7 +232,7 @@ private struct IjiSession {
     #expect(try session.read().attached?.mountPoint == mount.path(percentEncoded: false))
   }
 
-  /// @see docs/modules/wine/running-programs.md § "Sharing a Wine server" - the image is detached once
+  /// @see docs/modules/wine/prefix.md § "At launch" - the image is detached once
   /// nothing else of Wine's needs it
   @Test func closingRefusesWhileWineRuns() async throws {
     let wine = try FakeWine()

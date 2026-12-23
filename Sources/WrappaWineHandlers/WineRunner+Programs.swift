@@ -12,7 +12,7 @@ struct LeftoverWait: Sendable {
 }
 
 // A Wine program run at build, as a `RUN` runs one and as `WINE::PREFIX --create` runs
-// `wineboot` (docs/modules/wine/running-programs.md § "Running programs").
+// `wineboot` (docs/internals/wine.md § "A Wine program's run").
 extension WineRunner {
   /// The leftover wait for a step: 5 minutes, or a test's (`WRAPPA_TEST_WINE_WAIT`, in
   /// seconds), cut short to what its `--timeout` left it.
@@ -22,7 +22,7 @@ extension WineRunner {
       limit: limit ?? defaultWait, deadline: timeLeft.map { Date().addingTimeInterval($0) })
   }
 
-  /// docs/modules/wine/running-programs.md § "Running programs": the desktop first unless a started server
+  /// docs/internals/wine.md § "A Wine program's run": the desktop first unless a started server
   /// is alive, the program (once more if it found no display), its leftovers waited for
   /// with a limit, then Wine shut down, or beside a server its new services handed over.
   /// Wine is shut down too when it fails, but never once it's cancelled: then it starts
@@ -43,7 +43,7 @@ extension WineRunner {
     var noDisplayTwice = false
     var shutDown = false
     var programStarted = Date()
-    // docs/modules/wine/drives-and-links.md § "The module's own links" - a RUN with no server alive is
+    // docs/internals/wine.md § "The session at build" - a RUN with no server alive is
     // a session of its own; `wineboot --init`, which makes the prefix, opens none.
     let session =
       server == nil ? macDrives.map { _ in BuildSession(installation: wine.installation) } : nil

@@ -28,7 +28,7 @@ STAGE game FROM wine::macfixes-11.23-build4
   END
 
   LAUNCH
-    RUN --graphics=direct-draw --mouse=grab-early \
+    RUN --graphics=direct-draw \
         --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" \
         --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
         wine 'C:\Program Files (x86)\Game\Game.exe'
@@ -51,19 +51,18 @@ keeps nothing.
   (`WrappaWine`) ([swift-api.md](../swift-api.md)).
 - **A thin adapter over a library**, `WineKit`
   ([The libraries](#the-libraries)). The module turns protocol requests
-  into its calls. A caller's own launcher (`APP --executable`, Second
-  Chance's) links the same library, so Wine behaves the same when an app
-  is built and when it's opened, whoever opens it
+  into its calls. A caller's own launcher (`APP --executable`) links the
+  same library, so Wine behaves the same when an app is built and when it's
+  opened, whoever opens it
   ([A caller's own launcher](#a-callers-own-launcher)).
-- **The library records its format beside the prefix's image**, in
-  `SharedSupport/wine-prefix.json` ([Packing](wine/prefix.md#packing)), and checks it
-  when it opens a prefix, failing clearly on a mismatch rather than
-  damaging a person's prefix.
+- **A prefix records its format.** Opening one whose format the library
+  can't read fails clearly, rather than damaging a person's prefix
+  ([Packing](wine/prefix.md#packing)).
 - **It uses the [rosetta module](rosetta.md)**, as Wine is x86_64.
 - **Its stores' keys start `cafe.cals.wrappa.wine.`**, wrappa's bundle id,
   so they're never the same as an app's own ([Its stores](#its-stores)).
-- **Wine comes from `wine-mac-builds`**: our builds of WineHQ's releases
-  with CrossOver's, Sikarugir's and our own Mac fixes, each pinned and
+- **Wine comes from `wine-mac-builds`**: builds of WineHQ's releases with
+  CrossOver's, Sikarugir's and the project's own Mac fixes, each pinned and
   never changed once published. Their patches are in `wine-mac-binaries`.
   One flavour carries every patch good for anyone running a program
   through wrappa. A patch for one program (to Wine's own DLLs, say) is
@@ -76,33 +75,24 @@ knows nothing of `.wap` files or the protocol, depend on none of wrappa's
 targets, and are products of the package named without "wrappa"
 ([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
 
-- **`WineKit` manages Wine in general**: prefixes, running programs and
-  shutting Wine down, the registry, drives, the disk image and its record,
-  links and registry layers, and acting on a version's
+- **`WineKit` manages Wine in general**, with no AppKit: prefixes and their
+  disk image, running programs and shutting Wine down, the registry, drives
+  and links, and acting on a version's
   [features](../glossary.md#wine-feature)
-  ([Versions and their features](#versions-and-their-features)). It has no
-  AppKit. It also offers what a caller's own launcher needs and the module
-  doesn't use:
-  - a program's output, streamed as it runs;
-  - Windows processes, found by their exe's name;
-  - the caller's environment variables and in-process plugins for a
-    program;
-  - shutting Wine down with leftovers the caller names
-    ([Sharing a Wine server](wine/running-programs.md#sharing-a-wine-server));
-  - drives at launch ([Drives](wine/drives-and-links.md#drives));
-  - finding a shadow ([Shadows](wine/prefix.md#shadows));
-  - keeping programs other than the main one as accessories, with no Dock
-    icon (with `activation-policy`);
-  - migrating a prefix of an older format.
+  ([Versions and their features](#versions-and-their-features)).
 - **`WineHostKit` manages Wine's windows**: it depends on `WineKit`, and
   adds Wine's [host mode](../glossary.md#host-mode), which shows a
   program's windows as the app's own
   ([A program's windows in the app's own](wine/running-programs.md#a-programs-windows-in-the-apps-own)).
   It needs AppKit, so the module never links it.
 
-A caller's own launcher can link both. wrappa's own launcher links
-`WineKit`, and would link `WineHostKit` too once its launch shows Wine's
-windows.
+A caller's own launcher can link both. What `WineKit` offers one that the
+module doesn't use is in
+[*A caller's own launcher*](../../Sources/WineKit/WineKit.docc/OwnLauncher.md).
+
+> **Not yet supported:** wrappa's own launch showing Wine's windows as the
+> app's own. wrappa's launcher links `WineKit`, and would link `WineHostKit`
+> too to do it.
 
 ## Wine in the app
 
@@ -110,54 +100,34 @@ windows.
 WINE::INSTALL [--version=<version>]
 ```
 
-- **Adds the version's build** of Wine, by its URL and checksum in the
-  module's table of versions, with `ADD --checksum=… --unpack`, into
-  `SharedSupport/wine`, then prepares what's left for the Mac that builds,
-  if anything. What can be done once (the run paths, the fixes for
-  Armadillo under Rosetta) is done in `wine-mac-builds` instead.
-  `--version` is a build's id (`macfixes-11.23-build4`)
-  ([Versions and their features](#versions-and-their-features)). Exactly:
-  - **without `--version`**, it lays in the newest build the table
-    doesn't mark a preview (the first such in the table, which lists the
-    newest first). The plan shows which, in the `ADD`'s URL and the
-    version the module records. A version the table doesn't have fails
-    the plan, naming the versions it has;
-  - **the archive holds one folder**, `wine-<id>-macos-x86_64/`, with
-    `bin/`, `lib/` and `share/` (GStreamer's framework is in `lib/`, found
-    through Wine's run paths, so nothing goes in `Frameworks`). It's
-    unpacked into `SharedSupport/.wine-unpacked/`, and the module's step
-    after it moves that one folder to `SharedSupport/wine`, removing
-    `.wine-unpacked`;
-  - **its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, then the
-    module's step that lays the folder in. The `APP` giving the
-    entitlements comes between them, as an `APP` does, as the app's
-    entitlements rather than a step of the plan. The version and its
-    features are recorded in the module's own states as it's planned.
-- **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
+Puts Wine in the app, at `SharedSupport/wine`, and has the build and the app
+ask for Rosetta.
+
+- **It adds the version's build** by its URL and checksum in the module's
+  table. `--version` is a build's id (`macfixes-11.23-build4`)
+  ([Versions and their features](#versions-and-their-features)). A version
+  the table doesn't have fails the plan, naming the versions it has.
+- **Without `--version`**, it adds the newest build the table doesn't mark a
+  preview. The plan shows which, in the download's URL.
+- **It requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
-- **Gives the app Wine's [entitlements](../wrapp/instructions/app.md)**:
-  `com.apple.security.cs.allow-unsigned-executable-memory`,
-  `allow-dyld-environment-variables` for its library paths, and what else
-  the hardened runtime refuses Wine. Exactly, with
-  one `APP --entitlement` each:
-  `com.apple.security.cs.allow-unsigned-executable-memory`,
-  `com.apple.security.cs.allow-dyld-environment-variables` and
-  `com.apple.security.cs.disable-library-validation` (Wine loads its own
-  ad hoc signed libraries, which an app signed with an identity would
-  otherwise refuse). `wine-mac-builds`' archives are signed ad hoc with
-  none of them today, so an ad hoc build signs Wine's files again rather
-  than leaving them shared ([cli.md § "Signing"](../cli.md#signing)), until
-  its builds are signed with exactly this set.
 - **The module has a stage for each version** to build `FROM`, named by
   its build id (`FROM wine::macfixes-11.23-build4`), so every `.wap` file's
   install is the same steps from the same start, and shares the layer.
-- **Wine is in every app**, so the app is self-contained. Apps share Wine's
-  blocks on disk through APFS clones (layers off layers, and the app off
-  the last layer). Signing rewrites what it signs, and Wine's files,
-  signed ad hoc without the app's entitlements, are signed again with
-  them, so for now an ad hoc build re-signs Wine's files, and they aren't
-  shared between apps ([cli.md § "Signing"](../cli.md#signing)), until
-  `wine-mac-builds` signs them with exactly the set above.
+- **Wine is in every app**, so the app is self-contained.
+
+It gives the app the [entitlements](../wrapp/instructions/app.md) the hardened
+runtime would otherwise refuse Wine:
+
+| Entitlement | Lets Wine |
+| --- | --- |
+| `com.apple.security.cs.allow-unsigned-executable-memory` | Run the Windows code it loads |
+| `com.apple.security.cs.allow-dyld-environment-variables` | Be given library paths in its environment |
+| `com.apple.security.cs.disable-library-validation` | Load a library the app's signer didn't sign |
+
+An ad hoc build signs Wine's programs again, with those entitlements. It leaves
+Wine's libraries as they are, so apps go on sharing their blocks on disk. A
+`--sign` build signs them all again ([cli.md § "Signing"](../cli.md#signing)).
 
 ### Versions and their features
 
@@ -179,13 +149,8 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
 | `macfixes-11.23-build1` | | WineHQ's 11.23 with the Mac fixes, host mode among them |
 | `macfixes-11.22-build1` | | The same from WineHQ's 11.22 |
 
-- **Only exact builds have stages, for now.** There's no stage for a major
-  version that picks its newest build. It may come later.
 - **A version may be marked a preview**: the build is still being tried.
-  `WINE::INSTALL` with no `--version` never picks one, and nor would a stage for a major version, once one comes.
-- **The table is the module's `versions.json`**, each version's id, URL,
-  SHA-256, size, whether it's a preview and its features, the pins copied
-  from `wine-mac-builds`' published releases.
+  `WINE::INSTALL` with no `--version` never picks one.
 - **A version lists its features** (`has`), by name, so nothing guesses
   what a Wine has from its version number. Every version has every
   feature below but these: `macfixes-11.22-build1` lacks `host-event-time`
@@ -217,6 +182,9 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
   version**, naming the new build exactly: `WINE::PREFIX --unpack` takes
   a prefix whose record names the same major version as the Wine laid in,
   and fails otherwise. Crossing major versions builds the app afresh.
+
+> **Not yet supported:** a stage for a major version that picks its newest
+> build. Each stage names an exact build.
 
 ## Its stores
 
@@ -254,23 +222,9 @@ whatever the importer calls the module, and never the same as an app's own
   is keyed to that app
   ([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
   `gstreamer-build` is shared by key, so it doesn't key a step to an app.
-  It's a cache store rather than a session one, as a step that writes
-  a session store is never restored, nor is anything after it in its stage
-  ([building/layers.md](../building/layers.md)): with it, every Wine step
-  at build would run on every build.
-- **GStreamer's registry** is its cache of what its plugins offer, rebuilt
-  by loading every plugin when it doesn't match (about a minute under
-  Rosetta). It's reused only for a plugin at the same path, with the same
-  modification time and size, so the shared default,
-  `~/.cache/gstreamer-1.0/`, never matches an app's copy of Wine at its own
-  path. The runner points `GST_REGISTRY` into `gstreamer` at launch, where
-  an app's Wine stays put, and warms it alongside the rest; and into
-  `gstreamer-build` at build. Each build's tree puts Wine at a path of its
-  own, so the registry a build finds there doesn't match, and a build that
-  loads GStreamer rebuilds it once, whichever build wrote it last. At build
-  it's declared with `"rebuild-on-contents-change": false`, as it only
-  saves a rescan and changes nothing a step writes, so a step restored
-  from a layer doesn't run again because another build rewrote it.
+- **GStreamer's registry** is its cache of what its plugins offer. With no
+  registry that matches, GStreamer loads every plugin again, about a minute
+  under Rosetta, so each launch keeps the app's own.
 
 ## A caller's own launcher
 

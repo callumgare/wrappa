@@ -22,7 +22,7 @@ import Foundation
 /// try await session.close(leftovers: ["gameoverlayui.exe"], log: log)
 /// ```
 ///
-/// docs/modules/wine/prefix.md § "At launch", § "A caller's own launcher"
+/// docs/modules/wine/prefix.md § "At launch", docs/modules/wine.md § "A caller's own launcher"
 public struct WineLaunchSession: Sendable {
   /// The app's `Contents/`.
   public var contents: URL
@@ -104,9 +104,9 @@ public struct WineLaunchSession: Sendable {
   public func open(server: WineServer, log: @Sendable (String) -> Void) async throws {
     let manager = FileManager.default
     try manager.createDirectory(at: state.folder, withIntermediateDirectories: true)
-    // Steps 2 and 4: what a killed session left, recovered on its own image.
+    // Steps 2 and 3: what a killed session left, recovered on its own image.
     try await recoverKilled(server: server, log: log)
-    // Step 3: attached with its shadow, at the fixed mount point.
+    // Step 4: attached with its shadow, at the fixed mount point.
     if !manager.fileExists(atPath: shadow.path(percentEncoded: false)) {
       log("the prefix's shadow for this image starts fresh: \(shadow.lastPathComponent)")
     }

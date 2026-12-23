@@ -165,7 +165,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrapp/instructions/while.md § "WHILE", § "REPEAT" - `WHILE` checks its condition
+  /// docs/wrapp/instructions/while.md § "WHILE", docs/wrapp/instructions/repeat.md § "REPEAT" - `WHILE` checks its condition
   /// before each pass, `REPEAT` its `UNTIL` after, so its body runs at least once; a
   /// `BREAK` leaves the loop.
   private func runLoop(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
@@ -211,7 +211,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrapp/instructions/const.md § "CONST", § "STATE", § "SET" - its value worked out
+  /// docs/wrapp/instructions/const.md § "CONST", docs/wrapp/instructions/state.md § "STATE", docs/wrapp/instructions/set.md § "SET" - its value worked out
   /// when reached, of its kind, or the step fails naming the value.
   private func declare(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName else { throw failure(node, "it names nothing") }

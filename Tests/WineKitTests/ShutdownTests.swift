@@ -5,7 +5,7 @@ import WrappaTestSupport
 
 @testable import WineKit
 
-/// @see docs/modules/wine/running-programs.md § "Sharing a Wine server"
+/// @see docs/internals/wine.md § "Shutting Wine down"
 @Suite struct ShutdownTests {
   @Test func findsWineProgramsInThePrefixByTheirWindowsName() throws {
     let wine = try FakeWine()

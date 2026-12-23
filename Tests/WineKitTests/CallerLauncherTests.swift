@@ -63,7 +63,7 @@ import WrappaTestSupport
     #expect(!String(decoding: record.data, as: UTF8.self).contains("migrated"))
   }
 
-  /// @see docs/modules/wine.md § "The libraries" - migrating a prefix of an older format
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - migrating a prefix of an older format
   @Test func aPrefixOfAnOlderFormatIsMigratedOnceInItsShadow() async throws {
     let app = try LaunchedApp()
     let file = app.contents.appending(path: "SharedSupport/\(PrefixRecord.fileName)")
@@ -86,7 +86,7 @@ import WrappaTestSupport
 
   /// Two steps, the second failing: the marker says the first was done, so the next try
   /// goes on from the second, never running the first again.
-  /// @see docs/modules/wine/prefix.md § "Packing" - the marker is written after each step
+  /// @see docs/internals/wine.md § "Migrating a prefix" - the marker is written after each step
   @Test func aMigrationThatFailsPartwayGoesOnFromTheStepAfterTheLastDone() throws {
     let folder = try TemporaryFolder()
     let prefix = folder.url

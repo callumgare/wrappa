@@ -116,7 +116,7 @@ extension WineWindowHost {
   /// `NSCursor` answers as a class method taking nothing and returning an object, and kept
   /// only when that's an `NSCursor`.
   ///
-  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The pointer" - a system cursor the driver names
+  /// docs/internals/wine.md § "The windows" - a system cursor the driver names
   static func systemCursor(named name: String) -> NSCursor {
     let identifier = name.unicodeScalars.allSatisfy {
       $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_")

@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 // The code instructions WINE::PREFIX's block, in the module's `.wap` file, uses: one that
 // checks which form was given, then one for each form.
-// docs/modules/wine/prefix.md § "The prefix" - a block, its work done by code instructions
+// docs/internals/wine.md § "Making a prefix" - a block, its work done by code instructions
 
 /// The four forms' options, each a bool.
 private enum Forms {
@@ -98,7 +98,7 @@ struct PrefixCreate: WrappaInstruction {
       }
       // Run as the runner runs any Wine program: no display retried, its leftovers waited
       // for, Wine shut down after, and when it fails
-      // (docs/modules/wine/prefix.md § "The prefix" - wineboot).
+      // (docs/internals/wine.md § "Making a prefix" - wineboot).
       try await WineRunner.runProgram(
         WineCommand(program: wine.installation.wineProgram, arguments: ["wineboot", "--init"]),
         wine, step, server: nil, wait: WineRunner.leftoverWait(step, timeLeft: nil),

@@ -22,7 +22,7 @@ import WrappaTestSupport
     #expect(WineRunner.inForeground(["-vf"]) == ["-vf"])
   }
 
-  /// @see docs/modules/wine/running-programs.md § "Running programs" - with msync, Mach names starting wine-
+  /// @see docs/internals/wine.md § "The sandbox's rules" - with msync, Mach names starting wine-
   @Test func msyncsMachNamesAreAllowedOnlyForAVersionWithIt() {
     let rule = #"(global-name-prefix "wine-")"#
     #expect(WineAtBuild.rules(for: [.msync]).contains(rule))

@@ -280,6 +280,9 @@ fixed as it starts
   ([Network access](#network-access));
 - **reach a started process** alive beside it only as the process's command
   runner allows (Wine's server socket);
+- **reach Wine's server and the window server**, for a program the
+  [wine module](modules/wine/running-programs.md#running-programs) runs, which
+  may show a window;
 - and do **nothing else**: not read the person's files, nor write outside the
   app.
 
@@ -397,12 +400,12 @@ holds them to it:
   `hdiutil`, which can't run in a step's sandbox, and signalling its own
   Wine processes to shut Wine down. One more is writing in a launch's
   log what it waits for.
-  What a capability allows is listed with the module that uses it
-  ([modules/wine.md](modules/wine.md)), and none is recorded in the plan.
+  None is recorded in the plan.
   Wine's server's rules are a folder, a socket and Mach names of its own;
   the window server's, which every Wine program at build gets as it may
   show a window, are every `mach-lookup`, and `iokit-open` and
-  `ipc-posix-shm` of the names a window needs ([modules/wine/running-programs.md § "Wine and the window server"](modules/wine/running-programs.md#wine-and-the-window-server)).
+  `ipc-posix-shm` of the names a window needs
+  ([internals/wine.md § "The sandbox's rules"](internals/wine.md#the-sandboxs-rules)).
 - **They can't be ended as a process can**: their work stops when it's
   cancelled, as wrappa's own code does.
 

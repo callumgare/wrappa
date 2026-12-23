@@ -3,7 +3,7 @@ import Foundation
 
 /// The prefix's record beside its image, `SharedSupport/wine-prefix.json`: the library's
 /// format, Wine's version and features, the image's hash, and the drives at a path of the
-/// Mac's (docs/modules/wine/prefix.md § "Packing").
+/// Mac's (docs/internals/wine.md § "Packing").
 public struct PrefixRecord: Codable, Sendable, Equatable {
   /// The format this library writes and reads.
   public static let currentFormat = 1

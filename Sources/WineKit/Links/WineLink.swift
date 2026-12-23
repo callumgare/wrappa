@@ -227,7 +227,7 @@ public struct WineLink: Codable, Sendable, Equatable {
     }
   }
 
-  /// The session's own links, unless turned off: `C:\windows\temp` and the user's `Temp`
+  /// The session's own links: `C:\windows\temp` and the user's `Temp`
   /// to the folders `windows` and `user` in `folder` (the `temp` store at launch, a
   /// temporary folder of the session's own at build), never seeded.
   ///

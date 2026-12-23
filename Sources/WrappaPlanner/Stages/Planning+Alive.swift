@@ -28,7 +28,7 @@ struct AliveState {
 extension Planning {
   /// A step's place among what's alive: what's alive beside it as it starts; a `START`
   /// adds its process, a `STOP` or `WAIT` ends one, which must be alive
-  /// (docs/wrapp/instructions/stop.md § "STOP", § "WAIT", § "START" - a process is started
+  /// (docs/wrapp/instructions/stop.md § "STOP", docs/wrapp/instructions/wait.md § "WAIT", docs/wrapp/instructions/start.md § "START" - a process is started
   /// once).
   mutating func track(_ step: inout PlannedStatement, asName written: String?) {
     step.alive = processes.alive
@@ -62,7 +62,7 @@ extension Planning {
             message: "\(step.keyword) \(name): no process named \(name) is alive here: \(ended)",
             location: step.at))
       }
-    // docs/wrapp/instructions/mount.md § "MOUNT", § "UNMOUNT" - a mount is in place until
+    // docs/wrapp/instructions/mount.md § "MOUNT", docs/wrapp/instructions/unmount.md § "UNMOUNT" - a mount is in place until
     // its UNMOUNT, which must find it in place.
     case "MOUNT":
       step.asName = asName

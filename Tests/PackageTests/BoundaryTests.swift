@@ -145,7 +145,7 @@ import WrappaTestSupport
 
   /// The kits import none of wrappa's modules and no AppKit, and `WineKit` knows nothing
   /// of where wrappa keeps a store: the caller gives each store's folder, its lock held.
-  /// @see docs/modules/wine/prefix.md § "At launch" - The library is given the store's folder with its lock held, and takes no lock of its own
+  /// @see docs/internals/wine.md § "The session at launch" - The library is given the store's folder with its lock held, and takes no lock of its own
   @Test(arguments: ["WineKit", "RosettaKit", "DiskImages"])
   func aKitImportsNothingOfWrappasAndNoAppKit(_ target: String) async throws {
     let package = try await DescribedPackage.root.value

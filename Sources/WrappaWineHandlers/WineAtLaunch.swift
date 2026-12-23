@@ -165,7 +165,7 @@ actor WineLaunchSessions {
     }
   }
 
-  /// docs/modules/wine/prefix.md § "At launch" - Wine's saves are watched every two seconds.
+  /// docs/internals/wine.md § "The session at launch" - Wine's saves are watched every two seconds.
   private static func watch(_ session: WineLaunchSession, _ step: any StepContext) -> Task<
     Void, Never
   > {

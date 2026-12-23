@@ -113,7 +113,7 @@ final class LaunchedApp: @unchecked Sendable {
 
 /// A killed session's leftovers are recovered against its own image and shadow, never
 /// the image attached for the next launch.
-/// @see docs/modules/wine/prefix.md § "At launch"
+/// @see docs/internals/wine.md § "Recovering a killed session"
 @Suite struct LaunchSessionRecoveryTests {
   @Test func aKilledSessionsLayerIsSplitOnItsOwnImageAfterARebuild() async throws {
     let app = try LaunchedApp()
@@ -174,7 +174,7 @@ final class LaunchedApp: @unchecked Sendable {
     try await next.close(server: app.server(next), log: app.log)
   }
 
-  /// @see docs/modules/wine/prefix.md § "At launch" - a link or drive whose recovery keeps failing is dropped
+  /// @see docs/internals/wine.md § "Recovering a killed session" - a link or drive whose recovery keeps failing is dropped
   @Test func aLinkWhoseRecoveryKeepsFailingIsDroppedLeavingItsFiles() async throws {
     let app = try LaunchedApp()
     let killed = try await app.open()

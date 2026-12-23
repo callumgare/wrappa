@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine/running-programs.md § \"Running programs\"",
-    "docs/modules/wine.md § \"Its stores\" - at build, gstreamer-build alone, declared with rebuild-on-contents-change false",
+    "docs/internals/wine.md § \"GStreamer's registry\" - at build, gstreamer-build alone, declared with rebuild-on-contents-change false",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\""
   ],
   "about": "A RUN of a Windows program is the wine module's runner's own: one execute step, needing the gstreamer-build store (rebuild-on-contents-change false), named by the program.",

@@ -64,7 +64,7 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
     #expect(FileManager.default.fileExists(atPath: shadow.path))
   }
 
-  /// @see docs/modules/wine/prefix.md § "Tools" - one attachment at a time, each detached by its own mount point
+  /// @see docs/internals/wine.md § "The tools" - one attachment at a time, each detached by its own mount point
   @Test func anAuditAttachesOneAtATimeAndDetachesByMountPoint() throws {
     let app = try ToolsApp()
     _ = try app.makeShadow { shadow in

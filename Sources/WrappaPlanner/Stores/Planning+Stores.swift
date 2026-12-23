@@ -79,7 +79,7 @@ struct StorePlanning {
 
 // `STORE`, `LOCK` and `RETURN STORE` along the run order, and the stores steps reach.
 // - docs/wrapp/stores.md § "What a build may reach"
-// - docs/wrapp/instructions/store.md § "STORE", § "LOCK"
+// - docs/wrapp/instructions/store.md § "STORE", docs/wrapp/instructions/lock.md § "LOCK"
 extension Planning {
   /// `STORE <name> …`: declared for what's below it.
   mutating func planStore(_ node: BoundStatement) {

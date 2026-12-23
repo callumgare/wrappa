@@ -10,7 +10,7 @@ import WrappaTestSupport
 /// stand-in curl hands over, the checksum it's given, CPU-IDLE's duration and Wine
 /// folder, and the registry editor's file for regedit.
 @Suite struct WineExtrasHandlersTests {
-  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
+  /// @see docs/internals/wine.md § "Winetricks' stand-ins" - the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadFromItsLineInTheScript() throws {
     let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -34,7 +34,7 @@ import WrappaTestSupport
 
   /// A URL that's the start of a longer one on another line isn't given that line's
   /// checksum: the URL is matched as a whole word.
-  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
+  /// @see docs/internals/wine.md § "Winetricks' stand-ins" - the SHA-256 winetricks gives the same URL on its line in the script
   @Test func aDownloadsChecksumIsReadOnlyForTheWholeURL() throws {
     let folder = testTemporaryDirectory.appending(
       path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -50,7 +50,7 @@ import WrappaTestSupport
   /// The stand-in curl takes curl's options as winetricks passes them: its URL the one
   /// argument that isn't an option's value, `-o` made absolute from where it runs, and
   /// the handler's answer its exit status.
-  /// @see docs/modules/wine/prefix.md § "Winetricks" - exactly: the stand-in curl takes curl's own options as winetricks passes them
+  /// @see docs/internals/wine.md § "Winetricks' stand-ins" - the stand-in curl takes curl's own options as winetricks passes them
   @Test(arguments: [(0, Int32(0)), (22, Int32(22))])
   func theStandInCurlHandsOverItsURLAndFile(answer: Int, exits: Int32) async throws {
     let folder = testTemporaryDirectory.appending(
@@ -128,7 +128,7 @@ import WrappaTestSupport
     #expect(WineProcesses.used(from: [1: 5], to: [:]) == 0)
   }
 
-  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
+  /// @see docs/internals/wine.md § "The registry" - the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
   @Test func theFileForRegeditHoldsTheEditsInOrder() throws {
     let file = RegistryEditor.regeditFile([
       try RegistryEdit.set(#"HKCU\Software\Fixture\Name=value"#),
@@ -144,7 +144,7 @@ import WrappaTestSupport
 
   /// Wine's regedit reads `REGEDIT4` in the ANSI code page, so the file is Version 5.00,
   /// UTF-16 little-endian with its byte-order mark, and text that isn't ASCII survives.
-  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
+  /// @see docs/internals/wine.md § "The registry" - the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
   @Test func theFileForRegeditIsUTF16WithItsByteOrderMark() throws {
     let data = RegistryEditor.regeditFile([
       try RegistryEdit.set(#"HKCU\Software\Fixture\Name=Café 東京"#)
@@ -166,7 +166,7 @@ import WrappaTestSupport
     #expect(!RegistryEditor.isThePrefix("SharedSupport/other-prefix"))
   }
 
-  /// @see docs/modules/wine/registry.md § "Editing the registry" - exactly, at build: <hash> the first 16 hex digits of the SHA-256 of its options as written
+  /// @see docs/internals/wine.md § "The registry" - <hash> the first 16 hex digits of the SHA-256 of its options as written
   @Test func regeditsFileIsNamedByItsOptions() {
     let one = RegistryEditor.hash([.init(option: "registry", value: "HKCU\\A\\b=1")])
     #expect(one.count == 16 && one.allSatisfy(\.isHexDigit))

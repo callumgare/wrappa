@@ -3,8 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 /// The versions the module offers: its `versions.json`, newest first
-/// (docs/modules/wine.md § "Versions and their features" - the table is the module's
-/// versions.json).
+/// (docs/internals/wine.md § "Laying Wine in").
 enum WineVersions {
   /// The table compiled in, from `Modules/wine/data/versions.json`.
   static let builtIn: [WineVersion] = {

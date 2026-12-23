@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine/prefix.md § \"At launch\" - it's opened by the first of the module's steps that needs the prefix",
-    "docs/modules/wine/prefix.md § \"At launch\" - step 5's links",
+    "docs/internals/wine.md § \"The session at launch\" - step 5's links",
     "docs/modules/wine/prefix.md § \"At launch\" - it's closed once nothing of the module's needs it",
     "docs/modules/wine/running-programs.md § \"Running programs\" - it starts the desktop first",
     "docs/modules/wine/running-programs.md § \"Running programs\" - it gives every Wine process Wine's whole environment"

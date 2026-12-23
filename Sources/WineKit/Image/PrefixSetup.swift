@@ -5,7 +5,7 @@ import Foundation
 /// defaults, every letter but C: blocked, every link out of it removed, and the `app` link
 /// beside it.
 ///
-/// docs/modules/wine/prefix.md § "The prefix"
+/// docs/internals/wine.md § "Making a prefix"
 public enum PrefixSetup {
   /// The values written into the registry, each a key's full path, a value's name and
   /// its data.

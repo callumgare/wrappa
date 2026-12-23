@@ -36,7 +36,7 @@ extension Planning {
   /// `rebuild-on-contents-change=false` says a store's changes don't change what the step
   /// writes, so it's only on an `ADD` of a `store://` path or a mount whose source is a
   /// store.
-  /// docs/wrapp/instructions/add.md § "ADD", § "RUN"
+  /// docs/wrapp/instructions/add.md § "ADD", docs/wrapp/instructions/run.md § "RUN"
   /// docs/cli.md § "What it checks"
   mutating func checkRebuildFlags(
     _ keyword: String, _ use: InstructionUse, at location: SourceLocation

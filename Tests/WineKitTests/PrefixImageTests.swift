@@ -157,7 +157,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
   }
 }
 
-/// @see docs/modules/wine/prefix.md § "At launch"
+/// @see docs/internals/wine.md § "The session at launch"
 @Suite struct LaunchPlaceTests {
   @Test func attachesAtAFixedPathForTheApp() throws {
     let caches = try TemporaryFolder()

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Wine in the app\" - its steps, in order: the ADD, ROSETTA::REQUIRE, the APP, then the module's step",
-    "docs/modules/wine.md § \"Versions and their features\" - the table is the module's versions.json"
+    "docs/internals/wine.md § \"Laying Wine in\" - its steps, in order: the ADD, ROSETTA::REQUIRE, the APP, then the module's step",
+    "docs/internals/wine.md § \"Laying Wine in\" - the table is the module's versions.json"
   ],
   "about": "A stage built FROM a version's stage: the module's stage installs it, its ADD pinned by the table's URL and checksum into SharedSupport/.wine-unpacked/, ROSETTA::REQUIRE straight after, then the APP of Wine's entitlements, then the module's step laying Wine in.",
   "mac": {"arch": "arm64", "macos": "15.4"},

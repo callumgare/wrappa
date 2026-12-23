@@ -16,56 +16,65 @@ EDIT --registry-remove="HKCU\Software\Notepad++\Cache\"
 EDIT --registry-import=assets/settings.reg
 ```
 
-- **`--registry=<key>\<name>=<data>`** is split at the last `\` before the
-  first `=`: the key, then the value's name (`@` for the key's default),
-  then its data, plain text for a string, and `.reg`'s prefixes (`dword:`,
+| Option | Does |
+| --- | --- |
+| `--registry=<key>\<name>=<data>` | Sets a value. It's split at the last `\` before the first `=`: the key, then the value's name (`@` for the key's default), then its data |
+| `--registry-remove=<key>\<name>` | Removes a value, or with `<key>\` the whole key |
+| `--registry-import=<file.reg>` | Imports a file |
+
+- **Data is plain text** for a string, and takes `.reg`'s prefixes (`dword:`,
   `hex:`) for the rest.
-- **`--registry-remove=<key>\<name>`** removes a value, and `<key>\` the
-  whole key. **`--registry-import=<file.reg>`** imports a file.
-- **Exactly**:
-  - a key starts with its root, `HKCU` or `HKEY_CURRENT_USER` (in
-    `user.reg`), `HKLM` or `HKEY_LOCAL_MACHINE` (in `system.reg`),
-    `HKU\.Default` or `HKEY_USERS\.Default` (in `userdef.reg`), or `HKCR`
-    or `HKEY_CLASSES_ROOT` (`HKLM\Software\Classes`); any other root
-    fails the plan, naming it. Keys and value names match without case;
-  - `dword:` takes up to eight hex digits, and `hex:` and `hex(<type>):`
-    bytes in hex separated by commas, as `.reg` writes them. Data in
-    `"…"` is a string, the quotes removed, for a string that starts like
-    a prefix (`"dword:1"`); anything else is a string as written;
-  - a file imported is `REGEDIT4` or `Windows Registry Editor Version 5.00`
-    (UTF-8, or UTF-16 with its byte-order mark), deletions (`[-key]`,
-    `"name"=-`) included;
-  - removing a value or key that isn't there changes nothing;
-  - only what's edited changes: every other key and value, and Wine's own
-    lines in the file (its header, a key's time and `#` lines), are written
-    back as they were read, though not always byte for byte.
-- **With nothing of Wine's alive**, it writes `user.reg` (`HKCU`) and
-  `system.reg` (`HKLM`) itself, with no Wine, Rosetta or server. **With a
-  Wine process alive**, it runs `wine regedit /S` with a `.reg` file of the
+- **With nothing of Wine's alive**, it writes the prefix's files itself, with
+  no Wine, Rosetta or server.
+- **With a started `wineserver` alive**, it runs `wine regedit /S` with the
   change, so the running server takes it, and writes it when stopped. The
-  plan shows which. Only the server's prefix is edited through regedit: a
-  target that's another prefix's folder is written directly, alive or not,
-  as the server doesn't hold it.
-- **Exactly, at build**: its default target is
-  the prefix's folder, `${wine::const.prefix}`
-  (`SharedSupport/wine-prefix`); a target named is another prefix's folder
-  in the app. It needs `WINE::INSTALL` before it (`wine-not-installed`) and
-  the prefix `created` (`prefix-not-created`), as it edits the prefix's
-  files. "Alive" is a Wine process in the step's `alive`: a started
-  `wineserver`. With none, or with a target other than the prefix, the
-  `EDIT` is one execute step, "edit the registry", which writes the files
-  with no Wine. With one, and the prefix its target, it's a call,
-  `RUN wine regedit /S 'C:\windows\temp\wrappa-registry-<hash>.reg'`.
-  The step's work first writes the file there and removes it after, so
-  the plan shows the `RUN`. The file has the header `Windows Registry
-  Editor Version 5.00` and is in UTF-16 with its byte-order mark, as
-  Wine's regedit reads a `REGEDIT4` file in the Windows ANSI code page and
-  would garble text that isn't ASCII. It holds the edits in order.
-  `<hash>` is the first 16 hex digits of the SHA-256 of the `EDIT`'s
-  options as written. `--registry-import`'s file is read as the step's
-  own, a path of the Mac's checked as an `ADD`'s source.
-  An `EDIT` with the editor's options in a `LAUNCH` is the launch's, not
-  built yet.
+  plan shows which.
+- **It needs** `WINE::INSTALL` and the prefix `created` before it.
+
+> **Not yet supported:** the registry editor in a `LAUNCH` block. A
+> [registry layer](#registry-layers) keeps a key's values between launches.
+
+<details>
+<summary>Full rules: keys, data, imported files and targets</summary>
+
+- **A key starts with its root**, and any other root fails the plan, naming
+  it. Keys and value names match without case.
+
+  | Root | Its file |
+  | --- | --- |
+  | `HKCU`, `HKEY_CURRENT_USER` | `user.reg` |
+  | `HKLM`, `HKEY_LOCAL_MACHINE` | `system.reg` |
+  | `HKCR`, `HKEY_CLASSES_ROOT` | `system.reg`, as `HKLM\Software\Classes` |
+  | `HKU\.Default`, `HKEY_USERS\.Default` | `userdef.reg` |
+
+- **`dword:`** takes up to eight hex digits. **`hex:` and `hex(<type>):`** take
+  bytes in hex separated by commas, as `.reg` writes them.
+- **Data in `"…"` is a string**, the quotes removed, for a string that starts
+  like a prefix (`"dword:1"`). Anything else is a string as written.
+- **An imported file** is `REGEDIT4` or `Windows Registry Editor Version 5.00`
+  (UTF-8, or UTF-16 with its byte-order mark), deletions (`[-key]`,
+  `"name"=-`) included. A path of the Mac's is checked as an `ADD`'s source is.
+- **Removing** a value or key that isn't there changes nothing.
+- **Only what's edited changes.** Every other key and value, and Wine's own
+  lines in the file (its header, a key's time and `#` lines), are written
+  back as they were read, though not always byte for byte.
+- **The default target** is `${wine::const.prefix}`
+  (`SharedSupport/wine-prefix`). A target named is another prefix's folder in
+  the app. That one is written directly, whatever is alive, as the server
+  doesn't hold it.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| [`wine-not-installed`](../../check-ids.md#wine-not-installed) | An `EDIT` of the registry with no `WINE::INSTALL` before it |
+| [`prefix-not-created`](../../check-ids.md#prefix-not-created) | One while the prefix isn't `created` |
+| [`feature-missing`](../../check-ids.md#feature-missing) | One that sets a value the version of Wine doesn't act on (`ColorDepth` without `color-depth`) |
+
+</details>
 
 ## Registry layers
 
@@ -81,112 +90,102 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
     wine 'C:\Game.exe'
 ```
 
+```mermaid
+flowchart LR
+  layers["Layers' files, in stores"] -->|"composed, before Wine starts"| files["The prefix's three files"]
+  files <-->|"read and saved"| wine["Wine"]
+  files -->|"split: what a layer owns"| layers
+  files -->|"everything else"| shadow["The shadow (at build, the tree)"]
+```
+
 - **A layer is a `.reg` file and what it owns.** The file is regedit's
   format (`REGEDIT4`), which can express deletions (`[-key]`,
-  `"name"=-`). `owns` is a key, given once for each, or, in the object
-  form, a list of keys and `{key, value}`s, for a single value, whose name
-  may hold `:` or `,`. Matched without case. Each key's 32-bit view is
-  owned too, unless `include-32-bit=false`.
+  `"name"=-`).
+- **`owns` is a key**, given once for each, matched without case. In the object
+  form it's a list of keys and `{key, value}`s. A `{key, value}` owns a single
+  value, whose name may hold `:` or `,`. Each key's 32-bit view is owned too,
+  unless `include-32-bit=false`.
 - **Only what matters gets a layer**: a `.wap` file declares the registry it
   cares about (a game's settings, a sign-in) as layers, as it links the
   folders it cares about. Everything else stays where Wine writes it, in
-  the prefix's three files, in the shadow, and is dropped with it.
-- **The stack**, bottom to top: the prefix's three files as they are (the
-  image's, with what earlier launches left in the shadow), then each layer
-  in the order placed.
-- **Composing**, as a layer is placed, before Wine starts: what it owns is
-  cleared, then its keys are written into the three files. So a layer has
-  the final say on what it owns. What came from where is recorded.
-- **Splitting**, as it's removed after Wine has stopped, and after each of
-  Wine's saves (every 30 seconds), for a crash: each difference a layer
-  owns goes to the topmost layer that owns it, written under a lock and
-  compare-and-set, so two apps sharing a layer don't overwrite each other.
-  A difference no layer owns stays in the files. A save found unsplit at
-  the next launch is split first. One of Wine's three files that's
-  missing, when something was composed into it, refuses the split, naming
-  the file: it's never read as Wine having deleted everything in it, and
-  the layers keep what they had.
-- **Exactly**:
-  - **a key owned** owns its subkeys and every value in them; a
-    `{key, value}` owns that one value. A key under `<root>\Software\` has
-    its 32-bit view under `<root>\Software\Wow6432Node\` (the view of
-    `HKLM\Software\Notepad++` is `HKLM\Software\Wow6432Node\Notepad++`);
-    any other key has none;
-  - **composing writes only what the layer owns** from its file: a key or
-    value in the file the layer doesn't own is left out, and the plan's
-    or step's log says so. A deletion in the file deletes what it names;
-  - **what came from where** is the composed files' owned keys and values
-    as they were once every layer was written, kept with the session, so a
-    split compares Wine's files with them, not with the layers' files;
-  - **a split** writes each difference into the layer's file as `REGEDIT4`:
-    a value changed or added is written; a value or key Wine removed is
-    written as a deletion (`"name"=-`, `[-key]`), and a key or value the
-    layer already had is replaced. Then what came from where is updated to
-    Wine's files, so the next split takes only what's new;
-  - **the lock** is an `flock` on a file beside the layer's,
-    `<file>.lock` (`registry.reg.lock`), held from reading the layer's file
-    to writing it. **The compare-and-set** reads the file's SHA-256 with
-    it, and writes (a temporary file renamed over it) only if the hash is
-    unchanged just before, so a writer that doesn't take the lock isn't
-    overwritten. Otherwise the split is done again from a fresh read,
-    once, and fails the second time, naming the file;
-  - **per-session and per-Mac keys**
-    ([Per-session and per-Mac keys](#per-session-and-per-mac-keys)) are
-    never composed from or split into a layer that owns them only through
-    a key above them (one owning `HKCU\Software\Wine` doesn't take
-    `HKCU\Software\Wine\Fonts\Cache`); a layer that names one itself, or
-    a value in one, takes it.
+  the prefix's three files, in the [shadow](prefix.md#shadows), and is dropped
+  with it.
+- **The stack**, bottom to top, is the prefix's three files as they are, then
+  each layer in the order placed. The files are the image's, with what earlier
+  launches left in the shadow.
+- **Composing** happens as a layer is placed, before Wine starts. What the layer
+  owns is cleared, then its keys are written into the three files. So a layer
+  has the final say on what it owns.
+- **Splitting** happens as a layer is removed, after Wine has stopped, and in a
+  launch after each of Wine's saves (every 30 seconds), for a crash. Each
+  difference goes to the topmost layer that owns it. One no layer owns stays in
+  the files.
+- **Two apps can share a layer.** Each writes only what it changed, and the
+  later one wins where both changed the same value. A `<file>.lock` is kept
+  beside the layer's file for it. A split fails, naming the file, if something
+  that doesn't take the lock keeps changing it meanwhile.
 - **It's placed and removed only while nothing of Wine's is alive**, as
-  edits to the files while a server runs aren't seen, and are overwritten
-  at its next save. That's checked when planned at build, its removal
-  where it's removed (its `UNMOUNT`, or its stage's end), and failing the
-  step at launch. What's alive is stopped newest first, so a
-  server started after the layers has written its files before they're
-  split.
-- **Wine's own per-session keys** (fonts, displays, audio devices, mounted
-  devices, the host name, `Volatile Environment`) stay in the shadow, and
-  packing keeps them out of the image. They're listed exactly in
-  [Per-session and per-Mac keys](#per-session-and-per-mac-keys).
-- **`MachineGuid` is the module's own layer**, in its `prefix-data`
-  store, as a DRM check or a trial may key on it: the same for one person
-  across rebuilds, and different between people. On the first launch,
-  with none, the module makes a new GUID and writes it there before
-  composing: a new random GUID, lower-case with its dashes, written as
-  `REGEDIT4` owning that one value.
-- **At launch**: `source` is a `.reg` file in any
-  store, a kept one included, and the layers placed are the session's
-  record's, beneath which `identity.reg` is always the first. Placing one
-  splits the layers already placed, then composes them all with it;
-  removing one splits them all, then composes the rest again; the
-  session's close splits what's left. Placing or removing one while any of
-  Wine's processes runs fails the step.
-- **A build's edit under a key a launch's layer owns** is overridden at
-  every launch, as composing clears what the layer owns and writes the
-  layer's own: an `EDIT --registry` or `--registry-remove` of the prefix
-  that sets or removes a value the layer takes, or removes a key at, above
-  or beneath one it owns. That's kept as it is, but the plan, and so `lint`,
-  warns of it at the launch's mount, once, naming each such `EDIT` and
-  its line (`registry-edit-owned-at-launch`). An `EDIT --registry-import`'s keys
-  aren't known until its file is read, so it isn't checked. Exactly: the
-  module records each set or remove of the prefix's registry in its state
-  `registry-edits` as it's planned, and a launch's `wine::registry` mount,
-  planned with the module's states, warns of each it owns, its view
-  included unless `include-32-bit=false`.
-- **At build**, a step can have layers too, for a sign-in that serves
-  every app and belongs in no layer or app (in a cache store, as a build
-  never reaches a kept one). Without a layer, a build step's registry
-  changes stay in the tree's registry. Exactly:
-  `source` is a `.reg` file in a cache or session store, `owns` a key or
-  a list of keys and `{key, value}`s, `include-32-bit` a bool; the layers
-  placed are recorded in `SharedSupport/.wine-layers/` (a session's
-  record). Placing one first splits the layers already placed, then
-  composes them all with it; removing one splits them all, then composes
-  the rest again; once none is left the record goes. Its `writes` is
-  `SharedSupport/.wine-layers/<id>`, the id 16 hex digits of a SHA-256 of
-  its `source`, rather than the record they share or the prefix's `.reg`
-  files, so two layers on one step don't collide (`mounts-collide`),
-  placed and removed in turn. It needs the prefix `created`, and nothing
-  of Wine's alive (`wine-alive`), as it writes the registry's files.
+  a running server neither sees edits to the files nor keeps them. A build
+  checks that when it's planned, the removal where it's removed (its `UNMOUNT`,
+  or its stage's end). At launch, it fails the step.
+- **At launch**, `source` is a `.reg` file in any store, a kept one included.
+- **At build**, a step can have layers too, for a sign-in that serves every app
+  and belongs in no layer of the build or app. `source` is a file in a cache or
+  session store, as a build never reaches a kept one. It needs the prefix
+  `created`. Without a layer, a build step's registry changes stay in the tree's
+  registry.
+- **`MachineGuid` is the module's own layer**, `identity.reg` in its
+  `prefix-data` store, always beneath the others. A DRM check or a trial may
+  key on it, so it's the same for one person across rebuilds, and different
+  between people. The first launch makes it.
+
+**A build's edit under a key a launch's layer owns is overridden at every
+launch**, as composing clears what the layer owns. The edit stays in the image,
+and the plan, and so `lint`, warns of it at the launch's mount, once, naming
+each such `EDIT` and its line. That's an `EDIT --registry` or
+`--registry-remove` that sets or removes a value the layer takes, or removes a
+key at, above or beneath one it owns. An `EDIT --registry-import` isn't checked,
+as its keys aren't known until its file is read.
+
+<details>
+<summary>Full rules: what's owned, composed and split</summary>
+
+- **A key owned** owns its subkeys and every value in them; a
+  `{key, value}` owns that one value.
+- **A key's 32-bit view** is under `<root>\Software\Wow6432Node\`, for a key
+  under `<root>\Software\`: the view of `HKLM\Software\Notepad++` is
+  `HKLM\Software\Wow6432Node\Notepad++`. Any other key has none.
+- **Composing writes only what the layer owns** from its file. A key or
+  value in the file that the layer doesn't own is left out, and the plan's
+  or step's log says so. A deletion in the file deletes what it names.
+- **A split compares Wine's files** with what was composed, not with the
+  layers' files. A value changed or added is written into the layer's file. A
+  value or key Wine removed is written as a deletion. The next split takes only
+  what's new since.
+- **Several layers** are split and composed together. Placing one first splits
+  those already placed, then composes them all with it. Removing one splits them
+  all, then composes the rest again. A session's close splits what's left.
+- **One of Wine's three files that's missing** refuses the split, naming the
+  file, when something was composed into it. It's never read as Wine having
+  deleted everything in it, and the layers keep what they had.
+- **Wine's per-session and per-Mac keys**
+  ([Per-session and per-Mac keys](#per-session-and-per-mac-keys)) stay in the
+  shadow. A layer that owns one only through a key above it doesn't take it:
+  one owning `HKCU\Software\Wine` doesn't take `HKCU\Software\Wine\Fonts\Cache`.
+  A layer that names one itself, or a value in one, takes it.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| [`wine-alive`](../../check-ids.md#wine-alive) | A `wine::registry` mount placed or removed in a build while a Wine process is alive |
+| [`prefix-not-created`](../../check-ids.md#prefix-not-created) | One in a build while the prefix isn't `created` |
+| [`registry-edit-owned-at-launch`](../../check-ids.md#registry-edit-owned-at-launch) | A warning: a build's edit under a key a launch's layer owns |
+
+</details>
 
 ## Per-session and per-Mac keys
 

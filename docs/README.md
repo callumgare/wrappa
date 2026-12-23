@@ -83,7 +83,7 @@ Reference, the spec of wrappa's public contracts that tests cite
 | [docs/internals/sandbox-and-processes.md](internals/sandbox-and-processes.md) | Working on a step's sandbox or on finding and stopping processes: the profile's rules, containing a step's processes, a launch's processes, what wrappa does when it ends mid-build, programs a handler names |
 | [docs/internals/handlers.md](internals/handlers.md) | Working on handlers or core modules: the two transports, a handler's socket, core modules compiled in, what a core module's code is given |
 | [docs/internals/launcher.md](internals/launcher.md) | Working on the launcher: how it ships (compiled, checked in, its revision), a launch's session folder (`session.lock`), its windows, the Dock and quitting |
-| [docs/internals/wine.md](internals/wine.md) | Working on the wine module's code: running Wine, its disk images, shutting it down, what the spikes found |
+| [docs/internals/wine.md](internals/wine.md) | Working on the wine module's code: running Wine, making and packing the prefix, Wine's session and its recovery, disk images, shutting it down, host mode, what the spikes found |
 | [docs/internals/language-tools.md](internals/language-tools.md) | Working on highlighting or the editors' support |
 | [docs/testing.md](testing.md) | Writing or debugging a test: the CLI's tests, testcore and the modules' stand-ins, testing Wine, hard-linked executables, what a test run leaves running, the launcher headless, `wrappa replay` |
 | [docs/ideas.md](ideas.md) | When an idea comes up about how something might be built or what wrappa might do: open ideas, not decided and not published |

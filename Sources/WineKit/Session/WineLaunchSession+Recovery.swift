@@ -4,9 +4,9 @@ import Foundation
 /// against the image and shadow the killed session had, never another, as a split or a
 /// collect against another image takes what's there for what Wine and its programs left.
 ///
-/// docs/modules/wine/prefix.md § "At launch"
+/// docs/internals/wine.md § "Recovering a killed session"
 extension WineLaunchSession {
-  /// Steps 2 and 4: when a killed session left anything, Wine's programs it left ended;
+  /// Steps 2 and 3: when a killed session left anything, Wine's programs it left ended;
   /// then what its record lists recovered on its own image and shadow (on its attachment
   /// if that's still attached, or attached again for it), or dropped when that image or
   /// shadow is gone or can't be attached; then whatever is at the mount point detached.
