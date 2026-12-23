@@ -71,4 +71,17 @@ extension Plan {
     for stage in stages.indices { visit(stage) }
     return order
   }
+
+  /// Every step the build runs: those in the run order, then the target's `ON BUILD END`
+  /// steps, each with the name of the stage it's of (docs/building/planning.md
+  /// § "The space it needs").
+  package var stepsToRun: [(stage: String?, step: PlannedStatement)] {
+    runOrder.map { (stages[$0.stage].name, $0.step) }
+      + endSteps.map { ($0.end?.stage, $0) }
+  }
+
+  /// The steps the target's `ON BUILD END`s run, in order.
+  package var endSteps: [PlannedStatement] {
+    buildEnd.flatMap(\.executed).filter(\.isStep)
+  }
 }

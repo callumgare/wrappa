@@ -5,7 +5,8 @@ import WrappaExtensionKit
 /// whose writes couldn't be counted (docs/building/planning.md § "The space it needs").
 public struct PlannedSpace: Sendable, Hashable {
   public var volumes: [Volume]
-  /// The steps not counted, by their number in the run order (from 1).
+  /// The steps not counted, by their number in the run order (from 1), `ON BUILD END`'s
+  /// steps numbered on from its last.
   public var unknown: [Int]
   /// A plan read back from its JSON: its `unknown` steps as the JSON has them.
   package var unknownRead: [JSONValue]?
@@ -64,12 +65,12 @@ extension Plan {
   var spaceJSON: JSONValue {
     var unknown: [JSONValue] = []
     let uncounted = space.map { Set($0.unknown) }
-    for (offset, run) in runOrder.enumerated() {
+    for (offset, run) in stepsToRun.enumerated() {
       // Without an estimate, every step's writes are unknown.
       if let uncounted, !uncounted.contains(offset + 1) { continue }
       unknown.append([
         "run": run.step.run.map { .number(Double($0)) } ?? .null,
-        "stage": stages[run.stage].name.map(JSONValue.string) ?? .null,
+        "stage": run.stage.map(JSONValue.string) ?? .null,
         "keyword": .string(run.step.keyword),
       ])
     }
@@ -82,7 +83,7 @@ extension Plan {
   /// The plan text's last line: what the build needs.
   var spaceText: String {
     if let text = space?.text { return text }
-    let count = steps.flatMap(\.runnable).count
+    let count = stepsToRun.count
     return count == 0
       ? "needs no space for steps"
       : "needs at least what \(count) step\(count == 1 ? " writes" : "s write")"

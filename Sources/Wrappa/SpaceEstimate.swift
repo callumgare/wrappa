@@ -10,8 +10,8 @@ import WrappaExtensionKit
 ///   download cache cloned from another volume; a copy within one volume is a clone, and
 ///   costs nothing;
 /// - **not counted, listed**: every other step that writes (`RUN`, `START`, `EDIT`, a
-///   module's or a custom instruction), and an `ADD` of a download not yet cached, or of
-///   an archive whose listing gives no sizes;
+///   module's or a custom instruction), and an `ADD` from a store, of a download not
+///   yet cached, or of an archive whose listing gives no sizes or that another stage makes;
 /// - **restored**: a step a layer already kept covers costs nothing;
 /// - **staging** on another volume than the build's needs the whole app, as far as it's
 ///   known: what's counted of the stages the app's tree is built from (the target and
@@ -46,6 +46,16 @@ struct SpaceEstimate {
         written[run.stage, default: []].append((run.position, size))
       } else {
         unknown.append(offset + 1)
+      }
+    }
+    // The target's tree is what an ON BUILD END's steps change, whichever stage has it.
+    for (offset, step) in plan.endSteps.enumerated()
+    where !Self.writeNothing.contains(step.keyword) {
+      if step.keyword == "ADD", let size = added(step, buildVolume: build) {
+        counted += size
+        written[plan.stages.count - 1, default: []].append((Int.max, size))
+      } else {
+        unknown.append(plan.runOrder.count + offset + 1)
       }
     }
     var volumes = [
@@ -110,7 +120,8 @@ struct SpaceEstimate {
     if source.hasPrefix("/") {
       file = URL(fileURLWithPath: source)
     } else if source.hasPrefix("stage://") {
-      return 0  // a clone of another stage's tree, on the same volume
+      // A clone of another stage's tree, on the same volume; an archive in it isn't built yet.
+      return unpacks ? nil : 0
     } else if source.contains("://") {
       guard
         let checksum = step.options.first(where: { $0.name == "checksum" })?.value?.stringValue

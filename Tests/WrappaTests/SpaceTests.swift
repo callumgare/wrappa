@@ -90,4 +90,40 @@ import WrappaTestSupport
     #expect(space.volumes.first { $0.purpose == "build" }?.atLeast == echo + cat)
     #expect(space.volumes.first { $0.purpose == "staging" }?.atLeast == echo)
   }
+
+  /// docs/building/planning.md § "The space it needs" - an ON BUILD END's steps are
+  /// steps of the build too, numbered on from the run order's last, and an archive a stage
+  /// makes is listed.
+  @Test func aBuildEndsStepsAndAStagesArchiveAreListed() async throws {
+    let (wrappa, given, folder) = try building(
+      """
+      APP --default-id=com.example.space
+      LAUNCH /usr/bin/true
+
+      STAGE made
+        RUN tar -cf made.tar .
+      END
+
+      STAGE app
+        ON BUILD END
+          RUN true
+        END
+        ADD --unpack stage://made/made.tar Resources
+      END
+      """)
+    defer { FixtureTree.remove(folder) }
+    var request = given
+    request.target = "app"
+    let plan = try await wrappa.plan(request)
+    #expect(try #require(plan.space).unknown == [1, 2, 3])
+    #expect(plan.text.contains("what 3 steps write"), "\(plan.text)")
+    let json = try testJSON(plan.json)
+    #expect(
+      JSONSubset.difference(
+        expected: .object([
+          "space": .object([
+            "unknown": .array(["RUN", "ADD", "RUN"].map { .object(["keyword": .string($0)]) })
+          ])
+        ]), actual: json) == nil, "\(json)")
+  }
 }
