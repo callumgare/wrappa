@@ -114,7 +114,7 @@ RUN --mount=type=store,source=downloads,target=downloads/,snapshot ./unpack.sh  
   rather than having it mounted in its tree. Its sandbox reaches the store's
   folder, and writes it only if the need says so, with the same lock and the
   same part in the step's key as a mount
-  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+  ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
 
 The mount's other settings are on [RUN](instructions/run.md)'s page.
 

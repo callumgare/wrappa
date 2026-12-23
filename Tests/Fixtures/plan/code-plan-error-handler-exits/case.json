@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\" - one that exits with a request unanswered fails",
-    "docs/extensions/extension-protocol.md § \"Messages\" - a request it fails, or doesn't answer, is reported with the last 20 lines it wrote",
+    "docs/extensions/protocol/messages.md § \"Processes\" - one that exits with a request unanswered fails",
+    "docs/extensions/protocol/messages.md § \"Messages\" - a request it fails, or doesn't answer, is reported with the last 20 lines it wrote",
     "docs/cli.md § \"Check ids\" - handler-failed: an executable handler exiting with a request unanswered, shown with the last lines it wrote"
   ],
   "about": "A /bin/sh handler that exits while it's asked for a use's steps fails the plan at the use's line, showing what it wrote.",

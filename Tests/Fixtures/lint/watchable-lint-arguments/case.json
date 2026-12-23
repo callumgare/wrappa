@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - a watcher's arguments are its watchable's to give, in the schema language, so lint checks a watcher's arguments before anything runs: a registered watcher takes arguments only, an option on it other than ON's own (--when, --latest) is unknown-option, too few or too many arguments wrong-argument-count, one of another kind wrong-kind; a keyword naming none in the stage is unknown-instruction",
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - <keyword> registers a name: a module's read through its name (NET::PORT-OPEN)",
-    "docs/extensions/extension-protocol.md § \"Watching\" - signature gives its arguments and fields, so lint checks a watcher's arguments",
+    "docs/extensions/protocol/actions.md § \"Watching\" - signature gives its arguments and fields, so lint checks a watcher's arguments",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A module's PORT-OPEN watchable, used through its namespace: a watcher with no argument, with text where an integer is taken, or with an option of its own fails lint at its line, as does PORT-OPEN written bare in the importer; the clean watcher and an ON with --latest pass, and nothing is watched.",

@@ -1,7 +1,7 @@
 import Foundation
 
 // How the kit answers a watchable's actions: `signature`, `watch` and `unwatch`
-// (docs/extensions/extension-protocol.md § "Watching").
+// (docs/extensions/protocol/actions.md § "Watching").
 
 // MARK: Watchables
 
@@ -36,7 +36,7 @@ struct WatchableServer<Watchable: WrappaWatchable> {
   }
 
   /// Watches until unwatched: the body cancelled then, its `unwatch` answered, and then
-  /// this, the `watch` (docs/extensions/extension-protocol.md § "Watching").
+  /// this, the `watch` (docs/extensions/protocol/actions.md § "Watching").
   private func watch(_ request: HandlerRequest, peer: any HandlerPeer) async throws
     -> [String: JSONValue]
   {

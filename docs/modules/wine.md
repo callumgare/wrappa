@@ -415,7 +415,7 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   from the step's own program ending. The `RUN`'s `--timeout` stays
   wrappa's, for the whole step, as for any `RUN`: the runner is told the
   time the step has left
-  ([extensions/extension-protocol.md § "Running a command"](../extensions/extension-protocol.md#running-a-command)),
+  ([extensions/protocol/actions.md § "Running a command"](../extensions/protocol/actions.md#running-a-command)),
   and its wait never goes past it. Reaching its own limit logs the Wine
   programs still running and ends them, Wine's own way (shutting Wine
   down, below), without a server of its own, or, beside a started server,
@@ -570,7 +570,7 @@ STOP wineserver
 - **Wine's own services**, which a program starts but which serve the
   server, belong to the started server, not the `RUN`: the runner's work
   hands them over
-  ([extensions/extension-protocol.md § "`belongs-to`"](../extensions/extension-protocol.md#belongs-to-a-started-processs-programs)),
+  ([extensions/protocol/needs.md § "`belongs-to`"](../extensions/protocol/needs.md#belongs-to-a-started-processs-programs)),
   so the `RUN`'s clean-up leaves them, and they're stopped with the server.
 - **Shutting Wine down** waits a grace period for its programs, telling
   Wine's own system programs from one still running, then
@@ -632,7 +632,7 @@ Exactly:
     Wine's `bin/wineserver`. A pid that has gone is stopped already; one
     that's something else fails the `stop`, so wrappa ends its own
     process itself
-    ([extensions/extension-protocol.md § "Stopping a started process"](../extensions/extension-protocol.md#stopping-a-started-process)).
+    ([extensions/protocol/actions.md § "Stopping a started process"](../extensions/protocol/actions.md#stopping-a-started-process)).
 - **A `RUN` beside it** hands the server Wine's system programs that are
   alive once its own program has ended and weren't before it started
   (`belongs-to`), and waits for the rest as above.
@@ -696,7 +696,7 @@ END
   `SharedSupport/wine-prefix/drive_c/Program Files/Notepad++`, and another
   letter through the module's `drives` state, which `WINE::DRIVE` sets, so
   `D:\…` resolves from the line after it
-  ([extensions/extension-protocol.md § "A path scheme that resolves from a state"](../extensions/extension-protocol.md#a-path-scheme-that-resolves-from-a-state)).
+  ([extensions/protocol/actions.md § "Example: a path scheme that resolves from a state"](../extensions/protocol/actions.md#example-a-path-scheme-that-resolves-from-a-state)).
 - **It's a path in the app, so it's taken only where one is**
   ([extensions/extension-points.md § "Resolving"](../extensions/extension-points.md#resolving)).
   Where something is read from (`ADD`'s source, a `bind` mount's
@@ -815,7 +815,7 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
 - **wrappa makes every download**: winetricks is told to download with
   `curl`, and a stand-in `curl` first on its `PATH` hands each URL to the
   handler, which asks wrappa for it, declaring `unlisted-downloads`
-  ([extensions/extension-protocol.md § "`download`"](../extensions/extension-protocol.md#download-getting-a-file)).
+  ([extensions/protocol/needs.md § "`download`"](../extensions/protocol/needs.md#download-getting-a-file)).
   So each request is checked against the build's rules and kept in the
   download cache, and the process itself has no network. Winetricks checks
   its own SHA-256s, which the handler passes on when it can read them.
@@ -828,7 +828,7 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
   (`ghcr.io/callumgare/wine-mac-builds/cabextract`), downloaded by the step
   as a declared download pinned by its SHA-256, with the registry's
   anonymous `Authorization: Bearer QQ==` header
-  ([extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers)),
+  ([extensions/protocol/needs.md § "A download's headers"](../extensions/protocol/needs.md#a-downloads-headers)),
   kept in the download cache and never in the app. Its x86_64 build runs
   on any Mac that runs Wine, under Rosetta on Apple silicon.
 - **It's cached** on the verb and the script's checksum, as a `RUN` is on
@@ -857,7 +857,7 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
     refused or failing makes `curl` exit 22, as curl does for an HTTP
     error, and fails the step, naming it, as any download a handler asks
     for that's refused or fails does
-    ([extensions/extension-protocol.md § "`download`"](../extensions/extension-protocol.md#download-getting-a-file)).
+    ([extensions/protocol/needs.md § "`download`"](../extensions/protocol/needs.md#download-getting-a-file)).
     A URL winetricks asks for is allowed when its line in the script
     gives its SHA-256, or by `--allow-net-req`;
   - with no `--script`, the module pins Sikarugir's macOS fork of
@@ -1594,7 +1594,7 @@ whatever the importer calls the module, and never the same as an app's own
   `.wap` file's own stores. A lingering `wineserver` never holds its lock
   ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 - **The runner declares the stores it uses** in its `stores` need
-  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
+  ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)),
   as the `.wap` file never names them. At launch, they're `prefix-data`,
   `temp` and `gstreamer`, which wrappa's launcher makes, checks and locks
   before the launch's first step (a caller's own launcher does so itself:

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - an editor's execute in the launch phase is sent context.alive as it is when the request is sent",
+    "docs/extensions/protocol/actions.md § \"The actions\" - an editor's execute in the launch phase is sent context.alive as it is when the request is sent",
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - it's given what's alive beside the step, so it can make the change through a process that holds the target"
   ],
   "about": "In a LAUNCH block, a registered editor's EDIT while a MOUNT of a registered type is in place: its execute is sent context.alive holding the mount (its only rule for execute matches only so), and it writes the file in the store.",

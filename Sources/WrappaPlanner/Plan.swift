@@ -213,7 +213,7 @@ public struct PlannedStatement: Sendable, Hashable {
   package var launchFields: [String: JSONValue] = [:]
   /// In a launch, the programs of the path schemes its `path-schemes` names, which the
   /// app holds, as it does the handlers of `handled-by`
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   package var launchHandlers: [PlannedHandler] = []
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
@@ -239,7 +239,7 @@ public struct PlannedStatement: Sendable, Hashable {
   public var handler: PlannedHandler?
   public var codeSteps: [PlannedStatement]?
   /// An execute step of a code instruction's use: what it asks the handler to do
-  /// (docs/extensions/extension-protocol.md § "Statements").
+  /// (docs/extensions/protocol/actions.md § "Statements").
   public var execute: PlannedExecute?
   /// Its run's id in the plan's run order (docs/building/planning.md § "The run order").
   package var run: Int?

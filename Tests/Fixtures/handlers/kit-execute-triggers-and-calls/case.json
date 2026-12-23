@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\"",
-    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\"",
-    "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\"",
-    "docs/extensions/extension-protocol.md § \"The actions\""
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\"",
+    "docs/extensions/protocol/needs.md § \"`call`: running an instruction\"",
+    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\"",
+    "docs/extensions/protocol/actions.md § \"The actions\""
   ],
   "about": "Built, the body runs from its first step.work: its work triggers its declared signal, then its declared call is sent as a call request, each answered before it goes on, and execute is answered last.",
   "do": "kit"

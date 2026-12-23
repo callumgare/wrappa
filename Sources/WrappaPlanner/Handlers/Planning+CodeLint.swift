@@ -6,7 +6,7 @@ import WrappaSyntax
 // `wrappa lint` asks every use of a code instruction whether it's right, in stages it
 // can't plan and `IF` branches a plan wouldn't take, once wrappa's own check of it against
 // the signature has passed (docs/extensions/executable-handlers.md § "When it's linted",
-// docs/extensions/extension-protocol.md § "The `lint` phase").
+// docs/extensions/protocol/actions.md § "The `lint` phase").
 extension Planning {
   /// Where a use is, as lint tells its handler.
   struct LintPlace {
@@ -38,7 +38,7 @@ extension Planning {
             node, file: file, place, implementation: implementation, signature: signature)
         }
       case .keyword(let keyword):
-        // docs/extensions/extension-protocol.md § "The actions" - context.stage is the
+        // docs/extensions/protocol/actions.md § "The actions" - context.stage is the
         // stage by its name as a plan sends it, a module's through its namespace, and null
         // in a launch.
         if keyword.name == "STAGE", let name = node.syntax.firstPlainWord?.literal {
@@ -143,7 +143,7 @@ final class NothingKnown: ValueEnvironment {
 
 extension Planning {
   /// The problems a use's steps found, each at the use, naming it: a step's place is the
-  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Statements").
+  /// use's line, through the instruction (docs/extensions/protocol/actions.md § "Statements").
   mutating func placeProblems(from start: Int, at location: SourceLocation, useName: String) {
     for index in problems.indices.dropFirst(start) {
       guard let found = problems[index].location, found.file == location.file,

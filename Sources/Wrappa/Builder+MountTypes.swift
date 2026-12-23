@@ -19,7 +19,7 @@ struct PlacedTypeMount: Sendable {
 // steps, whatever happened, and what was set aside put back.
 // - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
 // - docs/extensions/executable-handlers.md § "Mount types"
-// - docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+// - docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 extension Builder {
   /// The step without its mounts of registered types: what its own instruction runs.
   static func withoutTypeMounts(_ planned: PlannedStatement) -> PlannedStatement {
@@ -184,7 +184,7 @@ extension Builder {
 
   /// At build, a path in the tree that its writes name.
   ///
-  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  /// docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
   static func setAside(
     _ path: String, of handling: PlannedHandling, _ asides: SetAsides, in contents: URL
   ) async throws {

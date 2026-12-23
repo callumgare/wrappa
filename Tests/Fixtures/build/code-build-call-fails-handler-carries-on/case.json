@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - the response is ok: true, or ok: false with the call's error and log; the handler may carry on after a failure or fail itself",
+    "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - the response is ok: true, or ok: false with the call's error and log; the handler may carry on after a failure or fail itself",
     "docs/extensions/executable-handlers.md § \"When it's built\" - its result, or its failure, is answered to the handler, which may carry on after a failure"
   ],
   "about": "A declared RUN call that exits 3 is answered ok: false, with its error and log, and the handler carries on and finishes its work, so the step and the build succeed.",

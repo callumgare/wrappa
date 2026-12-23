@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"In a launch\" - it runs as a launch's RUN does; the launcher answers only the calls it declared",
     "docs/isolation.md § \"At launch\" - each step of a LAUNCH block, an executable handler's included, runs as the person",
-    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - a call is run by wrappa, held to its own instruction's rules; the response is ok: true"
+    "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - a call is run by wrappa, held to its own instruction's rules; the response is ok: true"
   ],
   "about": "At launch, the RUN call the use declared is run as the launch runs a RUN, unsandboxed, so it writes in the person's home, and is answered ok; the handler's own work, unsandboxed too, then reads what it wrote.",
   "mac": {

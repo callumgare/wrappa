@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - a download is given no tree, so its calls are given none either: a call that writes one when built fails the step"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - a download is given no tree, so its calls are given none either: a call that writes one when built fails the step"
   ],
   "about": "The ftp scheme's download declares a RUN call whose command writes Resources/note.txt, which can't be known when planned: run in a tree of its own, empty, it writes there, so the step fails, and the ADD's tree never gets the file.",
   "mac": {

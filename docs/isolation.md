@@ -151,7 +151,7 @@ the program, so what's run is still written down.
 - **Each a `RUN` names with `--uses`**, for those
   ([wrapp/instructions.md § "RUN"](wrapp/instructions/run.md)).
 - **An executable handler's own file**, and each program it says it needs
-  (`fs-access` with a `program`, [extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)).
+  (`fs-access` with a `program`, [extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)).
 
 ### How one is resolved
 
@@ -313,7 +313,7 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
 An [executable handler](extensions/executable-handlers.md)'s own work, an
 execute step or a download, runs under `sandbox-exec`, with a profile built
 from what it said it needs when the build was planned
-([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)):
+([extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)):
 its `fs-access`. It may:
 
 - **read and write** the step's tree, its own temporary folder, and the
@@ -355,7 +355,7 @@ by `wrappa plan`, so everything a step reaches outside the tree is written
 down before the build runs. While it's linted or planned, and while it
 answers whether an archive or a path is its own, it may read only its own
 implementation, the system's files and what the build may read, with no
-network ([extensions/extension-protocol.md § "The planning sandbox"](extensions/extension-protocol.md#the-planning-sandbox)).
+network ([extensions/protocol/needs.md § "The planning sandbox"](extensions/protocol/needs.md#the-planning-sandbox)).
 
 A [command runner](extensions/extension-points.md#register-command-runner)'s
 work for a `RUN` or `START` runs in the same sandbox, from its own needs
@@ -367,11 +367,11 @@ but for programs it hands to a started process (`belongs-to`). The `stop`
 that ends a process it `START`ed runs in that `execute`'s sandbox too, with
 one more allowance: it may signal processes outside it, as the process it
 stops is in another sandbox, its `execute`'s, by then
-([extensions/extension-protocol.md § "Stopping a started process"](extensions/extension-protocol.md#stopping-a-started-process)). What the `stop` starts is still contained, as a
+([extensions/protocol/actions.md § "Stopping a started process"](extensions/protocol/actions.md#stopping-a-started-process)). What the `stop` starts is still contained, as a
 step's programs are, and ended once it has answered. A pid a runner's work names in `started` or `belongs-to` must
 be a process in its own sandbox, as wrappa signals it later from outside
 any
-([extensions/extension-protocol.md § "`started`: the process's program"](extensions/extension-protocol.md#started-the-processs-program)).
+([extensions/protocol/needs.md § "`started`: the process's program"](extensions/protocol/needs.md#started-the-processs-program)).
 
 A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
 not a sandbox. They declare what they need the same way, and wrappa's code

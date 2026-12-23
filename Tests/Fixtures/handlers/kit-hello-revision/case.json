@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handshake\"",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+    "docs/extensions/protocol/messages.md § \"The handshake\"",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
   ],
   "about": "The kit answers hello with the best version it shares with what wrappa offers, and its program's revision.",
   "do": "kit"

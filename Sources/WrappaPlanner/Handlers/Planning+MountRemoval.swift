@@ -12,7 +12,7 @@ struct MountRemoval {
 }
 
 // A mount of a registered type's removal, described with the context where it happens.
-// - docs/extensions/extension-protocol.md § "Mount types" - its removal, asked again
+// - docs/extensions/protocol/actions.md § "Mount types" - its removal, asked again
 extension Planning {
   /// A `MOUNT`'s type, kept for its `UNMOUNT` or its stage's end: in a build's plan only,
   /// as a launch's context has no `alive` to describe it with.

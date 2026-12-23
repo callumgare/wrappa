@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Mount types\" - writes at launch is [], as a launch's mount writes outside the app; any path at launch fails the plan (refused)",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - writes at launch is [], as a launch's mount writes outside the app; any path at launch fails the plan (refused)",
     "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in a launch has its target outside the app, so it changes nothing signed"
   ],
   "about": "A mount type answering, for a mount in a LAUNCH block, that its steps write Resources/config in the app fails the plan (refused) at the RUN's line, naming the path.",

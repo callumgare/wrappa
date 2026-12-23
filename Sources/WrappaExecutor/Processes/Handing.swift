@@ -127,7 +127,7 @@ package struct Lineages<Key: Hashable & Sendable>: Sendable {
 /// it, as nothing else of it is left by then. What no lineage finds once it's sealed
 /// (a child that left its session through a parent that ended before it was ever looked
 /// at) is each process's, as it can only have come from what was handed over.
-/// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+/// - docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
 /// - docs/internals/sandbox-and-processes.md § "Programs a handler names"
 package final class Handing: Sendable {
   private struct State {
@@ -259,7 +259,7 @@ package protocol HandingOwner: AnyObject, Sendable {
 
 /// One started process's share of what a step handed over: what it ends when it's
 /// stopped, and holds on to until it's done
-/// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+/// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
 package struct HandedShare: Sendable {
   package let key: ObjectIdentifier
   package let owner: any HandingOwner

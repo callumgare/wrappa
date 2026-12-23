@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\"",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "A body that refuses its use (step.refuse) answers with an error, its message.",
   "do": "kit"

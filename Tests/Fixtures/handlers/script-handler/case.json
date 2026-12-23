@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"Registering one\"",
-    "docs/extensions/extension-protocol.md § \"Messages\""
+    "docs/extensions/protocol/messages.md § \"Messages\""
   ],
   "about": "A /bin/sh script is a handler: run by its interpreter, it reads and writes descriptor 3 with nothing but the shell.",
   "do": "ask",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Signatures\""
+    "docs/extensions/protocol/actions.md § \"Signatures\""
   ],
   "about": "A signature is asked again when the program changes: its cache is keyed on the implementation's checksum.",
   "do": "ask",

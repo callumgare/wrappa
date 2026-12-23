@@ -52,7 +52,7 @@ extension LaunchSession {
         await self.timeOut(process, step: step, after: seconds)
       }
     }
-    // docs/extensions/extension-protocol.md § "The handler's requests" - a call that's
+    // docs/extensions/protocol/needs.md § "The handler's requests" - a call that's
     // cancelled (its handler answered first) has its command ended whole, as a quit ends
     // a launch's processes, before its step fails.
     // So is what its command left running once it has exited: the wait for it ends at
@@ -89,7 +89,7 @@ extension LaunchSession {
   ) throws(LaunchFailure) -> Flow {
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
-    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed.
+    // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed.
     if let message = signals.watchFailures.removeValue(forKey: step) {
       throw failure(node, message)
     }

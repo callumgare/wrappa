@@ -1,7 +1,7 @@
 // The test handler's kit types for the extension points other than an instruction, each a
 // WrappaExtensionKit protocol of its own, served by the one program beside the
-// instructions in KitTypes.swift (docs/extensions/executable-handlers.md
-// § "WrappaExtensionKit"). The handlers/kit-* cases' expected answers are written from what
+// instructions in KitTypes.swift (docs/extensions/swift-handlers.md
+// § "Writing a handler in Swift"). The handlers/kit-* cases' expected answers are written from what
 // each declares or does:
 //
 // - the tool `echo` (revision "test-handler-1"): `--shout` (bool) and one argument, `word`

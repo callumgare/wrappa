@@ -129,7 +129,7 @@ extension HandlerProcess {
   /// closed or the handler has gone (`EPIPE`). The request `marking` is marked written
   /// under the same lock as the write that finishes it, so its exit, seen at any moment,
   /// finds it either wholly written or not
-  /// (docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// (docs/extensions/protocol/messages.md § "Processes" - one that exits between
   /// requests fails nothing).
   func write(_ line: String, marking id: String? = nil) throws {
     let bytes = Array((line + "\n").utf8)
@@ -178,7 +178,7 @@ extension HandlerProcess {
   /// Ends it as wrappa ends a handler: its own requests still being answered cancelled
   /// and waited for, its end of descriptor 3 closed, a moment to exit
   /// by itself (`closeWait`), then `SIGTERM`, then `SIGKILL` once `grace` has passed
-  /// (docs/extensions/extension-protocol.md § "Processes"). Each to its session, which
+  /// (docs/extensions/protocol/messages.md § "Processes"). Each to its session, which
   /// what it started is in: what's left of it once the handler has exited, even by itself,
   /// is sent `SIGTERM`, then `SIGKILL` after the grace. Returns once it's reaped and its
   /// session is empty.

@@ -162,7 +162,7 @@ import Testing
     #expect(ran.errorOutput.contains("no such app"), "\(ran.errorOutput)")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Tools" - its value is checked against returns, and one that doesn't match is an error naming the tool
+  /// @see docs/extensions/protocol/actions.md § "Tools" - its value is checked against returns, and one that doesn't match is an error naming the tool
   @Test func aValueThatDoesntMatchReturnsExits1() async throws {
     let module = try Module()
     defer { module.remove() }

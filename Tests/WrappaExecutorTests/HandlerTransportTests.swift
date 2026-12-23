@@ -41,7 +41,7 @@ import WrappaTestSupport
     })
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - an asking action has a
+  /// @see docs/extensions/protocol/messages.md § "Processes" - an asking action has a
   /// time limit; one that isn't answered within it is ended
   @Test func aHandlerThatStopsReadingStillTimesOut() async throws {
     let (folder, script) = try Script.handler("exec /bin/sleep 300\n")
@@ -67,7 +67,7 @@ import WrappaTestSupport
     #expect(!Self.isAlive(process.pid))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - an asking action has a
+  /// @see docs/extensions/protocol/messages.md § "Processes" - an asking action has a
   /// time limit
   @Test func thePoolIsntHeldByAHandlerThatStopsReading() async throws {
     let (folder, script) = try Script.handler("exec /bin/sleep 300\n")
@@ -96,7 +96,7 @@ import WrappaTestSupport
     await process.end(grace: .seconds(1), closeWait: .zero)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - the signals go to the
+  /// @see docs/extensions/protocol/messages.md § "Processes" - the signals go to the
   /// process's session, so what it started ends with it
   @Test func endingAHandlerEndsWhatItStarted() async throws {
     let (folder, script) = try Script.handler(
@@ -124,7 +124,7 @@ import WrappaTestSupport
     #expect(!Self.isAlive(grandchild))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - `SIGKILL` once the grace
+  /// @see docs/extensions/protocol/messages.md § "Processes" - `SIGKILL` once the grace
   /// has passed; the signals go to the process's session
   @Test func whatAHandlerStartedIgnoringSIGTERMIsKilled() async throws {
     let (folder, script) = try Script.handler(
@@ -151,7 +151,7 @@ import WrappaTestSupport
     #expect(!Self.isAlive(grandchild))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - `execute` ends when the
+  /// @see docs/extensions/protocol/messages.md § "Processes" - `execute` ends when the
   /// build or launch is interrupted
   @Test func cancellingARequestEndsItsProcess() async throws {
     let (folder, script) = try Script.handler("while read -r line <&3; do :; done\n")
@@ -212,7 +212,7 @@ import WrappaTestSupport
     await #expect(throws: CancellationError.self) { _ = try await Self.ask(pool, script) }
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// @see docs/extensions/protocol/messages.md § "Processes" - one that exits between
   /// requests fails nothing
   @Test func thePoolForgetsAProcessThatExitedBetweenRequests() async throws {
     let (folder, script) = try Script.handler(
@@ -235,7 +235,7 @@ import WrappaTestSupport
     await pool.close()
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa starts another
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa starts another
   /// when a request can't be sent because the process has just closed its end
   @Test func aRequestNotYetWrittenWhenItExitsCanBeSentAgain() async throws {
     let temporary =
@@ -257,7 +257,7 @@ import WrappaTestSupport
     await #expect(throws: HandlerNotRunning.self) { _ = try await sending.value }
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - a request is sent again
+  /// @see docs/extensions/protocol/messages.md § "Processes" - a request is sent again
   /// to a fresh process once
   @Test func aRequestThatCantBeSentTwiceFailsNamingTheHandler() async throws {
     let (folder, script) = try Script.handler("exit 0\n")
@@ -339,7 +339,7 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Messages" - what the handler starts
+  /// @see docs/extensions/protocol/messages.md § "Messages" - what the handler starts
   /// doesn't inherit descriptor 3
   @Test func theKitsChildProgramInheritsOnlyItsStandardDescriptors() async throws {
     var ends: [Int32] = [0, 0]

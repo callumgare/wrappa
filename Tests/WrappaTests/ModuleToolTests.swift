@@ -106,8 +106,8 @@ import WrappaTestSupport
     #expect(!module.wasRun)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Tools" - params are the module's params, an object with each by its name, as given or, left out, its default
-  /// @see docs/extensions/extension-protocol.md § "Tools" - a path among its arguments or options is absolute
+  /// @see docs/extensions/protocol/actions.md § "Tools" - params are the module's params, an object with each by its name, as given or, left out, its default
+  /// @see docs/extensions/protocol/actions.md § "Tools" - a path among its arguments or options is absolute
   /// @see docs/isolation.md § "Tools"
   @Test func aToolIsRunWithWhatItWasGiven() async throws {
     let module = try Module(
@@ -130,7 +130,7 @@ import WrappaTestSupport
     #expect(module.wasRun)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Tools" - its value is checked against returns, and one that doesn't match is an error naming the tool
+  /// @see docs/extensions/protocol/actions.md § "Tools" - its value is checked against returns, and one that doesn't match is an error naming the tool
   @Test func aValueThatDoesntMatchReturnsFailsNamingTheTool() async throws {
     let module = try Module(
       Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": 3}"#))
@@ -147,7 +147,7 @@ import WrappaTestSupport
     #expect(error?.summary.contains("echo") == true, "\(error?.summary ?? "")")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The actions" - a tool's run answers value, or error
+  /// @see docs/extensions/protocol/actions.md § "The actions" - a tool's run answers value, or error
   @Test func aToolsErrorFailsIt() async throws {
     let module = try Module(
       Self.fileText,
@@ -163,7 +163,7 @@ import WrappaTestSupport
     #expect(error?.summary.contains("no such app") == true, "\(error?.summary ?? "")")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Tools" - run is sent once, with what the person or caller gave, checked against the signature
+  /// @see docs/extensions/protocol/actions.md § "Tools" - run is sent once, with what the person or caller gave, checked against the signature
   /// @see docs/cli.md § "wrappa module" - running a tool needs every param without a default
   @Test(
     arguments: [
@@ -334,7 +334,7 @@ import WrappaTestSupport
     #expect(error?.code == .invalidRequest)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Tools" - a path among its arguments or options is absolute
+  /// @see docs/extensions/protocol/actions.md § "Tools" - a path among its arguments or options is absolute
   @Test func aPathInAListOrAnObjectIsMadeAbsolute() async throws {
     let module = try Module(
       """

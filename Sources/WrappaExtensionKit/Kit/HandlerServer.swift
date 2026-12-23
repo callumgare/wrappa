@@ -2,7 +2,7 @@ import Foundation
 
 /// What carries a handler's own requests to wrappa while it answers `execute`,
 /// `download` or `watch`: over descriptor 3, or in-process
-/// (docs/extensions/extension-protocol.md § "The handler's requests").
+/// (docs/extensions/protocol/needs.md § "The handler's requests").
 package protocol HandlerPeer: Sendable {
   /// Sends a request with its action and properties, and gives the response's
   /// properties. A response with `error` is thrown, as a ``Refusal``, but a `call`'s,
@@ -66,7 +66,7 @@ package struct HandlerServer: Sendable {
 
   /// The types it serves, as its `hello`'s reply lists them: each by its provider, the
   /// name it answers (none for one served alone, which answers any) and its identity
-  /// (docs/extensions/extension-protocol.md § "The handshake" - `serves`). Of a provider
+  /// (docs/extensions/protocol/messages.md § "The handshake" - `serves`). Of a provider
   /// with no names, only the first type answers, so only it is listed; so too of two
   /// types with one name (in any case), as the program answers that name with the first.
   package var serves: [HandlerMessage.Served] {
@@ -233,7 +233,7 @@ package struct HandlerServer: Sendable {
 
 /// Answers an instruction's actions: `signature`, `describe` in `lint` and `plan`,
 /// `execute` in `build` and `launch`:
-/// docs/extensions/extension-protocol.md § "The actions"
+/// docs/extensions/protocol/actions.md § "The actions"
 struct InstructionServer<Instruction: WrappaInstruction> {
   func answer(_ request: HandlerRequest, peer: any HandlerPeer) async throws
     -> [String: JSONValue]
@@ -255,7 +255,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
   }
 
   /// A use's steps in `plan`, or a check's answer in `lint`
-  /// (docs/extensions/extension-protocol.md § "The `lint` phase").
+  /// (docs/extensions/protocol/actions.md § "The `lint` phase").
   private func describe(_ request: HandlerRequest, linting: Bool, peer: any HandlerPeer)
     async throws
     -> [String: JSONValue]
@@ -299,7 +299,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     return recorder.answer(input: .object(input))
   }
 
-  /// A step's work (docs/extensions/extension-protocol.md § "The actions" - `execute`).
+  /// A step's work (docs/extensions/protocol/actions.md § "The actions" - `execute`).
   private func execute(_ request: HandlerRequest, peer: any HandlerPeer) async throws
     -> [String: JSONValue]
   {

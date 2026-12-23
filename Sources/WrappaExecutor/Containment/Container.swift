@@ -27,7 +27,7 @@ package final class Container: Sendable {
 
   /// Processes in the sandbox handed to started processes, with what they start, which
   /// its own clean-up leaves alone, and each started process ends
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
   private let handing: Handing
   /// Who still needs the marker and control files: its step, and each started process
   /// handed some of it.

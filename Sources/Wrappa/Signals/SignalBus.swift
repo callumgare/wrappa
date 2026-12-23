@@ -46,7 +46,7 @@ struct SignalFailure: Error, Sendable {
   var step: BuildStep?
   /// Whether it's the build's own, no step's: a watch that failed once the step that
   /// armed its signal had finished, or one armed by its declaration
-  /// (docs/extensions/extension-protocol.md § "Watching").
+  /// (docs/extensions/protocol/actions.md § "Watching").
   var ofTheBuild = false
 }
 
@@ -297,7 +297,7 @@ actor SignalBus {
 
   /// A code instruction's execute step triggered a signal its use declared, its data
   /// checked: a moment, as a watcher's trigger is, reported and heard at once
-  /// (docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal").
+  /// (docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal").
   /// It's caused by the handler of the use whose run is `use`, and happens in the execute
   /// step's `run` (docs/swift-api.md § "Triggers").
   func codeTriggered(_ key: String, _ data: JSONValue, use: Int?, run: Int?) {

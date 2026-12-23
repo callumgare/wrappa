@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\""
+    "docs/extensions/protocol/messages.md § \"Processes\""
   ],
   "about": "Once wrappa has no more for a process it closes its end of descriptor 3, then ends with SIGTERM one that doesn't exit: none is left running.",
   "do": "ask",

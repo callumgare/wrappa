@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Watching\" - a trigger sent after unwatch is dropped: it's answered {\"ok\": true}, so a handler waiting for its answer goes on to answer the unwatch, but the signal isn't triggered"
+    "docs/extensions/protocol/actions.md § \"Watching\" - a trigger sent after unwatch is dropped: it's answered {\"ok\": true}, so a handler waiting for its answer goes on to answer the unwatch, but the signal isn't triggered"
   ],
   "about": "A trigger sent after wrappa's unwatch, before the handler answers it: wrappa answers it ok, so the handler goes on, but drops it; the watch ends with the one trigger before the unwatch.",
   "do": "watch",

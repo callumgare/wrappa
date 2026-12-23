@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/run.md § \"RUN\" - a bind mount's source: a file of the Mac's, or a path scheme's that resolves to one of these",
     "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form where something is read from: a bind mount's source",
-    "docs/extensions/extension-protocol.md § \"Resolving\" - use source for a bind mount's source; a path with no scheme answered for source is a file of the Mac's, from the context's folder"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - use source for a bind mount's source; a path with no scheme answered for source is a file of the Mac's, from the context's folder"
   ],
   "about": "A RUN's own bind mount names its source in a registered scheme, files://greeting.txt: it's resolved (use source) to assets/greeting.txt beside the .wap file, not read as a relative path, and that file is mounted for the RUN.",
   "mac": {

@@ -3,7 +3,7 @@
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - --default-target=<path> is what an EDIT with no target changes: a path in the app, read where the editor is registered (${const.…} there is the module's); the plan shows a default target as the EDIT's argument, as if it had been written",
     "docs/extensions/executable-handlers.md § \"Editors\" - it's given the target, the EDIT's or its default",
     "docs/wrapp/instructions/edit.md § \"EDIT\" - its target may be left out when the editor has a default target, which the plan shows",
-    "docs/extensions/extension-protocol.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler"
+    "docs/extensions/protocol/actions.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler"
   ],
   "about": "An EDIT with no target, of a module's editor registered with --default-target=${const.prefix}, is described with the module's constant as its target, and the plan shows it as the EDIT's argument, under handled-by naming the module's line (reg:2); its context's folder is the .wap file's, where the use is.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

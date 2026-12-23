@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"Code instructions\" - it may return a handle, which the line using it names with AS; its signature gives the handle's kind, and its plan's answer says which of its steps makes it",
-    "docs/extensions/extension-protocol.md § \"The actions\" - returns is the step whose handle the use returns, by its position in steps, counting from 0, given when the signature says it returns one",
+    "docs/extensions/protocol/actions.md § \"The actions\" - returns is the step whose handle the use returns, by its position in steps, counting from 0, given when the signature says it returns one",
     "docs/wrapp/instructions/return.md § \"RETURN\" - only the caller's AS name is declared in the using stage"
   ],
   "about": "A code instruction whose signature returns a process answers which of its steps starts it; the use names it api with AS, so it's alive beside the next step and a STOP of api ends it.",

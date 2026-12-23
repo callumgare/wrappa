@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Running a command\" - describe is given the command and the RUN's options: --uses, --network, --mount, and those RUN doesn't have",
+    "docs/extensions/protocol/actions.md § \"Running a command\" - describe is given the command and the RUN's options: --uses, --network, --mount, and those RUN doesn't have",
     "docs/extensions/executable-handlers.md § \"Command runners\" - it's asked for the command's steps, given the RUN's options, as a code instruction is for a use"
   ],
   "about": "A RUN given a bind mount, whose command the wine runner handles itself, gives the runner the mount among its options in describe.",

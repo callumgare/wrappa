@@ -4,7 +4,7 @@ import WrappaTestSupport
 
 @_spi(Testing) @testable import Wrappa
 
-/// @see docs/extensions/extension-protocol.md § "Processes" - execute has no time limit,
+/// @see docs/extensions/protocol/messages.md § "Processes" - execute has no time limit,
 /// and ends when the build is interrupted: wrappa ends a process when its step is
 /// cancelled
 @Suite struct CodeInstructionInterruptionTests {

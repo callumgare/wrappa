@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - granted, in execute, is its needs as checked: a stores need's folder, the folder in the store the work reaches",
-    "docs/extensions/extension-protocol.md § \"At launch\" - granted is what it declared when the app was built, with each stores need's folder in the store as the launch opened it"
+    "docs/extensions/protocol/needs.md § \"What it needs\" - granted, in execute, is its needs as checked: a stores need's folder, the folder in the store the work reaches",
+    "docs/extensions/protocol/messages.md § \"At launch\" - granted is what it declared when the app was built, with each stores need's folder in the store as the launch opened it"
   ],
   "about": "At launch, an execute step's stores need is granted with its folder, in the store the launch opened (its contents/cfg, made, as the need writes it), as a build grants one.",
   "mac": {

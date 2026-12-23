@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - an fs-access path is allowed by the rules for a path outside the app: an allowed path, inside an input's path, or pinned by its checksum; wrappa fails the plan for a need they don't allow",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - an fs-access path is allowed by the rules for a path outside the app: an allowed path, inside an input's path, or pinned by its checksum; wrappa fails the plan for a need they don't allow",
     "docs/extensions/executable-handlers.md § \"What it may reach\" - if the path isn't allowed some other way and has no checksum, the plan fails, as an ADD of it would",
     "docs/isolation.md § \"Allowed paths\" - each is a folder or a file, so the error offers allowing either"
   ],

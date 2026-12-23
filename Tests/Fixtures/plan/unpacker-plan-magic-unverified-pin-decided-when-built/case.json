@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The planning sandbox\" - an archive only a checksum pins is read only once wrappa has checked it; one that doesn't match is left for its step"
+    "docs/extensions/protocol/needs.md § \"The planning sandbox\" - an archive only a checksum pins is read only once wrappa has checked it; one that doesn't match is left for its step"
   ],
   "about": "A file of the Mac's no allowed path covers, pinned by a checksum it doesn't match: its first bytes aren't read while planning, so a --magic unpacker that would match them is left a candidate, decided when built, where the step fails the checksum first.",
   "mac": {

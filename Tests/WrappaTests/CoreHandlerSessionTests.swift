@@ -11,7 +11,7 @@ import WrappaTestSupport
 @Suite(.timeLimit(.minutes(2))) struct CoreHandlerSessionTests {
   /// A core handler that never answers in time fails at its limit, as a program does,
   /// though its work ignores being cancelled: the caller doesn't wait for it.
-  /// @see docs/extensions/extension-protocol.md § "Processes" - an asking action has a time limit
+  /// @see docs/extensions/protocol/messages.md § "Processes" - an asking action has a time limit
   @Test func anAskingActionThatNeverAnswersFailsAtItsLimit() async throws {
     let (session, folder) = try Self.session("stalls")
     defer { FixtureTree.remove(folder) }
@@ -34,7 +34,7 @@ import WrappaTestSupport
 
   /// An `unwatch` the watchable doesn't answer in time fails at its limit too, its watch
   /// ignoring being cancelled.
-  /// @see docs/extensions/extension-protocol.md § "Watching" - one that doesn't answer within its time is ended
+  /// @see docs/extensions/protocol/actions.md § "Watching" - one that doesn't answer within its time is ended
   @Test func anUnwatchThatNeverAnswersFailsAtItsLimit() async throws {
     let (session, folder) = try Self.session("stalls")
     defer { FixtureTree.remove(folder) }
@@ -213,7 +213,7 @@ import WrappaTestSupport
 
   /// Once a session has ended (its step cancelled, or done with), its work starts no
   /// program: a cancelled step's work that carries on spawns nothing.
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process when its step is cancelled, and what it started ends with it
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa ends a process when its step is cancelled, and what it started ends with it
   @Test func anEndedSessionStartsNoProgram() async throws {
     let (session, folder) = try Self.session("ended")
     defer { FixtureTree.remove(folder) }

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handshake\""
+    "docs/extensions/protocol/messages.md § \"The handshake\""
   ],
   "about": "The kit's hello lists the types its program serves, each by its provider, the name it answers (none for a provider whose registrations have none) and its fully qualified Swift name.",
   "do": "kit"

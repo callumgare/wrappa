@@ -1,7 +1,7 @@
 import Foundation
 
 /// Answers a tool's actions: `signature`, and `run`, sent only in the `tool` phase
-/// (docs/extensions/extension-protocol.md § "The actions").
+/// (docs/extensions/protocol/actions.md § "The actions").
 struct ToolServer<Tool: WrappaTool> {
   func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
     switch request.action {

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - unpacker match, in plan, with file and name (the archive's); describe, the same phase as match's, once it's chosen, with source, destination and context",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\" - an unpacker registers no name, and its requests have none; an unpacker's match has a name of its own, the archive's",
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - an unpacker has no lint phase: there's nothing to check without the archive"
+    "docs/extensions/protocol/actions.md § \"The actions\" - unpacker match, in plan, with file and name (the archive's); describe, the same phase as match's, once it's chosen, with source, destination and context",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\" - an unpacker registers no name, and its requests have none; an unpacker's match has a name of its own, the archive's",
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - an unpacker has no lint phase: there's nothing to check without the archive"
   ],
   "about": "The requests an executable unpacker with no matchers is sent while planning, as sent: match with the archive's file and name, then describe with its source, destination and context, and no registration name.",
   "mac": {

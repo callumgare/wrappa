@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - sets is the new values of states, each a state declared where it's used, by its name alone; a module's state is set only by its own module's handlers, as a SET can't change one",
+    "docs/extensions/protocol/actions.md § \"The actions\" - sets is the new values of states, each a state declared where it's used, by its name alone; a module's state is set only by its own module's handlers, as a SET can't change one",
     "docs/wrapp/states-and-signals.md § \"States\" - a SET can't change a module's state"
   ],
   "about": "A code instruction the .wap file registers answers sets for modes::mode, a module's state: the plan fails at the use, and the module's state isn't changed.",

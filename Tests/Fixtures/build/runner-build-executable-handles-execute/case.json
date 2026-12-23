@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"Command runners\" - its own: it's then asked for the command's steps, given the RUN's options, and its execute steps' work is done as a code instruction's is",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a command runner's execute is sent in build when one of its execute steps runs, with input, tree, temp and granted",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a command runner's execute is sent in build when one of its execute steps runs, with input, tree, temp and granted",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - COMMAND-RUNNER at build: do this step's work",
     "docs/extensions/extension-points.md § \"Its options\" - an executable handler is given them with the RUN's own and checks them",
     "docs/swift-api.md § \"Handlers a step uses\" - a step a handler takes part in (a command runner) has handled-by, in statement-reached those known before it runs: the names of those handlers, as the handler lookup writes them"

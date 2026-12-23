@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"A command runner\" - the second it handles itself: handle: true, then describe with the command and the RUN's options, --uses among them, answering an execute step",
-    "docs/extensions/extension-protocol.md § \"Running a command\" - handle: true: its own; wrappa then sends describe, with the command and the RUN's or START's options (--uses, --network, --mount, and those RUN doesn't have, which are the runner's own), and plans the steps it answers in its place",
+    "docs/extensions/protocol/actions.md § \"Example: a command runner\" - the second it handles itself: handle: true, then describe with the command and the RUN's options, --uses among them, answering an execute step",
+    "docs/extensions/protocol/actions.md § \"Running a command\" - handle: true: its own; wrappa then sends describe, with the command and the RUN's or START's options (--uses, --network, --mount, and those RUN doesn't have, which are the runner's own), and plans the steps it answers in its place",
     "docs/extensions/extension-points.md § \"Its options\" - an executable handler is given them with the RUN's own and checks them",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a use's options are in the order written, each a name and its value; context has used-in, stage and platform",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a use's options are in the order written, each a name and its value; context has used-in, stage and platform",
     "docs/building/planning.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - it's asked while planning, so the plan shows what runs: RUN python3 … # rewritten by python:3, RUN wine … # run by wine:2, naming the file and line that registered it"
   ],

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - its describe answer lists the signals it may trigger, each with its data's schema; a name no declaration makes is checked once the uses are planned, so an ON SIGNAL may come above the use that declares it",
-    "docs/extensions/extension-protocol.md § \"The actions\" - signals, from an instruction's describe in plan, is the signals its execute steps may trigger, each its name and its data's schema",
+    "docs/extensions/protocol/actions.md § \"The actions\" - signals, from an instruction's describe in plan, is the signals its execute steps may trigger, each its name and its data's schema",
     "docs/building/planning.md § \"The plan as JSON\" - the signals a code instruction's describe declares are listed, with the schema it gave, their triggers known only as the build runs"
   ],
   "about": "An ON SIGNAL above the use, reading the data of a signal only the use's describe declares, plans: the signal is in the plan with the schema the handler gave, its triggers null.",

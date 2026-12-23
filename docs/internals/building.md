@@ -114,7 +114,7 @@ key could be named shares a level with a store's own files.
 
 `set-asides/` holds a record for each path in `contents/` that a launch's mount type has set
 aside and not yet put back
-([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](../extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
+([extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"](../extensions/protocol/needs.md#set-aside-moving-a-targets-contents-aside)).
 It's made when first needed. The next launch reads it to put back what a crash left.
 
 **A record is claimed before it's acted on**, as two launches of a store without

@@ -267,7 +267,7 @@ extension Planning {
 
   /// Each execute step of a use, in a launch's steps or the stage's from `before`, given
   /// the signals the use declared.
-  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal" -
+  /// docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal" -
   /// each execute step may trigger the signals its use declared, by the handler's names
   mutating func attachCodeSignals(
     _ signals: JSONValue?, definition: Definition, useName: String,

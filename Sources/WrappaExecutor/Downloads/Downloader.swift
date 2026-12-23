@@ -61,7 +61,7 @@ package struct Downloader: Sendable {
   /// The name a handler's download is given in its temporary folder: the URL's, as an
   /// `ADD` names a download, or `download` when it gives none that can be a file's name
   /// (none at all, `.`, `..`, or one holding `/` once percent-decoded)
-  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  /// (docs/extensions/protocol/needs.md § "`download`: getting a file").
   package static func name(of url: String) -> String {
     RequestURL.name(of: url) ?? "download"
   }
@@ -90,7 +90,7 @@ package struct Downloader: Sendable {
   /// checked as a request of its own. When every URL fails, it throws `DownloadFailed`
   /// listing each URL and why. `headers`, a declared download's, are sent with each
   /// request for `url` itself, not its mirrors, but one redirected to another origin
-  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  /// (docs/extensions/protocol/needs.md § "A download's headers").
   @discardableResult
   package func download(
     _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL,

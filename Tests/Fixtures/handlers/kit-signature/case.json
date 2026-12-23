@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Signatures\"",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+    "docs/extensions/protocol/actions.md § \"Signatures\"",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
   ],
   "about": "The kit answers signature from the type's @Option and @Argument declarations and usableIn, without running its body.",
   "do": "kit"

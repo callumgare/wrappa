@@ -17,7 +17,7 @@ struct CheckedNeeds {
 }
 
 // What an execute step's work needs, each need checked against the isolation rules when
-// the use is planned (docs/extensions/extension-protocol.md § "What it needs").
+// the use is planned (docs/extensions/protocol/needs.md § "What it needs").
 extension Planning {
   /// An execute step's needs, each allowed as the build's rules allow it; nil when one
   /// isn't, or isn't written as the protocol says, which is reported.
@@ -57,7 +57,7 @@ extension Planning {
           failed = true
           continue
         }
-        // docs/extensions/extension-protocol.md § "What it needs" - a build only.
+        // docs/extensions/protocol/needs.md § "What it needs" - a build only.
         if flow.inLaunch && flag {
           problems.append(
             Problem(
@@ -83,7 +83,7 @@ extension Planning {
     _ item: JSONValue, kind: String, useName: String, at location: SourceLocation,
     checked: inout CheckedNeeds
   ) async -> JSONValue? {
-    // docs/extensions/extension-protocol.md § "What it needs" - each object with its
+    // docs/extensions/protocol/needs.md § "What it needs" - each object with its
     // fields: one it doesn't have is refused, so nothing unchecked reaches its sandbox. A
     // mount's settings are checked as a `RUN`'s mount's are.
     if let fields = Self.needFields[kind],
@@ -183,7 +183,7 @@ extension Planning {
       malformedNeed(useName, "a network-access need is {\"url\", \"checksum\"?}", at: location)
       return nil
     }
-    // docs/extensions/extension-protocol.md § "What it needs" - a checksum on it allows
+    // docs/extensions/protocol/needs.md § "What it needs" - a checksum on it allows
     // nothing, as wrappa never sees what the work fetches.
     guard access.allowsRequest(url) else {
       problems.append(

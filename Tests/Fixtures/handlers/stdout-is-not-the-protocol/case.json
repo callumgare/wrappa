@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/extensions/protocol/messages.md § \"Messages\"",
     "docs/swift-api.md § \"Configuring\""
   ],
   "about": "What a handler prints on standard output while it's asked goes to wrappa's log, in the handlers category, never to the protocol.",

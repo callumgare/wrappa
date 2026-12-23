@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - a downloads or mounts need is checked as its ADD or RUN mount would be: a stage:// path has its stage planned, and built before the step",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - a downloads or mounts need is checked as its ADD or RUN mount would be: a stage:// path has its stage planned, and built before the step",
     "docs/wrapp/instructions/run.md § \"RUN\" - a bind mount's source: a path scheme's that resolves to one of these",
     "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form where something is read from: a bind mount's source"
   ],

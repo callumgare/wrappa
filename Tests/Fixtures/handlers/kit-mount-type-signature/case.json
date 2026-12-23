@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Mount types\" - settings in its signature is a schema, an object with a field for each setting; used-in is where it can be used; replaces-target",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - mount types conform to WrappaMountType: its settings, and the steps that place and remove a mount"
+    "docs/extensions/protocol/actions.md § \"Mount types\" - settings in its signature is a schema, an object with a field for each setting; used-in is where it can be used; replaces-target",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - mount types conform to WrappaMountType: its settings, and the steps that place and remove a mount"
   ],
   "about": "A WrappaMountType answers signature with its @Option declarations as its settings, where it can be used, and replaces-target.",
   "do": "kit"

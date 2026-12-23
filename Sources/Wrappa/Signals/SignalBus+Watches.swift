@@ -7,7 +7,7 @@ import WrappaSyntax
 
 /// What a build's registered watchables' watches are started with: their time limits,
 /// where their temporary folders go, and the `handlers` log their output and warnings go
-/// to (docs/extensions/extension-protocol.md § "Watching" - its standard output and error
+/// to (docs/extensions/protocol/actions.md § "Watching" - its standard output and error
 /// while it watches go to the `handlers` log in a build).
 struct BusWatching: Sendable {
   var helloLimit: Duration
@@ -24,7 +24,7 @@ struct BusWatching: Sendable {
 // A registered watchable's watch, as a build arms its signal: a fresh process of its
 // handler, in the sandbox its needs make, sent `watch`, and `unwatch` once disarmed.
 // - docs/extensions/extension-points.md § "REGISTER WATCHABLE"
-// - docs/extensions/extension-protocol.md § "Watching"
+// - docs/extensions/protocol/actions.md § "Watching"
 extension SignalBus {
   func watchProbe(
     _ registered: RegisteredWatcher, at location: SourceLocation,
@@ -41,13 +41,13 @@ extension SignalBus {
         arguments.append(known)
         continue
       }
-      // docs/extensions/extension-protocol.md § "Watching" - worked out as it's armed.
+      // docs/extensions/protocol/actions.md § "Watching" - worked out as it's armed.
       arguments.append(
         try ReachedValues.evaluate(tagged["expression"] ?? .null, at: location) { name in
           self.resolve(name, params: params, states: [:], data: nil)
         })
     }
-    // docs/extensions/extension-protocol.md § "Watching" - a signal given a process sends
+    // docs/extensions/protocol/actions.md § "Watching" - a signal given a process sends
     // it as `process`, its `path` left out while its program isn't known.
     let process = params.values.first.map { given -> JSONValue in
       var sent: [String: JSONValue] = ["pid": .number(Double(given.pid))]
@@ -58,7 +58,7 @@ extension SignalBus {
     let log = watching.log
     // - docs/extensions/executable-handlers.md § "Registering one" - the handler must be
     //   the file the build was planned with.
-    // - docs/extensions/extension-protocol.md § "What it needs" - each path's checksum
+    // - docs/extensions/protocol/needs.md § "What it needs" - each path's checksum
     //   checked, and each program found, before it starts.
     let made: (sandbox: SandboxProfile, searchPath: [String])?
     do {
@@ -99,7 +99,7 @@ extension SignalBus {
   /// paths and programs its `fs-access` names, and the network only with
   /// `network-access`. Each path with a checksum is checked against it, and each program
   /// found as a `RUN`'s `--uses` is, its folder on the `PATH`
-  /// (docs/extensions/extension-protocol.md § "What it needs").
+  /// (docs/extensions/protocol/needs.md § "What it needs").
   static func watchSandbox(
     _ needs: JSONValue, _ implementation: HandlerImplementation, access: Access,
     searchPath: [String]
@@ -143,7 +143,7 @@ extension SignalBus {
     )
   }
 
-  /// docs/extensions/extension-protocol.md § "Watching" - a watch that fails while the
+  /// docs/extensions/protocol/actions.md § "Watching" - a watch that fails while the
   /// step that armed its signal runs fails that step; once that step has finished (or for
   /// a signal no step armed), it fails the build, naming no step.
   func watchFailed(_ message: String, step: Int?) {

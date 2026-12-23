@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - an unpacker's match, given file and name, answers matches: true or false",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - unpackers conform to WrappaUnpacker: matches(_:)"
+    "docs/extensions/protocol/actions.md § \"The actions\" - an unpacker's match, given file and name, answers matches: true or false",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - unpackers conform to WrappaUnpacker: matches(_:)"
   ],
   "about": "A WrappaUnpacker answers match from its matches: true for an archive whose name it recognises, false for another.",
   "do": "kit"

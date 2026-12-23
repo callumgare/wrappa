@@ -39,7 +39,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var volume: String?
   /// Its summary as a handler is told it, when that's less: what it may not learn (a
   /// file's hash) left out. Nil when it's the summary.
-  /// docs/extensions/extension-protocol.md § "`download`: getting a file"
+  /// docs/extensions/protocol/needs.md § "`download`: getting a file"
   package var forHandler: String?
   /// What went wrong, as the builder's events' `error` has it (`message`), when that's less
   /// than the summary: the step it happened in left out, as the error's place says where.

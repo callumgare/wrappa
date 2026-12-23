@@ -6,7 +6,7 @@ import Testing
 @testable import WrappaExtensionKit
 
 @Suite struct HandlerMessageTests {
-  /// @see docs/extensions/extension-protocol.md § "Requests and responses" - an action's
+  /// @see docs/extensions/protocol/messages.md § "Requests and responses" - an action's
   /// properties sit beside the reserved names
   @Test func aRequestKeepsItsActionsPropertiesBesideTheReservedOnes() throws {
     let line = #"""
@@ -27,7 +27,7 @@ import Testing
     #expect(request.properties["id"] == nil)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Requests and responses" - only a
+  /// @see docs/extensions/protocol/messages.md § "Requests and responses" - only a
   /// registration with a name has one
   @Test func aRequestToAnUnnamedRegistrationHasNoName() throws {
     let request = HandlerRequest(
@@ -39,7 +39,7 @@ import Testing
     #expect(json["target"] == "Resources/drift.cfg")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Messages" - one message a line
+  /// @see docs/extensions/protocol/messages.md § "Messages" - one message a line
   @Test func aMessageIsOneLineWhateverItHolds() throws {
     let response = HandlerResponse(
       id: "r1", properties: ["error": "line one\nline two"])
@@ -52,7 +52,7 @@ import Testing
     #expect(read.properties["error"] == "line one\nline two")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake"
+  /// @see docs/extensions/protocol/messages.md § "The handshake"
   @Test func helloOffersVersionsBestFirstAndItsReplyMayCarryARevision() throws {
     let offer = try JSONValue(
       json: HandlerMessage.hello(.offer(["wrappa-extension/1"])).line)
@@ -64,7 +64,7 @@ import Testing
     #expect(refusal == .hello(.refusal("needs /3")))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func helloReplyListsTheKitTypesItServes() throws {
     let reply = try HandlerMessage(
       line: #"{"type":"hello","protocol":"wrappa-extension/1","revision":"1","#
@@ -78,7 +78,7 @@ import Testing
     #expect(try HandlerMessage(line: reply.line) == reply)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func aKitProgramsHelloListsEachTypeByItsIdentity() {
     struct Runner: WrappaCommandRunner {
       func resolve(_ command: JSONValue, context: RequestContext) async throws
@@ -103,7 +103,7 @@ import Testing
     #expect(program.serves.first?.type.hasSuffix(".Runner") == true)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func ofTwoTypesWithOneNameOnlyTheOneThatAnswersIsListed() {
     struct Lower: WrappaTool {
       static let name = "echo"
@@ -119,7 +119,7 @@ import Testing
     #expect(program.serves.map(\.type) == [String(reflecting: Lower.self)])
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func aServesEntryWhoseNameIsntTextIsIgnored() throws {
     let reply = try HandlerMessage(
       line: #"{"type":"hello","protocol":"wrappa-extension/1","revision":"1","#
@@ -127,7 +127,7 @@ import Testing
     #expect(reply == .hello(.reply(protocol: "wrappa-extension/1", revision: "1", serves: [])))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Requests and responses" - a message
+  /// @see docs/extensions/protocol/messages.md § "Requests and responses" - a message
   /// wrappa doesn't understand fails, naming it
   @Test(arguments: [#"{"type":"gossip"}"#, "this is not json", #"{"id":"r1"}"#])
   func aMessageItDoesntUnderstandIsAnError(line: String) {

@@ -25,7 +25,7 @@ public struct Signature: Sendable {
   }
 
   /// The answer to the protocol's `signature` action
-  /// (docs/extensions/extension-protocol.md § "Signatures").
+  /// (docs/extensions/protocol/actions.md § "Signatures").
   public var json: JSONValue {
     var signature: [String: JSONValue] = [
       "options": optionsSchema, "arguments": argumentsSchema,

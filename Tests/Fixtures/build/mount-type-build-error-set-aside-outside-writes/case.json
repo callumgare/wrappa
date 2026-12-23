@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - the path must be where the mount may write: in the tree at build, in a path its writes names; anything else is answered with an error, and fails the step, whatever the handler answers after"
+    "docs/extensions/protocol/needs.md § \"`set-aside`: moving a target's contents aside\" - the path must be where the mount may write: in the tree at build, in a path its writes names; anything else is answered with an error, and fails the step, whatever the handler answers after"
   ],
   "about": "A replacing type's place step asks to set aside Resources/other, which its writes don't name: it's answered with an error, and the step fails, naming the path, though the handler answers its execute as done; the remove step still runs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

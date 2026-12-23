@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handshake\""
+    "docs/extensions/protocol/messages.md § \"The handshake\""
   ],
   "about": "A handler that can't speak any version wrappa offers answers hello with an error, and the ask fails showing its text.",
   "do": "ask",

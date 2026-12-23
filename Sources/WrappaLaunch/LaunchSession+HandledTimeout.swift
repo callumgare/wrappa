@@ -47,7 +47,7 @@ extension LaunchSession {
   /// A handled `RUN` past its `--timeout`: its work cancelled, and what its steps started
   /// sent `SIGTERM`, then `SIGKILL` once the grace has passed (or as soon as it has all
   /// ended); never what they handed to a started process, which is that process's to end
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
   private func timeOutHandled(_ task: Task<Flow, any Error>, from first: Int, after seconds: Double)
     async
   {

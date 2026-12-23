@@ -2,7 +2,7 @@ import Foundation
 
 /// A handler written with the kit: a type serving one registration of an extension
 /// point, answered with a fresh value for each request
-/// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 public protocol WrappaHandler: Sendable {
   /// The handler's own revision of its code, sent in `hello`'s reply. A type is used
   /// in-process only when its revision is the program's, so one with none never is
@@ -16,7 +16,7 @@ extension WrappaHandler {
 
 /// One program serving several registrations, of one extension point or several: a
 /// request is answered by the listed type of its provider and name, and with an `error`
-/// for one none serves (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// for one none serves (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 ///
 /// ```swift
 /// @main struct FontTools: WrappaHandlerProgram {
@@ -34,7 +34,7 @@ extension WrappaHandlerProgram {
   public static var revision: String? { nil }
 
   /// Serves the program's types over the protocol's descriptor until wrappa closes it
-  /// (docs/extensions/extension-protocol.md § "Messages").
+  /// (docs/extensions/protocol/messages.md § "Messages").
   public static func main() async {
     await HandlerMain.serve(HandlerServer(program: Self.self))
   }
@@ -68,7 +68,7 @@ public struct CallOption: Sendable, Hashable {
 }
 
 /// A signal a use declared, which its work triggers
-/// (docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal").
+/// (docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal").
 public struct SignalHandle: Sendable {
   /// Its name, as the handler declared it.
   public let name: String

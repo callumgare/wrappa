@@ -113,14 +113,14 @@ package final class HandlerConnection: @unchecked Sendable {
 }
 
 /// The kit's `main`: serves over the protocol's descriptor, `WRAPPA_PROTOCOL_FD` (3),
-/// until wrappa closes it, then exits (docs/extensions/extension-protocol.md
+/// until wrappa closes it, then exits (docs/extensions/protocol/messages.md
 /// § "Processes").
 package enum HandlerMain {
   package static func serve(_ server: HandlerServer) async -> Never {
     let descriptor =
       ProcessInfo.processInfo.environment["WRAPPA_PROTOCOL_FD"].flatMap(Int32.init) ?? 3
     // What the handler starts doesn't inherit it
-    // (docs/extensions/extension-protocol.md § "Messages").
+    // (docs/extensions/protocol/messages.md § "Messages").
     _ = fcntl(descriptor, F_SETFD, FD_CLOEXEC)
     let writing = NSLock()
     let connection = HandlerConnection(server: server) { line in

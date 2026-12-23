@@ -6,7 +6,7 @@ import WrappaSyntax
 /// A path scheme visible where a launch's path is read from a value known only when
 /// reached, as the launcher resolves that path through it: its name and short form, and
 /// its `--match` and `--to`, its program, or its block, which can't resolve
-/// (docs/extensions/extension-protocol.md § "At launch").
+/// (docs/extensions/protocol/messages.md § "At launch").
 package struct PlannedPathScheme: Sendable, Hashable {
   var scheme: String
   var by: String
@@ -43,7 +43,7 @@ package struct PlannedPathScheme: Sendable, Hashable {
 extension Planning {
   /// The path schemes visible here, newest first, for the launcher to resolve a path only a
   /// launch knows through, as the plan resolves one it knows
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   func launchPathSchemes() -> [PlannedPathScheme] {
     visibleRegistrations(.pathScheme).map { registration in
       PlannedPathScheme(

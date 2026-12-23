@@ -11,8 +11,8 @@ import WrappaRuntime
 // - docs/extensions/extension-points.md § "Its forms"
 // - docs/extensions/executable-handlers.md § "Command runners"
 // - docs/extensions/executable-handlers.md § "As a process"
-// - docs/extensions/extension-protocol.md § "Running a command"
-// - docs/extensions/extension-protocol.md § "Stopping a started process"
+// - docs/extensions/protocol/actions.md § "Running a command"
+// - docs/extensions/protocol/actions.md § "Stopping a started process"
 // - docs/wrapp/processes-and-mounts.md § "Command runners"
 // - docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
 extension Builder {
@@ -118,7 +118,7 @@ extension Builder {
 
   /// How a runner's work says which program it started: a process in its own sandbox,
   /// never one outside it.
-  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
+  /// - docs/extensions/protocol/needs.md § "`started`: the process's program"
   static func started(
     _ pid: pid_t, path: String, runner: RunnerProcess, container: Container
   ) -> String? {
@@ -204,7 +204,7 @@ extension Builder {
   /// A `START` a runner runs: its work started, and left running; the `START` moves on
   /// once it has said which program it started, and once it's ready, when its step
   /// declared `ready` and no `--ready-when` decides instead
-  /// (docs/extensions/extension-protocol.md § "`ready`: the process is ready").
+  /// (docs/extensions/protocol/needs.md § "`ready`: the process is ready").
   private func startRunnerProcess(
     _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace
@@ -330,7 +330,7 @@ extension Builder {
 
   /// How a runner's work for a `RUN` hands programs to a started process it runs, by its
   /// place among the processes alive at the step, oldest first
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
   private func belongsTo(
     _ planned: PlannedStatement, _ handling: PlannedHandling, container: Container,
     session: BuildSession
@@ -359,7 +359,7 @@ extension Builder {
       // Only programs its command started, in its sandbox, are handed over, each to the
       // process named alone, and only while that process can't be stopping, so none is
       // left with no one to end it:
-      // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+      // docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
       let key = ObjectIdentifier(runner)
       guard
         let refused = runner.adopt(

@@ -95,7 +95,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   it's written. That's as the plan resolves one it knows: a `--match` and
   `--to` by the launcher, a program by the app's copy of it, sent `resolve`
   in the `launch` phase
-  ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+  ([extensions/protocol/messages.md § "At launch"](../extensions/protocol/messages.md#at-launch)).
   A scheme nothing registers there fails the step, as it fails a plan. So
   does a path a scheme answers as its own, to download, as a launch
   downloads only what its work declared when the app was built. A
@@ -190,7 +190,7 @@ END
   source, a `store` or `bind` mount's `source=`, and an
   [executable handler](../glossary.md#executable-handler)'s options of a
   path's kind and its `stores` need
-  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+  ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
   In a launch, it's also `EDIT`'s target and a watcher's path (`ON FILE
   store://flags/done.flag`), each making the store the launch's
   ([stores.md § "At launch"](stores.md#at-launch)).

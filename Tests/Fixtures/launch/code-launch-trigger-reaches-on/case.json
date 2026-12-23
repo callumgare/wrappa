@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"In a launch\" - the launcher answers triggers of the signals it declared",
     "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - only its handler triggers one, while one of its execute steps runs; it's armed while the step runs, and an ON reached before the step hears it",
-    "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, naming one of the signals its use's describe declared; wrappa answers it, and the signal is triggered with it"
+    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, naming one of the signals its use's describe declared; wrappa answers it, and the signal is triggered with it"
   ],
   "about": "At launch, the work of a launch code instruction triggers the signal its use declared, and the launch's ON SIGNAL above the use hears it and runs its body with the trigger's data.",
   "mac": {

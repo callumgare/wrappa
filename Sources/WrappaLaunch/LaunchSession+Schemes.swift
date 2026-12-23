@@ -10,11 +10,11 @@ import WrappaExtensionKit
 /// a path that's a scheme's own, to download, as a launch downloads only what its work
 /// declared when the app was built.
 /// - docs/wrapp/paths.md § "Where a path can have a scheme"
-/// - docs/extensions/extension-protocol.md § "At launch"
+/// - docs/extensions/protocol/messages.md § "At launch"
 /// - docs/extensions/extension-points.md § "Resolving"
 extension LaunchSession {
   /// How many paths a path may resolve through, as when planned
-  /// (docs/extensions/extension-protocol.md § "Resolving").
+  /// (docs/extensions/protocol/actions.md § "Resolving").
   static let resolvingLimit = 64
 
   private enum Resolution {
@@ -237,7 +237,7 @@ extension LaunchSession {
 extension LaunchSession {
   /// Its input, every `{"unknown": <text>}` in it, at any depth, replaced by the value of
   /// the expression the plan recorded for that text, worked out now
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   func filledIn(_ node: LaunchNode) throws(LaunchFailure) -> JSONValue {
     var values: [String: JSONValue] = [:]
     for unknown in node.json["unknowns"]?.arrayValue ?? [] {

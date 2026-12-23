@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md \u00a7 \"The prefix\" - which form: it's checked for each use, where it's planned, so lint notes nothing unchecked in the module's own block",
-    "docs/extensions/extension-protocol.md \u00a7 \"The `lint` phase\" - a handler should let unknowns pass, checking only what it can"
+    "docs/extensions/protocol/actions.md \u00a7 \"The `lint` phase\" - a handler should let unknowns pass, checking only what it can"
   ],
   "about": "Linting a file that uses WINE::PREFIX lists no unchecked use in the wine module's own block (its PREFIX-FORM).",
   "mac": {

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"Executable handlers' sandbox\" - a core module's handlers declare what they need the same way",
-    "docs/extensions/extension-protocol.md § \"What it needs\""
+    "docs/extensions/protocol/needs.md § \"What it needs\""
   ],
   "about": "A core module's use needing a path the build may not read fails the plan as a program's would: path-not-allowed, naming it.",
   "mac": {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - context has used-in, stage, platform (the Mac's facts, as ${platform.…} gives them), states, and alive: the processes started and alive at that step, each its as and its command"
+    "docs/extensions/protocol/actions.md § \"The actions\" - context has used-in, stage, platform (the Mac's facts, as ${platform.…} gives them), states, and alive: the processes started and alive at that step, each its as and its command"
   ],
   "about": "A use in a stage, beside a process it started, is told where it is (build, the stage game), the Mac planned for, and the process alive (server).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

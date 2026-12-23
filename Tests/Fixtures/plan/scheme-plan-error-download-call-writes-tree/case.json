@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - a download is given no tree, so its calls are given none either: a call that writes one fails the plan (refused)"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - a download is given no tree, so its calls are given none either: a call that writes one fails the plan (refused)"
   ],
   "about": "The ftp scheme's download declares an ADD call, which writes the tree a download doesn't have: the plan fails at the ADD that reads the path (refused), as the call would change the tree only when the file isn't in the download cache.",
   "mac": {

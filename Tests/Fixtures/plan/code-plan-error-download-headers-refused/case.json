@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"A download's headers\" - only on an http or https URL wrappa downloads itself: on a file of the Mac's, another stage's, or a path a registered scheme takes, the plan fails (refused)",
-    "docs/extensions/extension-protocol.md § \"A download's headers\" - it's an object of header name to text, or the plan fails (refused): each name an HTTP token, each value text with no line break"
+    "docs/extensions/protocol/needs.md § \"A download's headers\" - only on an http or https URL wrappa downloads itself: on a file of the Mac's, another stage's, or a path a registered scheme takes, the plan fails (refused)",
+    "docs/extensions/protocol/needs.md § \"A download's headers\" - it's an object of header name to text, or the plan fails (refused): each name an HTTP token, each value text with no line break"
   ],
   "about": "Downloads declared with headers where nothing would send them (a file of the Mac's, another stage's file, a path the registered ftp scheme takes) each fail the plan, as do headers that aren't an object, a header whose value isn't text, a name that isn't an HTTP token, and a value holding a line break.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

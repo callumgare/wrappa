@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\"",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses or fails the request"
+    "docs/extensions/protocol/actions.md § \"The actions\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\" - error in a response refuses or fails the request"
   ],
   "about": "A tool's run is sent only in the tool phase: one sent in another phase is answered with an error naming the phase, and the tool's run isn't called.",
   "do": "kit"

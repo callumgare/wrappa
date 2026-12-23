@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Signatures\"",
-    "docs/extensions/extension-protocol.md § \"The actions\""
+    "docs/extensions/protocol/actions.md § \"Signatures\"",
+    "docs/extensions/protocol/actions.md § \"The actions\""
   ],
   "about": "A signature is asked once for each implementation and name: asked again, wrappa answers from its cache.",
   "do": "ask",

@@ -13,7 +13,7 @@ eight extension points:
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
 | [`TOOL`](#register-tool) | A command a module offers outside any build, run as `wrappa module <module> <tool>` | Its name, where a module's tool is run | Its arguments and options (an executable handler only) |
 | [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, after `type=`, where a mount is given | Its settings, and what's alive (an executable handler only) |
-| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([extension-protocol.md § "Watching"](extension-protocol.md#watching)) |
+| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([protocol/actions.md § "Watching"](protocol/actions.md#watching)) |
 
 wrappa's own support is registered the same way, before anything in a
 `.wap` file:
@@ -103,7 +103,7 @@ END
   `PARAM`s only in an `INSTRUCTION` or `COMMAND-RUNNER` block
   ([wrapp/blocks-and-scope.md § "Lexical scope"](../wrapp/blocks-and-scope.md#lexical-scope)).
   An executable handler gets the same values in its requests
-  ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
+  ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 - **Where a handler can be used** is build, launch or both: for a block,
   from what its body uses; for an executable handler, what it says when it's
   asked ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
@@ -205,7 +205,7 @@ and, for an executable handler, in
 - **It may return a handle**, which the line using it names with `AS`
   (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`): a block with its
   last statement, `RETURN`, and a code instruction with its plan's answer
-  ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
+  ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 
 ## REGISTER UNPACKER
 
@@ -282,7 +282,7 @@ Only `C:` resolves: a prefix's other drives aren't in the tree. `Z:` is the
 Mac's `/`, which a path in the app must never reach. A module that adds
 drives as it goes resolves with an executable handler instead, reading
 which drives there are from a state
-([extension-protocol.md § "A path scheme that resolves from a state"](extension-protocol.md#a-path-scheme-that-resolves-from-a-state)).
+([protocol/actions.md § "Example: a path scheme that resolves from a state"](protocol/actions.md#example-a-path-scheme-that-resolves-from-a-state)).
 
 A scheme does up to two things with a path: **resolves** it, to what it
 means, and **downloads** it, when it's read as a source. Each is below. It
@@ -392,7 +392,7 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
   and grants, and keep no layer. Unlike an unpacker's, they're given no
   tree, as no download is: they run in a tree of their own, empty, and a
   step that leaves something there fails the step, so whether the file came
-  from the download cache never changes the step's tree ([extension-protocol.md § "Resolving"](extension-protocol.md#resolving)).
+  from the download cache never changes the step's tree ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 - **An executable handler downloads the paths it resolves to its own
   scheme**, saying when it resolves them what it will reach and call
   ([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).
@@ -734,7 +734,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   when the mount is removed, whatever happens. At launch, that includes a
   crash, as what's set aside is recorded in its store first, and the next
   launch puts back what a launch that crashed left
-  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
+  ([protocol/needs.md § "`set-aside`: moving a target's contents aside"](protocol/needs.md#set-aside-moving-a-targets-contents-aside)).
   Putting back after a crash runs none of the type's `remove` statements,
   as the handling that placed the mount ended with the crash. What is in
   place of the target is removed (never crossing onto another volume) and
@@ -799,7 +799,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
   schema ([wrapp/types.md](../wrapp/types.md)). So the CLI parses
   its command line from it, refusing what doesn't match before the tool
   runs, and prints the value it returns
-  ([extension-protocol.md § "Tools"](extension-protocol.md#tools)).
+  ([protocol/actions.md § "Tools"](protocol/actions.md#tools)).
 - **It's an executable handler only**, as it runs outside any build, with
   no tree for a block's statements.
 - **It runs unsandboxed, as a launch does**
@@ -870,7 +870,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   Registering one of wrappa's own keywords (`BUILD` included), or one the
   stage has already, is `declared-twice`.
 - **What its watching needs**, its signature's `needs`
-  ([extension-protocol.md § "What it needs"](extension-protocol.md#what-it-needs)),
+  ([protocol/needs.md § "What it needs"](protocol/needs.md#what-it-needs)),
   is checked when the build is planned, at each watcher of it the plan
   reaches (its `SIGNAL`'s or `ON`'s line), as an execute step's are. A
   path the build may not read is `path-not-allowed`, a URL it may not
@@ -880,7 +880,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
 - **Its handler is a program**, asked for its signature, then to watch for
   as long as a signal it's the watcher of is armed, sending a trigger for
   each thing it finds
-  ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
+  ([protocol/actions.md § "Watching"](protocol/actions.md#watching)).
 
 Not decided yet: whether its handler may also be a block, a watchable made
 of other watchers.

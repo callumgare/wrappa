@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\""
+    "docs/extensions/protocol/messages.md § \"Processes\""
   ],
   "about": "A handler that exits between requests fails nothing: the next request is sent to a fresh process.",
   "do": "ask",

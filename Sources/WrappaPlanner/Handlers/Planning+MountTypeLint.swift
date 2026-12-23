@@ -15,7 +15,7 @@ struct LintMountType {
 // `wrappa lint` checks each mount of a registered type against its signature, and asks
 // its type `describe` in the `lint` phase, in stages it can't plan and branches a plan
 // wouldn't take (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE",
-// docs/extensions/extension-protocol.md § "The `lint` phase").
+// docs/extensions/protocol/actions.md § "The `lint` phase").
 extension Planning {
   /// Checks and asks about each well-formed mount of a registered type, in every file.
   mutating func lintMountTypes() async {

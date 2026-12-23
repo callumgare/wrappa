@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - sent by a mount type's place step, for a type whose signature has replaces-target; one sent by a type whose signature doesn't have it is answered with an error, and fails the step, whatever the handler answers after"
+    "docs/extensions/protocol/needs.md § \"`set-aside`: moving a target's contents aside\" - sent by a mount type's place step, for a type whose signature has replaces-target; one sent by a type whose signature doesn't have it is answered with an error, and fails the step, whatever the handler answers after"
   ],
   "about": "A type whose signature doesn't replace its target asks, from its place step, to set its target aside: it's answered with an error, and the step fails, though the handler answers its execute as done.",
   "mac": {"arch": "arm64", "macos": "15.4"},

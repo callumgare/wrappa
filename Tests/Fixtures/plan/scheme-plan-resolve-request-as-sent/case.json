@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - path-scheme resolve, in plan, for each path that might be its own: path, use, context; context has used-in, stage, folder, and in a build's plan phase platform, states and alive",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\" - name is the path scheme's name as its REGISTER writes it",
-    "docs/extensions/extension-protocol.md § \"Resolving\" - resolve is given a path in the scheme's full form, written in either form, and its use"
+    "docs/extensions/protocol/actions.md § \"The actions\" - path-scheme resolve, in plan, for each path that might be its own: path, use, context; context has used-in, stage, folder, and in a build's plan phase platform, states and alive",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\" - name is the path scheme's name as its REGISTER writes it",
+    "docs/extensions/protocol/actions.md § \"Resolving\" - resolve is given a path in the scheme's full form, written in either form, and its use"
   ],
   "about": "The resolve request for a short form in ADD's destination, as sent: provider path-scheme, its name, the path in full, use app, and the plan's context with the state as it stands.",
   "mac": {

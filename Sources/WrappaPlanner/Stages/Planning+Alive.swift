@@ -181,7 +181,7 @@ extension Planning {
   /// What's alive beside the use: each process its `as`, its command, and whether this
   /// handler runs it (`by-this-handler`: a use of this instruction started it, or this
   /// runner runs it), and each mount its `target`, in the order they were started or
-  /// mounted (docs/extensions/extension-protocol.md § "The actions" - `alive`).
+  /// mounted (docs/extensions/protocol/actions.md § "The actions" - `alive`).
   func codeAlive(_ useName: String, runner: String? = nil) -> [JSONValue] {
     processes.alive.reversed().map { entry in
       let argument = entry.node["arguments"]?.arrayValue?.first ?? .null

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step is planned as if written in the .wap file; its options' and arguments' values keep their JSON kinds, whatever the slot: the text \"123\" stays text"
+    "docs/extensions/protocol/actions.md § \"Statements\" - an instruction step is planned as if written in the .wap file; its options' and arguments' values keep their JSON kinds, whatever the slot: the text \"123\" stays text"
   ],
   "about": "A code instruction's step gives a text slot the number 3, then the list [\"a\"]: each keeps its kind, so each fails the plan as a value not of its slot's kind would written in the .wap file, rather than being read as the text 3 or [\"a\"].",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - its data's fields are its signature's fields, and the plan's signals give them as the signal's schema",
     "docs/building/planning.md § \"Its schema\" - signals, each its name, its schema and its triggers; a signal whose triggers are known only as the build runs (a watcher's) has \"triggers\": null",
-    "docs/extensions/extension-protocol.md § \"Watching\" - watch is sent each time a signal whose watcher it is is armed, as the build runs, never while planning"
+    "docs/extensions/protocol/actions.md § \"Watching\" - watch is sent each time a signal whose watcher it is is armed, as the build runs, never while planning"
   ],
   "about": "A signal watched by a module's registered watchable is in the plan's signals with its data's schema from the watchable's fields, and triggers null, as they're known only as the build runs; planning never sends watch.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

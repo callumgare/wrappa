@@ -1,4 +1,4 @@
-# Executable handlers
+# Writing a handler program
 
 [Tutorial: your first executable handler](first-handler.md) writes one
 step by step.
@@ -25,8 +25,11 @@ END
 A custom instruction whose handler is executable is a **code instruction**.
 
 This page says what an executable handler does and how a `.wap` file uses one.
-How wrappa talks to it, message by message, is the
-[extension protocol](extension-protocol.md).
+How wrappa talks to it, message by message, is the extension protocol:
+[messages and processes](protocol/messages.md),
+[what wrappa asks](protocol/actions.md) and
+[what a handler asks for](protocol/needs.md). `WrappaExtensionKit` speaks it for
+a handler [written in Swift](swift-handlers.md).
 
 ## Registering one
 
@@ -95,7 +98,7 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 - **One program can serve several registrations**, of one extension point
   or several: each request names the extension point it's for and the name
   it was registered under, if it has one
-  ([extension-protocol.md § "Requests and responses"](extension-protocol.md#requests-and-responses)).
+  ([protocol/messages.md § "Requests and responses"](protocol/messages.md#requests-and-responses)).
   The wine module's `./Handlers/` is its tools `audit` and `shadows`,
   its editor and its mount types, among others.
   Registering it for one it doesn't serve fails when it's first asked.
@@ -157,13 +160,13 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
   signature gives the handle's kind, so a use is checked without planning
   (a process given to `--monitor-process` is an error), and its plan's
   answer says which of its statements makes it
-  ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
+  ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 
 ### Its signature
 
 A code instruction's signature is asked of its program, the one place it's
 written, with the protocol's `signature` action
-([extension-protocol.md § "Signatures"](extension-protocol.md#signatures)):
+([protocol/actions.md § "Signatures"](protocol/actions.md#signatures)):
 
 - **It's given only the name it's registered under**, and answers the
   same whatever it's used for: its
@@ -181,7 +184,7 @@ written, with the protocol's `signature` action
   Mac), `fmt` falls back to the file's indentation and says so, and `lint`
   reports the instruction's uses as unchecked rather than wrong.
 - **`WrappaExtensionKit` answers it from the instruction's declarations**
-  ([WrappaExtensionKit](#wrappaextensionkit)), so it can't drift from what
+  ([WrappaExtensionKit](swift-handlers.md#writing-a-handler-in-swift)), so it can't drift from what
   the instruction takes.
 
 ### When the build is planned
@@ -268,7 +271,7 @@ written out; an execute step asks the handler to do its work in the stage's tree
   compared with the call as its plan's answer declared it (its
   instruction, options in order and arguments, equal as JSON), and run as
   wrappa planned it from that declaration
-  ([extension-protocol.md § "`call`: running an instruction"](extension-protocol.md#call-running-an-instruction)).
+  ([protocol/needs.md § "`call`: running an instruction"](protocol/needs.md#call-running-an-instruction)).
   One that differs, or wasn't declared, fails
   the step, showing both; declared calls it never made fail the step when it
   ends.
@@ -282,15 +285,15 @@ written out; an execute step asks the handler to do its work in the stage's tree
   its calls' order, with data that must match each signal's schema, or the
   step fails. These are progress, not results: a step restored from a layer
   runs nothing, so its triggers aren't replayed
-  ([extension-protocol.md § "`trigger`: a code instruction's signal"](extension-protocol.md#trigger-a-code-instructions-signal)).
+  ([protocol/needs.md § "`trigger`: a code instruction's signal"](protocol/needs.md#trigger-a-code-instructions-signal)).
 - **It downloads what it declared when it wants it**, in any order, or not at
   all: a path in any scheme that downloads (`https://…`, `ftp://…`), another
   stage's file, or a file or folder of the Mac's, given as a copy. wrappa
   downloads it as an `ADD` of the path would, into the step's temporary
-  folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
+  folder ([protocol/needs.md § "`download`: getting a file"](protocol/needs.md#download-getting-a-file)).
   An `http` or `https` one may be declared with `headers`, sent to its
   URL's own origin alone, for a server that answers only with one
-  ([extension-protocol.md § "A download's headers"](extension-protocol.md#a-downloads-headers)).
+  ([protocol/needs.md § "A download's headers"](protocol/needs.md#a-downloads-headers)).
   A step that only finds out what it needs as it goes declares
   `unlisted-downloads` instead, and then may ask for any path, each checked
   as it's asked for, and none of them covered by the step's key. A cached
@@ -313,7 +316,7 @@ written out; an execute step asks the handler to do its work in the stage's tree
   `stderr` and `output`.
 - **Each request stands alone.** One process may be sent many requests, or
   each may get a fresh one, as wrappa chooses
-  ([extension-protocol.md § "Processes"](extension-protocol.md#processes)).
+  ([protocol/messages.md § "Processes"](protocol/messages.md#processes)).
 
 ### When it's linted
 
@@ -325,7 +328,7 @@ signature first (each option's name, the number of arguments, each value's
 kind), and the instruction checks what else it can. It answers that
 it found nothing wrong, an error, warnings, or that it can't check this
 use without planning, which `lint` reports without failing
-([extension-protocol.md § "The `lint` phase"](extension-protocol.md#the-lint-phase)).
+([protocol/actions.md § "The `lint` phase"](protocol/actions.md#the-lint-phase)).
 
 ## Unpackers
 
@@ -387,7 +390,7 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   a launch, a target known only when reached is
   `{ "unknown": "<its source text>" }`, which its execute steps' input may
   carry for the launcher to fill in
-  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
+  ([protocol/messages.md § "At launch"](protocol/messages.md#at-launch)).
   `options` holds each option as `{ "name", "value" }` (no `value` for one
   given bare), in the order written, a repeat a separate entry. `create` is
   `true` or `false`. An editor is registered under no name, so its
@@ -432,7 +435,7 @@ in one of three ways:
 A program its command starts that serves a started process rather than
 the step (Wine's own services, serving the server) is handed to that
 process, by its work's
-[`belongs-to`](extension-protocol.md#belongs-to-a-started-processs-programs),
+[`belongs-to`](protocol/needs.md#belongs-to-a-started-processs-programs),
 so the `RUN`'s clean-up leaves it
 ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)).
 
@@ -463,12 +466,12 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
   mounts, and the stores they reach) and the paths in the tree they write.
   A `MOUNT`'s removal is asked about again where it's removed, with what's
   alive there, so a type can refuse to be removed beside a process started
-  after it ([extension-protocol.md § "Mount types"](extension-protocol.md#mount-types)).
+  after it ([protocol/actions.md § "Mount types"](protocol/actions.md#mount-types)).
 - **Its execute steps' work is done as a code instruction's is**, in the sandbox
   its needs make at build, unsandboxed at launch.
 - **One that replaces its target** asks wrappa, as it's placed, to set
   the path its target resolved to aside
-  ([extension-protocol.md § "`set-aside`"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)),
+  ([protocol/needs.md § "`set-aside`"](protocol/needs.md#set-aside-moving-a-targets-contents-aside)),
   and wrappa puts it back after its remove statements, whatever happened.
 - **The plan shows each mount's statements** under the step or `MOUNT` that
   places it, as an editor's are under its `EDIT`: a `MOUNT`'s remove statements
@@ -487,7 +490,7 @@ REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
   ([extension-points.md § "REGISTER TOOL"](extension-points.md#register-tool)).
 - **Then it's run**, outside any build, unsandboxed, given what the person
   or caller gave it, and answers with its value
-  ([extension-protocol.md § "Tools"](extension-protocol.md#tools)). It does
+  ([protocol/actions.md § "Tools"](protocol/actions.md#tools)). It does
   its own work, with no statements to plan, and takes the locks of the stores
   it changes itself.
 
@@ -512,7 +515,7 @@ says.
   Work that ends without saying so fails the step.
 - **Its standard output and standard error are the process's `stdout` and
   `stderr`**, and so its `output`, as above: the protocol has a descriptor
-  of its own ([extension-protocol.md § "Messages"](extension-protocol.md#messages)).
+  of its own ([protocol/messages.md § "Messages"](protocol/messages.md#messages)).
 - **For a `START`, it can say when the process is ready**, used when
   `--ready-when` isn't given: the step declares so, and its work tells wrappa
   once it is (Wine: once the server answers). Otherwise it's ready once
@@ -529,7 +532,7 @@ says so when it's planned: what wrappa's `ADD` and `RUN` reach, it can
 reach, under the same rules. Its sandbox is built from what it says, and
 it has the network only when it declares `network-access`, as a `RUN` has
 it only with `--network=default`
-([extension-protocol.md § "What it needs"](extension-protocol.md#what-it-needs)):
+([protocol/needs.md § "What it needs"](protocol/needs.md#what-it-needs)):
 
 | It needs | To | Allowed by |
 | --- | --- | --- |
@@ -609,7 +612,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   statements, needs and calls can't depend on it. An execute step may carry the
   marked value in its input, and the launcher fills it in, read as the app
   reaches the step, before it asks for the work
-  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
+  ([protocol/messages.md § "At launch"](protocol/messages.md#at-launch)).
 - **Every statement and call must be usable in a launch**: one to a build-only
   instruction (`ADD`, or a code instruction that says so) fails the plan,
   naming the chain. In a build, likewise, one to a launch-only one fails it.
@@ -638,7 +641,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   when the use was planned, not checked against the build's rules again. A
   pinned one is checked against its checksum and kept in the Mac's
   download cache, and one that isn't is fetched each time it's asked for
-  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
+  ([protocol/messages.md § "At launch"](protocol/messages.md#at-launch)).
 - **It runs as a launch's `RUN` does**
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 - **A path scheme's** handler may be asked to resolve a path only a launch
@@ -654,177 +657,3 @@ instruction's statements run when the app is opened, by the app's launcher.
   build, its `stop` sent in the `launch` phase too, and what a `RUN`'s work
   hands a started process with `belongs-to` is left to that process, which
   the `RUN` doesn't wait for.
-
-## WrappaExtensionKit
-
-`WrappaExtensionKit` is a library for writing an executable handler in
-Swift, a product of wrappa's own package: a handler's package depends on
-wrappa's by URL and links only it
-([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)). Any
-language can implement the [protocol](extension-protocol.md); the kit is
-a convenience. A code instruction is written as **one function, which runs
-when it's planned and when it's built**, so what's declared and what's done
-can't drift apart:
-
-```swift
-import WrappaExtensionKit
-
-@main struct InstallFonts: WrappaInstruction {
-  static let keyword = "INSTALL-FONTS"
-  @Option(name: "fonts") var fonts: [String]
-
-  func body(_ step: any StepContext) async throws {
-    for font in fonts {
-      let (url, hash) = try Catalogue.lookup(font)
-      try await step.add(url, to: "SharedSupport/fonts/", checksum: hash, unpack: true)
-    }
-    let table = try await step.fsAccess("/Library/Fonts/fonts.table", checksum: tableHash)
-    try await step.work("rewrite font table") { try rewriteFontTable(in: step.tree(), from: table) }
-    try await step.run("fc-cache -f SharedSupport/fonts")
-  }
-}
-```
-
-- **When it's planned**, each instruction (`step.add`, `step.run`,
-  `step.edit(_:ini:)` and `step.edit(_:plist:)`, or
-  `step.call(_:options:arguments:)` for any instruction) and each need
-  (`step.fsAccess(path, checksum:)`, `step.fsAccess(program:)`,
-  `step.networkAccess(url, checksum:)`, `step.download(path, checksum:)`
-  and `step.download(path, checksum:, headers:)`,
-  `step.unlistedDownloads()`, `step.mount(…)`,
-  `step.store(_:write:rebuildOnContentsChange:)`) is recorded, not made,
-  and `step.work { … }` is skipped. What a need gives the work (the file
-  `step.download` fetched, a store's folder) is a URL it reads when built. The instructions before the first
-  `step.work` become instruction statements; from it on, everything is one
-  execute step, and its instructions are its calls. One with no `step.work`
-  is expanded.
-- **When it's built**, it's run from the first `step.work`: the work is
-  done, and the calls and downloads are made, in order.
-- **States** are read with `step.states`, the states as they stand at the
-  use (`context.states`, by the names its handler gives them), and set with
-  `step.set(_:to:)`, answered as `sets`
-  ([When the build is planned](#when-the-build-is-planned)). Both are the
-  plan's: `step.states` is empty when it's linted or built. A set is
-  ignored when it's linted, so a body shares its plan's code with its
-  check, and refused when it's built or launched, before its work or in
-  it, so a body that sets a state does so only when `step.phase` is
-  `.plan`.
-- **Its signals** are declared with `step.signal(_:fields:)`, recorded when
-  it's planned, and triggered from its work with `trigger(_:)` on what that
-  returns, at any point.
-- **When it's linted**, its options are parsed with unknown values marked.
-  Reading one that's unknown ends the check, answering that the use can't be
-  checked without planning, so a body that's right when planned needs
-  nothing more to be linted.
-- **It's what wrappa's own instructions that do work are written with**:
-  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
-  `TRIGGER` and `APP` use the same `StepContext`
-  ([internals/handlers.md § "Two transports, one protocol"](../internals/handlers.md#two-transports-one-protocol)),
-  and a third party's statements and calls may include any of them
-  ([What it may call](#what-it-may-call)).
-- **Work that changes which calls are made** (a call whose arguments came
-  from the tree) makes the two phases differ, and the build's check fails
-  the step, naming the call.
-- **Options and arguments are declared as properties** (`@Option`,
-  `@Argument`), each given its name as the `.wap` file writes it, and
-  checked when it's linted and planned. Its keyword is `static let
-  keyword`, upper case. A property's
-  Swift type gives its kind: `String` is `text`, `Int` is `integer`,
-  `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
-  element's kind. With
-  `usableIn`, below, and `returns`, they're its signature, which the kit
-  answers `signature` with, without running `body`
-  ([Its signature](#its-signature)).
-- **The kind of handle it returns** is `static var returns: Schema?`,
-  `nil` (none) unless it says otherwise, answered as the signature's
-  `returns`.
-- **The kit answers each request with a fresh value**, so its properties
-  never carry one request's state into the next. Shared state is only
-  what's kept outside it, which must only save time.
-- **Where it can be used** is `static let usableIn: Set<Use>`, `[.build,
-  .launch]` unless it says otherwise, answered as the signature's `used-in`
-  (`["build", "launch"]`), and `step.usedIn` (`.build` or `.launch`) tells
-  one where it's used. The kit refuses a use anywhere else by itself,
-  before `body` runs (`INSTALL-FONTS can only be used in a build`).
-- **Unpackers, path schemes and command runners** conform to
-  `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
-  `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
-  answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their statements. **Editors** conform to `WrappaEditor`, with a `body`.
-  **Mount types** conform to `WrappaMountType`: its settings, and the
-  statements that place and remove a mount. **Tools** conform to
-  `WrappaTool`: its options, arguments and `returns`, and the work it does
-  when run. **Watchables** conform to `WrappaWatchable`: its arguments and fields, and
-  `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
-  cancelled ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
-- **One program can be several of them**: `@main` on one type serves that
-  type alone, under whatever name it's registered with, as a program of one
-  type needs none to tell it apart. On a `WrappaHandlerProgram`, listing
-  several, it serves each. It answers a request with the type of its
-  provider and name (an instruction's or watchable's keyword, a path
-  scheme's, mount type's or tool's name), and with an `error` for one it
-  doesn't list
-  ([Registering one](#registering-one)).
-- **Its revision** is `static var revision: String?`, sent in `hello`'s
-  reply ([extension-protocol.md § "The handshake"](extension-protocol.md#the-handshake)).
-  A type is used in-process only when its revision is the program's, so
-  one with none (`nil`, unless it says otherwise) never is
-  ([swift-api.md § "In-process handlers"](../swift-api.md#in-process-handlers)).
-
-`InstallFonts` above adds files to the app for good, so it's build-only:
-
-```swift
-@main struct InstallFonts: WrappaInstruction {
-  static let usableIn: Set<Use> = [.build]   // in a LAUNCH block: "INSTALL-FONTS can only be used in a build"
-  …
-}
-```
-
-`SetResolution` sets the game's resolution in its settings file. Used while
-the app is built, it sets the default in the app; used in a launch, it
-changes the person's own copy, in a store's folder, as the app can't be
-written to then:
-
-```swift
-@main struct SetResolution: WrappaInstruction {
-  @Option var width: Int
-  @Option var height: Int
-  @Option var file = "Resources/game/scummvm.ini"   // --file: the settings file
-  @Option var asDefault = false                     // --as-default
-
-  func body(_ step: StepContext) async throws {
-    let values = ["Video.Width": "\(width)", "Video.Height": "\(height)"]
-    switch step.usedIn {
-    case .build:
-      try await step.edit(file, ini: values)
-    case .launch:
-      if asDefault {
-        throw step.refuse("--as-default sets what's built into the app, so it can't be used at launch")
-      }
-      // --file names a store's folder, known only when the app is opened,
-      // so it's read in the work alone
-      try await step.work("set resolution") { try Ini.set(values, in: file) }
-    }
-  }
-}
-```
-
-```wrapp
-STORE settings
-REGISTER INSTRUCTION set-resolution tools/set-resolution
-
-SET-RESOLUTION --width=640 --height=480 --as-default   # built in: Resources/game/scummvm.ini
-
-LAUNCH
-  SET-RESOLUTION --width=1280 --height=960 --file="${store.settings}/scummvm.ini"   # each launch: the person's copy
-  RUN Resources/game/scummvm --config="${store.settings}/scummvm.ini"
-END
-```
-
-When the app is built, the first is planned for a build and answers with one
-`EDIT` of the app's file, which, with no `step.work`, is expanded: wrappa
-makes the `EDIT` itself, as a step of the build. The second is planned for a
-launch with `--file` unknown, and answers with one execute step, which the
-app records for its launch; each time the app is opened, the launcher fills
-in the store's folder and asks for the work
-([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).

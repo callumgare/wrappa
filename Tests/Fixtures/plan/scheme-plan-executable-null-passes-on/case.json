@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its name and forms\" - an executable handler that resolves may answer that a path isn't its own, and the next is tried",
-    "docs/extensions/extension-protocol.md § \"Resolving\" - it answers with a path, or null, not its own, for a short form another scheme may claim",
+    "docs/extensions/protocol/actions.md § \"Resolving\" - it answers with a path, or null, not its own, for a short form another scheme may claim",
     "docs/extensions/extension-points.md § \"Which one is used\" - tried newest first, and the first that matches is used"
   ],
   "about": "Two schemes claim the same short form: the newer, an executable handler, answers null for C:\\one.txt, which the older declarative one then resolves, and takes D:\\two.txt itself.",

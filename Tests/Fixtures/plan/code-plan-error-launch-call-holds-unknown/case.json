@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"At launch\" - its steps, needs and calls were fixed when it was planned, and can't depend on a value only a launch knows; a step or call holding an unknown fails the plan",
+    "docs/extensions/protocol/messages.md § \"At launch\" - its steps, needs and calls were fixed when it was planned, and can't depend on a value only a launch knows; a step or call holding an unknown fails the plan",
     "docs/extensions/executable-handlers.md § \"In a launch\" - its steps, needs and calls can't depend on a value only the launch knows"
   ],
   "about": "A launch use whose execute step declares a call holding an unknown (the store's folder, known only at launch) fails the plan at the use, naming it.",

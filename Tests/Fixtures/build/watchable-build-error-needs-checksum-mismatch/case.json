@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Watching\" - its needs granted as an execute step's are as it starts: a path's checksum checked before it starts, a mismatch failing what armed the signal",
-    "docs/extensions/extension-protocol.md § \"What it needs\" - fs-access"
+    "docs/extensions/protocol/actions.md § \"Watching\" - its needs granted as an execute step's are as it starts: a path's checksum checked before it starts, a mismatch failing what armed the signal",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - fs-access"
   ],
   "about": "A registered watchable whose signature needs port.txt pinned by a checksum it doesn't match: its watch is never started, and the RUN that armed its signal fails, naming the mismatch.",
   "mac": {"arch": "arm64", "macos": "15.4"},

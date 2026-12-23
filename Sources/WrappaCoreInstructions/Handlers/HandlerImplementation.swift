@@ -18,7 +18,7 @@ package struct HandlerImplementation: Sendable, Hashable {
   package var checksum: String?
   /// What it may read beyond the Mac's own files while it's asked: itself (a bundle, all
   /// of it), its interpreter's installation, the libraries they load, and what the build
-  /// may read (docs/extensions/extension-protocol.md § "The planning sandbox").
+  /// may read (docs/extensions/protocol/needs.md § "The planning sandbox").
   package var reads: [URL]
   /// What of `reads` is its own: itself, its interpreter's installation and the libraries
   /// they load, but not what the build may read. An execute step's sandbox allows only
@@ -53,7 +53,7 @@ package struct HandlerImplementation: Sendable, Hashable {
   /// The same, asked with a file its planning sandbox reads besides: an unpacker's `match`
   /// reads the archive it's given, wherever that is (a file pinned only by its checksum,
   /// one in a step's temporary folder).
-  /// docs/extensions/extension-protocol.md § "The planning sandbox"
+  /// docs/extensions/protocol/needs.md § "The planning sandbox"
   package func reading(_ file: URL) -> HandlerImplementation {
     var implementation = self
     implementation.reads.append(file)

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - each pid must be a program its command started; naming any other is answered with an error, and the step fails",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a launch's execute for a command runner is sent context.alive as it was when sent"
+    "docs/extensions/protocol/needs.md § \"`belongs-to`: a started process's programs\" - each pid must be a program its command started; naming any other is answered with an error, and the step fails",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a launch's execute for a command runner is sent context.alive as it was when sent"
   ],
   "about": "In a LAUNCH block, a RUN the wine runner handles is sent context.alive with the server, then sends belongs-to naming a process outside the launch (one that cleared its environment and left its session): it's refused, the launch fails at once though the work hangs, and the outside process survives the server's stop and the launch's end.",
   "mac": {

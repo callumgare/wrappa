@@ -94,7 +94,7 @@ extension Builder {
         let implementation = candidate.handler?
           .implementation
       {
-        // docs/extensions/extension-protocol.md § "The planning sandbox" - match reads
+        // docs/extensions/protocol/needs.md § "The planning sandbox" - match reads
         // the archive it's given, here in the step's temporary folder.
         let answer = try await ask(
           implementation.reading(archive), action: "match",
@@ -142,7 +142,7 @@ extension Builder {
         throw ExecuteFailed("the unpacker \(candidate.by)'s describe answered with no steps")
       }
       do {
-        // docs/extensions/extension-protocol.md § "What it needs" - checked as a plan
+        // docs/extensions/protocol/needs.md § "What it needs" - checked as a plan
         // checks them, so nothing unchecked reaches its sandbox.
         guard let folder = candidate.folder else {
           throw ExecuteFailed("the unpacker \(candidate.by)'s folder wasn't planned")
@@ -247,7 +247,7 @@ extension Builder {
       named = found.lastPathComponent
     } else if source.hasPrefix("/") && StorePath.split(source) == nil {
       archive = URL(fileURLWithPath: source)
-      // docs/extensions/extension-protocol.md § "The planning sandbox" - one only its
+      // docs/extensions/protocol/needs.md § "The planning sandbox" - one only its
       // checksum pins is given to match once that's checked; else the step decides, as
       // it fails the checksum first.
       if !(try stepAccess()).allows(archive),

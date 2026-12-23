@@ -9,7 +9,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 /// Removing what's at a set-aside path's original place never crosses onto another
 /// volume: a device boundary is simulated by the device each path is said to be on, and
 /// read from the Mac only where it can't remove anything.
-/// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - never crossing onto another volume
+/// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside" - never crossing onto another volume
 @Suite struct OneDeviceRemovalTests {
   /// A folder holding `a.txt` and `inner/mnt/b.txt`, and a device lookup that puts
   /// `inner/mnt` and what's in it on another device.

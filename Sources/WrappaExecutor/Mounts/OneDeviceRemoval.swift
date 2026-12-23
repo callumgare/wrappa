@@ -6,7 +6,7 @@ import Foundation
 /// hold one, that a crash left attached, and a volume's contents are never wrappa's to
 /// remove.
 ///
-/// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+/// docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 package enum OneDeviceRemoval {
   /// A path's device, its link's own rather than what it points to: nil when nothing's
   /// there.

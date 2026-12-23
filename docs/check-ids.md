@@ -845,7 +845,7 @@ LAUNCH /usr/bin/true
 
 ### `known-when-reached`
 
-A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)). The slot may be a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)). It may be a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached except `${platform.…}`. It may be a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)). It may be a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)). It may be a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
+A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)). The slot may be a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)). It may be a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached except `${platform.…}`. It may be a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)). It may be a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/protocol/messages.md § "At launch"](extensions/protocol/messages.md#at-launch)). It may be a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
 
 Raised by: [`LAUNCH`](wrapp/instructions/launch.md) and [`SET`](wrapp/instructions/set.md).
 
@@ -1761,7 +1761,7 @@ Code instructions' handlers, path schemes and command runners.
 
 ### `refused`
 
-A code instruction refused its use, with its own message; or an executable handler answered a request with an `error`, shown with the last lines it wrote ([extensions/extension-protocol.md § "Requests and responses"](extensions/extension-protocol.md#requests-and-responses)).
+A code instruction refused its use, with its own message; or an executable handler answered a request with an `error`, shown with the last lines it wrote ([extensions/protocol/messages.md § "Requests and responses"](extensions/protocol/messages.md#requests-and-responses)).
 
 <!-- expect: refused -->
 ```wrapp
@@ -1791,7 +1791,7 @@ END
 
 ### `handler-failed`
 
-An executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, or a request not answered within its time limit. The handler may also send a message wrappa doesn't understand, or one at the wrong time, or exit with a request unanswered. The error shows the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
+An executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, or a request not answered within its time limit. The handler may also send a message wrappa doesn't understand, or one at the wrong time, or exit with a request unanswered. The error shows the last lines it wrote ([extensions/protocol/messages.md § "Processes"](extensions/protocol/messages.md#processes)).
 
 Reported by `lint`, `plan` or `build` when an executable handler, a program a `REGISTER` names, breaks the protocol, such as a program that isn't a handler at all and never sends `hello`.
 
@@ -1803,7 +1803,7 @@ Reported when a `REGISTER` names a handler that's there, and allowed to be read,
 
 ### `handler-warning`
 
-A warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase); in `plan`).
+A warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/protocol/actions.md § "The `lint` phase"](extensions/protocol/actions.md#the-lint-phase); in `plan`).
 
 <!-- expect: handler-warning -->
 ```wrapp
@@ -1839,7 +1839,7 @@ Reported when an executable handler, asked for a use that's run as a process, an
 
 ### `unlisted-downloads-at-launch`
 
-A code instruction's execute step in a launch that declared `unlisted-downloads`, which only a build may ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)).
+A code instruction's execute step in a launch that declared `unlisted-downloads`, which only a build may ([extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)).
 
 Reported when an executable handler, asked for a use in a `LAUNCH` block, answers with an execute step that declares `unlisted-downloads`.
 

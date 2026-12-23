@@ -8,7 +8,7 @@ import Testing
 @Suite struct WineProgramRunnerTests {
   /// A wait that's cancelled ends its program and returns at once, rather than going on
   /// waiting, or spinning, while it runs.
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process when its step is cancelled, and what it started ends with it
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa ends a process when its step is cancelled, and what it started ends with it
   @Test func aCancelledWaitEndsItsProgram() async throws {
     let program = try PlainWineProgramRunner().start(
       WineProgramLaunch(

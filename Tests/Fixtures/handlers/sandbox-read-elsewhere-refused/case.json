@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+    "docs/extensions/protocol/needs.md § \"The planning sandbox\""
   ],
   "about": "While asked, a handler can't read a file outside what the build may read, so it reports what it couldn't do.",
   "do": "ask",

@@ -7,7 +7,7 @@ import WrappaExecutor
 /// (its `WRAPPA_LAUNCH`, its handler's session and children) by each process's lineage,
 /// and once the `RUN`'s own has ended (sealed), all that's left of its step, as nothing
 /// else of it is left by then
-/// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs",
+/// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs",
 /// docs/internals/sandbox-and-processes.md § "Programs a handler names").
 final class LaunchHanded: HandingOwner {
   let step: Int

@@ -59,7 +59,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     access: Access, userAgent: String, headers: [String: String] = [:],
     onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
   ) async throws -> Outcome {
-    // docs/extensions/extension-protocol.md § "A download's headers" - a header wrappa
+    // docs/extensions/protocol/needs.md § "A download's headers" - a header wrappa
     // sets itself stays wrappa's.
     let headers = headers.filter { !ownHeaders.contains($0.key.lowercased()) }
     let transfer = Transfer(
@@ -102,7 +102,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     // the download is pinned, when the checksum alone decides.
     let to = request.url?.absoluteString ?? ""
     if pinned || access.allowsRequest(to) {
-      // docs/extensions/extension-protocol.md § "A download's headers" - they go only to
+      // docs/extensions/protocol/needs.md § "A download's headers" - they go only to
       // the URL's own origin: a redirect elsewhere is followed without them.
       var request = request
       let sameOrigin = request.url.map { Self.origin(of: $0) == Self.origin(of: url) } ?? false

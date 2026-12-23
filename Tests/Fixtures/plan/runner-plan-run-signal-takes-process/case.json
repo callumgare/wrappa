@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - the command of a RUN given a signal that takes its process (--monitor-process, --fail-when, --done-when), a runner handles itself, is a process its handler runs",
-    "docs/extensions/extension-protocol.md § \"The actions\" - the options wrappa handles (--monitor-process, --ready-when, --fail-when, --done-when, --timeout) aren't among them: a use run as a process is given process instead, started-by RUN",
+    "docs/extensions/protocol/actions.md § \"The actions\" - the options wrappa handles (--monitor-process, --ready-when, --fail-when, --done-when, --timeout) aren't among them: a use run as a process is given process instead, started-by RUN",
     "docs/extensions/executable-handlers.md § \"As a process\" - it's told so when it's planned, and answers with one execute step marked as the process"
   ],
   "about": "A RUN given --done-when (and --timeout, wrappa's) is described as a process started by a RUN, with neither option among its options; one given only --network is described with it, and no process.",

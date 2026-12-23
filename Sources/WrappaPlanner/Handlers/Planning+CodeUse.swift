@@ -15,7 +15,7 @@ extension Planning {
     return (id, definition)
   }
 
-  /// A use's `sets` and `warnings`, unless it was skipped: docs/extensions/extension-protocol.md
+  /// A use's `sets` and `warnings`, unless it was skipped: docs/extensions/protocol/actions.md
   /// § "The actions" - a describe's warnings, in the plan too.
   private mutating func applySetsAndWarnings(
     _ answer: JSONValue, definition: Definition, useName: String,
@@ -43,7 +43,7 @@ extension Planning {
     guard let (implementation, signature) = signedCode(definition, useName: useName, at: at)
     else { return [] }
     guard var values = await codeUseValues(node, signature: signature) else { return [] }
-    // docs/extensions/extension-protocol.md § "The `lint` phase" - lint without the inputs
+    // docs/extensions/protocol/actions.md § "The `lint` phase" - lint without the inputs
     // asked the use already, with what it couldn't know marked.
     guard
       let answer = await describe(
@@ -192,7 +192,7 @@ extension Planning {
       }
       return (known, flow.inLaunch ? ["value": known] : known)
     case .reached(let expression) where flow.inLaunch:
-      // docs/extensions/extension-protocol.md § "At launch" - a value only the launch knows
+      // docs/extensions/protocol/messages.md § "At launch" - a value only the launch knows
       // is marked unknown, and the plan records its expression.
       let text = Self.sourceText(value)
       values.unknowns[text] = expression
@@ -222,7 +222,7 @@ extension Planning {
   }
 
   /// `describe` in `plan`, its `context` what this step has
-  /// (docs/extensions/extension-protocol.md § "The actions"). Its failure is reported at
+  /// (docs/extensions/protocol/actions.md § "The actions"). Its failure is reported at
   /// the use.
   private mutating func describe(
     _ node: BoundStatement, definition: Definition, implementation: HandlerImplementation,
@@ -237,7 +237,7 @@ extension Planning {
     ]
     // A launch's platform, states and processes are known only when it's opened; but a
     // module's own states, which only its handlers set, are known when planned
-    // (docs/extensions/extension-protocol.md § "The actions" - context).
+    // (docs/extensions/protocol/actions.md § "The actions" - context).
     if !flow.inLaunch {
       context["platform"] = [
         "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
@@ -325,7 +325,7 @@ extension Planning {
   }
 
   /// `returns`: given when, and only when, the signature returns a handle, the place of a
-  /// step in `steps` (docs/extensions/extension-protocol.md § "The actions").
+  /// step in `steps` (docs/extensions/protocol/actions.md § "The actions").
   private mutating func checkedReturns(
     _ answer: JSONValue, signature: CodeSignature, steps count: Int, at location: SourceLocation
   ) -> Int? {

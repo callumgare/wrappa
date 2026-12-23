@@ -120,7 +120,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     lock.withLock { if !outcome.isResolved { answering[key] = task } }
     // It's as good as written: an unwatch may name it now.
     assigned?(request.id)
-    // docs/extensions/extension-protocol.md § "Processes" - one that doesn't answer in
+    // docs/extensions/protocol/messages.md § "Processes" - one that doesn't answer in
     // time fails, as a program's late answer does; its work is cancelled, but what
     // ignores that can't be stopped in-process, and isn't waited for.
     let deadline = timeLimit.map { limit in

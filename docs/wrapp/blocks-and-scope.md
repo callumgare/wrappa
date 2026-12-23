@@ -102,7 +102,7 @@ When a value is known, and what may be computed then, is
   `wrappa lint` checks each statement against its context. A code instruction's
   says `build` and/or `launch`, which wrappa expands to contexts: `build` to
   the top level, a stage and a handler, `launch` to a launch
-  ([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)). A build-only step in
+  ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)). A build-only step in
   a launch, or a `LAUNCH` block in another, is an error saying which
   contexts take it.
 - **A plain block's body is the context around it**, narrowed by the

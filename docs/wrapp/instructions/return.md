@@ -79,7 +79,7 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
   (a `--monitor-process` given a process is an error). A code instruction,
   having no body, gives it in its `signature` answer, and says which of its
   steps makes it
-  ([extensions/extension-protocol.md](../../extensions/extension-protocol.md)).
+  ([extensions/protocol/messages.md](../../extensions/protocol/messages.md)).
 - **`RETURN --kind=<kind>` may state it as well**, as `PARAM`'s and
   `FIELD`'s `--kind` may: if what's returned differs, it's an error at the
   `RETURN`, in the module, rather than at a use in someone else's

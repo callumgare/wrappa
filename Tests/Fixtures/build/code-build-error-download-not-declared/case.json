@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handler's requests\" - each call and download is one it declared; one it didn't declare is answered with an error and fails the step, showing what was asked and what was declared",
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - the path is one of its declared downloads"
+    "docs/extensions/protocol/needs.md § \"The handler's requests\" - each call and download is one it declared; one it didn't declare is answered with an error and fails the step, showing what was asked and what was declared",
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\" - the path is one of its declared downloads"
   ],
   "about": "A step that declared one download asks for another: it's answered with an error, never fetched, and the step fails, naming the use's line and the path asked for.",
   "mac": {

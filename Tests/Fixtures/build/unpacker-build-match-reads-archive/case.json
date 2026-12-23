@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The planning sandbox\" - while it answers match, the process may read the archive it's given",
-    "docs/extensions/extension-protocol.md § \"An unpacker that recognises its own archives\" - the archive is only there once the build has downloaded it, so match and describe are sent in the build phase"
+    "docs/extensions/protocol/needs.md § \"The planning sandbox\" - while it answers match, the process may read the archive it's given",
+    "docs/extensions/protocol/actions.md § \"Example: an unpacker that recognises its own archives\" - the archive is only there once the build has downloaded it, so match and describe are sent in the build phase"
   ],
   "about": "An unpinned download read only once fetched: the unpacker's program, asked match in the build phase, reads the archive in the step's temporary folder (its first bytes, MSCF), is chosen, and unpacks it.",
   "mac": {

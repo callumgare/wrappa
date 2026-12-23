@@ -71,7 +71,7 @@ import WrappaTestSupport
     await #expect(throws: CancellationError.self) { _ = try await asking.value }
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// @see docs/extensions/protocol/messages.md § "Processes" - one that exits between
   /// requests fails nothing; a request it was sent and didn't answer fails
   @Test func aRequestWhollyWrittenWhenItsExitIsSeenFails() async throws {
     for _ in 0..<20 {

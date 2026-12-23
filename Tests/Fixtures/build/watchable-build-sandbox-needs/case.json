@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - what its watching needs, its signature's needs, is checked when the build is planned; in a build, its watch runs in the sandbox those needs make, and nothing else",
-    "docs/extensions/extension-protocol.md § \"Watching\" - watch runs for as long as the signal is armed, in a build in the sandbox its needs make"
+    "docs/extensions/protocol/actions.md § \"Watching\" - watch runs for as long as the signal is armed, in a build in the sandbox its needs make"
   ],
   "about": "A registered watchable whose signature needs to read port.txt: in the build, its watch reads that file, and is refused secret.txt beside it, which the build may read but its needs don't name; it triggers with the port it read.",
   "mac": {"arch": "arm64", "macos": "15.4"},

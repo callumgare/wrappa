@@ -5,7 +5,7 @@ import WrappaSyntax
 
 /// A command as command runners are asked about it: text, and, in a launch, each value
 /// known only when reached, by its source text (`${state.exe}`) and its part as planned
-/// (docs/extensions/extension-protocol.md § "Running a command").
+/// (docs/extensions/protocol/actions.md § "Running a command").
 struct RunnerCommand: Equatable {
   enum Piece: Equatable {
     case text(String)
@@ -165,10 +165,10 @@ struct RunnerOutcome {
 // Command runners, asked about each `RUN`'s and `START`'s command while planning:
 // - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER"
 // - docs/extensions/executable-handlers.md § "Command runners"
-// - docs/extensions/extension-protocol.md § "Running a command"
+// - docs/extensions/protocol/actions.md § "Running a command"
 extension Planning {
   /// The `RUN` and `START` options a runner's `describe` is given, beside its own: the
-  /// rest are wrappa's alone (docs/extensions/extension-protocol.md § "Running a command").
+  /// rest are wrappa's alone (docs/extensions/protocol/actions.md § "Running a command").
   static let runnerGivenOptions: Set<String> = ["uses", "network", "mount"]
   /// The options that make a `RUN`'s command a process its runner runs.
   static let processOptions: Set<String> = ["monitor-process", "fail-when", "done-when"]
@@ -338,7 +338,7 @@ extension Planning {
 
   /// What a runner's `resolve` and `describe` may depend on: where it's used, and, in a
   /// build, the platform, the states and what's alive, each process saying whether this
-  /// runner runs it (docs/extensions/extension-protocol.md § "The actions").
+  /// runner runs it (docs/extensions/protocol/actions.md § "The actions").
   func runnerContext(_ registration: Registration) -> [String: JSONValue] {
     var context: [String: JSONValue] = [
       "used-in": flow.inLaunch ? "launch" : "build",
@@ -355,7 +355,7 @@ extension Planning {
       program.files[registration.file].isModule
     {
       // A module's own states are known when its launch use is planned
-      // (docs/extensions/extension-protocol.md § "The actions" - the exceptions).
+      // (docs/extensions/protocol/actions.md § "The actions" - the exceptions).
       context["states"] = .object(codeStates(file: registration.file))
     }
     return context

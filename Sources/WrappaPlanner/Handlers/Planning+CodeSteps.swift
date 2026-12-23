@@ -5,7 +5,7 @@ import WrappaSyntax
 
 // A code instruction's steps: an instruction step planned as if written at the use, an
 // execute step's needs checked and its calls planned
-// (docs/extensions/extension-protocol.md § "Statements", § "What it needs").
+// (docs/extensions/protocol/actions.md § "Statements", § "What it needs").
 extension Planning {
   /// An instruction step, or a call, as a line written at the use: its words read as the
   /// `.wap` file's are, bound as a line of a `REGISTER INSTRUCTION` body is, and placed on
@@ -21,7 +21,7 @@ extension Planning {
       refuse(useName, "its step \(index + 1) is neither an instruction nor an execute step", at: at)
       return nil
     }
-    // docs/extensions/extension-protocol.md § "At launch" - a step or call holding an
+    // docs/extensions/protocol/messages.md § "At launch" - a step or call holding an
     // unknown fails the plan; only a launch's use is sent one.
     if flow.inLaunch, let text = Self.firstUnknown(in: step) {
       problems.append(
@@ -242,14 +242,14 @@ extension Planning {
 
   /// An execute step: its needs checked, its calls planned in order as if written at the
   /// use, the unknowns its input holds paired with their expressions
-  /// (docs/extensions/extension-protocol.md § "Statements", § "At launch").
+  /// (docs/extensions/protocol/actions.md § "Statements", § "At launch").
   mutating func executeStep(
     _ step: JSONValue, useName: String, handler: PlannedHandler, values: inout CodeUseValues,
     definition: Definition
   ) async -> PlannedStatement? {
     let at = expansion.uses.last!
     let needs = step["needs"] ?? [:]
-    // docs/extensions/extension-protocol.md § "At launch" - only a launch's use is sent
+    // docs/extensions/protocol/messages.md § "At launch" - only a launch's use is sent
     // unknowns, so only there is one in its needs or stop a value it can't have.
     if flow.inLaunch {
       for (name, value) in [("needs", needs), ("stop", step["stop"] ?? .null)] {
@@ -337,7 +337,7 @@ extension Planning {
         let made = await plannedCall(call, index: index, useName: useName, definition: definition)
       else { return nil }
       calls += made
-      // docs/extensions/extension-protocol.md § "`call`: running an instruction" - a call
+      // docs/extensions/protocol/needs.md § "`call`: running an instruction" - a call
       // is compared with the call as declared, not as planned.
       declared.append(
         DeclaredCall(

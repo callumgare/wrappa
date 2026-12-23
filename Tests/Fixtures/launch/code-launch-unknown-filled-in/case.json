@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"At launch\" - wherever the planned input holds an unknown, the launcher replaces it with the value as it stands when the app reaches the step; tree is the app's Contents/",
+    "docs/extensions/protocol/messages.md § \"At launch\" - wherever the planned input holds an unknown, the launcher replaces it with the value as it stands when the app reaches the step; tree is the app's Contents/",
     "docs/extensions/executable-handlers.md § \"In a launch\" - a value only the launch knows reaches its work, not its plan; the build puts it in the app, and the launch records which",
-    "docs/extensions/extension-protocol.md § \"A launch-only instruction\"",
+    "docs/extensions/protocol/messages.md § \"Example: a launch-only instruction\"",
     "docs/app-runtime.md § \"Launching\""
   ],
   "about": "The protocol's launch-only example: FIT-RESOLUTION, planned with the store's folder unknown, is sent execute in the launch phase with the folder filled in and the app's Contents/ as its tree, run from the app's own copy of its handler; it writes the settings in the store, which the next step reads.",

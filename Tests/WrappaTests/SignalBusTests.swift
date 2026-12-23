@@ -85,7 +85,7 @@ extension SignalBus {
 
   /// A watch armed when the build's access couldn't be worked out fails with why, rather
   /// than running with no access at all.
-  /// @see docs/extensions/extension-protocol.md § "Watching" - one that can't start
+  /// @see docs/extensions/protocol/actions.md § "Watching" - one that can't start
   /// fails what armed its signal
   @Test func aWatchWhoseAccessCantBeWorkedOutFailsWithWhy() async throws {
     let (wrappa, request, folder) = try building(

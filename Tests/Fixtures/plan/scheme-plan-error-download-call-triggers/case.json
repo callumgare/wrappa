@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - a download's calls are made only when the handler is sent download, so not when the file is taken from the download cache: a TRIGGER call fails the plan (refused)"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - a download's calls are made only when the handler is sent download, so not when the file is taken from the download cache: a TRIGGER call fails the plan (refused)"
   ],
   "about": "The ftp scheme's download declares a TRIGGER call: the plan fails at the ADD that reads the path (refused), as the signal would be triggered only when the file isn't in the download cache.",
   "mac": {

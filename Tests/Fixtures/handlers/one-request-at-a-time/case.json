@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\""
+    "docs/extensions/protocol/messages.md § \"Processes\""
   ],
   "about": "Two asks made at once never reach one process together: a process is sent a request only once it has answered the last (a second process for the second is as good).",
   "do": "ask",

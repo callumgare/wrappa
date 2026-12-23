@@ -104,7 +104,7 @@ import WrappaTestSupport
     return "\(error)"
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - one at a
+  /// @see docs/extensions/protocol/needs.md § "The handler's requests" - one at a
   /// time: one sent while another waits for its answer is answered with an error, and
   /// fails the step
   @Test func aCallWhileAnotherWaitsIsRefusedAndFailsTheStep() async throws {
@@ -130,7 +130,7 @@ import WrappaTestSupport
     #expect(Self.message(outcome)?.contains("one request at a time") == true)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - a handler
+  /// @see docs/extensions/protocol/needs.md § "The handler's requests" - a handler
   /// that answers its execute with one of its own requests unanswered fails its step;
   /// the request is cancelled, and ended before the step is
   @Test func answeringWithACallUnansweredFailsTheStepAndEndsTheCall() async throws {
@@ -152,7 +152,7 @@ import WrappaTestSupport
     #expect(Self.message(outcome)?.contains("call unanswered") == true)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - one still
+  /// @see docs/extensions/protocol/needs.md § "The handler's requests" - one still
   /// waiting when it answers its execute fails the step
   ///
   /// Decided as its answer is read: a call whose response wasn't yet written then fails
@@ -174,7 +174,7 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa ends a process
   /// when its step is cancelled; what it was asked to run for the step is cancelled
   /// with it
   @Test func cancellingTheStepCancelsTheCallItWaitsFor() async throws {
@@ -216,7 +216,7 @@ import WrappaTestSupport
     #expect(marks.all == ["call 0 started", "call 0 cancelled"])
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - a code
+  /// @see docs/extensions/protocol/needs.md § "The handler's requests" - a code
   /// instruction's trigger may be sent while another request waits for its answer
   @Test func aTriggerWhileACallWaitsIsAnswered() async throws {
     let marks = CallMarks()

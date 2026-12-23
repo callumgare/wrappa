@@ -18,7 +18,7 @@ folder. It's a test hook, not a feature, so the CLI's reference doesn't document
 ## Shorter time limits
 
 A handler has a minute to answer `hello` and each asking action
-([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
+([extensions/protocol/messages.md § "Processes"](extensions/protocol/messages.md#processes)).
 A debug build shortens both to `WRAPPA_TEST_HANDLER_TIMEOUT` seconds, so a test of a
 handler that doesn't answer is quick. A release build ignores it. The launcher's own waits
 are shortened the same way, by `WRAPPA_TEST_QUIT_GRACE` and `WRAPPA_TEST_HELLO_LIMIT`

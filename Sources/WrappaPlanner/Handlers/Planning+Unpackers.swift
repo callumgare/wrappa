@@ -46,7 +46,7 @@ extension Planning {
       name = URL(fileURLWithPath: source).lastPathComponent
       if StagePath.split(source) == nil && StorePath.split(source) == nil {
         file = URL(fileURLWithPath: source)
-        // docs/extensions/extension-protocol.md § "The planning sandbox" - a file only
+        // docs/extensions/protocol/needs.md § "The planning sandbox" - a file only
         // its checksum pins is read (its first bytes, or by match) only once the
         // checksum is checked; one that doesn't match is left to the build, which fails
         // it.
@@ -264,7 +264,7 @@ extension Planning {
   }
 
   /// An unpacker's `describe` context: where the step is, and the states and what's alive
-  /// as they stand (docs/extensions/extension-protocol.md § "The actions").
+  /// as they stand (docs/extensions/protocol/actions.md § "The actions").
   func unpackContext(_ registration: Registration) -> [String: JSONValue] {
     [
       "used-in": "build",

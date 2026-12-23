@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler; a relative path of the Mac's in the steps and calls it answers with is read from there too",
+    "docs/extensions/protocol/actions.md § \"The actions\" - context.folder is that of the file the use is written in, whoever registered the handler; a relative path of the Mac's in the steps and calls it answers with is read from there too",
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - its steps are where the use is: a relative path of the Mac's in them is read from the folder of the file the use is written in, and each step's place is the use's line, through the instruction",
     "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read as USE's is: a relative one is in a module's own folder, in a module",
     "docs/building/planning.md § \"Values\" - a path span's value is the path in full, as every path in a plan is"

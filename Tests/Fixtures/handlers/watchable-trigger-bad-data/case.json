@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Watching\" - a trigger whose data doesn't match its fields is answered with an error, and fails the step that armed the signal; a signal is disarmed, and unwatch sent, however what armed it ends, a failure included"
+    "docs/extensions/protocol/actions.md § \"Watching\" - a trigger whose data doesn't match its fields is answered with an error, and fails the step that armed the signal; a signal is disarmed, and unwatch sent, however what armed it ends, a failure included"
   ],
   "about": "A trigger whose data doesn't match the signal's fields (port as text): wrappa answers it with an error, never triggers with it, and the watch fails, naming the field; wrappa then sends unwatch, which the handler answers, then the watch.",
   "do": "watch",

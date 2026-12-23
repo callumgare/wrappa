@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/paths.md § \"Paths with a scheme\" - a path with a scheme is the scheme's",
-    "docs/extensions/extension-protocol.md § \"What it needs\" - a bind source with a module's scheme is never read as a relative path of the Mac's"
+    "docs/extensions/protocol/needs.md § \"What it needs\" - a bind source with a module's scheme is never read as a relative path of the Mac's"
   ],
   "about": "foo:// is a scheme nothing registers: as ADD's source, ADD's destination and a bind mount's source, each fails the plan at its line, naming the path, rather than being read as a relative path (foo:/x.txt).",
   "mac": {

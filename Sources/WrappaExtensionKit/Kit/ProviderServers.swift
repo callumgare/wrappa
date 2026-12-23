@@ -1,7 +1,7 @@
 import Foundation
 
 // How the kit answers each extension point's actions besides an instruction's
-// (docs/extensions/extension-protocol.md § "The actions"): asking actions by running a
+// (docs/extensions/protocol/actions.md § "The actions"): asking actions by running a
 // body on a recording context, and `execute`, `download`, `run`, `watch` and `stop` by
 // running it for real.
 
@@ -58,7 +58,7 @@ enum Recording {
     if let folder = input["folder"] { json["folder"] = folder }
     // What a core module's body carried from when it was planned.
     if let carried = input["carried"] { json["carried"] = carried }
-    // docs/extensions/extension-protocol.md § "The actions" - a command runner's, an
+    // docs/extensions/protocol/actions.md § "The actions" - a command runner's, an
     // editor's or a mount type's `execute` in the `launch` phase is sent `context.alive`
     // as it is when the request is sent.
     if let alive = sent?["alive"] { json["alive"] = alive }
@@ -117,7 +117,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
       var settings = signature.optionsSchema.objectValue ?? [:]
       if settings["required"]?.arrayValue?.isEmpty == true { settings["required"] = nil }
       // An array setting is a list however often it's given: no `wrappa:repeat`, an
-      // option's alone (docs/extensions/extension-protocol.md § "Mount types").
+      // option's alone (docs/extensions/protocol/actions.md § "Mount types").
       settings["properties"] = settings["properties"]?.objectValue.map { properties in
         .object(
           properties.mapValues {
@@ -184,7 +184,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
     let remove = KitRecordingContext(
       phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
       context: context.json, environment: environment)
-    // docs/extensions/extension-protocol.md § "Mount types" - asked again: its removal alone.
+    // docs/extensions/protocol/actions.md § "Mount types" - asked again: its removal alone.
     let removalOnly = request.properties["part"]?.stringValue == "remove"
     let (unknown, failure) = await Recording.run {
       if !removalOnly { try await mount.place(place) }
@@ -199,7 +199,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
       placing["part"] = "place"
       var removing = input
       removing["part"] = "remove"
-      // docs/extensions/extension-protocol.md § "The actions" - a mount type's warnings.
+      // docs/extensions/protocol/actions.md § "The actions" - a mount type's warnings.
       let warnings =
         (place.setsAndWarnings["warnings"]?.arrayValue ?? [])
         + (remove.setsAndWarnings["warnings"]?.arrayValue ?? [])
@@ -241,7 +241,7 @@ struct EditorServer<Editor: WrappaEditor> {
       return try Recording.describeAnswer(
         subject: "the editor", linting: linting, unknown: unknown, failure: failure
       ) {
-        // docs/extensions/extension-protocol.md § "The actions" - an editor's sets and
+        // docs/extensions/protocol/actions.md § "The actions" - an editor's sets and
         // warnings, as an instruction's.
         recorder.setsAndWarnings.merging(
           ["statements": .array(recorder.steps(input: .object(input)))]

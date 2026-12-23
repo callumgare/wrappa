@@ -2,7 +2,7 @@
 
 For people working on wrappa: how instructions written in code reach wrappa, and how the core
 modules are compiled in. The protocol a handler speaks is specified in
-[extension-protocol.md](../extensions/extension-protocol.md); this page explains the
+[extensions/protocol/messages.md](../extensions/protocol/messages.md); this page explains the
 machinery around it.
 
 ## Two transports, one protocol
@@ -35,7 +35,7 @@ one either in-process or over the JSON protocol, and treats both the same way.
   instruction that does work, core or not, is a [code instruction](../glossary.md#code-instruction), and its
   signature comes from its declarations. A third party's comes through the
   protocol's `signature` action
-  ([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)),
+  ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)),
   and a core one's is read in-process the same way. A block [custom instruction](../glossary.md#custom-instruction)'s
   comes from its `PARAM`s and [body](../glossary.md#body). The parser, `lint`, `fmt` and the
   generated reference pages read all of them alike.
@@ -57,7 +57,7 @@ one either in-process or over the JSON protocol, and treats both the same way.
   transports can't drift. A test also lints every embedded [`.wap` file](../glossary.md#wap-file).
 - **Processes**: the protocol lets wrappa reuse an instruction's process
   across requests, or restart it between any two
-  ([extensions/extension-protocol.md § "Processes"](../extensions/extension-protocol.md#processes)).
+  ([extensions/protocol/messages.md § "Processes"](../extensions/protocol/messages.md#processes)).
   When planning, a `Wrappa` keeps a pool of processes for each implementation and
   sandbox. A request goes to one that's waiting, or a new one, so two asked at once
   never share a process. One that's gone when a request is sent to it is replaced,
@@ -91,7 +91,7 @@ and both sides writing at once.
   folder of its own, removed when it exits. Its `PATH` is its interpreter's
   folder, if `env` found one, then macOS's.
 - **The kit sets `FD_CLOEXEC` on descriptor 3 at startup**, and a script
-  starts its children with `3>&-` ([extension-protocol.md](../extensions/extension-protocol.md) says so).
+  starts its children with `3>&-` ([extensions/protocol/messages.md](../extensions/protocol/messages.md) says so).
 - **A line over 64 MiB**, either way, is a protocol error.
 
 ### Reading and writing

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - unlisted-downloads only in a build: in a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - unlisted-downloads only in a build: in a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline",
     "docs/extensions/executable-handlers.md § \"What it may reach\" - unlisted-downloads lets wrappa download paths it couldn't list when planned, in a build"
   ],
   "about": "A launch use whose execute step needs unlisted-downloads fails the plan at the use.",

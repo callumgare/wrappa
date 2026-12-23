@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - its remove steps run whatever happens, as any mount's removal does",
-    "docs/extensions/extension-protocol.md § \"Mount types\" - remove's steps run where it's removed, after its step, whatever happened",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - remove's steps run where it's removed, after its step, whatever happened",
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - a failed step stops everything alive"
   ],
   "about": "A RUN whose command fails, with a mount of a registered type: the build fails at the RUN, and the type's remove step still runs, once (counted by its rule).",

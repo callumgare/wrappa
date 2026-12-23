@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/internals/handlers.md § \"Two transports, one protocol\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
-    "docs/extensions/extension-protocol.md § \"Signatures\""
+    "docs/extensions/protocol/actions.md § \"Signatures\""
   ],
   "about": "STAMP's signature is the same asked of the program and in-process.",
   "do": "core"

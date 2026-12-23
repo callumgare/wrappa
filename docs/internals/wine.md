@@ -19,7 +19,7 @@ caller.
 - **`session.json` holds** what's attached, the links placed and what each set aside,
   the drives at a path of the Mac's, and what came from where in the registry.
 - **Each request stands alone**
-  ([extension-protocol.md § "Processes"](../extensions/extension-protocol.md#processes)).
+  ([extensions/protocol/messages.md § "Processes"](../extensions/protocol/messages.md#processes)).
   A `WineSession` read from the same folder by another process, or by the next launch
   after a crash, carries on or cleans up.
 

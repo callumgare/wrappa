@@ -105,7 +105,7 @@ extension Planning {
   /// send `trigger`), wherever steps are kept (a body, a branch, a code instruction's steps
   /// and calls, a handler's steps and calls, a step's trigger points). They're made only
   /// when the file isn't taken from the download cache, so the signal would be triggered
-  /// by some builds and not others (docs/extensions/extension-protocol.md § "Resolving").
+  /// by some builds and not others (docs/extensions/protocol/actions.md § "Resolving").
   mutating func refusedTrigger(
     in steps: [PlannedStatement], useName: String, at location: SourceLocation
   ) -> Bool {

@@ -2,7 +2,7 @@ import Foundation
 
 /// What a body is given when its execute step runs, in `build` or `launch`: it's run
 /// from the first `step.work`, the work done, its calls, downloads and triggers sent to
-/// wrappa as requests (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// wrappa as requests (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 class KitWorkContext: StepContext, @unchecked Sendable {
   let phase: Phase
   let usedIn: Use
@@ -66,7 +66,7 @@ class KitWorkContext: StepContext, @unchecked Sendable {
   func mount(_ mount: JSONValue) async throws {}
 
   /// Its headers were declared when it was planned: the request names the path alone
-  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  /// (docs/extensions/protocol/needs.md § "A download's headers").
   func download(_ path: String, checksum: String?, headers: [String: String]) async throws
     -> URL
   {

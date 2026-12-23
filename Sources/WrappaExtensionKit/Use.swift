@@ -1,5 +1,5 @@
 /// One use of an instruction, as planned: its options in the order written, each a name
-/// and, when given one, a value, and its arguments (docs/extensions/extension-protocol.md
+/// and, when given one, a value, and its arguments (docs/extensions/protocol/actions.md
 /// § "The actions").
 package struct InstructionUse: Sendable, Hashable {
   package struct GivenOption: Sendable, Hashable {
@@ -39,7 +39,7 @@ extension WrappaInstruction {
   ///
   /// With `unknowns`, a value `{"unknown": "<source text>"}` is taken as one only known
   /// later, unchecked, and reading it ends the body's check
-  /// (docs/extensions/extension-protocol.md § "The `lint` phase").
+  /// (docs/extensions/protocol/actions.md § "The `lint` phase").
   package static func make(_ use: InstructionUse, unknowns: Bool = false) throws(UseProblems)
     -> Self
   {

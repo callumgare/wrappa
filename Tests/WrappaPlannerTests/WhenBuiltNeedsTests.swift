@@ -5,7 +5,7 @@ import WrappaExtensionKit
 @testable import WrappaPlanner
 
 /// Needs a handler answers as a step is built, checked as planning checks them.
-/// @see docs/extensions/extension-protocol.md § "What it needs"
+/// @see docs/extensions/protocol/needs.md § "What it needs"
 @Suite struct WhenBuiltNeedsTests {
   private let needs: JSONValue = .object([
     "fs-access": .array([.object(["path": .string("/etc/hosts")])])

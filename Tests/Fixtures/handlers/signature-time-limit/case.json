@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\"",
+    "docs/extensions/protocol/messages.md § \"Processes\"",
     "docs/testing.md § \"Shorter time limits\""
   ],
   "about": "A handler that never answers signature is ended once its time limit passes (shortened to 5 seconds, long enough for the handler to read the request under load), and the ask fails naming the handler and the action.",

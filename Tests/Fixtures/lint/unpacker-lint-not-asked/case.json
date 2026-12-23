@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - an unpacker has no lint phase: there's nothing to check without the archive",
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - an unpacker has no lint phase: there's nothing to check without the archive",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - an UNPACKER is asked nothing in lint"
   ],
   "about": "lint asks an executable unpacker nothing in the lint phase; the file is clean.",

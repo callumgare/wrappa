@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - the path is one of its declared downloads; wrappa handles it as an ADD of the path: a checksum declared with it is checked, a pinned one is kept in the download cache",
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - one asked for twice is downloaded once in a step; the response is the path of the file, in the handler's temp",
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\" - the path is one of its declared downloads; wrappa handles it as an ADD of the path: a checksum declared with it is checked, a pinned one is kept in the download cache",
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\" - one asked for twice is downloaded once in a step; the response is the path of the file, in the handler's temp",
     "docs/building/caching.md § \"The download cache\" - an executable handler's download, declared with a checksum, is kept by its hash",
     "docs/extensions/executable-handlers.md § \"When it's built\" - it downloads what it declared when it wants it"
   ],

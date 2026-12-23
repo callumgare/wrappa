@@ -28,7 +28,7 @@ extension HandlerProcess {
 
   /// A line it sent on descriptor 3. One wrappa doesn't understand, or at the wrong time,
   /// breaks the protocol:
-  /// docs/extensions/extension-protocol.md § "Requests and responses"
+  /// docs/extensions/protocol/messages.md § "Requests and responses"
   ///
   /// `unwritten` holds the handler's own requests whose responses weren't yet being
   /// written when the bytes holding this line were read, by their keys; a request in the
@@ -114,7 +114,7 @@ extension HandlerProcess {
 
   /// Cancels every one of the handler's own requests still being answered, and waits
   /// until each has ended, so nothing it asked for goes on once its step is done with
-  /// (docs/extensions/extension-protocol.md § "The handler's requests").
+  /// (docs/extensions/protocol/needs.md § "The handler's requests").
   package func cancelAnswering() async {
     let tasks = lock.withLock { answering.values.map(\.task) }
     for task in tasks { task.cancel() }
@@ -268,7 +268,7 @@ private struct Reader {
     close(queue)
     // Its status is read without reaping it, so its pid, its session's id, stays its own
     // while what's left of its session is ended
-    // (docs/extensions/extension-protocol.md § "Processes" - the signals go to the
+    // (docs/extensions/protocol/messages.md § "Processes" - the signals go to the
     // process's session, so what it started ends with it).
     process.exited(Self.status(of: process.pid))
     process.endSession()
@@ -323,7 +323,7 @@ private struct Reader {
     guard socketOpen else { return }
     var chunk = [UInt8](repeating: 0, count: 65536)
     while true {
-      // docs/extensions/extension-protocol.md § "The handler's requests" - whether a
+      // docs/extensions/protocol/needs.md § "The handler's requests" - whether a
       // response was sent with one of its own requests unanswered is decided by what
       // wrappa hadn't begun to write before reading it, not by how soon it's answered.
       var unwritten = process.lock.withLock {

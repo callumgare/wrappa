@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The actions\" - execute answers nothing, or error",
+    "docs/extensions/protocol/actions.md § \"The actions\" - execute answers nothing, or error",
     "docs/extensions/executable-handlers.md § \"When it's built\" - what it writes to standard error is its log, kept with the step's output",
     "docs/swift-api.md § \"Failing\" - a step that fails fails the build, with the step"
   ],

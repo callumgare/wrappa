@@ -59,7 +59,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
     but a URL it didn't pin (in its needs, as a `RUN`'s request is in its
     command), and its mounts' sources. A download's `headers` are left out
     of its needs there, as they say how it's fetched, not what
-    ([extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers));
+    ([extensions/protocol/needs.md § "A download's headers"](../extensions/protocol/needs.md#a-downloads-headers));
   - for an execute step, each of its declared calls' own inputs, as the
     call written out as a step would have them. They are its sources (an
     `ADD`'s file, a call's unpinned download fetched while looking for the
@@ -104,7 +104,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
       it writes. It says so with `rebuild-on-contents-change=false` on the
       mount (a
       module's mount type's included), on `ADD`, or in the handler's need
-      ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+      ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
       A step that says so of a store that does change what it writes gets
       stale layers restored. A step that writes a kept or cache store it
       mounts, with the fingerprint on, runs again on every build: its own

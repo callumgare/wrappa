@@ -3,7 +3,7 @@
     "docs/extensions/executable-handlers.md § \"Code instructions\" - --monitor-process is wrappa's: as for a RUN, it arms a signal with parameters with the program the use runs, until that program ends",
     "docs/wrapp/states-and-signals.md § \"Arming a signal\" - a code instruction run as a process arms the signals given it with the process, while it runs",
     "docs/extensions/executable-handlers.md § \"As a process\" - its work says which program it started; its standard output and standard error are the process's stdout and stderr, and so its output",
-    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - its exit status is its work's: 0 once the program has ended and its work has answered"
+    "docs/extensions/protocol/needs.md § \"`started`: the process's program\" - its exit status is its work's: 0 once the program has ended and its work has answered"
   ],
   "about": "In a LAUNCH block, a code instruction given two --monitor-process arms both with the program its work says it started: a LOG on its output hears the work's line, a PROCESS --end triggers with code 0, and both ONs' bodies have run before the next step.",
   "mac": {"arch": "arm64", "macos": "15.4"},

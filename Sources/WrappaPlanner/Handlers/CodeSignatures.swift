@@ -11,7 +11,7 @@ enum CodeRegistration: Sendable {
   case signed(HandlerImplementation, CodeSignature)
   /// No signature: the program is missing, can't run on this Mac, or gave none. Its
   /// uses are unchecked, and a plan reaching one fails with why
-  /// (docs/extensions/extension-protocol.md § "Signatures" - with no answer).
+  /// (docs/extensions/protocol/actions.md § "Signatures" - with no answer).
   case unsigned(HandlerImplementation?, Problem)
   /// Its `REGISTER` line failed, which was reported there; its uses aren't reported again
   /// (docs/extensions/extension-points.md § "REGISTER").
@@ -31,7 +31,7 @@ enum CodeRegistration: Sendable {
 }
 
 /// A code instruction's signature as wrappa reads it: its slots, where it may be used,
-/// and the kind of handle it returns (docs/extensions/extension-protocol.md
+/// and the kind of handle it returns (docs/extensions/protocol/actions.md
 /// § "Signatures").
 struct CodeSignature: Sendable {
   /// Its options and arguments, as binding reads a use's words into them; wrappa's own
@@ -41,7 +41,7 @@ struct CodeSignature: Sendable {
   var returns: Schema?
 
   /// The options wrappa handles on a use, never sent to the handler
-  /// (docs/extensions/extension-protocol.md § "The actions" - a use's options).
+  /// (docs/extensions/protocol/actions.md § "The actions" - a use's options).
   static let wrappasOptions: [SlotDeclaration] = [
     SlotDeclaration(
       role: .option, name: "monitor-process", schema: .list(of: .handle(.signal)),
@@ -106,7 +106,7 @@ struct CodeSignature: Sendable {
           required: false, variadic: true))
     }
     self.slots = slots
-    // docs/extensions/extension-protocol.md § "Signatures" - used-in says build, launch or
+    // docs/extensions/protocol/actions.md § "Signatures" - used-in says build, launch or
     // both; anything else is the handler's mistake, never read as somewhere it may be used.
     let written = signature["used-in"] ?? ["build"]
     let places = (written.arrayValue ?? []).compactMap {
@@ -125,7 +125,7 @@ struct CodeSignature: Sendable {
   /// arguments, not a schema a value is checked against.
   private static func checkKeywords(_ signature: [String: JSONValue]) throws(SignatureUnreadable) {
     var checked: [(String, Schema)] = []
-    // docs/extensions/extension-protocol.md § "Signatures" - `wrappa:repeat` marks an
+    // docs/extensions/protocol/actions.md § "Signatures" - `wrappa:repeat` marks an
     // option's own property, so it's taken there and nowhere else in the schema.
     if var schema = signature["options"]?.objectValue {
       if let properties = schema["properties"]?.objectValue {
@@ -220,7 +220,7 @@ extension Program {
   ) async -> Program {
     var first = load(wapFile, text: text, access: request.access, cores: request.coreModules)
     let registers = first.codeRegisters()
-    // docs/extensions/extension-protocol.md § "The actions" - a mount type's and a
+    // docs/extensions/protocol/actions.md § "The actions" - a mount type's and a
     // watchable's signatures are asked once, before anything uses them.
     let signed = await first.readHandlerSignatures(request)
     guard !registers.isEmpty else {
@@ -274,7 +274,7 @@ extension Program {
     } catch {
       let problem = Problem(
         check: error.check, message: error.message, location: words[1].location)
-      // docs/extensions/extension-protocol.md § "Signatures" - a program that's missing, or
+      // docs/extensions/protocol/actions.md § "Signatures" - a program that's missing, or
       // built for another kind of Mac, gives no answer: its uses are unchecked, not its
       // line failed. A path the build may not read, or a wrong checksum, fails the line.
       if ["file-missing", "handler-unusable"].contains(error.check) {

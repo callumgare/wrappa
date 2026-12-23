@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handshake\""
+    "docs/extensions/protocol/messages.md § \"The handshake\""
   ],
   "about": "Offered only versions it can't speak, the kit answers hello with an error, choosing none.",
   "do": "kit"

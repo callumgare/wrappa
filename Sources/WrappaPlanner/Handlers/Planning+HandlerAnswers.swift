@@ -4,11 +4,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What a handler's describe answers beside its steps, applied where it's used: the states
-// it sets and its warnings (docs/extensions/extension-protocol.md § "The actions").
+// it sets and its warnings (docs/extensions/protocol/actions.md § "The actions").
 extension Planning {
   /// A describe's `warnings`, each at the use's line as `handler-warning`; a core
   /// module's `{"check", "message"}` with its own check and message, as its refusal's are
-  /// (docs/extensions/extension-protocol.md § "The actions" - warnings).
+  /// (docs/extensions/protocol/actions.md § "The actions" - warnings).
   mutating func handlerWarnings(
     _ answer: JSONValue, implementation: HandlerImplementation, useName: String,
     at location: SourceLocation
@@ -28,7 +28,7 @@ extension Planning {
 
   /// `sets`: each state's new value, as a `SET` after the use's steps, a module's handler
   /// naming its module's states by their short names
-  /// (docs/extensions/extension-protocol.md § "The actions").
+  /// (docs/extensions/protocol/actions.md § "The actions").
   mutating func applySets(
     _ sets: JSONValue?, file: Int, useName: String, at location: SourceLocation
   ) {
@@ -38,7 +38,7 @@ extension Planning {
       // docs/wrapp/states-and-signals.md § "States" - a module's states are its own,
       // which a SET elsewhere can't change, so a handler sets a state by its name alone: a
       // module's handler its own module's, the `.wap` file's one declared where it's used
-      // (docs/extensions/extension-protocol.md § "The actions" - sets).
+      // (docs/extensions/protocol/actions.md § "The actions" - sets).
       let id: DeclID? =
         name.contains("::")
         ? nil

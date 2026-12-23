@@ -8,7 +8,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
 /// What a launch sets aside is recorded in its store's journal before it's moved, and a
 /// launch a crash ended has it put back by the next.
-/// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+/// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 @Suite struct SetAsidesJournalTests {
   /// A test's folders: its root, the store's contents and journal, and a session folder.
   private struct Folders {
@@ -128,7 +128,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
   /// What's at the path holds a volume the crash left attached: nothing's removed, what
   /// was set aside stays aside, and the record is kept, with a warning saying where.
-  /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - never crossing onto another volume
+  /// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside" - never crossing onto another volume
   @Test func aMountPointLeftAtThePathIsntRemoved() async throws {
     let folders = try store()
     let (root, contents) = (folders.root, folders.contents)

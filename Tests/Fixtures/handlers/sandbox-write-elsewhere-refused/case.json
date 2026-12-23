@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+    "docs/extensions/protocol/needs.md § \"The planning sandbox\""
   ],
   "about": "While asked, a handler writes nothing outside its own temporary folder, even where the build may read: it reports what it couldn't do, and nothing is written.",
   "do": "ask",

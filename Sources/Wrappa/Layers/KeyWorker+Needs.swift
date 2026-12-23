@@ -62,7 +62,7 @@ extension KeyWorker {
       else { return nil }
       inputs["calls"] = .array(found)
     }
-    // docs/extensions/extension-protocol.md § "Resolving" - a scheme's download's calls,
+    // docs/extensions/protocol/actions.md § "Resolving" - a scheme's download's calls,
     // as an execute step's are.
     var handlingCalls: [JSONValue] = []
     for handling in node.handledBy where !handling.calls.isEmpty {
@@ -161,7 +161,7 @@ extension KeyWorker {
   /// pinned is in its needs, as a `RUN`'s request is), and the stores its `stores` need
   /// names, fingerprinted unless it says their changes don't change what it writes. Its
   /// mounts are among the step's mounts. Nil when one isn't known yet
-  /// (docs/building/layers.md § "Build layers"; docs/extensions/extension-protocol.md §
+  /// (docs/building/layers.md § "Build layers"; docs/extensions/protocol/needs.md §
   /// "What it needs" - a store a stores need names is used as a mount of it is).
   func executeSources(
     _ execute: PlannedExecute, _ node: PlannedStatement, uses: inout [String: Bool]

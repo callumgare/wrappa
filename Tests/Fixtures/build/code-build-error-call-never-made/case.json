@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - declared calls it never made fail the step when it answers",
+    "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - declared calls it never made fail the step when it answers",
     "docs/extensions/executable-handlers.md § \"When it's built\" - declared calls it never made fail the step when it ends"
   ],
   "about": "An execute step that answers without making the call it declared fails, naming the use's line and the call.",

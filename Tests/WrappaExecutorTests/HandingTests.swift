@@ -6,7 +6,7 @@ import Testing
 
 /// What a `RUN`'s work hands to started processes with `belongs-to` is kept apart for
 /// each process, and is never left with no one to end it.
-/// @see docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+/// @see docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
 @Suite struct HandingTests {
   /// A process as the step's members list it.
   private func process(_ pid: pid_t, parent: pid_t, group: pid_t, session: pid_t)

@@ -955,14 +955,14 @@ process, given their WrappaExtensionKit types (`inProcess:`):
   it.
 - **Only the asking actions** (`signature`, `describe`, `match`, `resolve`)
   are answered in-process, which
-  [extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)
+  [extensions/protocol/messages.md § "Processes"](extensions/protocol/messages.md#processes)
   leaves to wrappa. `execute`, `download` and `watch` are sent to the
   program, in a build in the sandbox its needs make, and a built app
   carries the program, so a launch runs it without the caller.
 - **The type and the program must be the same code**: each reports an
   implementation revision, the type as its `static var revision` and the
   program in its `hello`'s reply
-  ([extensions/extension-protocol.md § "The handshake"](extensions/extension-protocol.md#the-handshake)).
+  ([extensions/protocol/messages.md § "The handshake"](extensions/protocol/messages.md#the-handshake)).
   wrappa answers a request in-process only with a type that serves that
   request's provider and name, whose revision is the program's, and which
   the program's `hello` lists as serving that provider and name, by the
@@ -1075,7 +1075,7 @@ needs them too.
 **`WrappaExtensionKit`** is what an executable handler written in Swift
 links, and only it: its package depends on wrappa's by URL, and the kit
 depends on none of wrappa's other targets, and on Foundation alone
-([extensions/executable-handlers.md § "WrappaExtensionKit"](extensions/executable-handlers.md#wrappaextensionkit)).
+([extensions/swift-handlers.md § "Writing a handler in Swift"](extensions/swift-handlers.md#writing-a-handler-in-swift)).
 A caller's [in-process handlers](#in-process-handlers) are its types.
 
 For Wine there are two, each plain Swift that knows nothing of `.wap` files,

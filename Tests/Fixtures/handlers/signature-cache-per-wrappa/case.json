@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Signatures\""
+    "docs/extensions/protocol/actions.md § \"Signatures\""
   ],
   "about": "The signature cache lives as long as the Wrappa that asked: another Wrappa asks again.",
   "do": "ask",

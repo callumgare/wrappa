@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - a program handed over, and everything it starts, before and after, belongs to the started process: the RUN's clean-up leaves them, and they're stopped with that process",
+    "docs/extensions/protocol/needs.md § \"`belongs-to`: a started process's programs\" - a program handed over, and everything it starts, before and after, belongs to the started process: the RUN's clean-up leaves them, and they're stopped with that process",
     "docs/wrapp/processes-and-mounts.md § \"A `RUN`'s processes\" - a program a RUN starts that belongs to a started process instead is left",
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - what's still alive is stopped at the build's end"
   ],

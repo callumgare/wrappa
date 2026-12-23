@@ -61,7 +61,7 @@ package struct WatchStart: Sendable {
 /// A registered watchable's watch: a fresh process of its handler sent `watch` as its
 /// signal is armed, each trigger it sends checked against its fields and kept until
 /// they're read, and, once its signal is disarmed, sent `unwatch`
-/// (docs/extensions/extension-protocol.md § "Watching").
+/// (docs/extensions/protocol/actions.md § "Watching").
 package final class HandlerWatch: @unchecked Sendable {
   private let start: WatchStart
   private let lock = NSLock()
@@ -170,7 +170,7 @@ package final class HandlerWatch: @unchecked Sendable {
 
   /// The `watch`'s id, given once all of it is written: an `unwatch` asked for before
   /// then is sent now, so it never goes ahead of its `watch`, unless the watch has
-  /// ended already (docs/extensions/extension-protocol.md § "Watching").
+  /// ended already (docs/extensions/protocol/actions.md § "Watching").
   private func assigned(_ id: String, _ process: any HandlerChannel) {
     if unwatchesOnAssignment(id) { sendUnwatch(process, id) }
   }
@@ -185,7 +185,7 @@ package final class HandlerWatch: @unchecked Sendable {
     }
   }
 
-  /// docs/extensions/extension-protocol.md § "Watching" - one that doesn't answer within
+  /// docs/extensions/protocol/actions.md § "Watching" - one that doesn't answer within
   /// its time is ended as a process wrappa stops is, with a warning, failing nothing.
   private func sendUnwatch(_ process: any HandlerChannel, _ id: String) {
     let start = self.start

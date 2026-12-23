@@ -9,7 +9,7 @@ import WrappaValues
 // instruction step run as the launch runs that instruction, an execute step's work done
 // by the app's copy of its handler, unsandboxed, its calls, downloads and triggers
 // answered only as declared (docs/extensions/executable-handlers.md § "In a launch";
-// docs/extensions/extension-protocol.md § "At launch").
+// docs/extensions/protocol/messages.md § "At launch").
 extension LaunchSession {
   /// Whether a node is a code instruction's use, or one of its execute steps.
   static func isCode(_ node: LaunchNode) -> Bool {
@@ -88,7 +88,7 @@ extension LaunchSession {
     } catch {
       if quitSignal != nil { return }
       var failed = failure(node, "\(error)")
-      // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
+      // docs/extensions/protocol/needs.md § "`download`: getting a file" - what a
       // handler may not learn (a file's hash) kept apart, for a call's answer.
       if error is any AnsweredToHandler {
         failed.forHandler = failure(node, toldToHandler(error)).message
@@ -152,10 +152,10 @@ extension LaunchSession {
     var request = ExecuteRequest(
       name: isRunner ? "" : json["name"]?.stringValue ?? node.keyword, phase: .launch,
       input: input, tree: settings.app.contents, temp: temp, granted: granted)
-    // docs/extensions/extension-protocol.md § "Running a command" - a command runner's
+    // docs/extensions/protocol/actions.md § "Running a command" - a command runner's
     // execute step is sent as the runner's.
     if isRunner { request.provider = .commandRunner }
-    // docs/extensions/extension-protocol.md § "The actions" - an editor's is sent as the
+    // docs/extensions/protocol/actions.md § "The actions" - an editor's is sent as the
     // editor's, with no name; a mount type's as the type's, by its name.
     if let provider {
       request.provider = provider
@@ -205,7 +205,7 @@ extension LaunchSession {
   /// The downloader a launch's work's declared downloads are fetched with: into the Mac's
   /// download cache, a registered scheme's sent to the app's copy of its program, in the
   /// `launch` phase, then checked and kept as any download is
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   private func schemeDownloader(_ json: JSONValue, temp: URL, environment: [String: String])
     -> Downloader
   {
@@ -243,7 +243,7 @@ extension LaunchSession {
   /// What its needs grant, as its `execute` is told: its needs as the plan recorded them,
   /// each `stores` need with its `folder`, in the store as the launch opened it (made, for
   /// one it writes), as a build grants one
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   private func granted(_ needs: JSONValue, at node: LaunchNode) throws(LaunchFailure)
     -> JSONValue
   {
@@ -274,7 +274,7 @@ extension LaunchSession {
 
   /// A declared call, run as the launch runs its instruction: answered `ok`, or `ok:
   /// false` with its failure.
-  /// docs/extensions/extension-protocol.md § "`call`: running an instruction"
+  /// docs/extensions/protocol/needs.md § "`call`: running an instruction"
   func runCall(_ nodes: [JSONValue]) async -> [String: JSONValue] {
     let lines = CallLines()
     let failed: LaunchFailure? = await Self.$callLines.withValue(lines) {
@@ -302,7 +302,7 @@ extension LaunchSession {
   /// A declared download, fetched as the build allowed it: a pinned one checked and kept
   /// in the Mac's download cache, one that isn't fetched each time
   /// (docs/extensions/executable-handlers.md § "In a launch"), with its headers
-  /// (docs/extensions/extension-protocol.md § "At launch").
+  /// (docs/extensions/protocol/messages.md § "At launch").
   static func fetch(
     _ path: String, checksum: String?, headers: [String: String] = [:], into temp: URL,
     downloader: Downloader
@@ -338,7 +338,7 @@ extension LaunchSession {
   /// as planned, its declared calls run and its declared downloads fetched as a launch's
   /// are; the file or folder it
   /// answers, which must be its own in that folder, moved to where wrappa takes it from.
-  /// docs/extensions/extension-protocol.md § "A path scheme that downloads"
+  /// docs/extensions/protocol/actions.md § "Example: a path scheme that downloads"
   func schemeDownload(
     _ url: String, program: HandlerImplementation, handling: JSONValue, into file: URL,
     temp: URL,
@@ -373,7 +373,7 @@ extension LaunchSession {
             offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
           return await self.runCall(nodes)
         },
-        // docs/extensions/extension-protocol.md § "At launch" - its declared downloads
+        // docs/extensions/protocol/messages.md § "At launch" - its declared downloads
         // fetched as a launch's own, as the build fetches them.
         fetch: { path, checksum, headers, _ in try await fetch(path, checksum, headers) },
         trigger: { _, _ in }),
@@ -382,7 +382,7 @@ extension LaunchSession {
       throw ExecuteFailed(
         "the path scheme \(scheme) answered download of \(url) with no file or folder")
     }
-    // docs/extensions/extension-protocol.md § "Resolving" - taken out of the handler's
+    // docs/extensions/protocol/actions.md § "Resolving" - taken out of the handler's
     // folder first, then checked as its own, so nothing it left running changes it in
     // between.
     let aside = (sessionFolder?.folder ?? settings.roots.temporary).appending(

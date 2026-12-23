@@ -141,7 +141,7 @@ extension Builder {
       let written = URL(fileURLWithPath: place.filled(destination))
       try FileManager.default.createDirectory(
         at: written.deletingLastPathComponent(), withIntermediateDirectories: true)
-      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree:
+      // docs/extensions/protocol/actions.md § "Resolving" - a download is given no tree:
       // its steps run in one of their own, which they must leave empty.
       let (own, tree) = try downloadPlace(place)
       defer { try? FileManager.default.removeItem(at: tree.deletingLastPathComponent()) }
@@ -158,7 +158,7 @@ extension Builder {
     let folder = place.temporary.appending(
       path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree,
+    // docs/extensions/protocol/actions.md § "Resolving" - a download is given no tree,
     // nor are its calls: they run in one of their own, which they must leave empty.
     let (own, tree) = try downloadPlace(place)
     defer { try? FileManager.default.removeItem(at: tree.deletingLastPathComponent()) }
@@ -167,7 +167,7 @@ extension Builder {
     request.provider = .pathScheme
     request.action = "download"
     request.path = url
-    // docs/extensions/extension-protocol.md § "Resolving" - its needs and calls, as an
+    // docs/extensions/protocol/actions.md § "Resolving" - its needs and calls, as an
     // execute step's are: its network-access allowed as any request is, pinned or not.
     let answer = try await work(
       implementation, request: request, handling: handling,
@@ -178,7 +178,7 @@ extension Builder {
         "the path scheme \(handling.by) answered download of \(url) with no file or folder: "
           + "\(answer.jsonText)")
     }
-    // docs/extensions/extension-protocol.md § "Resolving" - taken out of the handler's
+    // docs/extensions/protocol/actions.md § "Resolving" - taken out of the handler's
     // reach, then checked as its own, so nothing it left running changes it in between.
     let taken = try HandlerOutput.take(
       URL(fileURLWithPath: path), in: folder, aside: place.aside, by: handling.by, url: url)
@@ -188,7 +188,7 @@ extension Builder {
 
   /// Where a download's steps and calls run: as the step's place, but with a tree of
   /// their own, empty, outside the step's, so that whether the file was in the download
-  /// cache never changes the step's tree (docs/extensions/extension-protocol.md
+  /// cache never changes the step's tree (docs/extensions/protocol/actions.md
   /// § "Resolving"). Answers the place and its tree's `Contents/`.
   func downloadPlace(_ place: HandlingPlace) throws -> (HandlingPlace, URL) {
     let tree = place.execute.work.appending(
@@ -229,7 +229,7 @@ extension Builder {
   /// A path scheme's program's `download`, part of the step: under the step's sandbox, but
   /// for its tree, granted what its `resolve` said it needs, each checked again, its declared calls run
   /// as planned and its declared downloads fetched, as an execute step's are; it has no
-  /// signals, nor is it a process (docs/extensions/extension-protocol.md § "Resolving").
+  /// signals, nor is it a process (docs/extensions/protocol/actions.md § "Resolving").
   func work(
     _ implementation: HandlerImplementation, request: ExecuteRequest, handling: PlannedHandling,
     named: String, at place: HandlingPlace

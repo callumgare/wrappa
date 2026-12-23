@@ -103,7 +103,7 @@ A keyword's signature decides four things about how a line is read:
 
 > **Not yet supported:** a code instruction with a body or a raw command. Its
 > use is one line of words
-> ([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
+> ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)).
 
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and

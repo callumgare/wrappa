@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - it may set states: the new values of states declared where it's used, as if a SET for each were written after its steps",
-    "docs/extensions/extension-protocol.md § \"The actions\" - context.states is the states as they stand at that step; sets is the new values of states, as if a SET for each were written after its steps"
+    "docs/extensions/protocol/actions.md § \"The actions\" - context.states is the states as they stand at that step; sets is the new values of states, as if a SET for each were written after its steps"
   ],
   "about": "The use is told the state as it stands (plain), and its answer's sets gives it a new value, as a SET after its steps would: the next line reads patched.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

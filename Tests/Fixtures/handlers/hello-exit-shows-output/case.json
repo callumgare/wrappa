@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\"",
-    "docs/extensions/extension-protocol.md § \"Messages\""
+    "docs/extensions/protocol/messages.md § \"Processes\"",
+    "docs/extensions/protocol/messages.md § \"Messages\""
   ],
   "about": "A handler that exits before answering hello fails the ask at once, naming the handler and hello, with what it wrote.",
   "do": "ask",

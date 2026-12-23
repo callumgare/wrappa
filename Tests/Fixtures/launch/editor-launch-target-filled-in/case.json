@@ -2,8 +2,8 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"Editors\" - it's told where the EDIT is used, build or launch: a launch may EDIT a file in a store's folder, and an editor that can is sent its work at launch as a code instruction is; in a launch, a target known only when reached is {\"unknown\": …}, which its execute steps' input may carry for the launcher to fill in",
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - in a LAUNCH block, an EDIT of a registered editor keeps EDIT's rules for a target it names: one known only when reached must be in one of the launch's stores",
-    "docs/extensions/extension-protocol.md § \"At launch\" - wherever the planned input holds an unknown, the launcher replaces it with the value as it stands when the app reaches the step",
-    "docs/extensions/extension-protocol.md § \"The actions\" - an editor's execute in the launch phase is sent context.alive as it is when the request is sent"
+    "docs/extensions/protocol/messages.md § \"At launch\" - wherever the planned input holds an unknown, the launcher replaces it with the value as it stands when the app reaches the step",
+    "docs/extensions/protocol/actions.md § \"The actions\" - an editor's execute in the launch phase is sent context.alive as it is when the request is sent"
   ],
   "about": "In a LAUNCH block, an EDIT of a store's file through a registered editor: planned with its target unknown, its execute step carries it, and at launch the launcher fills in the store's folder and sends the editor's execute (with context.alive, empty), which writes the file in the store.",
   "mac": {"arch": "arm64", "macos": "15.4"},

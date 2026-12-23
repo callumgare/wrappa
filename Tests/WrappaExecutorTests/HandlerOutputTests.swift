@@ -9,7 +9,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 /// What a path scheme's handler wrote for a download, taken out of its reach and then
 /// checked as its own (`HandlerOutput.take`): so a process it left running can't swap in
 /// a link between the check and wrappa taking it.
-/// @see docs/extensions/extension-protocol.md § "Resolving" - its download answers the
+/// @see docs/extensions/protocol/actions.md § "Resolving" - its download answers the
 /// file or folder it wrote in temp, which must be its own there, or the download fails
 @Suite struct HandlerOutputTests {
   let root: URL

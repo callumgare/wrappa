@@ -8,7 +8,7 @@ import WrappaValues
 // sent `watch` in the `launch` phase as its signal is armed, its output in the launch's
 // log, and `unwatch` once it's disarmed.
 // - docs/extensions/extension-points.md § "REGISTER WATCHABLE"
-// - docs/extensions/extension-protocol.md § "Watching"
+// - docs/extensions/protocol/actions.md § "Watching"
 extension LaunchSession {
   /// The watch of a watcher the plan recorded with its `handler`.
   func watchProbe(
@@ -21,7 +21,7 @@ extension LaunchSession {
     scope.params = params
     var arguments: [JSONValue] = []
     for tagged in watcher["arguments"]?.arrayValue ?? [] {
-      // docs/extensions/extension-protocol.md § "Watching" - worked out as the signal is
+      // docs/extensions/protocol/actions.md § "Watching" - worked out as the signal is
       // armed, so every one is known.
       do throws(ValueProblem) {
         arguments.append(try scope.evaluate(tagged, at: node.at))
@@ -29,7 +29,7 @@ extension LaunchSession {
         throw failure(node, error.message)
       }
     }
-    // docs/extensions/extension-protocol.md § "Watching" - its `path` left out while its
+    // docs/extensions/protocol/actions.md § "Watching" - its `path` left out while its
     // program isn't known.
     let process = params.values.first.map { given -> JSONValue in
       var sent: [String: JSONValue] = ["pid": .number(Double(given.pid))]
@@ -60,7 +60,7 @@ extension LaunchSession {
     return HandlerWatchProbe(watch)
   }
 
-  /// docs/extensions/extension-protocol.md § "Watching" - a watch that fails while the
+  /// docs/extensions/protocol/actions.md § "Watching" - a watch that fails while the
   /// step that armed its signal runs fails that step, which a `TRY` can catch: it's ended,
   /// as its `--fail-when` would end it, and fails naming why. Once that step has finished
   /// (or for a signal no step armed), it fails the launch.

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Watching\"",
+    "docs/extensions/protocol/actions.md § \"Watching\"",
     "docs/modules/overview.md § \"Core modules\" - its code instructions run inside wrappa"
   ],
   "about": "A core module's watchable watches in-process while its signal is armed: its first trigger ends the RUN given --done-when, and it's then unwatched.",

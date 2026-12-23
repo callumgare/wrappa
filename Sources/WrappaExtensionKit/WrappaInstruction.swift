@@ -2,7 +2,7 @@ import Foundation
 
 /// A code instruction: one function that runs when it's planned and when it's built, so
 /// what's declared and what's done can't drift apart
-/// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 ///
 /// Its options and arguments are declared as properties (`@Option`, `@Argument`); with
 /// `usableIn`, they're its signature. A fresh value is made for each use.
@@ -52,28 +52,28 @@ public protocol StepContext: Sendable {
 
   /// Declares running a program of the Mac's, by path or by name on the search path:
   /// the program, its interpreter, their installations and the libraries they load
-  /// (docs/extensions/extension-protocol.md § "What it needs" - `fs-access`).
+  /// (docs/extensions/protocol/needs.md § "What it needs" - `fs-access`).
   func fsAccess(program: String) async throws
 
   /// Declares a URL the work will request itself, pinned by a checksum or not. Its
   /// process has the whole network once it declares one, as the sandbox can't allow one
-  /// host and refuse another (docs/extensions/extension-protocol.md § "What it needs").
+  /// host and refuse another (docs/extensions/protocol/needs.md § "What it needs").
   func networkAccess(_ url: String, checksum: String?) async throws
 
   /// Declares a path wrappa will download for the work, in any scheme that downloads,
   /// and gives the file once it's downloaded: when built, it's asked for there and then
-  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  /// (docs/extensions/protocol/needs.md § "`download`: getting a file").
   func download(_ path: String, checksum: String?) async throws -> URL
 
   /// Declares an `http` or `https` URL wrappa will download for the work, as
   /// `download(_:checksum:)` does, each request for it sent `headers`, but a redirect to
   /// another origin; none, the same as `download(_:checksum:)`
-  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  /// (docs/extensions/protocol/needs.md § "A download's headers").
   func download(_ path: String, checksum: String?, headers: [String: String]) async throws
     -> URL
 
   /// Declares that the work may ask for downloads it can't list when planned: a build's
-  /// only (docs/extensions/extension-protocol.md § "What it needs").
+  /// only (docs/extensions/protocol/needs.md § "What it needs").
   func unlistedDownloads() async throws
 
   /// Declares a mount placed in the tree before the work and removed after, as a
@@ -81,12 +81,12 @@ public protocol StepContext: Sendable {
   func mount(_ mount: JSONValue) async throws
 
   /// Declares a store the work reaches by its folder, `store://<name>`, and gives the
-  /// folder when built (docs/extensions/extension-protocol.md § "What it needs").
+  /// folder when built (docs/extensions/protocol/needs.md § "What it needs").
   func store(_ path: String, write: Bool, rebuildOnContentsChange: Bool) async throws -> URL
 
   /// An instruction: before the first `work`, an instruction step wrappa plans as if
   /// written in the `.wap` file; from it on, a call the work makes, run by wrappa
-  /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+  /// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
   func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws
 
   /// Declares a signal the use's work may trigger, with its data's fields
@@ -107,32 +107,32 @@ public protocol StepContext: Sendable {
 
   /// For a use run as a process, whose execute step is the process: whether its work
   /// sends `ready()`, and the input a command runner's `stop` is sent to stop it
-  /// (docs/extensions/extension-protocol.md § "Statements" - `process`, `ready`, `stop`).
+  /// (docs/extensions/protocol/actions.md § "Statements" - `process`, `ready`, `stop`).
   /// Recorded when it's planned; nothing when it's built.
   func process(ready: Bool, stop: JSONValue?) async throws
 
   /// From the work of a step that's a process: the program it started, by its path on
   /// this Mac and its pid
-  /// (docs/extensions/extension-protocol.md § "`started`: the process's program").
+  /// (docs/extensions/protocol/needs.md § "`started`: the process's program").
   func started(_ path: String, pid: Int32) async throws
 
   /// From the work of a `START`'s step that declared `ready`: the process is ready
-  /// (docs/extensions/extension-protocol.md § "`ready`: the process is ready").
+  /// (docs/extensions/protocol/needs.md § "`ready`: the process is ready").
   func ready() async throws
 
   /// From a command runner's work for a `RUN`: programs its command started that serve
   /// a started process, by its position among `context.alive`'s processes
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
   func belongsTo(_ pids: [Int32], process: Int) async throws
 
   /// From a mount type's `place` work, for a type that replaces its target: moves
   /// what's at the path aside until the mount is removed
-  /// (docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside").
+  /// (docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside").
   func setAside(_ path: String) async throws
 
   /// The states as they stand at the use, by the names its handler gives them, when it's
   /// planned (`context.states`); empty when it's linted or built
-  /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+  /// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
   var states: [String: JSONValue] { get }
 
   /// Sets a state when the use is planned, as if a `SET` were written after its steps,
@@ -173,7 +173,7 @@ package protocol CoreStepContext: StepContext {
   /// under `name`, and returns the file. A pinned one is looked for in the download cache
   /// first and kept there (docs/building/caching.md § "The download cache"). Each request
   /// for the URL itself, but one redirected to another origin, is sent `headers`, a
-  /// declared download's (docs/extensions/extension-protocol.md § "A download's headers").
+  /// declared download's (docs/extensions/protocol/needs.md § "A download's headers").
   /// Only from the work.
   func download(
     _ url: String, checksum: String?, mirrors: [String], name: String,

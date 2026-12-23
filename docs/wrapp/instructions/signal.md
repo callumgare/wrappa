@@ -79,7 +79,7 @@ SIGNAL progress ON MANUAL TRIGGER
     launch, no `TRY` catches it.
   - With a module's watchable, it fails the step that armed the signal, while
     that step runs, and otherwise the build or the launch
-    ([extension-protocol.md § "Watching"](../../extensions/extension-protocol.md#watching)).
+    ([extensions/protocol/actions.md § "Watching"](../../extensions/protocol/actions.md#watching)).
 - **A watcher's path outside the app is read as any path is**: allowed by
   an allowed path or an input's path, and checked as an `ADD`'s source is
   ([isolation.md § "Paths outside the app"](../../isolation.md#paths-outside-the-app)).

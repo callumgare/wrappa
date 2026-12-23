@@ -2,7 +2,7 @@ import Foundation
 
 /// What a body is given when it's asked to `describe` a use, in `lint` or `plan`: each
 /// instruction and need recorded, not made, and `step.work` skipped
-/// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 ///
 /// The instructions before the first `step.work` become instruction steps; from it on,
 /// everything is one execute step, and its instructions are its calls. One with no
@@ -101,7 +101,7 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
     try await download(path, checksum: checksum, headers: [:])
   }
 
-  /// docs/extensions/extension-protocol.md § "A download's headers" - recorded with the
+  /// docs/extensions/protocol/needs.md § "A download's headers" - recorded with the
   /// need, when there are any.
   func download(_ path: String, checksum: String?, headers: [String: String]) async throws
     -> URL
@@ -224,7 +224,7 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
 
   /// What a path scheme's download declared, as `resolve` answers for a path that's its
   /// own: its needs, and every instruction it records as a call, as a download has no
-  /// steps of its own (docs/extensions/extension-protocol.md § "Resolving").
+  /// steps of its own (docs/extensions/protocol/actions.md § "Resolving").
   func download() -> (needs: JSONValue, calls: [JSONValue]) {
     lock.withLock { (needsJSON, steps + calls) }
   }

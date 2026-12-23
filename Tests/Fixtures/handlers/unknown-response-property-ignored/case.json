@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "A response with a property wrappa doesn't know is answered as if it weren't there.",
   "do": "ask",

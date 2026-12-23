@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - its own: the response also gives the download's needs and calls, as an execute step's are",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - path schemes conform to WrappaPathScheme: resolve(_:) and download(_:)"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - its own: the response also gives the download's needs and calls, as an execute step's are",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - path schemes conform to WrappaPathScheme: resolve(_:) and download(_:)"
   ],
   "about": "A path a WrappaPathScheme says is its own to download is answered with itself, and the needs its download body declares, the work skipped.",
   "do": "kit"

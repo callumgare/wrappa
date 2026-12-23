@@ -248,7 +248,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 - **wrappa's own additions are prefixed `wrappa:`**: the `wrappa:handle`
   keyword, the `wrappa:` formats for text with a meaning, and, on a
   signature's option alone, `wrappa:repeat`
-  ([extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
+  ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)).
   None can ever clash with something JSON Schema adds.
 
 ### Left out

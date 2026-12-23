@@ -1,7 +1,7 @@
 # `handlers/`
 
 Executable handlers and the protocol wrappa speaks with them
-([extension-protocol.md](../../../docs/extensions/extension-protocol.md),
+([extensions/protocol/messages.md](../../../docs/extensions/protocol/messages.md),
 [executable-handlers.md](../../../docs/extensions/executable-handlers.md)).
 Each case records an exchange: what wrappa sends, what a scripted handler
 answers, and what wrappa concludes. The format is in

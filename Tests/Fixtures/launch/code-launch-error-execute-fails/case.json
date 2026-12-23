@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"At launch\" - a failed step fails the launch: an error shows the error window with its text, if no window of the launch has appeared yet, and the steps after it, the game included, don't run",
+    "docs/extensions/protocol/messages.md § \"At launch\" - a failed step fails the launch: an error shows the error window with its text, if no window of the launch has appeared yet, and the steps after it, the game included, don't run",
     "docs/extensions/executable-handlers.md § \"In a launch\"",
     "docs/app-runtime.md § \"The error window\"",
     "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's: 1"

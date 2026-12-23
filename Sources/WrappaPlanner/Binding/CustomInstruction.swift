@@ -31,7 +31,7 @@ struct CustomInstruction {
     let modes = modes(of: found.filter { $0.value.code == nil }.mapValues(\.body))
     for name in found.keys {
       if let signature = found[name]?.code?.signature {
-        // docs/extensions/extension-protocol.md § "Signatures" - `used-in` says where it
+        // docs/extensions/protocol/actions.md § "Signatures" - `used-in` says where it
         // may be written: build, launch or both.
         found[name]?.mode =
           signature.usedIn == [.build] ? .build : signature.usedIn == [.launch] ? .launch : nil

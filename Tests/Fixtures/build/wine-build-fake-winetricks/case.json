@@ -2,7 +2,7 @@
   "cites": [
     "docs/modules/wine.md § \"Winetricks\"",
     "docs/modules/wine.md § \"Winetricks\" - exactly",
-    "docs/extensions/extension-protocol.md § \"A download's headers\""
+    "docs/extensions/protocol/needs.md § \"A download's headers\""
   ],
   "about": "WINE::WINETRICKS runs the script with /bin/sh -q <verb> as the runner runs a program: its environment, cabextract on its PATH (downloaded with the registry's Authorization header), each curl handed to wrappa as a download, $WINESERVER -w passed to Wine's own with no server, and its folder gone after.",
   "mac": {

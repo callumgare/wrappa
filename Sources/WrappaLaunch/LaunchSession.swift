@@ -17,7 +17,7 @@ package struct LaunchSettings: Sendable {
   /// (docs/app-runtime.md § "Quitting").
   package var quitGrace: Double = 10
   /// How long a handler it starts has to answer `hello`: a minute
-  /// (docs/extensions/extension-protocol.md § "Messages").
+  /// (docs/extensions/protocol/messages.md § "Messages").
   package var helloLimit: Duration = HandlerProcess.helloTimeLimit
   /// The launch's id, a new UUID for each launch.
   package var id = UUID().uuidString.lowercased()

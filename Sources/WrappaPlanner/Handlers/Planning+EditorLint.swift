@@ -17,7 +17,7 @@ struct LintEditor {
 // `describe`, in the `lint` phase, in stages it can't plan and branches a plan wouldn't
 // take; an option no editor above it takes, options of two editors and a missing target
 // are found first (docs/extensions/extension-points.md § "REGISTER EDITOR",
-// docs/extensions/extension-protocol.md § "The `lint` phase").
+// docs/extensions/protocol/actions.md § "The `lint` phase").
 extension Planning {
   /// Checks and asks about each well-formed `EDIT` of an editor's options, in every file.
   mutating func lintEditors() async {

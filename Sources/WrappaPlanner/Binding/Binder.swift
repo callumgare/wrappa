@@ -275,7 +275,7 @@ package struct Binder {
         at: node.location)
       return .unknown
     }
-    // docs/extensions/extension-protocol.md § "Signatures" - a code instruction's
+    // docs/extensions/protocol/actions.md § "Signatures" - a code instruction's
     // `used-in` expands to the contexts it may be written in: build to the top level, a
     // stage and a handler, launch to a launch.
     let contexts: Set<ContextKind> =

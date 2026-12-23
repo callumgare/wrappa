@@ -15,9 +15,9 @@ private struct InstallFonts: WrappaInstruction {
   func body(_ step: any StepContext) async throws {}
 }
 
-/// @see docs/extensions/executable-handlers.md § "WrappaExtensionKit"
+/// @see docs/extensions/swift-handlers.md § "Writing a handler in Swift"
 @Suite struct SignatureTests {
-  /// @see docs/extensions/extension-protocol.md § "Signatures"
+  /// @see docs/extensions/protocol/actions.md § "Signatures"
   @Test func isDerivedFromTheDeclarations() {
     let json = InstallFonts.signature.json
     let properties = json["options"]?["properties"]

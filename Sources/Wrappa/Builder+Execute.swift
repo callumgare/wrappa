@@ -147,7 +147,7 @@ extension Builder {
   /// What an execute step's needs grant, as its `execute` is told (its needs as checked: a
   /// program's path as found, a mount's target, a store's folder), and what they make of
   /// its sandbox: each path read checked again, and its checksum before the step starts
-  /// (docs/extensions/extension-protocol.md § "What it needs").
+  /// (docs/extensions/protocol/needs.md § "What it needs").
   func grant(_ needs: JSONValue, context: BuildStepContext, contents: URL)
     async throws -> (
       JSONValue, GrantedNeeds
@@ -179,7 +179,7 @@ extension Builder {
     // docs/isolation.md § "When it's checked" - each URL checked again as it's granted,
     // allowed as planning checked it, whoever's needs they are: the sandbox can only give
     // it the whole network, so nothing unchecked turns that on. A checksum allows nothing
-    // (docs/extensions/extension-protocol.md § "What it needs").
+    // (docs/extensions/protocol/needs.md § "What it needs").
     let access = await context.access
     let network = needs["network-access"]?.arrayValue ?? []
     for item in network {
@@ -228,13 +228,13 @@ extension Builder {
   /// A download the work asks for, as an `ADD` of its path: one it didn't list checked
   /// against the build's rules now (allowed, or pinned by the checksum it gives), then
   /// downloaded into its temporary folder, a pinned one through the download cache
-  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  /// (docs/extensions/protocol/needs.md § "`download`: getting a file").
   static func fetch(
     _ path: String, checksum: String?, headers: [String: String] = [:], declared: Bool,
     access: Access, context: BuildStepContext
   ) async throws -> URL {
     let lower = path.lowercased()
-    // docs/extensions/extension-protocol.md § "What it needs" - a downloads need is
+    // docs/extensions/protocol/needs.md § "What it needs" - a downloads need is
     // allowed as an `ADD` of its path: another stage's file, built before the step, is
     // cloned into the work's temporary folder, so what the work does to it stays there.
     if let (stage, inside) = StagePath.split(path) {
@@ -282,7 +282,7 @@ extension Builder {
         "\(path) isn't allowed: nothing allows the request (--allow-net-req), and no "
           + "checksum pins it")
     }
-    // docs/extensions/extension-protocol.md § "A download's headers" - only an http or
+    // docs/extensions/protocol/needs.md § "A download's headers" - only an http or
     // https URL wrappa downloads itself has them, as planned.
     return try await context.download(
       path, checksum: checksum, mirrors: [], name: Downloader.name(of: path), headers: headers)
@@ -292,7 +292,7 @@ extension Builder {
   /// of it reads it: checked again as it's read (allowed, or pinned by its checksum, which
   /// is checked), then copied into the work's temporary folder, so the work reads the copy
   /// and what it does to it stays there; the source itself stays out of its sandbox
-  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  /// (docs/extensions/protocol/needs.md § "`download`: getting a file").
   static func copy(_ path: String, checksum: String?, context: BuildStepContext) async throws
     -> URL
   {
@@ -321,7 +321,7 @@ extension Builder {
 
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
   /// `ok: false` with its error and its last lines
-  /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+  /// (docs/extensions/protocol/needs.md § "`call`: running an instruction").
   func runCall(_ nodes: [PlannedStatement], index: Int, at place: ExecutePlace) async -> [String:
     JSONValue]
   {
@@ -338,7 +338,7 @@ extension Builder {
       }
       return ["ok": true]
     } catch {
-      // docs/extensions/extension-protocol.md § "`download`: getting a file" - never what
+      // docs/extensions/protocol/needs.md § "`download`: getting a file" - never what
       // the handler may not learn (a file's hash).
       let summary = (error as? WrappaError)?.toldToHandler ?? toldToHandler(error)
       let log = (error as? WrappaError)?.lastLines ?? lines.lines

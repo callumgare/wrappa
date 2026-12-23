@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - a folder is checked by its folder checksum, as ADD checks one"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - a folder is checked by its folder checksum, as ADD checks one"
   ],
   "about": "The ftp scheme's download writes a folder whose folder checksum isn't the ADD's: the build fails at the ADD, naming the checksum it found.",
   "mac": {

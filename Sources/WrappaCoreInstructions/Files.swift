@@ -35,7 +35,7 @@ package enum FileChecksum {
 /// A file or folder that doesn't match its checksum: the hash found is carried apart from
 /// the text a handler is told, so it never reaches one, as asking with a wrong checksum
 /// would otherwise tell it a file's hash
-/// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+/// (docs/extensions/protocol/needs.md § "`download`: getting a file").
 package struct ChecksumMismatch: AnsweredToHandler, Sendable, CustomStringConvertible {
   package var what: String
   package var expected: String
@@ -54,7 +54,7 @@ package struct ChecksumMismatch: AnsweredToHandler, Sendable, CustomStringConver
 
 /// A failure whose text a handler is answered with is less than wrappa's own: what would
 /// tell it what it may not read, such as a file's hash, left out
-/// (docs/extensions/extension-protocol.md § "`download`: getting a file"). Whatever wraps
+/// (docs/extensions/protocol/needs.md § "`download`: getting a file"). Whatever wraps
 /// one keeps both texts, so the hash-bearing one never reaches a handler.
 package protocol AnsweredToHandler: Error {
   var forHandler: String { get }

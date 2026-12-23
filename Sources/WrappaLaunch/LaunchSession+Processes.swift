@@ -109,7 +109,7 @@ extension LaunchSession {
     ender.cancel()
     if quitSignal != nil { return }
     if let sideFailure { throw sideFailure }
-    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed while
+    // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed while
     // it waited.
     if let message = signals.watchFailures.removeValue(forKey: step) {
       throw failure(node, message)
@@ -313,7 +313,7 @@ extension LaunchSession {
 }
 
 /// The last lines a call's commands wrote, for its failure's `log`, as a build keeps a
-/// step's (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+/// step's (docs/extensions/protocol/needs.md § "`call`: running an instruction").
 final class CallLines: @unchecked Sendable {
   private let lock = NSLock()
   private var kept: [String] = []

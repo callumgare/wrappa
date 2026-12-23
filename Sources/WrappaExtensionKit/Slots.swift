@@ -1,7 +1,7 @@
 import Foundation
 
 /// A Swift type an option or argument can hold, and the kind it gives the slot
-/// (docs/extensions/executable-handlers.md § "WrappaExtensionKit": `String` is `text`,
+/// (docs/extensions/swift-handlers.md § "Writing a handler in Swift": `String` is `text`,
 /// `Int` is `integer`, `Double` is `number`, `Bool` is `bool`, an array a `list`).
 public protocol SlotValue: Sendable {
   /// The slot's kind, when the declaration doesn't give one.
@@ -113,7 +113,7 @@ package final class SlotBox: @unchecked Sendable {
 
   /// Whether its value is only known later: `{"unknown": "<source text>"}`, given in
   /// `lint`, or for a launch's use when it's planned
-  /// (docs/extensions/extension-protocol.md § "The `lint` phase").
+  /// (docs/extensions/protocol/actions.md § "The `lint` phase").
   package var isUnknown: Bool {
     get { lock.withLock { unknown } }
     set { lock.withLock { unknown = newValue } }
@@ -138,7 +138,7 @@ package final class SlotBox: @unchecked Sendable {
 
 /// The values not known yet that a body read while it was asked, which end the check:
 /// in `lint`, the use can't be checked without planning; in `plan`, a step or call can't
-/// hold one (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+/// hold one (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
 package final class UnknownReads: @unchecked Sendable {
   @TaskLocal package static var current: UnknownReads?
 

@@ -100,7 +100,7 @@ ADD-GAME --checksum=sha256:5320… \
   be), and what it returns. A code instruction's comes from its answer to
   `signature`, asked of the program, which says where it's used as `build`
   and/or `launch`
-  ([extensions/extension-protocol.md](../../extensions/extension-protocol.md#signatures)).
+  ([extensions/protocol/actions.md](../../extensions/protocol/actions.md#signatures)).
 - **Its `PARAM`s are its parameters**, first in its body, each given as an
   argument or an option, or falling back to its default ([PARAM](param.md)).
 - **Its body's names follow [In a `REGISTER` block](../blocks-and-scope.md#in-a-register-block)**:

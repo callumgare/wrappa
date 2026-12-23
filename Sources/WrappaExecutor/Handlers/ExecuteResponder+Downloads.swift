@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 // What an execute step's download is fetched by
-// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+// (docs/extensions/protocol/needs.md § "`download`: getting a file").
 extension ExecuteResponder {
   /// Whether a path is a URL an unlisted download may be: any with a scheme but a stage's
   /// or a store's.
@@ -20,7 +20,7 @@ extension ExecuteResponder {
   }
 
   /// The headers a download is sent: a declared one's, as planned; an unlisted one's,
-  /// none (docs/extensions/extension-protocol.md § "A download's headers").
+  /// none (docs/extensions/protocol/needs.md § "A download's headers").
   static func headers(of declared: JSONValue?) -> [String: String] {
     (declared?["headers"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
   }

@@ -156,7 +156,7 @@ struct RegistryMount: WrappaMountType {
   }
 
   func remove(_ step: any StepContext) async throws {
-    // docs/extensions/extension-protocol.md § "Mount types" - described again where it's
+    // docs/extensions/protocol/actions.md § "Mount types" - described again where it's
     // removed, with what's alive there.
     try WineState.refuseAlive(step, "removing a wine::registry mount")
     guard let store = storePath(source) else { return }

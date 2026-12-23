@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handler's requests\"",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/protocol/needs.md § \"The handler's requests\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "A handler's own request while it's only asked (signature) is at the wrong time, and fails the ask, naming it.",
   "do": "ask",

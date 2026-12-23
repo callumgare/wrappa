@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - what isn't known yet is marked: a value reading an input is {\"unknown\": \"<its source text>\"}; context has only used-in, stage and folder; unchecked: true is listed, and doesn't fail lint",
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - what isn't known yet is marked: a value reading an input is {\"unknown\": \"<its source text>\"}; context has only used-in, stage and folder; unchecked: true is listed, and doesn't fail lint",
     "docs/extensions/executable-handlers.md § \"When it's linted\" - a value only a plan knows is marked unknown; it answers that it can't check this use without planning, which lint reports without failing"
   ],
   "about": "Without the input it reads, lint can't plan the target, but still asks the use: its option sent as {\"unknown\": \"${input.level}\"}, its context only where it is; answered unchecked, the use is listed and lint finds no error.",

@@ -146,7 +146,7 @@ struct PlanReader {
       made.mountName = handling["as"]?.stringValue
       made.mountTarget = handling["target"]?.stringValue
       made.mountTargetReached = handling["target-reached"]
-      // docs/extensions/extension-protocol.md § "The actions" - an execute step a
+      // docs/extensions/protocol/actions.md § "The actions" - an execute step a
       // registration answered is sent as its provider, with no name, and run by its program;
       // a mount type's with the type's name.
       let name = made.typeName ?? ""

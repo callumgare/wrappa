@@ -73,7 +73,7 @@ import WrappaTestSupport
     #expect(text.contains("\n    # needs {"), "\(text)")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Signatures" - wrappa caches its answer
+  /// @see docs/extensions/protocol/actions.md § "Signatures" - wrappa caches its answer
   /// against the implementation's checksum, so it's asked again only when the program
   /// changes: one given with no checksum can't say it hasn't, so it's asked each time
   @Test func aSignatureOfAnImplementationWithNoChecksumIsAskedEachTime() async throws {

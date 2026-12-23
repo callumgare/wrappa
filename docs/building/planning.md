@@ -538,14 +538,14 @@ in `statements` with `origin`, their runs `in` the use's
   instruction was registered under>, "declared": [ {"instruction",
   "options", "arguments", "nodes"}, … ], "signals": { <the handler's name>:
   {"name", "schema"}, … }}`: its needs as declared
-  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
+  ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)),
   and its calls each a [node](#a-launchs-nodes), fully planned. `declared` is each call as
   its `describe` declared it, which the handler's `call` is compared with,
   and `nodes` how many of `calls`' nodes it was planned into (one, or a
   custom instruction's several). Its `signals` is the signals its use
   declared, by the handler's names, each as the plan names it and its
   data's schema, which its `trigger`s are checked against
-  ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests)).
+  ([extensions/protocol/needs.md § "The handler's requests"](../extensions/protocol/needs.md#the-handlers-requests)).
 
 #### Handlers a step uses
 
@@ -1490,7 +1490,7 @@ calls and a handler's statements in `handled-by`:
     the expression tagged as below, which the launcher works out when it
     reaches the step and puts in place of every object in `input` exactly
     equal to `{"unknown": <that text>}`
-    ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+    ([extensions/protocol/messages.md § "At launch"](../extensions/protocol/messages.md#at-launch)).
     One given where a path's
     kind is taken has `"path": true`: the launcher fails the step if the
     value has a path with a scheme in it, as one known only when reached
@@ -1564,7 +1564,7 @@ calls and a handler's statements in `handled-by`:
   program's adds `"handler"` (its program as the app holds it, as a code
   instruction's) and `"context"` (what its `resolve` is sent). A block's
   adds `"block": true`; a block can't resolve
-  ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+  ([extensions/protocol/messages.md § "At launch"](../extensions/protocol/messages.md#at-launch)).
   These are fields added within `wrappa-plan/1`.
 
 **A value** in a build (a run's `values` and `result`, a node's in an execute

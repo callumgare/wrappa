@@ -510,7 +510,7 @@ A [handler](#handler) implemented by a program rather than a block, which
 wrappa talks to over JSON, in a sandbox: a code instruction's, an
 unpacker's, a path scheme's, an editor's, a command runner's or a
 watchable's ([extensions/executable-handlers.md](extensions/executable-handlers.md),
-[extensions/extension-protocol.md](extensions/extension-protocol.md)).
+[extensions/protocol/messages.md](extensions/protocol/messages.md)).
 
 ### Extension point
 

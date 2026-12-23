@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - unpacking nothing, or failing, fails the step, naming the handler",
-    "docs/extensions/extension-protocol.md § \"The actions\" - unpacker execute: nothing, or error"
+    "docs/extensions/protocol/actions.md § \"The actions\" - unpacker execute: nothing, or error"
   ],
   "about": "An executable unpacker's execute step answers with an error: the ADD's step fails with its text.",
   "mac": {

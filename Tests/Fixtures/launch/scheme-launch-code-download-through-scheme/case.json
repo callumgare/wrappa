@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"At launch\" - a declared download is fetched as a launch's own: one pinned by a checksum is checked against it, and kept in the download cache of the Mac opening the app; it's downloaded by its scheme's handler, sent download in the launch phase",
+    "docs/extensions/protocol/messages.md § \"At launch\" - a declared download is fetched as a launch's own: one pinned by a checksum is checked against it, and kept in the download cache of the Mac opening the app; it's downloaded by its scheme's handler, sent download in the launch phase",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - PATH-SCHEME at launch: download it",
     "docs/extensions/executable-handlers.md § \"In a launch\" - a download it declared is fetched at launch as the build allowed it when the use was planned; the build puts the one file that runs in the app"
   ],

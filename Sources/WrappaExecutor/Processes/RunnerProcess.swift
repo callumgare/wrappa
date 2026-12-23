@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// for a `START`, when it's ready; stopped by the runner's `stop` when its step gave one,
 /// and by wrappa otherwise, or when that fails
 /// (docs/extensions/executable-handlers.md § "As a process",
-/// docs/extensions/extension-protocol.md § "Stopping a started process").
+/// docs/extensions/protocol/actions.md § "Stopping a started process").
 package final class RunnerProcess: Sendable {
   private struct State {
     var pid: pid_t?
@@ -52,7 +52,7 @@ package final class RunnerProcess: Sendable {
 
   // MARK: What the work says
 
-  /// docs/extensions/extension-protocol.md § "`started`: the process's program" - `identity`
+  /// docs/extensions/protocol/needs.md § "`started`: the process's program" - `identity`
   /// is the process as it was read when it was found to be its work's.
   package func started(path: String, identity: ProcessIdentity) {
     let pid = identity.pid
@@ -64,12 +64,12 @@ package final class RunnerProcess: Sendable {
     startedEvent.signal()
   }
 
-  /// docs/extensions/extension-protocol.md § "`ready`: the process is ready".
+  /// docs/extensions/protocol/needs.md § "`ready`: the process is ready".
   package func ready() {
     readyEvent.signal()
   }
 
-  /// docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs" -
+  /// docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs" -
   /// stopped with it, and what they start too. `handing` hands them over, while nothing
   /// can stop it, and returns those it refused. Returns nil, handing nothing over, once
   /// it's being stopped; the pids refused, adopting nothing, when any are.
@@ -142,7 +142,7 @@ package final class RunnerProcess: Sendable {
   /// How it ended, as a watcher of its process reads it: nil while its program is alive
   /// or its work runs, then its work's (0 when it answered, 1 when it failed). Its
   /// program isn't wrappa's child, so its own status can't be read
-  /// (docs/extensions/extension-protocol.md § "`started`: the process's program").
+  /// (docs/extensions/protocol/needs.md § "`started`: the process's program").
   package var exitStatus: Int32? {
     let found = state.get()
     guard found.ended, !isAlive else { return nil }

@@ -8,7 +8,7 @@ import WrappaExtensionKit
 /// nor a file with another name somewhere (a hard link), which would be what the
 /// handler could reach but not what it wrote; inside a folder, the same of every file,
 /// links kept as links, as `ADD` copies them
-/// (docs/extensions/extension-protocol.md § "Resolving").
+/// (docs/extensions/protocol/actions.md § "Resolving").
 package enum HandlerOutput {
   /// Takes what the handler wrote out of its reach before it's checked: renamed, by the
   /// folder it's in, held open so no link put in its place since leads elsewhere, into a

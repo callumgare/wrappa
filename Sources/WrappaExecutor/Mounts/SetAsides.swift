@@ -23,7 +23,7 @@ package struct SetAsideJournal: Sendable {
 /// happened. At launch each is recorded in its store's journal first, and the entry
 /// cleared once it's put back.
 ///
-/// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+/// docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 package actor SetAsides {
   private var moved: [(original: URL, aside: URL, entry: URL?)] = []
 

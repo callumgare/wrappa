@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handler's requests\" - one still waiting when it answers its execute fails the step, and is cancelled: a call's instruction is stopped as an interrupted build stops a step, and ended before the step is, so nothing it asked for runs after its step"
+    "docs/extensions/protocol/needs.md § \"The handler's requests\" - one still waiting when it answers its execute fails the step, and is cancelled: a call's instruction is stopped as an interrupted build stops a step, and ended before the step is, so nothing it asked for runs after its step"
   ],
   "about": "At launch, a handler answers execute while the RUN it called is still running: the call is cancelled, its command ended rather than left to finish, and the launch fails.",
   "mac": {

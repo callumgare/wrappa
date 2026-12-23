@@ -1,18 +1,18 @@
 import Foundation
 
 /// The protocol versions this kit, and wrappa, speak, best first
-/// (docs/extensions/extension-protocol.md § "The handshake").
+/// (docs/extensions/protocol/messages.md § "The handshake").
 package let spokenProtocols = ["wrappa-extension/1"]
 
 /// One message of the extension protocol: a line of JSON, an object with a `type`
-/// (docs/extensions/extension-protocol.md § "Messages").
+/// (docs/extensions/protocol/messages.md § "Messages").
 public enum HandlerMessage: Sendable, Hashable {
   case hello(Hello)
   case request(HandlerRequest)
   case response(HandlerResponse)
 
   /// `hello`: wrappa's offer, the handler's reply choosing one, or its refusal
-  /// (docs/extensions/extension-protocol.md § "The handshake").
+  /// (docs/extensions/protocol/messages.md § "The handshake").
   public enum Hello: Sendable, Hashable {
     /// The versions wrappa speaks, best first.
     case offer([String])
@@ -26,7 +26,7 @@ public enum HandlerMessage: Sendable, Hashable {
   /// it answers (none when it answers whatever name it's registered under, or when its
   /// provider's registrations have none) and its identity, the type's fully qualified
   /// Swift name. wrappa answers in-process only with a type listed here
-  /// (docs/extensions/extension-protocol.md § "The handshake" - `serves`).
+  /// (docs/extensions/protocol/messages.md § "The handshake" - `serves`).
   public struct Served: Sendable, Hashable {
     public var provider: Provider
     public var name: String?
@@ -147,7 +147,7 @@ public enum HandlerMessage: Sendable, Hashable {
   }
 }
 
-/// The extension point a request is for (docs/extensions/extension-protocol.md
+/// The extension point a request is for (docs/extensions/protocol/messages.md
 /// § "Requests and responses"). A struct of values, not an enum, so a provider this
 /// version doesn't know is still read, and answered with an error.
 public struct Provider: Sendable, Hashable, RawRepresentable, CustomStringConvertible,
@@ -183,7 +183,7 @@ public struct Provider: Sendable, Hashable, RawRepresentable, CustomStringConver
 }
 
 /// When a request is sent, a struct of values, as a provider is:
-/// docs/extensions/extension-protocol.md § "Requests and responses"
+/// docs/extensions/protocol/messages.md § "Requests and responses"
 public struct ProtocolPhase: Sendable, Hashable, RawRepresentable, CustomStringConvertible,
   ExpressibleByStringLiteral
 {
@@ -208,7 +208,7 @@ public struct ProtocolPhase: Sendable, Hashable, RawRepresentable, CustomStringC
 
 /// A request, either way: wrappa's carry a provider, a phase and, for a registration
 /// with one, a name; a handler's own carry only an action
-/// (docs/extensions/extension-protocol.md § "The handler's requests").
+/// (docs/extensions/protocol/needs.md § "The handler's requests").
 public struct HandlerRequest: Sendable, Hashable {
   /// The sender's own id for it, which its response carries. Always text.
   public var id: String

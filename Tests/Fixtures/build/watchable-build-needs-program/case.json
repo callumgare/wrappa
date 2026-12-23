@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - what its watching needs, its signature's needs, is checked when the build is planned; in a build, its watch runs in the sandbox those needs make, and nothing else",
-    "docs/extensions/extension-protocol.md § \"Watching\" - its needs granted as an execute step's are as it starts: each program found and allowed, its folder on the PATH"
+    "docs/extensions/protocol/actions.md § \"Watching\" - its needs granted as an execute step's are as it starts: each program found and allowed, its folder on the PATH"
   ],
   "about": "A registered watchable whose signature needs the program port-probe, found on the search path in the case's tools folder: in the build, its watch runs it by name, its folder on the PATH and the program allowed by its sandbox, and triggers with the port it printed.",
   "mac": {"arch": "arm64", "macos": "15.4"},

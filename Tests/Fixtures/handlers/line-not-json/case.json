@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Messages\"",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/protocol/messages.md § \"Messages\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "A line that isn't JSON fails the ask, naming it.",
   "do": "ask",

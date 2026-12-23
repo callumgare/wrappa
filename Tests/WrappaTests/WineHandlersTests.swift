@@ -90,7 +90,7 @@ import WrappaTestSupport
 
   /// A stop given a pid that isn't a `wineserver` (it ended, and the pid was used again)
   /// signals nothing: it fails, so wrappa ends its own process itself.
-  /// @see docs/extensions/extension-protocol.md § "Stopping a started process" - wrappa ends what's left if it fails
+  /// @see docs/extensions/protocol/actions.md § "Stopping a started process" - wrappa ends what's left if it fails
   @Test func aStopNeverSignalsAProcessThatIsntTheServer() async throws {
     let other = Process()
     other.executableURL = URL(fileURLWithPath: "/bin/sleep")

@@ -7,7 +7,7 @@ import WrappaExtensionKit
 // as it's sent.
 // - docs/extensions/extension-points.md § "REGISTER EDITOR"
 // - docs/extensions/executable-handlers.md § "Editors"
-// - docs/extensions/extension-protocol.md § "The actions"
+// - docs/extensions/protocol/actions.md § "The actions"
 extension LaunchSession {
   /// The editor whose steps an `EDIT` is, if a registered one's.
   static func editor(of node: LaunchNode) -> JSONValue? {

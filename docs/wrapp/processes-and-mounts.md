@@ -157,7 +157,7 @@ command's own. A program a `RUN` starts
 that belongs to a started process instead (Wine's own services, started by
 a Wine program but serving the server) is left: the command runner's work
 names it, and it's stopped with that process
-([extensions/extension-protocol.md § "`belongs-to`"](../extensions/extension-protocol.md#belongs-to-a-started-processs-programs)).
+([extensions/protocol/needs.md § "`belongs-to`"](../extensions/protocol/needs.md#belongs-to-a-started-processs-programs)).
 
 - **In a build, wrappa finds all of it.** What a step starts stays in its
   sandbox ([isolation.md § "RUN's sandbox"](../isolation.md#runs-sandbox))

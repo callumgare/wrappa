@@ -17,7 +17,7 @@ extension LaunchSession {
 
 /// What a watch's failure leaves of a launch's `RUN`.
 @Suite struct LaunchWatchFailureTests {
-  /// @see docs/extensions/extension-protocol.md § "Watching" - a watch that fails while
+  /// @see docs/extensions/protocol/actions.md § "Watching" - a watch that fails while
   /// the step that armed its signal is still running fails that step
   @Test(.timeLimit(.minutes(1)))
   func aCancelledRunsWatchFailureEndsWithIt() async throws {

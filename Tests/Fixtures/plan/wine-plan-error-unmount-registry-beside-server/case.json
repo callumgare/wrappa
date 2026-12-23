@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Mount types\" - a MOUNT's removal is described again where it's removed",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - a MOUNT's removal is described again where it's removed",
     "docs/modules/wine.md § \"Registry layers\" - placed and removed only while nothing of Wine's is alive: checked when planned"
   ],
   "about": "A wine::registry mount placed with nothing alive can't be removed beside a wineserver started after it: the UNMOUNT fails the plan (wine-alive).",

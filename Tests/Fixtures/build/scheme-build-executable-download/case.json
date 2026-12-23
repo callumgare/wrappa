@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"A path scheme that downloads\" - download is sent in the build phase with the path, temp and granted; it answers the path it wrote in temp; wrappa then checks the file against --checksum, keeps it in the download cache, and adds it",
-    "docs/extensions/extension-protocol.md § \"The actions\" - path-scheme download, in build, when a path it resolved to its own scheme is read: path, temp, granted",
+    "docs/extensions/protocol/actions.md § \"Example: a path scheme that downloads\" - download is sent in the build phase with the path, temp and granted; it answers the path it wrote in temp; wrappa then checks the file against --checksum, keeps it in the download cache, and adds it",
+    "docs/extensions/protocol/actions.md § \"The actions\" - path-scheme download, in build, when a path it resolved to its own scheme is read: path, temp, granted",
     "docs/extensions/executable-handlers.md § \"Path schemes\" - download a path it resolved to its own scheme: it writes the file into its temporary folder, and wrappa takes it from there"
   ],
   "about": "An executable ftp scheme resolves its path to its own scheme, needing the local server; at build it's sent download with its temp and what it was granted, fetches the file into temp with curl, and wrappa checks it, keeps it in the download cache and adds it.",

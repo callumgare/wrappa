@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Mount types\" - place's steps run where the mount is placed; remove's where it's removed",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a mount type's execute, when one of its place or remove steps runs, given input, tree, temp and granted"
+    "docs/extensions/protocol/actions.md § \"Mount types\" - place's steps run where the mount is placed; remove's where it's removed",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a mount type's execute, when one of its place or remove steps runs, given input, tree, temp and granted"
   ],
   "about": "Built, a WrappaMountType's place step runs its place body's work, making its target in the tree, and its remove step its remove body's, from the inputs its describe gave; removing it again, with nothing there, fails.",
   "do": "kit"

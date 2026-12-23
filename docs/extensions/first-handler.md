@@ -52,7 +52,7 @@ let package = Package(
 ```
 
 The package depends on wrappa's and links only its `WrappaExtensionKit`
-library ([WrappaExtensionKit](executable-handlers.md#wrappaextensionkit)).
+library ([WrappaExtensionKit](swift-handlers.md#writing-a-handler-in-swift)).
 wrappa has no release yet, so we follow its `main` branch.
 
 ## Write the instruction
@@ -288,7 +288,7 @@ Next:
 - [Executable handlers](executable-handlers.md): everything a handler can
   do, such as adding files with `step.add`, running commands with
   `step.run`, and declaring what its work needs to read.
-- [The extension protocol](extension-protocol.md): the messages wrappa and a
+- [The extension protocol](protocol/messages.md): the messages wrappa and a
   handler exchange, for writing one in another language.
 - [Extension points](extension-points.md): the other things a handler can
   serve, such as unpackers and path schemes.

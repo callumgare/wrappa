@@ -269,7 +269,7 @@ extension MountSpec {
 extension BuildStepContext {
   /// A `stores` need: the store opened and locked until the step ends, and the folder in
   /// its `contents/` the work reaches.
-  /// docs/extensions/extension-protocol.md § "What it needs" - locked while the work runs
+  /// docs/extensions/protocol/needs.md § "What it needs" - locked while the work runs
   package func storeFolder(_ name: String, path: String, write: Bool) async throws -> URL {
     guard let mounts, let store = stores[name] else {
       throw Refusal("the store \(name) isn't one this step reaches")
@@ -303,7 +303,7 @@ extension BuildStepContext {
   /// network only with `network-access`. Never what the build may read but it didn't say
   /// it needs (docs/isolation.md § "Executable handlers' sandbox"). A download's, with no
   /// tree, writes only its temporary folder and what its needs let it write
-  /// (docs/extensions/extension-protocol.md § "Resolving").
+  /// (docs/extensions/protocol/actions.md § "Resolving").
   package func handlerSandbox(own: [URL], exact: [URL], network: Bool, tree: Bool = true) async
     -> SandboxProfile
   {

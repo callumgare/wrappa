@@ -5,7 +5,7 @@ import WrappaSyntax
 
 /// An execute step: the input its handler's `execute` is sent, what `wrappa plan` calls
 /// it, what its work needs and the instructions it calls, each planned
-/// (docs/extensions/extension-protocol.md § "Statements").
+/// (docs/extensions/protocol/actions.md § "Statements").
 public struct PlannedExecute: Sendable, Hashable {
   public var input: JSONValue
   public var label: String?
@@ -18,20 +18,20 @@ public struct PlannedExecute: Sendable, Hashable {
   /// For a `START`: what its handler's `stop` is sent.
   public var stop: JSONValue?
   /// In a launch: each `{"unknown": "<source text>"}` its input holds, with the
-  /// expression it stands for (docs/extensions/extension-protocol.md § "At launch").
+  /// expression it stands for (docs/extensions/protocol/messages.md § "At launch").
   public var unknowns: [JSONValue]
   /// Each call as its `describe` declared it, which the handler's `call` is compared
   /// with, and how many of `calls`' nodes it was planned into
-  /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+  /// (docs/extensions/protocol/needs.md § "`call`: running an instruction").
   public var declared: [DeclaredCall] = []
   /// The signals its use declared, which its work may trigger, by the handler's own
   /// names.
-  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal"
+  /// docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal"
   public var signals: [String: CodeSignal] = [:]
   /// The name its instruction was registered under, which its `execute` request carries.
   public var name = ""
   /// Whose execute step it is: a code instruction's, or an unpacker's, which its
-  /// `execute` request is sent as (docs/extensions/extension-protocol.md § "The actions").
+  /// `execute` request is sent as (docs/extensions/protocol/actions.md § "The actions").
   package var provider: Provider = .instruction
 
   public init(
@@ -102,7 +102,7 @@ public struct AliveEntry: Sendable, Hashable {
   /// beside it has in its key (docs/wrapp/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
   /// For a `MOUNT` of a registered type, its removal's id among what's kept to describe
-  /// it again where it's removed (docs/extensions/extension-protocol.md § "Mount types").
+  /// it again where it's removed (docs/extensions/protocol/actions.md § "Mount types").
   package var removal: Int?
   /// The run that started or mounted it (docs/building/planning.md § "A step's run").
   package var run: Int?
@@ -162,14 +162,14 @@ public struct PlannedHandling: Sendable, Hashable {
   package var intoDestination = false
   /// A path scheme's program's download: the calls its `resolve` answered, planned, and
   /// each as declared, which its `download`'s calls are compared with and run from, as an
-  /// execute step's are (docs/extensions/extension-protocol.md § "Resolving").
+  /// execute step's are (docs/extensions/protocol/actions.md § "Resolving").
   public var calls: [PlannedStatement] = []
   public var declared: [DeclaredCall] = []
   /// The stores and stages its needs reach, which its step gets as its own.
   package var stores: [String: PlannedStore] = [:]
   package var stageSources: [String: String] = [:]
   /// A mount type's: the steps that place the mount and those that remove it, in place of
-  /// `steps`, and the paths in the tree they write (docs/extensions/extension-protocol.md
+  /// `steps`, and the paths in the tree they write (docs/extensions/protocol/actions.md
   /// § "Mount types").
   public var place: [PlannedStatement] = []
   public var remove: [PlannedStatement] = []
@@ -177,7 +177,7 @@ public struct PlannedHandling: Sendable, Hashable {
   /// A mount type's: its name as registered, which its execute steps are sent; whether it
   /// replaces its target, which its place steps may then ask wrappa to set aside; and a
   /// `MOUNT`'s `AS` name.
-  /// See docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside".
+  /// See docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside".
   public var typeName: String?
   public var replacesTarget = false
   public var mountName: String?

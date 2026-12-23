@@ -2,7 +2,7 @@ import WrappaExtensionKit
 
 extension Planning {
   /// What `resolve` may depend on, in the plan's phase: where it's used, and the states and
-  /// what's alive as they stand (docs/extensions/extension-protocol.md § "The actions").
+  /// what's alive as they stand (docs/extensions/protocol/actions.md § "The actions").
   func resolveContext(_ registration: Registration) -> [String: JSONValue] {
     var context: [String: JSONValue] = [
       "used-in": flow.inLaunch ? "launch" : "build",
@@ -19,7 +19,7 @@ extension Planning {
       program.files[registration.file].isModule
     {
       // A module's own states, which only its handlers set, are known when planned, in a
-      // launch too (docs/extensions/extension-protocol.md § "The actions" - context).
+      // launch too (docs/extensions/protocol/actions.md § "The actions" - context).
       context["states"] = .object(codeStates(file: registration.file))
     }
     return context

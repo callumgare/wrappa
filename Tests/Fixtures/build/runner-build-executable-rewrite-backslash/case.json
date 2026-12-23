@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"A command runner\" - the first is rewritten: the runner reads the command its own way, keeping the \\, and quotes it for the shell",
+    "docs/extensions/protocol/actions.md § \"Example: a command runner\" - the first is rewritten: the runner reads the command its own way, keeping the \\, and quotes it for the shell",
     "docs/extensions/extension-points.md § \"Its forms\" - a Windows program is an executable handler's to run: a runner for wine reads the command its own way and quotes what it hands on",
     "docs/extensions/executable-handlers.md § \"Command runners\" - a rewritten command, which the same RUN runs instead, with the same options"
   ],

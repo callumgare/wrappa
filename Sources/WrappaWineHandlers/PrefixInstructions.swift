@@ -23,7 +23,7 @@ struct PrefixForm: WrappaInstruction {
   @Option(name: "delete") var delete = false
 
   func body(_ step: any StepContext) async throws {
-    // docs/extensions/extension-protocol.md § "The `lint` phase" - a handler lets unknowns
+    // docs/extensions/protocol/actions.md § "The `lint` phase" - a handler lets unknowns
     // pass, checking only what it can: in the module's own block, each form is its
     // param, so it's checked for each use of WINE::PREFIX, when planned, rather than
     // noted as unchecked on every lint of a file that uses the module

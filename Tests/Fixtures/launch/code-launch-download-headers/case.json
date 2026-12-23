@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"At launch\" - a declared download is fetched as a launch's own, by wrappa's own for https://, with its headers, as in a build",
-    "docs/extensions/extension-protocol.md § \"A download's headers\" - they're sent with each request wrappa makes for the download, the work asking for it by its path alone"
+    "docs/extensions/protocol/messages.md § \"At launch\" - a declared download is fetched as a launch's own, by wrappa's own for https://, with its headers, as in a build",
+    "docs/extensions/protocol/needs.md § \"A download's headers\" - they're sent with each request wrappa makes for the download, the work asking for it by its path alone"
   ],
   "about": "At launch, the pinned download the use declared with an Authorization header is fetched from the local server with the header when the handler asks for it by its path, checked, kept in the Mac's download cache, and answered with its path.",
   "mac": {

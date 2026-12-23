@@ -42,7 +42,7 @@ extension Builder {
     -> WrappaError
   {
     var failed = wrapped(error, step: step, lastLines: lastLines)
-    // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
+    // docs/extensions/protocol/needs.md § "`download`: getting a file" - what a
     // handler may not learn (a file's hash) is kept apart, for a call's answer.
     if failed.forHandler == nil, let answered = error as? any AnsweredToHandler {
       failed.forHandler = "\(step.label) failed: \(answered.forHandler)"

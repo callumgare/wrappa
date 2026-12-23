@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - each need is written as the table says, or the plan fails (refused): a list of objects, each with its fields, a checksum sha256:<hex>; an fs-access item giving both a program and a path has both checked"
+    "docs/extensions/protocol/needs.md § \"What it needs\" - each need is written as the table says, or the plan fails (refused): a list of objects, each with its fields, a checksum sha256:<hex>; an fs-access item giving both a program and a path has both checked"
   ],
   "about": "Execute steps whose needs aren't written as the protocol says (network-access not a list, a download with no path, a request with no url, a checksum that isn't sha256:<hex>, unlisted-downloads not a boolean, a stores path that isn't store://) each fail the plan; an fs-access item with a program and a path has its path checked too, and /etc/hosts isn't allowed.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

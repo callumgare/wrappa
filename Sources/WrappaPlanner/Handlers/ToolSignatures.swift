@@ -6,7 +6,7 @@ import WrappaSyntax
 // A module's tools: `REGISTER TOOL <name> <path>`, its signature asked by the pre-pass as a
 // code instruction's is, and read from the module's top level without a tree.
 // - docs/extensions/extension-points.md § "REGISTER TOOL"
-// - docs/extensions/extension-protocol.md § "Tools"
+// - docs/extensions/protocol/actions.md § "Tools"
 // - docs/cli.md § "wrappa module"
 extension Program {
   /// What `wrappa module` takes itself, which no tool may declare

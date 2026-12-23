@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// How a path is used, as a path scheme's `resolve` is told
-/// (docs/extensions/extension-protocol.md § "Resolving").
+/// (docs/extensions/protocol/actions.md § "Resolving").
 enum PathUse: String {
   /// A path in the app: written to, read in place or started.
   case app
@@ -30,7 +30,7 @@ private enum Resolution {
 // A registered path scheme's paths, resolved while planning, so the plan shows what they
 // mean (docs/extensions/extension-points.md § "Resolving").
 // - docs/wrapp/paths.md § "Where a path can have a scheme"
-// - docs/extensions/extension-protocol.md § "Resolving"
+// - docs/extensions/protocol/actions.md § "Resolving"
 extension Planning {
   /// How many paths a path may resolve through before it's taken for a chain that never
   /// ends, as 64 is how deep wrappa reads nesting (docs/check-ids.md § "`too-deep`").
@@ -288,7 +288,7 @@ extension Planning {
     implementation: HandlerImplementation, at location: SourceLocation
   ) async -> Resolution? {
     let scheme = registration.scheme!
-    // docs/extensions/extension-protocol.md § "Resolving" - its own, to download, with what
+    // docs/extensions/protocol/actions.md § "Resolving" - its own, to download, with what
     // the download needs, allowed as any request wrappa makes is, pinned or not.
     var handling = PlannedHandling(
       point: .pathScheme, by: registration.by,
@@ -296,7 +296,7 @@ extension Planning {
     handling.url = full
     let useName = "the path scheme \(scheme) (\(registration.by))"
     if let needs = answer["needs"], needs != .null {
-      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no
+      // docs/extensions/protocol/actions.md § "Resolving" - a download is given no
       // tree, only its temporary folder, so it has nothing to mount into.
       if let mounts = needs["mounts"], mounts != [] {
         refuse(
@@ -323,7 +323,7 @@ extension Planning {
           params: registration.params))
       expansion = outside
       guard let made else { return nil }
-      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree,
+      // docs/extensions/protocol/actions.md § "Resolving" - a download is given no tree,
       // nor are its calls: one that always writes the tree fails the plan; another that
       // writes it fails the step.
       if !flow.inLaunch,

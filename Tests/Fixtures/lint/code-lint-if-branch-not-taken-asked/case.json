@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"When it's linted\" - wrappa lint asks every use of a code instruction whether it's right, including those in IF branches a plan wouldn't take",
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - wrappa lint sends describe in the lint phase for every use it finds, in IF branches a plan wouldn't take, so a mistake is found even where no plan reaches"
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - wrappa lint sends describe in the lint phase for every use it finds, in IF branches a plan wouldn't take, so a mistake is found even where no plan reaches"
   ],
   "about": "A use in an IF branch the plan won't take (the input's default isn't gold) is still asked, and the kit's INSTALL-FONTS refuses comic-sans there.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

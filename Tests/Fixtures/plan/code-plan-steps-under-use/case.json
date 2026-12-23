@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/planning.md § \"A step's run\" - a code instruction's use has, on its run, handler: its implementation; its statements' runs are in the use's, an instruction statement's a step's as any is, an execute step's with its work: input, label, needs, calls, process, ready, stop",
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - the instruction is asked for the use's steps, each fully planned, in order; an execute step says what its work needs and the instructions it will call",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - the instructions before the first step.work become instruction steps; from it on, everything is one execute step, and its instructions are its calls"
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - the instructions before the first step.work become instruction steps; from it on, everything is one execute step, and its instructions are its calls"
   ],
   "about": "A code instruction written with the kit is planned into its steps under its use: two ADDs, then one execute step with its label, needs and its call, fully planned; the use names its program by its hash, as the app will hold it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

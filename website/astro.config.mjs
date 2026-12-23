@@ -166,7 +166,10 @@ export default defineConfig({
                 'extensions/first-handler',
                 'extensions/extension-points',
                 'extensions/executable-handlers',
-                'extensions/extension-protocol',
+                'extensions/swift-handlers',
+                'extensions/protocol/messages',
+                'extensions/protocol/actions',
+                'extensions/protocol/needs',
               ],
             },
             {

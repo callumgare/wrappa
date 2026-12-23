@@ -4,7 +4,7 @@ import WrappaExecutor
 extension Builder {
   /// When the step a runner's work is part of must be done by: a `RUN`'s `--timeout`'s
   /// end, which its work is told as the time it has left (`time-left`)
-  /// (docs/extensions/extension-protocol.md § "Running a command" - time-left).
+  /// (docs/extensions/protocol/actions.md § "Running a command" - time-left).
   @TaskLocal static var deadline: Date?
 
   /// Runs `body`, cancelled once `seconds` have passed, which then throws `TimedOut` once

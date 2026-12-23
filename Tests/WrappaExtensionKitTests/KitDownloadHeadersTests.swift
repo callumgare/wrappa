@@ -5,7 +5,7 @@ import Testing
 
 /// `step.download(_:checksum:headers:)`: its headers recorded with the `downloads` need
 /// when planned, and the work's request naming the path alone.
-/// @see docs/extensions/extension-protocol.md § "A download's headers"
+/// @see docs/extensions/protocol/needs.md § "A download's headers"
 @Suite struct KitDownloadHeadersTests {
   /// Declares a download with headers, and one without.
   struct FetchesBlob: WrappaInstruction {

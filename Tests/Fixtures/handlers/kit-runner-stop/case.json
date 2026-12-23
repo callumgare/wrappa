@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Stopping a started process\" - it answers once the process has ended",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a command runner's stop, given input (the step's stop) and pid, answers nothing once it has ended, or error"
+    "docs/extensions/protocol/actions.md § \"Stopping a started process\" - it answers once the process has ended",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a command runner's stop, given input (the step's stop) and pid, answers nothing once it has ended, or error"
   ],
   "about": "A WrappaCommandRunner sent stop with the step's stop input and the process's pid answers once its stop returns.",
   "do": "kit"

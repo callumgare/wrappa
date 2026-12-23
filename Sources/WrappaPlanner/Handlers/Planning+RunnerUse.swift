@@ -5,7 +5,7 @@ import WrappaSyntax
 
 // A command runner's part in a `RUN` or `START`: its options, and the steps of one that
 // runs the command itself (docs/extensions/extension-points.md § "Its forms", § "Its options";
-// docs/extensions/extension-protocol.md § "Running a command").
+// docs/extensions/protocol/actions.md § "Running a command").
 extension Planning {
 
   /// A `RUN`'s or `START`'s command asked about, and its options the runner's: its
@@ -228,7 +228,7 @@ extension Planning {
   /// An executable runner's steps for a command it runs itself: `describe`, given the
   /// command, the use's options and, for one run as a process, what starts it; its steps
   /// planned as a code instruction's are, in the use's place
-  /// (docs/extensions/extension-protocol.md § "Running a command").
+  /// (docs/extensions/protocol/actions.md § "Running a command").
   private mutating func programHandling(
     _ registration: Registration, keyword: String, command: RunnerCommand,
     given: [RunnerOption], process: Bool, asName: String?, at location: SourceLocation
@@ -261,7 +261,7 @@ extension Planning {
         ? ["started-by": "START", "as": asName.map(JSONValue.string) ?? .null]
         : ["started-by": "RUN"]
     }
-    // docs/extensions/extension-protocol.md § "The `lint` phase" - lint plans its target in
+    // docs/extensions/protocol/actions.md § "The `lint` phase" - lint plans its target in
     // the plan phase; a build's use whose options read an input lint wasn't given is
     // asked in the lint phase instead, as what it reads isn't known (a build's command
     // reading one is never asked about).
@@ -273,7 +273,7 @@ extension Planning {
         phase: phase, name: nil, properties: properties, useName: useName,
         at: location)
     else { return nil }
-    // docs/extensions/extension-protocol.md § "The `lint` phase" - in lint it answers a
+    // docs/extensions/protocol/actions.md § "The `lint` phase" - in lint it answers a
     // check's answer, not steps: fine, or unchecked.
     if phase == .lint, answer["statements"]?.arrayValue == nil {
       return PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: [])
@@ -282,7 +282,7 @@ extension Planning {
       refuse(useName, "its handler answered with no statements", at: location)
       return nil
     }
-    // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in
+    // docs/extensions/protocol/actions.md § "The actions" - a describe's warnings, in
     // the plan too.
     handlerWarnings(answer, implementation: implementation, useName: useName, at: location)
     let handler = Self.plannedHandler(implementation)

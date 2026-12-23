@@ -7,7 +7,7 @@ import WrappaPlanner
 
 /// A `Wrappa`'s executable handlers: the signatures they've given, cached for as long as
 /// it lives, against the implementation's checksum, provider and name, and the private
-/// copies pinned ones run from (docs/extensions/extension-protocol.md § "Processes";
+/// copies pinned ones run from (docs/extensions/protocol/messages.md § "Processes";
 /// docs/extensions/executable-handlers.md § "When it's asked").
 ///
 /// Their processes are kept by a pool for each operation, which ends them all as it
@@ -32,13 +32,13 @@ final class HandlerHost: Sendable {
   struct TimeLimits: Sendable {
     var hello: Duration
     var asking: Duration
-    /// A minute (docs/extensions/extension-protocol.md § "Stopping a started process").
+    /// A minute (docs/extensions/protocol/actions.md § "Stopping a started process").
     var stop: Duration = .seconds(60)
-    /// A minute (docs/extensions/extension-protocol.md § "Watching").
+    /// A minute (docs/extensions/protocol/actions.md § "Watching").
     var unwatch: Duration = .seconds(60)
 
     /// A minute for `hello`, and for an asking action
-    /// (docs/extensions/extension-protocol.md § "Processes"). A debug build reads both
+    /// (docs/extensions/protocol/messages.md § "Processes"). A debug build reads both
     /// from `WRAPPA_TEST_HANDLER_TIMEOUT`, in seconds, so tests needn't wait them out.
     static var standard: TimeLimits {
       #if DEBUG
@@ -147,7 +147,7 @@ final class HandlerHost: Sendable {
     _ implementation: HandlerImplementation, provider: Provider, action: String,
     phase: ProtocolPhase, name: String?, properties: [String: JSONValue], in pool: HandlerPool
   ) async throws -> JSONValue {
-    // docs/extensions/extension-protocol.md § "Signatures" - cached against the
+    // docs/extensions/protocol/actions.md § "Signatures" - cached against the
     // implementation's checksum, so it's asked again when the program changes. One given
     // with no checksum (in-process, or in tests) can't say it hasn't, so it isn't cached.
     let key = implementation.checksum.map {
@@ -294,7 +294,7 @@ extension Wrappa {
   }
 
   /// Ends every handler process `handlerAsking` started: closing its end of descriptor
-  /// 3, then `SIGTERM`, then `SIGKILL` (docs/extensions/extension-protocol.md
+  /// 3, then `SIGTERM`, then `SIGKILL` (docs/extensions/protocol/messages.md
   /// § "Processes"), as an operation ends.
   func endHandlers() async {
     await handlers.endHooks()

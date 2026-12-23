@@ -11,7 +11,7 @@ import WrappaValues
 // started, ready and stopped as the runner says.
 // - docs/extensions/executable-handlers.md § "In a launch"
 // - docs/extensions/executable-handlers.md § "As a process"
-// - docs/extensions/extension-protocol.md § "Stopping a started process"
+// - docs/extensions/protocol/actions.md § "Stopping a started process"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 // - docs/wrapp/processes-and-mounts.md § "Command runners"
 extension LaunchSession {
@@ -85,7 +85,7 @@ extension LaunchSession {
   /// What's alive as a runner's work is sent its `execute`, its processes oldest first,
   /// each its `as`, its command and whether this runner runs it; `belongs-to`'s `process`
   /// indexes this, as it was when sent, whatever has ended since
-  /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
+  /// (docs/extensions/protocol/actions.md § "The actions" - `alive`).
   /// With `mounts`, for an editor's or a mount type's, the mounts of registered types in
   /// place too, each its `as` and `target`, among the processes in the order placed.
   func aliveContext(by: String, mounts: Bool = false) -> ([AliveProcess], JSONValue) {
@@ -113,7 +113,7 @@ extension LaunchSession {
 
   /// How a runner's work says which program it started: one of its step's, never a
   /// process outside the launch.
-  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
+  /// - docs/extensions/protocol/needs.md § "`started`: the process's program"
   private static func started(
     _ pid: pid_t, path: String, runner: RunnerProcess, step: LaunchHanded
   ) -> String? {
@@ -181,7 +181,7 @@ extension LaunchSession {
     signals.endings[number] = nil
     await waitForBodies(of: Set(options.map(\.1.key)))
     if quitSignal != nil { return }
-    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed.
+    // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed.
     if let message = signals.watchFailures.removeValue(forKey: number) {
       throw failure(node, message)
     }
@@ -300,7 +300,7 @@ extension LaunchSession {
 
   /// How a runner's work for a `RUN` hands programs to a started process it runs, by its
   /// place among the processes alive, oldest first
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
   /// `process` indexes `snapshot`, what was alive when its `execute` was sent.
   private func handOver(by: String, snapshot: [AliveProcess], into handed: LaunchHanded)
     -> @Sendable ([pid_t], Int) async -> String?
@@ -327,7 +327,7 @@ extension LaunchSession {
     // Only programs its command started, of its step's, are handed over, each to the
     // process named alone, and only while that process can't be stopping, so none is left
     // with no one to end it:
-    // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+    // docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
     let key = ObjectIdentifier(runner)
     guard
       let refused = runner.adopt(

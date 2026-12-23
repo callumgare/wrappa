@@ -2,11 +2,11 @@ import Foundation
 
 // The kit's protocols for the extension points other than an instruction, each answered
 // by the same server as an instruction, a fresh value for each request
-// (docs/extensions/executable-handlers.md § "WrappaExtensionKit" - unpackers, path
+// (docs/extensions/swift-handlers.md § "Writing a handler in Swift" - unpackers, path
 // schemes and command runners; editors, mount types, tools and watchables).
 
 /// What an asking action may depend on: `context`
-/// (docs/extensions/extension-protocol.md § "The actions").
+/// (docs/extensions/protocol/actions.md § "The actions").
 public struct RequestContext: Sendable {
   /// Where the steps it gives will run.
   public let usedIn: Use
@@ -32,7 +32,7 @@ public struct RequestContext: Sendable {
 // MARK: Tools
 
 /// A module's tool: a command it offers outside any build, run unsandboxed with what the
-/// person or caller gave it (docs/extensions/extension-protocol.md § "Tools").
+/// person or caller gave it (docs/extensions/protocol/actions.md § "Tools").
 ///
 /// Its options and arguments are declared as an instruction's are (`@Option`,
 /// `@Argument`); with `returns`, they're its signature.
@@ -63,7 +63,7 @@ public struct ToolContext: Sendable {
 // MARK: Watchables
 
 /// A watchable: what a signal's watcher watches, sending a trigger for each thing it
-/// finds until it's unwatched (docs/extensions/extension-protocol.md § "Watching").
+/// finds until it's unwatched (docs/extensions/protocol/actions.md § "Watching").
 ///
 /// Its arguments are declared with `@Argument`.
 public protocol WrappaWatchable: WrappaHandler {
@@ -72,7 +72,7 @@ public protocol WrappaWatchable: WrappaHandler {
   /// The fields of each trigger's data.
   static var fields: [String: Schema] { get }
   /// What its watching needs, as an execute step's `needs`
-  /// (docs/extensions/extension-protocol.md § "What it needs").
+  /// (docs/extensions/protocol/needs.md § "What it needs").
   static var needs: JSONValue { get }
 
   init()
@@ -121,7 +121,7 @@ public struct Watching: Sendable {
 // MARK: Mount types
 
 /// A mount type: its settings, declared as options are (`@Option`), and the steps that
-/// place and remove a mount (docs/extensions/extension-protocol.md § "Mount types").
+/// place and remove a mount (docs/extensions/protocol/actions.md § "Mount types").
 public protocol WrappaMountType: WrappaHandler {
   /// Its name, as `REGISTER MOUNT-TYPE` writes it (`drive`).
   static var name: String { get }
@@ -201,7 +201,7 @@ public struct Unpacking: Sendable {
 // MARK: Path schemes
 
 /// A path scheme: what its paths resolve to, and how one that's its own is downloaded
-/// (docs/extensions/extension-protocol.md § "Resolving").
+/// (docs/extensions/protocol/actions.md § "Resolving").
 public protocol WrappaPathScheme: WrappaHandler {
   /// Its name, as `REGISTER PATH-SCHEME` writes it (`wine`).
   static var name: String { get }
@@ -226,7 +226,7 @@ extension WrappaPathScheme {
   }
 }
 
-/// Where a path is used (docs/extensions/extension-protocol.md § "Resolving").
+/// Where a path is used (docs/extensions/protocol/actions.md § "Resolving").
 public enum PathUse: String, Sendable, Hashable {
   /// A path in the app, written to, read in place or started.
   case app
@@ -247,7 +247,7 @@ public enum PathResolution: Sendable, Hashable {
 // MARK: Command runners
 
 /// A command runner: which `RUN` commands are its own, and the steps that run one
-/// (docs/extensions/extension-protocol.md § "Running a command").
+/// (docs/extensions/protocol/actions.md § "Running a command").
 public protocol WrappaCommandRunner: WrappaHandler {
   init()
 
@@ -259,7 +259,7 @@ public protocol WrappaCommandRunner: WrappaHandler {
   func body(_ step: any StepContext, running run: CommandUse) async throws
 
   /// Stops a started process from the step's `stop` input and its pid, returning once
-  /// it has ended (docs/extensions/extension-protocol.md § "Stopping a started process").
+  /// it has ended (docs/extensions/protocol/actions.md § "Stopping a started process").
   func stop(_ input: JSONValue, pid: Int32) async throws
 }
 
@@ -290,7 +290,7 @@ public struct CommandUse: Sendable {
   public let context: RequestContext
   /// In its work at build, the seconds a `RUN`'s `--timeout` left its step when the work
   /// was asked (`time-left`); nil without one, and when it's planned
-  /// (docs/extensions/extension-protocol.md § "Running a command" - time-left).
+  /// (docs/extensions/protocol/actions.md § "Running a command" - time-left).
   public var timeLeft: TimeInterval?
 }
 

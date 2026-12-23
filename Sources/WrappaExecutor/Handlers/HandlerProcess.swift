@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// One process of an executable handler, spoken to over a socket at its descriptor 3
-/// (docs/extensions/extension-protocol.md § "Messages";
+/// (docs/extensions/protocol/messages.md § "Messages";
 /// docs/internals/handlers.md § "A handler's socket").
 ///
 /// One reader thread watches the socket, the handler's output and its exit, with a
@@ -63,7 +63,7 @@ package final class HandlerProcess: @unchecked Sendable {
   var grace: Duration = .seconds(10)
   /// What in its session its work handed to a started process, which ending it leaves;
   /// nil when it handed nothing, so its group is signalled whole.
-  /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+  /// - docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
   var sparing: (@Sendable () -> Set<pid_t>)?
 
   /// Leaves what `spared` gives alone when it's ended, as what's left of its session is.
@@ -89,7 +89,7 @@ package final class HandlerProcess: @unchecked Sendable {
     case done
   }
 
-  /// How many of its last lines a failure shows (docs/extensions/extension-protocol.md
+  /// How many of its last lines a failure shows (docs/extensions/protocol/messages.md
   /// § "Messages").
   static let lastLineCount = 20
 
@@ -106,13 +106,13 @@ package final class HandlerProcess: @unchecked Sendable {
 
   /// Starts a handler and greets it: `hello` must be answered within `helloTimeLimit`,
   /// choosing a version wrappa offered
-  /// (docs/extensions/extension-protocol.md § "The handshake"). Under `sandbox-exec` with
+  /// (docs/extensions/protocol/messages.md § "The handshake"). Under `sandbox-exec` with
   /// `sandbox`'s profile, or unsandboxed with none, as at launch. Its standard output and
   /// error go to `log`, a line at a time; its temporary folder, its `HOME` and `TMPDIR`,
   /// is made in `temporaryRoot`. Cancelled, it's ended and throws `CancellationError`.
   /// How long a handler has to answer `hello`: a minute, as a new program's first run waits
   /// on macOS checking it, which a busy Mac can take long over
-  /// (docs/extensions/extension-protocol.md § "Processes").
+  /// (docs/extensions/protocol/messages.md § "Processes").
   package static let helloTimeLimit: Duration = .seconds(60)
 
   package static func start(
@@ -227,7 +227,7 @@ package final class HandlerProcess: @unchecked Sendable {
   /// handler breaks the protocol, and a ``HandlerFailure`` when it's sent and not
   /// answered: the process exits, or takes longer than `timeLimit`, which ends it.
   /// Cancelled, it throws `CancellationError` and ends the process, as a request can't be
-  /// left half done (docs/extensions/extension-protocol.md § "Processes"). `assigned` is
+  /// left half done (docs/extensions/protocol/messages.md § "Processes"). `assigned` is
   /// told the request's id once all of it is written, as a `watch`'s `unwatch` names it
   /// and may only follow it (§ "Watching"); never, for one that isn't.
   package func send(
@@ -321,7 +321,7 @@ package final class HandlerProcess: @unchecked Sendable {
   /// Fails every request still waiting: one written all through with `written`'s error
   /// for its action (none: left waiting), one that wasn't with `unwritten`, by default
   /// ``HandlerNotRunning``, as it can go to another process
-  /// (docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// (docs/extensions/protocol/messages.md § "Processes" - one that exits between
   /// requests fails nothing).
   func failPending(
     unwritten: (any Error)? = HandlerNotRunning(), written: ((String) -> any Error)?

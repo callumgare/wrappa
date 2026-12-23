@@ -1,7 +1,7 @@
 import Foundation
 
 // How the kit answers a command runner's actions
-// (docs/extensions/extension-protocol.md § "The actions"), as `ProviderServers.swift`
+// (docs/extensions/protocol/actions.md § "The actions"), as `ProviderServers.swift`
 // answers the other extension points'.
 
 struct CommandRunnerServer<Runner: WrappaCommandRunner> {
@@ -34,7 +34,7 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       return try Recording.describeAnswer(
         subject: "the command runner", linting: linting, unknown: unknown, failure: failure
       ) {
-        // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings.
+        // docs/extensions/protocol/actions.md § "The actions" - a describe's warnings.
         var answer: [String: JSONValue] = [
           "statements": .array(recorder.steps(input: .object(input)))
         ]

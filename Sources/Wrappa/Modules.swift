@@ -283,7 +283,7 @@ struct ToolCommandLine {
 
   /// A value with every path of the Mac's in it written in full from `folder`: the value
   /// itself, a list's items and an object's fields, at any depth, as their schemas say
-  /// (docs/extensions/extension-protocol.md § "Tools" - paths absolute).
+  /// (docs/extensions/protocol/actions.md § "Tools" - paths absolute).
   static func absolute(_ json: JSONValue, _ schema: Schema, folder: URL) -> JSONValue {
     switch json {
     case .string(let path):
@@ -313,7 +313,7 @@ struct ToolCommandLine {
 extension Wrappa {
   /// Runs a tool in a process of its own, unsandboxed, as a launch's steps are, with no
   /// time limit, given a temporary folder removed after it; its value checked against
-  /// its `returns` (docs/extensions/extension-protocol.md § "Tools").
+  /// its `returns` (docs/extensions/protocol/actions.md § "Tools").
   func runTool(
     _ tool: ModuleToolEntry, options: [JSONValue], arguments: [JSONValue],
     params: [String: JSONValue]

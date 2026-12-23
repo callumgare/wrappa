@@ -18,7 +18,7 @@ struct LaunchTypeMount: Sendable {
 // - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/wrapp/instructions/mount.md § "MOUNT"
 // - docs/extensions/executable-handlers.md § "Mount types"
-// - docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+// - docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 extension LaunchSession {
   /// A step's mounts of registered types, each its handling.
   static func typeMounts(of node: LaunchNode) -> [JSONValue] {
@@ -181,7 +181,7 @@ extension LaunchSession {
   /// At launch, a path outside the app that its needs reach: in a store's folder its
   /// `stores` need lets it write.
   ///
-  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  /// docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
   /// Each is recorded first in the journal of the store it's in, so a launch a crash ends
   /// has it put back by the next.
   static func setAside(
@@ -221,7 +221,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  /// docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
   /// - what a launch a crash ended had set aside in one of this launch's stores is put
   /// back before the first step.
   func recoverSetAsides() {

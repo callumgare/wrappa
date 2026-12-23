@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Watching\" - a watch that ends by itself, with a response or an error, before unwatch fails what armed the signal: a watcher can't stop watching on its own, as a signal stays armed until what armed it ends",
+    "docs/extensions/protocol/actions.md § \"Watching\" - a watch that ends by itself, with a response or an error, before unwatch fails what armed the signal: a watcher can't stop watching on its own, as a signal stays armed until what armed it ends",
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - its handler is asked to watch for as long as a signal it's the watcher of is armed"
   ],
   "about": "A registered watchable that answers its watch at once, before any unwatch, fails the RUN that armed its signal: a watcher can't stop watching on its own; with no watch left in hand, no unwatch is sent.",

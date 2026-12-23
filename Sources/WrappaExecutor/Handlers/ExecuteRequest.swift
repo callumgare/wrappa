@@ -31,7 +31,7 @@ package struct ExecuteFailed: AnsweredToHandler, Sendable, CustomStringConvertib
 /// One execute step's work: a fresh process of its handler, under `sandbox` (none at
 /// launch), sent `execute` with its input, tree, temporary folder and needs as granted,
 /// its own requests answered by `responder` meanwhile; ended once it answers, and when
-/// the step is cancelled (docs/extensions/extension-protocol.md § "Processes").
+/// the step is cancelled (docs/extensions/protocol/messages.md § "Processes").
 /// What an execute step's `execute` request sends: the instruction's name, the phase, the
 /// planned input, the tree and temporary folder, and what its needs granted.
 package struct ExecuteRequest: Sendable {
@@ -43,18 +43,18 @@ package struct ExecuteRequest: Sendable {
   package var granted: JSONValue
   /// Who's asked: an instruction's `execute`, an unpacker's, or a path scheme's
   /// `download`, sent its `path` instead of an input and a tree
-  /// (docs/extensions/extension-protocol.md § "The actions").
+  /// (docs/extensions/protocol/actions.md § "The actions").
   package var provider: Provider = .instruction
   package var action = "execute"
   package var path: String?
   /// What a request other than `execute` sends instead: a runner's `stop`, its `input`
-  /// and `pid` (docs/extensions/extension-protocol.md § "Stopping a started process").
+  /// and `pid` (docs/extensions/protocol/actions.md § "Stopping a started process").
   package var sent: [String: JSONValue]?
   /// A launch's command runner's `context`: what's alive as the request is sent
-  /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
+  /// (docs/extensions/protocol/actions.md § "The actions" - `alive`).
   package var context: JSONValue?
   /// A command runner's work for a build's `RUN` given `--timeout`: the seconds its step
-  /// has left as it's asked (docs/extensions/extension-protocol.md § "Running a command").
+  /// has left as it's asked (docs/extensions/protocol/actions.md § "Running a command").
   package var timeLeft: Double?
 
   package init(

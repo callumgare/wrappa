@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+    "docs/extensions/protocol/needs.md § \"The planning sandbox\""
   ],
   "about": "While asked, a handler reads what the build may read: here a file in an allowed path.",
   "do": "ask",

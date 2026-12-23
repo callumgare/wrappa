@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - a file of the Mac's, or another stage's, is only ever downloaded as declared, whatever checksum the request carries"
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\" - a file of the Mac's, or another stage's, is only ever downloaded as declared, whatever checksum the request carries"
   ],
   "about": "A step that declared unlisted-downloads asks for a file of the Mac's it never declared, pinned by the file's own checksum, in a folder the build may read: it's refused, never copied, as unlisted downloads are URLs, never the Mac's own files, and the step fails naming the path.",
   "mac": {

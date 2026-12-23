@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The handshake\"",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/protocol/messages.md § \"The handshake\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "wrappa's first message is hello, offering the one version it speaks, then each request carries its id, provider, action, phase and the registration's name.",
   "do": "ask",

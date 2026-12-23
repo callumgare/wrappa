@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Requests and responses\"",
+    "docs/extensions/protocol/messages.md § \"Requests and responses\"",
     "docs/extensions/executable-handlers.md § \"Registering one\""
   ],
   "about": "A program asked for a name it doesn't serve answers with an error, and the registration fails where it's first asked, showing it.",

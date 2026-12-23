@@ -4,8 +4,8 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// What an instruction's body is given when its use is planned: its needs are checked
-/// and recorded, and its work is skipped (docs/extensions/executable-handlers.md
-/// § "WrappaExtensionKit").
+/// and recorded, and its work is skipped (docs/extensions/swift-handlers.md
+/// § "Writing a handler in Swift").
 actor PlanStepContext: CoreStepContext {
   let request: PlanningRequest
   /// What the build may reach: what the caller allows, and what its inputs name.

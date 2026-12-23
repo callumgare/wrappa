@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\""
   ],
   "about": "Planned, a body with no step.work answers with instruction steps only, so the use is expanded.",
   "do": "kit"

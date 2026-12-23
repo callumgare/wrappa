@@ -192,7 +192,7 @@ extension Planning {
         answered, keyword: "EDIT", provider: .editor, registration: registration,
         handler: handler, values: &values, useName: useName, at: at)
     else { return .some(nil) }
-    // docs/extensions/extension-protocol.md § "The actions" - an editor's sets and
+    // docs/extensions/protocol/actions.md § "The actions" - an editor's sets and
     // warnings, as an instruction's.
     applySets(answer["sets"], file: registration.file, useName: useName, at: at)
     handlerWarnings(answer, implementation: implementation, useName: useName, at: at)

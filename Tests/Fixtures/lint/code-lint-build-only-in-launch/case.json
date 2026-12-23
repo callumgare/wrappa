@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Signatures\" - wrappa expands used-in to the contexts the instruction may be written in: build to the top level, a stage and a handler, launch to a launch; a use anywhere else fails lint",
+    "docs/extensions/protocol/actions.md § \"Signatures\" - wrappa expands used-in to the contexts the instruction may be written in: build to the top level, a stage and a handler, launch to a launch; a use anywhere else fails lint",
     "docs/extensions/executable-handlers.md § \"Where it can be used\" - a code instruction says so in its signature, so lint checks a use against it without asking"
   ],
   "about": "The kit's INSTALL-FONTS, whose signature says build, used in a LAUNCH block fails lint with wrong-context at the use.",

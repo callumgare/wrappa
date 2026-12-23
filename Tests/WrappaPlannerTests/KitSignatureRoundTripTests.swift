@@ -32,7 +32,7 @@ private struct EveryArgument: WrappaInstruction {
 
 /// What the kit declares is what wrappa reads back from the signature it answers with:
 /// every wrapper's signature is one wrappa's own check takes.
-/// @see docs/extensions/extension-protocol.md § "Signatures"
+/// @see docs/extensions/protocol/actions.md § "Signatures"
 @Suite struct KitSignatureRoundTripTests {
   private func read(_ signature: Signature) throws -> CodeSignature {
     do {

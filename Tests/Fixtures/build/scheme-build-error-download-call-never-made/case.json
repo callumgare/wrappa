@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - its calls are planned, compared and run as an execute step's are"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - its calls are planned, compared and run as an execute step's are"
   ],
   "about": "The ftp scheme's resolve declares a RUN call for its download, which never makes it: the ADD's step fails, as an execute step's does.",
   "mac": {

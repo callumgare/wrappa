@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - a downloads need is allowed as an ADD of its path; a mount as a RUN's mount is",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - a downloads need is allowed as an ADD of its path; a mount as a RUN's mount is",
     "docs/wrapp/paths.md § \"`stage://`\""
   ],
   "about": "An execute step declares a download of another stage's file (stage://tools/…) and a bind mount of it. The stage is built before the step, as for an ADD of it: the download is answered with a copy in the handler's temporary folder, and the mount is placed in the tree; the work copies both into the app, and the mount is gone after.",

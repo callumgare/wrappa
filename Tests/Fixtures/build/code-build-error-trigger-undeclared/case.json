@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - a signal its use didn't declare is answered with an error, and fails the step"
+    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\" - a signal its use didn't declare is answered with an error, and fails the step"
   ],
   "about": "A trigger of a signal the use's describe didn't declare is answered with an error and fails the step, naming the signal.",
   "mac": {

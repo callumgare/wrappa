@@ -19,7 +19,7 @@ package enum WineHandlers: WrappaHandlerProgram {
 extension StepContext {
   /// Sets a state when the use is planned, and does nothing otherwise: a set is refused
   /// when it's built, so a body that also runs when built sets only when planned
-  /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+  /// (docs/extensions/swift-handlers.md § "Writing a handler in Swift").
   func setWhenPlanned(_ state: String, to value: JSONValue) async throws {
     guard phase == .plan else { return }
     try await set(state, to: value)

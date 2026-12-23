@@ -7,13 +7,13 @@ import WrappaExtensionKit
 /// `trigger` a signal its use declared with data that fits it, `started` and `ready` as
 /// its step declared them. Anything else is answered with an `error`, and fails the step
 /// once its work ends, whatever the handler answers
-/// (docs/extensions/extension-protocol.md § "The handler's requests").
+/// (docs/extensions/protocol/needs.md § "The handler's requests").
 package actor ExecuteResponder: HandlerResponder {
   /// How a declared call is run: by its position among the declared, giving the
   /// response's properties (`ok`, and on a failure `error` and `log`).
   package typealias CallRunner = @Sendable (Int) async -> [String: JSONValue]
   /// How a download is fetched: its path, its checksum, its headers (a declared one's,
-  /// docs/extensions/extension-protocol.md § "A download's headers"), and whether it was
+  /// docs/extensions/protocol/needs.md § "A download's headers"), and whether it was
   /// declared (one that wasn't is checked against the build's rules first), giving the
   /// file.
   package typealias Fetcher =
@@ -42,9 +42,9 @@ package actor ExecuteResponder: HandlerResponder {
   /// What a command runner's process step tells wrappa as it goes: the program it
   /// started, that it's ready, and the programs a `RUN`'s command started that belong to
   /// a started process.
-  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
-  /// - docs/extensions/extension-protocol.md § "`ready`: the process is ready"
-  /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+  /// - docs/extensions/protocol/needs.md § "`started`: the process's program"
+  /// - docs/extensions/protocol/needs.md § "`ready`: the process is ready"
+  /// - docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
   private var hooks = ProcessHooks()
   /// Only a place step of a type that replaces its target may ask for set-aside.
   private var setAside: SetAside?
@@ -72,7 +72,7 @@ package actor ExecuteResponder: HandlerResponder {
   }
 
   package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
-    // docs/extensions/extension-protocol.md § "The handler's requests" - one at a time,
+    // docs/extensions/protocol/needs.md § "The handler's requests" - one at a time,
     // but a trigger, which may come while another waits for its answer. Checked and
     // taken before anything is awaited, as the actor takes requests in turn.
     let exclusive = request.action != "trigger"
@@ -108,7 +108,7 @@ package actor ExecuteResponder: HandlerResponder {
   }
 
   /// Answered once the path is free; from any other step, an error that fails the step.
-  /// See docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside".
+  /// See docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside".
   private func setAsideRequested(_ properties: [String: JSONValue]) async throws
     -> [String: JSONValue]
   {
@@ -165,7 +165,7 @@ package actor ExecuteResponder: HandlerResponder {
     violationsTold + failures().dropFirst(violations.count)
   }
 
-  /// docs/extensions/extension-protocol.md § "`call`: running an instruction" - the next
+  /// docs/extensions/protocol/needs.md § "`call`: running an instruction" - the next
   /// one declared, equal as JSON, and run as planned.
   private func call(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     let asked: JSONValue = [
@@ -190,7 +190,7 @@ package actor ExecuteResponder: HandlerResponder {
     return await runCall(index)
   }
 
-  /// docs/extensions/extension-protocol.md § "`download`: getting a file" - one declared,
+  /// docs/extensions/protocol/needs.md § "`download`: getting a file" - one declared,
   /// or any with `unlisted-downloads`; asked for twice, downloaded once.
   private func download(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     guard let path = properties["path"]?.stringValue, !path.isEmpty else {
@@ -198,13 +198,13 @@ package actor ExecuteResponder: HandlerResponder {
     }
     if let got = fetched[path] { return ["path": .string(got.path(percentEncoded: false))] }
     // A path of the Mac's is compared written in full from the use's folder, as the plan
-    // records its declared ones (docs/extensions/extension-protocol.md § "What it needs").
+    // records its declared ones (docs/extensions/protocol/needs.md § "What it needs").
     let full = Self.full(path, folder: rules.folder)
     let declared = rules.downloads.first {
       guard let listed = $0["path"]?.stringValue else { return false }
       return listed == path || listed == full
     }
-    // docs/extensions/extension-protocol.md § "What it needs" - unlisted-downloads are
+    // docs/extensions/protocol/needs.md § "What it needs" - unlisted-downloads are
     // URLs (http, https, a registered scheme's), never a file of the Mac's or another
     // stage's, which only a declared download reaches.
     if declared == nil && rules.unlistedDownloads && !Self.isURL(path) {
@@ -227,7 +227,7 @@ package actor ExecuteResponder: HandlerResponder {
     return ["path": .string(got.path(percentEncoded: false))]
   }
 
-  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal".
+  /// docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal".
   private func triggered(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     guard let signal = properties["signal"]?.stringValue, let schema = rules.signals[signal]
     else {
@@ -245,7 +245,7 @@ package actor ExecuteResponder: HandlerResponder {
     return ["ok": true]
   }
 
-  /// docs/extensions/extension-protocol.md § "`started`: the process's program".
+  /// docs/extensions/protocol/needs.md § "`started`: the process's program".
   private func started(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     guard rules.process else {
       throw refuse("\(named) sent started from a step that isn't the process")
@@ -263,7 +263,7 @@ package actor ExecuteResponder: HandlerResponder {
     return ["ok": true]
   }
 
-  /// docs/extensions/extension-protocol.md § "`ready`: the process is ready".
+  /// docs/extensions/protocol/needs.md § "`ready`: the process is ready".
   private func ready() async throws -> [String: JSONValue] {
     guard rules.ready else { throw refuse("\(named) sent ready, which its step didn't declare") }
     guard startedSent else { throw refuse("\(named) sent ready before started") }
@@ -273,7 +273,7 @@ package actor ExecuteResponder: HandlerResponder {
     return ["ok": true]
   }
 
-  /// docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs" -
+  /// docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs" -
   /// only a command runner's step for a `RUN` sends it, naming a process it runs.
   private func belongsTo(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     guard let handOver = hooks.belongsTo else {
@@ -327,7 +327,7 @@ package enum ExecuteWork {
       environment: environment, log: log, output: output, temporaryRoot: request.temp,
       helloTimeLimit: helloTimeLimit, launch: launch)
     // What its work handed over outlives it, though it's in its session:
-    // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+    // docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
     if let sparing { process.spare(sparing) }
     if let pid = process.processID { onStarted(pid) }
     let answer: HandlerAnswer
@@ -366,7 +366,7 @@ package enum ExecuteWork {
       await process.endChannel()
       throw error
     }
-    // docs/extensions/extension-protocol.md § "The handler's requests" - it answers once
+    // docs/extensions/protocol/needs.md § "The handler's requests" - it answers once
     // its own requests are answered; one still being answered fails the step, and is
     // cancelled, and ended, before the step is.
     let unanswered = answer.unansweredWhenRead

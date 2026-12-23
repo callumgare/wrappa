@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Mount types\" - a mounts need of wrappa's own types is placed before the first place step and removed after the last remove step",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - a mounts need of wrappa's own types is placed before the first place step and removed after the last remove step",
     "docs/extensions/executable-handlers.md § \"Mount types\" - it answers with what its steps need (the folders they read, through wrappa's own mounts)",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - what it reads outside the tree is its needs, allowed by the rules a bind mount's source is"
   ],

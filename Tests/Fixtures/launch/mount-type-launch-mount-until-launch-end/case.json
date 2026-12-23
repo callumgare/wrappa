@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed, newest first: when its last step ends; an unnamed process or mount lasts until then",
     "docs/wrapp/instructions/mount.md § \"MOUNT\" - in a launch, it lasts until its UNMOUNT or the launch's end",
-    "docs/extensions/extension-protocol.md § \"Mount types\" - remove's steps run wherever wrappa removes what's in place"
+    "docs/extensions/protocol/actions.md § \"Mount types\" - remove's steps run wherever wrappa removes what's in place"
   ],
   "about": "In a LAUNCH block, a MOUNT of a launch-usable type with no AS, placed after a START, is still in place when the last step ends: its remove step runs then, before the process is stopped (its only rule for remove matches only while the server is alive beside the mount), and removes the file from the store.",
   "mac": {"arch": "arm64", "macos": "15.4"},

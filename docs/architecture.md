@@ -77,7 +77,7 @@ flowchart LR
   caller that's sandboxed itself can't build: the sandbox can't be made
   inside another.
 - **An executable handler is a program wrappa talks to** in JSON lines on its
-  descriptor 3 ([extensions/extension-protocol.md](extensions/extension-protocol.md)).
+  descriptor 3 ([extensions/protocol/messages.md](extensions/protocol/messages.md)).
   The handler pool keeps each process between requests, and sends a request
   to one that isn't busy, or starts another. A pool serves one lint, plan,
   build or launch, and ends its processes when that ends. A handler is asked
@@ -443,7 +443,7 @@ on them.
 | The builder's events | [`Wrappa`](../Sources/Wrappa/) (`BuildEvent.swift`, `Builder+Events.swift`) | [swift-api.md § "The builder's events"](swift-api.md#the-builders-events) |
 | A step's sandbox | [`WrappaExecutor`](../Sources/WrappaExecutor/) (`SandboxProfile.swift`) | [isolation.md](isolation.md) |
 | Processes, mounts or a step's containment | [`WrappaExecutor`](../Sources/WrappaExecutor/) (`Processes/`, `Mounts/`, `Containment/`) | [wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md) |
-| Talking to executable handlers | [`WrappaExecutor/Handlers/`](../Sources/WrappaExecutor/Handlers/), [`WrappaExtensionKit`](../Sources/WrappaExtensionKit/) | [extensions/extension-protocol.md](extensions/extension-protocol.md), [extensions/executable-handlers.md](extensions/executable-handlers.md) |
+| Talking to executable handlers | [`WrappaExecutor/Handlers/`](../Sources/WrappaExecutor/Handlers/), [`WrappaExtensionKit`](../Sources/WrappaExtensionKit/) | [extensions/protocol/messages.md](extensions/protocol/messages.md), [extensions/executable-handlers.md](extensions/executable-handlers.md) |
 | Stores and their locks | [`WrappaRuntime`](../Sources/WrappaRuntime/) | [wrapp/stores.md](wrapp/stores.md) |
 | Signals and states | [`Wrappa/Signals/`](../Sources/Wrappa/Signals/), [`WrappaExecutor/Signals/`](../Sources/WrappaExecutor/Signals/) | [wrapp/states-and-signals.md](wrapp/states-and-signals.md) |
 | Staging, signing or installing | [`Wrappa`](../Sources/Wrappa/) (`Staging.swift`, `Signing.swift`, `Installing.swift`) | [swift-api.md § "Staging"](swift-api.md#staging), [cli.md](cli.md) |

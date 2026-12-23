@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Winetricks\" - exactly: a download refused makes curl exit 22, and fails the step, naming it",
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\""
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\""
   ],
   "about": "A URL winetricks asks for that nothing allows and no checksum pins is refused: the stand-in curl exits 22, and the step fails, naming the URL.",
   "mac": {

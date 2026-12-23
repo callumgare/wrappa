@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// What an execute step's work may ask of wrappa, as its use was planned: its calls as
 /// declared, its downloads, whether it may ask for downloads it didn't list, its use's
 /// signals by the handler's own names, and whether it's the process a use runs as one
-/// (docs/extensions/extension-protocol.md § "The handler's requests").
+/// (docs/extensions/protocol/needs.md § "The handler's requests").
 package struct ExecuteRules: Sendable {
   /// Each call as its `describe` declared it: `instruction`, `options`, `arguments`.
   package var calls: [JSONValue]

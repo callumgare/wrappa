@@ -18,7 +18,7 @@ The download cache holds the downloads that are pinned by their SHA-256: an
 [`ADD --checksum`](../wrapp/instructions/add.md) of a URL, a `RUN`'s
 `fetch` [mount](../glossary.md#mount) (`sha256=`), or an [executable handler](../glossary.md#executable-handler)'s download, declared or
 asked for with a `checksum`
-([extensions/extension-protocol.md § "`download`: getting a file"](../extensions/extension-protocol.md#download-getting-a-file)). As the hash says what the file holds, the hash is
+([extensions/protocol/needs.md § "`download`: getting a file"](../extensions/protocol/needs.md#download-getting-a-file)). As the hash says what the file holds, the hash is
 all that's needed to find it again. An `ADD` of a URL without `--checksum` isn't
 cached: nothing names it before it's downloaded, so it's downloaded on every
 build, as the build works out its step's [layer](../glossary.md#layer) key

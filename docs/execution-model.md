@@ -27,7 +27,7 @@ launches, and the language doesn't stretch to avoid it.
 ## The phases
 
 A [phase](glossary.md#phase) is what wrappa is doing. There are four, named
-as the [extension protocol](extensions/extension-protocol.md) names them:
+as the [extension protocol](extensions/protocol/messages.md) names them:
 
 | | `lint` | `plan` | `build` | `launch` |
 | --- | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ out.
 - **Planning works out everything known when planned, and leaves the rest as
   structure**: in the `lint` phase, an executable handler is given what
   isn't known yet marked `{ "unknown": … }`
-  ([extensions/extension-protocol.md](extensions/extension-protocol.md)).
+  ([extensions/protocol/messages.md](extensions/protocol/messages.md)).
   A launch is recorded in the app as its parts, its `IF`s and `ON`s
   kept, its values filled in where they're known
   ([building/planning.md](building/planning.md)).

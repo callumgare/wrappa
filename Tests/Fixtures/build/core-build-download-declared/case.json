@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`download`: getting a file\"",
+    "docs/extensions/protocol/needs.md § \"`download`: getting a file\"",
     "docs/isolation.md § \"Executable handlers' sandbox\" - a download is wrappa's, as anyone's is"
   ],
   "about": "A core module's work has wrappa download what it declared, pinned, and copies it into the tree.",

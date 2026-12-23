@@ -235,10 +235,10 @@ problem's line:
   can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a
   plan knows marked unknown. A use the [handler](glossary.md#handler) can't check without planning
   is listed as unchecked, and doesn't fail it
-  ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase));
+  ([extensions/protocol/actions.md § "The `lint` phase"](extensions/protocol/actions.md#the-lint-phase));
 - where it plans, every executable handler's [steps](glossary.md#step), needs, calls and
   downloads pass the checks the same written out would, and what it needs is
-  allowed ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs));
+  allowed ([extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs));
 - every program a step uses (a `RUN`'s first word or `--uses`, an
   executable handler's interpreter or `fs-access` program) is found, an `xcrun` stub's with
   a developer folder, and named bare ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
@@ -298,7 +298,7 @@ problem's line:
   registry edit a launch's layer overrides
   (`registry-edit-owned-at-launch`). A build's `RUN` or `START` whose options read an
   input `lint` isn't given is asked in the `lint` phase instead
-  ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase)).
+  ([extensions/protocol/actions.md § "The `lint` phase"](extensions/protocol/actions.md#the-lint-phase)).
 
 Warnings are shown as well, and they don't stop a build. A warning is
 given for:

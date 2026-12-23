@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"Editors\" - it can make the change through a process that's alive, rather than in the file, when one holds what the target holds, by calling an instruction: otherwise it calls RUN, so the running server takes it",
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - it's given what's alive beside the step, so it can make the change through a process that holds the target",
-    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - each call it declared is run by wrappa as planned, and answered"
+    "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - each call it declared is run by wrappa as planned, and answered"
   ],
   "about": "With a started server alive beside the EDIT, the editor answers an execute step that calls RUN instead of writing the file: built, its work makes the declared call, which appends the setting, and the STOP after it ends the server.",
   "mac": {"arch": "arm64", "macos": "15.4"},

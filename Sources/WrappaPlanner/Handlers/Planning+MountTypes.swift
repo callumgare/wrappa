@@ -177,7 +177,7 @@ extension Planning {
           "context": .object(runnerContext(registration)),
         ], useName: useName, at: location)
     else { return nil }
-    // docs/extensions/extension-protocol.md § "The actions" - a mount type's warnings.
+    // docs/extensions/protocol/actions.md § "The actions" - a mount type's warnings.
     handlerWarnings(answer, implementation: implementation, useName: useName, at: location)
     guard case .array(let place)? = answer["place"], case .array(let remove)? = answer["remove"]
     else {

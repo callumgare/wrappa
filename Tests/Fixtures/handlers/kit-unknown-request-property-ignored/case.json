@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+    "docs/extensions/protocol/messages.md § \"Requests and responses\""
   ],
   "about": "A handler ignores properties it doesn't know: a request with one is answered as without it.",
   "do": "kit"

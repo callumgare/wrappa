@@ -8,7 +8,7 @@ import let WrappaTestSupport.testTemporaryDirectory
 
 /// What a mount type's place step may ask wrappa to set aside at launch: a path outside
 /// the app, in a folder its needs let it write, which names a file or folder.
-/// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+/// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 @Suite struct LaunchSetAsideTests {
   @Test(arguments: ["config/..", "config/.", "config/"])
   func aPathWhoseLastPartIsntANameIsRefused(_ asked: String) async throws {
@@ -32,7 +32,7 @@ import let WrappaTestSupport.testTemporaryDirectory
     #expect(await asides.putBack().isEmpty)
   }
 
-  /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - never that folder itself (a store's `contents/`)
+  /// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside" - never that folder itself (a store's `contents/`)
   @Test(arguments: ["", "/../contents"])
   func aFolderItsNeedsLetItWriteIsntItselfSetAside(_ suffix: String) async throws {
     let root =

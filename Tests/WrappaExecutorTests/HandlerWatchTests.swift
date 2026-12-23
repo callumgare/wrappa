@@ -20,7 +20,7 @@ import let WrappaTestSupport.testTemporaryDirectory
         unwatchLimit: .seconds(60), output: { _ in }, warn: { _ in }, failed: { _ in }))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Watching" - `unwatch` is sent to the
+  /// @see docs/extensions/protocol/actions.md § "Watching" - `unwatch` is sent to the
   /// process still handling the `watch`, and never once the `watch` has been answered
   @Test func anEarlyUnwatchIsntSentOnceTheWatchHasEnded() {
     let watch = watch()
@@ -30,7 +30,7 @@ import let WrappaTestSupport.testTemporaryDirectory
     #expect(!watch.unwatchesOnAssignment("w1"))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Watching" - always after its `watch`,
+  /// @see docs/extensions/protocol/actions.md § "Watching" - always after its `watch`,
   /// never before it's written, however soon the signal is disarmed
   @Test func anEarlyUnwatchIsSentOnceTheWatchIsWritten() {
     let watch = watch()

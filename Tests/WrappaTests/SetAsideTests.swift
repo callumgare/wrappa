@@ -8,7 +8,7 @@ import WrappaTestSupport
 
 /// What a mount type's place step may ask wrappa to set aside at build: a path in the
 /// tree that its writes name, which names a file or folder.
-/// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+/// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"
 @Suite struct BuildSetAsideTests {
   /// A tree holding `Resources/saves`, the path a type's writes name.
   private func tree() throws -> (root: URL, contents: URL, handling: PlannedHandling) {
@@ -45,7 +45,7 @@ import WrappaTestSupport
   /// Two mount types on one RUN: `swap`, placed second, sets `Resources/saves` aside; the
   /// build is cancelled while the command runs; `swap` is removed first, and what it set
   /// aside put back, before `observer`'s remove step, which says what it finds.
-  /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - wrappa puts it back once the mount's last remove step has run, whatever happened
+  /// @see docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside" - wrappa puts it back once the mount's last remove step has run, whatever happened
   @Test func aCancelledBuildPutsBackWhatWasSetAside() async throws {
     let folder = try temporaryFolder("set-aside-cancel")
     defer { FixtureTree.remove(folder) }

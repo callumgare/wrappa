@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - network-access is allowed when the rules for a request wrappa makes allow it; wrappa checks each need when the build is planned, and fails the plan for one they don't allow",
+    "docs/extensions/protocol/needs.md § \"What it needs\" - network-access is allowed when the rules for a request wrappa makes allow it; wrappa checks each need when the build is planned, and fails the plan for one they don't allow",
     "docs/extensions/executable-handlers.md § \"What it may reach\" - declaring each URL lets wrappa refuse one this build doesn't allow before anything runs"
   ],
   "about": "An execute step's network-access the build doesn't allow (not given with --allow-net-req, not pinned) fails the plan at the use's line, naming the URL.",

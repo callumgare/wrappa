@@ -3,7 +3,7 @@
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - <name> registers a name, as an INSTRUCTION does; wrappa's own types are registered before anything, and can't be replaced: registering store, bind or fetch, or a name the stage has already, is declared-twice; a file's own type is written bare",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a signature declaring type or rebuild-on-contents-change as a setting fails the REGISTER line (reserved-option)",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - where it can be used is its handler's to say, its signature's used-in: a mount of it anywhere else fails lint and the plan (wrong-context)",
-    "docs/extensions/extension-protocol.md § \"Mount types\" - used-in is where it can be used, build, launch or both",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - used-in is where it can be used, build, launch or both",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "Registering wrappa's own bind, or swap a second time, is declared-twice; a type whose signature declares rebuild-on-contents-change is reserved-option at its REGISTER; a launch-only type mounted in a stage, and a build-only module type mounted in a LAUNCH block, are each wrong-context, and neither is described.",

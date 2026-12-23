@@ -57,7 +57,7 @@ import WrappaTestSupport
   /// @see docs/extensions/executable-handlers.md § "Registering one" - the file that
   /// runs is hashed again each time a process of it starts: one that isn't the file it
   /// was read as doesn't run
-  /// @see docs/extensions/extension-protocol.md § "Processes" - `hello` must be answered
+  /// @see docs/extensions/protocol/messages.md § "Processes" - `hello` must be answered
   /// within a minute, as each asking action
   @Test func aHandlerHasAMinuteToAnswerHello() {
     #expect(HandlerProcess.helloTimeLimit == .seconds(60))
@@ -124,7 +124,7 @@ import WrappaTestSupport
     #expect(Self.marks(in: folder) == "closed\n")
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process by
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa ends a process by
   /// closing its end of descriptor 3, then `SIGTERM`, then `SIGKILL`
   @Test func endingOneThatExitsAtTheEndNeedsNoSignal() async throws {
     let (folder, script) = try Self.handler(
@@ -141,7 +141,7 @@ import WrappaTestSupport
     #expect(!Self.marks(in: folder).contains("TERM"))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process by
+  /// @see docs/extensions/protocol/messages.md § "Processes" - wrappa ends a process by
   /// closing its end of descriptor 3, then `SIGTERM`, then `SIGKILL`
   @Test func endingOneThatIgnoresTheEndTerminatesThenKillsIt() async throws {
     let (folder, script) = try Self.handler(
@@ -160,7 +160,7 @@ import WrappaTestSupport
     #expect(Self.marks(in: folder).hasPrefix("closed\nTERM\n"))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - a handler's
+  /// @see docs/extensions/protocol/needs.md § "The handler's requests" - a handler's
   /// `call` while wrappa waits for its `execute`
   @Test func answersAHandlersCallWhileItsExecuteWaits() async throws {
     let (folder, script) = try Self.handler(
@@ -188,7 +188,7 @@ import WrappaTestSupport
     _ = await process.end(grace: .seconds(5))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Watching" - `unwatch` is sent to the
+  /// @see docs/extensions/protocol/actions.md § "Watching" - `unwatch` is sent to the
   /// process still handling the `watch`, so a watch's id, which its `unwatch` names, is
   /// only given once the `watch` is written: an `unwatch` never goes ahead of it
   @Test func aRequestsIDIsGivenOnlyOnceItsWritten() async throws {
@@ -238,7 +238,7 @@ import WrappaTestSupport
     _ = await process.end(grace: .seconds(5))
   }
 
-  /// @see docs/extensions/extension-protocol.md § "Processes" - a process waits for its
+  /// @see docs/extensions/protocol/messages.md § "Processes" - a process waits for its
   /// next request once it's answered one
   @Test func thePoolAsksOneProcessWhileItLives() async throws {
     let (folder, script) = try Self.handler(

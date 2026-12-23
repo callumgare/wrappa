@@ -6,7 +6,7 @@ import WrappaSyntax
 extension PlannedStatement {
   /// An execute step's needs as its key holds them: each download's `headers` left out,
   /// as they say how it's fetched, not what, as an `ADD`'s mirrors do
-  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  /// (docs/extensions/protocol/needs.md § "A download's headers").
   static func keyNeeds(_ needs: JSONValue) -> JSONValue {
     guard case .object(var fields) = needs, case .array(let downloads)? = fields["downloads"]
     else { return needs }
@@ -76,7 +76,7 @@ extension PlannedHandling {
   }
 
   /// Needs answered as a step's built, checked as planning checks them
-  /// (docs/extensions/extension-protocol.md § "What it needs"): each object with only its
+  /// (docs/extensions/protocol/needs.md § "What it needs"): each object with only its
   /// fields; an `fs-access` path of the Mac's written in full from the use's folder and
   /// allowed or pinned; a `network-access` URL allowed as a request wrappa makes, a
   /// checksum on it allowing nothing. Nothing unchecked reaches the step's sandbox, its network least of all.

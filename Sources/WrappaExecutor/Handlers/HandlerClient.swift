@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// What answers a handler's own requests while wrappa waits for one of its responses
-/// (docs/extensions/extension-protocol.md § "The handler's requests"). `answer` hands
+/// (docs/extensions/protocol/needs.md § "The handler's requests"). `answer` hands
 /// each to the method for its action; one that isn't given is refused.
 package protocol HandlerResponder: Sendable {
   /// The properties of the response to a request of the handler's: throwing answers it
@@ -79,7 +79,7 @@ package struct HandlerClient: Sendable {
 }
 
 /// The processes of executable handlers, kept between requests: each is asked again
-/// while it lives (docs/extensions/extension-protocol.md § "Processes"). A request is
+/// while it lives (docs/extensions/protocol/messages.md § "Processes"). A request is
 /// sent to a process of its implementation and sandbox that isn't answering another,
 /// or to a new one, so a request made while another waits (as a `call` can) never waits
 /// for it. One that's gone by the time it's sent to (it exited between requests) is

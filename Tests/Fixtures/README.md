@@ -402,7 +402,7 @@ left its session.
 ## `handlers/`
 
 Executable handlers and the protocol
-([extension-protocol.md](../../docs/extensions/extension-protocol.md)), as
+([extensions/protocol/messages.md](../../docs/extensions/protocol/messages.md)), as
 recorded exchanges: what wrappa sends, what a scripted handler answers, and
 what wrappa concludes. [`handlers/README.md`](handlers/README.md) maps the
 cases. **M5a teaches the runner this format**; until then its cases are
@@ -607,7 +607,7 @@ error; one no rule matches is answered with an `error`, after `rules:
 <program> no rule for <request>`. `hello` is answered with
 `wrappa-extension/1`. As each request is answered on its own, a case holds
 however wrappa shares processes between requests
-([extension-protocol.md § "Processes"](../../docs/extensions/extension-protocol.md#processes)),
+([extensions/protocol/messages.md § "Processes"](../../docs/extensions/protocol/messages.md#processes)),
 and a `when` is how a case checks what wrappa sent: a request that doesn't
 match fails the plan with the `error`. `context.folder` is matched with
 `$matches` on the copy's name (`"/<case>/?$"`), as the copy's path isn't

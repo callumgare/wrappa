@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// A mount type's signature: its settings, each a schema, where it may be used, and
-/// whether it replaces its target (docs/extensions/extension-protocol.md § "Mount types").
+/// whether it replaces its target (docs/extensions/protocol/actions.md § "Mount types").
 struct MountTypeSignature: Sendable {
   /// Each setting's schema, by name.
   var settings: [String: Schema]
@@ -41,7 +41,7 @@ struct MountTypeSignature: Sendable {
   }
 
   /// `used-in`: build, launch or both; anything else is the handler's mistake
-  /// (docs/extensions/extension-protocol.md § "Signatures").
+  /// (docs/extensions/protocol/actions.md § "Signatures").
   static func places(_ written: JSONValue?) throws(SignatureUnreadable) -> Set<Use> {
     let written = written ?? ["build"]
     let places = (written.arrayValue ?? []).compactMap {
@@ -56,7 +56,7 @@ struct MountTypeSignature: Sendable {
 }
 
 /// A watchable's signature: its watcher's arguments, its data's fields, and what its
-/// watching needs (docs/extensions/extension-protocol.md § "Watching").
+/// watching needs (docs/extensions/protocol/actions.md § "Watching").
 struct WatchableSignature: Sendable {
   /// Each argument's schema, in order, those from `minimum` on optional; `rest`, the
   /// schema of any after them.
@@ -110,7 +110,7 @@ enum HandlerRegistration: Sendable {
   case mountType(HandlerImplementation, MountTypeSignature)
   case watchable(HandlerImplementation, WatchableSignature)
   /// A tool's: its options and arguments as a code instruction's are, and `returns`
-  /// (docs/extensions/extension-protocol.md § "Tools").
+  /// (docs/extensions/protocol/actions.md § "Tools").
   case tool(HandlerImplementation, CodeSignature)
   /// No signature: the program is missing, or gave none, or one wrappa can't read. A
   /// plan reaching a use of it fails there, with why.
@@ -152,7 +152,7 @@ extension Program {
   }
 
   /// Asks each mount type's and watchable's program for its signature, once for each
-  /// `REGISTER` (docs/extensions/extension-protocol.md § "The actions" - a mount type's
+  /// `REGISTER` (docs/extensions/protocol/actions.md § "The actions" - a mount type's
   /// and a watchable's signature are asked once, as an instruction's is).
   func readHandlerSignatures(_ request: PlanningRequest) async -> CodeSignatures {
     var code = self.code

@@ -18,7 +18,7 @@ extension Planning {
     var values = CodeUseValues()
     let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
     for option in node.options where option.declared {
-      // docs/extensions/extension-protocol.md § "The actions" - the options wrappa handles
+      // docs/extensions/protocol/actions.md § "The actions" - the options wrappa handles
       // aren't among them: a use run as a process is given `process` instead.
       if wrappas.contains(option.name) {
         if option.name == "monitor-process" { values.process = true }

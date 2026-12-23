@@ -16,7 +16,7 @@ struct LintRunner {
 // `wrappa lint` asks each executable command runner about the commands it may take, in the
 // `lint` phase, in stages it can't plan and branches a plan wouldn't take, as it asks a code
 // instruction's uses (docs/extensions/executable-handlers.md § "When it's linted",
-// docs/extensions/extension-protocol.md § "The `lint` phase"). What lint can't know is
+// docs/extensions/protocol/actions.md § "The `lint` phase"). What lint can't know is
 // marked unknown in the command and its options; a runner registered in the file above the
 // command, or at the top level of a module imported above it, is asked, newest first.
 extension Planning {

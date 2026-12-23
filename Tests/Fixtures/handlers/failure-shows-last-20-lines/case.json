@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/extensions/protocol/messages.md § \"Messages\"",
     "docs/swift-api.md § \"Configuring\""
   ],
   "about": "Everything a handler writes while it's asked is logged in the handlers category, and a request it fails is reported with the last 20 lines it wrote.",

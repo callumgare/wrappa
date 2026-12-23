@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Statements\" - a RUN's or START's command is run exactly as given, or the step is refused: one starting with what reads as an option, ending with what reads as a name or a \\, or starting or ending with a blank"
+    "docs/extensions/protocol/actions.md § \"Statements\" - a RUN's or START's command is run exactly as given, or the step is refused: one starting with what reads as an option, ending with what reads as a name or a \\, or starting or ending with a blank"
   ],
   "about": "Steps whose commands a .wap file line wouldn't hand on as given are refused at the use: a command starting with what reads as RUN's own option, one ending in what reads as START's AS <name>, one ending in a \\ (a continued line), and one ending in a blank (dropped). A command with $, quotes and doubled spaces is written exactly, so its use plans.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

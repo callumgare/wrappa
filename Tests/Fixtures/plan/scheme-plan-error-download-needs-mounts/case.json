@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - a mounts need fails the plan (refused): a download is given no tree to mount into, only temp"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - a mounts need fails the plan (refused): a download is given no tree to mount into, only temp"
   ],
   "about": "The ftp scheme's download asks for a bind mount, which a download, given only its temporary folder, has no tree to place: the plan fails at the ADD (refused).",
   "mac": {

@@ -7,7 +7,7 @@ import WrappaTestSupport
 /// with no package name, so nothing the kit marks `package` or internal is seen, as a
 /// third party's package depending on wrappa's by URL sees it.
 /// @see docs/swift-api.md § "Where it lives" - WrappaExtensionKit is what an executable handler written in Swift links, and only it
-/// @see docs/extensions/executable-handlers.md § "WrappaExtensionKit"
+/// @see docs/extensions/swift-handlers.md § "Writing a handler in Swift"
 @Suite struct KitPublicAPITests {
   /// One handler of each extension point, and a program serving them all.
   static let source = #"""

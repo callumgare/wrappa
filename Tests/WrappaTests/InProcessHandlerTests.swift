@@ -146,7 +146,7 @@ import WrappaTestSupport
     #expect(!test.handlerLines.contains { $0.contains("replay: mismatch") })
   }
 
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func aProgramThatListsNoTypesIsNeverAnsweredFor() async throws {
     // The same revision, but nothing listed: the program is asked MARK's signature,
     // which this transcript doesn't expect.
@@ -202,7 +202,7 @@ import WrappaTestSupport
 
   /// A command runner registers no name, so only the program's `hello` can say whether
   /// it's the type a caller gave.
-  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  /// @see docs/extensions/protocol/messages.md § "The handshake" - `serves`
   @Test func aTypeTheProgramDoesntServeIsPassedOverThoughItsRevisionMatches() async throws {
     let test = try Case(
       inProcess: [ImpostorRunner.self],

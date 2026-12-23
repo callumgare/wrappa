@@ -162,7 +162,7 @@ launcher.
 ## Programs a handler names
 
 A command runner's work names processes in `started` and `belongs-to`
-([extensions/extension-protocol.md § "`started`: the process's program"](../extensions/extension-protocol.md#started-the-processs-program)).
+([extensions/protocol/needs.md § "`started`: the process's program"](../extensions/protocol/needs.md#started-the-processs-program)).
 wrappa, unsandboxed, signals them later, so it checks each one and keeps track of it.
 
 - **A named pid must be the step's.** In a build, that's a process in the work's
@@ -217,7 +217,7 @@ wrappa, unsandboxed, signals them later, so it checks each one and keeps track o
   cut short) before `SIGKILL`.
 - **The handler's own session is spared what it handed over**: ending a
   handler's process signals its group and session
-  ([extensions/extension-protocol.md § "Processes"](../extensions/extension-protocol.md#processes)),
+  ([extensions/protocol/messages.md § "Processes"](../extensions/protocol/messages.md#processes)),
   and a program its work started without leaving them would end with it.
   Once anything is handed over, its session's members are signalled one by
   one, those handed over left.

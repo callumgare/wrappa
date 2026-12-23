@@ -94,7 +94,7 @@ package protocol CorePlanContext: StepContext {
   /// reads as `CoreModuleStepContext.carried`, or a runner as its context's `carried`.
   func carry(_ key: String, _ value: JSONValue)
   /// A warning, shown at the use's line in the plan's `warnings` (`handler-warning`),
-  /// failing nothing (docs/extensions/extension-protocol.md § "The actions" - warnings).
+  /// failing nothing (docs/extensions/protocol/actions.md § "The actions" - warnings).
   func warn(_ message: String)
   /// A warning with a check id of its own (docs/cli.md § "Check ids"), shown at the
   /// use's line, failing nothing: answered as `{"check", "message"}`, which wrappa reads

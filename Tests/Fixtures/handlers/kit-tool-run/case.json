@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Tools\" - run is sent once, with what the person or caller gave; params are the module's params, an object with each by its name",
-    "docs/extensions/extension-protocol.md § \"The actions\" - a tool's run, in the tool phase, given options, arguments, params and temp, answers value, or error",
-    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - tools conform to WrappaTool: the work it does when run"
+    "docs/extensions/protocol/actions.md § \"Tools\" - run is sent once, with what the person or caller gave; params are the module's params, an object with each by its name",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a tool's run, in the tool phase, given options, arguments, params and temp, answers value, or error",
+    "docs/extensions/swift-handlers.md § \"Writing a handler in Swift\" - tools conform to WrappaTool: the work it does when run"
   ],
   "about": "A WrappaTool run with its options, arguments, the module's params and a temp folder answers the value its run returns; a fresh value for each request, so the second run, without --shout, isn't shouted.",
   "do": "kit"

@@ -17,7 +17,7 @@ package enum HandlerExit: Sendable, Hashable, CustomStringConvertible {
 
 /// The sandbox a handler's process runs in. Asking it, the planning sandbox: what its
 /// implementation gives it to read, its own temporary folder to write, no network
-/// (docs/extensions/extension-protocol.md § "The planning sandbox").
+/// (docs/extensions/protocol/needs.md § "The planning sandbox").
 package enum HandlerSandbox: Sendable, Hashable {
   case planning
   /// An execute step's, made from its needs: its process's own temporary folder is
@@ -28,7 +28,7 @@ package enum HandlerSandbox: Sendable, Hashable {
 
 /// The request a handler couldn't be sent, as it had exited or closed its end: it's
 /// sent to another process, as one that exits between requests fails nothing
-/// (docs/extensions/extension-protocol.md § "Processes").
+/// (docs/extensions/protocol/messages.md § "Processes").
 package struct HandlerNotRunning: Error, Sendable {}
 
 /// A handler's response, and the last lines it had written when it came, for a failure
@@ -39,7 +39,7 @@ package struct HandlerAnswer: Sendable {
   /// The actions of the handler's own requests whose responses weren't yet written when
   /// this answer was read, in the order they came: decided then, under the lock, so it
   /// doesn't depend on how soon they're answered after
-  /// (docs/extensions/extension-protocol.md § "The handler's requests").
+  /// (docs/extensions/protocol/needs.md § "The handler's requests").
   package var unansweredWhenRead: [String] = []
 
   package init(response: JSONValue, lastLines: [String], unansweredWhenRead: [String] = []) {

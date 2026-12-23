@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // An execute step's `downloads` need, checked when the use is planned
-// (docs/extensions/extension-protocol.md § "What it needs").
+// (docs/extensions/protocol/needs.md § "What it needs").
 extension Planning {
   /// `downloads`: a path wrappa downloads, allowed as an `ADD` of it is: another stage's
   /// path (`stage://`) has its stage planned, and built before the step.
@@ -62,7 +62,7 @@ extension Planning {
       return item
     }
     if flow.inLaunch {
-      // docs/extensions/extension-protocol.md § "What it needs" - as an ADD of its path,
+      // docs/extensions/protocol/needs.md § "What it needs" - as an ADD of its path,
       // which is build-only: a file of the Mac's is the building Mac's.
       malformedNeed(
         useName,
@@ -76,7 +76,7 @@ extension Planning {
     return item.setting("path", .string(full))
   }
 
-  /// docs/extensions/extension-protocol.md § "A download's headers" - an object of header
+  /// docs/extensions/protocol/needs.md § "A download's headers" - an object of header
   /// name (an HTTP token) to text with no line break, and only on an `http` or `https` URL
   /// wrappa downloads itself, as nothing else would send them; false, reported, when not.
   private mutating func headersAllowed(

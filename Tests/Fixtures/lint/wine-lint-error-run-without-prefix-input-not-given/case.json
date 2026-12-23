@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - a build's RUN or START given an option read from an input lint isn't given is asked in the lint phase instead"
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - a build's RUN or START given an option read from an input lint isn't given is asked in the lint phase instead"
   ],
   "about": "Without an input the target reads, lint still asks a Wine RUN whose options read none in the plan phase, so prefix-not-created is reported.",
   "mac": {

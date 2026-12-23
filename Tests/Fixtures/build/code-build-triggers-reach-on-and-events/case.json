@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, at any point while it runs, naming one of the signals its use's describe declared; the signal is triggered with it",
+    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, at any point while it runs, naming one of the signals its use's describe declared; the signal is triggered with it",
     "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - it's armed while the step runs, and an ON reached before the step hears it; its triggers come as the builder's events, as any trigger does, and an ON may listen to them",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows a process is a moment, reported as it happens, as is what an ON triggers on hearing one",
     "docs/swift-api.md § \"The builder's events\" - trigger: signal, data, replayed"

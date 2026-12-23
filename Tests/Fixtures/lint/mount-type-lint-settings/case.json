@@ -3,8 +3,8 @@
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - its settings are its own, given by its handler's signature, so lint checks a mount's settings before anything runs: a setting the signature doesn't have is unknown-option, one of another kind wrong-kind, a required one left out missing-option; written as a word, a setting given more than once is a list, and one given bare is true",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - rebuild-on-contents-change applies to each setting whose value is a store:// path; on a mount with none it's rebuild-without-store",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a module's type is written through the module's namespace; a type= naming no type registered where the mount is written is wrong-kind",
-    "docs/extensions/extension-protocol.md § \"Mount types\" - wrappa checks each mount against the signature first; a mount that fails that check isn't sent describe; a setting whose schema is an array is a list however many times it's given",
-    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - lint sends a mount type's describe in the lint phase",
+    "docs/extensions/protocol/actions.md § \"Mount types\" - wrappa checks each mount against the signature first; a mount that fails that check isn't sent describe; a setting whose schema is an array is a list however many times it's given",
+    "docs/extensions/protocol/actions.md § \"The `lint` phase\" - lint sends a mount type's describe in the lint phase",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "Mounts of a module's drive type checked against its signature: an unknown setting, a boolean given text, the required letter left out, letter given twice (a list, where text is taken), rebuild-on-contents-change with no store, and the type written bare from the importer each fail lint at their line, unsent; the MOUNT that passes is described in the lint phase, its bare cdrom true and its two sources a list of absolute paths.",

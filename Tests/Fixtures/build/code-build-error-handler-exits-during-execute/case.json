@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Processes\" - one that exits with a request unanswered fails its step"
+    "docs/extensions/protocol/messages.md § \"Processes\" - one that exits with a request unanswered fails its step"
   ],
   "about": "A handler that exits while its execute is unanswered fails the step, naming the use's line.",
   "mac": {

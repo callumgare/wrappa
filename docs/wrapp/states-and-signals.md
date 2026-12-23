@@ -383,7 +383,7 @@ STEAM::INSTALL --app=12345
 
 - **Its `describe` answer, when it's planned, lists the signals it may
   trigger**, each with its data's schema, as a `FIELD` gives one
-  ([extensions/extension-protocol.md § "The actions"](../extensions/extension-protocol.md#the-actions)).
+  ([extensions/protocol/actions.md § "The actions"](../extensions/protocol/actions.md#the-actions)).
   So they're in the build's plan, a caller can follow them, and each
   `${signal.<name>.<field>}` read is checked when planning, as any signal's
   is.

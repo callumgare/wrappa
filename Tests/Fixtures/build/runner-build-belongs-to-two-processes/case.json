@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - they're stopped with that process: from then on they, and everything they start, belong to that process"
+    "docs/extensions/protocol/needs.md § \"`belongs-to`: a started process's programs\" - they're stopped with that process: from then on they, and everything they start, belong to that process"
   ],
   "about": "A RUN the wine runner handles starts two programs and hands one to each of two started processes (process 0 and process 1). STOP of the first ends only its own (a-term.txt written, b-term.txt not); STOP of the second ends the other.",
   "mac": {

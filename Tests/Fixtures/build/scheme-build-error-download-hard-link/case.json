@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Resolving\" - its download answers the file it wrote in temp, which must be its own there, or the download fails: not a file with another name (a hard link)"
+    "docs/extensions/protocol/actions.md § \"Resolving\" - its download answers the file it wrote in temp, which must be its own there, or the download fails: not a file with another name (a hard link)"
   ],
   "about": "The ftp scheme's download writes patch.txt in its temporary folder as a second name for a file it was able to write elsewhere (a hard link): the download fails at the ADD, as what it answered isn't a file of its own.",
   "mac": {
