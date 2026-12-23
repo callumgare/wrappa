@@ -26,6 +26,32 @@ import WrappaTestSupport
     #expect(found.map(\.heading) == ["One", "Two"])
   }
 
+  @Test func readsAHeadingAfterAnotherAsTheSameDocs() {
+    let (found, malformed) = Citations.find(
+      inLine: #"see docs/a.md § "One", § "Two" and § "Three"; then § "Four""#, location: "x:1")
+    #expect(malformed.isEmpty)
+    #expect(found.map(\.doc) == ["docs/a.md", "docs/a.md", "docs/a.md"])
+    #expect(found.map(\.heading) == ["One", "Two", "Three"])
+  }
+
+  @Test func readsACitationWrappedOverTwoCommentLines() {
+    let (found, malformed) = Citations.find(
+      inText: """
+        /// as docs/a.md
+        /// § "One",
+        /// § "Two" says
+        /// § "Three"
+        """, file: "x")
+    #expect(malformed.isEmpty)
+    #expect(found.map(\.description) == [#"x:2: docs/a.md § "One""#, #"x:3: docs/a.md § "Two""#])
+  }
+
+  @Test func reportsAHeadingOnTheLineAfterItsMark() {
+    let (_, malformed) = Citations.find(
+      inText: "// docs/a.md §\n// \"One\"", file: "x")
+    #expect(malformed.map(\.location) == ["x:1"])
+  }
+
   @Test func reportsADocNamedWithoutItsPath() {
     let (found, malformed) = Citations.find(
       inLine: #"implementation-notes.md § "The package's layers""#, location: "x:1")

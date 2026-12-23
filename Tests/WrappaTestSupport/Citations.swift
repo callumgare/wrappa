@@ -36,27 +36,40 @@ public enum Citations {
   public static func find(inLine line: String, location: String) -> (
     [Citation], [Malformed]
   ) {
+    var carried: String?
+    return find(inLine: line, location: location, carried: &carried)
+  }
+
+  /// The citations in one line of text. A heading straight after another citation, or a
+  /// line that ended with a doc's path, is that doc's (`docs/a.md § "One", § "Two"`):
+  /// `carried` is the doc the line before ended with, and is set to the one this line does.
+  private static func find(inLine line: String, location: String, carried: inout String?) -> (
+    [Citation], [Malformed]
+  ) {
     var citations: [Citation] = []
     var malformed: [Malformed] = []
     var rest = Substring(line)
+    // What a line is commented out with isn't between a doc and its heading.
+    if carried != nil {
+      rest = rest.drop { $0 == " " || $0 == "\t" }.drop { "/#*".contains($0) }
+    }
     while let marker = rest.range(of: "§ \"") {
       let before = rest[..<marker.lowerBound]
       let afterQuote = rest[marker.upperBound...]
       guard let close = afterQuote.firstIndex(of: "\"") else {
         malformed.append(
           Malformed(location: location, text: "unclosed citation: " + rest[marker.lowerBound...]))
-        break
+        carried = nil
+        return (citations, malformed)
       }
       let heading = String(afterQuote[..<close])
-      // The doc is the path just before the marker: the last whitespace-free word.
-      let docWord =
-        before.trimmingCharacters(in: .whitespaces)
-        .split(whereSeparator: { $0 == " " || $0 == "`" || $0 == "(" || $0 == "[" }).last
-        .map(String.init) ?? ""
+      let docWord = carried.flatMap { isBetweenHeadings(before) ? $0 : nil } ?? lastWord(of: before)
+      carried = nil
       // A placeholder such as `docs/<file>.md` describes the form; it cites nothing.
       if docWord.hasSuffix(".md") && !docWord.contains("<") {
-        if docWord.hasPrefix("docs/") || docWord == "AGENTS.md" || isDocCArticle(docWord) {
+        if isDoc(docWord) {
           citations.append(Citation(doc: docWord, heading: heading, location: location))
+          carried = docWord
         } else {
           // A doc named without its path from the repository's root (`cli.md § "…"`)
           // can't be found, so it's reported rather than skipped.
@@ -66,7 +79,33 @@ public enum Citations {
       }
       rest = afterQuote[afterQuote.index(after: close)...]
     }
+    if carried == nil || !isBetweenHeadings(rest) {
+      let word = lastWord(of: rest)
+      if word == "§", isDoc(lastWord(of: rest.prefix(upTo: rest.lastIndex(of: "§")!))) {
+        malformed.append(
+          Malformed(location: location, text: "a citation's heading is on its § line: \(rest)"))
+      }
+      carried = isDoc(word) ? word : nil
+    }
     return (citations, malformed)
+  }
+
+  /// The last whitespace-free word: the path just before a `§`.
+  private static func lastWord(of text: Substring) -> String {
+    text.trimmingCharacters(in: .whitespaces)
+      .split(whereSeparator: { $0 == " " || $0 == "`" || $0 == "(" || $0 == "[" }).last
+      .map(String.init) ?? ""
+  }
+
+  /// Whether a word is a doc a citation may name.
+  private static func isDoc(_ word: String) -> Bool {
+    word.hasSuffix(".md") && !word.contains("<")
+      && (word.hasPrefix("docs/") || word == "AGENTS.md" || isDocCArticle(word))
+  }
+
+  /// Whether text only joins two headings of one doc: spaces, a comma, "and".
+  private static func isBetweenHeadings(_ text: Substring) -> Bool {
+    ["", ",", "and", ", and"].contains(text.trimmingCharacters(in: .whitespaces))
   }
 
   /// Whether a path is an article in a target's DocC catalog
@@ -80,9 +119,11 @@ public enum Citations {
   public static func find(inText text: String, file: String) -> ([Citation], [Malformed]) {
     var citations: [Citation] = []
     var malformed: [Malformed] = []
+    var carried: String?
     for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
     {
-      let (found, bad) = find(inLine: String(line), location: "\(file):\(index + 1)")
+      let (found, bad) = find(
+        inLine: String(line), location: "\(file):\(index + 1)", carried: &carried)
       citations += found
       malformed += bad
     }

@@ -88,7 +88,8 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
 | [`module-name-needed`](../../check-ids.md#module-name-needed) | No `AS`, and the file's name makes no module name (`app.wap`). |
 | [`module-cycle`](../../check-ids.md#module-cycle) | A module that imports itself, directly or through others. |
 | [`module-values-differ`](../../check-ids.md#module-values-differ) | Two `USE`s of one module giving it different values. |
-| [`unknown-option`](../../check-ids.md#unknown-option), [`missing-option`](../../check-ids.md#missing-option) | A param the module doesn't declare, or one with no default left out. |
+| [`unknown-option`](../../check-ids.md#unknown-option) | A param the module doesn't declare. |
+| [`missing-option`](../../check-ids.md#missing-option) | A param with no default left out. |
 | [`input-in-module`](../../check-ids.md#input-in-module) | The module declares an `INPUT`. |
 | [`not-a-wap-file`](../../check-ids.md#not-a-wap-file) | A warning: the file's name doesn't end in `.wap`. |
 | [`module-under-two-names`](../../check-ids.md#module-under-two-names) | A warning: one module imported under two names. |

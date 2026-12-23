@@ -116,8 +116,9 @@ that explains why it does what it does. A citation is one line,
 `- <the claim>`; `CitationTests` fails one that doesn't resolve. Cite only a stated
 requirement: a test of something the docs don't claim needs no citation. Code may cite a
 contributor page (`docs/internals/`, `docs/testing.md`) for why it works as it does, never
-`docs/ideas.md`, and cites the spec instead wherever it covers the same thing. A block of tests on one requirement cites
-it once.
+`docs/ideas.md`, and cites the spec instead wherever it covers the same thing. A second heading of
+the same page may follow the first (`§ "A", § "B"`). A block of tests on one requirement
+cites it once.
 
 ```swift
 /// docs/wrapp/stores.md § "How a lock is held" - a waiting build names the holder.

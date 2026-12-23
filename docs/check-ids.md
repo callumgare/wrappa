@@ -8,8 +8,9 @@ mistakes can't be shown by linting one `.wap` file alone: those only `plan`,
 a second file or an executable handler. Their sections say when the problem
 is reported instead.
 
-The ids are grouped by area. An id's "Raised by" line links the instruction
-pages and sections whose Errors table lists it.
+The ids are grouped by area. An id's "Raised by" line links the pages whose
+Errors table lists it. One with no such line belongs to no one instruction: any
+statement, value or handler can raise it.
 
 | Area | Check ids |
 | --- | --- |
@@ -565,7 +566,7 @@ Expressions, kinds, and values read into text or a raw command.
 
 A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
-Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`WHILE`](wrapp/instructions/while.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
 
 <!-- expect: wrong-kind -->
 ```wrapp
@@ -1830,6 +1831,8 @@ Reported when a `REGISTER` names a handler that's there, and allowed to be read,
 ### `handler-warning`
 
 A warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/protocol/actions.md § "The `lint` phase"](extensions/protocol/actions.md#the-lint-phase); in `plan`).
+
+Raised by: [Wine: running programs](modules/wine/running-programs.md).
 
 <!-- expect: handler-warning -->
 ```wrapp
@@ -3211,6 +3214,8 @@ The core modules' own checks.
 
 A Wine step (a `RUN` or `START` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
 
+Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md), [Wine: the registry](modules/wine/registry.md) and [Wine: running programs](modules/wine/running-programs.md).
+
 <!-- expect: wine-not-installed -->
 ```wrapp
 USE wine
@@ -3240,6 +3245,8 @@ END
 
 A step that needs a Wine feature the version `WINE::INSTALL` laid in lacks, naming it: an `EDIT --registry` of a Mac driver's `ColorDepth` without `color-depth`, among others ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
 
+Raised by: [Wine: the registry](modules/wine/registry.md) and [Wine: running programs](modules/wine/running-programs.md).
+
 Reported by `wrappa lint` (where it plans), `plan` and `build` when the version laid in lacks the feature. Every version in the module's table has `color-depth`, the one feature this version of wrappa checks for, so none of them is reported for this `EDIT`:
 
 ```wrapp
@@ -3252,6 +3259,8 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\putty.exe\Mac Driver\ColorDepth=
 ### `prefix-not-created`
 
 `WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, or `--create` of one that is. It's also a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed), or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Running programs"](modules/wine/running-programs.md#running-programs), [§ "Windows paths"](modules/wine/drives-and-links.md#windows-paths)).
+
+Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md), [Wine: the registry](modules/wine/registry.md) and [Wine: running programs](modules/wine/running-programs.md).
 
 <!-- expect: prefix-not-created -->
 ```wrapp
@@ -3286,6 +3295,8 @@ END
 
 `WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `START` ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Drives"](modules/wine/drives-and-links.md#drives), [§ "Registry layers"](modules/wine/registry.md#registry-layers)).
 
+Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md) and [Wine: the registry](modules/wine/registry.md).
+
 <!-- expect: wine-alive -->
 ```wrapp
 USE wine
@@ -3317,6 +3328,8 @@ END
 ### `registry-edit-owned-at-launch`
 
 A warning: a build's `EDIT --registry` or `--registry-remove` of the prefix changes a value or key a launch's `wine::registry` mount owns, so composing the mount's layer overrides the change at every launch. It's reported once at the mount, naming each such `EDIT` and its line ([modules/wine/registry.md § "Registry layers"](modules/wine/registry.md#registry-layers)).
+
+Raised by: [Wine: the registry](modules/wine/registry.md).
 
 <!-- expect: registry-edit-owned-at-launch -->
 ```wrapp

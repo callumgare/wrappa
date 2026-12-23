@@ -142,6 +142,11 @@ handler now and then killed before it answers `hello`:
   article, cited the same way (`Sources/<Target>/<Target>.docc/<Article>.md
   § "<heading>"`); its citations of `docs/` are checked too. A doc's link to
   such an article is, on the site, a link to its page under `/api/`.
+- **The docs' links and check ids**: `DocLinkTests` follows every link between
+  the docs, AGENTS.md's and the contributors' pages' included, and fails one
+  whose text names another page than it goes to. `CheckIdAgreementTests` fails
+  when a page's Errors table and `check-ids.md`'s "Raised by" lines don't name
+  each other.
 - **The docs' prose**: `Scripts/check-docs`, part of `Scripts/check`, fails
   on what a published page never holds ([writing-docs.md § "Kept out of
   published pages"](writing-docs.md#kept-out-of-published-pages)), and on

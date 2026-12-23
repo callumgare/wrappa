@@ -22,6 +22,51 @@ import WrappaTestSupport
     #expect(missing.isEmpty, "\(missing.joined(separator: "\n"))")
   }
 
+  /// check-ids.md's "Raised by" lines and the pages' Errors tables name each other, so a
+  /// reader finds the instruction from the id and the id from the instruction.
+  /// docs/writing-docs.md § "A Reference section's shape"
+  @Test func raisedByLinesAgreeWithTheErrorsTables() throws {
+    var listed: [String: Set<String>] = [:]
+    var tables = 0
+    for (relative, text) in try Self.docs() {
+      for (_, id) in Self.errorsTableIds(in: text, tables: &tables) {
+        listed[id, default: []].insert(String(relative.dropFirst("docs/".count)))
+      }
+    }
+    let raised = try Self.raisedBy()
+    #expect(!raised.isEmpty)
+    var wrong: [String] = []
+    for id in Set(listed.keys).union(raised.keys).sorted() {
+      let pages = listed[id] ?? []
+      let linked = raised[id] ?? []
+      for page in pages.subtracting(linked).sorted() {
+        wrong.append("`\(id)`: docs/\(page) lists it, and its \"Raised by\" line doesn't link it")
+      }
+      for page in linked.subtracting(pages).sorted() {
+        wrong.append("`\(id)`: \"Raised by\" links docs/\(page), whose Errors tables don't list it")
+      }
+    }
+    #expect(wrong.isEmpty, "\(wrong.joined(separator: "\n"))")
+  }
+
+  /// Each id's "Raised by" pages, without their anchors.
+  static func raisedBy() throws -> [String: Set<String>] {
+    let text = try String(
+      contentsOf: Repo.root.appending(path: "docs/check-ids.md"), encoding: .utf8)
+    var pages: [String: Set<String>] = [:]
+    var id = ""
+    for line in text.split(separator: "\n") {
+      if line.hasPrefix("### `") {
+        id = String(line.dropFirst(5).prefix { $0 != "`" })
+      } else if line.hasPrefix("Raised by: ") {
+        for part in line.components(separatedBy: "](").dropFirst() {
+          pages[id, default: []].insert(String(part.prefix { $0 != ")" && $0 != "#" }))
+        }
+      }
+    }
+    return pages
+  }
+
   /// The ids check-ids.md gives a section of their own: a heading that is one id in
   /// backticks, at any level.
   static func checkIdSections() throws -> Set<String> {
