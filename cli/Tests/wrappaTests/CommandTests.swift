@@ -30,13 +30,17 @@ private func wrappa(_ arguments: [String]) async throws -> Ran {
 /// The environment the built `wrappa` runs in: this process's, with `WRAPPA_TEST_ROOT`
 /// set, so everything it keeps of the account's and the Mac's (caches, stores, downloads,
 /// temporary files) is under `root`, never the real ones. Only a debug `wrappa` reads it,
-/// so the tests refuse to build in release, where they'd reach the real ones.
+/// so the tests refuse to build in release, where they'd reach the real ones. Its locale is
+/// UTF-8 whatever this process's is, as the build's table is drawn in ASCII without one.
 func testEnvironment(root: URL) -> [String: String] {
   #if !DEBUG
     #error("The CLI's tests run a debug wrappa: a release one ignores WRAPPA_TEST_ROOT")
   #endif
   var environment = ProcessInfo.processInfo.environment
   environment["WRAPPA_TEST_ROOT"] = root.path(percentEncoded: false)
+  environment["LC_ALL"] = nil
+  environment["LC_CTYPE"] = nil
+  environment["LANG"] = "en_US.UTF-8"
   return environment
 }
 
