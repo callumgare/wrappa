@@ -281,7 +281,7 @@ import Testing
   /// Linting and planning a `.wap` file whose handlers are all core modules' starts no
   /// program: under a profile that lets the CLI start no process, both succeed, while a
   /// program's handler can't be asked under it.
-  /// @see docs/swift-api.md § "Building" - inspect, lint, plan and format work for a `.wap` file whose handlers are all core modules'
+  /// @see docs/swift-api.md § "Requirements" - inspect, lint, plan and format work for a `.wap` file whose handlers are all core modules'
   @Test(arguments: ["lint", "plan"])
   func aCoreOnlyWapFileIsCheckedWithoutRunningAProgram(command: String) async throws {
     let folder = FileManager.default.temporaryDirectory
@@ -317,8 +317,23 @@ import Testing
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let program = try await runWrappa(
       ["lint", "Programs", "--allow-path", "."], in: folder, sandbox: profile)
-    let said = program.output + program.errorOutput
-    #expect(said.contains("Operation not permitted"), "\(said)")
+    #expect(program.status == 1)
+    #expect(program.errorOutput.contains("isn't sandboxed"), "\(program.errorOutput)")
+  }
+
+  /// docs/swift-api.md § "Requirements" - a build in a sandbox fails before its first step.
+  @Test func aBuildInASandboxFailsSayingSo() async throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-sandboxed-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { removeFolder(folder) }
+    try Data("APP --default-id=com.example.app\nLAUNCH /usr/bin/true\n".utf8)
+      .write(to: folder.appending(path: "app.wap"))
+    let ran = try await runWrappa(
+      ["build", "app.wap", "--out", "Out.app", "--reporter", "json"], in: folder,
+      sandbox: "(version 1) (allow default)")
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.contains("\"code\":\"caller-is-sandboxed\""), "\(ran.errorOutput)")
   }
 
   /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /

@@ -73,4 +73,8 @@ int64_t archive_entry_size(struct archive_entry *);
 // is gone, or isn't the person's).
 int wrappa_sandbox_check_path(pid_t pid, const char *operation, const char *path);
 
+// Whether this process is in a sandbox, the App Sandbox or sandbox-exec's: 1 or 0. Inside
+// one, sandbox-exec can't start another.
+int wrappa_is_sandboxed(void);
+
 #endif

@@ -183,6 +183,7 @@ public final class Wrappa: Sendable {
     events.send(.buildStarted, Self.startedFields(request))
     let plan: Plan
     do {
+      if CallerSandbox.isSandboxed { throw CallerSandbox.error("a build runs its steps") }
       plan = try await planWithoutKeys(request)
     } catch {
       // docs/formats/events.md § "An error" - a planning failure has no plan: build-finished

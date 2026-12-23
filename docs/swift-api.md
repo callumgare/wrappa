@@ -24,6 +24,22 @@ Every call that reads files, runs a [handler](glossary.md#handler) or waits
 is `async`, and none blocks the main actor. Reading a built app
 (`AppInfo(at:)`) is synchronous.
 
+## Requirements
+
+```swift
+.package(url: "https://github.com/callumgare/wrappa", from: "0.1.0")   // a caller's Package.swift
+```
+
+- **macOS 15 or later**, for the caller and for every app it builds, as each
+  carries wrappa's launcher. Neither needs Xcode or the Command Line Tools to run.
+- **A caller that isn't sandboxed**, to build. A step's sandbox is made with
+  `sandbox-exec`, which can't run inside another sandbox, so `build` throws
+  `.callerIsSandboxed`. `inspect`, `lint`, `plan` and `format` work in a
+  sandboxed caller for a `.wap` file whose handlers are all core modules'.
+  They throw it when they'd have to run a handler's program.
+
+> **Not yet supported:** building from an app that runs in the App Sandbox.
+
 ## Quick start
 
 This builds Stay Awake, from the [examples gallery](guide/examples.md), from
@@ -96,8 +112,7 @@ let wrappa = try Wrappa(configuration: .init(
   [download cache](building/what-builds-keep.md#the-download-cache) shared by every
   account, with the account's own as its fallback. **`.isolated(at:)`**
   keeps both in one folder of the caller's, shared with nothing, as a test
-  wants, and [staging](#staging) and its index too (`staging/`,
-  `staging-index/` in it).
+  wants, and [staging](#staging) too.
 - **A download provider** is asked for a pinned file by its checksum before
   the download cache and the network: `func file(for: Checksum) async throws -> URL?`.
   What it gives is checked against the checksum as any download is
@@ -125,12 +140,9 @@ let wrappa = try Wrappa(configuration: .init(
 - **`init` throws** only for a configuration that can't work, such as a
   cache folder that can't be written. It also removes [staging](#staging)
   left by a build that crashed.
-- **`Wrappa.version`** is wrappa's version: the release's at its tag, and
-  the last release's on its branch between releases (`0.0.0-dev` before the
-  first). Every plan records it. **`Wrappa.builderRevision`** is the
-  builder's revision, a hash of the package's sources that every layer key
-  holds ([building/what-builds-keep.md](building/what-builds-keep.md#layers)). `wrappa --version`
-  prints both ([cli.md § "The version"](cli.md#the-version)).
+- **`Wrappa.version` and `Wrappa.builderRevision`** are wrappa's version and its
+  builder's revision, which `wrappa --version` prints
+  ([cli.md § "The version"](cli.md#the-version)).
 
 ## Describing a build
 
@@ -250,10 +262,6 @@ let plan = try await wrappa.plan(request)
 The usual form is structured: it runs the build and returns when it ends,
 and cancelling the task that called it cancels the build.
 
-> **Not yet supported:** building from an app that runs in the App Sandbox.
-> A step's sandbox is made with `sandbox-exec`, which can't run inside
-> another sandbox.
-
 ```swift
 let app = try await wrappa.build(request) { event in
   switch event.kind {
@@ -295,11 +303,6 @@ let staged = try await build.result
   build stops its processes as `STOP` does, removes its session stores and
   its staging, releases its locks, and throws `CancellationError`;
   `build.startedFirstStep` says whether it got that far.
-- **A sandboxed caller can't build**, as the sandbox a `RUN` runs in can't
-  be made inside another ([isolation.md § "RUN's sandbox"](isolation.md#runs-sandbox)):
-  `build` throws `.callerIsSandboxed`. `inspect`, `lint`, `plan` and
-  `format` work for a `.wap` file whose handlers are all core modules' or
-  answered in-process, and throw it when they'd have to ask a program.
 
 ## Staging
 
@@ -313,9 +316,7 @@ build had a destination, its `url` the destination's.
 - **The staging folder is on the destination's volume** when there's a
   destination, beside it, hidden (`.<app name>.wrappa-staging-<build id>/`),
   so installing is a rename, not a copy of a game; otherwise it's in the
-  caches, `~/Library/Caches/wrappa/staging/<build id>/`. The app is built
-  where the layers are (its trees in `~/Library/Caches/wrappa/builds/<build id>/`,
-  removed when the build ends), then moved into staging: a rename on the
+  caches. The app is built where the layers are, then moved into staging: a rename on the
   same volume, or a copy when staging is on another, which the plan's space
   estimate counts for that volume ([building/planning.md § "The space it needs"](building/planning.md#the-space-it-needs)).
   Installing or discarding the app removes its staging folder, so nothing
@@ -323,33 +324,22 @@ build had a destination, its `url` the destination's.
 - **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
   and `discard()` removes it. One dropped without either is removed once
   it's freed, in the background, never on the thread that dropped it; one
-  whose process ended first is removed by the next `Wrappa.init`, below. Installing or discarding one that's already been
+  whose process ended first is removed by the next `Wrappa.init`, below.
+  Installing or discarding one that's already been
   installed or discarded is an `invalid-request`.
 - **One a crash left is removed** by the next `Wrappa.init`, or the next
-  `wrappa build`: each staging folder holds a [lock](glossary.md#lock) while
-  its build or `StagedApp` lives, so one whose lock is free is abandoned.
-  A staging folder beside a destination is found through an index: each
-  build writes the folder's path to
-  `~/Library/Caches/wrappa/staging-index/<build id>`, removed with the
-  folder. That file is the lock: it's written before either folder is
-  made, and held with `flock` for as long as the build or its `StagedApp`
-  lives, so the kernel lets go of it however the process ends. Its build's
-  `builds/` and `staging/` folders, and the folder it names, go with it; a
-  folder in `builds/` or `staging/` with no index entry is abandoned too,
-  when it's named as wrappa names a build's (its id, a lowercase UUID) and
-  is at least a minute old. An entry that's empty or only a few seconds
-  old is left alone, as it may be a build's that hasn't locked it yet.
-  Before an abandoned build's folders go, what it left running is stopped
-  and the disk images it attached are detached
-  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)),
-  in the background too.
-- **`init` removes nothing itself**: the abandoned folders in the caches
-  are renamed aside (into `removing/`) and removed in the background. One
-  beside a destination is removed in the background with its entry's lock
-  held, the entry removed after it, so one a process that ends first
-  didn't finish is found again by the next `Wrappa.init`. A process about
-  to exit awaits `wrappa.layers.waitForPruning()`, which waits for these
-  removals too.
+  `wrappa build`, whether it's beside a destination or in the caches. What the
+  build left running is stopped first, and the disk images it attached are
+  detached
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
+  Staging of a build or a `StagedApp` that's still alive, in any process, is
+  left alone.
+- **It's removed in the background**, so `init` doesn't wait for it. A process
+  about to exit awaits `wrappa.layers.waitForPruning()`, which waits for these
+  removals too. One that doesn't leaves the rest for the next `Wrappa.init`.
+
+How abandoned staging is found is in
+[internals/building.md § "Staging"](internals/building.md#staging).
 
 ## Installing
 
@@ -358,11 +348,10 @@ try await staged.install(at: URL(filePath: "/Applications/Beneath a Steel Sky.ap
 ```
 
 - **The app is moved in under a hidden name, then swapped into place in one
-  step** (`renamex_np`'s `RENAME_SWAP`), so a failure leaves the app that
-  was there as it was. On a volume that can't swap, it's `replaceItemAt`,
-  which isn't one step: a process that ends during it can leave nothing at
-  the destination, the new app still in its hidden staging folder beside
-  it, which the next `Wrappa.init` removes. An
+  step**, so a failure leaves the app that was there as it was. On a volume
+  that can't swap, it isn't one step: a process that ends during it can leave
+  nothing at the destination, the new app still in its hidden staging folder
+  beside it, which the next `Wrappa.init` removes. An
   app staged in the caches is first cloned, or copied, beside the
   destination, as the staging folder of a build given one is.
 - **A destination whose folder isn't there** has it made.
@@ -373,9 +362,9 @@ try await staged.install(at: URL(filePath: "/Applications/Beneath a Steel Sky.ap
   so it names the link, not what the link leads to.
 - **What may be replaced** is `replacing`'s. `.sameBundleID` replaces only
   an app with the same id (compared ignoring case, as LaunchServices
-  compares bundle ids), and anything else there that has no id to match (a
-  file, a folder that isn't an app, an app with no id). It refuses an app
-  with another id, naming both, as `wrappa build --out` does
+  compares bundle ids). It refuses an app with another id, naming both, and
+  anything there with no id to match (a file, a folder that isn't an app, an
+  app with no id), as `wrappa build --out` does
   ([cli/build.md § "wrappa build"](cli/build.md)). `.anything` is
   `--force`; `.never` refuses anything there.
 - **A failed install leaves the app staged**: `install(at:replacing:)`
@@ -455,66 +444,6 @@ A failure is a `WrappaError`:
   ([§ "An error"](formats/events.md#an-error)).
 - **Event kinds are extensible the same way.**
 
-## WrappaRuntime
-
-A small public product, with no planner and no AppKit. It does what a
-program running an app must do exactly as wrappa's builds do: find a
-[store](glossary.md#store)'s folder
-([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)),
-check its recorded declaration, and take, hold and release its lock
-([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
-wrappa's launcher uses it, and so can a caller's own launcher made an app's
-executable with `APP --executable`
-([app-runtime.md § "Another executable"](app-runtime.md#another-executable)),
-so the part that must match is one implementation.
-
-```swift
-import WrappaRuntime
-
-// by its key, retention, sharing and lock, which the program gives itself
-// (STORE saves --key=com.example.beneath-a-steel-sky.saves --exclusive)
-let saves = try StoreLocation(
-  app: bundleID, key: "com.example.beneath-a-steel-sky.saves", retention: .keep, sharedBy: .appBundleID,
-  lock: StoreLockKey(key: "com.example.beneath-a-steel-sky.saves", sharedBy: .appBundleID))
-// or by its name in the .wap file, looked up in the app's launch.json
-let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
-try saves.prepare()   // checks store.json, makes the folders and the link to the lock
-let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
-defer { lock.release() }
-try saves.complete()  // holding the lock, makes or checks contents/ and store.json
-```
-
-- **A store is found by its key, retention, sharing and lock** (the
-  lock's key and sharing, or none for a store without `--exclusive`), or
-  by its name, which reads them from the app's `launch.json`, where the
-  build recorded each store's key and lock as it worked them out
-  ([building/planning.md](building/planning.md)). Every app has one, an app
-  with `APP --executable` included, so a program needn't repeat a key the
-  `.wap` file made from an input or a module's param.
-- **`StoreLocation(app:named:)` finds only a recorded store**: one the
-  build uses, or one the `.wap` file names with
-  [`APP --store`](wrapp/instructions/app.md). Any other name fails,
-  saying so, though the store may exist; a program that needs it names it
-  on `APP`, or finds it by its key.
-- **A name is written as the `.wap` file names the store**: `saves` for one
-  of its own, and through a module's namespace for a module's
-  (`wine::prefix-data`, `platform::sign-in`), matched against the names
-  `launch.json` records
-  ([formats/plan.md § "Its schema"](formats/plan.md#its-schema)).
-- **Making a store, and taking its lock**, are done exactly as wrappa's own
-  builds and launches do them: the order, the link to the lock's file, and the
-  check that the link reached it
-  ([internals/building.md § "A store's lock file"](internals/building.md#a-stores-lock-file)). Making a store shared by app adds the app to the index
-  of apps with stores ([internals/building.md § "A store's folder"](internals/building.md#a-stores-folder)).
-- **Taking a lock for a moment**:
-  `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
-  store that's there, to read or change what's in it without being its
-  holder, as a tool does. It makes the same open and check, empties the
-  holder rather than writing it, and makes nothing of the store, so a link
-  that's missing, or leads where no file can be made, fails, naming it. The wine
-  module's tools take `prefix-data`'s lock this way
-  ([modules/wine/prefix.md § "Tools"](modules/wine/prefix.md#tools)).
-
 ## In-process handlers
 
 A caller's own [executable handlers](glossary.md#executable-handler) come
@@ -557,7 +486,7 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 let stores = try await wrappa.stores.list()      // key, retention, its app or shared by key, size, locked
 try await wrappa.stores.remove(key: "com.example.platform.sign-in.alice", sharing: .shared)
 try await wrappa.stores.remove(key: "com.example.beneath-a-steel-sky.saves", sharing: .app("com.example.beneath-a-steel-sky"), retention: .keep)
-// sharing: .app(id), .allApps (every app in the index) or .shared; retention only when two stores share the key
+// sharing: .app(id), .allApps (every app that has made a store shared by app) or .shared; retention only when two stores share the key
 try await wrappa.layers.prune(.standard)          // how many it removed; never one a build is using
 try await wrappa.layers.removeAll()
 await wrappa.layers.waitForPruning()              // the pruning builds started, finished
@@ -640,10 +569,13 @@ it's typed, before a full `lint`.
 
 ## Where it lives
 
-The package's public products are `Wrappa` (everything above but the
-runtime), `WrappaRuntime`, `WrappaExtensionKit`, one for each core module,
+The package's public products are `Wrappa` (everything above),
+`WrappaRuntime`, `WrappaExtensionKit`, one for each core module,
 and the libraries a core module is built on, where a caller's own launcher
 needs them too.
+
+**`WrappaRuntime`** is what a caller's own launcher finds and locks the app's
+stores with ([A launcher of your own](own-launcher.md)).
 
 **`WrappaExtensionKit`** is what an executable handler written in Swift
 links, and only it: its package depends on wrappa's by URL, and the kit
@@ -686,6 +618,3 @@ The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it
 ([internals/launcher.md § "How it ships"](internals/launcher.md#how-it-ships)).
-
-**It needs macOS 15 or later**, and so does every app it builds, as each
-carries its launcher.

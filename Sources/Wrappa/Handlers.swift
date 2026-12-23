@@ -88,13 +88,19 @@ final class HandlerHost: Sendable {
     }
   }
 
-  /// A new pool, for one operation.
-  func makePool() -> HandlerPool {
+  /// A new pool, for one operation; `refused` is set when a program can't be asked, as the
+  /// caller is in a sandbox.
+  func makePool(refused: StartedFlag? = nil) -> HandlerPool {
     let limits = limits
     let log = log
     let coreEnvironment = coreEnvironment
     return HandlerPool(timeLimit: limits.asking) { implementation, sandbox in
       let shown = implementation.shown
+      if CallerSandbox.isSandboxed, sandbox != nil, implementation.core == nil {
+        refused?.set()
+        throw HandlerFailure(
+          "handler-failed", "\(CallerSandbox.error("the handler \(shown) runs").summary)")
+      }
       var environment: [String: String] = [:]
       #if DEBUG
         if implementation.core != nil { environment = coreEnvironment }
@@ -112,15 +118,18 @@ final class HandlerHost: Sendable {
   /// Runs an operation (a lint, a plan, a build) with a pool of its own, closed as it
   /// ends, however it ends: every handler process it started is ended.
   func operation<T>(_ body: (OperationHandlers) async throws -> T) async throws -> T {
-    let pool = makePool()
+    let refused = StartedFlag()
+    let pool = makePool(refused: refused)
+    let result: Result<T, any Error>
     do {
-      let result = try await body(OperationHandlers(host: self, pool: pool))
-      await pool.close()
-      return result
+      result = .success(try await body(OperationHandlers(host: self, pool: pool)))
     } catch {
-      await pool.close()
-      throw error
+      result = .failure(error)
     }
+    await pool.close()
+    // Whatever the operation made of a handler it couldn't ask, that's why.
+    if refused.isSet { throw CallerSandbox.error("the `.wap` file's handlers run") }
+    return try result.get()
   }
 
   /// The hooks' pool, made when it's first needed.
