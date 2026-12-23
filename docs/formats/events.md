@@ -12,22 +12,26 @@ statement up in the plan, so rows come in run order, live.
 These, and the build's [triggers](../glossary.md#trigger), are one stream,
 in the order they happen: what `wrappa build --reporter json` prints
 ([cli/build.md § "Progress"](../cli/build.md#progress)) and a caller reads from a
-build's `events`. The format is `wrappa-events/1`, and every event fits
+build's `events`. The CLI prints them on stderr, one JSON object a line.
+When the build fails or is cancelled, it prints the failure as text after
+the last of them
+([cli/build.md § "Failures in the table"](../cli/build.md#failures-in-the-table)),
+so a reader stops at `build-finished`. The format is `wrappa-events/1`, and every event fits
 its JSON Schema,
 [`wrappa-events-1.schema.json`](../building/wrappa-events-1.schema.json).
 
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |
 | --- | --- | --- |
-| `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file as given), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
+| `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file's path, absolute from the CLI; an `at`'s `file` is from its folder), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
 | `build-planned` | planning is done | `plan`: the plan's JSON (`wrappa-plan/1`), as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
 | `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
 | `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](../glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
 | `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step, or once nothing is alive after it, or at a block's end | as restoring's, and `after` (the run of the step whose result it holds, when it's kept later than that step's end) |
 | `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
-| `output-dropped` | lines were dropped for a reader that fell behind ([§ "Building"](../swift-api.md#building)) | `run`, `process`, `count` |
+| `output-dropped` | lines were dropped for a reader that fell behind ([swift-api.md § "Building"](../swift-api.md#building)) | `run`, `process`, `count` |
 | `process-ended` | a process a `START` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
-| `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `message` |
+| `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `check` (when a check found it), `message` |
 | `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
 | `download-started` | a step starts a download | `run`, `url` (the first it tries, when it has several) |
 | `download-progress` | it goes on, at most once a second for each | `run`, `url` (the one it's downloading from), `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
@@ -117,8 +121,9 @@ its JSON Schema,
   `warning` event is one the build comes across as it runs. Its
   `statement` is the statement it's about, when it's about one, and `run`
   the run too, when it's about one run rather than what's written; `at` is
-  where that's written, if anywhere. It has no check id: only planning's
-  warnings, the plan's, have one ([check-ids.md](../check-ids.md)).
+  where that's written, if anywhere. It has a **`check`**, a check's
+  id ([check-ids.md](../check-ids.md)), only when a check found it, such as
+  `icon-not-icns` for an icon a step made. Most have none.
 
 ## Every run is in the plan
 
@@ -201,7 +206,8 @@ block that failed because a run in it did carries none: that run's
   and `at`, so a reader needs no plan to say where.
 - **What else it knows**, where it applies. What else a
   [code](../swift-api.md#failing) has beyond these is in its `message` only:
-  - `problems`, planning's: each `{"check", "severity", "at"?, "message"}`,
+  - `problems`, planning's, or those of a check made once the build has its
+    plan (`no-app-id`, an icon in the app that isn't there): each `{"check", "severity", "at"?, "message"}`,
     printed as `lint` prints them. `at` is absent for one about no place in a
     file.
   - `failures`, a download's: each `{"url", "reason"}`, in the order tried.
@@ -209,7 +215,8 @@ block that failed because a run in it did carries none: that run's
   - `lock` and `holder`: the lock it waited for and its holder, as
     `lock-waiting` has them.
 - **A planning failure** has no plan: `build-finished` follows
-  `build-started` at once, its `error` the `problems`.
+  `build-started` at once, its `error` the `problems`. `problems` after
+  `build-planned` are those of a check made since, not planning's.
 
 ## Triggers
 
@@ -293,7 +300,7 @@ left out here after the first.
   "time": "2026-12-19T10:42:00.000+11:00",
   "format": "wrappa-events/1",
   "wrappa": {"version": "0.4.0", "revision": "3f9ac21e"},
-  "file": "app.wap",
+  "file": "/Users/you/beneath-a-steel-sky/app.wap",
   "target": "game",
   "inputs": {"edition": "cd"},
   "cache": "all",

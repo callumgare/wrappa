@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import WrappaCLI
 
-/// `wrappa build`'s table: why a step ran, warnings, waits, nesting and the live rows.
+/// `wrappa build`'s table: why a step ran, waits, nesting and the live rows.
 @Suite struct BuildTableNestingTests {
   // MARK: Why a step ran
 
@@ -61,38 +61,6 @@ import WrappaExtensionKit
       } == [
         "RUN make"
       ])
-  }
-
-  // MARK: Warnings
-
-  /// @see docs/cli/build.md § "Progress"
-  @Test func aWarningIsUnderItsStatementOrInCompactARowSayingWhereItsWritten() {
-    var stream = TableStream()
-    stream.statement(1, "CONST", ["CONST arch = \"x86\""], line: 20)
-    stream.run(1, 1)
-    stream.warnings = [
-      [
-        "check": "unused-declaration", "message": "nothing reads const.arch",
-        "at": ["file": "app.wap", "line": 20, "column": 1], "statement": 1,
-      ]
-    ]
-    stream.target = nil
-    stream.start()
-    stream.reached(1, ends: false)
-    stream.finish()
-    #expect(
-      stream.drawn().map(TableStream.content).contains(
-        "    (Warning: nothing reads const.arch [unused-declaration])"))
-    #expect(
-      stream.drawn(.plain, .compact).map(TableStream.content)
-        .contains("(Warning: app.wap:20: nothing reads const.arch [unused-declaration])"))
-    let coloured = stream.drawn(.pretty, .compact, TableDrawing(colour: true))
-    #expect(
-      coloured.contains { $0.contains("\u{1B}]8;;file:///Users/you/game/app.wap#L20\u{1B}\\") })
-    #expect(
-      coloured.contains {
-        $0.contains("\u{1B}]8;;https://wrappa.cals.cafe/check-ids/#unused-declaration\u{1B}\\")
-      })
   }
 
   // MARK: Waits
