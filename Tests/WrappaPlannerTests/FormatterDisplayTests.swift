@@ -86,7 +86,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
   DisplaySpan(start: start, end: end, kind: kind)
 }
 
-/// docs/building/planning.md § "Content and spans" - display is fmt's layout of the chunk,
+/// docs/formats/plan.md § "Content and spans" - display is fmt's layout of the chunk,
 /// comments removed: its first line at no indent, continuation lines as fmt indents them.
 @Suite struct FormatterDisplayTests {
   @Test(arguments: try wapFiles())
@@ -117,7 +117,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
         == displays.values.flatMap { $0.map(\.text) }.sorted(), "\(file.path)")
   }
 
-  /// docs/building/planning.md § "Content and spans" - spans are in order of start, a
+  /// docs/formats/plan.md § "Content and spans" - spans are in order of start, a
   /// span before one inside it; an expression span is a `${…}`; offsets in Unicode
   /// scalars, end exclusive.
   @Test(arguments: try wapFiles())
@@ -178,7 +178,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
 
     """
 
-  /// docs/building/planning.md § "An example" - the plan's statements and their spans, as
+  /// docs/formats/plan.md § "An example" - the plan's statements and their spans, as
   /// the example's `app.wap` holds them.
   @Test func theSpecsExampleDisplaysAsItSays() throws {
     let text = Self.specsExample
@@ -233,7 +233,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
           text: "ADD patches/${const.patch}.diff Resources/patches/",
           spans: [span(4, 31, .path), span(12, 26, .expression), span(32, 50, .path)])
       ])
-    // docs/building/planning.md § "Content and spans" - a raw command's words aren't
+    // docs/formats/plan.md § "Content and spans" - a raw command's words aren't
     // paths; its continuation line is indented as fmt indents it.
     #expect(
       at(19, 5) == [
@@ -243,7 +243,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       ])
   }
 
-  /// docs/building/planning.md § "Content and spans" - a quoted word's path span includes
+  /// docs/formats/plan.md § "Content and spans" - a quoted word's path span includes
   /// its quotes; a path that's one `${…}` is a path span with an expression span of the
   /// same extent.
   @Test func pathsQuotedAndWhole() throws {
@@ -264,7 +264,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       ])
   }
 
-  /// docs/building/planning.md § "Content and spans" - offsets in Unicode scalars; and
+  /// docs/formats/plan.md § "Content and spans" - offsets in Unicode scalars; and
   /// docs/wrapp/syntax.md § "Places in a file" - an emoji is one, an `e` and a combining
   /// accent two.
   @Test func offsetsAreInUnicodeScalars() throws {
@@ -276,7 +276,7 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       ])
   }
 
-  /// docs/building/planning.md § "Content and spans" - a registered instruction's display
+  /// docs/formats/plan.md § "Content and spans" - a registered instruction's display
   /// is laid out by its signature: its keyword upper-cased, one space between its words,
   /// and a path span on an argument whose kind is a path.
   @Test func aCustomInstructionsDisplayUsesItsSignature() throws {
@@ -297,8 +297,8 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       ])
   }
 
-  /// docs/building/planning.md § "Content and spans" - display is fmt's layout, and fmt
-  /// never changes what a line means (docs/cli.md § "The style"): an option no signature
+  /// docs/formats/plan.md § "Content and spans" - display is fmt's layout, and fmt
+  /// never changes what a line means (docs/cli/fmt.md § "The style"): an option no signature
   /// knows is kept as written.
   @Test func anUnknownOptionIsKeptAsWritten() throws {
     let displays = try Formatter.displays(

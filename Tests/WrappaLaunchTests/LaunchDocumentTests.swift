@@ -10,7 +10,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
 
 /// The launcher reads `launch.json`, the parts of the plan it needs, itself.
 ///
-/// @see docs/building/planning.md § "Its schema"
+/// @see docs/formats/plan.md § "Its schema"
 @Suite struct LaunchDocumentTests {
   @Test func oneProgramIsItsPathAndTaggedArguments() throws {
     let document = try decode(

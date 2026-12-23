@@ -3,11 +3,11 @@ import Testing
 import WrappaExtensionKit
 
 /// The golden event streams (`Golden/<scenario>.events.jsonl`, one event a line), each a
-/// whole build of docs/building/planning.md § "An example" as `wrappa build --reporter json`
+/// whole build of docs/formats/plan.md § "An example" as `wrappa build --reporter json`
 /// prints it. They stand in for the builder's until the table is drawn from real builds, so
 /// each must be what the spec says a build reports: every event fits the events' JSON
 /// Schema, and the stream keeps the rules a schema can't state (`EventStreamCheck`).
-/// @see docs/swift-api.md § "The builder's events"
+/// @see docs/formats/events.md § "The builder's events"
 @Suite struct GoldenEventsTests {
   static let golden = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .appending(path: "Golden", directoryHint: .isDirectory)
@@ -29,7 +29,7 @@ import WrappaExtensionKit
     #expect(try Self.streams.count >= 21)
   }
 
-  /// @see docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
+  /// @see docs/formats/events.md § "The builder's events" - every event fits its JSON Schema
   /// @see docs/wrapp/types.md § "The JSON form" - the subset is strict
   @Test func theSchemaKeepsToWrappasSubsetOfJSONSchema() throws {
     let schema = try EventsSchema.load()
@@ -46,7 +46,7 @@ import WrappaExtensionKit
 
   /// The published schema is open: a reader ignores a field it doesn't know, so no object in
   /// it refuses one; the tests close it.
-  /// @see docs/swift-api.md § "The builder's events" - the list grows
+  /// @see docs/formats/events.md § "The builder's events" - the list grows
   @Test func thePublishedSchemaIsOpen() throws {
     let text = try String(contentsOf: EventsSchema.file, encoding: .utf8)
     #expect(!text.contains("additionalProperties"))
@@ -61,7 +61,7 @@ import WrappaExtensionKit
 
   /// The schema refuses what the spec rules out: a field that doesn't apply given as `null`,
   /// a field the kind doesn't have, a missing one, and a kind wrappa-events/1 doesn't hold.
-  /// @see docs/swift-api.md § "The builder's events" - a field that doesn't apply is absent
+  /// @see docs/formats/events.md § "The builder's events" - a field that doesn't apply is absent
   @Test func theSchemaRefusesWhatTheSpecRulesOut() throws {
     let schema = try EventsSchema.load()
     let base: [String: JSONValue] = [
@@ -76,7 +76,7 @@ import WrappaExtensionKit
     #expect(schema.problem(with: .object(base.merging(["kind": "installed"]) { $1 })) != nil)
   }
 
-  /// @see docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
+  /// @see docs/formats/events.md § "The builder's events" - every event fits its JSON Schema
   @Test(arguments: try streams)
   func everyEventFitsTheSchema(name: String) throws {
     let schema = try EventsSchema.load()
@@ -87,11 +87,11 @@ import WrappaExtensionKit
     }
   }
 
-  /// @see docs/swift-api.md § "Runs reached and ended"
-  /// @see docs/swift-api.md § "Every run is in the plan"
-  /// @see docs/swift-api.md § "Every start has its finish"
-  /// @see docs/swift-api.md § "An error"
-  /// @see docs/swift-api.md § "Triggers"
+  /// @see docs/formats/events.md § "Runs reached and ended"
+  /// @see docs/formats/events.md § "Every run is in the plan"
+  /// @see docs/formats/events.md § "Every start has its finish"
+  /// @see docs/formats/events.md § "An error"
+  /// @see docs/formats/events.md § "Triggers"
   @Test(arguments: try streams)
   func theStreamIsOneBuildCoherentWithItsPlan(name: String) throws {
     for problem in EventStreamCheck.problems(of: try Self.events(name)) {
@@ -117,9 +117,9 @@ import WrappaExtensionKit
 
   /// Each rule tying events together finds a stream that breaks it: one change at a time to
   /// a golden stream, and the problem it makes.
-  /// @see docs/swift-api.md § "Runs reached and ended"
-  /// @see docs/swift-api.md § "Why a step ran"
-  /// @see docs/swift-api.md § "Triggers"
+  /// @see docs/formats/events.md § "Runs reached and ended"
+  /// @see docs/formats/events.md § "Why a step ran"
+  /// @see docs/formats/events.md § "Triggers"
   @Test(arguments: [
     // A block's outcome is its runs'.
     BrokenRule(
@@ -160,17 +160,17 @@ import WrappaExtensionKit
   }
 
   /// A started process with no process-ended is found too.
-  /// @see docs/swift-api.md § "Runs reached and ended" - every started process has one
+  /// @see docs/formats/events.md § "Runs reached and ended" - every started process has one
   @Test func theCheckFindsAProcessThatNeverEnded() throws {
     let events = try Self.events("triggers.events.jsonl").filter { $0["kind"] != "process-ended" }
     #expect(EventStreamCheck.problems(of: events).contains { $0.contains("never ended") })
   }
 
-  /// The examples in docs/swift-api.md § "The builder's events", each `json` and `jsonl`
+  /// The examples in docs/formats/events.md § "The builder's events", each `json` and `jsonl`
   /// block's: an event fits its kind's schema (its `build` and `time`, left out there, put
   /// back), and an error the schema's `error`.
-  /// @see docs/swift-api.md § "Examples"
-  /// @see docs/swift-api.md § "An error"
+  /// @see docs/formats/events.md § "Examples"
+  /// @see docs/formats/events.md § "An error"
   @Test func theDocsExamplesFitTheSchema() throws {
     let schema = try EventsSchema.load()
     let examples = try Self.docExamples()
@@ -188,17 +188,13 @@ import WrappaExtensionKit
     }
   }
 
-  /// Each value in a `json` block, or on a line of a `jsonl` block, of the section.
+  /// Each value in a `json` block, or on a line of a `jsonl` block, of the page.
   static func docExamples() throws -> [JSONValue] {
     let text = try String(
-      contentsOf: EventsSchema.repo.appending(path: "docs/swift-api.md"), encoding: .utf8)
-    guard let start = text.range(of: "\n### The builder's events\n"),
-      let end = text.range(of: "\n## ", range: start.upperBound..<text.endIndex)
-    else { throw EventsSchema.Malformed(description: "no § \"The builder's events\"") }
-    let section = text[start.upperBound..<end.lowerBound]
+      contentsOf: EventsSchema.repo.appending(path: "docs/formats/events.md"), encoding: .utf8)
     var values: [JSONValue] = []
     var block: (lines: [Substring], eachLine: Bool)?
-    for line in section.split(separator: "\n", omittingEmptySubsequences: false) {
+    for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
       guard let open = block else {
         if line == "```json" || line == "```jsonl" { block = ([], line == "```jsonl") }
         continue

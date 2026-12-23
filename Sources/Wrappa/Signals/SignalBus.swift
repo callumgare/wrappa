@@ -23,7 +23,7 @@ enum ArmOwner: Hashable, Sendable {
 typealias BuildWatcher = ArmedWatcher<ArmOwner, WatcherPlace>
 
 /// Where a build's watcher is written, and the run its triggers happen in when it watches
-/// a process a step started: the step's (docs/swift-api.md § "Triggers" - run).
+/// a process a step started: the step's (docs/formats/events.md § "Triggers" - run).
 struct WatcherPlace: Sendable {
   var at: SourceLocation
   var run: Int?
@@ -31,7 +31,7 @@ struct WatcherPlace: Sendable {
 
 /// What a trigger the builder reports as the build runs carries besides its data: what
 /// caused it, and the run it happened in when that's known; otherwise it's the step
-/// running (docs/swift-api.md § "Triggers").
+/// running (docs/formats/events.md § "Triggers").
 struct TriggerCause: Sendable {
   var by: JSONValue
   var run: Int?
@@ -299,9 +299,9 @@ actor SignalBus {
   /// checked: a moment, as a watcher's trigger is, reported and heard at once
   /// (docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal").
   /// It's caused by the handler of the use whose run is `use`, and happens in the execute
-  /// step's `run` (docs/swift-api.md § "Triggers").
+  /// step's `run` (docs/formats/events.md § "Triggers").
   func codeTriggered(_ key: String, _ data: JSONValue, use: Int?, run: Int?) {
-    // docs/swift-api.md § "The builder's events" - a field that doesn't apply is absent.
+    // docs/formats/events.md § "The builder's events" - a field that doesn't apply is absent.
     let by: JSONValue = use.map { ["handler": .number(Double($0))] } ?? [:]
     enqueueMoment(key, data, cause: TriggerCause(by: by, run: run))
     drain()
@@ -319,7 +319,7 @@ actor SignalBus {
   }
 
   /// What a watcher's trigger is caused by: the `SIGNAL` it's declared in, or the `ON` it's
-  /// written in place in (docs/swift-api.md § "Triggers" - by).
+  /// written in place in (docs/formats/events.md § "Triggers" - by).
   func watcherCause(_ place: WatcherPlace) -> TriggerCause {
     guard let id = plan.statementID(at: place.at) else {
       return TriggerCause(by: [:], run: place.run)

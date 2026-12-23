@@ -19,7 +19,7 @@ public final class Wrappa: Sendable {
   public static let version = "0.2.0"
   /// The builder's revision: a hash of the package's sources, which every layer key holds,
   /// so a build restores only layers a builder of the same revision kept
-  /// (docs/building/layers.md § "Build layers").
+  /// (docs/building/what-builds-keep.md § "Layers").
   public static let builderRevision = BuilderRevision.value
 
   public let configuration: Configuration
@@ -78,7 +78,7 @@ public final class Wrappa: Sendable {
 
   /// `wrappa lint`: checks a `.wap` file, all of it, and plans its target when nothing
   /// else is wrong, so a problem only a plan shows is found before a build
-  /// (docs/swift-api.md § "Checking and planning", docs/cli.md § "What it checks").
+  /// (docs/swift-api.md § "Checking and planning", docs/cli/lint.md § "What it checks").
   /// Problems are in the report, not thrown.
   public func lint(_ request: BuildRequest) async throws -> LintReport {
     try await handlers.operation { asking in
@@ -116,7 +116,7 @@ public final class Wrappa: Sendable {
   /// `problems`.
   public func plan(_ request: BuildRequest) async throws -> Plan {
     var plan = try await planWithoutKeys(request)
-    // docs/building/planning.md § "A step's run" - each step's layer key, or null when it's
+    // docs/formats/plan.md § "A step's run" - each step's layer key, or null when it's
     // worked out when built.
     let keys = keyWorker(plan, request: request)
     await keys.workOut()
@@ -178,14 +178,14 @@ public final class Wrappa: Sendable {
     }
     events.onStepStarted = onStepStarted
     let started = Date()
-    // docs/swift-api.md § "The builder's events" - build-started comes first, before
+    // docs/formats/events.md § "The builder's events" - build-started comes first, before
     // planning.
     events.send(.buildStarted, Self.startedFields(request))
     let plan: Plan
     do {
       plan = try await planWithoutKeys(request)
     } catch {
-      // docs/swift-api.md § "An error" - a planning failure has no plan: build-finished
+      // docs/formats/events.md § "An error" - a planning failure has no plan: build-finished
       // follows build-started at once.
       let mapped = WrappaError.mapped(error, on: configuration.cachesFolder)
       let cancelled = mapped is CancellationError
@@ -198,7 +198,7 @@ public final class Wrappa: Sendable {
       events.send(.buildFinished, fields)
       throw mapped
     }
-    // docs/building/layers.md § "Build layers" - pruned after each build, in the
+    // docs/building/what-builds-keep.md § "Layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.
     defer { if request.cache == .all { pruneInBackground() } }
     let builder = Builder(wrappa: self, request: request, plan: plan, events: events)
@@ -220,7 +220,7 @@ public final class Wrappa: Sendable {
   }
 
   /// `wrappa fmt`: a `.wap` file's text in the one style, and the lines it couldn't place
-  /// (docs/cli.md § "The style"). A file that doesn't parse isn't formatted: its problems
+  /// (docs/cli/fmt.md § "The style"). A file that doesn't parse isn't formatted: its problems
   /// are thrown, as a `WrappaError` with the code `problems`.
   ///
   /// - Parameters:
@@ -249,8 +249,9 @@ public final class Wrappa: Sendable {
     }
   }
 
-  /// What works out a plan's layer keys (docs/building/layers.md). A plan only reads the
-  /// hash cache and the interpreter record; a build writes them when it keeps layers.
+  /// What works out a plan's layer keys (docs/building/what-builds-keep.md § "Layers").
+  /// A plan only reads the hash cache and the interpreter record; a build writes them when
+  /// it keeps layers.
   func keyWorker(
     _ plan: Plan, request: BuildRequest, session: String? = nil, building: Bool = false,
     fetch: ((String) async throws -> Fetched?)? = nil
@@ -258,7 +259,7 @@ public final class Wrappa: Sendable {
     var access = (try? planningRequest(request).access) ?? Access()
     access.paths += plan.inputAccess.paths
     let real = { (url: URL) in Access.realPath(url).path(percentEncoded: false) }
-    // docs/building/layers.md § "What a source adds to a key" - an allowed path's hash
+    // docs/building/what-builds-keep.md § "What a source adds to a key" - an allowed path's hash
     // leaves out the `.wap` files (each step's text is in its key), the app being built,
     // wrappa's caches and every input's path (fingerprinted on its own). Apps wrappa
     // built and those being staged are left out wherever they are

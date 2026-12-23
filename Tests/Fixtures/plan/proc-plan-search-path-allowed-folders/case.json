@@ -2,7 +2,7 @@
   "cites": [
     "docs/isolation.md § \"The search path\" - each folder in it covered by an allowed path is kept, in its order; macOS's own folders are always on it; the plan records it",
     "docs/isolation.md § \"How one is resolved\" - a program in macOS's own folders needs nothing more",
-    "docs/building/planning.md § \"A step's run\" - search-path: its PATH, a list of folders; programs: each program it uses outside macOS"
+    "docs/formats/plan.md § \"A step's run\" - search-path: its PATH, a list of folders; programs: each program it uses outside macOS"
   ],
   "about": "A step's PATH keeps the search path's folders an allowed path covers and macOS's own, in the order given, and drops the folder no allowed path covers; a program of macOS's own isn't among its programs.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

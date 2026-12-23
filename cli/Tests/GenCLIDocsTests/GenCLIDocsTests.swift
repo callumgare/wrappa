@@ -188,7 +188,7 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
   }
 }
 
-/// docs/cli.md, written by hand, and the commands and options the CLI has agree, both
+/// docs/cli/, written by hand, and the commands and options the CLI has agree, both
 /// ways: each command and option is in its section, and each option a section's synopsis
 /// gives is the command's.
 ///
@@ -199,20 +199,17 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
     var text: String
   }
 
-  /// cli.md's `## wrappa …` sections.
+  /// The pages of docs/cli/, each a command's: its title the command, the rest its text.
   static func sections() throws -> [Section] {
-    let text = try String(contentsOf: docsFolder.appending(path: "cli.md"), encoding: .utf8)
-    var sections: [Section] = []
-    var inFence = false
-    for line in text.components(separatedBy: "\n") {
-      if line.hasPrefix("```") { inFence.toggle() }
-      if !inFence && line.hasPrefix("## ") {
-        sections.append(Section(heading: String(line.dropFirst(3)), text: ""))
-      } else if !sections.isEmpty {
-        sections[sections.count - 1].text += line + "\n"
+    let folder = docsFolder.appending(path: "cli")
+    return try FileManager.default.contentsOfDirectory(atPath: folder.path)
+      .filter { $0.hasSuffix(".md") }.sorted()
+      .map { name in
+        let text = try String(contentsOf: folder.appending(path: name), encoding: .utf8)
+        let title = text.prefix { $0 != "\n" }
+        try #require(title.hasPrefix("# wrappa "), "docs/cli/\(name)'s title names no command")
+        return Section(heading: String(title.dropFirst(2)), text: String(text[title.endIndex...]))
       }
-    }
-    return sections.filter { $0.heading.hasPrefix("wrappa ") }
   }
 
   /// The section of the longest heading that starts a command's words.
@@ -244,13 +241,13 @@ struct DumpHelpFailed: Error, CustomStringConvertible {
     {
       let name = command.path.joined(separator: " ")
       guard let section = Self.section(for: command, in: sections) else {
-        Issue.record("\(name) has no section in docs/cli.md")
+        Issue.record("\(name) has no page in docs/cli/")
         continue
       }
       for option in Self.longOptions(command) {
         #expect(
           section.text.contains("--\(option)"),
-          "\(name)'s --\(option) isn't in § \"\(section.heading)\"")
+          "\(name)'s --\(option) isn't on the page of \(section.heading)")
       }
     }
   }

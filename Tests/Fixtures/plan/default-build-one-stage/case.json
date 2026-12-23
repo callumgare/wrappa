@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\"",
-    "docs/building/planning.md § \"The plan as JSON\"",
+    "docs/formats/plan.md § \"The run order\"",
+    "docs/formats/plan.md § \"The plan as JSON\"",
     "docs/execution-model.md § \"Without one\"",
     "docs/wrapp/paths.md § \"Paths without a scheme\""
   ],

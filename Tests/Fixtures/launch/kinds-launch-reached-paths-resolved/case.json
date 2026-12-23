@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"Text with a meaning\" - checked, and resolved, where it's given, in a launch too: a value known only when reached is resolved once the launch works it out",
-    "docs/building/planning.md § \"A launch's nodes\" - a value known only when reached, of a kind that holds a path, is tagged with the folder its paths are resolved against"
+    "docs/formats/plan.md § \"A launch's nodes\" - a value known only when reached, of a kind that holds a path, is tagged with the folder its paths are resolved against"
   ],
   "about": "A launch's CONST, STATE, SET and TRIGGER give values of kinds that hold paths known only when reached: the launcher resolves each once it's worked out, a host path from the .wap file's folder, through a REGISTER KIND's field and a list's items, a path in the app normalized, and one with a scheme left as written.",
   "mac": {"arch": "arm64", "macos": "15.4"},

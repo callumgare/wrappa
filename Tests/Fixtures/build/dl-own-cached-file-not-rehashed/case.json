@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/caching.md § \"The download cache\""],
+  "cites": ["docs/building/what-builds-keep.md § \"The download cache\""],
   "about": "A file the account added to the cache itself is taken to be what its name says, so one changed on purpose is what the build gets.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

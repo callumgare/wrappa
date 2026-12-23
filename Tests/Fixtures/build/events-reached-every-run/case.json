@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached when the build reaches it, in the order the build reaches them",
-    "docs/swift-api.md § \"Runs reached and ended\" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows; one with ends false has nothing to run, and nothing follows it: a statement worked out while planning, an IF with no branch taken, an empty FOR",
-    "docs/building/planning.md § \"The run order\" - run is the run's id, numbered from 1 in the run order; a branch not taken has no runs"
+    "docs/formats/events.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached when the build reaches it, in the order the build reaches them",
+    "docs/formats/events.md § \"Runs reached and ended\" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows; one with ends false has nothing to run, and nothing follows it: a statement worked out while planning, an IF with no branch taken, an empty FOR",
+    "docs/formats/plan.md § \"The run order\" - run is the run's id, numbered from 1 in the run order; a branch not taken has no runs"
   ],
   "about": "The default build reaches its six runs in order (APP, CONST, an IF with no branch taken, a RUN, an empty FOR, LAUNCH); only the RUN has ends true, and only it has a statement-ended, which comes before the next run is reached.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

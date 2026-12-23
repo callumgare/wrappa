@@ -10,7 +10,7 @@ package enum Evaluated: Sendable, Hashable {
   case value(JSONValue)
   /// Known only when reached: the expression, as planning.md's tagged JSON, the known
   /// parts filled in
-  /// (docs/building/planning.md § "A launch's nodes" - `{"read": …}`, `{"op": …}`).
+  /// (docs/formats/plan.md § "A launch's nodes" - `{"read": …}`, `{"op": …}`).
   case reached(JSONValue)
   /// Not known, and nothing wrong said about it: an input `lint` wasn't given, or a value
   /// whose own problem was already reported.
@@ -65,7 +65,7 @@ package struct Evaluator {
       if known.count == values.count {
         return .value(.object(Dictionary(uniqueKeysWithValues: zip(keys, known))))
       }
-      // docs/building/planning.md § "A launch's nodes" - `{"object": { "<key>": … }}`.
+      // docs/formats/plan.md § "A launch's nodes" - `{"object": { "<key>": … }}`.
       return .reached([
         "object": .object(
           Dictionary(uniqueKeysWithValues: zip(keys, values.map { $0.tagged ?? .null })))

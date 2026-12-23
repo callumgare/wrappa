@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/value-expressions.md § \"Value expressions\"",
     "docs/wrapp/instructions/input.md § \"Giving one\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "An INPUT, CONST or STATE nothing reads is a warning, and so is an input given that the target never reads; neither is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

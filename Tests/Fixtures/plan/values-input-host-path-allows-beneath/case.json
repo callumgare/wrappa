@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/input.md § \"What it allows\"",
     "docs/isolation.md § \"Paths outside the app\"",
-    "docs/building/planning.md § \"Its schema\""
+    "docs/formats/plan.md § \"Its schema\""
   ],
   "about": "A host-relative-path input allows reading what's beneath it with no allowed path, and the plan's inputs hold it in full.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

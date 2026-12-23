@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 /// What `pretty` shows of a build, as a pure value: the table, drawn from the events applied
-/// to it, and the terminal's live rows (docs/cli.md § "Reporters"). Each frame says what
+/// to it, and the terminal's live rows (docs/cli/build.md § "Reporters"). Each frame says what
 /// bytes to write at a time; the reporter that writes them, its clock and the terminal's
 /// size are `PrettyReporter`'s, or a cast's.
 struct PrettyScreen: Sendable {
@@ -36,7 +36,7 @@ struct PrettyScreen: Sendable {
   }
 
   /// The terminal's new size: the live rows are drawn at it from the next frame, and the
-  /// finished rows left as they were (docs/cli.md § "The table's layout").
+  /// finished rows left as they were (docs/cli/build.md § "The table's layout").
   mutating func resize(width: Int, height: Int) {
     drawing.width = Self.rowWidth(width)
     self.width = max(width, 1)
@@ -66,7 +66,7 @@ struct PrettyScreen: Sendable {
   }
 
   /// The rows final since the last frame, and once the build has finished, the problems no
-  /// table holds (docs/cli.md § "Failures in the table").
+  /// table holds (docs/cli/build.md § "Failures in the table").
   private mutating func finishedLines(_ now: Date) -> [String] {
     var lines = table.takeFinishedRows().map { $0.drawn(drawing, now: now) }
     if table.isFinished, !problemsWritten {

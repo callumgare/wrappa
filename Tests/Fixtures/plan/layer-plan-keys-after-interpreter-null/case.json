@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"A script's interpreter\" - only when none of these knows does the step's key wait until the build reaches it, and with it every key after it",
-    "docs/building/planning.md § \"A step's run\" - key: its layer key, in hex, or null when it's worked out when built"
+    "docs/building/what-builds-keep.md § \"A script's interpreter\" - only when none of these knows does the step's key wait until the build reaches it, and with it every key after it",
+    "docs/formats/plan.md § \"A step's run\" - key: its layer key, in hex, or null when it's worked out when built"
   ],
   "about": "A script whose interpreter is decided when built has its key null, and so has every step after it; the step that writes the script has its key.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

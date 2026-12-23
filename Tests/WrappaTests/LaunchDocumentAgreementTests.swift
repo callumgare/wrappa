@@ -9,7 +9,7 @@ import WrappaLaunch
 /// its app, the other reads the same, so the two readers of one format can't drift. Run
 /// on every `plan/` case that plans.
 ///
-/// @see docs/building/planning.md § "Its schema"
+/// @see docs/formats/plan.md § "Its schema"
 func expectLaunchReadersAgree(_ plan: Plan, _ name: String) throws {
   let data = try JSONEncoder().encode(plan.launchJSON)
   let document = try LaunchDocument.decode(data)

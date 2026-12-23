@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - a fingerprint of each source it reads from outside the tree"
+    "docs/building/what-builds-keep.md § \"Layers\" - a fingerprint of each source it reads from outside the tree"
   ],
   "about": "An execute step reads a file of the Mac's its fs-access need names. The second build, after that file changed, runs the step again rather than restoring its layer, as a step reading a changed source does; the app has the new contents.",
   "mac": {

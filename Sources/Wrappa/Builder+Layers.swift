@@ -5,17 +5,17 @@ import WrappaExtensionKit
 import WrappaRuntime
 
 // The layer cache as a build uses it: keys worked out, layers restored and kept, misses
-// explained (docs/building/layers.md).
+// explained (docs/building/what-builds-keep.md § "Layers").
 extension Builder {
   /// What the build needs of the layer cache before its first stage: every key known
   /// before anything runs, a download no checksum pins fetched to work its key out
-  /// (docs/building/layers.md § "What a source adds to a key" - what's only known once
+  /// (docs/building/what-builds-keep.md § "What a source adds to a key" - what's only known once
   /// something is fetched is found while looking for a layer).
   func prepareLayers(work: URL) async throws -> BuiltStages {
     let downloads = work.appending(path: "fetched", directoryHint: .isDirectory)
     var access = try wrappa.planningRequest(request).access
     access.requests += plan.inputAccess.requests
-    // docs/building/planning.md § "The run order" - what's downloaded while looking for a
+    // docs/formats/plan.md § "The run order" - what's downloaded while looking for a
     // layer is no run's, so it reports nothing.
     let downloader = makeDownloader(access: access, at: nil, run: nil, held: nil)
     let keys = wrappa.keyWorker(
@@ -33,7 +33,7 @@ extension Builder {
       })
     await keys.workOut()
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
-    // docs/building/layers.md § "The record of run keys" - a build with --cache off neither
+    // docs/internals/building.md § "The record of run keys" - a build with --cache off neither
     // reads nor writes it.
     let store = request.cache == .all ? wrappa.layerStore : nil
     let build: JSONValue = [
@@ -50,7 +50,7 @@ extension Builder {
 
   /// The deepest layer a stage has kept, from `from` on, held so it isn't pruned: its
   /// end's (which covers every node), or the deepest step's whose key is known; nil with
-  /// the cache off or none kept (docs/building/layers.md § "Build layers").
+  /// the cache off or none kept (docs/building/what-builds-keep.md § "Layers").
   func restorePoint(
     _ index: Int, keys: StageKeys, layout: StageLayout, built: BuiltStages, from: Int = 0
   ) throws -> (through: Int, lease: LayerLease)? {
@@ -70,13 +70,13 @@ extension Builder {
   }
 
   /// Restores a layer as a stage's app folder, between its `layer-restoring-*` events on
-  /// `run` (docs/swift-api.md § "Runs reached and ended" - the restore itself is on the run
+  /// `run` (docs/formats/events.md § "Runs reached and ended" - the restore itself is on the run
   /// of the step whose layer is restored). It's restored beside the folder, and swapped in
   /// with the folder there set aside, which is put back if the swap fails, so a restore
   /// that fails leaves the folder as it was: true when it was restored. One that fails is
   /// a warning, and the build runs the steps instead. A cancelled build throws once the
   /// restore has ended `cancelled`.
-  /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed
+  /// docs/formats/events.md § "Runs reached and ended" - a restore that fails ends failed
   func restoreLayer(_ lease: LayerLease, to app: URL, built: BuiltStages, run: Int?)
     async throws -> Bool
   {
@@ -164,13 +164,13 @@ extension Builder {
 
   /// Keeps a stage's app folder as a layer, between its `layer-keeping-*` events on `run`,
   /// `after` naming the step whose result it holds when that's another
-  /// (docs/swift-api.md § "Runs reached and ended"). One that can't be kept ends failed,
+  /// (docs/formats/events.md § "Runs reached and ended"). One that can't be kept ends failed,
   /// and the build carries on: a cache only saves work. A cancelled build throws once the
   /// keep has ended `cancelled`.
   func keepLayer(
     _ app: URL, key: String, stage: String?, built: BuiltStages, run: Int?, after: Int? = nil
   ) async throws {
-    // docs/building/layers.md § "Build layers" - a key holding this build's session is
+    // docs/building/what-builds-keep.md § "Layers" - a key holding this build's session is
     // never worked out again, so its layer would never be restored.
     guard !built.keys.perBuild.contains(key) else {
       wrappa.log(
@@ -228,7 +228,7 @@ extension Builder {
   }
 
   /// A `LAYER-HINT` not followed, as something's alive at its end: a warning at it, on its
-  /// run, and logged (docs/building/layers.md § "Build layers" - logs the reason, as a
+  /// run, and logged (docs/building/what-builds-keep.md § "Layers" - logs the reason, as a
   /// warning event at the LAYER-HINT).
   func hintNotFollowed(at hint: SourceLocation, run: Int?) {
     let message =
@@ -242,7 +242,7 @@ extension Builder {
   }
 
   /// The input whose path gives a path, or that's in it, as `the input <name>`.
-  /// docs/building/layers.md § "Build layers" - a miss names an input by its name
+  /// docs/building/what-builds-keep.md § "Layers" - a miss names an input by its name
   func inputName(of path: String) -> String? {
     for (name, value) in plan.inputs.sorted(by: { $0.key < $1.key }) {
       guard let given = value.stringValue, given.hasPrefix("/") else { continue }
@@ -291,7 +291,7 @@ extension Builder {
 
   /// A symlink that leads out of the app fails the build, as signing would refuse it,
   /// checked wherever a layer could be kept and as the app is finished; a link inside the
-  /// app is fine (docs/cli.md § "Signing"). The failure names the link, and the steps
+  /// app is fine (docs/cli/build.md § "Signing"). The failure names the link, and the steps
   /// since the last check.
   func checkLinks(in app: URL, since steps: [String] = []) throws {
     let tree = AppTree(contents: app.appending(path: "Contents", directoryHint: .isDirectory))

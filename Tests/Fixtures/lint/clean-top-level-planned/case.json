@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"What it checks\"",
+    "docs/cli/lint.md § \"What it checks\"",
     "docs/wrapp/blocks-and-scope.md § \"The top level\""
   ],
   "about": "A top level of what's planned now, APP, ADD, RUN and a LAUNCH program, is bound and planned with no errors and no warnings.",

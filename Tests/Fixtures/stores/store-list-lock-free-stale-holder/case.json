@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"wrappa store\" - holder is null when it isn't held",
+    "docs/cli/store.md § \"wrappa store\" - holder is null when it isn't held",
     "docs/internals/building.md § \"A store's lock file\" - the lock is the flock: a file with a holder written in it and nobody holding the lock is free"
   ],
   "about": "A store with a lock whose file still has an old holder written in it, but which nobody holds, is listed with held false and holder null.",

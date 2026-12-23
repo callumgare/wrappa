@@ -55,7 +55,7 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
 
 /// A signal during `wrappa build` cancels the build, which stops what it started, rather
 /// than killing the CLI and leaving its processes running.
-/// @see docs/cli.md § "Stopping a build"
+/// @see docs/cli/build.md § "Stopping a build"
 @Suite struct InterruptTests {
   @Test(arguments: [(SIGINT, Int32(130)), (SIGTERM, Int32(143))])
   func aSignalCancelsTheBuildAndStopsItsProcesses(signal: Int32, code: Int32) async throws {
@@ -122,7 +122,7 @@ private func eventually(within timeout: Duration, _ condition: () -> Bool) async
   /// Ctrl-C with a table: the running step `cancelled`, the footer `Cancelled after`, and
   /// nothing after it. `pretty` is written to a file here, as it is when asked for off a
   /// terminal, its escapes taken out.
-  /// @see docs/cli.md § "Stopping a build" - the table ends with the running step's row cancelled, then the footer, and nothing after it
+  /// @see docs/cli/build.md § "Stopping a build" - the table ends with the running step's row cancelled, then the footer, and nothing after it
   @Test(arguments: ["plain", "pretty"])
   func ctrlCEndsTheTableCancelledAndNothingFollowsItsFooter(reporter: String) async throws {
     let folder = FileManager.default.temporaryDirectory

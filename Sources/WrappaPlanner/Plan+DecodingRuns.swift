@@ -2,10 +2,10 @@ import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
-// Reading the plan's statements and runs back (docs/building/planning.md § "Statements",
+// Reading the plan's statements and runs back (docs/formats/plan.md § "Statements",
 // § "The run order").
 extension PlanReader {
-  /// A statement as `statements` lists it (docs/building/planning.md § "Statements").
+  /// A statement as `statements` lists it (docs/formats/plan.md § "Statements").
   func statement(_ value: JSONValue) throws -> PlanStatement {
     let instruction: PlanStatement.Instruction
     if let keyword = value["instruction"]?.stringValue {
@@ -44,7 +44,7 @@ extension PlanReader {
     return statement
   }
 
-  /// A run as `run-order` and `build-end` list it (docs/building/planning.md
+  /// A run as `run-order` and `build-end` list it (docs/formats/plan.md
   /// § "The run order"); a step's fields kept as read.
   func run(_ value: JSONValue) throws -> PlanRun {
     var run = PlanRun(

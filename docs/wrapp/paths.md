@@ -150,7 +150,7 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 - **A stage it names is built first**, and one that
   names itself, directly or through others, is an error.
 - **In a layer's key**, it's the key of that stage's last step
-  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+  ([building/what-builds-keep.md § "What a source adds to a key"](../building/what-builds-keep.md#what-a-source-adds-to-a-key)).
 
 ### `store://`
 
@@ -215,7 +215,7 @@ END
 [mirror](../glossary.md#mirror) of either, `ADD --mirror` or `mirror=`).
 
 - **A pinned one is kept in the
-  [download cache](../building/caching.md#the-download-cache)**, and checked
+  [download cache](../building/what-builds-keep.md#the-download-cache)**, and checked
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`
   ([ADD](instructions/add.md)).
 - **A request must be allowed or pinned**

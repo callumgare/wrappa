@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - a library is given none, as codesign puts entitlements in a program only"
+    "docs/cli/build.md § \"Signing\" - a library is given none, as codesign puts entitlements in a program only"
   ],
   "about": "A library already signed ad hoc with no entitlements, in an app given one, is left byte for byte as it was: a library is never given entitlements, so it already has what it would be given.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

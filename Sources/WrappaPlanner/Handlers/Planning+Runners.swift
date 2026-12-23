@@ -252,7 +252,7 @@ extension Planning {
           resolution.matched = matched
           return resolution
         }
-        // docs/building/layers.md § "Build layers" - what a program answered is keyed on
+        // docs/building/what-builds-keep.md § "Layers" - what a program answered is keyed on
         // the program, so a step it rewrote runs again when it changes.
         let sha256 = Self.programHex(implementation)
         if !flow.resolvedBy.contains(sha256) { flow.resolvedBy.append(sha256) }

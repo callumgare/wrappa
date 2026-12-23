@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A run's values: each span of its statement worked out where it's reached
-// (docs/building/planning.md § "Values").
+// (docs/formats/plan.md § "Values").
 extension Planning {
   /// Works out the values of a run's spans where it's reached: each `${…}` as it comes to
   /// here, each path in full. `chunks` limits it to the chunks up to one (an `IF`'s up to
@@ -61,7 +61,7 @@ extension Planning {
   }
 
   /// What reading values here does to the scope undone: what the statement's planning
-  /// reads is its to note and report (docs/building/planning.md § "Values").
+  /// reads is its to note and report (docs/formats/plan.md § "Values").
   func quietly<T>(_ read: () -> T) -> T {
     let saved = (
       scope.inputs, scope.inputsRead, scope.inputsReached, scope.readsUngiven, scope.storesRead,
@@ -88,7 +88,7 @@ extension Planning {
   /// A path's value in full, as every path in a plan is: one of the Mac's absolute, one in
   /// the app normalized, one with a scheme as written. A core module's file's relative
   /// paths are in no folder of the Mac's, so they're as written
-  /// (docs/building/planning.md § "Values").
+  /// (docs/formats/plan.md § "Values").
   mutating func pathValue(_ source: PathSource, folder: URL, asWritten: Bool = false)
     -> JSONValue?
   {

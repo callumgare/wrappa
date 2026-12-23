@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Statements\" - statements lists every statement of every file the build reads, its modules' included; files maps each file, as a chunk's at names it, to the ids of its top-level statements",
-    "docs/building/planning.md § \"Statements\" - registers is on a REGISTER INSTRUCTION: the keyword it registers, as the file that uses it names it, the context it's used in, and its signature",
-    "docs/building/planning.md § \"Statements\" - a registered instruction is its keyword, a module's with its namespace, and the id of the REGISTER INSTRUCTION that registered it",
-    "docs/building/planning.md § \"Content and spans\" - at's file is the .wap file's path from the folder of the .wap file the build was given",
-    "docs/building/planning.md § \"The run order\" - a USE holds the runs of its module's statements the build reaches on its first use"
+    "docs/formats/plan.md § \"Statements\" - statements lists every statement of every file the build reads, its modules' included; files maps each file, as a chunk's at names it, to the ids of its top-level statements",
+    "docs/formats/plan.md § \"Statements\" - registers is on a REGISTER INSTRUCTION: the keyword it registers, as the file that uses it names it, the context it's used in, and its signature",
+    "docs/formats/plan.md § \"Statements\" - a registered instruction is its keyword, a module's with its namespace, and the id of the REGISTER INSTRUCTION that registered it",
+    "docs/formats/plan.md § \"Content and spans\" - at's file is the .wap file's path from the folder of the .wap file the build was given",
+    "docs/formats/plan.md § \"The run order\" - a USE holds the runs of its module's statements the build reaches on its first use"
   ],
   "about": "A module's statements are in statements with at naming modules/tools.wap, and files lists its top-level ids; its REGISTER has registers (TOOLS::GREET, no handler); the use names it by keyword and registered-by; the module's CONST and REGISTER run in the USE's run, the use's PARAM and RUN in the use's.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

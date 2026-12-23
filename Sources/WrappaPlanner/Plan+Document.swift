@@ -2,11 +2,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What the plan's JSON holds of the statements and their runs: each statement once, as
-// written and as shown, and each run of one in the run order (docs/building/planning.md
+// written and as shown, and each run of one in the run order (docs/formats/plan.md
 // § "Statements", § "The run order").
 
 /// A statement as the plan lists it: once, as its file holds it, or as a handler answered
-/// it (docs/building/planning.md § "Statements").
+/// it (docs/formats/plan.md § "Statements").
 public struct PlanStatement: Sendable, Hashable {
   /// Its number in the plan, from 1.
   public var id: Int
@@ -72,7 +72,7 @@ public struct PlanStatement: Sendable, Hashable {
 }
 
 /// A piece of a statement's text: as written, where, as `fmt` lays it out, and where
-/// values go in it (docs/building/planning.md § "Content and spans").
+/// values go in it (docs/formats/plan.md § "Content and spans").
 public struct PlanChunk: Sendable, Hashable {
   /// Its text as written, comments and continuation lines kept; nil for an execute step's.
   public var text: String?
@@ -109,7 +109,7 @@ public struct PlanChunk: Sendable, Hashable {
 }
 
 /// A run of a statement: each time the build reaches one, in the run order
-/// (docs/building/planning.md § "The run order").
+/// (docs/formats/plan.md § "The run order").
 public struct PlanRun: Sendable, Hashable {
   /// Its id, from 1 in the run order.
   public var run: Int
@@ -153,7 +153,7 @@ public struct PlanRun: Sendable, Hashable {
 
 extension PlannedStatement {
   /// What planning found for a step, or a `MOUNT`, on its run, every value known
-  /// (docs/building/planning.md § "A step's run"); nothing for what isn't one.
+  /// (docs/formats/plan.md § "A step's run"); nothing for what isn't one.
   var runFields: [String: JSONValue] {
     guard execute != nil || isStep || keyword == "MOUNT" else { return [:] }
     var json: [String: JSONValue] = [:]
@@ -214,7 +214,7 @@ extension Plan {
   }
 
   /// The statement written where a place is: the one whose chunk's lines hold it
-  /// (docs/building/planning.md § "Its schema" - a warning's statement).
+  /// (docs/formats/plan.md § "Its schema" - a warning's statement).
   package func statementID(at location: SourceLocation) -> Int? {
     var best: (id: Int, line: Int, column: Int)?
     for statement in statements {
@@ -234,7 +234,7 @@ extension Plan {
 }
 
 extension Plan {
-  /// The plan's JSON form, `wrappa-plan/1` (docs/building/planning.md § "Its schema").
+  /// The plan's JSON form, `wrappa-plan/1` (docs/formats/plan.md § "Its schema").
   public var json: JSONValue {
     let steps = stepsByRun
     let runJSON = { (run: PlanRun) -> JSONValue in

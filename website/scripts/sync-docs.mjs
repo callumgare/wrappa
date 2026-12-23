@@ -25,6 +25,8 @@ export const published = [
   'building/',
   'extensions/',
   'modules/',
+  'cli/',
+  'formats/',
   'execution-model.md',
   'glossary.md',
   'architecture.md',

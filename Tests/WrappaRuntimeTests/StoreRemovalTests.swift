@@ -124,7 +124,7 @@ import WrappaTestSupport
     #expect(token.lock == LockState(held: false, holder: nil))
   }
 
-  /// @see docs/cli.md § "wrappa store" - --retention is needed only when a kept store and a cache store have the same key
+  /// @see docs/cli/store.md § "wrappa store" - --retention is needed only when a kept store and a cache store have the same key
   @Test func retentionIsNeededOnlyWhenAKeptAndACacheStoreShareTheKey() throws {
     let temporary = try TemporaryRoots()
     try temporary.location(key: "k", retention: .keep).make()

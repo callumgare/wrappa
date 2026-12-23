@@ -42,7 +42,7 @@ extension Planning {
       steps = []
       processes = AliveState()
       hasTree = true
-      // docs/building/planning.md § "Its schema" - build-end: an end step's run has the
+      // docs/formats/plan.md § "Its schema" - build-end: an end step's run has the
       // stage whose ON BUILD END registered it.
       recorder.endStage = .some(block.stage)
       // docs/wrapp/instructions/from.md § "FROM" - a top-level one's steps are a target's end

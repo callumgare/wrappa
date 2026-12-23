@@ -321,7 +321,7 @@ private struct Files {
     #expect(try await files.plan().problems == ["missing-option@2"])
   }
 
-  /// @see docs/building/planning.md § "The run order" - --target names a module's stage
+  /// @see docs/formats/plan.md § "The run order" - --target names a module's stage
   /// through the module's name
   @Test func aTargetIsAModulesStageThroughItsName() async throws {
     var files = try Files([

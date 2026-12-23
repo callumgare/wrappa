@@ -130,7 +130,7 @@ export default defineConfig({
                     'wrapp/processes-and-mounts',
                   ],
                 },
-                { label: 'Building', items: ['execution-model', 'building/layers', 'building/caching'] },
+                { label: 'Building', items: ['execution-model', 'building/what-builds-keep'] },
                 { label: 'Apps', items: ['app-runtime', 'isolation'] },
                 {
                   label: 'Modules',
@@ -160,7 +160,26 @@ export default defineConfig({
               icon: 'seti:shell',
               items: [
                 'cli',
-                { label: 'Commands', items: [{ autogenerate: { directory: 'cli-reference' } }] },
+                {
+                  label: 'Commands',
+                  items: [
+                    'cli/lint',
+                    'cli/plan',
+                    'cli/build',
+                    'cli/fmt',
+                    'cli/store',
+                    'cli/clean',
+                    'cli/hash',
+                    'cli/module',
+                    'cli/lsp',
+                  ],
+                },
+                { label: 'Formats', items: ['formats/plan', 'formats/events'] },
+                {
+                  label: "Each command's --help",
+                  collapsed: true,
+                  items: [{ autogenerate: { directory: 'cli-reference' } }],
+                },
               ],
             },
             {

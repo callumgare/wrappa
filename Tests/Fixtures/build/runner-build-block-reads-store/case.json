@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step",
-    "docs/building/layers.md § \"What a source adds to a key\" - store://<store>/<path> is in the key as the store's identity, and a fingerprint of what it holds unless rebuild-on-contents-change=false"
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - store://<store>/<path> is in the key as the store's identity, and a fingerprint of what it holds unless rebuild-on-contents-change=false"
   ],
   "about": "A block runner's step adds a store:// path: the store is the handled RUN's to reach, and what it holds is in the RUN's layer key, so changing it runs the RUN again rather than restoring a stale copy.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -8,7 +8,7 @@ import WrappaExtensionKit
 /// any event (a statement's, a process's, signing's, installing's, the build's) has its message
 /// drawn, or each of its problems', or is among the lines printed as `wrappa lint` prints them,
 /// as the CLI prints nothing else after the table.
-/// docs/cli.md § "Failures in the table" - a failure is said where it happened, and nothing is printed after the footer
+/// docs/cli/build.md § "Failures in the table" - a failure is said where it happened, and nothing is printed after the footer
 enum FailuresShownCheck {
   /// What a failure is said as: its message, its problems', or a single download's reason.
   static func said(_ error: JSONValue) -> [String] {

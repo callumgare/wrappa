@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - a PARAM runs where it's given its value: the built file's own first, a custom instruction's in each use, a module's in its first USE, a SIGNAL's in each step that arms it, with its result",
-    "docs/swift-api.md § \"Runs reached and ended\" - a SIGNAL's PARAMs come after the statement-reached of the step that arms it, before its statement-ended",
-    "docs/swift-api.md § \"Runs reached and ended\" - a USE whose module's statements run in it brackets them"
+    "docs/formats/plan.md § \"The run order\" - a PARAM runs where it's given its value: the built file's own first, a custom instruction's in each use, a module's in its first USE, a SIGNAL's in each step that arms it, with its result",
+    "docs/formats/events.md § \"Runs reached and ended\" - a SIGNAL's PARAMs come after the statement-reached of the step that arms it, before its statement-ended",
+    "docs/formats/events.md § \"Runs reached and ended\" - a USE whose module's statements run in it brackets them"
   ],
   "about": "Every PARAM is reached where it's given its value: the file's own first; the module's in its first USE, which brackets it, the second USE having nothing in it; the custom instruction's in its use, before its body's RUN; the signal's in the RUN that arms it, after that RUN is reached. Each value is in the plan.",
   "mac": {

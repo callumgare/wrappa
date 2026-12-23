@@ -3,7 +3,7 @@ import Security
 
 /// A Mach-O file's own code signature, read from its `LC_CODE_SIGNATURE` blob rather than
 /// by running `codesign` for each file: whether it's signed ad hoc, and with which
-/// entitlements (docs/cli.md § "Signing" - one already signed ad hoc with exactly the
+/// entitlements (docs/cli/build.md § "Signing" - one already signed ad hoc with exactly the
 /// entitlements it would be given is left as it is).
 enum MachOSignature {
   /// Reads `count` bytes at an offset, or nil past the file's end.
@@ -55,7 +55,7 @@ enum MachOSignature {
 
   /// Whether a Mach-O file is a library or a plug-in, not a program: no architecture of it
   /// is `MH_EXECUTE`. codesign puts entitlements in a program only, so a library signed with
-  /// some has none (docs/cli.md § "Signing" - a library is given none).
+  /// some has none (docs/cli/build.md § "Signing" - a library is given none).
   static func isLibrary(_ file: URL) -> Bool {
     reading(file) { read in isLibrary(read) } ?? false
   }
@@ -81,7 +81,7 @@ enum MachOSignature {
 
   /// Whether a file's signature still matches its contents, every architecture of it,
   /// checked in-process with the Security framework: one changed since it was signed (by
-  /// a `RUN` or an `EDIT`) isn't (docs/cli.md § "Signing" - only one whose signature is
+  /// a `RUN` or an `EDIT`) isn't (docs/cli/build.md § "Signing" - only one whose signature is
   /// still valid is left as it is).
   static func isValid(_ file: URL) -> Bool {
     var code: SecStaticCode?

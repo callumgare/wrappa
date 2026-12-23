@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Why a step ran\" - pruned: the step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer"
+    "docs/building/what-builds-keep.md § \"Why a step ran\" - pruned: the step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer"
   ],
   "about": "Built twice, every layer removed before the second, what's recorded of the first kept: each step runs with its key unchanged, and says its layer was pruned.",
   "mac": {

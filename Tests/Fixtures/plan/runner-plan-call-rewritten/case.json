@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - every RUN's command is asked about: in a handler's block, a call an executable handler makes",
-    "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+    "docs/formats/plan.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
   "about": "A code instruction's RUN step and the RUN its execute step declares as a call each have their command rewritten by the python runner, as a RUN written in the .wap file would.",
   "mac": {

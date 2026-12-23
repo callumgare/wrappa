@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Why a step ran\" - name is what it is: a path",
-    "docs/building/layers.md § \"An allowed path's hash\""
+    "docs/formats/events.md § \"Why a step ran\" - name is what it is: a path",
+    "docs/building/what-builds-keep.md § \"An allowed path's hash\""
   ],
   "about": "Built twice with the .wap file's folder allowed, notes.txt changed before the second: the RUN, whose key holds every allowed path's hash, runs, changed, the source that differs named as the folder, `.`, never by an empty name.",
   "mac": {

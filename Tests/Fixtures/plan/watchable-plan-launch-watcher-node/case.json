@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"A launch's nodes\" - in a launch, a SIGNAL node's ON has its watcher as the launcher reads it: a registered watchable's as {\"watchable\": \"NET::PORT-OPEN\", \"handler\": <its implementation>, \"arguments\": [<value>, …], \"fields\": <its signature's fields>}; an ON with its watcher written in place listens to it in the SIGNAL node's form",
+    "docs/formats/plan.md § \"A launch's nodes\" - in a launch, a SIGNAL node's ON has its watcher as the launcher reads it: a registered watchable's as {\"watchable\": \"NET::PORT-OPEN\", \"handler\": <its implementation>, \"arguments\": [<value>, …], \"fields\": <its signature's fields>}; an ON with its watcher written in place listens to it in the SIGNAL node's form",
     "docs/extensions/executable-handlers.md § \"In a launch\" - the build puts the handler in the app, copied by its SHA-256",
     "docs/extensions/protocol/actions.md § \"Watching\" - at launch, it watches unsandboxed"
   ],

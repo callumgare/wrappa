@@ -55,7 +55,7 @@ final class EventSink: @unchecked Sendable {
 
   /// An event made elsewhere, unless it's about a run muted, or about no run where its
   /// kind must be: an event that would be about a run has nowhere to be reported without
-  /// one (docs/swift-api.md § "The builder's events" - a field that doesn't apply is
+  /// one (docs/formats/events.md § "The builder's events" - a field that doesn't apply is
   /// absent, never null).
   func send(_ event: BuildEvent) {
     var event = event
@@ -69,7 +69,7 @@ final class EventSink: @unchecked Sendable {
 }
 
 /// The run whose work is running in this task, which the events its work sends (output,
-/// downloads, locks, warnings) are about (docs/swift-api.md § "The builder's events").
+/// downloads, locks, warnings) are about (docs/formats/events.md § "The builder's events").
 enum RunningNow {
   @TaskLocal static var run: Int?
 
@@ -80,7 +80,7 @@ enum RunningNow {
 /// The plan's runs as the build reaches and ends them: the one place `statement-reached`
 /// and `statement-ended` are sent from, so every run in the plan is reached once, in run
 /// order, and every block's `statement-reached` and `statement-ended` bracket its body's
-/// events (docs/swift-api.md § "Runs reached and ended").
+/// events (docs/formats/events.md § "Runs reached and ended").
 ///
 /// The builder moves it on wherever it knows the run it's at (a step, a `MOUNT`, a
 /// statement worked out while planning, a `STAGE`); every run before that one not reached
@@ -97,7 +97,7 @@ final class RunCursor: @unchecked Sendable {
     var cancelled = false
   }
 
-  /// How many steps ended each way (docs/swift-api.md § "The builder's events" - steps).
+  /// How many steps ended each way (docs/formats/events.md § "The builder's events" - steps).
   struct Steps {
     var ran = 0
     var restored = 0
@@ -129,7 +129,7 @@ final class RunCursor: @unchecked Sendable {
   private var errored: Set<Int> = []
   /// Whether a run the builder doesn't say of is unchanged: a statement worked out while
   /// planning, a block. Called as it's reached, under the cursor's lock.
-  /// docs/building/layers.md § "Statements unchanged since an earlier build"
+  /// docs/building/what-builds-keep.md § "Statements unchanged since an earlier build"
   private var decide: (Int) -> Bool = { _ in false }
 
   init(plan: Plan, sink: EventSink) {
@@ -271,8 +271,8 @@ final class RunCursor: @unchecked Sendable {
   /// Ends every run open, innermost first, as the build fails or is cancelled: `failed`
   /// or `cancelled`, with no error of their own but `error` on `carrier`'s, the run whose
   /// failure it is.
-  /// docs/swift-api.md § "Every start has its finish"
-  /// docs/swift-api.md § "An error" - a block that failed because a run in it did carries none
+  /// docs/formats/events.md § "Every start has its finish"
+  /// docs/formats/events.md § "An error" - a block that failed because a run in it did carries none
   func endAll(_ outcome: String, error: JSONValue? = nil, on carrier: Int? = nil) {
     lock.lock()
     defer { lock.unlock() }
@@ -305,7 +305,7 @@ final class RunCursor: @unchecked Sendable {
 
   /// Ends the innermost run open. With no outcome given, a block's is worked out: failed
   /// or cancelled when a run in it was, restored when every step in it was, ran otherwise
-  /// (docs/swift-api.md § "Runs reached and ended" - a block's outcome).
+  /// (docs/formats/events.md § "Runs reached and ended" - a block's outcome).
   private func endTop(outcome given: String?, duration: Double?, fields: [String: JSONValue]) {
     guard let top = open.popLast() else { return }
     let outcome: String

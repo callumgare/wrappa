@@ -18,7 +18,7 @@ extension Planning {
     var known: [String: JSONValue] = [:]
     for (field, value) in data { if case .value(let value) = value { known[field] = value } }
     guard known.count == data.count else { return }
-    // docs/swift-api.md § "The builder's events" - its statement, then
+    // docs/formats/events.md § "The builder's events" - its statement, then
     // its trigger. The node takes what the run order reached before it, which the builder
     // reaches, and the node itself, before the next node it runs. Where there's no tree
     // (a top level with a target, a module's), no node is kept, nothing is taken, and its
@@ -210,7 +210,7 @@ extension Planning {
             break
           }
         }
-        // docs/swift-api.md § "The builder's events" - an ON's body's
+        // docs/formats/events.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs.
         guard decided else { break }
         noteStatement(node)

@@ -109,7 +109,7 @@ final class EventBuffer: @unchecked Sendable {
   /// place, one for each source, kept where the first line it counts was.
   private func dropOldestOutput() {
     guard let place = outputs.popFirst(), let line = events[place].flatMap({ $0 }) else { return }
-    // docs/swift-api.md § "The builder's events" - output-dropped counts a run's, or a
+    // docs/formats/events.md § "The builder's events" - output-dropped counts a run's, or a
     // started process's, lines.
     var source: [String: JSONValue] = ["run": line.fields["run"] ?? .null]
     if let process = line.fields["process"] { source["process"] = process }

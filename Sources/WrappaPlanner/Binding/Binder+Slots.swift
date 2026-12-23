@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Reading a node's words into its slots: one checker for the language's keywords, code
-// instructions and the `.wap` file's own (docs/cli.md § "What it checks" - every
+// instructions and the `.wap` file's own (docs/cli/lint.md § "What it checks" - every
 // instruction given options and arguments it takes, each value of its kind).
 
 extension Binder {

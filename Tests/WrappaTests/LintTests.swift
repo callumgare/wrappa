@@ -39,7 +39,7 @@ private func lint(_ text: String) async throws -> [String] {
 
 /// What's alive beside a step, as lint warns of it.
 @Suite struct LintAliveTests {
-  /// @see docs/cli.md § "What it checks" - a `RUN --mount` while a process is alive
+  /// @see docs/cli/lint.md § "What it checks" - a `RUN --mount` while a process is alive
   @Test func aRunMountWhileAProcessIsAliveIsWarnedOf() async throws {
     let folder = try temporaryFolder("lint")
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -62,7 +62,7 @@ private func lint(_ text: String) async throws -> [String] {
 }
 
 /// `TRIGGER` of a signal whose watcher isn't `MANUAL TRIGGER`, wherever it's written.
-/// @see docs/cli.md § "What it checks" - checked in every stage and branch
+/// @see docs/cli/lint.md § "What it checks" - checked in every stage and branch
 /// @see docs/check-ids.md § "`manual-trigger-only`"
 @Suite struct LintTriggerTests {
   private let watched = """

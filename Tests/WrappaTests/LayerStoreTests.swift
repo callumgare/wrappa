@@ -36,7 +36,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
 
 /// The layer cache's store on disk: keeping, restoring, locks and pruning.
 @Suite struct LayerStoreTests {
-  /// @see docs/building/layers.md § "Build layers" - pruned by use: layers unused for 30
+  /// @see docs/building/what-builds-keep.md § "Layers" - pruned by use: layers unused for 30
   /// days, then the least recently used beyond 40 GB, are removed
   @Test func prunesThoseUnusedForLongerThanTheAge() throws {
     let (store, folder) = try store("age")
@@ -52,7 +52,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(store.has("recent"))
   }
 
-  /// @see docs/building/layers.md § "Build layers" - pruned by use: layers unused for 30
+  /// @see docs/building/what-builds-keep.md § "Layers" - pruned by use: layers unused for 30
   /// days, then the least recently used beyond 40 GB, are removed
   @Test func prunesTheLeastRecentlyUsedBeyondTheSize() throws {
     let (store, folder) = try store("size")
@@ -69,7 +69,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(store.entries().map(\.key) == ["c"])
   }
 
-  /// @see docs/building/layers.md § "Build layers" - never one a build is using
+  /// @see docs/building/what-builds-keep.md § "Layers" - never one a build is using
   @Test func neverPrunesOrRemovesALayerInUse() throws {
     let (store, folder) = try store("in-use")
     defer { FixtureTree.remove(folder) }
@@ -91,7 +91,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(!store.has("held"))
   }
 
-  /// @see docs/building/layers.md § "Build layers" - a layer is put in place whole, under
+  /// @see docs/building/what-builds-keep.md § "Layers" - a layer is put in place whole, under
   /// a lock on its key, so none is ever taken half made
   @Test func aLayerIsPutInPlaceWhole() async throws {
     let (store, folder) = try store("whole")
@@ -120,7 +120,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(!names.contains { $0.hasPrefix(".tmp-") || $0 == "broken" })
   }
 
-  /// @see docs/building/layers.md § "Build layers" - restoring clones (clonefile); across
+  /// @see docs/building/what-builds-keep.md § "Layers" - restoring clones (clonefile); across
   /// volumes the layer is copied
   @Test func copiesWhereItCantClone() throws {
     let (store, folder) = try store("volumes")
@@ -148,7 +148,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
 
   /// A build restoring a key holds it shared for its whole run; another keeping a layer
   /// for that key never waits for it, as the layer is there.
-  /// @see docs/building/layers.md § "Build layers" - a layer is put in place whole, under
+  /// @see docs/building/what-builds-keep.md § "Layers" - a layer is put in place whole, under
   /// a lock on its key
   @Test(.timeLimit(.minutes(1)))
   func keepingNeverWaitsForABuildUsingTheKey() throws {
@@ -190,7 +190,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     #expect(!names.contains(".tmp-legacy"))
   }
 
-  /// docs/cli.md § "wrappa clean layers"
+  /// docs/cli/clean.md § "wrappa clean layers"
   @Test func removingAllClearsTheLocksFiles() throws {
     let (store, folder) = try store("remove-all")
     defer { FixtureTree.remove(folder) }
@@ -219,10 +219,10 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
         atPath: store.root.appending(path: "slots").path(percentEncoded: false)))
   }
 
-  /// docs/building/layers.md § "The record of run keys" - a run key no build has reached for
+  /// docs/internals/building.md § "The record of run keys" - a run key no build has reached for
   /// as long as an unused layer is kept (30 days) is removed, and wrappa clean layers removes
   /// every one
-  /// docs/building/layers.md § "The record of the step after each key" - the record is kept
+  /// docs/internals/building.md § "The record of the step after each key" - the record is kept
   /// beside the layer cache, and pruned with it
   @Test func recordsOfEarlierBuildsArePrunedWhenUnreachedFor30Days() throws {
     let (store, folder) = try store("records")
@@ -265,7 +265,7 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
 
   /// Clearing the cache removes every lock's file no one holds, a layer's or not, and
   /// leaves one that's held.
-  /// docs/cli.md § "wrappa clean layers"
+  /// docs/cli/clean.md § "wrappa clean layers"
   @Test func removingAllClearsEveryFreeLocksFile() throws {
     let (store, folder) = try store("remove-all-locks")
     defer { FixtureTree.remove(folder) }

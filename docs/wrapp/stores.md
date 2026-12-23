@@ -77,7 +77,7 @@ what it holds in its key**, so it runs again when either changes.
 whose changes don't change what the step writes, such as a sign-in whose
 tokens are refreshed. It's a setting of a mount whose source is a store, of
 `ADD store://…`, and of a handler's `stores` need
-([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
+([building/what-builds-keep.md § "Layers"](../building/what-builds-keep.md#layers)).
 
 <details>
 <summary>Errors</summary>
@@ -154,7 +154,7 @@ END
   `store://` path, or a handler's `stores` need: before its first step, the
   launcher makes each one that doesn't exist yet, empty, and checks the
   declaration of each that does. The plan marks these
-  ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
+  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema),
   `stores[].launch`), and **only these are the launch's**: a store only the
   build uses is neither made, checked nor locked when the app is opened, so
   a cache store a build keeps never holds up rebuilding the app while it
@@ -247,7 +247,7 @@ RUN --mount=type=store,source=sign-in,target=sign-in/ ./sign-in.sh   # waits whi
   ([At launch](#at-launch)).
 - **A held lock is waited for, and the wait names the holder.** A build waits
   up to 30 minutes, or what `wrappa build --lock-wait`
-  ([cli.md § "wrappa build"](../cli.md#wrappa-build)) or the
+  ([cli/build.md § "wrappa build"](../cli/build.md)) or the
   [Swift API](../swift-api.md)'s `lockWait` says, then fails, naming who held
   it. A launch waits without end.
 - **A program left running doesn't hold a lock** past the end of the build or

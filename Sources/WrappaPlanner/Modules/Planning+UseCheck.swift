@@ -16,7 +16,7 @@ extension Planning {
       Self.markUnread(syntax, in: &names)
       return
     }
-    // docs/cli.md § "What it checks" - lint alone warns about a file not named `.wap`.
+    // docs/cli/lint.md § "What it checks" - lint alone warns about a file not named `.wap`.
     // A core module is named, not a file (docs/modules/overview.md § "Core modules").
     if scope.lint, let path = syntax.firstPlainWord?.literal, path.contains("/"),
       !path.lowercased().hasSuffix(".wap")

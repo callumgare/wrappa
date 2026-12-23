@@ -2,7 +2,7 @@ import ArgumentParser
 import Foundation
 import Wrappa
 
-/// `wrappa store list` and `remove` (docs/cli.md § "wrappa store").
+/// `wrappa store list` and `remove` (docs/cli/store.md § "wrappa store").
 struct Store: CommandGroup {
   static let configuration = CommandConfiguration(
     abstract: "Lists and removes stores.", subcommands: [List.self, Remove.self])

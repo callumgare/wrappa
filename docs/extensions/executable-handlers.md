@@ -255,7 +255,7 @@ SharedSupport/fonts/`), in order.
   written at the use, whoever registered the instruction. In the plan's
   JSON, each is among its `statements` with `origin`, the use it came from
   and the handler, in place of a place in a file, and its runs are `in` the
-  use's ([building/planning.md § "Statements"](../building/planning.md#statements)).
+  use's ([formats/plan.md § "Statements"](../formats/plan.md#statements)).
 - **Its statements can't depend on the tree**, which doesn't exist yet when
   the build is planned. Its work, when it's built, can read the tree; which
   statements it has and which instructions it calls can't change because of it.
@@ -338,14 +338,14 @@ written out; an execute step asks the handler to do its work in the stage's tree
   a `RUN`. Its key covers what it was planned with (its input, needs and
   calls), the tree before it, and its implementation: the hash of its
   executable or bundle, or wrappa's revision of a core module's
-  ([building/layers.md](../building/layers.md)). The same is in the key of
+  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)). The same is in the key of
   every step a handler of any kind takes part in: a command runner's,
   editor's, path scheme's or unpacker's implementation changing builds the
   step again.
 - **Its statements show in the build's report under its use**, as a
   custom instruction's body does, and its calls are part of its execute
   step, with no runs of their own: what they write is the step's output
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  ([formats/events.md § "The builder's events"](../formats/events.md)).
   What it writes to standard output and standard error is its log
   ([protocol/messages.md § "Messages"](protocol/messages.md#messages)).
 - **Each step's work depends on its request alone**
@@ -503,7 +503,7 @@ instruction's statements run when the app is opened, by the app's launcher.
   SHA-256, so two uses of it are one copy. A core module's is part of the
   launcher already, and nothing is copied for it. The launch records which:
   a core module's by its module, path and revision
-  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema)),
   and a launcher whose revision of it isn't the plan's fails the step that
   would run it (`step-failed`), naming the module, the path and both
   revisions. Nothing beside it is copied:

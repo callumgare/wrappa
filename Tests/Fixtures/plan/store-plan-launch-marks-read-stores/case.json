@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…} in the launch), and false for one only the build uses",
+    "docs/formats/plan.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…} in the launch), and false for one only the build uses",
     "docs/wrapp/stores.md § \"At launch\" - the plan marks the stores a launch reads (stores[].launch), and only these are the launch's"
   ],
   "about": "Of three stores, the kept one the LAUNCH block reads is launch: true, the cache store only a build step mounts is launch: false, and the cache store both a build step mounts and the launch reads is launch: true.",

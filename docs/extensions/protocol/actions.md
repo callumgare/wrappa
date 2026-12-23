@@ -245,10 +245,10 @@ The archive is only there once the build has downloaded it, so `match` and
   read from the use's file's folder, `context.folder`. In a build's plan,
   it has `origin`, naming the use and the handler, and no `at`, and its
   runs are `in` the use's
-  ([building/planning.md § "Statements"](../../building/planning.md#statements)).
+  ([formats/plan.md § "Statements"](../../formats/plan.md#statements)).
   In a launch, its node's `at` is the use's line, its `via` gaining the
   instruction, as a block custom instruction's statements' does
-  ([building/planning.md § "Its schema"](../../building/planning.md#its-schema)).
+  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
 
 ### Example: a code instruction
 
@@ -492,7 +492,7 @@ What wrappa does with the path depends on its scheme:
   is checked by its folder checksum, as `ADD` checks one, and isn't
   kept in the download cache, which holds files, so it's downloaded again
   each time a step reads it
-  ([building/caching.md § "The download cache"](../../building/caching.md#the-download-cache)).
+  ([building/what-builds-keep.md § "The download cache"](../../building/what-builds-keep.md#the-download-cache)).
 
 ### Example: a path scheme that resolves from a state
 
@@ -777,7 +777,7 @@ mount of it is described, when it's linted and planned:
   that doesn't match is an error naming the tool.
 - **`params`** are the module's params, an object with each by its name,
   as given before the tool's name or, left out, its default
-  ([cli.md § "wrappa module"](../../cli.md#wrappa-module)), so a tool works
+  ([cli/module.md § "wrappa module"](../../cli/module.md)), so a tool works
   on what its module was given: a sign-out tool on the store of the
   account it names. `{}` for a module with none.
 - **It's unsandboxed**, as a launch's steps are

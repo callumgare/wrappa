@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/isolation.md § \"How one is resolved\" - a bare name is looked up on the search path wrappa was given, the whole of it, not only the step's; a program elsewhere is allowed alone: its folder isn't",
-    "docs/building/planning.md § \"A step's run\" - the installation allowed with it (null for none)"
+    "docs/formats/plan.md § \"A step's run\" - the installation allowed with it (null for none)"
   ],
   "about": "A program found in a search-path folder no allowed path covers is still found, and is allowed alone, with no installation.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -48,7 +48,7 @@ private func planFiles(_ files: [String: String]) throws -> (
       plan.text.contains("/tools/bin/build-site, interpreter (/bin/sh)\n"), "\(plan.text)")
   }
 
-  /// @see docs/cli.md § "wrappa plan" - a module's statements are indented under its USE; a
+  /// @see docs/cli/plan.md § "wrappa plan" - a module's statements are indented under its USE; a
   /// body that has no runs is shown as written, and a PARAM isn't shown
   @Test func thePlanAsTextShowsAModulesStatementsUnderItsUse() async throws {
     let files = try planFiles([
@@ -91,9 +91,9 @@ private func planFiles(_ files: [String: String]) throws -> (
       "\(text)")
   }
 
-  /// @see docs/cli.md § "wrappa plan" - without a target, the top level's FROM is shown after
+  /// @see docs/cli/plan.md § "wrappa plan" - without a target, the top level's FROM is shown after
   /// the stage it names; with one, the top level runs without a tree, so it isn't
-  /// @see docs/building/planning.md § "Its schema" - the top level's FROM
+  /// @see docs/formats/plan.md § "Its schema" - the top level's FROM
   @Test func theTopLevelsFromIsShownAfterItsStageWithoutATarget() async throws {
     let files = try planFiles([
       "app.wap": """
@@ -116,8 +116,8 @@ private func planFiles(_ files: [String: String]) throws -> (
     #expect(targeted.contains("STAGE base\n  RUN echo base\nEND\n"), "\(targeted)")
   }
 
-  /// @see docs/cli.md § "wrappa plan" - a folder a FROM names is shown in full
-  /// @see docs/building/planning.md § "Its schema" - the top level's FROM, a folder it names
+  /// @see docs/cli/plan.md § "wrappa plan" - a folder a FROM names is shown in full
+  /// @see docs/formats/plan.md § "Its schema" - the top level's FROM, a folder it names
   /// shown in full in text
   @Test func aFolderAFromNamesIsShownInFull() async throws {
     let files = try planFiles([
@@ -150,7 +150,7 @@ private func planFiles(_ files: [String: String]) throws -> (
     #expect(staged.contains("\(full)\n  RUN echo game\n"), "\(staged)")
   }
 
-  /// @see docs/cli.md § "wrappa plan" - a command runner's PARAM is shown under the step it
+  /// @see docs/cli/plan.md § "wrappa plan" - a command runner's PARAM is shown under the step it
   /// runs, with the value the RUN gave it as `# is`
   @Test func aCommandRunnersParamIsShownWithItsValue() async throws {
     let files = try planFiles([

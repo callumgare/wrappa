@@ -8,7 +8,7 @@ package struct Roots: Sendable, Hashable {
   /// The account's home folder, whose `Library/Caches/wrappa/` holds its own caches.
   package var home: URL
   /// The download cache every account shares:
-  /// docs/building/caching.md § "The download cache".
+  /// docs/building/what-builds-keep.md § "The download cache".
   package var sharedDownloads: URL
   /// The process's temporary folder, `$TMPDIR`, where session stores are:
   /// docs/wrapp/stores.md § "Where each lives".

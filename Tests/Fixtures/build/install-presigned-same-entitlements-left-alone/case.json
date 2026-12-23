@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - in an ad hoc build, one already signed ad hoc with exactly the entitlements it would be given is left as it is"
+    "docs/cli/build.md § \"Signing\" - in an ad hoc build, one already signed ad hoc with exactly the entitlements it would be given is left as it is"
   ],
   "about": "A program already signed ad hoc with exactly the entitlements the app is given is left byte for byte as it was.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

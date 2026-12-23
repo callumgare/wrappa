@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - its text as planned (its keyword, options and arguments), but not where it was written (its file, line and via), so a comment added above it keeps its layer"
+    "docs/building/what-builds-keep.md § \"Layers\" - its text as planned (its keyword, options and arguments), but not where it was written (its file, line and via), so a comment added above it keeps its layer"
   ],
   "about": "Comments and blank lines added between the steps move them to other lines, but leave their text as planned the same, so the second build restores every step.",
   "mac": {"arch": "arm64", "macos": "15.4"},

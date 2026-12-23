@@ -69,7 +69,7 @@ struct FlowCase {
     #expect(try await flow.plan().problems == ["declared-in-branch-not-taken@5"])
   }
 
-  /// @see docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
+  /// @see docs/cli/lint.md § "What it checks" - without the inputs a target reads, it's checked
   /// but not planned
   @Test func aConditionLintIsntGivenDecidesNothingAndFailsNothing() async throws {
     let flow = try FlowCase(
@@ -121,7 +121,7 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions/layer-hint.md § "LAYER-HINT"
 @Suite struct LayerHintTests {
-  /// @see docs/building/planning.md § "The run order" - nesting is by in alone: that's a
+  /// @see docs/formats/plan.md § "The run order" - nesting is by in alone: that's a
   /// STAGE, the IF whose branch it's in, a FOR, a LAYER-HINT, or a custom or code
   /// instruction's use
   @Test func itsKeptAsANodeWithItsSteps() async throws {
@@ -145,7 +145,7 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION"
 @Suite struct ExpansionTests {
-  /// @see docs/building/planning.md § "The run order" - a custom instruction's use is a run,
+  /// @see docs/formats/plan.md § "The run order" - a custom instruction's use is a run,
   /// its body's statements runs in it
   @Test func aUseInAnotherUsesBodyRunsInIt() async throws {
     let flow = try FlowCase(

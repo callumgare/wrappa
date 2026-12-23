@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/store.md § \"STORE\" - it must be known when the build is planned: written out, or an input, a const, or a param whose value is",
     "docs/wrapp/instructions/store.md § \"STORE\" - it's case-insensitive, and lower-cased for everything on disk",
-    "docs/building/planning.md § \"Its schema\" - its store key, lower-cased, as worked out when planned; its lock, as the lock's key and shared-by"
+    "docs/formats/plan.md § \"Its schema\" - its store key, lower-cased, as worked out when planned; its lock, as the lock's key and shared-by"
   ],
   "about": "A store key made from an input is worked out when planned and lower-cased, and --exclusive on its own is the lock with the store's own key, shared as the store is.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

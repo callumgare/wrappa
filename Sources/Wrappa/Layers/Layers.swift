@@ -5,8 +5,8 @@ import os
 
 /// When the layer cache is pruned (docs/swift-api.md § "Configuring" - `layerPruning`).
 public enum LayerPruning: Sendable, Hashable {
-  /// The policy docs/building/layers.md gives: layers unused for 30 days, then the least
-  /// recently used beyond 40 GB.
+  /// The policy docs/building/what-builds-keep.md § "Layers" gives: layers unused for
+  /// 30 days, then the least recently used beyond 40 GB.
   case standard
   /// Other limits: layers unused for longer than `maxAge`, then the least recently used
   /// beyond `maxSize` bytes; nil for no limit.
@@ -77,7 +77,7 @@ extension Wrappa {
   }
 
   /// Prunes the layer cache by the configuration's policy, in the background, after a
-  /// build: the build never waits for it (docs/building/layers.md § "Build layers").
+  /// build: the build never waits for it (docs/building/what-builds-keep.md § "Layers").
   func pruneInBackground() {
     guard let limits = configuration.layerPruning.limits else { return }
     let store = layerStore
@@ -90,7 +90,7 @@ extension Wrappa {
 
 /// The layer cache, as `wrappa clean layers` works on it. Neither touches a layer a
 /// build is using.
-/// docs/cli.md § "wrappa clean layers"
+/// docs/cli/clean.md § "wrappa clean layers"
 public struct Layers: Sendable {
   let wrappa: Wrappa
 

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\"",
+    "docs/formats/plan.md § \"The run order\"",
     "docs/execution-model.md § \"The run order\"",
     "docs/wrapp/instructions/stage.md § \"STAGE\"",
     "docs/execution-model.md § \"With a target\""

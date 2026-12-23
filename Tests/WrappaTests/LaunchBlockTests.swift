@@ -6,7 +6,7 @@ import WrappaExtensionKit
 
 /// @see docs/wrapp/instructions/launch.md § "The block form"
 @Suite struct LaunchBlockTests {
-  /// @see docs/building/planning.md § "Its schema" - `states` holding each state the target
+  /// @see docs/formats/plan.md § "Its schema" - `states` holding each state the target
   /// has at the build's end, with its value there
   @Test func itRecordsTheStatesAtTheBuildsEnd() async throws {
     let flow = try FlowCase(
@@ -99,7 +99,7 @@ import WrappaExtensionKit
     #expect(failure?.problems.first?.message.contains("LAUNCH › SETUP › INNER › LAUNCH") == true)
   }
 
-  /// @see docs/cli.md § "wrappa plan" - the LAUNCH the target records has its steps as
+  /// @see docs/cli/plan.md § "wrappa plan" - the LAUNCH the target records has its steps as
   /// planned for the launch, indented under it
   @Test func itsShownInThePlansText() async throws {
     let flow = try FlowCase(
@@ -131,7 +131,7 @@ import WrappaExtensionKit
     #expect(text.components(separatedBy: "LAUNCH").count == 2, "\(text)")
   }
 
-  /// @see docs/building/planning.md § "A launch's nodes" - in a launch, a CONST, STATE or SET
+  /// @see docs/formats/plan.md § "A launch's nodes" - in a launch, a CONST, STATE or SET
   /// node has schema: the kind its value is checked against when reached
   @Test func itsDeclarationsRecordTheKindTheLauncherChecks() async throws {
     let flow = try FlowCase(
@@ -155,7 +155,7 @@ import WrappaExtensionKit
     #expect(steps[2].schema == count)
   }
 
-  /// @see docs/building/planning.md § "A launch's nodes" - a first word that reads a value known
+  /// @see docs/formats/plan.md § "A launch's nodes" - a first word that reads a value known
   /// only when reached isn't among a launch's programs: the launcher looks for it when it
   /// reaches the step
   @Test func aFirstWordKnownOnlyWhenReachedIsNotAmongItsPrograms() async throws {

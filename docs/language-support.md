@@ -122,11 +122,11 @@ shown, as you write it.
 
 `wrappa lsp` is a language server for Wrapp, speaking the Language Server
 Protocol on its standard input and output, so any code editor with an LSP
-client can use it ([cli.md § "wrappa lsp"](cli.md#wrappa-lsp)). It gives:
+client can use it ([cli/lsp.md § "wrappa lsp"](cli/lsp.md)). It gives:
 
 - **Colours**, as semantic tokens, by [the table above](#whats-highlighted).
 - **Problems as you type**: the syntax's, as `wrappa lint` reports them
-  ([cli.md § "What it checks"](cli.md#what-it-checks)), a moment after each
+  ([cli/lint.md § "What it checks"](cli/lint.md#what-it-checks)), a moment after each
   change. Reading the syntax runs nothing.
 - **A full check on opening and saving**: `wrappa lint` of the file as it is
   in the editor, saved or not, whose problems and warnings replace the
@@ -137,7 +137,7 @@ client can use it ([cli.md § "wrappa lsp"](cli.md#wrappa-lsp)). It gives:
   the folders open in the editor, as if each were given with
   `--allow-path`. A newer save stops a check still running.
 - **Formatting**, the whole file, as `wrappa fmt` writes it
-  ([cli.md § "The style"](cli.md#the-style)). A file that doesn't parse
+  ([cli/fmt.md § "The style"](cli/fmt.md#the-style)). A file that doesn't parse
   isn't formatted; its problems are already shown.
 
 Positions are sent in UTF-16 code units, LSP's default encoding. wrappa
@@ -185,5 +185,5 @@ colours each statement in its table by its parts, as this page says, and
 dims one that's muted. What wrappa adds around them has colours of its own:
 the values beneath a statement's `${…}`, its labels and notes in italic faint
 cyan, warnings in italic yellow, and a failure in red
-([cli.md § "Colour in the table"](cli.md#colour-in-the-table)). Nothing is
+([cli/build.md § "Colour in the table"](cli/build.md#colour-in-the-table)). Nothing is
 coloured when `NO_COLOR` is set (not empty) or `TERM` is `dumb`.

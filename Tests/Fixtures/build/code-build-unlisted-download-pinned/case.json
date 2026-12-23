@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/protocol/needs.md § \"`download`: getting a file\" - for a build step that declared unlisted-downloads, any path; the request may carry a checksum, which pins it: it's checked, it's kept in the download cache, and the pin allows the request",
     "docs/extensions/protocol/needs.md § \"What it needs\" - unlisted-downloads: it may also ask wrappa to download paths it can't list when it's planned, each checked as it's asked for",
-    "docs/building/caching.md § \"The download cache\""
+    "docs/building/what-builds-keep.md § \"The download cache\""
   ],
   "about": "A step that declared unlisted-downloads asks for a path it never listed, with a checksum: the pin allows it though no --allow-net-req does, and it's fetched, checked and kept in the download cache.",
   "mac": {

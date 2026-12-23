@@ -4,7 +4,7 @@ import WrappaValues
 
 /// What the app keeps as `Contents/Resources/wrappa/launch.json`, read by the launcher:
 /// the plan's `format`, `launch`, `stores` and `app`
-/// (docs/building/planning.md § "Its schema"). It's read here, apart from the planner's `Plan` decoding, which the launcher
+/// (docs/formats/plan.md § "Its schema"). It's read here, apart from the planner's `Plan` decoding, which the launcher
 /// can't link; a test keeps the two readers of one format in step.
 package struct LaunchDocument: Sendable, Equatable {
   /// The one major this launcher reads.

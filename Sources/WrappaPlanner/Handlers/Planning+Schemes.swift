@@ -249,7 +249,7 @@ extension Planning {
       }
       return .download(await blockDownload(full, registration: registration, at: location))
     }
-    // docs/building/layers.md § "Build layers" - what a program resolved is keyed on the
+    // docs/building/what-builds-keep.md § "Layers" - what a program resolved is keyed on the
     // program, so a step reading it is run again when it changes.
     let sha256 = Self.programHex(implementation)
     if !flow.resolvedBy.contains(sha256) { flow.resolvedBy.append(sha256) }

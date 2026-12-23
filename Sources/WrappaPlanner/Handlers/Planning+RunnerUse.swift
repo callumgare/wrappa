@@ -181,7 +181,7 @@ extension Planning {
       (made, found) = await launchBlock(registration, given: values, params: worked)
     } else {
       (made, found) = await plannedBlock(registration, given: values, params: worked)
-      // docs/building/planning.md § "Handlers a step uses" - a command runner's block's PARAMs
+      // docs/formats/plan.md § "Handlers a step uses" - a command runner's block's PARAMs
       // first among its statements, each with the value the RUN gave it.
       made = runnerParams(registration.node.body ?? [], values: worked) + made
     }

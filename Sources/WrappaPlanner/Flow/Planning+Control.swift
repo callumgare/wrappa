@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 // `IF`, `FOR` and `LAYER-HINT` in a build, each a run, the runs of what it comes to in it
-// (docs/building/planning.md § "The run order" - an IF's taken branch has runs, in the
+// (docs/formats/plan.md § "The run order" - an IF's taken branch has runs, in the
 // IF's; a FOR's body has runs for each round).
 extension Planning {
   /// A declaration made here: by where it's written, and which use of a custom instruction
@@ -39,7 +39,7 @@ extension Planning {
     }
     // Reached before its branch's statements.
     if decided { noteStatement(node) }
-    // docs/building/planning.md § "The run order" - branch-taken; § "Values" - a span in a
+    // docs/formats/plan.md § "The run order" - branch-taken; § "Values" - a span in a
     // chunk after it wasn't worked out.
     if decided, let run = recorder.reachedRun, recordsRuns {
       recorder.set("branch-taken", taken.map { .number(Double($0)) } ?? .null, on: run)
@@ -194,7 +194,7 @@ extension Planning {
     noteStatement(node)
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
-    // docs/building/planning.md § "The run order" - rounds, and each run in a round's.
+    // docs/formats/plan.md § "The run order" - rounds, and each run in a round's.
     let run = recordsRuns ? recorder.reachedRun : nil
     recorder.set("rounds", .array(items), on: run)
     for (round, item) in items.enumerated() {
@@ -230,7 +230,7 @@ extension Planning {
           location: expansion.uses[outer]))
       return
     }
-    // docs/swift-api.md § "The builder's events" - its statement, before
+    // docs/formats/events.md § "The builder's events" - its statement, before
     // its body's; the node takes what the run order reached before it, and the builder
     // reaches the node itself after that. Where there's no tree its statement is noted.
     if !hasTree { noteStatement(node) }

@@ -89,7 +89,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
 
 Run `wrappa lint app.wap` again. It prints nothing, so the file is fine.
 A pinned download is also kept in wrappa's
-[download cache](../../building/caching.md#the-download-cache), so a
+[download cache](../../building/what-builds-keep.md#the-download-cache), so a
 rebuild doesn't download it again.
 
 ## Add the game

@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Triggers\" - by {\"trigger\": <id>}, a TRIGGER, by its statement's id; {\"on\": <id>, \"trigger\": <id>}, an ON that heard another trigger and the TRIGGER in its body",
-    "docs/swift-api.md § \"Triggers\" - run is the TRIGGER's run, or, for one an ON made, the run of what the ON heard",
-    "docs/swift-api.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached",
-    "docs/swift-api.md § \"Runs reached and ended\" - one with ends false has nothing to run: an ON (it starts listening)"
+    "docs/formats/events.md § \"Triggers\" - by {\"trigger\": <id>}, a TRIGGER, by its statement's id; {\"on\": <id>, \"trigger\": <id>}, an ON that heard another trigger and the TRIGGER in its body",
+    "docs/formats/events.md § \"Triggers\" - run is the TRIGGER's run, or, for one an ON made, the run of what the ON heard",
+    "docs/formats/events.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached",
+    "docs/formats/events.md § \"Runs reached and ended\" - one with ends false has nothing to run: an ON (it starts listening)"
   ],
   "about": "TRIGGER phase (statement 6, run 5) is reported after its statement-reached, by the TRIGGER, on its run; the ON listening for it (statement 5) triggers heard with the TRIGGER in its body (statement 4), reported on the run it heard, by both; neither is replayed, and the ON is reached with nothing to end.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

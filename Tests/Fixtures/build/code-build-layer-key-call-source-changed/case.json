@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"When it's built\" - an execute step's key covers what it was planned with: its input, needs and calls",
-    "docs/building/layers.md § \"Build layers\" - a fingerprint of each source it reads from outside the tree"
+    "docs/building/what-builds-keep.md § \"Layers\" - a fingerprint of each source it reads from outside the tree"
   ],
   "about": "An execute step makes a declared ADD call of data/table.txt. The second build, after that file changed, runs the step again rather than restoring its layer, as the ADD written out would; the app has the new contents.",
   "mac": {

@@ -7,7 +7,7 @@ import WrappaExtensionKit
 
 /// `plain`'s reporter, which writes the table's rows as they become final, writes each
 /// golden stream as its golden text (`GoldenText/<scenario>.<level>.plain.txt`).
-/// @see docs/cli.md § "The table as a log"
+/// @see docs/cli/build.md § "The table as a log"
 @Suite struct PlainReporterTests {
   static var variants: [BuildTableGoldenTests.Variant] {
     get throws { try BuildTableGoldenTests.variants.filter { $0.reporter == .plain } }
@@ -84,7 +84,7 @@ import WrappaExtensionKit
     #expect(header["height"] == 30)
   }
 
-  /// @see docs/cli.md § "Reporters" - it redraws at most 20 times a second
+  /// @see docs/cli/build.md § "Reporters" - it redraws at most 20 times a second
   @Test(arguments: ["triggers", "step-fails", "cancelled-during-step"])
   func aCastsFramesAreAtMost20ASecondAndEndWithTheCursorShown(_ scenario: String) throws {
     let frames = try Self.frames(try Self.cast(scenario))
@@ -121,7 +121,7 @@ import WrappaExtensionKit
   }
 
   /// The rows a cast leaves are the table pretty's golden text holds.
-  /// @see docs/cli.md § "The table's layout" - a finished row never changes
+  /// @see docs/cli/build.md § "The table's layout" - a finished row never changes
   @Test(arguments: ["icon-changed", "step-fails", "triggers"])
   func aCastLeavesThePrettyTable(_ scenario: String) throws {
     let settings = ReporterSettings(

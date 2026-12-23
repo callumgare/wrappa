@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - one whose steps are all instructions is expanded into them, as a custom instruction's block is: each its own step, and it's never run when the build runs",
-    "docs/building/planning.md § \"Statements\" - a statement a handler answered with has origin, the use it came from and the handler, in place of each chunk's at"
+    "docs/formats/plan.md § \"Statements\" - a statement a handler answered with has origin, the use it came from and the handler, in place of each chunk's at"
   ],
   "about": "A code instruction whose describe answers only instruction steps is expanded: its RUNs run where the use was, each a statement with origin and no handler of its own.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

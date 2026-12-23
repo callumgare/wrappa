@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/building/caching.md § \"The download cache\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/building/what-builds-keep.md § \"The download cache\""],
   "about": "A 404 from the main URL moves on to the mirror; the file is named from the main URL, never the mirror's, and is cached whichever URL gave it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

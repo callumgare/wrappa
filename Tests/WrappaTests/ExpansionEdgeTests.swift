@@ -6,7 +6,7 @@ import WrappaExtensionKit
 
 /// @see docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
 @Suite struct ExpansionEdgeTests {
-  /// @see docs/building/planning.md § "Its schema" - names with their namespaces as a
+  /// @see docs/formats/plan.md § "Its schema" - names with their namespaces as a
   /// launch's read names them
   @Test func aModulesBodyReadsItsStatesThroughTheModulesName() async throws {
     let flow = try FlowCase(

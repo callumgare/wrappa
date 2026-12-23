@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"A launch's nodes\"",
+    "docs/formats/plan.md § \"A launch's nodes\"",
     "docs/wrapp/syntax.md § \"A raw command\""
   ],
   "about": "A ${…} in a raw command is a read part, marked with where it stood in the shell's quotes: outside them, in double quotes, or in single quotes.",

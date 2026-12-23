@@ -4,7 +4,7 @@ import WrappaCoreInstructions
 import WrappaRuntime
 
 /// The download cache: files pinned by their SHA-256, kept by it, shared by every account
-/// where it can be (docs/building/caching.md § "The download cache").
+/// where it can be (docs/building/what-builds-keep.md § "The download cache").
 ///
 /// - Files are `<root>/<sha256>`, put in place from `<root>/.partial-<sha>-<random>` with
 ///   no replacing (`renamex_np(RENAME_EXCL)`), so a build never finds one half written and
@@ -42,7 +42,7 @@ package struct DownloadCache: Sendable {
     return [shared, own]
   }
 
-  /// The places caching.md names: the shared folder and the account's own as the
+  /// The places what-builds-keep.md names: the shared folder and the account's own as the
   /// fallback. Nothing is made or checked until the cache is first used.
   package static func standard(shared: URL, accountCaches: URL) -> DownloadCache {
     DownloadCache(
@@ -197,7 +197,7 @@ package struct DownloadCache: Sendable {
   /// store's lock does, unless the file can only be read (another account's); refused, it
   /// tells `onWaiting` once who holds it, as the file records it, naming a holder only
   /// while its process is running.
-  /// docs/building/caching.md § "The download cache" - the build holding that lock writes
+  /// docs/building/what-builds-keep.md § "The download cache" - the build holding that lock writes
   /// its holder into the lock's file
   package func lock(
     _ checksum: Checksum, in root: URL, holder: LockHolder? = nil,

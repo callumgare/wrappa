@@ -6,7 +6,7 @@ import WrappaPlanner
 import WrappaRuntime
 
 // What a step's work reports as the builder's events: its started processes' lines and
-// ends, its downloads, its warnings (docs/swift-api.md § "The builder's events").
+// ends, its downloads, its warnings (docs/formats/events.md § "The builder's events").
 extension Builder {
   /// What a process a `START` begins reports: its lines, on the `START`'s run, by its
   /// `AS` name, and its end; nil for anything else.
@@ -29,7 +29,7 @@ extension Builder {
   }
 
   /// A started process as its events name it: its `AS` name, or, without one, its
-  /// command's first word (docs/swift-api.md § "The builder's events" - process-ended).
+  /// command's first word (docs/formats/events.md § "The builder's events" - process-ended).
   static func processName(_ planned: PlannedStatement) -> String {
     if let name = planned.asName { return name }
     let command = planned.arguments.first?.stringValue ?? planned.keyword
@@ -135,7 +135,7 @@ extension Builder {
       onWarning: { message in
         events.send(.warning, BuildEvent.warningFields(message, at: at, run: run))
       })
-    // docs/building/caching.md § "The download cache" - a download's lock records its
+    // docs/building/what-builds-keep.md § "The download cache" - a download's lock records its
     // holder, in a store's lock's form.
     if let appID = plan.app.id { downloader.holder = .build(appID, name: plan.app.name) }
     guard let held else { return downloader }
@@ -162,7 +162,7 @@ extension Builder {
 
 /// A step's downloads' finishes: one that succeeded is held until the step says how long
 /// unpacking it took, or ends, so its `download-finished` has `unpacked`
-/// (docs/swift-api.md § "The builder's events").
+/// (docs/formats/events.md § "The builder's events").
 final class StepDownloads: @unchecked Sendable {
   private let events: EventSink
   private let run: Int?
@@ -231,7 +231,7 @@ final class StepDownloads: @unchecked Sendable {
 extension EventSink {
   /// A sink that keeps what it's sent, as this one's, until `release()` hands it on: for
   /// what a step does before its `statement-reached`, which must come first
-  /// (docs/swift-api.md § "Every run is in the plan").
+  /// (docs/formats/events.md § "Every run is in the plan").
   func holding() -> HeldEvents { HeldEvents(on: self) }
 }
 

@@ -79,7 +79,7 @@ extension Planning {
     var (bound, found) = Binder.bindStep(
       tree.nodes[0], instructions: program.files[scope.file].instructions)
     problems += found
-    // docs/swift-api.md § "The builder's events" - written is the line
+    // docs/formats/events.md § "The builder's events" - written is the line
     // the handler gave.
     bound.written = line
     return found.isEmpty ? bound : nil
@@ -285,7 +285,7 @@ extension Planning {
         step["calls"]?.arrayValue ?? [], useName: useName, definition: definition)
     else { return nil }
     let input = step["execute"] ?? .null
-    // docs/building/planning.md § "A launch's nodes" - unknowns are a launch's: `[]` in a build,
+    // docs/formats/plan.md § "A launch's nodes" - unknowns are a launch's: `[]` in a build,
     // where every value is known, and an object that looks like one is the handler's own.
     var recorded: [JSONValue] = []
     for text in flow.inLaunch ? Self.unknowns(in: input) : []
@@ -317,7 +317,7 @@ extension Planning {
     planned.stores = checkedNeeds.stores
     planned.stageSources = checkedNeeds.stageSources
     planned.handledBy = checkedNeeds.handlings
-    // docs/building/layers.md § "Build layers" - the programs that resolved a path among
+    // docs/building/what-builds-keep.md § "Layers" - the programs that resolved a path among
     // the use's values are in its execute steps' keys, as a step's source's are.
     planned.resolvedBy = values.resolvedBy
     // The use's folder, which a relative path of the Mac's its work asks to download is in.

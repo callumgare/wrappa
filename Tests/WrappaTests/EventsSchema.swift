@@ -7,12 +7,12 @@ import WrappaTestSupport
 /// Schema wrappa's kinds take (docs/wrapp/types.md § "The JSON form"), and its top level is
 /// a `oneOf` naming each event's, which is checked against the one its `kind` names.
 /// The published schema is open, as a later wrappa may add fields; `load(strict: true)`
-/// closes each object it describes (but a plan's, which docs/building/planning.md
+/// closes each object it describes (but a plan's, which docs/formats/plan.md
 /// describes), so a test finds a field the spec doesn't have. The CLI's tests keep a copy
 /// of their own (`cli/Tests/wrappaTests/EventsSchema.swift`), as the CLI's package can't
 /// reach this one; it isn't in `WrappaTestSupport`, which would then depend on
 /// `WrappaExtensionKit`, changing `Package.swift` and so the launcher's revision.
-/// (See docs/swift-api.md § "The builder's events".)
+/// (See docs/formats/events.md § "The builder's events".)
 struct EventsSchema: Sendable {
   /// The `$defs`, by name.
   let defs: [String: WrappaExtensionKit.JSONValue]

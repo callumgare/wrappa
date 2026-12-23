@@ -166,7 +166,7 @@ extension Planning {
     }
     // In lint, its type was asked by lint's own walk; a launch's use is asked in the plan
     // phase too, with the module's states, for what only they show
-    // (docs/cli.md § "What it checks").
+    // (docs/cli/lint.md § "What it checks").
     guard !scope.lint || flow.inLaunch else { return handling }
     let useName = "type=\(type) (mounted by \(registration.by))"
     guard

@@ -37,7 +37,7 @@ extension Planning {
   /// writes, so it's only on an `ADD` of a `store://` path or a mount whose source is a
   /// store.
   /// docs/wrapp/instructions/add.md § "ADD", docs/wrapp/instructions/run.md § "RUN"
-  /// docs/cli.md § "What it checks"
+  /// docs/cli/lint.md § "What it checks"
   mutating func checkRebuildFlags(
     _ keyword: String, _ use: InstructionUse, at location: SourceLocation
   ) {
@@ -106,7 +106,7 @@ extension Planning {
   }
 
   /// The stores a launch reads (`${store.…}`), recorded as used, and as the launch's
-  /// (docs/building/planning.md § "Its schema" - `stores[].launch`).
+  /// (docs/formats/plan.md § "Its schema" - `stores[].launch`).
   mutating func recordStoresRead() {
     for (id, written) in scope.storesRead {
       guard let store = stores.declared[id] else { continue }

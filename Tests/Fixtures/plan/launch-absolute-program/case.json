@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/launch.md § \"LAUNCH\"",
-    "docs/building/planning.md § \"Its schema\""
+    "docs/formats/plan.md § \"Its schema\""
   ],
   "about": "A LAUNCH's program may be an absolute path of the Mac's, and every word after it is an argument.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

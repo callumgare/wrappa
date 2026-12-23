@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/input.md § \"Giving one\"",
-    "docs/building/planning.md § \"Its schema\""
+    "docs/formats/plan.md § \"Its schema\""
   ],
   "about": "A value given always beats the default.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

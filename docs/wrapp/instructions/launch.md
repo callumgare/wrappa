@@ -102,7 +102,7 @@ END
   [swift-api.md § "Failing"](../../swift-api.md#failing)).
 - **It isn't a step**: the plan records it, so it changes no layer key, and
   the build writes it into the app, as `Resources/wrappa/launch.json`, which
-  the launcher reads ([building/planning.md § "Its schema"](../../building/planning.md#its-schema),
+  the launcher reads ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema),
   [app-runtime.md](../../app-runtime.md)). A launch records its format, so the
   app can tell one recorded before an option it reads. A launch the
   launcher can't read, or of a format's major it doesn't know, fails, shown
@@ -169,7 +169,7 @@ in the app, the first time only.
   each step checked. The
   build records it, planned, so the app runs it without reading the
   `.wap` file
-  ([building/planning.md § "The plan as JSON"](../../building/planning.md#the-plan-as-json)).
+  ([formats/plan.md § "The plan as JSON"](../../formats/plan.md)).
   What's known only when reached (a `${state.…}`, `${signal.…}`,
   `${process.…}`, `${store.…}`, `${platform.…}` or `${error.…}`, an `IF`, a
   loop) is left for the app

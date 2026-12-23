@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - pruned by use: layers unused for 30 days, then the least recently used beyond 40 GB, are removed",
-    "docs/cli.md § \"wrappa clean layers\" - removes every layer, or, with --prune, only those the pruning policy would",
+    "docs/building/what-builds-keep.md § \"Layers\" - pruned by use: layers unused for 30 days, then the least recently used beyond 40 GB, are removed",
+    "docs/cli/clean.md § \"wrappa clean layers\" - removes every layer, or, with --prune, only those the pruning policy would",
     "docs/swift-api.md § \"Stores and layers\" - wrappa.layers.prune(.standard), wrappa.layers.removeAll()"
   ],
   "about": "Pruning by the standard policy leaves layers just used, so the next build is restored; removing every layer makes the next build run every step.",

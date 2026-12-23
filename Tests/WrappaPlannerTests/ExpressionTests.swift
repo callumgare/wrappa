@@ -227,7 +227,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
   }
 }
 
-/// @see docs/building/planning.md § "A launch's nodes" - a value known only when reached is
+/// @see docs/formats/plan.md § "A launch's nodes" - a value known only when reached is
 /// tagged
 @Suite struct ReachedValueTests {
   private func tagged(_ text: String, _ values: [String: JSONValue] = [:]) throws -> JSONValue? {

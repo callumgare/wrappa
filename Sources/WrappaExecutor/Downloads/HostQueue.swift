@@ -1,7 +1,7 @@
 import Foundation
 
 /// One download at a time from each site, in each process using wrappa
-/// (docs/building/caching.md § "The download cache" - downloading is polite). Two builds
+/// (docs/building/what-builds-keep.md § "The download cache" - downloading is polite). Two builds
 /// run by two processes may each have one.
 package actor HostQueue {
   package static let shared = HostQueue()

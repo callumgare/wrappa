@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/syntax.md § \"A raw command\"",
     "docs/wrapp/instructions/run.md § \"RUN\"",
-    "docs/building/planning.md § \"A launch's nodes\""
+    "docs/formats/plan.md § \"A launch's nodes\""
   ],
   "about": "A RUN's command is raw: a lone $ is the shell's, not an error, and a # later in the line is part of the command.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

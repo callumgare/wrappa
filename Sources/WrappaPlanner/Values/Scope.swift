@@ -22,7 +22,7 @@ final class Scope: ValueEnvironment {
 
   let mac: Mac
   /// Whether it's `lint` planning, which reads an input it isn't given as unknown rather
-  /// than failing (docs/cli.md § "What it checks" - checked but not planned).
+  /// than failing (docs/cli/lint.md § "What it checks" - checked but not planned).
   let lint: Bool
   var inputs: [DeclID: InputSlot] = [:]
   var consts: [DeclID: Evaluated] = [:]
@@ -39,7 +39,7 @@ final class Scope: ValueEnvironment {
   /// The file whose lines are being planned.
   var file = 0
   /// The inputs read, each with the value it was read as
-  /// (docs/building/planning.md § "Its schema" - `inputs`).
+  /// (docs/formats/plan.md § "Its schema" - `inputs`).
   var inputsRead: [String: JSONValue] = [:]
   /// The names of the inputs read, known or not.
   var inputsReached: Set<String> = []
@@ -72,7 +72,7 @@ final class Scope: ValueEnvironment {
   /// read (docs/wrapp/instructions/try.md § "TRY").
   var tryElses = 0
   /// What a state read in a launch is written in front of: the module names the bodies
-  /// being expanded are reached through (docs/building/planning.md § "Its schema").
+  /// being expanded are reached through (docs/formats/plan.md § "Its schema").
   var readPrefix = ""
   /// The handles the body being expanded names by names of its own, by those names
   /// (docs/wrapp/blocks-and-scope.md § "Lexical scope").

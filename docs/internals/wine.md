@@ -43,7 +43,7 @@ published releases.
 - **The builds are signed with a Developer ID**, their programs with the three
   entitlements the app is given and `com.apple.security.device.audio-input`. So an ad hoc build signs Wine's programs again, as it
   keeps only one signed ad hoc with exactly the app's entitlements. It leaves Wine's
-  libraries, which are given none ([cli.md § "Signing"](../cli.md#signing)). Signing rewrites a file, so one
+  libraries, which are given none ([cli/build.md § "Signing"](../cli/build.md#signing)). Signing rewrites a file, so one
   signed again stops sharing its blocks with its APFS clones in other apps and layers.
 
 ### Wine's environment
@@ -79,7 +79,7 @@ modification time and size.
   another build rewrote it.
 - **It's a cache store rather than a session one.** A step that writes a session store is
   never restored, nor is anything after it in its stage
-  ([building/layers.md](../building/layers.md)), so with one, every Wine step would run on
+  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)), so with one, every Wine step would run on
   every build.
 
 ### A Wine program's run

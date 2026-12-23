@@ -103,9 +103,9 @@ struct Frame {
     if !signatureOpen || watcherSeen {
       return "a PARAM comes before every other statement of its block"
     }
-    // docs/cli.md § "What it checks" - a runner's PARAMs are only options, and none RUN or
+    // docs/cli/lint.md § "What it checks" - a runner's PARAMs are only options, and none RUN or
     // START has; a module's are of no handle's kind, and none named checksum, format, help
-    // or allow-path (docs/cli.md § "wrappa module" - nor a module a param of their names).
+    // or allow-path (docs/cli/module.md § "wrappa module" - nor a module a param of their names).
     if point == "COMMAND-RUNNER" {
       if !param.options.keys.contains("option") {
         return "a command runner's PARAMs are options: give it --option"

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\"",
+    "docs/cli/fmt.md § \"The style\"",
     "docs/wrapp/syntax.md § \"Case\""
   ],
   "about": "The operators AND, OR, NOT, IN and HAS are written in upper case, and true, false and null as JSON writes them, in conditions and after =."

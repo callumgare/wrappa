@@ -2,7 +2,7 @@ import WrappaPlanner
 import WrappaSyntax
 
 /// Where a stage's layers are kept, and where something's alive
-/// (docs/building/layers.md § "Build layers" - today, a layer is kept after a step where
+/// (docs/building/what-builds-keep.md § "Layers" - today, a layer is kept after a step where
 /// one is worth it).
 ///
 /// - after a `RUN` or an execute step, but not inside a `LAYER-HINT`;
@@ -20,7 +20,7 @@ struct StageLayout {
   /// Whether a layer is kept after each node.
   var keepAfter: [Bool]
   /// Whether something's alive after each node: no layer is kept there, nor the links
-  /// checked (docs/cli.md § "Signing").
+  /// checked (docs/cli/build.md § "Signing").
   var aliveAfter: [Bool]
   /// The `LAYER-HINT`s whose last node leaves something alive, by that node: where the
   /// warning is.
@@ -29,7 +29,7 @@ struct StageLayout {
   var owedAtEnd = false
   /// For a layer kept later than the step whose result it holds, as something was alive
   /// after that step: that step's node, by the node it's kept after; and, for one owed at
-  /// the stage's end, `owedAtEndBy` (docs/swift-api.md § "Runs reached and ended" -
+  /// the stage's end, `owedAtEndBy` (docs/formats/events.md § "Runs reached and ended" -
   /// `after` names the step).
   var keptFor: [Int: Int] = [:]
   var owedAtEndBy: Int?
@@ -47,7 +47,7 @@ struct StageLayout {
     var hintEnds: [SourceLocation?] = []
     // What the run order reaches before a node the builder doesn't run (a TRIGGER, a
     // LAYER-HINT, a code instruction's use): reached before the next one it does, or at
-    // the stage's end (docs/swift-api.md § "The builder's events").
+    // the stage's end (docs/formats/events.md § "The builder's events").
     var carry: [PlannedPoint] = []
     func flatten(_ list: [PlannedStatement]) -> [PlannedStatement] {
       var flat: [PlannedStatement] = []
@@ -118,7 +118,7 @@ struct StageLayout {
 
   /// A node the builder doesn't run (a `TRIGGER`, a `LAYER-HINT`), as the statement it
   /// reports where it's reached, worked out while planning
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   static func reported(_ node: PlannedStatement) -> PlannedStatement {
     .planned(
       keyword: node.keyword, written: node.written ?? node.keyword, at: node.at, via: node.via,

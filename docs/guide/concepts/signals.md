@@ -54,9 +54,9 @@ data, under it:
 ```
 
 `--reporter json` gives each trigger as an event of kind
-`signal-triggered` ([Progress](../../cli.md#progress)). An app that builds with wrappa's
+`signal-triggered` ([Progress](../../cli/build.md#progress)). An app that builds with wrappa's
 Swift library reads the same events, so it can show a progress bar
-([The builder's events](../../swift-api.md#the-builders-events)).
+([The builder's events](../../formats/events.md)).
 
 No step reads a signal, so adding a `TRIGGER` never makes a cached layer
 stale. When a layer is restored, its `TRIGGER`s are reported again, so a

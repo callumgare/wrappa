@@ -55,7 +55,7 @@ struct Replay: WrappaRunnable {
         height: height)
       : makeBuildReporter(settings)
     let exitAfter = Self.exitAfter
-    // docs/cli.md § "Stopping a build" - a signal stops it. The reporter ends inside the
+    // docs/cli/build.md § "Stopping a build" - a signal stops it. The reporter ends inside the
     // work, while the signals' handlers are still there, so a second Ctrl-C while it ends
     // finds them, and the terminal is left as it was.
     do {

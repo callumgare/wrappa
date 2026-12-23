@@ -87,7 +87,7 @@ import WrappaTestSupport
   }
 }
 
-/// @see docs/building/planning.md § "Its schema" - a trigger's `at`, with `via`, the custom
+/// @see docs/formats/plan.md § "Its schema" - a trigger's `at`, with `via`, the custom
 /// instructions it was expanded from
 @Suite struct PlannedTriggerTests {
   @Test func aTriggerInACustomInstructionSaysWhereItWasExpandedFrom() async throws {

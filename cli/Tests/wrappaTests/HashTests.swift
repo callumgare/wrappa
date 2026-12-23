@@ -21,7 +21,7 @@ import Testing
     #expect(try Self.cases.count > 10)
   }
 
-  /// @see docs/cli.md § "wrappa hash"
+  /// @see docs/cli/hash.md § "wrappa hash"
   @Test(arguments: try cases)
   func printsTheChecksum(name: String) async throws {
     let folder = Self.fixtures.appending(path: name)
@@ -40,7 +40,7 @@ import Testing
         == (try String(contentsOf: folder.appending(path: "expected.txt"), encoding: .utf8)))
   }
 
-  /// @see docs/cli.md § "wrappa hash" - it exits non-zero if it can't read all of it.
+  /// @see docs/cli/hash.md § "wrappa hash" - it exits non-zero if it can't read all of it.
   @Test func failsForAPathThatIsntThere() async throws {
     let ran = try await runWrappa(["hash", "/nonexistent/wrappa-hash"], in: nil)
     #expect(ran.status == 1)

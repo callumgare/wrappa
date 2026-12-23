@@ -32,7 +32,7 @@ import WrappaExtensionKit
 
   // MARK: Waits
 
-  /// @see docs/cli.md § "Waits and downloads" - an app holds it: by its `name`, or its `app` id with none, then its pid
+  /// @see docs/cli/build.md § "Waits and downloads" - an app holds it: by its `name`, or its `app` id with none, then its pid
   @Test func anAppHoldingALockIsNamedByItsNameOrElseItsID() {
     let named = Self.waiting(holder: [
       "pid": 3870, "kind": "app", "app": "com.example.sky", "name": "Beneath a Steel Sky",
@@ -49,7 +49,7 @@ import WrappaExtensionKit
     )
   }
 
-  /// @see docs/cli.md § "Waits and downloads" - a wait given up says why in the cap
+  /// @see docs/cli/build.md § "Waits and downloads" - a wait given up says why in the cap
   @Test func aWaitThatTimedOutSaysWhyInTheCap() {
     var stream = Self.waiting(holder: [
       "pid": 3870, "kind": "app", "app": "com.example.sky", "name": "Sky", "since": "x",
@@ -67,7 +67,7 @@ import WrappaExtensionKit
 
   // MARK: Started processes
 
-  /// @see docs/cli.md § "A started process's output" - `failed`, `(Ended by SIGKILL)` when a signal not wrappa's ended it
+  /// @see docs/cli/build.md § "A started process's output" - `failed`, `(Ended by SIGKILL)` when a signal not wrappa's ended it
   @Test func aProcessASignalEndedSaysWhichAndKeepsItsLines() {
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
@@ -90,7 +90,7 @@ import WrappaExtensionKit
     #expect(lines.map(TableStream.content).contains("  │ Listening on port 8123"))
   }
 
-  /// @see docs/cli.md § "Detail levels" - compact has no row for `START`, `STOP`, `WAIT`, `MOUNT` or `UNMOUNT`
+  /// @see docs/cli/build.md § "Detail levels" - compact has no row for `START`, `STOP`, `WAIT`, `MOUNT` or `UNMOUNT`
   @Test func compactHasNoRowForWhatIsntAStep() {
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
@@ -119,7 +119,7 @@ import WrappaExtensionKit
 
   // MARK: Output
 
-  /// @see docs/cli.md § "A step's output" - lines the builder dropped are one line where they would have been
+  /// @see docs/cli/build.md § "A step's output" - lines the builder dropped are one line where they would have been
   @Test func droppedLinesAreOneLineInTheirPlace() {
     var stream = BuildTableOutputTests.running(lines: 1)
     stream.event("output-dropped", after: 0.1, ["run": 1, "count": 3184])
@@ -133,7 +133,7 @@ import WrappaExtensionKit
 
   // MARK: Why a step ran
 
-  /// @see docs/cli.md § "Why a step ran"
+  /// @see docs/cli/build.md § "Why a step ran"
   @Test func aFolderBuiltFromAndAStepThatAlwaysRunsSaySo() {
     let table = BuildTable(
       options: .init(reporter: .plain, detail: .full, home: "/Users/you"))
@@ -173,7 +173,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli.md § "Notes in debug" - `(Nothing to restore: no earlier build)` when the cache is on
+  /// @see docs/cli/build.md § "Notes in debug" - `(Nothing to restore: no earlier build)` when the cache is on
   @Test func nothingToRestoreIsSaidOnlyWithTheCacheOn() {
     let on = Self.firstStep(cache: "all").drawn(.plain, .debug).map(TableStream.content)
     #expect(TableStream.hasRun(on, ["  RUN make", "      (Nothing to restore: no earlier build)"]))
@@ -183,7 +183,7 @@ import WrappaExtensionKit
 
   // MARK: Layers
 
-  /// @see docs/cli.md § "Layers in the table" - a layer kept once a process has ended hangs from the statement that ended it
+  /// @see docs/cli/build.md § "Layers in the table" - a layer kept once a process has ended hangs from the statement that ended it
   @Test func aDeferredKeepHangsFromTheStopRow() {
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
@@ -213,7 +213,7 @@ import WrappaExtensionKit
 
   // MARK: Downloads
 
-  /// @see docs/cli.md § "Waits and downloads" - while a step downloads, its progress hangs from it
+  /// @see docs/cli/build.md § "Waits and downloads" - while a step downloads, its progress hangs from it
   @Test func eachDownloadOfAStepHasItsOwnProgress() {
     var stream = TableStream()
     stream.statement(1, "ADD", ["ADD https://x/a.zip https://x/b.zip Resources/"])
@@ -251,7 +251,7 @@ import WrappaExtensionKit
 
   /// A step that arms a signal runs the signal's `PARAM`s inside it, and is still a step: its
   /// status, spinner and output (the M3a review's item 1)
-  /// @see docs/cli.md § "A step's output" - while a step runs, the last 6 lines it wrote are shown
+  /// @see docs/cli/build.md § "A step's output" - while a step runs, the last 6 lines it wrote are shown
   @Test func aStepThatArmsASignalKeepsItsLiveRow() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN --monitor-process=copying ./install.sh"])
@@ -276,7 +276,7 @@ import WrappaExtensionKit
     #expect(!TableStream.status(live[0]).isEmpty)
   }
 
-  /// @see docs/cli.md § "A step's output" - escape sequences are removed
+  /// @see docs/cli/build.md § "A step's output" - escape sequences are removed
   @Test func aCharacterSetEscapeIsRemovedWhole() {
     // `tput sgr0`'s `ESC ( B`, an intermediate then a final byte, before a CSI.
     #expect(TableText.cleaned("\u{1B}(B\u{1B}[mdone") == "done")
@@ -301,7 +301,7 @@ import WrappaExtensionKit
     return stream.drawn(.plain, .compact)
   }
 
-  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  /// @see docs/cli/build.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
   @Test func aFailureNoRowHoldsIsARowOfItsOwn() {
     let message = "/Users/you/Games/Game.app holds an app with the id com.example.other"
     let drawn = Self.failingBeforeTheFirstStep([
@@ -314,7 +314,7 @@ import WrappaExtensionKit
       ], "\(drawn)")
   }
 
-  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  /// @see docs/cli/build.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
   @Test func aFailureOfProblemsIsARowAProblemWithItsCheck() {
     let drawn = Self.failingBeforeTheFirstStep([
       "code": "problems", "message": "app.wap has 1 problem",
@@ -324,7 +324,7 @@ import WrappaExtensionKit
     #expect(!drawn.contains { $0.contains("1 problem") }, "\(drawn)")
   }
 
-  /// @see docs/cli.md § "Failures in the table" - a failure is said where it happened
+  /// @see docs/cli/build.md § "Failures in the table" - a failure is said where it happened
   @Test func aFailedStepIsNotSaidAgain() {
     var stream = TableStream()
     stream.statement(1, "RUN", ["RUN make"])
@@ -344,7 +344,7 @@ import WrappaExtensionKit
     #expect(drawn.filter { $0.contains("Exited with status 2") }.count == 1, "\(drawn)")
   }
 
-  /// @see docs/cli.md § "The header and the footer" - the file's name
+  /// @see docs/cli/build.md § "The header and the footer" - the file's name
   @Test func theHeaderNamesTheFileGivenInFull() {
     var stream = TableStream()
     stream.target = nil

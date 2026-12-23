@@ -4,13 +4,13 @@ import WrappaPlanner
 import WrappaRuntime
 
 // Why a step ran rather than being restored, found from the record of the step after each
-// key, and that record written (docs/building/layers.md § "Why a step ran").
+// key, and that record written (docs/building/what-builds-keep.md § "Why a step ran").
 extension Builder {
   /// Works out why a step that runs wasn't restored, once, before its `statement-reached`,
   /// which carries it as `cache-miss-reason`; and logs, in the `layers` category, what
   /// differs from the record. Nothing with the cache off, or with no earlier build of this
   /// `.wap` file and target to compare with.
-  /// docs/building/layers.md § "Build layers" - every step that runs keeps its key's
+  /// docs/building/what-builds-keep.md § "Layers" - every step that runs keeps its key's
   /// inputs, so a miss is explained
   func noteWhy(
     _ planned: PlannedStatement, step: BuildStep, keys position: (stage: Int, position: Int),
@@ -70,7 +70,7 @@ extension Builder {
     let earlier = built.earlier!
     guard let run = step.run, let store = earlier.store else { return nil }
     if record["key"]?.stringValue == key {
-      // docs/building/layers.md § "The record of the step after each key" - it ran though
+      // docs/internals/building.md § "The record of the step after each key" - it ran though
       // unchanged: pruned when a layer is kept after it and the cache holds none.
       let kept = layersKept(after: position, key: key, built: built)
       return kept.contains { !store.has($0) } ? ["kind": "pruned"] : nil
@@ -94,7 +94,7 @@ extension Builder {
   /// The keys of the layers kept after a step: its own, where one's kept after it; its
   /// stage's end layer, after its stage's last step, where another stage reads it or one is
   /// owed; and the build's end layer, after the last end step, or the target's last step
-  /// with none (docs/building/layers.md § "Build layers").
+  /// with none (docs/building/what-builds-keep.md § "Layers").
   private func layersKept(
     after position: (stage: Int, position: Int), key: String, built: BuiltStages
   ) -> [String] {
@@ -139,7 +139,7 @@ extension Builder {
   /// Records a step that ran under the key before it, for the next build: its key, its
   /// key's inputs, and its statement's planned text and values; and notes its key reached
   /// before when it's the record's. Nothing with the cache off.
-  /// docs/building/layers.md § "The record of the step after each key"
+  /// docs/internals/building.md § "The record of the step after each key"
   func recordRan(
     _ planned: PlannedStatement, step: BuildStep, keys position: (stage: Int, position: Int),
     built: BuiltStages
@@ -170,7 +170,7 @@ extension Builder {
   }
 
   /// Notes a step restored: its key reached, and its record marked reached without being
-  /// written again (docs/building/layers.md § "The record of the step after each key" -
+  /// written again (docs/internals/building.md § "The record of the step after each key" -
   /// restoring a step marks its record as reached).
   func noteRestored(_ stage: Int, position: Int, step: BuildStep, built: BuiltStages) {
     guard let earlier = built.earlier, let stageKeys = built.keys.stages[stage],
@@ -184,7 +184,7 @@ extension Builder {
 
   /// Whether the record after the key before a step is of a different step: another
   /// instruction, or the planned text of a step after it in its stage, one inserted
-  /// before it (docs/building/layers.md § "A different step").
+  /// before it (docs/internals/building.md § "A different step").
   private func isDifferentStep(
     _ record: JSONValue, _ planned: PlannedStatement, run: Int, steps: [Int]
   ) -> Bool {
@@ -199,7 +199,7 @@ extension Builder {
 
   /// Each input of a step's key that differs from its record's, as `differs` gives it: the
   /// part, what it is, and its values before and after where there are some to read
-  /// (docs/swift-api.md § "Why a step ran").
+  /// (docs/formats/events.md § "Why a step ran").
   private func differs(
     _ record: JSONValue, _ inputs: JSONValue, _ planned: PlannedStatement, run: Int
   ) -> [JSONValue] {

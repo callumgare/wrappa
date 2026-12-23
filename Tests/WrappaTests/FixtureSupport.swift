@@ -7,7 +7,7 @@ import WrappaTestSupport
 @_spi(Testing) @testable import Wrappa
 
 /// A failure as fixtures' `error.json` states it: the error's JSON, as the builder's
-/// events carry it (docs/swift-api.md § "An error").
+/// events carry it (docs/formats/events.md § "An error").
 func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
   guard let error = error as? WrappaError,
     let json = try? testJSON(error.json)
@@ -50,7 +50,7 @@ func expectError(_ error: Error, as expected: WrappaTestSupport.JSONValue) {
 
 /// Every failure fixture's error: its `message` doesn't name the step it happened in, and its
 /// summary names a step only as its keyword and where it's written.
-/// docs/swift-api.md § "An error" - message doesn't name the step, as its place says where; summary does, as its keyword and file:line
+/// docs/formats/events.md § "An error" - message doesn't name the step, as its place says where; summary does, as its keyword and file:line
 func expectStepNamedInSummaryOnly(_ error: WrappaError) {
   let message: String
   if case .object(let json) = errorJSON(error), case .string(let text)? = json["message"] {
@@ -99,7 +99,7 @@ final class EventLog: @unchecked Sendable {
 }
 
 /// Each of a build's events checked against wrappa-events/1's JSON Schema, strict.
-/// docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
+/// docs/formats/events.md § "The builder's events" - every event fits its JSON Schema
 func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: FixtureCase) {
   let schema: EventsSchema
   do {
@@ -122,8 +122,8 @@ func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: Fix
 /// restore (reported on the run of the last step it covers); a run's own output not after
 /// its end; each process a `START` started ended once; a `TRIGGER`'s trigger sent once;
 /// nothing restored or replayed before a layer is restored.
-/// docs/swift-api.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
-/// docs/swift-api.md § "Every start has its finish"
+/// docs/formats/events.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
+/// docs/formats/events.md § "Every start has its finish"
 func checkRunsEnd(_ events: [WrappaExtensionKit.JSONValue]) {
   var check = RunsCheck(
     plan: events.lazy.compactMap { event -> WrappaExtensionKit.JSONValue? in
@@ -191,7 +191,7 @@ private struct RunsCheck {
     if kind == "layer-restoring-finished", event["outcome"] == .string("succeeded") {
       restoredALayer = true
     }
-    // docs/swift-api.md § "Runs reached and ended" - only a layer that's restored makes its runs restored and its lasting triggers replayed
+    // docs/formats/events.md § "Runs reached and ended" - only a layer that's restored makes its runs restored and its lasting triggers replayed
     if !restoredALayer,
       kind == "statement-ended" && event["outcome"] == .string("restored")
         || kind == "signal-triggered" && event["replayed"] == .bool(true)
@@ -205,11 +205,11 @@ private struct RunsCheck {
     case "statement-reached": reach(run, ends: event["ends"] == .bool(true))
     case "statement-ended": end(run, outcome: event["outcome"])
     case "layer-restoring-started", "layer-restoring-finished":
-      // docs/swift-api.md § "Runs reached and ended" - so before every run it restores is reached
+      // docs/formats/events.md § "Runs reached and ended" - so before every run it restores is reached
       break
     default:
       if !reached.contains(run) { Issue.record("\(kind) is about run \(run) before it's reached") }
-      // docs/swift-api.md § "Every run is in the plan" - what a mount type's remove steps write is reported on the UNMOUNT's run, or, for a mount removed at its stage's end, on its MOUNT's
+      // docs/formats/events.md § "Every run is in the plan" - what a mount type's remove steps write is reported on the UNMOUNT's run, or, for a mount removed at its stage's end, on its MOUNT's
       if kind == "output", event["process"] == nil, ended.contains(run), keyword[run] != "MOUNT" {
         Issue.record("run \(run)'s output comes after its end")
       }
@@ -257,7 +257,7 @@ private struct RunsCheck {
     for (run, count) in processEnds where count > 1 {
       Issue.record("run \(run)'s process ends \(count) times")
     }
-    // docs/swift-api.md § "Runs reached and ended" - the process's own end is its process-ended, which every started process has
+    // docs/formats/events.md § "Runs reached and ended" - the process's own end is its process-ended, which every started process has
     for run in startsRan.sorted() where processEnds[run] == nil {
       Issue.record("run \(run)'s started process has no process-ended")
     }
@@ -321,7 +321,7 @@ final class Canceller: @unchecked Sendable {
 }
 
 /// Each run's statement's line and keyword, by run, from a build's `build-planned` plan
-/// (docs/swift-api.md § "The builder's events" - a reader looks a run and its statement up
+/// (docs/formats/events.md § "The builder's events" - a reader looks a run and its statement up
 /// in the plan).
 func plannedRuns(_ events: [BuildEvent]) -> [Int: (line: Int, keyword: String)] {
   guard let plan = events.first(where: { $0.kind == .buildPlanned })?.fields["plan"],

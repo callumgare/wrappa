@@ -88,7 +88,7 @@ public struct Add: WrappaInstruction {
           try FileManager.default.createDirectory(
             at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
           // The source's own link is followed, as `wrappa hash` follows it
-          // (docs/cli.md § "wrappa hash"); links inside a folder are copied as links.
+          // (docs/cli/hash.md § "wrappa hash"); links inside a folder are copied as links.
           try FileManager.default.copyItem(at: Access.realPath(from), to: copy)
           try FileChecksum.verify(copy, matches: checksum, shown: source)
           from = copy
@@ -102,7 +102,7 @@ public struct Add: WrappaInstruction {
         let unpacking = Date()
         let unpacked = try await unpacked(
           from, levels: levels, core: core, temporary: temporary)
-        // docs/swift-api.md § "The builder's events" - a download's report says how long
+        // docs/formats/events.md § "The builder's events" - a download's report says how long
         // unpacking it took.
         if download { await core.unpacked(seconds: Date().timeIntervalSince(unpacking)) }
         guard let unpacked else { return }

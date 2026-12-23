@@ -27,7 +27,7 @@ struct Expansion {
   /// The expansion whose declarations are being made: 0 outside every body.
   var id = 0
   /// The instructions the node being planned was expanded from, outermost first
-  /// (docs/building/planning.md § "A launch's nodes" - `via`).
+  /// (docs/formats/plan.md § "A launch's nodes" - `via`).
   var via: [String] = []
   /// The names where each use being expanded is, outermost first.
   var useSites: [NameTable] = []
@@ -112,7 +112,7 @@ struct FlowState {
   /// The signals the launch being planned declares itself.
   var launchSignalKeys: Set<String> = []
   /// The signals declared outside the launch that it names, in the order first named
-  /// (docs/building/planning.md § "Its schema" - a block's `signals`).
+  /// (docs/formats/plan.md § "Its schema" - a block's `signals`).
   var launchOutside: [String] = []
   /// A launch's `ON SIGNAL`s of a name a code instruction's use below may declare, held
   /// until it does, each where it was written (`HeldLaunchOn.id`, a placeholder's), and
@@ -140,7 +140,7 @@ struct FlowState {
   var runOptionsAdded: [InstructionUse.GivenOption] = []
   var runnersPlanning: [Int] = []
   /// The runners that rewrote the command of the `RUN` or `START` being planned, in order
-  /// (docs/building/planning.md § "Handlers a step uses" - `rewritten-by`).
+  /// (docs/formats/plan.md § "Handlers a step uses" - `rewritten-by`).
   var rewrittenBy: [String] = []
 }
 

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - a bundle wrappa adds itself, such as the rosetta module's helper, is signed with no entitlements: the .wap file's are the app's own",
+    "docs/cli/build.md § \"Signing\" - a bundle wrappa adds itself, such as the rosetta module's helper, is signed with no entitlements: the .wap file's are the app's own",
     "docs/modules/rosetta.md § \"The helper\" - it's signed with the rest of the app, with no entitlements"
   ],
   "about": "An app with an entitlement: its launcher and the app have it, while the Rosetta helper and its program are signed with none.",

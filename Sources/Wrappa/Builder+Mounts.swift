@@ -6,7 +6,7 @@ import WrappaRuntime
 
 extension Builder {
   /// What the build's steps share of stores and mounts, its lock events reported as the
-  /// builder's (docs/swift-api.md § "The builder's events").
+  /// builder's (docs/formats/events.md § "The builder's events").
   func makeMounts(roots: Roots, appID: String) -> BuildMounts {
     var lockStores: [StoreLockKey: [String]] = [:]
     for store in plan.stores {
@@ -51,7 +51,7 @@ extension Builder {
   }
 
   /// A download's lock in an event: its key, the file's checksum
-  /// (docs/swift-api.md § "Locks").
+  /// (docs/formats/events.md § "Locks").
   static func downloadLockJSON(_ checksum: Checksum) -> JSONValue {
     ["kind": "download", "key": .string(checksum.description)]
   }

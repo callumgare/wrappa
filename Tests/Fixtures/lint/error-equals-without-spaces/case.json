@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"After `=`\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "An = needs a space on each side: STATE foo={bar: 4} and CONST width=800 have no value, an error explained where the declaration's name has an = in it; an = inside an option's word is ordinary.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

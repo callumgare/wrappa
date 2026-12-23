@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"The top level\" - reading a top-level declaration from below where it's declared is an error wrappa lint reports, whether or not a target is given",
     "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - it can be used below it, in the build's run order",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A top-level step reading a CONST declared below it is an error even with a target (which skips the step), as is a stage step reading its own STATE declared below; a stage no top-level step needs reads the whole top level.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\"",
+    "docs/cli/fmt.md § \"The style\"",
     "docs/wrapp/syntax.md § \"Words and quoting\""
   ],
   "about": "Comments stay where they are with their text unchanged, and a comment after an instruction keeps its distance from it when the line is re-indented or its keyword's case changes."

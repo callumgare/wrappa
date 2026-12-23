@@ -116,7 +116,7 @@ private final class Session: Sendable {
   }
 }
 
-/// @see docs/cli.md § "wrappa lsp"
+/// @see docs/cli/lsp.md § "wrappa lsp"
 @Suite struct LanguageServerProtocolTests {
   @Test func initializeAnswersWithWhatItDoes() async throws {
     let session = try Session()

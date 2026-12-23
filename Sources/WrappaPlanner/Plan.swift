@@ -12,7 +12,7 @@ public struct Plan: Sendable {
   public var app: PlannedApp
   /// The inputs the target read, each with the value it was read as: given, or its
   /// default; of its kind; a `host-relative-path` in full.
-  /// See docs/building/planning.md § "Its schema".
+  /// See docs/formats/plan.md § "Its schema".
   public var inputs: [String: JSONValue]
   /// The stages, in the run order.
   public var stages: [PlannedStage]
@@ -26,10 +26,10 @@ public struct Plan: Sendable {
   /// allowed (docs/wrapp/instructions/input.md § "What it allows").
   package var inputAccess = Access()
   /// The stores the build and the launch use, each once, in the order first declared
-  /// (docs/building/planning.md § "Its schema" - `stores`).
+  /// (docs/formats/plan.md § "Its schema" - `stores`).
   public var stores: [PlannedStore] = []
   /// The signals whoever runs the build can follow, in the order each was first declared
-  /// along the run order (docs/building/planning.md § "Its schema" - `signals`).
+  /// along the run order (docs/formats/plan.md § "Its schema" - `signals`).
   public var signals: [PlannedSignal] = []
   /// The target's `ON BUILD END` steps, in the order they run: last-registered first
   /// (docs/wrapp/instructions/on.md § "`ON BUILD END`").
@@ -43,13 +43,13 @@ public struct Plan: Sendable {
   /// The `ON`s that hear moments as the build runs.
   package var listeners: [PlannedListener] = []
   /// The files the build reads, each its top-level statements' ids, by the file as a
-  /// chunk's `at` names it (docs/building/planning.md § "Statements").
+  /// chunk's `at` names it (docs/formats/plan.md § "Statements").
   public var files: [String: [Int]] = [:]
   /// Every statement of every file the build reads, once, by id from 1
-  /// (docs/building/planning.md § "Statements").
+  /// (docs/formats/plan.md § "Statements").
   public var statements: [PlanStatement] = []
   /// Each run the build reaches, in the run order, then the build's end's runs
-  /// (docs/building/planning.md § "The run order").
+  /// (docs/formats/plan.md § "The run order").
   public var runs: [PlanRun] = []
   /// The ids of `runs` that are the build's end's.
   public var buildEndRunIDs: Set<Int> = []
@@ -113,7 +113,7 @@ public struct PlannedStage: Sendable {
       }
     }
 
-    /// As a `STAGE`'s run has it (docs/building/planning.md § "The run order" - from).
+    /// As a `STAGE`'s run has it (docs/formats/plan.md § "The run order" - from).
     var runJSON: JSONValue {
       switch self {
       case .stage(let name): ["stage": .string(name)]
@@ -124,7 +124,7 @@ public struct PlannedStage: Sendable {
 }
 
 /// A node as planned: in a build's stages a step as it will run, every value known; in a
-/// launch, every value tagged (docs/building/planning.md § "A launch's nodes").
+/// launch, every value tagged (docs/formats/plan.md § "A launch's nodes").
 public struct PlannedStatement: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
@@ -168,15 +168,15 @@ public struct PlannedStatement: Sendable, Hashable {
   /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
   public var value: JSONValue?
   /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own; nil, with
-  /// `candidates`, when it's decided when built (docs/building/planning.md § "A step's run").
+  /// `candidates`, when it's decided when built (docs/formats/plan.md § "A step's run").
   public var unpacker: String?
   /// The unpackers that could, newest first, when which does is decided when built.
   public var candidates: [UnpackCandidate]?
   /// The registered handlers that do part of it.
-  /// docs/building/planning.md § "Handlers a step uses" - `handled-by`
+  /// docs/formats/plan.md § "Handlers a step uses" - `handled-by`
   public var handledBy: [PlannedHandling] = []
   /// For a `RUN` or `START`, the command runners that rewrote its command, in order.
-  /// docs/building/planning.md § "Handlers a step uses" - `rewritten-by`
+  /// docs/formats/plan.md § "Handlers a step uses" - `rewritten-by`
   public var rewrittenBy: [String] = []
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.
@@ -184,16 +184,16 @@ public struct PlannedStatement: Sendable, Hashable {
   /// For a step registered unpackers could unpack: each level's unpackers that could, as
   /// its layer key holds them in place of which one does, so the key is the same whether
   /// that's chosen while planning or when built; not in a plan's JSON
-  /// (docs/building/layers.md § "Build layers").
+  /// (docs/building/what-builds-keep.md § "Layers").
   package var unpackKey: JSONValue?
   /// Whether its layer key is worked out only when it's built: a download no checksum
-  /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
+  /// pins is keyed on what it got (docs/building/what-builds-keep.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false
   /// Its layer key, in hex, or nil when it's worked out when built
-  /// (docs/building/layers.md § "Build layers" - every step has a key).
+  /// (docs/building/what-builds-keep.md § "Layers" - every step has a key).
   public var key: String?
   /// Whether it's a step of a build that has a key: its JSON has `key`, hex or null
-  /// (docs/building/planning.md § "A step's run").
+  /// (docs/formats/plan.md § "A step's run").
   package var keyed = false
   /// The name its `AS` gives what it makes: a `START`'s process.
   public var asName: String?
@@ -206,10 +206,10 @@ public struct PlannedStatement: Sendable, Hashable {
   /// A step running a command: its `PATH` (docs/isolation.md § "The search path").
   public var searchPath: [String]?
   /// In a launch, a `RUN`'s programs as written, each `{"name", "path"}`, which the
-  /// launcher looks for when the app is opened (docs/building/planning.md § "A launch's nodes").
+  /// launcher looks for when the app is opened (docs/formats/plan.md § "A launch's nodes").
   package var launchPrograms: [JSONValue]?
   /// In a launch, what only some nodes have, by its field: an `ON`'s `listens`, a
-  /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "A launch's nodes").
+  /// `SIGNAL`'s `ON` line's `watcher` (docs/formats/plan.md § "A launch's nodes").
   package var launchFields: [String: JSONValue] = [:]
   /// In a launch, the programs of the path schemes its `path-schemes` names, which the
   /// app holds, as it does the handlers of `handled-by`
@@ -217,7 +217,7 @@ public struct PlannedStatement: Sendable, Hashable {
   package var launchHandlers: [PlannedHandler] = []
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
-  /// docs/building/planning.md § "A launch's nodes".
+  /// docs/formats/plan.md § "A launch's nodes".
   package var schema: JSONValue?
   /// The stores the step reaches, by the name it writes each under: its store mounts' and
   /// its `store://` paths' (docs/wrapp/stores.md § "What a build may reach").
@@ -235,13 +235,13 @@ public struct PlannedStatement: Sendable, Hashable {
   /// For an end step, the stage that registered it and the body it's in.
   package var end: EndPlace?
   /// A code instruction's use, not expanded: its program, as the app holds it, and its
-  /// steps (docs/building/planning.md § "A step's run" - a code instruction's use).
+  /// steps (docs/formats/plan.md § "A step's run" - a code instruction's use).
   public var handler: PlannedHandler?
   public var codeSteps: [PlannedStatement]?
   /// An execute step of a code instruction's use: what it asks the handler to do
   /// (docs/extensions/protocol/actions.md § "Statements").
   public var execute: PlannedExecute?
-  /// Its run's id in the plan's run order (docs/building/planning.md § "The run order").
+  /// Its run's id in the plan's run order (docs/formats/plan.md § "The run order").
   package var run: Int?
 
   public struct Option: Sendable, Hashable {
@@ -258,7 +258,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
   /// `TRIGGER` or a `MOUNT`, which aren't steps.
   /// docs/wrapp/instructions/layer-hint.md § "LAYER-HINT", docs/wrapp/instructions/mount.md § "MOUNT"
-  /// docs/swift-api.md § "The builder's events"
+  /// docs/formats/events.md § "The builder's events"
   public var runnable: [PlannedStatement] { executed.filter(\.isStep) }
 
   /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place
@@ -298,7 +298,7 @@ public struct PlannedLaunch: Sendable, Hashable {
   public var form: Form
   public var at: SourceLocation
   /// A block's signals declared outside it that it names, each as a `SIGNAL` node
-  /// (docs/building/planning.md § "Its schema").
+  /// (docs/formats/plan.md § "Its schema").
   package var signals: [PlannedStatement] = []
   /// A block not planned yet, by its place in the planning's list: a launch starts from
   /// the build's end, so it's planned once the target is.

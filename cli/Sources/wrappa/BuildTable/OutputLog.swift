@@ -1,8 +1,8 @@
 import Foundation
 
 /// What hangs from a run as it goes: the lines it writes, cleaned, and the triggers among
-/// them, a run of one signal's collapsed into one line (docs/cli.md § "A step's output",
-/// docs/cli.md § "Triggers in the table").
+/// them, a run of one signal's collapsed into one line (docs/cli/build.md § "A step's output",
+/// docs/cli/build.md § "Triggers in the table").
 struct OutputLog: Equatable, Sendable {
   enum Line: Equatable, Sendable {
     case text(String)

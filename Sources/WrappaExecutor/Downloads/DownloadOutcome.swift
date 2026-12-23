@@ -33,7 +33,7 @@ extension DownloadFailed: AnsweredToHandler {
 }
 
 /// How a download ended, for its `download-finished`.
-/// docs/swift-api.md § "The builder's events"
+/// docs/formats/events.md § "The builder's events"
 package struct DownloadReport: Sendable {
   package enum Outcome: String, Sendable {
     case succeeded, failed, cancelled

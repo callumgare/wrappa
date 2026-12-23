@@ -7,7 +7,7 @@ import WrappaExtensionKit
 /// `wrappa build`'s table where a build ends without a step's row to say why: cancelled while
 /// it's planned, and a failure on a block rather than a step.
 @Suite struct BuildTableFailureTests {
-  /// @see docs/cli.md § "Stopping a build" - stopped while it's planned, before the table starts, error: cancelled alone
+  /// @see docs/cli/build.md § "Stopping a build" - stopped while it's planned, before the table starts, error: cancelled alone
   @Test(arguments: [BuildTable.Reporter.plain, .pretty])
   func cancelledWhilePlannedSaysSo(_ reporter: BuildTable.Reporter) {
     var stream = TableStream()
@@ -54,7 +54,7 @@ import WrappaExtensionKit
     return stream.drawn(reporter, detail)
   }
 
-  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  /// @see docs/cli/build.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
   @Test(arguments: [BuildTable.Detail.compact, .full, .debug])
   func aBlocksOwnFailureIsARowOfItsOwn(_ detail: BuildTable.Detail) {
     let drawn = Self.blockFails(.plain, detail)

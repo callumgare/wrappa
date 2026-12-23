@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - one program's path is known when planned: a path worked out when the app is opened (one reading ${platform.…}) fails the plan (known-when-reached)",
+    "docs/formats/plan.md § \"Its schema\" - one program's path is known when planned: a path worked out when the app is opened (one reading ${platform.…}) fails the plan (known-when-reached)",
     "docs/wrapp/instructions/launch.md § \"LAUNCH\" - its program's path reading anything known only when reached fails the plan",
     "docs/cli.md § \"Check ids\""
   ],

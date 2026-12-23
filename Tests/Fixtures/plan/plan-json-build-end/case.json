@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - build-end is the target's ON BUILD END steps' runs, each as a run in run-order is, their ids carrying on from its last; an end step's run has stage, null for the top level's",
-    "docs/building/planning.md § \"The run order\" - an ON is reached, as it starts listening there, and its body has no runs"
+    "docs/formats/plan.md § \"Its schema\" - build-end is the target's ON BUILD END steps' runs, each as a run in run-order is, their ids carrying on from its last; an end step's run has stage, null for the top level's",
+    "docs/formats/plan.md § \"The run order\" - an ON is reached, as it starts listening there, and its body has no runs"
   ],
   "about": "The ON BUILD END is reached as a run with nothing in it, and its RUN is build-end's one run, its id 5 carrying on from run-order's last (4), its stage null for the top level's.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -112,4 +112,4 @@ step that needs a store mounts a `cache` or `session` store instead.
   full.
 - [STORE](../../wrapp/instructions/store.md) and
   [LOCK](../../wrapp/instructions/lock.md): every option.
-- [wrappa store](../../cli.md#wrappa-store): listing and removing stores.
+- [wrappa store](../../cli/store.md): listing and removing stores.

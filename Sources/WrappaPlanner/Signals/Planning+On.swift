@@ -161,7 +161,7 @@ extension Planning {
                 location: condition.location))
           }
         }
-        // docs/swift-api.md § "The builder's events" - an ON's body's
+        // docs/formats/events.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs, an IF with what it decided.
         let decision = IfDecision(
           statement: .planned(
@@ -220,7 +220,7 @@ extension Planning {
   /// each `ON` hearing moments reads, at their values while it runs.
   mutating func countStep(_ step: inout PlannedStatement) {
     signals.counter += 1
-    // docs/building/planning.md § "Its schema" - a trigger's after-step is a step's run.
+    // docs/formats/plan.md § "Its schema" - a trigger's after-step is a step's run.
     if let run = step.run { recorder.stepRuns[signals.counter] = run }
     step.before = signals.pending
     signals.pending = []

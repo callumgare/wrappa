@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"What a source adds to a key\" - a download without a checksum is downloaded while looking for a layer, and folds into the keys from that step on; the plan shows such a key as worked out when built",
-    "docs/building/planning.md § \"A step's run\" - key: its layer key, in hex, or null when it's worked out when built"
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a download without a checksum is downloaded while looking for a layer, and folds into the keys from that step on; the plan shows such a key as worked out when built",
+    "docs/formats/plan.md § \"A step's run\" - key: its layer key, in hex, or null when it's worked out when built"
   ],
   "about": "The key of an unpinned download's step is null, worked out when built, and so is every key after it, as each holds its parent's; the step before it has its key.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

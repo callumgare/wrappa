@@ -168,7 +168,7 @@ When the build is planned:
    looked up on the search path. For a script in the tree, which an earlier
    step may make, the shebang is found from the key before the step, and
    only otherwise when the build reaches it
-   ([building/layers.md § "A script's interpreter"](building/layers.md#a-scripts-interpreter)).
+   ([building/what-builds-keep.md § "A script's interpreter"](building/what-builds-keep.md#a-scripts-interpreter)).
 4. **One of Apple's `xcrun` stubs** (`/usr/bin/swift`, `/usr/bin/python3`,
    `/usr/bin/git`) hands off to the active developer folder
    (`xcode-select -p`), so that folder's program is the one resolved. A
@@ -225,9 +225,9 @@ sandbox to allow it; what exactly is still to be tried.
 (`# uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation
 /opt/homebrew/Cellar/node/23.1.0`, then its interpreter in brackets), and
 the JSON form has them as the step's `programs`
-([building/planning.md § "Its schema"](building/planning.md#its-schema)). A [layer](glossary.md#layer)'s key
+([formats/plan.md § "Its schema"](formats/plan.md#its-schema)). A [layer](glossary.md#layer)'s key
 holds a hash of each, and of each interpreter, so a step run with another
-version is run again ([building/layers.md](building/layers.md)).
+version is run again ([building/what-builds-keep.md](building/what-builds-keep.md#layers)).
 
 ### The search path
 
@@ -421,7 +421,7 @@ guards against accidents, not a program that sets out to reach the network.
 ### Requests wrappa makes
 
 wrappa makes a request for an `ADD` of a URL and for a `RUN`'s `fetch`
-mount ([caching.md § "The download cache"](building/caching.md#the-download-cache)),
+mount ([building/what-builds-keep.md § "The download cache"](building/what-builds-keep.md#the-download-cache)),
 and for an executable handler's declared download. A [path scheme](glossary.md#path-scheme)'s [handler](glossary.md#handler)
 that downloads a path, `ftp://…` say, makes the request for wrappa: what it
 said it will reach when it resolved the path is held to these rules as if
@@ -491,7 +491,7 @@ it, as a host allowed alone allows only `https` and `http`.
   Its sandbox can refuse the network, but not allow one host and refuse
   another, so a `RUN` has none of it or all of it. Like Docker's, a `RUN`
   that downloads is cached on its text, not on what it downloaded
-  ([building/layers.md](building/layers.md)); pinning a download with a
+  ([building/what-builds-keep.md](building/what-builds-keep.md#layers)); pinning a download with a
   `fetch` mount or `ADD` instead keeps the build repeatable, and needs no
   network for the `RUN`.
 - **An executable handler's step reaches the network only when it declares

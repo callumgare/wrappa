@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - output: a step or started process writes a line: its run (a started process's, its START's), the process by its AS name, its stream and its line",
-    "docs/swift-api.md § \"The builder's events\" - statement-ended and build-finished with the outcome failed, the step's with its error"
+    "docs/formats/events.md § \"The builder's events\" - output: a step or started process writes a line: its run (a started process's, its START's), the process by its AS name, its stream and its line",
+    "docs/formats/events.md § \"The builder's events\" - statement-ended and build-finished with the outcome failed, the step's with its error"
   ],
   "about": "Each line a step or a started process writes is an output event naming its run (and process) and stream; a step that fails is reported failed, with its error, as is the build, and the step after it never starts.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

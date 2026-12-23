@@ -117,7 +117,7 @@ extension SignalBus {
   /// One that can't run (a value of the wrong kind, a `TRIGGER`'s data that doesn't fit its
   /// signal) fails the build, naming its line, as it would have failed the plan.
   /// What it triggers is caused by it and the `TRIGGER` in its body, in the run of what it
-  /// heard (docs/swift-api.md § "Triggers").
+  /// heard (docs/formats/events.md § "Triggers").
   func hear(_ listener: PlannedListener, _ data: JSONValue, cause: TriggerCause?) {
     let states = listener.states.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
     let resolve = { (name: String) in self.resolve(name, params: [:], states: states, data: data) }
@@ -160,7 +160,7 @@ extension SignalBus {
         queue.append(
           Queued(key: key, data: filled ?? .object(data), moment: current, cause: cause))
       case .statement:
-        // docs/building/planning.md § "The run order" - an ON's body has no runs.
+        // docs/formats/plan.md § "The run order" - an ON's body has no runs.
         continue
       case .branches(let branches, _):
         var taken: ListenerBranch?

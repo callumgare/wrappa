@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Values\" - an expression span's value is what the ${…} came to, of its own kind, null included; a run of a statement with no spans has no values",
-    "docs/building/planning.md § \"Values\" - result is what a declaration came to"
+    "docs/formats/plan.md § \"Values\" - an expression span's value is what the ${…} came to, of its own kind, null included; a run of a statement with no spans has no values",
+    "docs/formats/plan.md § \"Values\" - result is what a declaration came to"
   ],
   "about": "A ${…} that comes to null has null among its run's values, and the CONST's run has null as its result and, with no spans, no values.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

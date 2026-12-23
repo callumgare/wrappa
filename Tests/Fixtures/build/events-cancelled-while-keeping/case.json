@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Every start has its finish\" - a cancelled build ends what it had started, then each block still open, innermost first, each cancelled, then itself",
-    "docs/swift-api.md § \"Runs reached and ended\" - a block's outcome is cancelled when the build was cancelled while it ran",
-    "docs/swift-api.md § \"The builder's events\" - build-finished: outcome cancelled; steps counts each step once, by how it ended",
+    "docs/formats/events.md § \"Every start has its finish\" - a cancelled build ends what it had started, then each block still open, innermost first, each cancelled, then itself",
+    "docs/formats/events.md § \"Runs reached and ended\" - a block's outcome is cancelled when the build was cancelled while it ran",
+    "docs/formats/events.md § \"The builder's events\" - build-finished: outcome cancelled; steps counts each step once, by how it ended",
     "docs/swift-api.md § \"Building\" - build.cancel() is the only way to cancel a started build, which throws CancellationError"
   ],
   "about": "Cancelled as the first RUN's layer starts being kept (the RUN having ended ran): the keep finishes cancelled, then the open STAGE ends cancelled, then the build, cancelled with no error, counting the one step that ran; the second RUN is never reached.",

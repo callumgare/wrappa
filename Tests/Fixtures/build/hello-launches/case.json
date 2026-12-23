@@ -3,8 +3,8 @@
     "docs/wrapp/instructions/app.md § \"APP\"",
     "docs/wrapp/instructions/launch.md § \"LAUNCH\"",
     "docs/app-runtime.md § \"Launching\"",
-    "docs/building/planning.md § \"Its schema\"",
-    "docs/cli.md § \"wrappa build\""
+    "docs/formats/plan.md § \"Its schema\"",
+    "docs/cli/build.md § \"wrappa build\""
   ],
   "about": "The walking skeleton: the app has its id and name, the launch recorded as launch.json, and its launcher starts the program with its arguments, a word after the program that looks like an option among them.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

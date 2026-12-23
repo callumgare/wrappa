@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - launch is false for a store only APP --store names"
+    "docs/formats/plan.md § \"Its schema\" - launch is false for a store only APP --store names"
   ],
   "about": "A module's store that only APP --store names is in the plan's stores with launch: false: the app has no launch to read it, and the launcher never makes or locks it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

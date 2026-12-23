@@ -44,7 +44,7 @@ extension EventStreamCheck {
 
   /// What caused a trigger is one shape: `{"trigger"}`, `{"on", "trigger"}`, `{"watcher"}`
   /// or `{"handler"}`; `handler` names a code instruction's use.
-  /// (docs/swift-api.md § "Triggers" - by)
+  /// (docs/formats/events.md § "Triggers" - by)
   mutating func checkCause(_ index: Int, _ by: JSONValue) {
     let keys = Set(by.objectValue?.keys.map { $0 } ?? [])
     let shapes: [Set<String>] = [
@@ -58,7 +58,7 @@ extension EventStreamCheck {
 
   /// A block ends `failed` when a run in it failed, `cancelled` only in a cancelled build,
   /// `restored` when every step in it was restored, and `ran` otherwise.
-  /// (docs/swift-api.md § "Runs reached and ended" - a block's outcome; § "An error" - a block
+  /// (docs/formats/events.md § "Runs reached and ended" - a block's outcome; § "An error" - a block
   /// that failed because a run in it did)
   mutating func checkBlockOutcomes() {
     let cancelled = events.last?["outcome"] == "cancelled"
@@ -84,7 +84,7 @@ extension EventStreamCheck {
   }
 
   /// Once a step ran in a chain, no later run in it is unchanged.
-  /// (docs/swift-api.md § "Runs reached and ended" - unchanged)
+  /// (docs/formats/events.md § "Runs reached and ended" - unchanged)
   mutating func checkUnchangedChains() {
     var ranIn: Set<Int> = []
     for (index, event) in events.enumerated() {
@@ -104,7 +104,7 @@ extension EventStreamCheck {
 
   /// Each reason has the fields its kind has; a stage has at most one, on a step that ran,
   /// after none that ran and kept a layer; `from` is on a stage's first step that ran; none
-  /// with `--cache off`. (docs/swift-api.md § "Why a step ran")
+  /// with `--cache off`. (docs/formats/events.md § "Why a step ran")
   mutating func checkReasons() {
     var kept: Set<Int> = []
     for event in events where event["kind"]?.stringValue?.hasPrefix("layer-keeping") == true {
@@ -147,7 +147,7 @@ extension EventStreamCheck {
   /// it ends; or, kept later as something was alive, on the run at whose end it is, `after`
   /// naming that step. A restore is on a step
   /// not yet ended, which then ends `restored`, as its restore succeeded.
-  /// (docs/swift-api.md § "Runs reached and ended" - a restored step; § "The builder's events")
+  /// (docs/formats/events.md § "Runs reached and ended" - a restored step; § "The builder's events")
   mutating func checkLayers() {
     var ended: Set<Int> = []
     for (index, event) in events.enumerated() {
@@ -184,7 +184,7 @@ extension EventStreamCheck {
   /// layer covers the step after it (or, with none after it in its stage, the step before
   /// it), and a watcher's never is: one between the last step a layer covers and a step that
   /// runs is reached, not replayed.
-  /// (docs/swift-api.md § "Runs reached and ended", § "Handlers a step uses", § "Triggers")
+  /// (docs/formats/events.md § "Runs reached and ended", § "Handlers a step uses", § "Triggers")
   mutating func checkStepEvents() {
     var open: Set<Int> = []
     var handlers: [Int: [JSONValue]] = [:]
@@ -237,7 +237,7 @@ extension EventStreamCheck {
   }
 
   /// A download from the download cache has no progress.
-  /// (docs/swift-api.md § "The builder's events" - download-progress)
+  /// (docs/formats/events.md § "The builder's events" - download-progress)
   mutating func checkDownloads() {
     var progressed: Set<Int> = []
     for (index, event) in events.enumerated() {
@@ -258,7 +258,7 @@ extension EventStreamCheck {
   }
 
   /// A warning's statement is in the plan, and its run, when it has one, that statement's.
-  /// (docs/swift-api.md § "Runs reached and ended" - warnings)
+  /// (docs/formats/events.md § "Runs reached and ended" - warnings)
   mutating func checkWarnings() {
     for (index, event) in events.enumerated() where event["kind"] == "warning" {
       if let statement = event["statement"]?.intValue {

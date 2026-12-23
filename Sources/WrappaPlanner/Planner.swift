@@ -170,7 +170,7 @@ struct Planning {
   var stageResults: [StageKey: StageResult] = [:]
   var running: Set<StageKey> = []
   /// The stages planned, in the order they finish: one another needs first
-  /// (docs/building/planning.md § "The run order" - a stage it's built FROM is run before it).
+  /// (docs/formats/plan.md § "The run order" - a stage it's built FROM is run before it).
   var planned: [PlannedStage] = []
   /// The built `.wap` file's top level as it stands where the stage being planned runs.
   var topNames: NameTable = [:]
@@ -214,7 +214,7 @@ struct Planning {
   }
 
   /// The `.wap` file's path as `at.file` gives it: from the folder of the `.wap` file the
-  /// build was given (docs/building/planning.md § "Content and spans").
+  /// build was given (docs/formats/plan.md § "Content and spans").
   var fileName: String { request.file.lastPathComponent }
   /// The folder a relative path is in: that of the file whose line is being planned
   /// (docs/wrapp/paths.md § "Paths without a scheme").
@@ -238,7 +238,7 @@ struct Planning {
 
   /// Reads what's planned: every file's problems from parsing, binding and reading it,
   /// every expression parsed, the stages found, and every name's scope checked, every
-  /// stage and branch (docs/cli.md § "What it checks").
+  /// stage and branch (docs/cli/lint.md § "What it checks").
   mutating func prepare(_ program: Program) {
     // On a deep stack, as the scope check walks blocks nested as deep as binding reads.
     let start = self
@@ -287,7 +287,7 @@ struct Planning {
     if let target {
       // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
       await planTopLevel(hasTree: false)
-      // docs/building/planning.md § "The run order" - with a target, the top level's
+      // docs/formats/plan.md § "The run order" - with a target, the top level's
       // statements that have an effect come first.
       topLevel = takePendingStatements()
       topNames = scope.names
@@ -320,7 +320,7 @@ struct Planning {
     readWarnings()
     checkReturnedStoreKeys()
     problems = Self.once(problems)
-    // docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
+    // docs/cli/lint.md § "What it checks" - without the inputs a target reads, it's checked
     // but not planned.
     if launch == nil && app.executable == nil && problems.isEmpty && !scope.readsUngiven {
       problems.append(

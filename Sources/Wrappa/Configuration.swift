@@ -25,7 +25,7 @@ public struct Configuration: Sendable {
   /// copied rather than cloned (docs/swift-api.md § "Configuring").
   public var log: (@Sendable (LogEntry) -> Void)?
   /// When the layer cache is pruned: after each build, in the background, by this policy
-  /// (docs/building/layers.md § "Build layers" - pruned by use).
+  /// (docs/building/what-builds-keep.md § "Layers" - pruned by use).
   public var layerPruning: LayerPruning
   /// The caller's own kit types, answering their asking actions in its process when
   /// their revision is the registered program's (docs/swift-api.md § "In-process handlers").
@@ -83,7 +83,7 @@ public struct Configuration: Sendable {
 
   /// Where builds keep what they keep.
   public enum Caches: Sendable, Hashable {
-    /// The places docs/building/caching.md names, in the account's caches folder.
+    /// The places docs/building/what-builds-keep.md names, in the account's caches folder.
     case standard
     /// One folder of the caller's, shared with nothing, as a test wants.
     case isolated(at: URL)
@@ -114,7 +114,7 @@ public struct Configuration: Sendable {
     caches = .standard
   }
 
-  /// The download cache (docs/building/caching.md § "The download cache"): shared by
+  /// The download cache (docs/building/what-builds-keep.md § "The download cache"): shared by
   /// every account, with the account's own as its fallback; or the isolated folder's.
   var downloadCache: DownloadCache {
     switch caches {

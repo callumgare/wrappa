@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A statement's text as `fmt` lays it out, chunk by chunk, comments removed, and where
-// values go in it (docs/building/planning.md § "Content and spans"). It's written by fmt's
+// values go in it (docs/formats/plan.md § "Content and spans"). It's written by fmt's
 // own line writer, so a display can't drift from what `wrappa fmt` writes.
 
 /// Where a value goes in a chunk's display: offsets in Unicode scalars, `end` exclusive.

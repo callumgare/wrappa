@@ -91,7 +91,7 @@ app.wap:2:1: error[download-needs-a-name]: https://downloads.scummvm.org/frs/scu
 
 ## Rebuilds download nothing
 
-A pinned download is kept in the [download cache](../../building/caching.md#the-download-cache),
+A pinned download is kept in the [download cache](../../building/what-builds-keep.md#the-download-cache),
 by its checksum. The next build finds it there and uses it without touching
 the network, whichever URL or `.wap` file asked for it.
 
@@ -121,8 +121,8 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 ## See also
 
 - [ADD](../../wrapp/instructions/add.md): checksums, mirrors and destinations
-- [wrappa hash](../../cli.md#wrappa-hash)
-- [The download cache](../../building/caching.md#the-download-cache)
+- [wrappa hash](../../cli/hash.md)
+- [The download cache](../../building/what-builds-keep.md#the-download-cache)
 - [Network access](../../isolation.md#network-access)
 - [`download-needs-a-name`](../../check-ids.md#download-needs-a-name) and
   [`mirror-without-checksum`](../../check-ids.md#mirror-without-checksum)

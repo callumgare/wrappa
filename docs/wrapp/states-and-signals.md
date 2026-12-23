@@ -59,7 +59,7 @@ RUN echo ${state.phase}      # "installing"
   [`LAUNCH` block](instructions/launch.md#the-block-form) it's when the app gets
   there.
 - **A step that reads one keys its layer by the value**
-  ([building/layers.md](../building/layers.md)), so a stage built for two
+  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)), so a stage built for two
   targets, which reach it with different values, may build twice.
 - **A custom instruction can return one**, which the caller names with `AS`
   ([RETURN](instructions/return.md)).
@@ -76,7 +76,7 @@ For a state:
   its run order, which is worked out when it's planned, and a build's `ON`
   can't `SET` ([Where `ON` can be written](#where-on-can-be-written)), so a
   build's states are plain variables. A step's key is worked out from the
-  plan, before the step runs ([building/layers.md](../building/layers.md)),
+  plan, before the step runs ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)),
   and includes the states it reads.
 - **A build's `SET` may only read what's known when planned**: inputs,
   `CONST`s, `PARAM`s, states, and values written out.
@@ -89,7 +89,7 @@ For a state:
   launch that works its program out is a block. Its arguments may read
   `${platform.…}` too, worked out on the Mac the app is opened on; anything
   else they read must be known when planned
-  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
+  ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema)).
 - **In a `LAUNCH` block, a `SET` in an `ON` body makes its state known only when
   reached**, from the `ON`'s line on, as when it runs and what it sets
   depend on what happens while the app runs. What reads it is left for the
@@ -109,7 +109,7 @@ of the Swift API reads. Each trigger is a `signal-triggered` event, with
 its data, the run it happened in, and what caused it (`by`): a `TRIGGER`,
 an `ON` that heard another trigger or a state's change and the `TRIGGER`
 in its body, a watcher, or a code instruction's handler. The events and their JSON are in
-[swift-api.md § "The builder's events"](../swift-api.md#the-builders-events).
+[formats/events.md § "The builder's events"](../formats/events.md).
 
 ### Its signals
 
@@ -136,7 +136,7 @@ in its body, a watcher, or a code instruction's handler. The events and their JS
   `replayed`, as is what an `ON` triggers on hearing one. So a caller
   hears the same whether the build ran or was restored, and hears the data
   the `.wap` file gives in this build even when it has changed since the
-  layer was made ([building/layers.md](../building/layers.md)).
+  layer was made ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)).
 - **A trigger that follows a process is a *moment***: a log line, a file
   appearing, a process ending, a spell of [`QUIET`](#quiet-nothing-for-a-while),
   a code instruction's own trigger as it works
@@ -553,7 +553,7 @@ an unnamed signal with no parameters, armed from its line
     stage, or in a module) **is the launch's own when the launch names it**
     (`ON SIGNAL`, `--monitor-process` and the like, `TRIGGER`). The build
     records its declaration with the launch
-    ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
+    ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema),
     `launch.signals`). One with no parameters is armed afresh as the launch
     starts, and nothing the build triggered reaches it.
   - **`ON STATE CHANGE <state>`'s body** hands it no data: it reads

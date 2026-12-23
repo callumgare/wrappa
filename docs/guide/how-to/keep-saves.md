@@ -121,7 +121,7 @@ its `contents/` folder:
 
 `wrappa store list` lists the kept and cache stores on the Mac, with their
 sizes. `wrappa store remove <key> --app <app id>` removes one
-([wrappa store](../../cli.md#wrappa-store)). Rebuilding the app, or clearing
+([wrappa store](../../cli/store.md)). Rebuilding the app, or clearing
 the layer cache, leaves its stores alone.
 
 ## See also
@@ -129,4 +129,4 @@ the layer cache, leaves its stores alone.
 - [Stores](../../wrapp/stores.md): retention, sharing, keys and locks
 - [STORE](../../wrapp/instructions/store.md) and
   [The block form](../../wrapp/instructions/launch.md#the-block-form) of `LAUNCH`
-- [wrappa store](../../cli.md#wrappa-store)
+- [wrappa store](../../cli/store.md)

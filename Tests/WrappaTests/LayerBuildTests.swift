@@ -25,7 +25,7 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
 
 /// The layer cache as builds use it: what's in a key, and builds sharing one cache.
 @Suite struct LayerBuildTests {
-  /// @see docs/building/layers.md § "Build layers" - each process started and mount in
+  /// @see docs/building/what-builds-keep.md § "Layers" - each process started and mount in
   /// place beside it, as planned
   @Test func whatsAliveBesideAStepIsInItsKey() async throws {
     let folder = try temporaryFolder("alive-key")
@@ -57,7 +57,7 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
     #expect(first[4] != second[4])
   }
 
-  /// @see docs/building/layers.md § "Build layers" - a layer is put in place whole, under
+  /// @see docs/building/what-builds-keep.md § "Layers" - a layer is put in place whole, under
   /// a lock on its key, so none is ever taken half made
   @Test(.timeLimit(.minutes(2)))
   func buildsSharingACacheAtOnceEachBuild() async throws {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"A run key\" - a statement's planned form is its text as the plan shows it, its run's values, the branch an IF took, a FOR's rounds' values, and its result"
+    "docs/internals/building.md § \"A run key\" - a statement's planned form is its text as the plan shows it, its run's values, the branch an IF took, a FOR's rounds' values, and its result"
   ],
   "about": "Built twice, the FOR's list grown by one before the second: the FOR, whose planned form holds its rounds' values, changes, though the steps of its first two rounds, their keys the same, are restored; the third round's step runs, and the CONST after it, past a step that ran, changes too.",
   "mac": {"arch": "arm64", "macos": "15.4"},

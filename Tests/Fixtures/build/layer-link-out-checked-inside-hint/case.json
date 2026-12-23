@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - a symlink that leads out of the app fails the build; it's checked wherever a layer could be kept: after a step with nothing alive or in place, inside a LAYER-HINT too, as where layers are kept never changes what a build makes",
-    "docs/building/layers.md § \"Build layers\" - which steps share a layer never changes what a build makes, so a .wap file can't depend on it"
+    "docs/cli/build.md § \"Signing\" - a symlink that leads out of the app fails the build; it's checked wherever a layer could be kept: after a step with nothing alive or in place, inside a LAYER-HINT too, as where layers are kept never changes what a build makes",
+    "docs/building/what-builds-keep.md § \"Layers\" - which steps share a layer never changes what a build makes, so a .wap file can't depend on it"
   ],
   "about": "A link out of the app made by a LAYER-HINT's first step fails the build after that step, though the hint keeps no layer there and its next step would remove the link.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

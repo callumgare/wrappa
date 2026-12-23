@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The `lint` phase\" - wrappa lint sends describe in the lint phase for every use; an answer's error is what's wrong, shown at the use's line, failing lint",
-    "docs/cli.md § \"What it checks\" - every use of an executable handler is one it accepts: lint asks each"
+    "docs/cli/lint.md § \"What it checks\" - every use of an executable handler is one it accepts: lint asks each"
   ],
   "about": "lint asks each use; the one the handler refuses is refused at its line, with its message, and the one it accepts gives nothing.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -42,7 +42,7 @@ struct RowState {
 
   /// The comment from `#` to the row's end, keeping its distance from what's before it.
   ///
-  /// docs/cli.md § "The style" - a comment after an instruction kept the distance from
+  /// docs/cli/fmt.md § "The style" - a comment after an instruction kept the distance from
   /// it it had.
   mutating func takeComment(at hash: Int) {
     comment = String(scalars: line[min(lastEnd, hash)..<hash]) + trimmedEnd(line[hash...])

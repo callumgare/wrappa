@@ -130,7 +130,7 @@ rebuilds from that `ADD` on.
 - [Inputs](../../wrapp/instructions/input.md): every kind of input, defaults and lists
 - [Isolation](../../isolation.md): what a build and an app can reach, and
   why
-- [`wrappa build`](../../cli.md#wrappa-build): `--input`, `--allow-path`
+- [`wrappa build`](../../cli/build.md): `--input`, `--allow-path`
   and the other options
 - [Change .ini and plist settings](edit-settings.md), to make `dosbox.conf`
   in the build instead

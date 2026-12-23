@@ -33,7 +33,7 @@ const delays = builds.map((build) =>
 );
 ---
 
-<Feature title="Docker-like build caching" links={[{ href: '/building/layers/', label: 'How layers work' }]}>
+<Feature title="Docker-like build caching" links={[{ href: '/building/what-builds-keep/#layers', label: 'How layers work' }]}>
   <p>
     Each step's result is kept as a layer, keyed by the step's text, the files it reads and the layer before it. On the next build,
     wrappa restores the layers whose keys still match and runs the remaining steps.

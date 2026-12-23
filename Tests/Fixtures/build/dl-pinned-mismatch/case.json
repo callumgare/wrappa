@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/swift-api.md § \"Failing\""],
+  "cites": ["docs/building/what-builds-keep.md § \"The download cache\"", "docs/swift-api.md § \"Failing\""],
   "about": "A downloaded file whose hash isn't the one pinned fails the step as download-failed and is never kept in the download cache.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

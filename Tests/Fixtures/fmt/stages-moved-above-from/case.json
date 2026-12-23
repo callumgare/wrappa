@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\" - every stage above the top level's FROM, or, with none, above the first top-level step",
+    "docs/cli/fmt.md § \"The style\" - every stage above the top level's FROM, or, with none, above the first top-level step",
     "docs/wrapp/blocks-and-scope.md § \"The top level\" - wrappa fmt moves every stage above the top level's FROM"
   ],
   "about": "With a top-level FROM, every stage goes above it, the comment leading into FROM staying with it, and the rest of the top level keeps its order."

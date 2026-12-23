@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"What it checks\" - a file whose top level builds nothing, given no --target, is checked but not planned, as a module is"
+    "docs/cli/lint.md § \"What it checks\" - a file whose top level builds nothing, given no --target, is checked but not planned, as a module is"
   ],
   "about": "A file with no stage whose top level has a LAUNCH and no step builds something, so lint plans it and reports what only planning finds, such as a declaration nothing reads.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,4 +1,4 @@
-{"cites": ["docs/cli.md § \"Signing\""],
+{"cites": ["docs/cli/build.md § \"Signing\""],
  "about": "Everything executable is signed from the inside out, a bundle inside as one, so the app verifies.",
  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}}

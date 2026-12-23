@@ -21,7 +21,7 @@ enum Styled {
   }
 
   /// Whether `pretty` colours: not when `NO_COLOR` is set and not empty, or `TERM` is `dumb`
-  /// (docs/cli.md § "Colour in the table").
+  /// (docs/cli/build.md § "Colour in the table").
   static func enabled(_ environment: [String: String] = ProcessInfo.processInfo.environment)
     -> Bool
   {

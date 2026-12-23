@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - a layer is restored only when the step would make it again",
+    "docs/building/what-builds-keep.md § \"Layers\" - a layer is restored only when the step would make it again",
     "docs/extensions/executable-handlers.md § \"When it's built\" - its key covers what it was planned with (its input, needs and calls)"
   ],
   "about": "The same handler, its use given another --edition, answers with another execute input, so the second build runs the execute step again; its handler's file is the same.",

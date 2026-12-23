@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"What a source adds to a key\" - a download no checksum pins adds the hash of what was downloaded, fetched while looking for a layer, and the step adds that file",
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a download no checksum pins adds the hash of what was downloaded, fetched while looking for a layer, and the step adds that file",
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step"
   ],
   "about": "A block runner's step adds an unpinned URL. Each build fetches it once, while looking for a layer, and the step adds that file; the second build, when the server gives something else, runs the RUN again rather than restoring the stale copy.",

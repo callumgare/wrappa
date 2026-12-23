@@ -8,7 +8,7 @@ import WrappaExtensionKit
 /// the folder of the `.wap` file whose line gives it, which the launcher resolves its paths
 /// against; one known when planned is resolved by the plan, and one of a kind with no path
 /// has no folder.
-/// @see docs/building/planning.md § "A launch's nodes" - `folder`, with a value known only when
+/// @see docs/formats/plan.md § "A launch's nodes" - `folder`, with a value known only when
 /// reached of a kind that holds a path
 @Suite struct LaunchGivenPathTests {
   /// The folder, links followed, as the planner reads the `.wap` file.

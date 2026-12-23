@@ -59,7 +59,7 @@ enum InfoPlist {
 }
 
 /// Signing the app, from the inside out, with `/usr/bin/codesign`, which macOS has
-/// without Xcode (docs/cli.md § "Signing").
+/// without Xcode (docs/cli/build.md § "Signing").
 enum Signing {
   /// `executable` is the app's, from `Contents/`: wrappa's launcher, or
   /// `APP --executable`'s program.
@@ -80,7 +80,7 @@ enum Signing {
     // signed before what holds it.
     let contents = app.appending(path: "Contents")
     let executable = contents.appending(path: executablePath)
-    // docs/cli.md § "Signing" - what codesign refuses in a bundle as detritus is removed
+    // docs/cli/build.md § "Signing" - what codesign refuses in a bundle as detritus is removed
     // first: a disk image `hdiutil` made has Finder information.
     removeDetritus(in: app)
     // codesign counts whatever is in MacOS/ as code, so a script there is signed too; a
@@ -93,13 +93,13 @@ enum Signing {
       programs
       .filter { seen.insert(Access.realPathText($0, followingLast: false)).inserted }
       .sorted { $0.pathComponents.count > $1.pathComponents.count }
-    // docs/cli.md § "Signing" - a bundle wrappa adds itself, and what's in it, is signed
+    // docs/cli/build.md § "Signing" - a bundle wrappa adds itself, and what's in it, is signed
     // with no entitlements: the `.wap` file's are the app's own programs'.
     let wrappasOwn = try bundles(in: contents).filter(isWrappasOwn)
       .map { Access.realPath($0, followingLast: false).pathComponents }
     for file in inside {
       let components = Access.realPath(file, followingLast: false).pathComponents
-      // docs/cli.md § "Signing" - a library is given none, as codesign puts entitlements
+      // docs/cli/build.md § "Signing" - a library is given none, as codesign puts entitlements
       // in a program only.
       let library = MachOSignature.isLibrary(file)
       let entitled = !wrappasOwn.contains { components.starts(with: $0) } && !library

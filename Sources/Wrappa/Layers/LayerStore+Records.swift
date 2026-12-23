@@ -4,11 +4,11 @@ import Foundation
 import WrappaExtensionKit
 
 // What the layer cache keeps of earlier builds besides their layers: the run keys they
-// reached, and the record of the step after each key (docs/building/layers.md
+// reached, and the record of the step after each key (docs/building/what-builds-keep.md
 // § "Statements unchanged since an earlier build", § "Why a step ran").
 extension LayerStore {
   /// Whether an earlier build reached a statement worked out while planning by this run
-  /// key (docs/building/layers.md § "The record of run keys").
+  /// key (docs/internals/building.md § "The record of run keys").
   package func reachedRun(_ key: String) -> Bool {
     FileManager.default.fileExists(atPath: runFile(key).path(percentEncoded: false))
   }
@@ -33,13 +33,13 @@ extension LayerStore {
   private func runFile(_ key: String) -> URL { root.appending(path: "runs/\(key)") }
 
   /// Whether a build of this `.wap` file and target has recorded a step, to compare with
-  /// (docs/building/layers.md § "Why a step ran" - nothing to compare with).
+  /// (docs/building/what-builds-keep.md § "Why a step ran" - nothing to compare with).
   package func hasStepRecords(_ build: JSONValue) -> Bool {
     FileManager.default.fileExists(atPath: stepFolder(build).path(percentEncoded: false))
   }
 
   /// The record of the step after a key, for this `.wap` file and target, and the stage
-  /// (docs/building/layers.md § "The record of the step after each key").
+  /// (docs/internals/building.md § "The record of the step after each key").
   package func stepRecord(_ build: JSONValue, stage: String?, before: String) -> JSONValue? {
     guard let data = try? Data(contentsOf: stepFile(build, stage: stage, before: before))
     else { return nil }

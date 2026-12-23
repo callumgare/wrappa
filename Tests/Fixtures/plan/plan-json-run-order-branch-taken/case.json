@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - branch-taken is on an IF's run: the index in content of the chunk whose body ran, or null when no branch was taken",
-    "docs/building/planning.md § \"Values\" - on an IF's run, a span in a chunk after branch-taken wasn't worked out, and its value is null; with no branch taken, every condition was",
-    "docs/building/planning.md § \"The run order\" - an IF's taken branch has runs, in the IF's; a branch not taken has none"
+    "docs/formats/plan.md § \"The run order\" - branch-taken is on an IF's run: the index in content of the chunk whose body ran, or null when no branch was taken",
+    "docs/formats/plan.md § \"Values\" - on an IF's run, a span in a chunk after branch-taken wasn't worked out, and its value is null; with no branch taken, every condition was",
+    "docs/formats/plan.md § \"The run order\" - an IF's taken branch has runs, in the IF's; a branch not taken has none"
   ],
   "about": "On arm64, five IFs: the first branch taken (the ELSE IF's condition after it null), an ELSE IF taken, an ELSE taken (index 2 after IF and ELSE IF), none taken (null, its one condition worked out, nothing in it), and a first branch with an empty body taken, with no runs in it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

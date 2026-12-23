@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - a symlink that leads out of the app fails the build, naming the link",
-    "docs/cli.md § \"wrappa build\" - --out: a failed build leaves what was there as it was"
+    "docs/cli/build.md § \"Signing\" - a symlink that leads out of the app fails the build, naming the link",
+    "docs/cli/build.md § \"wrappa build\" - --out: a failed build leaves what was there as it was"
   ],
   "about": "A link out of the app fails the build before it's signed or installed, leaving the app at the destination as it was and no staging.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

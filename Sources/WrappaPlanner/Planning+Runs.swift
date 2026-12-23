@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// Each statement the build reads, numbered once, and each run of one as planning reaches
-/// it (docs/building/planning.md § "Statements", § "The run order").
+/// it (docs/formats/plan.md § "Statements", § "The run order").
 struct RunRecorder {
   /// The statements, by id from 1.
   var statements: [PlanStatement] = []
@@ -102,7 +102,7 @@ extension Planning {
       run.parent = parent
       run.round = recorder.rounds[parent]
     } else if let stage = recorder.endStage {
-      // docs/building/planning.md § "Its schema" - an end step's run has its stage.
+      // docs/formats/plan.md § "Its schema" - an end step's run has its stage.
       run.fields["stage"] = stage.map(JSONValue.string) ?? .null
     }
     if recorder.endStage != nil { recorder.endRuns.insert(id) }
@@ -126,7 +126,7 @@ extension Planning {
       values += Array(repeating: nil, count: spans.count - values.count)
     }
     // A path's value as its use was planned, where it was.
-    // A core module's file's paths stay as written (docs/building/planning.md § "Values").
+    // A core module's file's paths stay as written (docs/formats/plan.md § "Values").
     let core = isCoreModuleFile(run.statement)
     var sources = recorder.pathSources[run.statement] ?? []
     for (index, span) in spans.enumerated() where span.kind == "path" && !sources.isEmpty {
@@ -201,7 +201,7 @@ extension Planning {
 }
 
 extension Planning {
-  /// The plan's files, statements and runs, as recorded (docs/building/planning.md
+  /// The plan's files, statements and runs, as recorded (docs/formats/plan.md
   /// § "Statements", § "The run order").
   mutating func addRuns(to plan: inout Plan) {
     numberStatements()
@@ -209,7 +209,7 @@ extension Planning {
     plan.statements = recorder.statements
     plan.runs = recorder.runs
     plan.buildEndRunIDs = recorder.endRuns
-    // docs/building/planning.md § "Its schema" - a trigger's after-step is the run of the
+    // docs/formats/plan.md § "Its schema" - a trigger's after-step is the run of the
     // last step started before it.
     for index in plan.signals.indices {
       plan.signals[index].triggers = plan.signals[index].triggers?.map { trigger in
@@ -223,7 +223,7 @@ extension Planning {
 
 extension Planning {
   /// A `STAGE`'s run, begun as the stage is planned, its name in the run order and what it
-  /// starts from on it (docs/building/planning.md § "The run order" - a stage's runs follow
+  /// starts from on it (docs/formats/plan.md § "The run order" - a stage's runs follow
   /// its STAGE's run, in it).
   mutating func beginStageRun(_ info: StageInfo, from: PlannedStage.From?) -> Int? {
     let run = statementID(at: info.node.syntax.location).flatMap { beginRun($0) }
@@ -235,7 +235,7 @@ extension Planning {
 
 extension Planning {
   /// A code instruction's use's run, the one open: its handler on it, and its statements'
-  /// runs in it (docs/building/planning.md § "A step's run").
+  /// runs in it (docs/formats/plan.md § "A step's run").
   mutating func beginCodeUseRun(handler: PlannedHandler) -> Int? {
     guard recordsRuns, let useRun = recorder.current else { return nil }
     recorder.set("handler", handler.json, on: useRun)
@@ -249,7 +249,7 @@ extension Planning {
   }
 
   /// An execute step planned in a build: a statement of its own, its run in the use's
-  /// (docs/building/planning.md § "Statements").
+  /// (docs/formats/plan.md § "Statements").
   mutating func addExecuteStep(_ planned: inout PlannedStatement) {
     let run = executeStatement(name: planned.execute!.name, label: planned.execute!.label)
       .flatMap { beginRun($0) }

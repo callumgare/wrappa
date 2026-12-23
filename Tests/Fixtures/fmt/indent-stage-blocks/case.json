@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\"",
+    "docs/cli/fmt.md § \"The style\"",
     "docs/wrapp/syntax.md § \"What a signature tells the parser\""
   ],
   "about": "Each body is indented two spaces past the line that opens it, whatever indent it had, tabs included; a SIGNAL block's ON opens no body, so the FIELD after it isn't indented further."

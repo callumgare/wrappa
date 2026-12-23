@@ -48,7 +48,7 @@ extension Planning {
   /// none (docs/execution-model.md § "The top level and the tree"). What M2 binds but
   /// doesn't plan yet fails the plan, naming the part that plans it, never silently.
   mutating func planNode(_ node: BoundStatement) async {
-    // docs/building/planning.md § "The run order" - every statement the run order reaches
+    // docs/formats/plan.md § "The run order" - every statement the run order reaches
     // has a run, what's planned while it's reached in it.
     let run = beginRun(of: node)
     await planReached(node, run: run)
@@ -57,13 +57,13 @@ extension Planning {
 
   /// An `INPUT`, `CONST`, `STATE` or `SET`, planned and noted with what it came to.
   mutating func planValueDeclaration(_ keyword: String, _ node: BoundStatement, run: Int?) {
-    // docs/swift-api.md § "The builder's events" - result: what it
+    // docs/formats/events.md § "The builder's events" - result: what it
     // came to, when it isn't its expression as written; an INPUT's value.
     let noted = noteStatement(node)
     planDeclaration(keyword, node)
     let value = declaredValue(keyword, node.syntax)
     noteResult(at: noted, value, written: keyword == "INPUT" ? nil : node.syntax.assignment)
-    // docs/building/planning.md § "Values" - result: what a declaration or SET came to.
+    // docs/formats/plan.md § "Values" - result: what a declaration or SET came to.
     if case .value(let known)? = value {
       recorder.set("result", known, on: run)
     } else {
@@ -87,7 +87,7 @@ extension Planning {
         planTrigger(node)
       } else if let instruction = keyword.instruction {
         // A step skipped where there's no tree has no effect at all, so isn't reported
-        // (docs/swift-api.md § "The builder's events").
+        // (docs/formats/events.md § "The builder's events").
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
         // APP is the one instruction worked out while planning; the rest are run.
         if keyword.name == "APP" {
@@ -113,7 +113,7 @@ extension Planning {
         return
       }
       // A code instruction's use isn't reported apart from its steps
-      // (docs/swift-api.md § "The builder's events").
+      // (docs/formats/events.md § "The builder's events").
       if codeDefinition(named: name) == nil { noteStatement(node) }
       await planUse(of: node, name: name)
     case .unchecked(let name):
@@ -191,7 +191,7 @@ extension Planning {
   }
 
   /// A use planned as a step: with what planning found for it
-  /// (docs/building/planning.md § "A step's run").
+  /// (docs/formats/plan.md § "A step's run").
   mutating func recordStep(
     _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
     mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
@@ -203,7 +203,7 @@ extension Planning {
       arguments: use.arguments, at: node.location, via: expansion.via)
     step.run = recordsRuns ? recorder.reachedRun : nil
     if keyword == "ADD" {
-      // docs/building/planning.md § "A step's run" - a download no checksum pins has its
+      // docs/formats/plan.md § "A step's run" - a download no checksum pins has its
       // key worked out when built, from what it got; and which unpacker unpacks it
       // (docs/extensions/extension-points.md § "Which one is used").
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
@@ -236,7 +236,7 @@ extension Planning {
     // docs/wrapp/instructions/mount.md § "MOUNT" - it isn't a step: not counted, and what
     // the run order reaches before it is reached before the step after it, but the
     // statements before it, which are reported before it
-    // (docs/swift-api.md § "The builder's events").
+    // (docs/formats/events.md § "The builder's events").
     if step.isStep { countStep(&step) } else { step.before = takePendingStatements() }
     step.written = written ?? writtenLine(node)
     track(&step, asName: node.asName?.literal)

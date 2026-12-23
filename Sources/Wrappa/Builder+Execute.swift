@@ -367,7 +367,7 @@ struct ExecutePlace {
   var stage: Int
   var bus: SignalBus?
   /// Its calls' downloads no checksum pins, fetched while looking for its layer, which
-  /// each call adds (docs/building/layers.md § "What a source adds to a key").
+  /// each call adds (docs/building/what-builds-keep.md § "What a source adds to a key").
   var prefetched: [String: Result<Prefetched, any Error>] = [:]
   /// The call it's part of, when it's a call's own execute step: its indexes' path.
   var call: String?
@@ -386,7 +386,7 @@ struct RunnerWork: Sendable {
   /// work's lines are written to.
   var outputFiles: ProcessOutputFiles?
   /// For a `START`'s process, its name as its events give it: its work's lines are the
-  /// process's (docs/swift-api.md § "Every run is in the plan").
+  /// process's (docs/formats/events.md § "Every run is in the plan").
   var process: String?
 }
 

@@ -5,7 +5,7 @@ extension BuildTable {
   // MARK: Waits, downloads and layers
 
   /// A wait for a lock: a note while it waits, then how long it waited
-  /// (docs/cli.md § "Waits and downloads").
+  /// (docs/cli/build.md § "Waits and downloads").
   mutating func lock(_ kind: String, _ event: JSONValue, at time: Date) {
     guard let id = event["run"]?.intValue, var state = runs[id] else { return }
     let lock = event["lock"]
@@ -110,7 +110,7 @@ extension BuildTable {
 
   /// A layer restored: it comes before anything it covers is reached, its stage's row
   /// perhaps included, so it hangs from its stage's row, once that's drawn.
-  /// docs/cli.md § "Layers in the table"
+  /// docs/cli/build.md § "Layers in the table"
   mutating func restored(
     _ kind: String, _ id: Int, outcome: String, duration: String, at time: Date
   ) {
@@ -130,7 +130,7 @@ extension BuildTable {
   }
 
   /// A layer kept after a step, or restored for a stage: a note while it's going on, kept by
-  /// debug (docs/cli.md § "Layers in the table").
+  /// debug (docs/cli/build.md § "Layers in the table").
   mutating func layer(_ kind: String, _ event: JSONValue, at time: Date) {
     guard var id = event["run"]?.intValue else { return }
     let outcome = event["outcome"]?.stringValue ?? "succeeded"

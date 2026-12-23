@@ -6,7 +6,7 @@ struct Clean: CommandGroup {
   static let configuration = CommandConfiguration(
     abstract: "Removes what builds keep.", subcommands: [Layers.self])
 
-  /// docs/cli.md § "wrappa clean layers"
+  /// docs/cli/clean.md § "wrappa clean layers"
   struct Layers: WrappaRunnable {
     static let configuration = CommandConfiguration(
       abstract: "Removes every layer, or prunes them.")

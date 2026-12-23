@@ -14,7 +14,7 @@ extension Wrappa {
 }
 
 /// The stores on the Mac, found through the index of apps with stores and wrappa's own
-/// folders (docs/internals/building.md § "A store's folder", docs/cli.md § "wrappa store").
+/// folders (docs/internals/building.md § "A store's folder", docs/cli/store.md § "wrappa store").
 public struct Stores: Sendable {
   package let roots: Roots
 
@@ -65,7 +65,7 @@ public struct Stores: Sendable {
   }
 
   /// The listing as `wrappa store list --format json` prints it, every field always
-  /// present (docs/cli.md § "wrappa store").
+  /// present (docs/cli/store.md § "wrappa store").
   public static func json(_ stores: [StoreInfo]) -> JSONValue {
     .object(["format": "wrappa-stores/1", "stores": .array(stores.map(\.json))])
   }

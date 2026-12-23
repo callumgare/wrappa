@@ -2,7 +2,7 @@
 
 Sign an app with your own code-signing identity, to share it. Every build
 signs the app as its last step. What changes is the identity it signs with
-([Signing](../../cli.md#signing)).
+([Signing](../../cli/build.md#signing)).
 
 ## Know what the default gives you
 
@@ -82,6 +82,6 @@ build request, as `.adHoc` or `.identity("Developer ID Application: …")`
 
 ## See also
 
-- [Signing](../../cli.md#signing): every rule
-- [wrappa build](../../cli.md#wrappa-build): `--sign` and the other options
+- [Signing](../../cli/build.md#signing): every rule
+- [wrappa build](../../cli/build.md): `--sign` and the other options
 - [An app won't open](../troubleshooting/app-wont-open.md#macos-says-the-app-cant-be-opened)

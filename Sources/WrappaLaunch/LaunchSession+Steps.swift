@@ -247,7 +247,7 @@ extension LaunchSession {
   /// scheme as written; through lists, maps and records, a kind a `REGISTER KIND`
   /// declares included. One in the app that isn't one fails the step naming the value.
   /// - docs/wrapp/types.md § "Text with a meaning" - resolved where it's given
-  /// - docs/building/planning.md § "A launch's nodes" - `folder`
+  /// - docs/formats/plan.md § "A launch's nodes" - `folder`
   func givenPaths(
     _ value: JSONValue, _ tagged: JSONValue, schema: Schema, at node: LaunchNode, naming: String
   ) throws(LaunchFailure) -> JSONValue {

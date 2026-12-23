@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - every app keeps it as Contents/Resources/wrappa/launch.json, the launch a block's steps and the states the launch starts from",
+    "docs/formats/plan.md § \"Its schema\" - every app keeps it as Contents/Resources/wrappa/launch.json, the launch a block's steps and the states the launch starts from",
     "docs/app-runtime.md § \"Launching\" - a LAUNCH written as a block runs its steps in order; the launch ends when the last one ends",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0"
   ],

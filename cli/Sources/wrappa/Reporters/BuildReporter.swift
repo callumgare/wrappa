@@ -3,7 +3,7 @@ import Synchronization
 import Wrappa
 
 /// Writes a build's progress as one of the `--reporter`s does, from the builder's events
-/// alone (docs/cli.md § "Reporters"): what `wrappa build` and `wrappa replay` print with.
+/// alone (docs/cli/build.md § "Reporters"): what `wrappa build` and `wrappa replay` print with.
 ///
 /// ```swift
 /// let settings = ReporterSettings(reporter, verbosity: verbose)
@@ -13,13 +13,13 @@ import Wrappa
 /// ```
 protocol BuildReporter: Sendable {
   /// Takes one of the builder's events, as `wrappa-events/1` JSON
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   func event(_ event: JSONValue)
   /// Ends the progress: what's final written, the terminal as it was (its cursor shown),
   /// before anything else is printed after it. Called once, however the build ended.
   func finish() async
   /// Clears what it redraws and stops, at once, for a line the CLI writes as it ends without
-  /// waiting for the build (docs/cli.md § "Stopping a build"). False when it couldn't, and
+  /// waiting for the build (docs/cli/build.md § "Stopping a build"). False when it couldn't, and
   /// what it last wrote may not have ended its line.
   func abandon() -> Bool
 }
@@ -37,7 +37,7 @@ struct ReporterOutput: Sendable {
   /// The descriptor written to, for showing the cursor again after a crash; nil for none.
   var descriptor: Int32?
 
-  /// stderr, where `wrappa build` writes its progress (docs/cli.md § "Progress").
+  /// stderr, where `wrappa build` writes its progress (docs/cli/build.md § "Progress").
   static let standardError = ReporterOutput(
     write: writeToStandardError, size: { terminalSize(STDERR_FILENO) },
     descriptor: STDERR_FILENO)
@@ -55,9 +55,9 @@ struct ReporterSettings: Sendable {
   /// `pretty`, `plain`, `json` or `none`: never `auto`, resolved already.
   var reporter: Reporter
   var detail: BuildTable.Detail
-  /// Whether `pretty` colours (docs/cli.md § "Colour in the table").
+  /// Whether `pretty` colours (docs/cli/build.md § "Colour in the table").
   var colour: Bool
-  /// Whether the table is drawn in ASCII (docs/cli.md § "ASCII").
+  /// Whether the table is drawn in ASCII (docs/cli/build.md § "ASCII").
   var ascii: Bool
   var home: String?
   /// The folder the `.wap` file is found from, for links to it.
@@ -83,7 +83,7 @@ struct ReporterSettings: Sendable {
     environment: [String: String] = ProcessInfo.processInfo.environment,
     stderrIsTerminal: Bool = isatty(STDERR_FILENO) != 0
   ) {
-    // docs/cli.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
+    // docs/cli/build.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
     self.init(
       reporter: reporter.resolved(stderrIsTerminal: stderrIsTerminal, term: environment["TERM"]),
       detail: Self.detail(verbosity: verbosity), colour: Styled.enabled(environment),
@@ -91,7 +91,7 @@ struct ReporterSettings: Sendable {
   }
 
   /// `-v`'s count as a detail level: none compact, one full, two or more debug
-  /// (docs/cli.md § "Detail levels").
+  /// (docs/cli/build.md § "Detail levels").
   static func detail(verbosity: Int) -> BuildTable.Detail {
     switch verbosity {
     case ...0: .compact
@@ -100,7 +100,7 @@ struct ReporterSettings: Sendable {
     }
   }
 
-  /// Whether the locale's character set is UTF-8 (docs/cli.md § "ASCII"): the locale named
+  /// Whether the locale's character set is UTF-8 (docs/cli/build.md § "ASCII"): the locale named
   /// as the C library names it, `LC_ALL`, then `LC_CTYPE`, then `LANG`, the first set (none
   /// is `C`, which is ASCII), and its character set as the C library reads it.
   static func localeIsUTF8(_ environment: [String: String]) -> Bool {
@@ -144,7 +144,7 @@ func makeBuildReporter(_ settings: ReporterSettings, output: ReporterOutput = .s
   case .plain:
     PlainReporter(settings: settings, write: output.write)
   case .json:
-    // docs/cli.md § "Reporters" - one JSON object a line.
+    // docs/cli/build.md § "Reporters" - one JSON object a line.
     LinesReporter(write: output.write) { [$0.jsonText] }
   case .none:
     LinesReporter(write: output.write) { _ in [] }
@@ -176,7 +176,7 @@ final class LinesReporter: BuildReporter {
 }
 
 /// `--reporter plain`: the table's rows, each written once as it becomes final, never
-/// redrawn, never cut to a width, never coloured (docs/cli.md § "The table as a log").
+/// redrawn, never cut to a width, never coloured (docs/cli/build.md § "The table as a log").
 final class PlainReporter: BuildReporter {
   private struct State {
     var table: BuildTable
@@ -197,7 +197,7 @@ final class PlainReporter: BuildReporter {
     state.withLock { state in
       state.table.apply(event)
       var lines = state.table.takeFinishedRows().map { $0.drawn(drawing) }
-      // docs/cli.md § "Failures in the table" - planning's errors, as `wrappa lint` prints
+      // docs/cli/build.md § "Failures in the table" - planning's errors, as `wrappa lint` prints
       // them, with no table.
       if state.table.isFinished, !state.problemsWritten {
         state.problemsWritten = true

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Runs reached and ended\" - the plan's warnings are in the plan, not reported again: a warning event is one the build comes across as it runs",
-    "docs/building/planning.md § \"Its schema\" - warnings"
+    "docs/formats/events.md § \"Runs reached and ended\" - the plan's warnings are in the plan, not reported again: a warning event is one the build comes across as it runs",
+    "docs/formats/plan.md § \"Its schema\" - warnings"
   ],
   "about": "An input given that the target never reads is a warning of the plan, at its INPUT: build-planned's plan holds it, with its check, and no warning event reports it again.",
   "mac": {

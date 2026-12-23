@@ -60,7 +60,7 @@ usable in a build and a launch, doing different things in each.
   the Mac's listed facts (`${platform.…}`), and Rosetta isn't one
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
   A build never asks anything
-  ([cli.md § "wrappa build"](../cli.md#wrappa-build)), so without
+  ([cli/build.md § "wrappa build"](../cli/build.md)), so without
   Rosetta the step fails, saying that
   `softwareupdate --install-rosetta --agree-to-license` installs it. Its
   step keeps a layer as any step does, so a build that restores it makes
@@ -106,7 +106,7 @@ Whether declining fails the open at all isn't
 - **It's signed with the rest of the app**, from the inside out, but with
   no entitlements: the app's are for the app's own programs, and the
   helper needs none
-  ([cli.md § "Signing"](../cli.md#signing)).
+  ([cli/build.md § "Signing"](../cli/build.md#signing)).
 - **It isn't a slice of a system program** such as `/usr/bin/true`, as
   that's Apple's to distribute.
 

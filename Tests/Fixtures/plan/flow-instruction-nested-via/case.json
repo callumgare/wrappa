@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
+    "docs/formats/plan.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
     "docs/wrapp/blocks-and-scope.md § \"Lexical scope\" - a value from where it's used reaches the body only as a parameter"
   ],
   "about": "A custom instruction used in another's body expands in turn: its use is a run in the outer use's run, its steps' runs in it, and a value reaches it only as a parameter.",

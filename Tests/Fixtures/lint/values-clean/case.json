@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/value-expressions.md § \"Expressions\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "Values declared, read and of their kinds, with a - spaced as subtraction, give no errors and no warnings.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

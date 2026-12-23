@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/paths.md § \"`store://`\" - its store is known when planned, so wherever the path is written (a bind mount's source= included) the plan treats the store as used",
-    "docs/building/planning.md § \"Its schema\" - stores: the stores the build and its launch use"
+    "docs/formats/plan.md § \"Its schema\" - stores: the stores the build and its launch use"
   ],
   "about": "A cache store reached only through a bind mount's source=store://… path is in the plan's stores, with its lock, as a store mount of it would be.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

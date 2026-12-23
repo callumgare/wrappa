@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - every step has a key: a hash of each program a step uses outside macOS and its interpreter, and the step's PATH"
+    "docs/building/what-builds-keep.md § \"Layers\" - every step has a key: a hash of each program a step uses outside macOS and its interpreter, and the step's PATH"
   ],
   "about": "A RUN's key holds its PATH: built with another folder on the search path, every step runs again; with the first search path again, the first build's layers are restored.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -312,7 +312,7 @@ sequenceDiagram
   `build-planned` names a run in the plan's run order, so a reader looks the
   statement up in the plan's JSON. The CLI's table and `--reporter json` both
   draw from these events (`wrappa-events/1`,
-  [swift-api.md § "The builder's events"](swift-api.md#the-builders-events)).
+  [formats/events.md § "The builder's events"](formats/events.md)).
 - **The app is finished in the build's work folder**, signed there, then
   moved into [staging](glossary.md#staging). A build given a destination
   installs it in one swap, so a failed build leaves the app that was there
@@ -417,13 +417,13 @@ that specifies it:
 
 | What | Where | Specified in |
 | --- | --- | --- |
-| The layer cache | `~/Library/Caches/wrappa/layers/` | [building/layers.md](building/layers.md) |
-| The download cache | `/Library/Caches/wrappa/downloads/`, shared by every account | [building/caching.md § "The download cache"](building/caching.md#the-download-cache) |
+| The layer cache | `~/Library/Caches/wrappa/layers/` | [building/what-builds-keep.md](building/what-builds-keep.md#layers) |
+| The download cache | `/Library/Caches/wrappa/downloads/`, shared by every account | [building/what-builds-keep.md § "The download cache"](building/what-builds-keep.md#the-download-cache) |
 | A build's work, while it runs | `~/Library/Caches/wrappa/builds/<build id>/` | [swift-api.md § "Staging"](swift-api.md#staging) |
 | A built app, before it's installed | Beside its destination, hidden, or `~/Library/Caches/wrappa/staging/` | [swift-api.md § "Staging"](swift-api.md#staging) |
 | Stores | The app's `Application Support` or `Caches` folder, or wrappa's for one shared by key | [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives) |
 | Sessions | `$TMPDIR/wrappa/sessions/` for a build, `$TMPDIR/<app id>/sessions/` for a launch | [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives) |
-| The app's launch | `Contents/Resources/wrappa/launch.json`, in the plan's JSON form | [building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json) |
+| The app's launch | `Contents/Resources/wrappa/launch.json`, in the plan's JSON form | [formats/plan.md § "The plan as JSON"](formats/plan.md) |
 
 A store's `store.json`, a lock's record and the caches' layouts aren't
 contracts. Read them through the code, and don't let another program depend
@@ -439,8 +439,8 @@ on them.
 | `${…}` and its operators | [`WrappaValues`](../Sources/WrappaValues/), and the planner's `Values/` | [wrapp/value-expressions.md](wrapp/value-expressions.md) |
 | `fmt` or highlighting | [`WrappaPlanner/Formatting/`](../Sources/WrappaPlanner/Formatting/), [`WrappaPlanner/Highlighting/`](../Sources/WrappaPlanner/Highlighting/) | [cli.md](cli.md), [language-support.md](language-support.md) |
 | What a plan holds, or its JSON | [`WrappaPlanner`](../Sources/WrappaPlanner/) (`Plan+…`) | [building/planning.md](building/planning.md), [execution-model.md](execution-model.md) |
-| Layers, their keys and pruning | [`Wrappa/Layers/`](../Sources/Wrappa/Layers/) | [building/layers.md](building/layers.md) |
-| The builder's events | [`Wrappa`](../Sources/Wrappa/) (`BuildEvent.swift`, `Builder+Events.swift`) | [swift-api.md § "The builder's events"](swift-api.md#the-builders-events) |
+| Layers, their keys and pruning | [`Wrappa/Layers/`](../Sources/Wrappa/Layers/) | [building/what-builds-keep.md](building/what-builds-keep.md#layers) |
+| The builder's events | [`Wrappa`](../Sources/Wrappa/) (`BuildEvent.swift`, `Builder+Events.swift`) | [formats/events.md § "The builder's events"](formats/events.md) |
 | A step's sandbox | [`WrappaExecutor`](../Sources/WrappaExecutor/) (`SandboxProfile.swift`) | [isolation.md](isolation.md) |
 | Processes, mounts or a step's containment | [`WrappaExecutor`](../Sources/WrappaExecutor/) (`Processes/`, `Mounts/`, `Containment/`) | [wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md) |
 | Talking to executable handlers | [`WrappaExecutor/Handlers/`](../Sources/WrappaExecutor/Handlers/), [`WrappaExtensionKit`](../Sources/WrappaExtensionKit/) | [extensions/protocol/messages.md](extensions/protocol/messages.md), [extensions/executable-handlers.md](extensions/executable-handlers.md) |

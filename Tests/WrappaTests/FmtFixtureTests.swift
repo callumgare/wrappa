@@ -12,7 +12,7 @@ import WrappaTestSupport
     try await Self.formatted(original, file: "input.wap", expecting: "notes.json")
   }
 
-  /// docs/cli.md § "The style" - a formatted file is left as it is.
+  /// docs/cli/fmt.md § "The style" - a formatted file is left as it is.
   @Test(.timeLimit(.minutes(1)), arguments: try readyFixtures(in: "fmt"))
   func leavesAFormattedFileAlone(fixture original: FixtureCase) async throws {
     try await Self.formatted(original, file: "expected.wap", expecting: "notes.json")

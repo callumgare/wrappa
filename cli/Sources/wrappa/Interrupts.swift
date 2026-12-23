@@ -2,7 +2,7 @@ import Dispatch
 import Foundation
 
 /// A command stopped by a signal: its work was cancelled and cleaned up, and it exits with
-/// 128 plus the signal's number (docs/cli.md § "Stopping a build").
+/// 128 plus the signal's number (docs/cli/build.md § "Stopping a build").
 struct Interrupted: Error {
   var signal: Int32
 }
@@ -10,7 +10,7 @@ struct Interrupted: Error {
 /// Runs a command's work so that SIGINT, SIGTERM or SIGHUP cancel it rather than kill the
 /// CLI outright, which would leave its mounts and session folders behind, and its
 /// processes (in sessions of their own) for its watcher to stop.
-/// docs/cli.md § "Stopping a build"
+/// docs/cli/build.md § "Stopping a build"
 ///
 /// The first signal cancels the work and waits for its cleanup; a second exits at once,
 /// saying what may be left behind.

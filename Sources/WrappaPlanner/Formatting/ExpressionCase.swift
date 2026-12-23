@@ -69,7 +69,7 @@ func normalizedExpression(_ text: ArraySlice<Unicode.Scalar>, collapsingBlanks: 
       continue
     }
     // A `${…}`'s spacing is kept as written, its case written in the style
-    // (docs/cli.md § "The style").
+    // (docs/cli/fmt.md § "The style").
     if character == "$", index + 1 < text.endIndex, text[index + 1] == "{" {
       let end = valueEnd(text, from: index)
       result += normalizedWord(text[index..<end])

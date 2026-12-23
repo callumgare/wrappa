@@ -71,7 +71,7 @@ private func appFolder(_ text: String) throws -> URL {
     let built = try await runWrappa(
       ["build", "app.wap", "--out", "Stay Awake.app", "--reporter", "plain"], in: folder)
     #expect(built.status == 1)
-    // docs/cli.md § "Failures in the table" - a failure no row holds, a row of its own after
+    // docs/cli/build.md § "Failures in the table" - a failure no row holds, a row of its own after
     // the statements, its check's id after it; nothing after the footer.
     let lines = built.errorOutput.split(separator: "\n").map(String.init)
     #expect(
@@ -103,7 +103,7 @@ private func appFolder(_ text: String) throws -> URL {
   }
 
   /// A failure that isn't a problem in a `.wap` file has no id.
-  /// @see docs/swift-api.md § "An error" - the summary names the step by its keyword and where it's written
+  /// @see docs/formats/events.md § "An error" - the summary names the step by its keyword and where it's written
   @Test func aFailedStepHasNoID() async throws {
     let folder = try appFolder(
       "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")

@@ -77,7 +77,7 @@ END
     layer, as it's on the Mac already; the stage's steps are, their keys
     starting from the folder's fingerprint, so a change in the folder
     builds them again
-    ([building/layers.md](../../building/layers.md)).
+    ([building/what-builds-keep.md](../../building/what-builds-keep.md#layers)).
   - **A value with a `/` in it is a path**; any other is a stage's name, as no
     stage's name has one.
   - **A path can come from a value**, as any argument can

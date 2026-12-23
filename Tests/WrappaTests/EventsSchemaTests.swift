@@ -3,7 +3,7 @@ import Testing
 
 /// The schema the build fixtures' events are checked against reads, and tells a fitting
 /// event from one that isn't.
-/// @see docs/swift-api.md § "The builder's events" - every event fits its JSON Schema
+/// @see docs/formats/events.md § "The builder's events" - every event fits its JSON Schema
 @Suite struct EventsSchemaTests {
   @Test func anEventThatFitsHasNoProblem() throws {
     let schema = try EventsSchema.load()

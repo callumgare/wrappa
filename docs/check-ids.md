@@ -1873,7 +1873,7 @@ LAUNCH /usr/bin/true
 
 ### `reserved-option`
 
-A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli.md § "wrappa module"](cli.md#wrappa-module)).
+A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli/module.md § "wrappa module"](cli/module.md)).
 
 Raised by: [`PARAM`](wrapp/instructions/param.md).
 
@@ -3295,7 +3295,7 @@ A note from `fmt`, and what this version doesn't do yet.
 
 ### `signature-unknown`
 
-A note from `fmt`, not a problem: a statement whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([cli.md § "The style"](cli.md#the-style)).
+A note from `fmt`, not a problem: a statement whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([cli/fmt.md § "The style"](cli/fmt.md#the-style)).
 
 Reported by `wrappa fmt` for a statement of a code instruction whose program gave no signature, such as one that isn't there. It doesn't fail `fmt`, which writes the keyword in upper case and leaves the rest as it is:
 

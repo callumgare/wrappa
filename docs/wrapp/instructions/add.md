@@ -59,7 +59,7 @@ source, not more sources.
 
 - **`<src>` says what's added**:
   - **A URL** (`https://…`) is downloaded, a pinned one found in the
-    [download cache](../../building/caching.md#the-download-cache) first. So is
+    [download cache](../../building/what-builds-keep.md#the-download-cache) first. So is
     a path in a registered scheme that downloads (`ftp://…`), by its
     handler ([extensions/extension-points.md § "Downloading"](../../extensions/extension-points.md#downloading)).
   - **A path scheme's other paths** are resolved first, and added as what
@@ -111,17 +111,17 @@ source, not more sources.
     a file that changed upstream makes the step, and every step after it,
     fresh. The file downloaded while the keys are worked out is the one the
     step adds, so it's never downloaded twice in one build
-    ([building/layers.md § "What a source adds to a key"](../../building/layers.md#what-a-source-adds-to-a-key)).
+    ([building/what-builds-keep.md § "What a source adds to a key"](../../building/what-builds-keep.md#what-a-source-adds-to-a-key)).
 - **`--mirror=<url>`**, as many as needed, is another URL for the same
   download, tried when the ones before it have failed.
   - **Only with `--checksum`**, as the checksum is what makes another URL
     safe: whatever a mirror serves is used only if it's the file pinned.
-    Without it, `lint` fails ([cli.md § "What it checks"](../../cli.md#what-it-checks)).
+    Without it, `lint` fails ([cli/lint.md § "What it checks"](../../cli/lint.md#what-it-checks)).
     The source must be a download too.
   - **The URLs are tried in order**: the main one (`<src>`), then each
     mirror as written. The next is tried after a connection failure, an
     HTTP status that isn't 2xx (once a 429 or 503 has been waited on, as
-    [caching.md § "The download cache"](../../building/caching.md#the-download-cache)
+    [building/what-builds-keep.md § "The download cache"](../../building/what-builds-keep.md#the-download-cache)
     says), or a file that doesn't match the checksum.
   - **The step fails only when every URL has failed**, and its error lists
     each URL and why it failed.
@@ -186,7 +186,7 @@ source, not more sources.
   - **An entry is never put outside `<dest>`**: an entry with an absolute
     path, or with `..` in its path, fails the step, naming the entry. A
     symlink is kept as it is, and one leading out of the app fails the
-    build as any does ([cli.md § "Signing"](../../cli.md#signing)).
+    build as any does ([cli/build.md § "Signing"](../../cli/build.md#signing)).
 - **`--accept-license`** accepts the licence agreement a disk image
   (`.dmg`) asks to be accepted when it's attached, as clicking Agree would,
   so it can be unpacked. Nobody is there to read an agreement during a
@@ -202,11 +202,11 @@ source, not more sources.
   it adds is copied from the store, so a layer may then hold a stale copy:
   that's the author's to accept
   ([What a build may reach](../stores.md#what-a-build-may-reach),
-  [building/layers.md](../../building/layers.md)).
+  [building/what-builds-keep.md](../../building/what-builds-keep.md#layers)).
   With any other source it's an error (`rebuild-without-store`).
 - **No layer is kept after it**: a download is in the download cache
   already, and the rest is a copy or an unpack, quick to do again
-  ([The layer cache](../../building/layers.md)).
+  ([The layer cache](../../building/what-builds-keep.md#layers)).
 
 </details>
 
@@ -217,7 +217,7 @@ source, not more sources.
 hashing a folder needs one fixed way to write it out as bytes, and NAR is a
 published one
 ([Nix Archive (NAR) format](https://nix.dev/manual/nix/latest/protocols/nix-archive)).
-`wrappa hash <path>` prints it ([cli.md § "wrappa hash"](../../cli.md#wrappa-hash)),
+`wrappa hash <path>` prints it ([cli/hash.md § "wrappa hash"](../../cli/hash.md)),
 as does `nix-hash --type sha256 <path>` where Nix is installed.
 
 - **What it covers**: each file's name and contents and whether it's

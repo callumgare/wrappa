@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - builds the top level on a stage in place of an empty tree; it passes on what STAGE … FROM does: the stage's tree, what it declares, its records",
-    "docs/building/planning.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, just after the runs of the stage it names, with from as a STAGE's run has it; that stage runs where the FROM is reached, after the declarations above it and before the top level's first step",
+    "docs/formats/plan.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, just after the runs of the stage it names, with from as a STAGE's run has it; that stage runs where the FROM is reached, after the declarations above it and before the top level's first step",
     "docs/execution-model.md § \"Without one\" - the top level is one stage, from an empty tree, or from what its FROM names"
   ],
   "about": "Without a target, a top-level FROM makes the default build start from a stage of the file: the stage is planned first, the top level's from names it, a step reads what it declares, and its LAUNCH is the app's.",

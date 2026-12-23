@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/value-expressions.md § \"Expressions\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "Names keep their dashes, so state.total-state.done is one name, undeclared here, and lint warns about the - without spaces.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -3,11 +3,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A build's statements as the plan lists them, steps and those worked out while
-// planning, in the run order (docs/building/planning.md § "The run order").
+// planning, in the run order (docs/formats/plan.md § "The run order").
 
 extension PlannedStatement {
   /// A statement worked out while planning, as its point and the plan carry it: no
-  /// options, arguments or body (docs/building/planning.md § "Its schema").
+  /// options, arguments or body (docs/formats/plan.md § "Its schema").
   package static func planned(
     keyword: String, written: String, at: SourceLocation, via: [String] = [],
     result: JSONValue? = nil, run: Int? = nil
@@ -23,7 +23,7 @@ extension PlannedStatement {
 
 extension Plan {
   /// What the app keeps as `Contents/Resources/wrappa/launch.json`: the parts of the plan
-  /// the launcher reads (docs/building/planning.md § "Its schema").
+  /// the launcher reads (docs/formats/plan.md § "Its schema").
   public var launchJSON: JSONValue {
     [
       "format": "wrappa-plan/1",

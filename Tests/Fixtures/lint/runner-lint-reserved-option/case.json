@@ -3,7 +3,7 @@
     "docs/extensions/extension-points.md § \"Its options\" - a runner can't declare an option RUN or START has (--network, --uses, --mount, --monitor-process, --ready-when, --fail-when, --done-when, --timeout), and registering one that does is an error",
     "docs/extensions/extension-points.md § \"Its options\" - a block declares them with PARAM … --option; every one is an option: the command is its only argument",
     "docs/wrapp/instructions/param.md § \"PARAM\" - a command runner's are all options, given on the RUN or START whose command it handles",
-    "docs/cli.md § \"What it checks\" - a runner's PARAMs are only options, and none RUN or START has"
+    "docs/cli/lint.md § \"What it checks\" - a runner's PARAMs are only options, and none RUN or START has"
   ],
   "about": "A block runner's PARAMs named network and ready-when, options RUN and START have, are each an error at their line (reserved-option); a runner's PARAM without --option isn't taken (wrong-context); display-mode, an option of its own, passes.",
   "mac": {

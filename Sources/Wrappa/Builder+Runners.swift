@@ -220,7 +220,7 @@ extension Builder {
       throw ExecuteFailed("its command runner \(handling.by)'s handler wasn't read")
     }
     let onWarning = warning(at: place.execute.step.at, run: place.execute.step.run)
-    // docs/swift-api.md § "Every run is in the plan" - a started process's output is on
+    // docs/formats/events.md § "Every run is in the plan" - a started process's output is on
     // its START's run, by its name.
     let processName = Self.processName(planned)
     let stop = RunnerStop(
@@ -277,7 +277,7 @@ extension Builder {
   ) async throws {
     let session = place.execute.session
     let signals = await place.context.signals
-    // docs/swift-api.md § "Runs reached and ended" - every started process has its
+    // docs/formats/events.md § "Runs reached and ended" - every started process has its
     // process-ended, a runner's too.
     let startedEvents = self.startedEvents(planned, step: place.execute.step)
     let monitored = MonitoredProcess(

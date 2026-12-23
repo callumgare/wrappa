@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - a step that writes a session store is never restored, whatever its options: the store is new with each build, so what the step wrote there is only there if it runs; every key after it is new with each build too"
+    "docs/building/what-builds-keep.md § \"Layers\" - a step that writes a session store is never restored, whatever its options: the store is new with each build, so what the step wrote there is only there if it runs; every key after it is new with each build too"
   ],
   "about": "A step that writes a session store runs again on every build, and so does the step after it that reads what it wrote: neither is restored without the store, so the second build doesn't fail.",
   "mac": {"arch": "arm64", "macos": "15.4"},

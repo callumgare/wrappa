@@ -9,7 +9,7 @@ Each case has a `case.json`:
 
 ```json
 {
-  "cites": ["docs/building/planning.md § \"The plan as JSON\""],
+  "cites": ["docs/formats/plan.md § \"The plan as JSON\""],
   "about": "A sentence saying what the case shows.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"}
 }

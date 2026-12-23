@@ -12,11 +12,11 @@ struct Builder {
   let request: BuildRequest
   let plan: Plan
   /// Where its events go, and the runs as it reaches and ends them
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   let events: EventSink
   let cursor: RunCursor
   /// The step running, whose run a watcher's trigger is on when it watches no process
-  /// (docs/swift-api.md § "Triggers").
+  /// (docs/formats/events.md § "Triggers").
   let runningStep = Locked<Int?>(nil)
 
   /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
@@ -43,9 +43,9 @@ struct Builder {
   }
 
   /// The build, once it's planned: `build-planned`, its runs, signing and installing,
-  /// then `build-finished`, whatever happens (docs/swift-api.md § "The builder's events").
+  /// then `build-finished`, whatever happens (docs/formats/events.md § "The builder's events").
   func run(started: Date) async throws -> StagedApp {
-    // docs/swift-api.md § "The builder's events" - build-planned carries the plan's JSON,
+    // docs/formats/events.md § "The builder's events" - build-planned carries the plan's JSON,
     // as wrappa plan --format json prints it.
     emit(.buildPlanned, ["plan": await plannedJSON()])
     do {
@@ -64,7 +64,7 @@ struct Builder {
       if !cancelled, !(mapped is WrappaError) {
         mapped = WrappaError(code: .stepFailed, summary: "\(mapped)")
       }
-      // docs/swift-api.md § "Every start has its finish" - each block still open ends,
+      // docs/formats/events.md § "Every start has its finish" - each block still open ends,
       // innermost first, then the build.
       if var failure = mapped as? WrappaError {
         mapped = endOpen(failing: &failure)
@@ -97,7 +97,7 @@ struct Builder {
     return plan.json
   }
 
-  /// An error as an event's `error` (docs/swift-api.md § "An error").
+  /// An error as an event's `error` (docs/formats/events.md § "An error").
   static func errorJSON(_ error: any Error) -> JSONValue {
     if let error = error as? WrappaError { return error.json }
     return ["code": "step-failed", "message": .string("\(error)")]
@@ -146,7 +146,7 @@ struct Builder {
       lock.release()
       throw error
     }
-    // docs/swift-api.md § "The builder's events" - installing is the move beside the
+    // docs/formats/events.md § "The builder's events" - installing is the move beside the
     // destination (a copy, on another volume) and the rename into place.
     let installing = destination.map { startInstalling($0.url, from: work) }
     // Moved into staging: a rename on the same volume, or a copy to another.
@@ -182,7 +182,7 @@ struct Builder {
   }
 
   /// The app built, finished and signed in the work folder: the stages built, what the
-  /// plan records written in, then signed (docs/cli.md § "Signing").
+  /// plan records written in, then signed (docs/cli/build.md § "Signing").
   private func finish(work: URL, appName: String, appID: String) async throws -> URL {
     let (app, stages) = try await buildStages(work: work, appName: appName, appID: appID)
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
@@ -259,7 +259,7 @@ struct Builder {
     let events = self.events
     let access = try stepAccess()
     let onWarning = warning(at: step.at, run: step.run)
-    // docs/swift-api.md § "The builder's events" - a download's finish says how long
+    // docs/formats/events.md § "The builder's events" - a download's finish says how long
     // unpacking it took, so it's held until the step says, or ends.
     let downloads = StepDownloads(events: events, run: step.run)
     defer { downloads.flush() }

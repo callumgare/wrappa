@@ -145,7 +145,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   read.** A path is always known while planning. An archive is read while
   planning too when it's a file of the Mac's, an input's or another stage's,
   or a download already in the
-  [download cache](../building/caching.md#the-download-cache). Otherwise
+  [download cache](../building/what-builds-keep.md#the-download-cache). Otherwise
   it's read when the build fetches it, and the handler is chosen then. A
   file of the Mac's that only its checksum pins is read while planning
   (its first bytes, or by `match`) only once the checksum verifies; one
@@ -164,7 +164,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   for being a candidate.
 - **The build's events name the unpacker that was used**, one chosen when
   built included
-  ([swift-api.md § "Handlers a step uses"](../swift-api.md#handlers-a-step-uses)).
+  ([formats/events.md § "Handlers a step uses"](../formats/events.md#handlers-a-step-uses)).
 
 ## REGISTER INSTRUCTION
 
@@ -400,7 +400,7 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
   ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 - **What's downloaded is then wrappa's**, as for an `https://` URL: checked
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`, kept in the
-  [download cache](../building/caching.md#the-download-cache) when it's
+  [download cache](../building/what-builds-keep.md#the-download-cache) when it's
   pinned, and unpacked if asked. It's named by its path's last segment, as
   a URL's download is (`patch.zip`). A folder is checked by its folder
   checksum, as `ADD` checks one, and never kept in the download cache,
@@ -414,7 +414,7 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
 - **One no checksum pins is got only as its step runs**, by its handler, so
   its step's [layer](../glossary.md#layer) key isn't known before: no
   layer is restored for it or the steps after it in its stage, and none kept
-  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+  ([building/what-builds-keep.md § "What a source adds to a key"](../building/what-builds-keep.md#what-a-source-adds-to-a-key)).
 - **A code instruction's declared download** in a scheme is downloaded by
   the scheme's program, at build or launch; one only a block scheme
   downloads is an error when planned (`wrong-kind`), as a block's statements
@@ -753,7 +753,7 @@ REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
 ```
 
 A command a module offers outside any build, which a person runs with
-`wrappa module <module> <name>` ([cli.md § "wrappa module"](../cli.md#wrappa-module)),
+`wrappa module <module> <name>` ([cli/module.md § "wrappa module"](../cli/module.md)),
 and a caller from the [Swift API](../swift-api.md#modules-tools): a
 module's own way to look at, or tidy, what its apps leave on a Mac.
 

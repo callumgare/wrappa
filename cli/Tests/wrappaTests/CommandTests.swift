@@ -161,7 +161,7 @@ func waitForExit(_ process: Process, timeout: Duration) async -> Int32? {
 
   /// `wrappa store`'s command lines that are wrong, which exit 2 before any store is read,
   /// so none of these reach the real home folder.
-  /// @see docs/cli.md § "wrappa store" - whose is required: --app <id>, --all-apps or --shared
+  /// @see docs/cli/store.md § "wrappa store" - whose is required: --app <id>, --all-apps or --shared
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong
   @Test(arguments: [
     ["store", "list", "--format", "yaml"],

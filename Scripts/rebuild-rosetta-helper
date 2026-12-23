@@ -51,7 +51,7 @@ esac
 scratch=$(mktemp -d)
 trap 'rm -rf $scratch' EXIT
 # x86_64 alone, so Launch Services offers Rosetta when it's opened; stripped, unsigned (the
-# app that carries it signs it, inside out: docs/cli.md § "Signing"). The same sources
+# app that carries it signs it, inside out: docs/cli/build.md § "Signing"). The same sources
 # build the same bytes.
 xcrun clang -arch x86_64 -Os -mmacosx-version-min=11.0 -Wl,-dead_strip \
   -o $scratch/program Modules/rosetta/helper/main.c

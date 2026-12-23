@@ -257,7 +257,7 @@ a code instruction's work
   step.
 - **wrappa handles it as an `ADD` of the path**: a `checksum` declared with
   it is checked, a pinned one is kept in the
-  [download cache](../../building/caching.md#the-download-cache), and the
+  [download cache](../../building/what-builds-keep.md#the-download-cache), and the
   request must be one the build allows
   ([isolation.md § "Requests wrappa makes"](../../isolation.md#requests-wrappa-makes)).
 - **A declared download's `headers` are sent with it**, to its URL's own
@@ -338,7 +338,7 @@ word.
   while the work runs, and in a build, its identity and a fingerprint of
   what it holds in the step's key, the fingerprint left out when
   `rebuild-on-contents-change` is `false`
-  ([building/layers.md](../../building/layers.md)). That's for a store whose
+  ([building/what-builds-keep.md](../../building/what-builds-keep.md#layers)). That's for a store whose
   changes don't change what the step writes (a plugin or font cache, a
   sign-in whose tokens are refreshed), so the key stays the same while it
   changes. A handler that says so of a store that does change what it
@@ -389,7 +389,7 @@ container registry's blob, which needs `Authorization: Bearer QQ==`:
   what it is, as an `ADD`'s mirrors do, and a `checksum` pins what's
   fetched. One that isn't pinned is cached on its path, as a `RUN` that
   downloads is cached on its text
-  ([building/layers.md § "Build layers"](../../building/layers.md#build-layers)).
+  ([building/what-builds-keep.md § "Layers"](../../building/what-builds-keep.md#layers)).
 - **Only a declared download has them**: one asked for under
   `unlisted-downloads` is sent none.
 - **They're in the plan as declared**, and so, for a launch's download, in

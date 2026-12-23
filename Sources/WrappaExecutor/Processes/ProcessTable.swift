@@ -21,7 +21,7 @@ package final class StartedProcess: Sendable {
   /// Lets go of what it held while alive: the locks of the stores it could write.
   let onEnd: @Sendable () async -> Void
   /// Told once how it ended, when it ends: by itself, or stopped
-  /// (docs/swift-api.md § "The builder's events" - process-ended).
+  /// (docs/formats/events.md § "The builder's events" - process-ended).
   let onEnded: @Sendable (ProcessEnding) -> Void
   private let started = Date()
   /// Whether its end has been told, and whether wrappa is stopping it.
@@ -86,7 +86,7 @@ package final class StartedProcess: Sendable {
     self.onWarning = onWarning
     self.onEnd = onEnd
     // Its end is told as it happens, when it ends by itself: once its work has ended and
-    // its program with it (docs/swift-api.md § "The builder's events" - process-ended).
+    // its program with it (docs/formats/events.md § "The builder's events" - process-ended).
     Task { [self] in
       let status = await runner.wait()
       while runner.isAlive { await pause(0.1) }
@@ -108,7 +108,7 @@ package final class StartedProcess: Sendable {
       await finish()
       return status
     }
-    // docs/swift-api.md § "The builder's events" - one that has ended by itself ended so;
+    // docs/formats/events.md § "The builder's events" - one that has ended by itself ended so;
     // one still running is stopped.
     if process.exitStatus == nil { endState.withLock { $0.stopping = true } }
     process.signalGroup(SIGTERM)
@@ -164,7 +164,7 @@ package final class StartedProcess: Sendable {
   }
 }
 
-/// How a started process ended (docs/swift-api.md § "The builder's events" -
+/// How a started process ended (docs/formats/events.md § "The builder's events" -
 /// process-ended).
 package struct ProcessEnding: Sendable {
   /// Whether wrappa stopped it: a `STOP`, or its stage's or the build's end.

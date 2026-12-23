@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - what is cached is a policy: all by default, or off, which restores no layer and keeps none",
-    "docs/cli.md § \"wrappa build\" - --cache all|off: all (the default) restores and keeps them; off restores none and keeps none"
+    "docs/building/what-builds-keep.md § \"Layers\" - what is cached is a policy: all by default, or off, which restores no layer and keeps none",
+    "docs/cli/build.md § \"wrappa build\" - --cache all|off: all (the default) restores and keeps them; off restores none and keeps none"
   ],
   "about": "A build with the cache off keeps no layer, so the next build runs every step; another with it off restores none, though there are layers to restore; and those layers are still there for the build after.",
   "mac": {"arch": "arm64", "macos": "15.4"},

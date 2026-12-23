@@ -492,4 +492,4 @@ What the top level means for scope is here:
   on them, as a Dockerfile's do. Where a stage is written doesn't change what it does, as
   it sees the top level where it runs, not where it's written, and the top
   level's own order is kept, so this never changes what anything reads
-  ([cli.md § "The style"](../cli.md#the-style)).
+  ([cli/fmt.md § "The style"](../cli/fmt.md#the-style)).

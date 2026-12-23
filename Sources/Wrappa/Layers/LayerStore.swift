@@ -5,7 +5,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// The layer cache: trees as they were after a step, each by its key
-/// (docs/building/layers.md § "Build layers").
+/// (docs/building/what-builds-keep.md § "Layers").
 ///
 /// `<root>/<key>/` holds `tree/` (the stage's app folder), `layer.json` (its key's inputs,
 /// stage, when it was made, its size) and `used`, whose modification time is when a build
@@ -106,7 +106,7 @@ package struct LayerStore: Sendable {
   // MARK: Keeping and restoring
 
   /// What happened copying a tree: whether it was copied rather than cloned, as across
-  /// volumes (docs/building/layers.md § "Build layers" - restoring clones).
+  /// volumes (docs/building/what-builds-keep.md § "Layers" - restoring clones).
   package enum Placed: Sendable {
     case cloned, copied
   }
@@ -269,7 +269,7 @@ package struct LayerStore: Sendable {
 
   /// Removes every layer no build is using, every lock's file no one holds, and what's
   /// recorded of earlier builds (run keys, the record of the step after each key);
-  /// returns the keys left as they're in use (docs/cli.md § "wrappa clean layers").
+  /// returns the keys left as they're in use (docs/cli/clean.md § "wrappa clean layers").
   @discardableResult
   package func removeAll() throws -> [String] {
     var busy: [String] = []
@@ -289,7 +289,7 @@ package struct LayerStore: Sendable {
   }
 
   /// Prunes by use: layers unused for longer than `maxAge`, then the least recently used
-  /// beyond `maxSize` bytes, never one in use (docs/building/layers.md § "Build layers" -
+  /// beyond `maxSize` bytes, never one in use (docs/building/what-builds-keep.md § "Layers" -
   /// pruned by use). Returns the keys removed. One pruner runs at a time; another that
   /// finds one running returns at once, removing nothing.
   @discardableResult

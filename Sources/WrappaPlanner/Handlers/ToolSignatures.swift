@@ -7,10 +7,10 @@ import WrappaSyntax
 // code instruction's is, and read from the module's top level without a tree.
 // - docs/extensions/extension-points.md § "REGISTER TOOL"
 // - docs/extensions/protocol/actions.md § "Tools"
-// - docs/cli.md § "wrappa module"
+// - docs/cli/module.md § "wrappa module"
 extension Program {
   /// What `wrappa module` takes itself, which no tool may declare
-  /// (docs/cli.md § "wrappa module" - --format, --help and --allow-path are wrappa's).
+  /// (docs/cli/module.md § "wrappa module" - --format, --help and --allow-path are wrappa's).
   static let wrappaModuleOptions = ["format", "help", "allow-path"]
 
   /// A tool's signature, read: its options as written (none of a step's own), its
@@ -79,7 +79,7 @@ package struct ModuleToolsFailed: Error, Sendable {
 extension Planner {
   /// A module's tools: its file read as a `.wap` file given to `wrappa lint` is, its
   /// handlers asked their signatures, and each `REGISTER TOOL` at its top level, in order;
-  /// and its params, from what's given (docs/cli.md § "wrappa module").
+  /// and its params, from what's given (docs/cli/module.md § "wrappa module").
   package static func tools(_ request: PlanningRequest, params given: [String: GivenInput])
     async throws(ModuleToolsFailed) -> ModuleTools
   {

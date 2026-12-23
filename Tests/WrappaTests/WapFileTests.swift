@@ -57,7 +57,7 @@ private let app = "APP --default-id=com.example.wap\nRUN /usr/bin/true\nLAUNCH /
   }
 }
 
-/// @see docs/cli.md § "What it checks" - lint alone warns about a file not named `.wap`
+/// @see docs/cli/lint.md § "What it checks" - lint alone warns about a file not named `.wap`
 @Suite struct NotAWapFileTests {
   @Test func lintWarnsAboutTheFileGiven() async throws {
     let (wrappa, folder) = try project(["app.txt": app])

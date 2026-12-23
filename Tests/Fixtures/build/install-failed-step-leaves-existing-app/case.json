@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"wrappa build\" - --out: a failed build leaves what was there as it was",
+    "docs/cli/build.md § \"wrappa build\" - --out: a failed build leaves what was there as it was",
     "docs/swift-api.md § \"Installing\" - a failure leaves the app that was there as it was"
   ],
   "about": "A build that fails at a step leaves the app at the destination as it was, and no staging beside it or in the caches.",

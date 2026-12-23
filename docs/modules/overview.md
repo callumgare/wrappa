@@ -71,8 +71,8 @@ statement's own rules.
   is there, as nothing about it is looked at before it's allowed.
 - **What it defines can be used from the statement after its `USE` on**, as
   any declaration can ([USE](../wrapp/instructions/use.md)).
-- **A module is a whole `.wap` file**, checked as one ([cli.md § "What it
-  checks"](../cli.md#what-it-checks)), with one exception: it declares no
+- **A module is a whole `.wap` file**, checked as one ([cli/lint.md § "What it
+  checks"](../cli/lint.md#what-it-checks)), with one exception: it declares no
   `INPUT`s. An input is a value from whoever runs the build; a module is
   given values by whoever imports it, as params ([Its params](#its-params)).
 - **Importing doesn't build anything.** A module's stages are built only when
@@ -172,7 +172,7 @@ USE ./modules/platform.wap --account=${input.account} AS platform
 - **A module's tools take its values** before the tool's name
   (`wrappa module ./modules/platform.wap --account=alice sign-out`),
   and listing its tools needs none
-  ([cli.md § "wrappa module"](../cli.md#wrappa-module)).
+  ([cli/module.md § "wrappa module"](../cli/module.md)).
 
 ## Its stores
 
@@ -214,7 +214,7 @@ one.
 - **It's part of wrappa**, built into it, so it's the version of the wrappa
   that builds. Its code instructions run inside wrappa, and a layer's key
   holds wrappa's revision of each one it ran
-  ([building/layers.md](../building/layers.md)).
+  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)).
 - **Its name is its own**: `USE wine` names it `wine`, unless `AS` gives
   another. `DIRECTLY` and `--checksum` aren't taken: `USE wine DIRECTLY`
   fails `wrong-argument-count`, and `USE --checksum=… wine`

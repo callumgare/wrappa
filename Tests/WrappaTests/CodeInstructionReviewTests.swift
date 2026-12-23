@@ -16,7 +16,7 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/building/planning.md § "A step's run" - a code instruction's use has, on its
+  /// @see docs/formats/plan.md § "A step's run" - a code instruction's use has, on its
   /// run, handler: its implementation; the same naming is used in a layer's key
   @Test func anExecuteStepReadBackKeepsItsHandler() async throws {
     let original = try #require(

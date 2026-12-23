@@ -6,7 +6,7 @@ import WrappaRuntime
 
 /// Downloads for a build's steps: `ADD` of an `http` or `https` URL.
 /// docs/wrapp/instructions/add.md § "ADD"
-/// docs/building/caching.md § "The download cache"
+/// docs/building/what-builds-keep.md § "The download cache"
 /// docs/isolation.md § "Requests wrappa makes"
 package struct Downloader: Sendable {
   package var cache: DownloadCache
@@ -30,7 +30,7 @@ package struct Downloader: Sendable {
   /// (docs/extensions/extension-points.md § "Downloading").
   package var handlers: [String: @Sendable (URL) async throws -> Void] = [:]
   /// Who holds a download's lock while this downloads it, written in the lock's file.
-  /// docs/building/caching.md § "The download cache"
+  /// docs/building/what-builds-keep.md § "The download cache"
   package var holder: LockHolder?
   /// A download's lock another holds, waited for: its checksum and holder, as its file
   /// records it.
@@ -96,7 +96,7 @@ package struct Downloader: Sendable {
     _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL,
     headers: [String: String] = [:]
   ) async throws -> Checksum {
-    // docs/swift-api.md § "Every start has its finish" - a download that starts ends,
+    // docs/formats/events.md § "Every start has its finish" - a download that starts ends,
     // succeeded, failed or cancelled.
     let started = Date()
     onStarted(url)
@@ -219,7 +219,7 @@ package struct Downloader: Sendable {
   }
 
   /// A hash's lock, its wait reported: waiting, then taken or given up.
-  /// docs/swift-api.md § "Locks"
+  /// docs/formats/events.md § "Locks"
   private func lock(_ checksum: Checksum, in root: URL) async throws -> HeldLock {
     let waited = Mutex(false)
     let onLockWaiting = self.onLockWaiting
@@ -326,7 +326,7 @@ package struct Downloader: Sendable {
           }
           guard resumed < resumes else { throw FetchFailure(reason: reason) }
           resumed += 1
-          // docs/building/caching.md § "The download cache" - resumed where the server allows it
+          // docs/building/what-builds-keep.md § "The download cache" - resumed where the server allows it
           // (and, unpinned, names the file); otherwise, or when nothing had arrived, it
           // starts again.
           offset = resumable && (pinned || validator != nil) ? received : 0

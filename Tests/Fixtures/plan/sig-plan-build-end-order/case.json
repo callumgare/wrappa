@@ -3,7 +3,7 @@
     "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - they run last-registered first",
     "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - it belongs to the stage it's reached in, and is inherited through FROM; only the target's chain counts: a stage that's only copied from runs none of its own; a top-level one is every stage's",
     "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - it's written wherever a step can be, a REGISTER INSTRUCTION block included",
-    "docs/building/planning.md § \"Its schema\" - build-end is the target's ON BUILD END steps' runs, in the order they'll run (last-registered first)"
+    "docs/formats/plan.md § \"Its schema\" - build-end is the target's ON BUILD END steps' runs, in the order they'll run (last-registered first)"
   ],
   "about": "The end steps are the top level's, base's, the custom instruction's and game's, run last-registered first; tools, only copied from, adds none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

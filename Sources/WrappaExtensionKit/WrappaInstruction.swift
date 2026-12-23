@@ -171,7 +171,7 @@ package protocol CoreStepContext: StepContext {
   func requestAccess(_ url: String, pinned: Bool) async throws
   /// Downloads a URL, or one of its mirrors, in order, into the step's temporary folder
   /// under `name`, and returns the file. A pinned one is looked for in the download cache
-  /// first and kept there (docs/building/caching.md § "The download cache"). Each request
+  /// first and kept there (docs/building/what-builds-keep.md § "The download cache"). Each request
   /// for the URL itself, but one redirected to another origin, is sent `headers`, a
   /// declared download's (docs/extensions/protocol/needs.md § "A download's headers").
   /// Only from the work.
@@ -227,7 +227,7 @@ package protocol CoreStepContext: StepContext {
     _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
   ) async throws -> UnpackedByHandler?
   /// How long unpacking what `ADD` downloaded took, in seconds, for its download's report
-  /// (docs/swift-api.md § "The builder's events" - download-finished's unpacked).
+  /// (docs/formats/events.md § "The builder's events" - download-finished's unpacked).
   func unpacked(seconds: Double) async
 }
 

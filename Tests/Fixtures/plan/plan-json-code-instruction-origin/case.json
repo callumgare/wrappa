@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Statements\" - origin is on a statement no file holds, in place of each chunk's at: one a handler answered with, the id of the use it came from and the handler's path as registered",
-    "docs/building/planning.md § \"Statements\" - registers on a code instruction's REGISTER INSTRUCTION has its handler, the program's path as the REGISTER names it, and its signature",
-    "docs/building/planning.md § \"The run order\" - a code instruction's use is a run, its statements' runs in it",
-    "docs/building/planning.md § \"A step's run\" - a code instruction's use has, on its run, handler: a third party's is its program, copied into the app by its hash, and its sha256",
-    "docs/building/planning.md § \"Content and spans\" - a REGISTER's handler path is a path span"
+    "docs/formats/plan.md § \"Statements\" - origin is on a statement no file holds, in place of each chunk's at: one a handler answered with, the id of the use it came from and the handler's path as registered",
+    "docs/formats/plan.md § \"Statements\" - registers on a code instruction's REGISTER INSTRUCTION has its handler, the program's path as the REGISTER names it, and its signature",
+    "docs/formats/plan.md § \"The run order\" - a code instruction's use is a run, its statements' runs in it",
+    "docs/formats/plan.md § \"A step's run\" - a code instruction's use has, on its run, handler: a third party's is its program, copied into the app by its hash, and its sha256",
+    "docs/formats/plan.md § \"Content and spans\" - a REGISTER's handler path is a path span"
   ],
   "about": "A code instruction's describe answers two RUNs: each is a statement with origin (the use's id, bin/dirs) and a chunk with no at, not in files; the use's run names its program by hash, and the RUNs run in it; the REGISTER has registers with its handler and signature, its handler path spanned and valued in full.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

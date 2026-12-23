@@ -6,7 +6,7 @@ import WrappaPlanner
 import WrappaRuntime
 
 /// A layer key: the SHA-256, in hex, of its inputs' JSON, keys sorted, no whitespace
-/// (docs/building/layers.md § "Build layers" - every step has a key).
+/// (docs/building/what-builds-keep.md § "Layers" - every step has a key).
 enum LayerKey {
   static func of(_ inputs: JSONValue) -> String {
     SourceHashing.hex(Data(inputs.jsonText.utf8))
@@ -23,12 +23,12 @@ enum LayerKey {
   /// The layer kept at a stage's end with something alive at its last step, stopped there.
   static func stageEnd(_ last: String) -> String { of(["stage-end": .string(last)]) }
 
-  /// The build's end layer, after its end steps (docs/building/layers.md § "Build layers").
+  /// The build's end layer, after its end steps (docs/building/what-builds-keep.md § "Layers").
   static func buildEnd(_ last: String) -> String { of(["build-end": .string(last)]) }
 }
 
 /// A download no checksum pins, fetched while looking for a layer: the file the step adds,
-/// and its hash (docs/building/layers.md § "What a source adds to a key").
+/// and its hash (docs/building/what-builds-keep.md § "What a source adds to a key").
 typealias Fetched = Prefetched
 
 /// The nodes a stage runs, and their keys: a stage's in the plan, or the build's end steps
@@ -60,8 +60,8 @@ struct StageKeys {
   var last: String? { key(before: nodes.count) }
 }
 
-/// Works out a plan's layer keys, from every input layers.md lists
-/// (docs/building/layers.md § "Build layers", § "What a source adds to a key",
+/// Works out a plan's layer keys, from every input the docs list
+/// (docs/building/what-builds-keep.md § "Layers", § "What a source adds to a key",
 /// § "A script's interpreter"). Keys are worked out forward, as far as each is known when
 /// planned; the builder works out the rest as it reaches each step. Used by one task.
 final class KeyWorker {
@@ -79,7 +79,7 @@ final class KeyWorker {
   /// The allowed paths a `RUN` or `START` may read, real, each hashed into its key; and
   /// what's left out of their hashes, besides the apps wrappa built and those being
   /// staged: the `.wap` files the plan was read from, the app being built, wrappa's caches
-  /// and the inputs' paths (docs/building/layers.md § "What a source adds to a key").
+  /// and the inputs' paths (docs/building/what-builds-keep.md § "What a source adds to a key").
   let allowed: [String]
   let leavingOut: Set<String>
   /// Whether a layer's tree is read for a script's interpreter: not with the cache off.
@@ -103,7 +103,7 @@ final class KeyWorker {
   /// The keys that hold this build's own session, directly or through a key before them:
   /// a step that writes a session store, and every key that builds on one. None is ever
   /// restored, as none is ever worked out again, so none is kept
-  /// (docs/building/layers.md § "Build layers" - a step that writes a session store).
+  /// (docs/building/what-builds-keep.md § "Layers" - a step that writes a session store).
   var perBuild: Set<String> = []
   /// The allowed paths' entries, worked out once.
   private var allowedEntries: [JSONValue]?
@@ -134,7 +134,7 @@ final class KeyWorker {
 
   /// The allowed paths' entries in a `RUN`'s or `START`'s key: each one's hash, as a
   /// command may read anything they allow.
-  /// docs/building/layers.md § "What a source adds to a key"
+  /// docs/building/what-builds-keep.md § "What a source adds to a key"
   func allowedPaths() -> [JSONValue] {
     if let allowedEntries { return allowedEntries }
     let found: [JSONValue] = allowed.sorted().map { path in
@@ -272,7 +272,7 @@ final class KeyWorker {
   }
 
   /// Puts the keys in the plan: each step's `key`, and a script's interpreter where it was
-  /// found (docs/building/planning.md § "A step's run").
+  /// found (docs/formats/plan.md § "A step's run").
   func fill(_ plan: inout Plan) {
     for index in plan.stages.indices {
       guard let keys = stages[index] else { continue }

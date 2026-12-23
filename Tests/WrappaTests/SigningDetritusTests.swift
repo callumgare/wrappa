@@ -5,7 +5,7 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// @see docs/cli.md § "Signing" - Finder information and resource forks are removed first
+/// @see docs/cli/build.md § "Signing" - Finder information and resource forks are removed first
 @Suite struct SigningDetritusTests {
   @Test func finderInformationOnAFileInTheAppIsRemovedAndTheAppSigns() async throws {
     let folder = try temporaryFolder("detritus")

@@ -8,8 +8,8 @@ it's built as it is.
 ## The build's output, drawn from its events
 
 `wrappa build` draws its progress table from the builder's events alone. The spec for both
-is [cli.md § "Progress"](../cli.md#progress) and
-[swift-api.md § "The builder's events"](../swift-api.md#the-builders-events).
+is [cli/build.md § "Progress"](../cli/build.md#progress) and
+[formats/events.md § "The builder's events"](../formats/events.md).
 
 - **The CLI draws only what the builder's events say.** `wrappa build`'s
   table (`--reporter pretty` and `plain`) is a function of the events and
@@ -36,7 +36,7 @@ is [cli.md § "Progress"](../cli.md#progress) and
 
 A statement worked out while planning, such as an `IF` or a `FOR`, has a run key, which
 tells a later build whether it's unchanged. The spec is
-[building/layers.md § "Statements unchanged since an earlier build"](../building/layers.md#statements-unchanged-since-an-earlier-build).
+[building/what-builds-keep.md § "Statements unchanged since an earlier build"](../building/what-builds-keep.md#statements-unchanged-since-an-earlier-build).
 
 - **A statement worked out while planning has no layer key**, so it gets a
   run key. That's a hash of two things. The first is the key of the last step
@@ -59,10 +59,92 @@ tells a later build whether it's unchanged. The spec is
   is when a build last reached it. The records are pruned by that time, as the
   records that explain misses are.
 
+### The record of the step after each key
+
+- **Each step that runs is recorded** under the key before it (its
+  parent's key, above), together with the built
+  `.wap` file's real path, the target and the stage's name in the run
+  order. The record holds the step's own key, its key's inputs, and its
+  statement's planned text: its `display` with its run's values in place
+  ([planning.md](../building/planning.md)), and the values themselves, so a `${…}` that
+  differs is named by its expression. Each holds the latest record only, so builds
+  that alternate (`--input edition=cd`, then `floppy`) each find the
+  other's, and say `changed`, which is true.
+- **A step that ran looks up the record of the key before it**:
+  - one with the step's own key: it ran though unchanged. It's `pruned`
+    when a layer is kept after it and the cache holds none at its key, and
+    has no reason when no layer is kept after it;
+  - one with another key: `changed`, with each input that differs (the
+    step's text, a source, a store, a program, its `PATH`, what's alive
+    beside it, its unpacker, wrappa's revision). A source is named by its
+    path, an input by its name, a store by its name, and a value by its
+    expression; text and values are shown before and after, a hash never;
+  - none, where the key before it is one an earlier build reached (the step
+    before it was restored, or ran with its record's key, or the stage is
+    built from nothing): `new`;
+  - none, where the key before it is new: no reason. The step that changed
+    it has one, or, for a stage's first step, `from` names the stage it's
+    built `FROM` (`stage`), or the folder it's built `FROM` (`folder`), whose
+    fingerprint is the key before it.
+- **Restoring a step marks its record as reached**, without writing it
+  again, so the record of a step that's always restored isn't pruned.
+- **The record is kept beside the layer cache**, and pruned with it
+  (above). A build with `--cache off` neither reads nor writes it.
+
+### A different step
+
+A step inserted before another, or one deleted, leaves a step finding the
+record of a different step after the same key before it. That record isn't
+compared with the step: the step is `new`, never `changed` with its text,
+when the record's step is a different one:
+
+- its instruction isn't the step's; or
+- its planned text (its `display` with its run's values in place) is that
+  of a step after it in its stage: a step was inserted before it.
+
+A deleted step leaves the step after it finding the deleted one's record:
+the same test says `new` when the two have different instructions, and
+`changed`, with their texts, when they share one.
+
+</details>
+
+### A run key
+
+Each run of a statement worked out while planning has a run key: a hash of
+
+- the built `.wap` file's real path and the target, so a build of another
+  file or target never finds one of this one's;
+- the key of the last step before it in its chain, or its stage's base (the
+  parent's key a first step has) when no step comes before it; and
+- the planned form, in order, of every statement worked out while planning
+  in its chain, or a target's top level, that the run order reaches since
+  that step (or, with none before it, since the build's start), its own
+  last.
+
+A statement's planned form is its text as the plan shows it (as `fmt`
+writes it, comments removed), its run's values, the branch an `IF` took, a
+`FOR`'s rounds' values, and its result
+([planning.md](../building/planning.md)). Where it was written (its file, line and
+column) isn't in it, so a comment added above it changes nothing.
+
+### The record of run keys
+
+- **A build records the run key of every statement worked out while
+  planning that it reaches**, with when it last reached it, as it ends, so
+  two builds of a file at once never count each other's. A statement is
+  unchanged when its run key is in the record and every step before it in
+  its chain was restored.
+- **The record is kept beside the layer cache**, and pruned with it: a run
+  key no build has reached for as long as an unused layer is kept (30 days)
+  is removed, and `wrappa clean layers` removes every one (above).
+- A build with `--cache off` neither reads nor writes it.
+
+</details>
+
 ## The builder's revision
 
 A layer key holds the builder's revision
-([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
+([building/what-builds-keep.md § "Layers"](../building/what-builds-keep.md#layers)).
 The revision must change with any of wrappa's code, the builder's and the
 planner's included, or a fixed bug's layers would still be restored.
 

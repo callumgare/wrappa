@@ -81,7 +81,7 @@ Keeping a build's values known when planned buys three things:
   build does.
 - The same `.wap` file, inputs, Mac and target give the same plan. That's what lets a layer's key be
   trusted, and what makes rebuilds fast
-  ([Layers](../../building/layers.md)).
+  ([Layers](../../building/what-builds-keep.md#layers)).
 - Nothing a build makes steers the build. A step's output never feeds a
   value back into planning, so a build can't surprise you halfway.
 

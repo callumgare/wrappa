@@ -3,7 +3,7 @@
 Where a layer is worth keeping: once, after its last step, and none inside it.
 It's a hint: where layers are kept is wrappa's to decide, and changes
 nothing a build makes, only what a later build can restore
-([The layer cache](../../building/layers.md)). It's for steps written apart
+([The layer cache](../../building/what-builds-keep.md#layers)). It's for steps written apart
 that are better cached together, such as one that removes what an earlier
 one made, so the file is never in a layer, as a Dockerfile would chain them
 with `&&` in one `RUN`.

@@ -64,7 +64,7 @@ in a build is decided then
 ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
 So the plan shows, for every step, the processes and mounts alive beside it
 (in JSON, the step's `alive`,
-[building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+[formats/plan.md § "Its schema"](../formats/plan.md#its-schema)),
 and a `STOP`, `WAIT` or `UNMOUNT` of one not alive there (never started, or
 already ended) fails the plan.
 
@@ -75,7 +75,7 @@ already ended) fails the plan.
   and a mount's target isn't part of the tree. So everything from a `START`
   to its `STOP` or `WAIT`, or a `MOUNT` to its `UNMOUNT`, is in one layer,
   kept at the first point after where nothing is alive
-  ([building/layers.md](../building/layers.md)). A `.wap` file that wants a
+  ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)). A `.wap` file that wants a
   layer between stops and starts again, which says plainly what it costs.
 - **A step's key includes what's alive beside it**, as planned: each
   started process's command and options, and each mount. `RUN wine a.exe`
@@ -98,7 +98,7 @@ already ended) fails the plan.
   first, each as its command runner says, so nothing is left running.
 - **A process that ends by itself before a `WAIT` or `STOP`** isn't an error
   when it happens, though the build reports how it ended then
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  ([formats/events.md § "The builder's events"](../formats/events.md)).
   Its `WAIT` fails as the process did, and its `STOP` doesn't.
 
 ## Ending a process early
@@ -165,7 +165,7 @@ names it, and it's stopped with that process
   finds it. Its `SIGKILL` can't be outrun by one starting another as it's
   sent: each is stopped first, then all are killed. One that still won't
   end (stuck in the kernel, which no signal ends) is reported as a
-  [warning](../swift-api.md#the-builders-events) naming it, and
+  [warning](../formats/events.md) naming it, and
   doesn't fail the step, as its command succeeded and nothing in the
   `.wap` file could have made it end.
 - **In a build, it's stopped even if wrappa isn't there to stop it.** When the

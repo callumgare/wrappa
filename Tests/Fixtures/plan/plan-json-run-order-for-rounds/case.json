@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - ids are per run, not per statement: a statement in a FOR's body runs once a round, with values of its own; round is on a run directly in a FOR, the index of its round from 0",
-    "docs/building/planning.md § \"The run order\" - rounds is on a FOR's run: the value of its name in each round, in order; [] for an empty list",
-    "docs/building/planning.md § \"Values\" - a run of a statement with no spans has no values"
+    "docs/formats/plan.md § \"The run order\" - ids are per run, not per statement: a statement in a FOR's body runs once a round, with values of its own; round is on a run directly in a FOR, the index of its round from 0",
+    "docs/formats/plan.md § \"The run order\" - rounds is on a FOR's run: the value of its name in each round, in order; [] for an empty list",
+    "docs/formats/plan.md § \"Values\" - a run of a statement with no spans has no values"
   ],
   "about": "A FOR over two items has its body's RUN run twice, in it, rounds 0 and 1, each with its own value; a FOR over an empty list has rounds [] and nothing in it; neither FOR has spans, so neither has values.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

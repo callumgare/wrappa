@@ -22,7 +22,7 @@ process, are the process's `stdout` and `stderr`, and so its `output`, as a
 
 - **While it works** (an execute step), each line it writes is one of the
   step's `output` events, its `stream` `stdout` or `stderr` as it wrote it
-  ([swift-api.md § "The builder's events"](../../swift-api.md#the-builders-events)).
+  ([formats/events.md § "The builder's events"](../../formats/events.md)).
   A failure shows among the step's last lines. At launch, it's the launch's
   log, as a `RUN`'s output is.
 
@@ -242,7 +242,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **The plan records what each unknown reads**, as the launcher reads no
   `.wap` file: each execute step's `unknowns` pair the source text with its
   expression, in the plan's own form
-  ([building/planning.md § "Its schema"](../../building/planning.md#its-schema)).
+  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
   The launcher replaces every object in `input` that's exactly
   `{ "unknown": <text> }`, at any depth, with the value of the expression
   recorded for that text. Two with the same text are the same value, as
@@ -250,7 +250,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **A declared download is fetched as a launch's own**: it was checked
   against the build's rules when the use was planned, and isn't checked
   again. One pinned by a `checksum` is checked against it, and kept in the
-  [download cache](../../building/caching.md#the-download-cache) of the Mac
+  [download cache](../../building/what-builds-keep.md#the-download-cache) of the Mac
   opening the app, so it's fetched once; one that isn't is fetched each
   time it's asked for. It's downloaded by its scheme's handler, sent
   `download` in the `launch` phase, or by wrappa's own for `https://`,
@@ -272,7 +272,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   would have sent there (`used-in` `launch`, its `folder`). The plan
   records the schemes visible where the path is written in the statement's
   `path-schemes`
-  ([building/planning.md § "Its schema"](../../building/planning.md#its-schema)).
+  ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)).
   The launcher resolves through them as the plan does: `--match` and
   `--to` itself, a chain in turn, an endless one an error. An answer that's
   the scheme's own fails the step, as a launch downloads only what its work

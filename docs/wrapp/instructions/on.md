@@ -191,7 +191,7 @@ END
 - **The end steps keep one layer**, of the finished tree, keyed on the
   target's last step's key and their own, so a build restored entirely
   from the cache runs none of them again
-  ([building/layers.md](../../building/layers.md)).
+  ([building/what-builds-keep.md](../../building/what-builds-keep.md#layers)).
 - **It isn't a trigger.** `BUILD END` is a fixed point in the run order,
   not something that comes at an unknown time, so, unlike any other `ON` in
   a build, its body holds steps, and the build stays deterministic.

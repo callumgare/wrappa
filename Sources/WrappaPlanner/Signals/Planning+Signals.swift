@@ -5,7 +5,7 @@ import WrappaSyntax
 // - docs/wrapp/states-and-signals.md § "Signals"
 // - docs/wrapp/states-and-signals.md § "Its signals"
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
-// - docs/building/planning.md § "Its schema" - `signals`, `build-end`
+// - docs/formats/plan.md § "Its schema" - `signals`, `build-end`
 extension Planning {
   var signalContext: SignalContext {
     SignalContext(
@@ -221,7 +221,7 @@ extension Planning {
 
   /// A signal's data's schema: each field in the JSON form, its watcher's own and its
   /// `FIELD`s, a `FIELD` giving a watcher's field its kind; and in `required`, those with
-  /// no default (docs/building/planning.md § "Its schema").
+  /// no default (docs/formats/plan.md § "Its schema").
   static func dataSchema(own: [(String, Schema)], fields: [SignalField]) -> (
     JSONValue, [String: JSONValue], [String: JSONValue]
   ) {

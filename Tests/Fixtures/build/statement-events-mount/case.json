@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Runs reached and ended\" - a MOUNT isn't a step, but the build runs it: it's ended as a step is, its outcome ran; so are an UNMOUNT",
-    "docs/swift-api.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached, a statement worked out while planning with ends false"
+    "docs/formats/events.md § \"Runs reached and ended\" - a MOUNT isn't a step, but the build runs it: it's ended as a step is, its outcome ran; so are an UNMOUNT",
+    "docs/formats/events.md § \"Runs reached and ended\" - every run in the plan's run-order gets statement-reached, a statement worked out while planning with ends false"
   ],
   "about": "A MOUNT is reached and ended as a step is, between the CONST worked out while planning before it and the RUN after it; the UNMOUNT too.",
   "mac": {

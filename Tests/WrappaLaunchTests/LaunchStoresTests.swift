@@ -6,7 +6,7 @@ import WrappaTestSupport
 @testable import WrappaLaunch
 
 @Suite struct LaunchStoresTests {
-  /// @see docs/building/planning.md § "Its schema" - a read finds its store by name: `{"read": "<modules>::store.<name>"}` finds the entry whose `names` hold `<modules>::<name>`
+  /// @see docs/formats/plan.md § "Its schema" - a read finds its store by name: `{"read": "<modules>::store.<name>"}` finds the entry whose `names` hold `<modules>::<name>`
   @Test func aReadNamesItsStoreAsLaunchJSONRecordsIt() {
     #expect(LaunchStores.storeName(read: "store.saves") == "saves")
     #expect(LaunchStores.storeName(read: "platform::store.sign-in") == "platform::sign-in")

@@ -37,7 +37,7 @@ public struct SyntaxTree: Sendable, Equatable {
   public var problems: [SyntaxProblem]
   /// What reads as written but may not be what was meant, ordered by where it is: a line
   /// ending in a `\` that's part of a word (`backslash-ends-word`), a lower-case `as`
-  /// ending a raw command (`lowercase-as`). See docs/cli.md § "What it checks".
+  /// ending a raw command (`lowercase-as`). See docs/cli/lint.md § "What it checks".
   public var warnings: [SyntaxProblem]
   /// The source's physical lines, exactly as written, so the tree prints the file back
   /// byte for byte (`lines.joined(separator: "\n")`), comments and spacing included.
@@ -81,7 +81,7 @@ public struct Node: Sendable, Equatable {
   /// The name after `AS`, when the line ends with one.
   public var asName: Word?
   /// Where the `AS` before `asName` is, as written in any case, so `wrappa fmt` can write
-  /// it `AS` (docs/cli.md § "The style").
+  /// it `AS` (docs/cli/fmt.md § "The style").
   public var asKeyword: SourceLocation?
   /// The body's nodes, or nil when the line opens none.
   public var body: [Node]?

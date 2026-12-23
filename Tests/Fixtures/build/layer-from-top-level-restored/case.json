@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - a stage's first step's parent is the last of the stage it's built from, the default build's top level counting as built from what its FROM names"
+    "docs/building/what-builds-keep.md § \"Layers\" - a stage's first step's parent is the last of the stage it's built from, the default build's top level counting as built from what its FROM names"
   ],
   "about": "Built again unchanged, the default build's FROM stage and the top level's step after it are restored; with the stage changed, both run again.",
   "mac": {

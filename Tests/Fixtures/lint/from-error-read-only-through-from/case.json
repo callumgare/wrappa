@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives, whether or not a target is given",
     "docs/check-ids.md § \"`read-only-through-from`\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A top-level CONST, LAUNCH and IF condition reading a name only the FROM stage declares are errors without a target too; a step may read one.",
   "mac": {

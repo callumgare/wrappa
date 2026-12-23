@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Scope blocks\"",
     "docs/wrapp/instructions/stage.md § \"STAGE\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A STAGE is written only at the top level: one inside another stage, or inside an IF, is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

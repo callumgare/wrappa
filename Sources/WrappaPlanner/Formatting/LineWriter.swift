@@ -1,7 +1,7 @@
 import WrappaSyntax
 
 // One node's own line, with its continuations, written in the style:
-// docs/cli.md § "The style". It reads the line as the parser does
+// docs/cli/fmt.md § "The style". It reads the line as the parser does
 // (docs/wrapp/syntax.md § "Words and quoting"), but keeps what it reads as written,
 // changing only case and spacing.
 
@@ -52,7 +52,7 @@ struct LineWriter {
   /// Which of the output's rows are comment lines between continued lines.
   var commentRows: Set<Int> = []
   /// What each row of the output was written from, for a chunk's display and its spans
-  /// (docs/building/planning.md § "Content and spans").
+  /// (docs/formats/plan.md § "Content and spans").
   var rowSources: [RowSource] = []
 
   var mode = Mode.keyword
@@ -78,7 +78,7 @@ struct LineWriter {
   /// The row's indent: the line's own, four more for a continued line, and, while a
   /// bracket is open, what it had past the line's first row.
   ///
-  /// docs/cli.md § "The style" - a line continued with `\` indented four spaces past
+  /// docs/cli/fmt.md § "The style" - a line continued with `\` indented four spaces past
   /// its instruction.
   func indent(of row: Int) -> Int {
     switch reach {
@@ -320,7 +320,7 @@ struct LineWriter {
   /// A plain word after the keyword, its case written in the style if it's one of the
   /// signature's connecting words, or the name a `REGISTER INSTRUCTION` defines.
   ///
-  /// docs/cli.md § "The style" - a signature's connecting words with them, and a
+  /// docs/cli/fmt.md § "The style" - a signature's connecting words with them, and a
   /// custom one's name in lower case where REGISTER INSTRUCTION defines it.
   func connecting(_ word: String) -> String {
     let index = plainWords.count

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/swift-api.md § \"Handlers a step uses\" - statement-ended's, for one that was run, are every handler that took part: statement-reached's first, then those chosen only as it ran (the unpacker of an archive inside another, or of one a registered scheme downloads)"
+    "docs/formats/events.md § \"Handlers a step uses\" - statement-ended's, for one that was run, are every handler that took part: statement-reached's first, then those chosen only as it ran (the unpacker of an archive inside another, or of one a registered scheme downloads)"
   ],
   "about": "Two levels: wrappa's own takes Drift/inner.bin out of the tar.gz, then the registered unpacker matching its first bytes (PAK1) unpacks it, chosen only as the step runs: statement-reached names no handler, and statement-ended names it.",
   "mac": {"arch": "arm64", "macos": "15.4"},

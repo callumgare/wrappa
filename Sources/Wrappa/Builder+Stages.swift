@@ -11,7 +11,7 @@ extension Builder {
   /// reached (docs/execution-model.md § "The run order"). Each stage is built
   /// in a tree of its own: empty, a clone of the stage it's built `FROM`, or a clone of the
   /// folder it's built from (docs/wrapp/instructions/stage.md § "STAGE"), or the deepest
-  /// layer it has kept, restored (docs/building/layers.md § "Build layers"). The last stage
+  /// layer it has kept, restored (docs/building/what-builds-keep.md § "Layers"). The last stage
   /// is the target, whose tree is the app's.
   func buildStages(work: URL, appName: String, appID: String) async throws -> (
     app: URL, stages: [String: URL]
@@ -27,7 +27,7 @@ extension Builder {
     let session = BuildSession(
       folder: BuildSession.folder(temporary: roots.temporary, build: buildID),
       searchPath: wrappa.configuration.searchPath.folders,
-      // docs/swift-api.md § "Every run is in the plan" - a started process's output is
+      // docs/formats/events.md § "Every run is in the plan" - a started process's output is
       // reported on its START's run, through the step that started it.
       onProcessOutput: { _, _, _ in })
     defer { try? AppTree.removeTree(session.folder) }
@@ -44,10 +44,10 @@ extension Builder {
     await bus.start()
     let run = StageRun(work: work, appName: appName, session: session, mounts: mounts, bus: bus)
     do {
-      // docs/building/layers.md § "Build layers" - the build's end layer, of the finished
+      // docs/building/what-builds-keep.md § "Layers" - the build's end layer, of the finished
       // tree, restores the whole build.
       let whole = try built.lease(built.keys.endLayer, cache: request.cache)
-      // docs/swift-api.md § "The builder's events" - with a target, the
+      // docs/formats/events.md § "The builder's events" - with a target, the
       // top level's statements come first, as it runs first.
       if let top = plan.topLevel {
         await reach(top, bus: bus, built: built)
@@ -72,10 +72,10 @@ extension Builder {
     await bus.close()
     await bus.endWatches()
     await endAlive(stage: nil, processes: session.processes, mounts: mounts)
-    // docs/swift-api.md § "Every start has its finish" - every run reached ends before the
+    // docs/formats/events.md § "Every start has its finish" - every run reached ends before the
     // build goes on to sign.
     cursor.reachAll()
-    // docs/building/layers.md § "The record of run keys" - a build records the run key of
+    // docs/internals/building.md § "The record of run keys" - a build records the run key of
     // every statement worked out while planning that it reaches
     await built.earlier?.recordReached()
     return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
@@ -100,7 +100,7 @@ extension Builder {
   }
 
   /// The build's signals: each named signal's trigger reported as the builder's event, in
-  /// the run it happened in, or else the step running (docs/swift-api.md § "Triggers").
+  /// the run it happened in, or else the step running (docs/formats/events.md § "Triggers").
   func makeBus() -> SignalBus {
     let events = self.events
     let host = wrappa.handlers
@@ -150,8 +150,8 @@ extension Builder {
   }
 
   /// A step's `statement-reached`, with the handlers known before it runs
-  /// (docs/swift-api.md § "Handlers a step uses"), and why it wasn't restored when that's
-  /// known (docs/swift-api.md § "Why a step ran"); nothing when it's reached already.
+  /// (docs/formats/events.md § "Handlers a step uses"), and why it wasn't restored when that's
+  /// known (docs/formats/events.md § "Why a step ran"); nothing when it's reached already.
   func reachStep(_ planned: PlannedStatement, step: BuildStep, built: BuiltStages) {
     var fields: [String: JSONValue] = ["handled-by": Self.handlerNames(planned.handledBy.map(\.by))]
     if let run = step.run, let reason = built.missReasons.removeValue(forKey: run) {
@@ -177,7 +177,7 @@ extension Builder {
     // docs/extensions/protocol/actions.md § "The actions" - an unpacker decided
     // when built is decided before the step starts, where its archive can be had, so
     // it's among the handlers its statement-reached names
-    // (docs/swift-api.md § "Handlers a step uses").
+    // (docs/formats/events.md § "Handlers a step uses").
     let planned: PlannedStatement
     let held = events.holding()
     do {
@@ -200,14 +200,14 @@ extension Builder {
     }
     reachStep(planned, step: step, built: built)
     held.release()
-    // docs/swift-api.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
+    // docs/formats/events.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
     // statement-reached of the step that arms it.
     for param in given.signals.flatMap(\.params) { cursor.reach(through: param.run) }
     try await checkSignals(bus)
     await bus.stepStarted(step.number)
     events.onStepStarted()
     let handledAsItRan = Locked<[String]>([])
-    // docs/swift-api.md § "Handlers a step uses" - statement-ended names every registered
+    // docs/formats/events.md § "Handlers a step uses" - statement-ended names every registered
     // handler that took part, those chosen as it ran included.
     func finished(_ outcome: String, error: (any Error)? = nil) {
       endNode(
@@ -220,7 +220,7 @@ extension Builder {
     let stages = built.byName(plan)
     var prefetched = built.keys.failed.mapValues { Result<Prefetched, any Error>.failure($0) }
     for (url, got) in built.keys.fetched { prefetched[url] = .success(got) }
-    // docs/swift-api.md § "Triggers" - a watcher's trigger is otherwise in the step
+    // docs/formats/events.md § "Triggers" - a watcher's trigger is otherwise in the step
     // running: one the steps count.
     let counted = step.run.map { cursor.isCountedStep($0) } ?? false
     if counted { runningStep.set(step.run) }
@@ -264,9 +264,9 @@ extension Builder {
 
   /// A stage a restored layer covers, which isn't built: reported where the run order would
   /// have built it, its runs reached and ended `restored`, with no layer events of its
-  /// own, its lasting triggers replayed (docs/swift-api.md § "Runs reached and ended" - a
+  /// own, its lasting triggers replayed (docs/formats/events.md § "Runs reached and ended" - a
   /// stage a restored layer covers).
-  /// docs/building/layers.md § "Build layers" - a stage nothing still to run reads isn't
+  /// docs/building/what-builds-keep.md § "Layers" - a stage nothing still to run reads isn't
   /// built at all, but its steps are reported as restored all the same.
   func replayCovered(_ index: Int, run: StageRun, built: BuiltStages) async {
     guard built.trees[index] == nil, built.covered.insert(index).inserted else { return }
@@ -298,7 +298,7 @@ extension Builder {
   /// stopped: each numbered on from the target's, in its stage's name, and positioned
   /// among the end steps (docs/wrapp/instructions/on.md § "`ON BUILD END`"). The build's end
   /// layer, of the finished tree, is restored where it's kept, and kept where it isn't
-  /// (docs/building/layers.md § "Build layers"), on the run of the last end step, or else
+  /// (docs/building/what-builds-keep.md § "Layers"), on the run of the last end step, or else
   /// the target's last step.
   func buildEnd(contents: URL, run: StageRun, built: BuiltStages) async throws {
     let index = plan.stages.count
@@ -325,7 +325,7 @@ extension Builder {
       if planned.isStep { position += 1 }
       if let lease = restoring, offset == 0 {
         restoring = nil
-        // docs/swift-api.md § "Runs reached and ended" - the restore comes before the first
+        // docs/formats/events.md § "Runs reached and ended" - the restore comes before the first
         // node it covers is reached.
         restored = try await restoreLayer(lease, to: app, built: built, run: layerRun)
       }

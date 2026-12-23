@@ -179,7 +179,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
           received: received, began: Began(resumable: false), reason: "\(error)")
         dataTask.cancel()
       }
-      // At most once a second (docs/swift-api.md § "The builder's events").
+      // At most once a second (docs/formats/events.md § "The builder's events").
       if Date().timeIntervalSince(lastProgress) >= 1 {
         lastProgress = Date()
         progress = (received, total)

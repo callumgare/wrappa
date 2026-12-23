@@ -4,7 +4,7 @@ import WrappaRosetta
 import WrappaWine
 
 /// Every core module wrappa ships, as the CLI includes them all
-/// (docs/cli.md § "wrappa module"; docs/swift-api.md § "Configuring" - the wrappa CLI gives
+/// (docs/cli/module.md § "wrappa module"; docs/swift-api.md § "Configuring" - the wrappa CLI gives
 /// them all).
 let shippedCoreModules: [any CoreModule.Type] = [Rosetta.self, Wine.self]
 

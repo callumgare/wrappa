@@ -137,7 +137,7 @@ no further into it ([syntax.md](../syntax.md)).
 - **A layer is kept after it**, unless a process is alive or a mount in place
   ([processes-and-mounts.md § "Layers"](../processes-and-mounts.md#layers)),
   keyed on its command as planned
-  ([The layer cache](../../building/layers.md)). Like Docker's, a `RUN` that
+  ([The layer cache](../../building/what-builds-keep.md#layers)). Like Docker's, a `RUN` that
   downloads is cached on its text, not on what it downloaded.
 
 </details>
@@ -202,7 +202,7 @@ no further into it ([syntax.md](../syntax.md)).
   - **`type=fetch,url=<url>,sha256=<hash>,target=<path>`**: a download (a
     URL, or a path in a scheme that downloads) by its
     hash, through the
-    [download cache](../../building/caching.md#the-download-cache), cloned in.
+    [download cache](../../building/what-builds-keep.md#the-download-cache), cloned in.
     `unpack=true` unpacks all of it, as a lone `ADD --unpack` would, and
     `unpack=<path in archive>` just that file or folder, put at the target, as
     `ADD --unpack=<path in archive>` does. `mirror=<url>`, given as many

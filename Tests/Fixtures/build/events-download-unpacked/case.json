@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - download-finished: url the one that served it, outcome, size when it succeeded, duration, from-cache, unpacked (the seconds unpacking took, when it unpacked)",
-    "docs/swift-api.md § \"Handlers a step uses\" - wrappa's own unpacking is never named: a step no handler takes part in has handled-by []"
+    "docs/formats/events.md § \"The builder's events\" - download-finished: url the one that served it, outcome, size when it succeeded, duration, from-cache, unpacked (the seconds unpacking took, when it unpacked)",
+    "docs/formats/events.md § \"Handlers a step uses\" - wrappa's own unpacking is never named: a step no handler takes part in has handled-by []"
   ],
   "about": "A pinned zip downloaded and unpacked: its download-started and download-finished name the step's run and the URL, the finish succeeded with the file's size (228 bytes), not from the cache, and how long unpacking took; the step's handled-by is [], as wrappa unpacked it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

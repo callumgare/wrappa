@@ -46,7 +46,7 @@ as a Mac app does:
 The app's executable is wrappa's [launcher](glossary.md#launcher). It starts the program as its build
 recorded it (`Contents/Resources/wrappa/launch.json`, from the `.wap` file's
 `LAUNCH`es), recorded in the [plan](glossary.md#plan)'s JSON form
-([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
+([formats/plan.md § "The plan as JSON"](formats/plan.md)). For a launch of one program, a path in
 the app or an absolute path on this Mac, it:
 
 1. **Makes the launch's stores** and takes their [locks](glossary.md#lock)

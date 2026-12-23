@@ -5,7 +5,7 @@ import WrappaSyntax
 
 /// Reading a recorded plan: its JSON form, `wrappa-plan/1`, back into a `Plan`
 /// (docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading a
-/// recorded one; docs/building/planning.md § "Its schema").
+/// recorded one; docs/formats/plan.md § "Its schema").
 ///
 /// What the JSON holds is read back: its files, statements and runs, each step's own
 /// fields kept as JSON on its run. What only planning makes (its stages and their steps,
@@ -35,7 +35,7 @@ extension Plan: Decodable {
       wrappa: json["wrappa"]?.stringValue ?? "")
     self.stores = try read.array(json["stores"], "stores").map(read.store)
     self.signals = try read.array(json["signals"], "signals").map(read.signal)
-    // docs/building/planning.md § "Statements", § "The run order".
+    // docs/formats/plan.md § "Statements", § "The run order".
     for (file, ids) in json["files"]?.objectValue ?? [:] {
       self.files[file] = try read.array(ids, "files").map { Int(try read.number($0, "an id")) }
     }
@@ -179,11 +179,11 @@ struct PlanReader {
   }
 
   /// An execute step: its use's keyword is the last of its via
-  /// (docs/building/planning.md § "A launch's nodes").
+  /// (docs/formats/plan.md § "A launch's nodes").
   func executeStep(_ value: JSONValue, input: JSONValue, at: SourceLocation, via: [String])
     throws -> PlannedStatement
   {
-    // docs/building/planning.md § "A launch's nodes" - an execute step: its use's keyword is
+    // docs/formats/plan.md § "A launch's nodes" - an execute step: its use's keyword is
     // the last of its via.
     var step = PlannedStatement(
       keyword: via.last ?? "",
@@ -239,7 +239,7 @@ struct PlanReader {
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
     step.written = value["written"]?.stringValue
-    // A node given a value while planning (docs/building/planning.md § "A launch's nodes" -
+    // A node given a value while planning (docs/formats/plan.md § "A launch's nodes" -
     // result).
     if let result = value["result"] {
       step.when = .planned
@@ -272,7 +272,7 @@ struct PlanReader {
     }
     step.handledBy = try handlings(value)
     if let inner = value["statements"], inner != .null, value["keyword"] != nil {
-      // docs/building/planning.md § "A launch's nodes" - the use names its implementation, which
+      // docs/formats/plan.md § "A launch's nodes" - the use names its implementation, which
       // each execute step under it runs, so a step's key covers it as when planned.
       step.codeSteps = try array(inner, "statements").map(self.step).map { inner in
         var inner = inner

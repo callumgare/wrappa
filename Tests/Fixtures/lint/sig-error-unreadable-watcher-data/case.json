@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"A trigger's data\" - an inline watcher's data can't be read: an ON LOG … MATCHES with named groups is a lint error, suggesting a SIGNAL",
-    "docs/cli.md § \"What it checks\" - no watcher's data is left unreadable",
+    "docs/cli/lint.md § \"What it checks\" - no watcher's data is left unreadable",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "An ON with a LOG … MATCHES written in place whose regex has a named group is an error; one with only unnamed groups isn't.",

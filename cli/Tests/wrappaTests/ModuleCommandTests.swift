@@ -3,7 +3,7 @@ import Testing
 
 /// `wrappa module`: a module's tools listed, described and run, the command line parsed by
 /// each tool's signature, its handler a `/bin/sh` script speaking the protocol.
-/// @see docs/cli.md § "wrappa module"
+/// @see docs/cli/module.md § "wrappa module"
 @Suite struct ModuleCommandTests {
   /// A module in a folder of its own: `module.wap`, registering `echo`, `count`,
   /// `fail` and `sweep` to `bin/tools`, which writes each `run` request it's sent to
@@ -79,7 +79,7 @@ import Testing
     func remove() { removeFolder(folder) }
   }
 
-  /// @see docs/cli.md § "wrappa module" - wrappa module <module> lists the module's tools; listing needs no params
+  /// @see docs/cli/module.md § "wrappa module" - wrappa module <module> lists the module's tools; listing needs no params
   @Test func withNoToolItListsTheModulesTools() async throws {
     let module = try Module()
     defer { module.remove() }
@@ -88,7 +88,7 @@ import Testing
     #expect(ran.output == "echo\ncount\nfail\nsweep\n")
   }
 
-  /// @see docs/cli.md § "wrappa module" - --help prints them; a tool's --help needs no params
+  /// @see docs/cli/module.md § "wrappa module" - --help prints them; a tool's --help needs no params
   @Test func aToolsHelpPrintsItsSignature() async throws {
     let module = try Module()
     defer { module.remove() }
@@ -98,8 +98,8 @@ import Testing
     #expect(module.runRequest == nil)
   }
 
-  /// @see docs/cli.md § "wrappa module" - it prints the value the tool returns: as text, a string as it is
-  /// @see docs/cli.md § "wrappa module" - the module's params come before the tool's name; one of a path's format is made absolute from the current directory
+  /// @see docs/cli/module.md § "wrappa module" - it prints the value the tool returns: as text, a string as it is
+  /// @see docs/cli/module.md § "wrappa module" - the module's params come before the tool's name; one of a path's format is made absolute from the current directory
   @Test func aToolsTextIsPrintedAsItIs() async throws {
     let module = try Module()
     defer { module.remove() }
@@ -117,7 +117,7 @@ import Testing
     #expect((json["options"] as? [[String: Any]])?.first?["name"] as? String == "shout")
   }
 
-  /// @see docs/cli.md § "wrappa module" - as text, any other value as JSON indented by two spaces; or as JSON with --format json
+  /// @see docs/cli/module.md § "wrappa module" - as text, any other value as JSON indented by two spaces; or as JSON with --format json
   @Test(arguments: [["count"], ["count", "--format", "json"]])
   func anotherValueIsPrintedAsJSON(arguments: [String]) async throws {
     let module = try Module()
@@ -133,8 +133,8 @@ import Testing
     }
   }
 
-  /// @see docs/cli.md § "wrappa module" - refused with exit code 2 if they don't match, before the tool runs
-  /// @see docs/cli.md § "wrappa module" - running a tool needs every param without a default
+  /// @see docs/cli/module.md § "wrappa module" - refused with exit code 2 if they don't match, before the tool runs
+  /// @see docs/cli/module.md § "wrappa module" - running a tool needs every param without a default
   @Test(arguments: [
     ["--account=alice", "echo", "--whisper", "notes.txt"],
     ["--account=alice", "echo"],
@@ -153,7 +153,7 @@ import Testing
     #expect(module.runRequest == nil)
   }
 
-  /// @see docs/cli.md § "wrappa module" - a tool that fails exits 1, printing its error
+  /// @see docs/cli/module.md § "wrappa module" - a tool that fails exits 1, printing its error
   @Test func aToolThatFailsExits1() async throws {
     let module = try Module()
     defer { module.remove() }
@@ -171,7 +171,7 @@ import Testing
     #expect(ran.errorOutput.contains("sweep"), "\(ran.errorOutput)")
   }
 
-  /// @see docs/cli.md § "wrappa module" - nor a module a param of their names
+  /// @see docs/cli/module.md § "wrappa module" - nor a module a param of their names
   @Test func aModuleWithAParamNamedFormatFails() async throws {
     let module = try Module(params: "PARAM format --default=x\n")
     defer { module.remove() }
@@ -214,7 +214,7 @@ import Testing
   }
 
   /// @see docs/modules/overview.md § "Core modules"
-  /// @see docs/cli.md § "wrappa module" - a bare name that isn't a core module this wrappa has fails as USE fails, unknown-module
+  /// @see docs/cli/module.md § "wrappa module" - a bare name that isn't a core module this wrappa has fails as USE fails, unknown-module
   @Test func aCoreModuleThisWrappaDoesntHaveFails() async throws {
     let ran = try await runWrappa(["module", "steam", "audit", "--format", "json"], in: nil)
     #expect(ran.status == 1)
@@ -244,7 +244,7 @@ import Testing
   }
 
   /// A core module this wrappa has is named bare: a debug CLI under test has testcore.
-  /// @see docs/cli.md § "wrappa module" - a core module by its name
+  /// @see docs/cli/module.md § "wrappa module" - a core module by its name
   @Test func aCoreModulesToolsAreListedAndRunByItsName() async throws {
     let listed = try await runWrappa(["module", "testcore"], in: nil)
     #expect(listed.status == 0, "\(listed.errorOutput)")
@@ -254,7 +254,7 @@ import Testing
     #expect(ran.output.contains("HELLO"), "\(ran.output)")
   }
 
-  /// @see docs/cli.md § "wrappa module" - as text, any other value as JSON indented by two spaces; or as JSON with --format json
+  /// @see docs/cli/module.md § "wrappa module" - as text, any other value as JSON indented by two spaces; or as JSON with --format json
   @Test func aCoreModulesToolPrintsJSONWithFormatJSON() async throws {
     let ran = try await runWrappa(
       ["module", "testcore", "echo", "--shout", "hello", "--format", "json"], in: nil)
@@ -264,14 +264,14 @@ import Testing
     #expect(value as? String == "HELLO", "\(ran.output)")
   }
 
-  /// @see docs/cli.md § "wrappa module" - a tool that fails exits 1, printing its error
+  /// @see docs/cli/module.md § "wrappa module" - a tool that fails exits 1, printing its error
   @Test func aCoreModulesToolThatFailsExits1() async throws {
     let ran = try await runWrappa(["module", "testcore", "fail"], in: nil)
     #expect(ran.status == 1)
     #expect(ran.errorOutput.contains("as it always does"), "\(ran.errorOutput)")
   }
 
-  /// @see docs/cli.md § "wrappa module" - refused with exit code 2 if they don't match, before the tool runs
+  /// @see docs/cli/module.md § "wrappa module" - refused with exit code 2 if they don't match, before the tool runs
   @Test func aCoreModulesToolGivenWhatItDoesntTakeExits2() async throws {
     let ran = try await runWrappa(["module", "testcore", "echo", "--whisper", "hello"], in: nil)
     #expect(ran.status == 2, "\(ran.errorOutput)")

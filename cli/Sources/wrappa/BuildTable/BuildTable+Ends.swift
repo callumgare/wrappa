@@ -10,7 +10,7 @@ extension BuildTable {
   }
 
   /// The header: the file built, then what it was given.
-  /// docs/cli.md § "The header and the footer"
+  /// docs/cli/build.md § "The header and the footer"
   func headerRows(_ plan: TablePlan) -> [TableRow] {
     var rows = [
       TableRow(
@@ -18,7 +18,7 @@ extension BuildTable {
         spans: [
           Self.rule("┬"), TableSpan(" Building "),
           // Its name, as the plan's places name it: the CLI gives the library its path in
-          // full (docs/cli.md § "The header and the footer").
+          // full (docs/cli/build.md § "The header and the footer").
           TableSpan(
             URL(fileURLWithPath: file).lastPathComponent, style: TableStyle.bold,
             link: fileLink(file)),
@@ -63,7 +63,7 @@ extension BuildTable {
     return normalized(url).absoluteString
   }
 
-  /// A link to a line of a file: `app.wap:20` (docs/cli.md § "Links in the table").
+  /// A link to a line of a file: `app.wap:20` (docs/cli/build.md § "Links in the table").
   func link(_ at: TablePlan.Place) -> String {
     fileLink(at.file) + "#L\(at.line)"
   }
@@ -71,7 +71,7 @@ extension BuildTable {
   // MARK: Signing and installing
 
   /// Signing and installing, each a row of its own after a blank one
-  /// (docs/cli.md § "The header and the footer").
+  /// (docs/cli/build.md § "The header and the footer").
   mutating func signingOrInstalling(_ kind: String, _ event: JSONValue, at time: Date) {
     flushPending()
     flushCached()
@@ -123,8 +123,8 @@ extension BuildTable {
     isFinished = true
     guard plan != nil else {
       // Planning failed: no table, its problems as `wrappa lint` prints them
-      // (docs/cli.md § "Failures in the table"). Cancelled while planning: `error: cancelled`
-      // (docs/cli.md § "Stopping a build").
+      // (docs/cli/build.md § "Failures in the table"). Cancelled while planning: `error: cancelled`
+      // (docs/cli/build.md § "Stopping a build").
       if event["outcome"]?.stringValue == "cancelled" {
         problemLines = ["error: cancelled"]
         return
@@ -183,7 +183,7 @@ extension BuildTable {
   /// A failure no row holds: one found after planning but before the first step (an app at
   /// `--out` with another id, an app with no id), or a block's own: a row of its own after
   /// the statements, `failed`, in red, never shortened, with its check id; a row a problem
-  /// when it's problems (docs/cli.md § "Failures in the table").
+  /// when it's problems (docs/cli/build.md § "Failures in the table").
   func unheldFailureRows(_ error: JSONValue) -> [TableRow] {
     let problems = error["problems"]?.arrayValue ?? []
     let failures = problems.isEmpty ? [error] : problems
@@ -222,7 +222,7 @@ extension BuildTable {
   }
 
   /// debug's `Slowest steps`: the three slowest, each with its time and its short form
-  /// (docs/cli.md § "Detail levels").
+  /// (docs/cli/build.md § "Detail levels").
   func slowestRows() -> [TableRow] {
     let slowest = stepTimes.enumerated().sorted {
       $0.element.duration != $1.element.duration
@@ -316,7 +316,7 @@ extension BuildTable {
   }
 
   /// A running step: its spinner and time, why it ran, what it's waiting for or downloading,
-  /// and its last lines (docs/cli.md § "A step's output").
+  /// and its last lines (docs/cli/build.md § "A step's output").
   func runningRows(_ id: Int, _ state: RunState) -> [TableRow] {
     let notes = state.waiting.map { [$0] } ?? state.downloading.map(\.text)
     let tail = state.log.last(Self.tail)

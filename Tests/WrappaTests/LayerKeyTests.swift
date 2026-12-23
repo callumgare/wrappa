@@ -12,7 +12,7 @@ import WrappaTestSupport
 @Suite struct LayerKeyTests {
   /// A step that reads a session store another stage's step wrote is keyed on a hash of
   /// what it holds, so it's restored while that's the same, though the store is new.
-  /// @see docs/building/layers.md § "What a source adds to a key" - a session store an
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - a session store an
   /// earlier step of the build wrote is in the key as a hash of what it holds
   @Test func aSessionStoresReaderIsRestoredWhileItHoldsTheSame() async throws {
     let bench = try Bench("session-reader")
@@ -48,7 +48,7 @@ import WrappaTestSupport
 
   /// A file's mode changed inside an added folder, or its contents replaced with its size
   /// and modification time kept, changes the key: the hash cache sees both.
-  /// @see docs/building/layers.md § "What a source adds to a key" - a hash is worked out
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - a hash is worked out
   /// once while its file is unchanged: by its device, inode, size, mode, and modification
   /// and change times
   @Test func anAddedFoldersModesAndContentsAreInTheKey() async throws {
@@ -84,7 +84,7 @@ import WrappaTestSupport
   }
 
   /// A single file's mode is in an ADD's key, as ADD keeps it, unless --chmod sets it.
-  /// @see docs/building/layers.md § "What a source adds to a key" - what an ADD copies from
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - what an ADD copies from
   /// the Mac without --chmod has its files' modes in the key too
   @Test func anAddedFilesModeIsInTheKeyUnlessChmodSetsIt() async throws {
     let bench = try Bench("file-mode")
@@ -116,7 +116,7 @@ import WrappaTestSupport
   /// A RUN may read anything an allowed path allows, so its key holds their hashes, and
   /// a change there runs it again, though its command names no file; the `.wap` file itself
   /// is left out, so editing it elsewhere keeps the step's layer.
-  /// @see docs/building/layers.md § "What a source adds to a key" - every allowed path, for
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - every allowed path, for
   /// a RUN or START, whether or not its command names it: its hash, leaving out the
   /// `.wap` files the plan was read from and the app being built
   @Test func aRunIsKeyedOnWhatTheAllowedPathsHold() async throws {
@@ -141,7 +141,7 @@ import WrappaTestSupport
 
   /// An entry of an allowed folder wrappa can't hash, a FIFO or a file it can't read,
   /// never hides a change to the rest of the folder.
-  /// @see docs/building/layers.md § "An allowed path's hash" - each entry beneath it is in
+  /// @see docs/building/what-builds-keep.md § "An allowed path's hash" - each entry beneath it is in
   /// it on its own, so one entry that can't be read never hides a change to the rest
   @Test func anUnreadableEntryNeverHidesAChangeBesideIt() async throws {
     let bench = try Bench("allowed-unreadable")
@@ -171,7 +171,7 @@ import WrappaTestSupport
   /// The apps wrappa built, wherever they're built to, an app being staged and wrappa's
   /// caches are left out of an allowed path's hash, so a plan's keys are the build's, and
   /// building to another `--out` restores.
-  /// @see docs/building/layers.md § "An allowed path's hash" - every app wrappa built, an
+  /// @see docs/building/what-builds-keep.md § "An allowed path's hash" - every app wrappa built, an
   /// app being staged beside its destination, wrappa's caches; a plan's keys are the
   /// build's
   @Test func whatWrappaMakesIsLeftOutOfAnAllowedPath() async throws {
@@ -210,7 +210,7 @@ import WrappaTestSupport
   }
 
   /// With `--allow-path=*` no allowed path is in a RUN's key.
-  /// @see docs/building/layers.md § "What a source adds to a key" - not with
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - not with
   /// --allow-path=*, which allows the whole Mac: then no allowed path is in the key
   @Test func anyPathKeepsAllowedPathsOutOfTheKey() async throws {
     let bench = try Bench("allowed-any")
@@ -231,7 +231,7 @@ import WrappaTestSupport
 
   /// An input's path inside an allowed folder is left out of the folder's hash: it's in
   /// the key by its fingerprint.
-  /// @see docs/building/layers.md § "An allowed path's hash" - every input's path, which is
+  /// @see docs/building/what-builds-keep.md § "An allowed path's hash" - every input's path, which is
   /// in the key by its fingerprint instead
   @Test func anInputsPathIsLeftOutOfAnAllowedPath() async throws {
     let bench = try Bench("allowed-input")
@@ -259,7 +259,7 @@ import WrappaTestSupport
 
   /// An input's path is in a RUN's key, by its fingerprint, though its command doesn't
   /// name it.
-  /// @see docs/building/layers.md § "What a source adds to a key" - every input's path, for
+  /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - every input's path, for
   /// a RUN or START, whether or not its command names it: its fingerprint
   @Test func aRunIsKeyedOnEveryInputsPath() async throws {
     let bench = try Bench("input-paths")
@@ -281,7 +281,7 @@ import WrappaTestSupport
 
   /// A script's interpreter is read from the file an ADD put there only while nothing
   /// since could have changed it: an ADD of a folder over it forgets it.
-  /// @see docs/building/layers.md § "A script's interpreter" - the step's source, if an ADD
+  /// @see docs/building/what-builds-keep.md § "A script's interpreter" - the step's source, if an ADD
   /// of a file of the Mac's put the script there and nothing since could have changed it
   @Test func anAddCoveringAScriptForgetsWhereItCameFrom() async throws {
     let bench = try Bench("covered-script")
@@ -310,7 +310,7 @@ import WrappaTestSupport
 
   /// With the cache off, a build reads and writes nothing of the layer cache, nor what's
   /// beside it, and prunes nothing; a plan writes nothing there either.
-  /// @see docs/building/layers.md § "Build layers" - what is cached is a policy: off
+  /// @see docs/building/what-builds-keep.md § "Layers" - what is cached is a policy: off
   /// restores no layer and keeps none, writes nothing beside them, nor prunes; a plan
   /// writes neither the hash cache nor the interpreter record
   @Test func theCacheOffAndAPlanWriteNothingThere() async throws {
@@ -337,7 +337,7 @@ import WrappaTestSupport
   }
 
   /// A miss names an input by its name.
-  /// @see docs/building/layers.md § "Build layers" - which inputs differ, each named (a
+  /// @see docs/building/what-builds-keep.md § "Layers" - which inputs differ, each named (a
   /// source by its path, an input by its name)
   @Test func aMissNamesAnInputByItsName() async throws {
     let bench = try Bench("miss-input")
@@ -366,7 +366,7 @@ import WrappaTestSupport
   /// The same project in another folder plans an ADD that unpacks with a program as a
   /// candidate to the same key: the context it would be asked in names its folder as the
   /// `.wap` file's, not where that is on the Mac.
-  /// @see docs/building/layers.md § "Build layers" - an ADD that unpacks holds every
+  /// @see docs/building/what-builds-keep.md § "Layers" - an ADD that unpacks holds every
   /// registered unpacker that could unpack each level, a program by the context it's
   /// asked in, its folder from the `.wap` file's
   @Test func anUnpackingAddsKeyIsTheSameForTheProjectElsewhere() async throws {

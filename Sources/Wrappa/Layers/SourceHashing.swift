@@ -6,12 +6,12 @@ import WrappaExtensionKit
 
 /// What a step's key holds of what it reads outside the tree: a hash, kept in a cache so a
 /// big file or folder isn't hashed again while it's unchanged, or a fingerprint
-/// (docs/building/layers.md § "What a source adds to a key").
+/// (docs/building/what-builds-keep.md § "What a source adds to a key").
 package struct SourceHashing: Sendable {
   /// The hash cache: `<caches>/hashes/`.
   package let cache: URL
   /// Whether what's hashed is written to the cache: a build that keeps layers does; a plan,
-  /// or a build with the cache off, only reads it (docs/building/layers.md § "Build layers"
+  /// or a build with the cache off, only reads it (docs/building/what-builds-keep.md § "Layers"
   /// - what is cached is a policy).
   package var writes: Bool
 
@@ -38,7 +38,7 @@ package struct SourceHashing: Sendable {
 
   /// An allowed path's hash, for a `RUN`'s or `START`'s key, as `sha256:<hex>`: never
   /// fails, so one entry it can't read never hides a change to the rest
-  /// (docs/building/layers.md § "What a source adds to a key" - every allowed path, for a
+  /// (docs/building/what-builds-keep.md § "What a source adds to a key" - every allowed path, for a
   /// `RUN` or `START`). Each entry beneath it, sorted, by its path and kind: a file by
   /// its hash and the owner's executable bit, a link by its target; a file it can't read
   /// by its size, mode and modification time; a folder it can't list by the same; a
@@ -133,7 +133,7 @@ package struct SourceHashing: Sendable {
   /// `.wap` files, the destination, the caches, inputs' paths), an app wrappa built (a
   /// folder ending `.app` holding `Contents/Resources/wrappa/launch.json`), or an app
   /// being staged beside its destination (`.<name>.wrappa-staging-<id>`)
-  /// (docs/building/layers.md § "What a source adds to a key").
+  /// (docs/building/what-builds-keep.md § "What a source adds to a key").
   static func isLeftOut(_ path: String, name: String, info: stat, leavingOut: Set<String>)
     -> Bool
   {
@@ -202,7 +202,7 @@ package struct SourceHashing: Sendable {
 
   /// The permission bits a file or folder's files are added with when `ADD` keeps their
   /// modes: a file's, in octal, or for a folder a hash of each entry's path and bits
-  /// (docs/building/layers.md § "What a source adds to a key").
+  /// (docs/building/what-builds-keep.md § "What a source adds to a key").
   package func modes(_ url: URL) throws -> String {
     let path = Access.realPath(url).path(percentEncoded: false)
     var info = stat()
@@ -283,7 +283,7 @@ package struct SourceHashing: Sendable {
 /// The interpreter record, beside the layer cache: what a script's shebang names, by the
 /// key before the step that runs it and its path in the tree, so the next build with the
 /// same key before finds it without running anything
-/// (docs/building/layers.md § "A script's interpreter").
+/// (docs/building/what-builds-keep.md § "A script's interpreter").
 package struct InterpreterRecord: Sendable {
   package let folder: URL
 

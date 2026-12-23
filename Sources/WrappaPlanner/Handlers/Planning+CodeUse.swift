@@ -85,7 +85,7 @@ extension Planning {
           continue
         }
         markProcess(&planned, process, values: values)
-        // docs/swift-api.md § "The builder's events" - an execute step is
+        // docs/formats/events.md § "The builder's events" - an execute step is
         // named by its use's line.
         planned.written = writtenLine(node)
         if flow.inLaunch {
@@ -145,7 +145,7 @@ extension Planning {
   /// The statements pending before a build's code instruction's use that will have a
   /// node of its own (one with an execute step): its statements are those its describe
   /// answered, so these are listed before it, not among them
-  /// (docs/building/planning.md § "A step's run").
+  /// (docs/formats/plan.md § "A step's run").
   private mutating func heldBeforeUse(_ answered: [JSONValue]) -> [PlannedPoint] {
     guard !flow.inLaunch, hasTree, answered.contains(where: { $0["execute"] != nil }) else {
       return []
@@ -155,7 +155,7 @@ extension Planning {
 
   /// A build's code instruction's use, once its node is made: the statements held from
   /// before it in its `before`, and its line as written
-  /// (docs/building/planning.md § "A step's run").
+  /// (docs/formats/plan.md § "A step's run").
   private mutating func placeUseNode(_ node: BoundStatement, held: [PlannedPoint], from before: Int)
   {
     guard !flow.inLaunch, steps.count > before else { return }
@@ -354,7 +354,7 @@ extension Planning {
 
 extension Planning {
   /// A code instruction's handler's path as its `REGISTER` names it, for the use whose run
-  /// this is (docs/building/planning.md § "Statements" - origin).
+  /// this is (docs/formats/plan.md § "Statements" - origin).
   func registeredHandler(_ run: Int) -> String {
     let statement = recorder.statements[recorder.runs[run - 1].statement - 1]
     guard case .registered(_, let by) = statement.instruction, by > 0,

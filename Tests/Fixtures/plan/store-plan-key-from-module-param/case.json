@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/store.md § \"STORE\" - it must be known when the build is planned: written out, or an input, a const, or a param whose value is",
     "docs/wrapp/instructions/store.md § \"STORE\" - a store is named in a .wap file by its name: through the module's namespace elsewhere (platform::sign-in)",
-    "docs/building/planning.md § \"Its schema\" - the names it's declared under, with their namespaces"
+    "docs/formats/plan.md § \"Its schema\" - the names it's declared under, with their namespaces"
   ],
   "about": "A module's store keyed by a param given on its USE: the key is worked out and lower-cased, and the store is named through the module's namespace.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

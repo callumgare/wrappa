@@ -2,7 +2,7 @@ import ArgumentParser
 import Foundation
 import Wrappa
 
-/// `wrappa module`: a module's tools listed, described or run (docs/cli.md § "wrappa module").
+/// `wrappa module`: a module's tools listed, described or run (docs/cli/module.md § "wrappa module").
 /// Its arguments pass through untouched: the module's params come before the tool's
 /// name, and what follows is parsed by the tool's own signature.
 struct Module: WrappaRunnable {
@@ -74,7 +74,7 @@ struct Module: WrappaRunnable {
           tool, of: read.module, params: read.params, commandLine: read.toolWords,
           currentFolder: URL.currentDirectory())
       } catch let error as WrappaError where error.code == .invalidRequest {
-        // docs/cli.md § "wrappa module" - refused with exit code 2, before the tool runs.
+        // docs/cli/module.md § "wrappa module" - refused with exit code 2, before the tool runs.
         FileHandle.standardError.write(Data("error: \(error.summary)\n".utf8))
         throw ExitCode(ExitCodes.usage)
       }
@@ -83,7 +83,7 @@ struct Module: WrappaRunnable {
   }
 
   /// As text, a string as it is, and any other value as JSON indented by two spaces; or
-  /// as JSON, with `--format json` (docs/cli.md § "wrappa module").
+  /// as JSON, with `--format json` (docs/cli/module.md § "wrappa module").
   static func shown(_ value: JSONValue, json: Bool) -> String {
     if !json, case .string(let text) = value { return text }
     if json { return value.jsonText }
@@ -131,13 +131,13 @@ struct Module: WrappaRunnable {
       } else if read.tool != nil {
         read.toolWords.append(word)
       } else if word.hasPrefix("--") {
-        // docs/cli.md § "wrappa module" - the module's params come before the tool's name.
+        // docs/cli/module.md § "wrappa module" - the module's params come before the tool's name.
         try read.param(word)
       } else {
         read.tool = word
       }
     }
-    // docs/cli.md § "wrappa module" - a module is named as USE names one: by its path, with
+    // docs/cli/module.md § "wrappa module" - a module is named as USE names one: by its path, with
     // ./, ../ or /, or a core module by its name.
     if ["./", "../", "/"].contains(where: first.hasPrefix) {
       read.module = .path(absolute(first), access: access)

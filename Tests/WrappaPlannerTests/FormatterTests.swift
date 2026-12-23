@@ -14,7 +14,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   return once.text
 }
 
-/// docs/cli.md § "The style"
+/// docs/cli/fmt.md § "The style"
 @Suite struct FormatterCaseTests {
   @Test func keywordsAndClosingLinesAreUpperCase() throws {
     #expect(
@@ -87,7 +87,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   }
 }
 
-/// docs/cli.md § "The style"
+/// docs/cli/fmt.md § "The style"
 @Suite struct FormatterSpacingTests {
   @Test func oneSpaceBetweenWordsTabsIncluded() throws {
     #expect(try formatted("ADD\ta.txt\t\t  b.txt\n") == "ADD a.txt b.txt\n")
@@ -137,7 +137,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   }
 }
 
-/// docs/cli.md § "The style" - every stage above the first top-level step.
+/// docs/cli/fmt.md § "The style" - every stage above the first top-level step.
 @Suite struct FormatterStageTests {
   @Test func aStepsLeadingCommentsStayWithIt() throws {
     #expect(
@@ -145,7 +145,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
         == "# the stage\nSTAGE s\nEND\n\n# adds\nADD a b\n")
   }
 
-  /// docs/cli.md § "The style" - a step here is a statement that runs a process or
+  /// docs/cli/fmt.md § "The style" - a step here is a statement that runs a process or
   /// changes the tree.
   @Test func onlyAStepIsMovedPast() throws {
     #expect(
@@ -159,7 +159,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   }
 }
 
-/// docs/cli.md § "The style" - where a code instruction's program gave none, fmt keeps
+/// docs/cli/fmt.md § "The style" - where a code instruction's program gave none, fmt keeps
 /// the file's indentation for it, and says so.
 @Suite struct FormatterUnplacedTests {
   @Test func aLineWithNoSignatureKeepsItsIndentationAndSaysSo() throws {
@@ -268,7 +268,7 @@ private func squeezed(_ expression: Expression) -> String {
   return result
 }
 
-/// docs/cli.md § "The style" - this never changes what anything reads.
+/// docs/cli/fmt.md § "The style" - this never changes what anything reads.
 @Suite struct FormatterMeaningTests {
   @Test(.timeLimit(.minutes(1)), arguments: try FixtureCase.all(in: "fmt"))
   func formattingChangesNothingTheParserReads(fixture: FixtureCase) throws {
@@ -299,7 +299,7 @@ private func squeezed(_ expression: Expression) -> String {
 
 /// Fixes from the fmt review.
 @Suite struct FormatterReviewTests {
-  /// docs/cli.md § "The style" - a `${…}`'s spacing is kept as written.
+  /// docs/cli/fmt.md § "The style" - a `${…}`'s spacing is kept as written.
   @Test func aValuesSpacingIsKeptInAnExpression() throws {
     #expect(try formatted("CONST x = ${a   and   b}  +  1\n") == "CONST x = ${a   AND   b} + 1\n")
   }

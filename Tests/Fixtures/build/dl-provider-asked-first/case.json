@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/swift-api.md § \"Configuring\""],
+  "cites": ["docs/building/what-builds-keep.md § \"The download cache\"", "docs/swift-api.md § \"Configuring\""],
   "about": "A caller's download provider is asked first, by the checksum, and what it gives is used with no request made.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

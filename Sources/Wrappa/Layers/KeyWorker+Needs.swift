@@ -6,7 +6,7 @@ import WrappaRuntime
 
 // What a node reads beside its tree, and what an execute step's needs and calls add to
 // its key.
-// docs/building/layers.md § "Build layers"
+// docs/building/what-builds-keep.md § "Layers"
 extension KeyWorker {
   /// What a node reads beside its tree, as its key holds it: its sources (an `ADD`'s, its
   /// mounts' and needs', what a command may read) and the stores it reaches. Nil when one
@@ -161,7 +161,7 @@ extension KeyWorker {
   /// pinned is in its needs, as a `RUN`'s request is), and the stores its `stores` need
   /// names, fingerprinted unless it says their changes don't change what it writes. Its
   /// mounts are among the step's mounts. Nil when one isn't known yet
-  /// (docs/building/layers.md § "Build layers"; docs/extensions/protocol/needs.md §
+  /// (docs/building/what-builds-keep.md § "Layers"; docs/extensions/protocol/needs.md §
   /// "What it needs" - a store a stores need names is used as a mount of it is).
   func executeSources(
     _ execute: PlannedExecute, _ node: PlannedStatement, uses: inout [String: Bool]

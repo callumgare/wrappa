@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"The record of run keys\" - a build with --cache off neither reads nor writes it",
-    "docs/building/layers.md § \"The record of the step after each key\" - a build with --cache off neither reads nor writes it"
+    "docs/internals/building.md § \"The record of run keys\" - a build with --cache off neither reads nor writes it",
+    "docs/internals/building.md § \"The record of the step after each key\" - a build with --cache off neither reads nor writes it"
   ],
   "about": "Built twice, the first with --cache off, which writes no record: the second, with the cache on, has nothing to compare with, so no statement is unchanged and no step has a reason; nor has the first.",
   "mac": {

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"The `lint` phase\" - warnings: a list of strings, shown, not failing it",
-    "docs/cli.md § \"What it checks\" - an executable handler's own warnings are shown as well; they don't stop a build"
+    "docs/cli/lint.md § \"What it checks\" - an executable handler's own warnings are shown as well; they don't stop a build"
   ],
   "about": "A handler's warnings in its lint answer are lint's warnings at the use's line, and lint finds no error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

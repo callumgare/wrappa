@@ -6,7 +6,7 @@ import WrappaSyntax
 // - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
-// - docs/building/planning.md § "A launch's nodes"
+// - docs/formats/plan.md § "A launch's nodes"
 extension Planning {
   /// A launch's `RUN`, process, signal or `EDIT` node, planned; nil for another keyword.
   mutating func launchProcessOrSignal(_ keyword: Keyword, _ node: BoundStatement) async
@@ -93,7 +93,7 @@ extension Planning {
 
   /// `SIGNAL` in a launch: declared as anywhere, but the launch's own, armed afresh when
   /// the launch reaches it, so not among the plan's `signals`; planned as a node the
-  /// launcher reads (docs/building/planning.md § "A launch's nodes").
+  /// launcher reads (docs/formats/plan.md § "A launch's nodes").
   mutating func launchSignal(_ node: BoundStatement) async -> PlannedStatement? {
     let id = declID(node.syntax.location)
     await planSignal(node)
@@ -104,7 +104,7 @@ extension Planning {
   }
 
   /// A signal declared outside the launch that it names: recorded with the launch, in the
-  /// order first named (docs/building/planning.md § "Its schema" - a block's `signals`).
+  /// order first named (docs/formats/plan.md § "Its schema" - a block's `signals`).
   mutating func noteLaunchSignal(_ decl: SignalDecl) {
     guard flow.inLaunch, !flow.launchSignalKeys.contains(decl.key),
       !flow.launchOutside.contains(decl.key)
@@ -183,7 +183,7 @@ extension Planning {
       case .named(let name): json["named"] = .string(name)
       }
       return .object(json)
-    // docs/building/planning.md § "A launch's nodes" - a registered watchable's, with its
+    // docs/formats/plan.md § "A launch's nodes" - a registered watchable's, with its
     // program as the app holds it.
     case .registered(let registered):
       return [

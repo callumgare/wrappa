@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"What it checks\" - its code instructions and command runners are asked in the plan phase, with the states as they stand: a Wine RUN or START with the prefix not created (prefix-not-created)",
+    "docs/cli/lint.md § \"What it checks\" - its code instructions and command runners are asked in the plan phase, with the states as they stand: a Wine RUN or START with the prefix not created (prefix-not-created)",
     "docs/modules/wine/running-programs.md § \"Running programs\" - a Wine RUN or START fails the plan unless the prefix is created"
   ],
   "about": "lint fails a Wine RUN in the target, built FROM a stage FROM the module's, when no prefix is created, as plan does.",

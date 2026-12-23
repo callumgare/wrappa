@@ -4,7 +4,7 @@ import Wrappa
 extension BuildTable {
   // MARK: Output and triggers
 
-  /// A line a run, or a process it started, wrote (docs/cli.md § "A step's output").
+  /// A line a run, or a process it started, wrote (docs/cli/build.md § "A step's output").
   mutating func output(_ event: JSONValue) {
     guard let id = event["run"]?.intValue, let line = event["line"]?.stringValue else { return }
     let text = TableText.cleaned(line)
@@ -28,7 +28,7 @@ extension BuildTable {
 
   /// A trigger: a line among the output of the run it happened during, or, for a `TRIGGER`,
   /// a group of its own under it; a replayed one, or one with no run, in debug alone
-  /// (docs/cli.md § "Triggers in the table").
+  /// (docs/cli/build.md § "Triggers in the table").
   mutating func triggered(_ event: JSONValue) {
     guard let signal = event["signal"]?.stringValue else { return }
     let replayed = event["replayed"]?.boolValue ?? false
@@ -82,7 +82,7 @@ extension BuildTable {
   // MARK: Started processes
 
   /// A process a `START` began: its name, as `START … AS` gives it or its command's first
-  /// word, and its command (docs/cli.md § "A started process's output").
+  /// word, and its command (docs/cli/build.md § "A started process's output").
   func startedProcess(_ id: Int, _ state: RunState) -> ProcessState? {
     guard let plan, let statement = plan.statement(of: id), statement.keyword == "START",
       let run = plan.runs[id]
@@ -180,7 +180,7 @@ extension BuildTable {
   // MARK: Warnings
 
   /// A warning the build came across: under its run's statement, or, in compact, a row saying
-  /// where it's written, with no check id (docs/cli.md § "Warnings in the table").
+  /// where it's written, with no check id (docs/cli/build.md § "Warnings in the table").
   mutating func warned(_ event: JSONValue) {
     let message = event["message"]?.stringValue ?? ""
     let at = TablePlan.place(event["at"])
@@ -228,7 +228,7 @@ extension BuildTable {
 
   // MARK: Why a step ran
 
-  /// Why a step ran, from its `cache-miss-reason` (docs/cli.md § "Why a step ran").
+  /// Why a step ran, from its `cache-miss-reason` (docs/cli/build.md § "Why a step ran").
   func whyLabels(_ reason: JSONValue) -> [[TableSpan]] {
     let texts: [String]
     switch reason["kind"]?.stringValue {

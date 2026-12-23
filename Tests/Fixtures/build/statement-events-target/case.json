@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - with a target, the top level's statements that have an effect come first, and then the target's stages; a top-level step is left out",
-    "docs/building/planning.md § \"The run order\" - a stage another needs partway through runs in the step that needs it, the step's run numbered before the stage's",
-    "docs/swift-api.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached; by {\"trigger\": <id>}"
+    "docs/formats/plan.md § \"The run order\" - with a target, the top level's statements that have an effect come first, and then the target's stages; a top-level step is left out",
+    "docs/formats/plan.md § \"The run order\" - a stage another needs partway through runs in the step that needs it, the step's run numbered before the stage's",
+    "docs/formats/events.md § \"Triggers\" - a TRIGGER's signal-triggered follows its statement-reached; by {\"trigger\": <id>}"
   ],
   "about": "Built with --target game: the top level's statements are reached first, without its step; then the game stage, whose ADD needs the assets stage, built in the ADD's run; then the TRIGGER, reached, then its signal-triggered.",
   "mac": {

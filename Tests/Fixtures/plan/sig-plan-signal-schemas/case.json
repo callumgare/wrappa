@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - signals are in the order each was first declared; a signal's schema is an object of its fields in the JSON form, required listing the FIELDs with no --default",
-    "docs/building/planning.md § \"Its schema\" - a signal whose triggers are known only as the build runs has triggers null; a MANUAL TRIGGER signal has a list",
+    "docs/formats/plan.md § \"Its schema\" - signals are in the order each was first declared; a signal's schema is an object of its fields in the JSON form, required listing the FIELDs with no --default",
+    "docs/formats/plan.md § \"Its schema\" - a signal whose triggers are known only as the build runs has triggers null; a MANUAL TRIGGER signal has a list",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - a caller can check a signal's shape before anything is built",
     "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a MATCHES's named group is text, or its FIELD's kind; a TRIGGER's data holds every field, one it doesn't give its default",
     "docs/wrapp/types.md § \"The JSON form\""

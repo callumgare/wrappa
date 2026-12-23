@@ -69,7 +69,7 @@ extension Planning {
       PlanningPlace(
         names: [:], params: values, file: module, steps: [], app: AppRecord(), launch: nil,
         hasTree: false, stage: nil, expansion: Expansion()))
-    // docs/swift-api.md § "The builder's events" - a module's PARAMs at
+    // docs/formats/events.md § "The builder's events" - a module's PARAMs at
     // its first USE.
     noteParams(of: program.files[module].bound.nodes)
     await planNodes(program.files[module].bound.nodes)

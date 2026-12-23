@@ -245,7 +245,7 @@ The script is there, runnable (`rwx`), beside wrappa's launcher. Open the
 app with `open "Awake for an Hour.app"`. Your Mac says "Staying awake for an
 hour", and `caffeinate` keeps it awake for an hour. Quit it from the Dock
 before going on: a build can't replace an app that's running
-([wrappa build](../cli.md#wrappa-build)).
+([wrappa build](../cli/build.md)).
 
 ## Change the handler and rebuild
 

@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - an IF's taken branch has runs, in the IF's; a branch not taken has none",
-    "docs/building/planning.md § \"The run order\" - a definition's body has no runs of its own: a SIGNAL's, a REGISTER's, a LAUNCH's; an ON is reached, and its body has no runs",
-    "docs/building/planning.md § \"The run order\" - a custom instruction's use is a run, its PARAMs run in it with what they were given as their result, then its body's statements",
-    "docs/building/planning.md § \"The run order\" - run is the run's id, numbered from 1 in the run order; nesting is by in alone, absent at the top level"
+    "docs/formats/plan.md § \"The run order\" - an IF's taken branch has runs, in the IF's; a branch not taken has none",
+    "docs/formats/plan.md § \"The run order\" - a definition's body has no runs of its own: a SIGNAL's, a REGISTER's, a LAUNCH's; an ON is reached, and its body has no runs",
+    "docs/formats/plan.md § \"The run order\" - a custom instruction's use is a run, its PARAMs run in it with what they were given as their result, then its body's statements",
+    "docs/formats/plan.md § \"The run order\" - run is the run's id, numbered from 1 in the run order; nesting is by in alone, absent at the top level"
   ],
   "about": "The default build's run order, flat: the IF's run and its taken branch's RUN in it, the SIGNALs, the ON and the REGISTER reached with no runs in their bodies, GREET's use with its PARAM and RUN in it, the TRIGGER and the LAUNCH, whose body has none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

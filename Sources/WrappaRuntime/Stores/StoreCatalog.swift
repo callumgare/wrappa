@@ -3,7 +3,7 @@ import Foundation
 /// The kept and cache stores on the Mac, as `wrappa store list` and `remove` find them:
 /// through the index of apps with stores, then those apps' `stores/`, and wrappa's own
 /// stores shared by key; never other folders, never session stores
-/// (docs/internals/building.md § "A store's folder", docs/cli.md § "wrappa store").
+/// (docs/internals/building.md § "A store's folder", docs/cli/store.md § "wrappa store").
 package enum StoreCatalog {
   /// One store found.
   package struct Entry: Sendable, Hashable {

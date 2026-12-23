@@ -15,7 +15,7 @@ private final class Gathered: @unchecked Sendable {
 }
 
 /// A stage built again, its runs reported already as restored, has its events dropped;
-/// nothing else's is (docs/swift-api.md § "Runs reached and ended" - a stage a restored
+/// nothing else's is (docs/formats/events.md § "Runs reached and ended" - a stage a restored
 /// layer covers is reported where the run order would have built it).
 @Suite struct MutedStageTests {
   /// Runs 1 (a stage) holding 2 and 3, and 4 (another stage) holding 5.

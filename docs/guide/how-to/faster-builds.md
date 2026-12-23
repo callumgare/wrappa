@@ -27,7 +27,7 @@ earlier one made, so the removed files are never kept in a layer
 Give each downloaded file a `--checksum`. **A pinned file is downloaded once
 per Mac and kept in the download cache**, so every later build, of any app,
 finds it there. A URL with no checksum is downloaded again on every build,
-to see whether it changed ([The download cache](../../building/caching.md#the-download-cache)).
+to see whether it changed ([The download cache](../../building/what-builds-keep.md#the-download-cache)).
 [Download a file safely](download-safely.md) shows how to get a checksum.
 
 ## Download for a `RUN` with a `fetch` mount
@@ -70,7 +70,7 @@ Every allowed path is part of each `RUN`'s key, whether or not the command
 reads it. So a change anywhere in an allowed folder runs every `RUN` again,
 and a big folder is walked on every build. Allow the files you need, not a
 whole folder of other things
-([What a source adds to a key](../../building/layers.md#what-a-source-adds-to-a-key)).
+([What a source adds to a key](../../building/what-builds-keep.md#what-a-source-adds-to-a-key)).
 
 ## What runs a step again
 
@@ -118,5 +118,5 @@ END
 ## See also
 
 - [Layers: why rebuilds are fast](../concepts/layers.md)
-- [Build layers](../../building/layers.md): every input to a step's key
-- [Caching](../../building/caching.md): the download cache and cache stores
+- [Build layers](../../building/what-builds-keep.md#layers): every input to a step's key
+- [Caching](../../building/what-builds-keep.md): the download cache and cache stores

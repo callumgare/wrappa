@@ -6,7 +6,7 @@ import WrappaExtensionKit
 /// `{"object": …}`, `{"value": …}`, `{"given": …}`), with the operators planning uses on
 /// known values. A build works out its signals' values with it as it runs, and the
 /// launcher a launch's (docs/execution-model.md § "When a value is known";
-/// docs/building/planning.md § "A launch's nodes" - the expression table).
+/// docs/formats/plan.md § "A launch's nodes" - the expression table).
 package enum TaggedValues {
   /// Writes a value's paths in full for its kind, from a folder, telling `wrong` of one
   /// that can't be: `GivenPaths.full`, which the launcher and the builder link and this
@@ -74,7 +74,7 @@ package enum TaggedValues {
   /// one, and its fields left out filled in, as one known when planned is; one that isn't
   /// of its kind is a problem naming the param and the value
   /// (docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
-  /// given; docs/building/planning.md § "A launch's nodes" - `given`).
+  /// given; docs/formats/plan.md § "A launch's nodes" - `given`).
   private static func given(
     _ value: JSONValue, _ schema: Schema, _ tagged: JSONValue, at location: PlanLocation,
     paths: PathResolver?

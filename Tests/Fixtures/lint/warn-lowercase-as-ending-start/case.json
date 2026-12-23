@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/syntax.md § \"A raw command\"",
     "docs/wrapp/instructions/start.md § \"START\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A lower-case as ending a START's raw command names the process, with a warning in case quotes were meant; an upper-case AS, and RUN's as, get none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

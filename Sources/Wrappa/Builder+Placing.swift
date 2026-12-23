@@ -61,7 +61,7 @@ extension Builder {
     }
   }
 
-  /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").
+  /// The launch, as `Resources/wrappa/launch.json` (docs/formats/plan.md § "Its schema").
   func writeLaunch(in contents: URL, tree: AppTree) throws {
     let folder = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
     try tree.makeFolder(folder)

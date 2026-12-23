@@ -24,7 +24,7 @@ protocol WrappaRunnable: ParsableCommand {
   func execute() async throws
 }
 
-/// The options `lint`, `plan` and `build` share (docs/cli.md § "wrappa plan").
+/// The options `lint`, `plan` and `build` share (docs/cli/plan.md § "wrappa plan").
 struct PlanningOptions: ParsableArguments {
   @Argument(help: "The .wap file.") var file: String
 
@@ -60,7 +60,7 @@ extension PlanningOptions {
         throw ValidationError("--input \(input) isn't <name>=<value>")
       }
       let name = String(input[..<equals])
-      // docs/cli.md § "wrappa plan" - an input is given once.
+      // docs/cli/plan.md § "wrappa plan" - an input is given once.
       guard request.inputs[name] == nil else {
         throw ValidationError("--input \(name) is given twice: an input is given once")
       }
@@ -111,7 +111,7 @@ func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
 }
 
 /// The exit code a failure ends the CLI with, the failure printed first unless `printing` is
-/// false, as when `wrappa build`'s table has shown it (docs/cli.md § "Failures in the table").
+/// false, as when `wrappa build`'s table has shown it (docs/cli/build.md § "Failures in the table").
 func failureExit(_ error: any Error, printing: Bool) -> ExitCode {
   func say(_ line: String) {
     if printing { FileHandle.standardError.write(Data((line + "\n").utf8)) }
@@ -128,7 +128,7 @@ func failureExit(_ error: any Error, printing: Bool) -> ExitCode {
   case let error as ExitCode:
     return error
   case let interrupted as Interrupted:
-    // docs/cli.md § "Stopping a build" - cancelled and cleaned up, exiting 128 + signal.
+    // docs/cli/build.md § "Stopping a build" - cancelled and cleaned up, exiting 128 + signal.
     say("error: cancelled")
     return ExitCode(ExitCodes.interrupted(by: interrupted.signal))
   default:
@@ -143,7 +143,7 @@ struct Lint: WrappaRunnable {
   @OptionGroup var planning: PlanningOptions
 
   /// Prints each problem and warning naming its file and line, and fails (1) on an error;
-  /// warnings alone pass (docs/cli.md § "wrappa lint").
+  /// warnings alone pass (docs/cli/lint.md § "wrappa lint").
   func execute() async throws {
     let wrappa = try makeWrappa()
     let request = try planning.request()
@@ -221,16 +221,16 @@ struct Build: WrappaRunnable {
       absolute(out), replacing: force ? .anything : .sameBundleID)
     request.app.id = appID
     request.app.icon = icon.map(absolute)
-    // docs/cli.md § "Signing" - with an identity, the hardened runtime and a timestamp.
+    // docs/cli/build.md § "Signing" - with an identity, the hardened runtime and a timestamp.
     if let sign { request.signing = .identity(sign) }
-    // docs/cli.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
+    // docs/cli/build.md § "Reporters" - auto is pretty on a terminal, plain anywhere else.
     let settings = ReporterSettings(reporter, verbosity: verbose)
     request.outputEvents = settings.reporter.showsOutput
     let wrappa = try makeWrappa()
     let reporter = makeBuildReporter(settings)
     let finished = BuildFinished()
     let built = request
-    // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
+    // docs/cli/build.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
     // A second signal's line is written where pretty's running rows were.
     let clear: @Sendable () -> Bool = { reporter.abandon() }
@@ -251,11 +251,11 @@ struct Build: WrappaRunnable {
       }
     } catch {
       await wrappa.layers.waitForPruning()
-      // docs/cli.md § "Failures in the table" - a table that's ended has said how the build
+      // docs/cli/build.md § "Failures in the table" - a table that's ended has said how the build
       // failed, and nothing is printed after its footer.
       throw failureExit(error, printing: !(settings.reporter.drawsTable && finished.value))
     }
-    // docs/building/layers.md § "Build layers" - pruned after each build, in the
+    // docs/building/what-builds-keep.md § "Layers" - pruned after each build, in the
     // background: the CLI lets it finish before it exits.
     await wrappa.layers.waitForPruning()
   }
@@ -279,7 +279,7 @@ struct Fmt: WrappaRunnable {
 
   /// Formats each file in place, or with `--check` names each that isn't formatted;
   /// either fails (1) when a file can't be read or parsed, and `--check` when any isn't
-  /// formatted (docs/cli.md § "wrappa fmt").
+  /// formatted (docs/cli/fmt.md § "wrappa fmt").
   func execute() async throws {
     let wrappa = try makeWrappa()
     var access = BuildRequest.Access()
@@ -379,7 +379,7 @@ extension CommandGroup {
 }
 
 /// `sha256:<hash>`, ready to paste into `ADD --checksum`: a file's bytes, or a folder's
-/// NAR serialisation (docs/cli.md § "wrappa hash").
+/// NAR serialisation (docs/cli/hash.md § "wrappa hash").
 struct Hash: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "Prints a folder's or file's checksum, for ADD --checksum.")

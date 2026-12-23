@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - every step's key holds the implementation of every executable handler it uses (the unpacker that handles it); a step's key is the same whether its unpacker was chosen while planning or when built",
+    "docs/building/what-builds-keep.md § \"Layers\" - every step's key holds the implementation of every executable handler it uses (the unpacker that handles it); a step's key is the same whether its unpacker was chosen while planning or when built",
     "docs/extensions/extension-points.md § \"Which one is used\" - an archive is read while planning when it's a download already in the download cache; otherwise it's read when the build fetches it, and the handler is chosen then"
   ],
   "about": "Two pinned downloads, a block's (by its magic) and a program's (by its), unpacked by unpackers decided when built, as neither is in the download cache yet. The second build plans them decided, the files now in the cache, and still restores every step the first kept, fetching nothing.",

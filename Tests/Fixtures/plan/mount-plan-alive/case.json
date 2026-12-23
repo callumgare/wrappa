@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"Known when planning\" - the plan shows, for every step, the processes and mounts alive beside it",
-    "docs/building/planning.md § \"A step's run\" - alive: what's alive beside it, newest first, each {\"mount\": <its AS name, or null>, \"run\": <id>}, run the run that mounted it"
+    "docs/formats/plan.md § \"A step's run\" - alive: what's alive beside it, newest first, each {\"mount\": <its AS name, or null>, \"run\": <id>}, run the run that mounted it"
   ],
   "about": "MOUNT and UNMOUNT are in the plan's steps, and each RUN lists the mounts in place beside it, newest first: an unnamed one as null, and a named one no longer once it's unmounted.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

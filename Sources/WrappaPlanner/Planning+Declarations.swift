@@ -10,7 +10,7 @@ import WrappaSyntax
 // - docs/wrapp/types.md § "Kinds"
 extension Planning {
   /// Plans a declaration, or a `SET`: nothing a step runs, but what the steps below read
-  /// (docs/building/planning.md § "The run order" - declarations aren't steps).
+  /// (docs/formats/plan.md § "The run order" - declarations aren't steps).
   mutating func planDeclaration(_ keyword: String, _ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     let namespace = keyword == "SET" ? "state" : keyword.lowercased()

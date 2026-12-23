@@ -2,7 +2,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-// A launch's steps and declarations, their values tagged: docs/building/planning.md
+// A launch's steps and declarations, their values tagged: docs/formats/plan.md
 // § "Its schema", docs/wrapp/instructions/launch.md § "The block form".
 extension Planning {
   /// A bound value, tagged.
@@ -55,7 +55,7 @@ extension Planning {
     var value = syntax.assignment.map { evaluate($0) }
     if value == .unknown { return nil }
     let location = syntax.location
-    // docs/building/planning.md § "A launch's nodes" - the kind a value set when reached is
+    // docs/formats/plan.md § "A launch's nodes" - the kind a value set when reached is
     // checked against, as the launcher can't read the declaration.
     var declaredSchema: Schema?
     if keyword == "SET" {
@@ -164,7 +164,7 @@ extension Planning {
   }
 
   /// The programs a launch's command uses, as written: its first word and its `--uses`,
-  /// by a build's rule (docs/building/planning.md § "A launch's nodes" - a launch's `programs`).
+  /// by a build's rule (docs/formats/plan.md § "A launch's nodes" - a launch's `programs`).
   /// A first word or `--uses` that reads a value known only when reached isn't known
   /// here: the launcher works it out, and looks for it, when it reaches the step.
   static func launchPrograms(

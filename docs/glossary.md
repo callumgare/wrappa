@@ -273,7 +273,7 @@ it. A `.wap` file is made up of statements; some are [steps](#step)
 
 A [statement](#statement) that changes the [tree](#tree) when the build
 runs it (an `ADD`, `RUN` or `EDIT`), as a Dockerfile instruction that makes
-a layer does ([building/layers.md](building/layers.md)).
+a layer does ([building/what-builds-keep.md](building/what-builds-keep.md#layers)).
 
 ### Store
 
@@ -371,7 +371,7 @@ importer's ([execution-model.md](execution-model.md#the-top-level-and-the-tree))
 
 How much of a build `wrappa build`'s table shows: **compact** (the default),
 **full** (`-v`) or **debug** (`-vv`)
-([cli.md § "Detail levels"](cli.md#detail-levels)).
+([cli/build.md § "Detail levels"](cli/build.md#detail-levels)).
 
 ### Event
 
@@ -379,7 +379,7 @@ Something the builder reports doing, as it happens: a statement reached
 and ended, a layer restored, a wait for a [lock](#lock), a signal's
 [trigger](#trigger). A [caller](#caller) follows a build by its events,
 and `wrappa build` draws its table from them alone
-([swift-api.md § "The builder's events"](swift-api.md#the-builders-events)).
+([formats/events.md § "The builder's events"](formats/events.md)).
 
 ### Host
 
@@ -392,7 +392,7 @@ building, during a build, and the Mac the app is opened on, at
 
 A [tree](#tree) as it was after a step, kept so a later build that would
 make the same restores it rather than running the steps again, as Docker's
-build cache does ([building/layers.md](building/layers.md)).
+build cache does ([building/what-builds-keep.md](building/what-builds-keep.md#layers)).
 
 ### Mirror
 
@@ -420,7 +420,7 @@ One time a build reaches a [statement](#statement), in the
 [run order](#run-order): a statement in a `FOR`'s body has a run for each
 round. Each run has an id, which the plan and the builder's
 [events](#event) name it by
-([building/planning.md § "The run order"](building/planning.md#the-run-order)).
+([formats/plan.md § "The run order"](formats/plan.md#the-run-order)).
 
 ### Run order
 

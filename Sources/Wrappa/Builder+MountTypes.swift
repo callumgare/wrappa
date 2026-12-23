@@ -76,7 +76,7 @@ extension Builder {
         try? FileManager.default.createDirectory(
           at: place.temporary, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: place.temporary) }
-        // docs/swift-api.md § "Every run is in the plan" - what its remove steps write is
+        // docs/formats/events.md § "Every run is in the plan" - what its remove steps write is
         // on its UNMOUNT's run, or, removed as its stage ends, its MOUNT's.
         var removing = place
         if let remover = RunningNow.run {

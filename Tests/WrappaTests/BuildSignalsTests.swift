@@ -293,7 +293,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "appeared").count == 1)
   }
 
-  /// @see docs/swift-api.md § "Every start has its finish" - each block still open ends,
+  /// @see docs/formats/events.md § "Every start has its finish" - each block still open ends,
   /// innermost first
   @Test func aStageNeedingOneThatFailsHasItsEnd() async throws {
     let (events, error) = try await buildWatching(

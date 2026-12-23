@@ -5,7 +5,7 @@ import WrappaExtensionKit
 @testable import WrappaCLI
 
 /// The golden scenarios built for real: `RealBuilds/beneath-a-steel-sky/` is the gallery's
-/// Beneath a Steel Sky as docs/building/planning.md § "An example" builds it, made to build
+/// Beneath a Steel Sky as docs/formats/plan.md § "An example" builds it, made to build
 /// with no network (ScummVM and the game are folders beside it, not downloads, and its
 /// module's `RUN` lists the fonts rather than running `fc-cache`). Each scenario builds it
 /// through `wrappa build --reporter json`, once or several times in one cache, the last
@@ -21,8 +21,8 @@ import WrappaExtensionKit
 /// `WRAPPA_RECORD_GOLDEN=1` writes the checked-in copies afresh, to be read before they're
 /// kept. The hand-written streams stay: they're the spec's own build of the example, whose
 /// downloads a test can't make.
-/// @see docs/cli.md § "Progress"
-/// @see docs/swift-api.md § "The builder's events"
+/// @see docs/cli/build.md § "Progress"
+/// @see docs/formats/events.md § "The builder's events"
 @Suite struct RealBuildGoldenTests {
   static let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .appending(path: "RealBuilds/beneath-a-steel-sky", directoryHint: .isDirectory)
@@ -286,7 +286,7 @@ struct Story: Equatable, CustomStringConvertible {
   var unchanged: Bool
   /// For each layer restored, in order, how many stages were open as it started: a stage's
   /// own layer is restored before its `STAGE` is reached, a deeper one partway through it.
-  /// docs/swift-api.md § "Runs reached and ended"
+  /// docs/formats/events.md § "Runs reached and ended"
   var restoresInStages: [Int]
   var kinds: Set<String>
 

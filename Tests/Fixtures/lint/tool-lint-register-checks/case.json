@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER TOOL\" - <name> is registered as an instruction's is",
     "docs/extensions/extension-points.md § \"REGISTER TOOL\" - it has a signature, asked of its handler as a code instruction's is",
-    "docs/cli.md § \"wrappa module\" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them",
+    "docs/cli/module.md § \"wrappa module\" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "lint asks each tool's signature: a tool registered twice under one name is declared-twice; one whose signature declares help, or allow-path and format, wrappa module's own options, is reserved-option at its REGISTER; none is run.",

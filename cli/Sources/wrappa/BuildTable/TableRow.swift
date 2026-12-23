@@ -35,7 +35,7 @@ struct TableSpan: Equatable, Sendable {
   }
 }
 
-/// The table's colours, as SGR parameters (docs/cli.md § "Colour in the table").
+/// The table's colours, as SGR parameters (docs/cli/build.md § "Colour in the table").
 enum TableStyle {
   static let muted = "2"
   static let bold = "1"
@@ -58,7 +58,7 @@ enum TableStyle {
 }
 
 /// One row of `wrappa build`'s table: a status in its gutter and its content, or the header's
-/// or footer's rule (docs/cli.md § "The table's layout").
+/// or footer's rule (docs/cli/build.md § "The table's layout").
 struct TableRow: Equatable, Sendable {
   enum Status: Equatable, Sendable {
     case none
@@ -72,7 +72,7 @@ struct TableRow: Equatable, Sendable {
     case cancelled
   }
 
-  /// When its checksums are shortened (docs/cli.md § "Checksums in the table").
+  /// When its checksums are shortened (docs/cli/build.md § "Checksums in the table").
   enum Shortening: Equatable, Sendable {
     /// Always: compact.
     case always
@@ -89,14 +89,14 @@ struct TableRow: Equatable, Sendable {
   var spans: [TableSpan] = []
   var shortening: Shortening = .whenTooWide
   /// Whether it's cut to the terminal's width: not a failure's cap, which is never shortened
-  /// (docs/cli.md § "Failures in the table").
+  /// (docs/cli/build.md § "Failures in the table").
   var cuttable = true
 
   /// The gutter's width: the status column (9), a space, `│` and two spaces.
   static let gutter = 13
   static let statusWidth = 9
 
-  /// The spinner's frames: one a tenth of a second (docs/cli.md § "The status column").
+  /// The spinner's frames: one a tenth of a second (docs/cli/build.md § "The status column").
   static let spinner = Array("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏")
   static let asciiSpinner = Array("|/-\\")
 
@@ -129,7 +129,7 @@ struct TableDrawing: Equatable, Sendable {
     self.ascii = ascii
   }
 
-  /// ASCII's stand-ins for wrappa's glyphs (docs/cli.md § "ASCII").
+  /// ASCII's stand-ins for wrappa's glyphs (docs/cli/build.md § "ASCII").
   static let asciiGlyphs: [Character: String] = [
     "│": "|", "╰": "-", "─": "-", "└": "^", "├": "+", "┬": "+", "┴": "+", "›": ">",
     "…": "...", "×": "x",
@@ -259,7 +259,7 @@ extension TableRow {
     return drawing.colour && !style.isEmpty ? "\u{1B}[\(style)m\(shown)\u{1B}[0m" : shown
   }
 
-  /// The status column: nine columns wide, right-aligned (docs/cli.md § "The status column").
+  /// The status column: nine columns wide, right-aligned (docs/cli/build.md § "The status column").
   private func statusText(_ drawing: TableDrawing, now: Date) -> String {
     let text: String
     let style: String

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Why a step ran\" - from: a stage's first step that ran because a step of the stage it's built FROM ran with a key no earlier build had",
-    "docs/building/layers.md § \"Statements unchanged since an earlier build\" - its chain is its stage and the stages it's built FROM"
+    "docs/building/what-builds-keep.md § \"Why a step ran\" - from: a stage's first step that ran because a step of the stage it's built FROM ran with a key no earlier build had",
+    "docs/building/what-builds-keep.md § \"Statements unchanged since an earlier build\" - its chain is its stage and the stages it's built FROM"
   ],
   "about": "Built twice with --target game, data.txt changed before the second: scummvm's ADD runs, changed; nothing in game, built FROM it, is unchanged, and game's first step says it ran as it's built FROM scummvm, which changed.",
   "mac": {

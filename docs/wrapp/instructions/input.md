@@ -59,7 +59,7 @@ END
   or the [Swift API](../../swift-api.md).
 - **Every input is given before the build starts**, and none is asked for
   while it runs: a build never asks anything
-  ([cli.md § "wrappa build"](../../cli.md#wrappa-build)). A game on several
+  ([cli/build.md § "wrappa build"](../../cli/build.md)). A game on several
   discs is given them all, so a caller with one drive copies each disc to the
   Mac before asking for the next, and gives the build the copies.
 - **A value given always beats the default.**
@@ -132,7 +132,7 @@ nothing, whatever its text looks like:
   fingerprint (a file's size and time, every entry beneath a folder), and any
   other by its value. So giving a different disc rebuilds from the first step
   that reads it
-  ([building/layers.md § "What a source adds to a key"](../../building/layers.md#what-a-source-adds-to-a-key)).
+  ([building/what-builds-keep.md § "What a source adds to a key"](../../building/what-builds-keep.md#what-a-source-adds-to-a-key)).
 
 <details>
 <summary>Errors</summary>

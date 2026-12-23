@@ -66,7 +66,7 @@ extension Planning {
           location: node.location))
       return nil
     }
-    // docs/building/planning.md § "Its schema" - one program's path is known when
+    // docs/formats/plan.md § "Its schema" - one program's path is known when
     // planned: a launch that works its program out is a block.
     guard case .string(var program)? = first["value"] else {
       problems.append(

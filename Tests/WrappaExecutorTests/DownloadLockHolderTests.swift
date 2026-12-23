@@ -11,7 +11,7 @@ import WrappaTestSupport
 
 /// A download in progress holds its hash's lock, and writes its holder into the lock's
 /// file in a store's lock's form, so a build waiting for it can say who it waits for.
-/// @see docs/building/caching.md § "The download cache" - the build holding that lock writes its holder into the lock's file, in the form a store's lock's holder takes: pid, kind "build", app, name and since
+/// @see docs/building/what-builds-keep.md § "The download cache" - the build holding that lock writes its holder into the lock's file, in the form a store's lock's holder takes: pid, kind "build", app, name and since
 @Suite struct DownloadLockHolderTests {
   let root: URL
 
@@ -48,7 +48,7 @@ import WrappaTestSupport
 
   /// A second build that needs the same file is told who holds its lock, as the file
   /// records it, then takes the lock once it's let go.
-  /// @see docs/swift-api.md § "Locks" - a holder is the holder the lock's file records, {pid, kind, app, name?, since}
+  /// @see docs/formats/events.md § "Locks" - a holder is the holder the lock's file records, {pid, kind, app, name?, since}
   @Test(.timeLimit(.minutes(1)))
   func aWaiterIsToldWhoHoldsTheLock() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
@@ -79,7 +79,7 @@ import WrappaTestSupport
 
   /// A lock whose file records no holder (another account's, or one taken for a moment)
   /// is waited for all the same; the waiter is told of no holder.
-  /// @see docs/swift-api.md § "Locks" - it's absent when the file records none
+  /// @see docs/formats/events.md § "Locks" - it's absent when the file records none
   @Test(.timeLimit(.minutes(1)))
   func aWaiterIsToldOfNoHolderWhenTheFileRecordsNone() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
@@ -110,7 +110,7 @@ import WrappaTestSupport
   /// The downloader reports the wait for another build's download of the same file, with
   /// its checksum and holder, then that it took the lock; finding the file in the cache
   /// once the other build is done, it uses it.
-  /// @see docs/swift-api.md § "The builder's events" - lock-waiting: a lock another holds: a store's, or a download another build is making
+  /// @see docs/formats/events.md § "The builder's events" - lock-waiting: a lock another holds: a store's, or a download another build is making
   @Test(.timeLimit(.minutes(1)))
   func theDownloaderReportsAWaitForAnotherBuildsDownload() async throws {
     defer { try? FileManager.default.removeItem(at: root) }

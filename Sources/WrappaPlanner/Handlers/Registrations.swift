@@ -346,7 +346,7 @@ extension Planning {
     scope.handler = values
     scope.file = registration.file
     scope.params = params
-    // docs/building/planning.md § "The run order" - a handler block's statements are part
+    // docs/formats/plan.md § "The run order" - a handler block's statements are part
     // of the step they take part in, with no runs.
     recorder.suspended += 1
     await planNodes(registration.node.body ?? [])

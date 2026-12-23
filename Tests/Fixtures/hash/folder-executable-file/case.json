@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/add.md § \"ADD\"",
-    "docs/cli.md § \"wrappa hash\""
+    "docs/cli/hash.md § \"wrappa hash\""
   ],
   "about": "A file in a folder being executable changes the folder checksum (differs from folder-one-file).",
   "path": "."

@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// What a schema can't say of a build's events: that they're one build, in order, coherent
 /// with the plan its `build-planned` carries. Each rule is the spec's, in
-/// docs/swift-api.md § "The builder's events" and the sections under it.
+/// docs/formats/events.md § "The builder's events" and the sections under it.
 struct EventStreamCheck {
   let events: [JSONValue]
   var problems: [String] = []
@@ -74,7 +74,7 @@ struct EventStreamCheck {
 
   /// It starts with build-started and ends with build-finished, one build, in time order;
   /// build-planned follows build-started, or, when planning fails, build-finished does, its
-  /// error the problems. (docs/swift-api.md § "An error" - a planning failure has no plan.)
+  /// error the problems. (docs/formats/events.md § "An error" - a planning failure has no plan.)
   private mutating func checkOneBuild() {
     guard let first = events.first, let last = events.last else {
       problems.append("no events")
@@ -115,7 +115,7 @@ struct EventStreamCheck {
   /// Each run is reached once, in run order, inside the run its `in` names; one that `ends`
   /// is ended once, before the block it's in is, so reached and ended bracket by `in`. Every
   /// event about a run is about one in the plan, after it's reached.
-  /// (docs/swift-api.md § "Runs reached and ended", § "Every run is in the plan")
+  /// (docs/formats/events.md § "Runs reached and ended", § "Every run is in the plan")
   private mutating func checkNesting() {
     var open: [Int] = []
     var reached: Set<Int> = []
@@ -165,7 +165,7 @@ struct EventStreamCheck {
   }
 
   /// Each `*-started` has its `*-finished`, and a wait for a lock its end; none is left
-  /// open when the build finishes. (docs/swift-api.md § "Every start has its finish")
+  /// open when the build finishes. (docs/formats/events.md § "Every start has its finish")
   private mutating func checkPairs() {
     var open: Set<String> = []
     for (index, event) in events.enumerated() {
@@ -217,7 +217,7 @@ struct EventStreamCheck {
 
   /// A failed outcome carries `error`, and nothing else does, but for a block that failed
   /// as a run in it did; an error placed at a run names that run's statement.
-  /// (docs/swift-api.md § "An error")
+  /// (docs/formats/events.md § "An error")
   private mutating func checkErrors() {
     for (index, event) in events.enumerated() {
       guard let outcome = event["outcome"]?.stringValue else { continue }
@@ -235,7 +235,7 @@ struct EventStreamCheck {
   }
 
   /// build-finished's `steps` counts each step once, by how it ended; a MOUNT, START or
-  /// the like isn't counted. (docs/swift-api.md § "The builder's events" - steps)
+  /// the like isn't counted. (docs/formats/events.md § "The builder's events" - steps)
   private mutating func checkSteps() {
     var counted: [String: Int] = ["ran": 0, "restored": 0, "failed": 0, "cancelled": 0]
     for event in events where event["kind"] == "statement-ended" {
@@ -252,7 +252,7 @@ struct EventStreamCheck {
 
   /// A restored step is unchanged, with no reason and no handlers; a step that ran isn't
   /// unchanged, and names its handlers; a statement that isn't a step has neither.
-  /// (docs/swift-api.md § "Runs reached and ended", § "Why a step ran", § "Handlers a step uses")
+  /// (docs/formats/events.md § "Runs reached and ended", § "Why a step ran", § "Handlers a step uses")
   private mutating func checkCaching() {
     for (index, event) in events.enumerated() {
       let kind = event["kind"]?.stringValue
@@ -285,7 +285,7 @@ struct EventStreamCheck {
   /// A trigger names a signal in the plan, with data its schema takes, and what caused it:
   /// a `TRIGGER` follows its own statement-reached; an `ON`'s names the `ON` and the
   /// `TRIGGER` in its body; a watcher's the `SIGNAL` or `ON` it's in.
-  /// (docs/swift-api.md § "Triggers")
+  /// (docs/formats/events.md § "Triggers")
   private mutating func checkTriggers() {
     for (index, event) in events.enumerated() where event["kind"] == "signal-triggered" {
       guard let name = event["signal"]?.stringValue, let signal = signals[name] else {
@@ -321,7 +321,7 @@ struct EventStreamCheck {
 
   /// Every process a `START` began has one `process-ended`, on the `START`'s run, before
   /// the build finishes, and writes nothing after it, as wrappa stops what's still alive.
-  /// (docs/swift-api.md § "Runs reached and ended" - a process's own end is its
+  /// (docs/formats/events.md § "Runs reached and ended" - a process's own end is its
   /// process-ended)
   private mutating func checkProcesses() {
     var alive: Set<Int> = []

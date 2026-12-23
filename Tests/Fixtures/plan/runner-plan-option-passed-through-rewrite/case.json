@@ -2,8 +2,8 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its options\" - a runner that rewrites the command passes them on with it, to the runner that runs the command itself",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - a runner answers with a rewritten command, run instead by the same RUN with the same options, and asked about again from the newest runner",
-    "docs/building/planning.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
-    "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+    "docs/formats/plan.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
+    "docs/formats/plan.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
   "about": "win is rewritten to wine by app.wap:5, which passes --display-mode on with it to the wine block (app.wap:1) that runs the rewritten command itself: its step reads the option and the whole rewritten command.",
   "mac": {

@@ -143,7 +143,7 @@ extension Planning {
     // docs/wrapp/states-and-signals.md § "Its signals" - what the run order reached
     // before the stage starts is reported before it; but the statements reached before
     // it, which are the stage's that needs it, and stay there
-    // (docs/swift-api.md § "The builder's events").
+    // (docs/formats/events.md § "The builder's events").
     let held = takePendingStatements()
     let before = signals.pending
     signals.pending = []
@@ -234,7 +234,7 @@ extension Planning {
       return
     }
     topFrom.from = await planFrom(node.syntax.firstPlainWord)
-    // docs/building/planning.md § "Its schema" - the top level's FROM is a run of its own,
+    // docs/formats/plan.md § "Its schema" - the top level's FROM is a run of its own,
     // after the runs of the stage it names, with what it names as a STAGE's run has it.
     if let id = statementID(at: node.syntax.location) {
       recordRun(id, fields: ["from": topFrom.from?.runJSON ?? .null])

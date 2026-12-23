@@ -2,7 +2,7 @@
   "cites": [
     "docs/isolation.md § \"Which programs\" - a RUN's first word",
     "docs/isolation.md § \"How one is resolved\" - a bare name is looked up on the search path; links are followed to the real file; its installation: the folder above a bin/ that an allowed path covers",
-    "docs/building/planning.md § \"A step's run\" - programs: {\"name\", \"path\", \"interpreter\", \"installation\"}: its name as written, its real path, the installation allowed with it"
+    "docs/formats/plan.md § \"A step's run\" - programs: {\"name\", \"path\", \"interpreter\", \"installation\"}: its name as written, its real path, the installation allowed with it"
   ],
   "about": "A RUN's first word, a bare name found on the search path as a link, is planned as its real file, with the folder above that file's bin/ (an allowed path covers it) as its installation.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

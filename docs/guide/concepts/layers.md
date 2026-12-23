@@ -71,7 +71,7 @@ layer after the two downloads
 Downloads have a cache of their own. A file downloaded with a checksum is
 kept by that checksum, so each file is fetched once per Mac. A later build,
 of this app or any other, finds it there without touching the network
-([The download cache](../../building/caching.md#the-download-cache)).
+([The download cache](../../building/what-builds-keep.md#the-download-cache)).
 
 A checksum helps the layers too. With one, wrappa knows a download's key
 without downloading it. Without one, it has to download the file on every
@@ -89,7 +89,7 @@ again and makes the same app.
   removed after each build.
 
 `wrappa clean layers` leaves the download cache and every app's stores alone
-([wrappa clean layers](../../cli.md#wrappa-clean-layers)).
+([wrappa clean layers](../../cli/clean.md)).
 
 ## A common mistake
 
@@ -114,9 +114,9 @@ once ([Download files safely](../how-to/download-safely.md)).
 ## Where to go next
 
 - [Make builds faster](../how-to/faster-builds.md): the steps to take.
-- [Build layers](../../building/layers.md): what's in a step's key, where
+- [Build layers](../../building/what-builds-keep.md#layers): what's in a step's key, where
   layers are kept, and pruning.
-- [Caching](../../building/caching.md): the download cache, the layer cache
+- [Caching](../../building/what-builds-keep.md): the download cache, the layer cache
   and cache stores.
-- [wrappa build](../../cli.md#wrappa-build) and
-  [wrappa clean layers](../../cli.md#wrappa-clean-layers).
+- [wrappa build](../../cli/build.md) and
+  [wrappa clean layers](../../cli/clean.md).

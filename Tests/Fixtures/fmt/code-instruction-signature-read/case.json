@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\" - whether a line opens a body is read from its signature; a code instruction's program is asked for one, under --allow-path",
+    "docs/cli/fmt.md § \"The style\" - whether a line opens a body is read from its signature; a code instruction's program is asked for one, under --allow-path",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - a code instruction's signature is asked once, in advance, so lint, fmt and the plan read it without asking about each use",
     "docs/wrapp/syntax.md § \"What a signature tells the parser\""
   ],

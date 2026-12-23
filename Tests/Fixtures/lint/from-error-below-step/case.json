@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - it's written above the first step",
     "docs/check-ids.md § \"`from-below-step`\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A top-level FROM below a step is from-below-step.",
   "mac": {

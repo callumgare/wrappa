@@ -43,7 +43,7 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
     _ = try await build(flow, events: events)
     let plan = try #require(try await flow.plan().plan)
     let steps = plan.stepsByRun
-    // docs/building/planning.md § "The run order" - a stage another needs partway
+    // docs/formats/plan.md § "The run order" - a stage another needs partway
     // through runs in the step that needs it, the step's run numbered before the stage's:
     // so the ADD is reached, then the stage's step, which ends before the ADD does.
     let reached = events.all.filter { $0.kind == .statementReached }.compactMap { event in

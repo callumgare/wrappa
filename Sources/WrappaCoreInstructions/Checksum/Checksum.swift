@@ -35,7 +35,7 @@ public struct Checksum: Sendable, Hashable, Codable, CustomStringConvertible {
 
   /// The checksum `ADD --checksum` takes for a path: a file's bytes, or a folder's NAR
   /// serialisation. The path given is followed when it's a symlink, as an `ADD`'s source
-  /// is resolved; a symlink in a folder is hashed as one (docs/cli.md § "wrappa hash").
+  /// is resolved; a symlink in a folder is hashed as one (docs/cli/hash.md § "wrappa hash").
   public static func of(_ path: URL) async throws -> Checksum {
     try await Task.detached { try ofSynchronously(path) }.value
   }

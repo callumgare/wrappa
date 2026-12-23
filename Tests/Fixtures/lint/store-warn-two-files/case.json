@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/store.md § \"STORE\" - lint warns about two from different files unless both give --key, which shows the sharing is meant",
-    "docs/cli.md § \"What it checks\" - warnings: two declarations of one store from different files unless both give --key"
+    "docs/cli/lint.md § \"What it checks\" - warnings: two declarations of one store from different files unless both give --key"
   ],
   "about": "A module's session store and the .wap file's, both with no --key and the same name, land on one folder: one warning (and no store-no-key warning, as they're session stores).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

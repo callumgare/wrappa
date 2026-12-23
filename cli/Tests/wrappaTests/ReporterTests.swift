@@ -2,7 +2,7 @@ import Testing
 
 @testable import WrappaCLI
 
-/// @see docs/cli.md § "Reporters"
+/// @see docs/cli/build.md § "Reporters"
 @Suite struct ReporterTests {
   @Test func autoIsPrettyOnATerminal() {
     #expect(Reporter.auto.resolved(stderrIsTerminal: true, term: "xterm-256color") == .pretty)

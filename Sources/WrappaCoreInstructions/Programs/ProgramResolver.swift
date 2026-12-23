@@ -35,7 +35,7 @@ package struct ResolvedProgram: Sendable, Hashable {
     /// A Mach-O, or a script whose interpreter is the kernel's to find: none.
     case none
     /// A script in the tree whose shebang is read when the build reaches it
-    /// (docs/building/layers.md § "A script's interpreter").
+    /// (docs/building/what-builds-keep.md § "A script's interpreter").
     case decidedWhenBuilt
     case program(ResolvedProgram)
   }
@@ -49,7 +49,7 @@ package struct ResolvedProgram: Sendable, Hashable {
   }
 
   /// As the plan's JSON shows it: `{"name", "path", "interpreter", "installation"}`
-  /// (docs/building/planning.md § "A step's run").
+  /// (docs/formats/plan.md § "A step's run").
   package var json: JSONValue {
     let interpreterJSON: JSONValue =
       switch interpreter {

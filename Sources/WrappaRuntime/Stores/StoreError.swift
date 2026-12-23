@@ -42,7 +42,7 @@ public struct StoreError: Error, Sendable, CustomStringConvertible {
     /// Its lock is held by another, so it was left alone.
     public static let locked = Kind(rawValue: "locked")
     /// What was asked for is wrong as asked: `--retention` missing where a kept and a
-    /// cache store share the key, or given where they don't (docs/cli.md § "wrappa store").
+    /// cache store share the key, or given where they don't (docs/cli/store.md § "wrappa store").
     public static let wrongRequest = Kind(rawValue: "wrong-request")
     /// A file operation failed.
     public static let failed = Kind(rawValue: "failed")

@@ -4,7 +4,7 @@ import WrappaPlanner
 
 /// One of the builder's events: the build planned, a run reached and ended, a layer
 /// restored or kept, output, a trigger, a download, a lock waited for, signing,
-/// installing (docs/swift-api.md § "The builder's events"). Its JSON form is
+/// installing (docs/formats/events.md § "The builder's events"). Its JSON form is
 /// `wrappa-events/1`.
 public struct BuildEvent: Sendable {
   /// What happened.
@@ -27,7 +27,7 @@ public struct BuildEvent: Sendable {
   /// The run it's about, by its id in the plan's run order, for an event about one: where
   /// a reader looks up its statement and values. Nil for an event about no run, and for a
   /// trigger nothing was running for.
-  /// docs/swift-api.md § "The builder's events"
+  /// docs/formats/events.md § "The builder's events"
   public var run: Int? { fields["run"]?.intValue }
 
   /// The signal triggered, for a `signal-triggered`: its name as the target's `.wap` file
@@ -144,10 +144,10 @@ struct BuildStep: Sendable, Hashable {
   }
 
   /// As a failure's summary names it, its keyword and where it's written: `RUN (app.wap:46)`
-  /// (docs/swift-api.md § "An error").
+  /// (docs/formats/events.md § "An error").
   var label: String { "\(keyword) (\(at.file):\(at.line))" }
 
-  /// Its place, as an error has it (docs/swift-api.md § "An error").
+  /// Its place, as an error has it (docs/formats/events.md § "An error").
   var place: ErrorPlace { ErrorPlace(run: run, statement: statement, at: at) }
 }
 
@@ -161,7 +161,7 @@ extension Plan {
 
 extension BuildEvent {
   /// A `warning` event's fields: its message, the statement and run it's about when it's
-  /// about one, and where it's written, if anywhere (docs/swift-api.md § "Runs reached and ended" - the plan's warnings are
+  /// about one, and where it's written, if anywhere (docs/formats/events.md § "Runs reached and ended" - the plan's warnings are
   /// in the plan).
   static func warningFields(
     _ message: String, at location: SourceLocation?, statement: Int? = nil, run: Int? = nil
@@ -195,7 +195,7 @@ extension SourceLocation {
 extension Wrappa {
   /// `build-started`'s fields: the format, wrappa's version and revision, the file as
   /// given, the target, the inputs given, the cache policy and the destination
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   static func startedFields(_ request: BuildRequest) -> [String: JSONValue] {
     var inputs: [String: JSONValue] = [:]
     for (name, value) in request.inputs {

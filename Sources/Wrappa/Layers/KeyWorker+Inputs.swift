@@ -5,9 +5,9 @@ import WrappaPlanner
 import WrappaRuntime
 
 // What goes into a node's key.
-// docs/building/layers.md § "Build layers"
-// docs/building/layers.md § "What a source adds to a key"
-// docs/building/layers.md § "A script's interpreter"
+// docs/building/what-builds-keep.md § "Layers"
+// docs/building/what-builds-keep.md § "What a source adds to a key"
+// docs/building/what-builds-keep.md § "A script's interpreter"
 extension KeyWorker {
   // MARK: A node's inputs
 
@@ -56,7 +56,7 @@ extension KeyWorker {
       "unpacker": node.unpackKey == nil ? node.unpacker.map(JSONValue.string) ?? .null : .null,
       "session": ownSession,
     ]
-    // docs/building/layers.md § "Build layers" - the registered handlers that take part
+    // docs/building/what-builds-keep.md § "Layers" - the registered handlers that take part
     // in it, or resolve what it reads, each by its program's SHA-256 or its block's steps.
     // An ADD's unpackers by those that could, whichever was chosen, and when.
     let handledBy = node.handledBy.filter { node.unpackKey == nil || $0.point != .unpacker }
@@ -191,7 +191,7 @@ extension KeyWorker {
 
   /// What a command may read outside the tree, as it could read any of it: every allowed
   /// path, by its hash, and every input's path, by its fingerprint, whether or not the
-  /// command names it (docs/building/layers.md § "What a source adds to a key").
+  /// command names it (docs/building/what-builds-keep.md § "What a source adds to a key").
   func pathsReadByCommand(_ node: PlannedStatement) -> [JSONValue] {
     guard ["RUN", "START"].contains(node.keyword) else { return [] }
     var found = allowedPaths()
@@ -204,7 +204,7 @@ extension KeyWorker {
 
   /// Whether a node mounts a session store writable, or puts one in place for the steps
   /// beside it: what it writes there is gone by the next build, so it's never restored
-  /// (docs/building/layers.md § "Build layers" - a step that writes a session store).
+  /// (docs/building/what-builds-keep.md § "Layers" - a step that writes a session store).
   func writesSessionStore(_ node: PlannedStatement) -> Bool {
     Self.mounts(of: node).contains { mount in
       guard mount.kind == .store, !mount.snapshot, let (name, _) = mount.storeSource,
@@ -307,7 +307,7 @@ extension KeyWorker {
 
   /// A script in the tree's interpreter: from the record, the layer at the key before,
   /// the file an `ADD` put there, or, when reached, the tree; nil when none of these knows
-  /// (docs/building/layers.md § "A script's interpreter"). What's found is recorded.
+  /// (docs/building/what-builds-keep.md § "A script's interpreter"). What's found is recorded.
   func interpreter(
     of path: String, before key: String, index: Int, position: Int, contents: URL?
   ) -> ResolvedProgram.Interpreter? {

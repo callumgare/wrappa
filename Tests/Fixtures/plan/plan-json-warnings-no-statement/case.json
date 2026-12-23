@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - a warning's at is null for one that's about no statement, and so is its statement",
+    "docs/formats/plan.md § \"Its schema\" - a warning's at is null for one that's about no statement, and so is its statement",
     "docs/isolation.md § \"Allowed paths\""
   ],
   "about": "Allowing any path is warned of with no place and no statement: both null.",

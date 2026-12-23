@@ -54,7 +54,7 @@ package actor BuildStepContext: CoreStepContext {
   /// What the step's processes tell the build's signals; nil where nothing listens.
   package let signals: (any StepSignals)?
   /// What each download got, by its URL: the hash a download without a checksum adds to
-  /// the step's key (docs/building/layers.md § "What a source adds to a key").
+  /// the step's key (docs/building/what-builds-keep.md § "What a source adds to a key").
   package private(set) var downloaded: [String: Checksum] = [:]
   /// Downloads no checksum pins, fetched while the build looked for a layer, by URL: the
   /// step adds that file, or fails as the fetch did, never downloading it twice
@@ -175,7 +175,7 @@ package actor BuildStepContext: CoreStepContext {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       try FileManager.default.copyItem(at: fetched.file, to: target)
       let got = try Checksum.ofSynchronously(target)
-      // docs/building/layers.md § "What a source adds to a key" - the step adds the file
+      // docs/building/what-builds-keep.md § "What a source adds to a key" - the step adds the file
       // its key was worked out from, or fails.
       guard got.description == fetched.sha256 else {
         throw Refusal(

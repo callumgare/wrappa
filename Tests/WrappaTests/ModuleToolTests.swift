@@ -92,7 +92,7 @@ import WrappaTestSupport
   }
 
   /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - listing a module's tools needs none of its params
-  /// @see docs/cli.md § "wrappa module" - listing the tools and a tool's --help need none, as which tools a module has never depends on a value
+  /// @see docs/cli/module.md § "wrappa module" - listing the tools and a tool's --help need none, as which tools a module has never depends on a value
   @Test func aModulesToolsAreListedWithoutItsParams() async throws {
     let module = try Module(
       Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
@@ -164,7 +164,7 @@ import WrappaTestSupport
   }
 
   /// @see docs/extensions/protocol/actions.md § "Tools" - run is sent once, with what the person or caller gave, checked against the signature
-  /// @see docs/cli.md § "wrappa module" - running a tool needs every param without a default
+  /// @see docs/cli/module.md § "wrappa module" - running a tool needs every param without a default
   @Test(
     arguments: [
       // An option it doesn't have.
@@ -199,7 +199,7 @@ import WrappaTestSupport
     #expect(!module.wasRun)
   }
 
-  /// @see docs/cli.md § "wrappa module" - params are read by kind as --input reads one
+  /// @see docs/cli/module.md § "wrappa module" - params are read by kind as --input reads one
   @Test func aParamOfTheWrongKindIsOneProblemNamingThePARAM() async throws {
     let module = try Module(
       """
@@ -309,7 +309,7 @@ import WrappaTestSupport
     #expect(error?.code == .problems, "\(error?.summary ?? "")")
   }
 
-  /// @see docs/cli.md § "wrappa module" - what follows the tool is parsed by its signature: an option is --<name>=<value>, a bool given bare; a value read by its kind; a path made absolute from the current directory
+  /// @see docs/cli/module.md § "wrappa module" - what follows the tool is parsed by its signature: an option is --<name>=<value>, a bool given bare; a value read by its kind; a path made absolute from the current directory
   @Test func aCommandLineIsParsedByTheSignature() async throws {
     let module = try Module(
       Self.fileText,

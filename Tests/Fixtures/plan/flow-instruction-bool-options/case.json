@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
+    "docs/formats/plan.md § \"The run order\" - a custom instruction's use is a run, its body's statements runs in it",
     "docs/wrapp/instructions/param.md § \"PARAM\" - an option of kind bool may be given bare",
     "docs/wrapp/types.md § \"Booleans given bare\""
   ],

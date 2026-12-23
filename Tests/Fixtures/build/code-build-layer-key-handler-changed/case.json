@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - every step's key holds the implementation of every executable handler it uses: the hash of its executable",
+    "docs/building/what-builds-keep.md § \"Layers\" - every step's key holds the implementation of every executable handler it uses: the hash of its executable",
     "docs/extensions/executable-handlers.md § \"When it's built\" - its key covers its implementation: the hash of its executable or bundle"
   ],
   "about": "A /bin/sh handler changed between two builds, by a comment alone, changes its execute step's key, so the second build runs the step again rather than restoring its layer.",

@@ -75,7 +75,7 @@ package final class LaunchStores: Sendable {
 
   /// The folder (`contents/`) of the store a launch's read names: `store.saves` finds the
   /// store recorded under `saves`, `platform::store.sign-in` the one under
-  /// `platform::sign-in` (docs/building/planning.md § "Its schema" - `stores`).
+  /// `platform::sign-in` (docs/formats/plan.md § "Its schema" - `stores`).
   package func contents(read: String) -> URL? {
     guard let name = Self.storeName(read: read) else { return nil }
     return locations.first { $0.names.contains(name) }?.location.contents

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - one program's arguments that read ${platform.…} are recorded as expressions; the others are known when planned, {\"value\": …}",
+    "docs/formats/plan.md § \"Its schema\" - one program's arguments that read ${platform.…} are recorded as expressions; the others are known when planned, {\"value\": …}",
     "docs/wrapp/instructions/launch.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument, worked out on the Mac the app is opened on",
     "docs/execution-model.md § \"When a value is known\""
   ],

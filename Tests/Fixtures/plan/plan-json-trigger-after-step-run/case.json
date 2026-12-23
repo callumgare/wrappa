@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - a trigger's after-step is the run of the last step the build starts before it's reported (null before the first), a TRIGGER not being one",
-    "docs/building/planning.md § \"The run order\" - every statement the run order reaches has a run, a TRIGGER included"
+    "docs/formats/plan.md § \"Its schema\" - a trigger's after-step is the run of the last step the build starts before it's reported (null before the first), a TRIGGER not being one",
+    "docs/formats/plan.md § \"The run order\" - every statement the run order reaches has a run, a TRIGGER included"
   ],
   "about": "Each TRIGGER is a run of its own; the signal's first trigger, before any step, has after-step null, and the second the RUN's run id (4), not a count of steps (1).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

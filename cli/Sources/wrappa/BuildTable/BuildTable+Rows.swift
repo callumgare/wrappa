@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 extension BuildTable {
-  /// How many of a running step's last lines are shown (docs/cli.md § "A step's output").
+  /// How many of a running step's last lines are shown (docs/cli/build.md § "A step's output").
   static let tail = 6
   /// How many of a failed step's last lines stay.
   static let failureLines = 200
@@ -11,7 +11,7 @@ extension BuildTable {
 
   /// A statement's first rows: its first chunk as full writes it, or compact's one row. A
   /// failed step's, in compact, is drawn whole, as full draws it, its checksums shortened only
-  /// when it doesn't fit (docs/cli.md § "Failures in the table").
+  /// when it doesn't fit (docs/cli/build.md § "Failures in the table").
   func statementRows(
     _ id: Int, _ state: RunState, status: TableRow.Status, grouped: Bool, whole: Bool = false
   ) -> [TableRow] {
@@ -87,7 +87,7 @@ extension BuildTable {
     }
   }
 
-  /// `<signal> signal triggered ×<n> (<field> = <value>, …)` (docs/cli.md § "Triggers in the table").
+  /// `<signal> signal triggered ×<n> (<field> = <value>, …)` (docs/cli/build.md § "Triggers in the table").
   func triggerSpans(_ signal: String, _ data: String, _ count: Int, muted: Bool, column: Int)
     -> [TableSpan]
   {
@@ -167,7 +167,7 @@ extension BuildTable {
   }
 
   /// A failure's message, never shortened, with its check id, linked
-  /// (docs/cli.md § "Failures in the table").
+  /// (docs/cli/build.md § "Failures in the table").
   func failureSpans(_ error: JSONValue?, capitalised: Bool = true) -> [TableSpan] {
     var message = error?["message"]?.stringValue ?? "Failed"
     if error?["code"]?.stringValue == "download-failed",
@@ -204,7 +204,7 @@ extension BuildTable {
       let kept = state.log.last(Self.failureLines)
       return (kept.lines, kept.earlier, "")
     }
-    // docs/cli.md § "Triggers in the table" - debug keeps a step's triggers, muted; a `TRIGGER`
+    // docs/cli/build.md § "Triggers in the table" - debug keeps a step's triggers, muted; a `TRIGGER`
     // statement's stays
     if isDebug {
       return (state.log.lines[...], state.log.earlier, TableStyle.muted)

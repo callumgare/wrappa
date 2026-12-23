@@ -155,14 +155,14 @@ path (`/usr/bin/git`) can't run in the sandbox.
 
 wrappa restores a step from its layer when nothing the step reads has
 changed. A `RUN`'s layer is keyed on its text, so a `RUN --network=default` isn't run
-again when what it downloads changes ([Layers](../../building/layers.md)).
+again when what it downloads changes ([Layers](../../building/what-builds-keep.md#layers)).
 To build without restoring or keeping layers:
 
 ```sh
 wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh --cache off
 ```
 
-[`wrappa clean layers`](../../cli.md#wrappa-clean-layers) empties the layer
+[`wrappa clean layers`](../../cli/clean.md) empties the layer
 cache, and leaves stores and downloads alone.
 
 ## The app's id, or the app at `--out`
@@ -173,7 +173,7 @@ cache, and leaves stores and downloads alone.
   id. Choose another `--out`, or add `--force`.
 - **The app at `--out` is running**: the build fails as it puts the new app
   in place, leaving the old one. Quit the app, then build again
-  ([`wrappa build`](../../cli.md#wrappa-build)).
+  ([`wrappa build`](../../cli/build.md)).
 
 If the build works and the app doesn't, see
 [An app won't open](app-wont-open.md).

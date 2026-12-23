@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - without a target, the top level is the default build's stage, its runs at the top level, with no STAGE run; every statement the run order reaches has a run, declarations and records included",
-    "docs/building/planning.md § \"Its schema\" - target is null for the default build; space's unknown steps are each its run, its stage's name (null for the default build's) and its instruction's keyword",
-    "docs/building/planning.md § \"The plan as JSON\" - statements holds each statement once; run-order each time the build reaches one"
+    "docs/formats/plan.md § \"The run order\" - without a target, the top level is the default build's stage, its runs at the top level, with no STAGE run; every statement the run order reaches has a run, declarations and records included",
+    "docs/formats/plan.md § \"Its schema\" - target is null for the default build; space's unknown steps are each its run, its stage's name (null for the default build's) and its instruction's keyword",
+    "docs/formats/plan.md § \"The plan as JSON\" - statements holds each statement once; run-order each time the build reaches one"
   ],
   "about": "The default build's run order is flat, every run at the top level with no in and no stage: the APP, the CONST with its result, the RUN with its value, the LAUNCH; the RUN is space's one unknown step by its run, its stage null; the plan has no stages of the old shape.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

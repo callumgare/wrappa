@@ -34,7 +34,7 @@ final class BuiltStages {
   /// The stages another is built `FROM` or copies from, which keep a layer at their end.
   let readByOthers: Set<Int>
   /// Each step's number, as planned: its place in the run order
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   private let numbers: [Int: [Int]]
   private let stepCount: Int
   private var leases: [String: LayerLease] = [:]

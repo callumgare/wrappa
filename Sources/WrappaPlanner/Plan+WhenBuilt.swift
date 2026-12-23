@@ -24,7 +24,7 @@ extension PlannedStatement {
 // rules the plan's answers are (docs/extensions/protocol/actions.md § "The actions").
 extension PlannedHandling {
   /// Its part in its step's layer key: what it runs and does, but not where it was
-  /// registered (docs/building/layers.md § "Build layers").
+  /// registered (docs/building/what-builds-keep.md § "Layers").
   package var keyJSON: JSONValue {
     var json = self.json.objectValue ?? [:]
     json["by"] = nil

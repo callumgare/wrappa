@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// A program a launch's step uses, as written: found by a build's rule (a `RUN`'s first
 /// word and its `--uses`), but not resolved, as it's looked for on the Mac that opens the
-/// app (docs/building/planning.md § "A launch's nodes" - a launch's `programs`;
+/// app (docs/formats/plan.md § "A launch's nodes" - a launch's `programs`;
 /// docs/app-runtime.md § "Before the first step").
 package struct WrittenProgram: Sendable, Hashable {
   /// Its name as written.

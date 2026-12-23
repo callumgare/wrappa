@@ -3,7 +3,7 @@ import WrappaRuntime
 import WrappaSyntax
 
 /// A store as planned: the names the build and the launch use it by, and its folder and
-/// lock as worked out (docs/building/planning.md § "Its schema" - `stores`).
+/// lock as worked out (docs/formats/plan.md § "Its schema" - `stores`).
 public struct PlannedStore: Sendable, Hashable {
   /// The names it's used under, with their namespaces (`platform::sign-in`), sorted.
   public var names: [String]
@@ -15,7 +15,7 @@ public struct PlannedStore: Sendable, Hashable {
   public var lock: StoreLockKey?
   /// Whether the launch reads it, so the launcher makes, checks and locks it; false for
   /// one only the build uses or only `APP --store` names
-  /// (docs/building/planning.md § "Its schema" - `stores[].launch`).
+  /// (docs/formats/plan.md § "Its schema" - `stores[].launch`).
   public var launch: Bool = false
 
   var json: JSONValue {

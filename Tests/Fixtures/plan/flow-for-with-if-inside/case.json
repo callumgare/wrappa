@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/for.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
-    "docs/building/planning.md § \"The run order\" - a FOR's body has runs for each round",
+    "docs/formats/plan.md § \"The run order\" - a FOR's body has runs for each round",
     "docs/wrapp/instructions/if.md § \"IF\" - it's decided when its values are known: when planning in a stage"
   ],
   "about": "An IF in a FOR's body is decided on each pass, so a pass whose item the IF excludes plans no step.",

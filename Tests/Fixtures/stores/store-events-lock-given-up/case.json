@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - lock-waiting: a lock another holds: run, lock, holder; lock-taken, lock-given-up: the wait ends; on giving up, reason (timed-out or cancelled)",
-    "docs/swift-api.md § \"Locks\" - a lock is the lock's kind, store or download, and its key; a store's lock has its sharing and the names of the stores in this build that use it",
-    "docs/swift-api.md § \"Locks\" - a holder is the holder the lock's file records, {pid, kind, app, name?, since}",
-    "docs/swift-api.md § \"An error\" - lock and holder: the lock it waited for and its holder, as lock-waiting has them; where it happened: run, statement and at"
+    "docs/formats/events.md § \"The builder's events\" - lock-waiting: a lock another holds: run, lock, holder; lock-taken, lock-given-up: the wait ends; on giving up, reason (timed-out or cancelled)",
+    "docs/formats/events.md § \"Locks\" - a lock is the lock's kind, store or download, and its key; a store's lock has its sharing and the names of the stores in this build that use it",
+    "docs/formats/events.md § \"Locks\" - a holder is the holder the lock's file records, {pid, kind, app, name?, since}",
+    "docs/formats/events.md § \"An error\" - lock and holder: the lock it waited for and its holder, as lock-waiting has them; where it happened: run, statement and at"
   ],
   "about": "A store's lock another app holds past the build's 2 s lock wait: lock-waiting on the RUN's run names the lock (kind store, its key, sharing and store) and its holder as the file records it (no name); the wait ends lock-given-up, timed-out; the RUN ends failed with lock-timed-out placed at it, with the lock and holder, and build-finished counts it failed.",
   "mac": {"arch": "arm64", "macos": "15.4"},

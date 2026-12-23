@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…}, a store:// path, or a handler's stores need, in the launch), and false for one only the build uses",
+    "docs/formats/plan.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…}, a store:// path, or a handler's stores need, in the launch), and false for one only the build uses",
     "docs/wrapp/stores.md § \"At launch\" - a store a launch reads is the launch's, whether by ${store.…}, a store:// path, or a handler's stores need",
     "docs/wrapp/paths.md § \"`store://`\" - its store is known when planned: wherever the path is written, the plan treats the store as used; a launch may name any store"
   ],

@@ -23,7 +23,7 @@ private func fixture(_ path: String) -> URL {
 /// calls the library and prints what comes back (docs/cli.md). Every run keeps what it
 /// keeps under a folder of its own (`WRAPPA_TEST_ROOT`), never the account's caches.
 @Suite struct EndToEndTests {
-  /// @see docs/cli.md § "wrappa plan"
+  /// @see docs/cli/plan.md § "wrappa plan"
   @Test func plansAsJSON() async throws {
     let folder = fixture("plan/default-build-one-stage")
     let ran = try await runWrappa(
@@ -81,7 +81,7 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.errorOutput.contains(": warning[backslash-ends-word]: "))
   }
 
-  /// @see docs/cli.md § "wrappa build"
+  /// @see docs/cli/build.md § "wrappa build"
   @Test func buildsAnAppThatLaunches() async throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -109,7 +109,7 @@ private func fixture(_ path: String) -> URL {
     #expect(marker == "--greeting=hi\n")
   }
 
-  /// @see docs/cli.md § "Reporters" - `json` prints one JSON object a line, on stderr.
+  /// @see docs/cli/build.md § "Reporters" - `json` prints one JSON object a line, on stderr.
   @Test func printsEventsAsJSONLines() async throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -132,7 +132,7 @@ private func fixture(_ path: String) -> URL {
     #expect(kinds.contains("installing-finished"))
   }
 
-  /// @see docs/swift-api.md § "The builder's events" - triggers are in
+  /// @see docs/formats/events.md § "The builder's events" - triggers are in
   /// the one stream `wrappa build --reporter json` prints, each with its signal and data.
   @Test func printsTriggersAmongTheEvents() async throws {
     let out = FileManager.default.temporaryDirectory
@@ -172,9 +172,9 @@ private func fixture(_ path: String) -> URL {
     return (ran, app)
   }
 
-  /// @see docs/cli.md § "Reporters" - `auto` is `plain` off a terminal, on stderr, and the
+  /// @see docs/cli/build.md § "Reporters" - `auto` is `plain` off a terminal, on stderr, and the
   /// build's stdout holds nothing.
-  /// @see docs/cli.md § "The table as a log"
+  /// @see docs/cli/build.md § "The table as a log"
   @Test func printsPlainProgressOffATerminal() async throws {
     let (ran, app) = try await buildWarning(nil)
     #expect(ran.status == 0, "\(ran.errorOutput)")
@@ -197,8 +197,8 @@ private func fixture(_ path: String) -> URL {
 
   /// A real build of a small `.wap` file twice through the CLI: the second restores every
   /// step from the first's layers, one row for them, muted (here uncoloured).
-  /// @see docs/cli.md § "Detail levels" - a stage's steps restored from a layer are one row
-  /// @see docs/cli.md § "The header and the footer"
+  /// @see docs/cli/build.md § "Detail levels" - a stage's steps restored from a layer are one row
+  /// @see docs/cli/build.md § "The header and the footer"
   @Test func aSecondBuildIsAllRestored() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -230,7 +230,7 @@ private func fixture(_ path: String) -> URL {
 
   /// A failure the builder places on a block, not a step: a `LAYER-HINT` whose step makes a
   /// link out of the app, found at the check after it.
-  /// @see docs/cli.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
+  /// @see docs/cli/build.md § "Failures in the table" - a failure no row holds is a row of its own after the statements
   @Test func aBlocksOwnFailureIsDrawnAfterItsStatements() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -258,7 +258,7 @@ private func fixture(_ path: String) -> URL {
     return words.count > 3 ? String(words[3]) : ""
   }
 
-  /// @see docs/cli.md § "Reporters" - `none` prints nothing, and the build's stdout holds
+  /// @see docs/cli/build.md § "Reporters" - `none` prints nothing, and the build's stdout holds
   /// nothing.
   @Test func nonePrintsNothing() async throws {
     let (ran, _) = try await buildWarning("none")
@@ -267,7 +267,7 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.errorOutput.isEmpty)
   }
 
-  /// @see docs/cli.md § "Reporters" - with `none`, a failure is printed alone.
+  /// @see docs/cli/build.md § "Reporters" - with `none`, a failure is printed alone.
   @Test func aFailureIsPrintedWithNoProgress() async throws {
     let ran = try await runWrappa(
       [
@@ -279,7 +279,7 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.errorOutput.contains("error[unknown-option]: "), "\(ran.errorOutput)")
   }
 
-  /// @see docs/cli.md § "wrappa clean layers"
+  /// @see docs/cli/clean.md § "wrappa clean layers"
   @Test func cleanLayersRemovesTheLayersABuildKept() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)

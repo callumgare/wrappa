@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - in a build, it puts the helper in the tree; the check is the step's work, run when the build reaches it",
-    "docs/building/planning.md § \"A step's run\" - a core module's use names its implementation by module, path and revision",
-    "docs/building/planning.md § \"Values\" - a path on the Mac a core module's file gives relative to itself is as written, as its use's handler names it"
+    "docs/formats/plan.md § \"A step's run\" - a core module's use names its implementation by module, path and revision",
+    "docs/formats/plan.md § \"Values\" - a path on the Mac a core module's file gives relative to itself is as written, as its use's handler names it"
   ],
   "about": "A build's ROSETTA::REQUIRE is one execute step of the rosetta module's core handler, needing the programs its check runs; the module's REGISTER's handler path is as written, in no folder of the Mac's.",
   "mac": {

@@ -97,10 +97,10 @@ extension Planning {
         await addCandidates(registrations, level: level, values: values, to: &step)
       }
     }
-    // docs/building/layers.md § "Build layers" - keyed on the unpackers that could, not
+    // docs/building/what-builds-keep.md § "Layers" - keyed on the unpackers that could, not
     // on which does, so it's the same key whether that's decided now or when built.
     step.unpackKey = .array(keyed)
-    // docs/building/planning.md § "A step's run" - decided when built: no unpacker yet.
+    // docs/formats/plan.md § "A step's run" - decided when built: no unpacker yet.
     if undecided {
       step.unpacker = nil
     } else {
@@ -277,7 +277,7 @@ extension Planning {
   }
 
   /// A folder as a layer key holds it: from the `.wap` file's folder (`.` for that one), or
-  /// in full when it's outside it (docs/building/layers.md § "Build layers").
+  /// in full when it's outside it (docs/building/what-builds-keep.md § "Layers").
   static func keyedFolder(_ folder: URL, root wapFile: URL) -> String {
     let inside = HostPath.normalized(folder).pathComponents
     let top = HostPath.normalized(wapFile.deletingLastPathComponent()).pathComponents
@@ -291,7 +291,7 @@ extension Planning {
   /// with), each by how it matches and what it does if chosen: a program by its hash and
   /// the context it's asked in, a block by its steps. Which one does follows from those
   /// and the archive, which the key holds already, so it's the same key whether that's
-  /// decided while planning or when built (docs/building/layers.md § "Build layers").
+  /// decided while planning or when built (docs/building/what-builds-keep.md § "Layers").
   private mutating func unpackKeyLevel(
     _ registrations: [Registration], name: String, values: [String: JSONValue]
   ) async -> JSONValue {
@@ -347,7 +347,7 @@ extension Planning {
       } else if let bound = codeStep(
         step, index: index, of: useName, definition: definition, asName: nil)
       {
-        // docs/building/planning.md § "The run order" - a handler's statements are part of
+        // docs/formats/plan.md § "The run order" - a handler's statements are part of
         // the step they take part in, with no runs.
         recorder.suspended += 1
         await planNode(bound)

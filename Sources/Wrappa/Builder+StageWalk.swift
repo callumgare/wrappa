@@ -35,10 +35,11 @@ struct StageWalk {
   var restoredAll: Bool { restoredThrough >= nodes.count - 1 && !nodes.isEmpty }
 }
 
-// One stage built, from the deepest layer it has kept (docs/building/layers.md).
+// One stage built, from the deepest layer it has kept
+// (docs/building/what-builds-keep.md § "Layers").
 extension Builder {
   /// A stage's `STAGE` run, by its name in the run order; nil for the default build's top
-  /// level (docs/building/planning.md § "The run order" - stage).
+  /// level (docs/formats/plan.md § "The run order" - stage).
   func stageRun(_ stage: PlannedStage) -> Int? {
     guard let name = stage.name else { return nil }
     return plan.runs.first { run in
@@ -97,7 +98,7 @@ extension Builder {
   /// built `FROM` built, or, when a layer was restored, reported as restored; then what the
   /// run order reaches before it, and its `STAGE`'s run. Its tree is made here when no
   /// layer was restored.
-  /// docs/swift-api.md § "Runs reached and ended" - only a layer that's restored makes its
+  /// docs/formats/events.md § "Runs reached and ended" - only a layer that's restored makes its
   /// runs restored and its lasting triggers replayed
   private func openStage(_ index: Int, run: StageRun, built: BuiltStages, whole: LayerLease?)
     async throws -> StageWalk
@@ -123,7 +124,7 @@ extension Builder {
         restore = nil
       }
     }
-    // docs/building/planning.md § "The run order" - a stage it's built FROM is run before
+    // docs/formats/plan.md § "The run order" - a stage it's built FROM is run before
     // it.
     if case .stage(let parent)? = stage.from,
       let parentIndex = plan.stages.firstIndex(where: { $0.name == parent })
@@ -157,7 +158,7 @@ extension Builder {
   }
 
   /// The run a restore of the nodes from `first` through `last` is reported on: that of
-  /// the last step it covers (docs/swift-api.md § "Runs reached and ended" - the restore
+  /// the last step it covers (docs/formats/events.md § "Runs reached and ended" - the restore
   /// itself is on the run of the step whose layer is restored).
   private func restoreRun(_ walk: StageWalk, through last: Int) -> Int? {
     walk.nodes[walk.offset...last].last(where: \.isStep)?.run
@@ -179,7 +180,7 @@ extension Builder {
     {
       return
     }
-    // docs/building/planning.md § "The run order" - a stage a step needs partway through
+    // docs/formats/plan.md § "The run order" - a stage a step needs partway through
     // runs in the step, after the step's run is reached.
     if !planned.stagesNeeded.isEmpty {
       await reach(planned.before, bus: run.bus, built: built)
@@ -235,7 +236,7 @@ extension Builder {
   /// A node a restored layer covers: reported restored, a deeper layer restored before the
   /// first it covers is reached. True when it was; false when that restore failed, and the
   /// steps it covered run instead, this one first, not reached yet, the tree as it was.
-  /// docs/swift-api.md § "Runs reached and ended" - a restore that fails ends failed, and
+  /// docs/formats/events.md § "Runs reached and ended" - a restore that fails ends failed, and
   /// the steps it covered then run instead
   private func walkRestored(
     _ walk: inout StageWalk, _ planned: PlannedStatement, step: BuildStep, run: StageRun,
@@ -267,9 +268,9 @@ extension Builder {
   /// deeper layer, if one's kept, restored from there, as the build reaches this node:
   /// `.restored` when one was, this node reported restored; `.failed` when its restore
   /// failed, this node not reached yet.
-  /// docs/building/layers.md § "A script's interpreter"
-  /// docs/building/layers.md § "What a source adds to a key"
-  /// docs/swift-api.md § "Every run is in the plan" - a step whose key is worked out when built.
+  /// docs/building/what-builds-keep.md § "A script's interpreter"
+  /// docs/building/what-builds-keep.md § "What a source adds to a key"
+  /// docs/formats/events.md § "Every run is in the plan" - a step whose key is worked out when built.
   private func restoreDeeper(
     _ walk: inout StageWalk, _ planned: PlannedStatement, step: BuildStep, run: StageRun,
     built: BuiltStages
@@ -294,7 +295,7 @@ extension Builder {
   private func afterNode(_ walk: inout StageWalk, built: BuiltStages) async throws {
     let offset = walk.offset
     let node = walk.nodes[offset]
-    // docs/cli.md § "Signing" - a link leading out of the app is checked wherever a
+    // docs/cli/build.md § "Signing" - a link leading out of the app is checked wherever a
     // layer could be kept, inside a LAYER-HINT too.
     if !walk.layout.aliveAfter[offset] {
       try checkLinks(in: walk.app, since: walk.sinceCheck)
@@ -327,7 +328,7 @@ extension Builder {
     try await checkSignals(run.bus)
     try Task.checkCancellation()
     cursor.reachRest(of: walk.run)
-    // docs/building/layers.md § "Build layers" - a layer at the end of a stage another
+    // docs/building/what-builds-keep.md § "Layers" - a layer at the end of a stage another
     // is built or copied from, or owed since something was alive.
     if !walk.restoredAll, request.cache == .all,
       built.readByOthers.contains(walk.index) || walk.layout.owedAtEnd,

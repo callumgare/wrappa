@@ -43,7 +43,7 @@ docs under `docs/` (though some of those are also published; see
 | **swift-argument-parser `generate-docc-reference` plugin** (1.6+) | Emits a DocC reference for the CLI. Currently produces one Markdown page for the whole tool, without per-command pages or `--help`'s option groups. That's being worked on (GSoC 2026, [argument-parser#752](https://github.com/apple/swift-argument-parser/issues/752)). Worth revisiting once per-command pages land. |
 | **swift-argument-parser `generate-manual` plugin** | Emits `mdoc` man pages from the same definitions. Good for shipping with releases (`man wrappa-build`); not for the web. |
 | **`--experimental-dump-help`** (built into every ArgumentParser tool) | Prints the whole command tree as JSON: commands, abstracts, discussions, arguments, options, defaults, aliases. A small renderer can turn that into any page layout. The JSON is marked experimental, so pin the ArgumentParser version and keep a snapshot test of the shape. |
-| Hand-written | Goes out of date. Ruled out for the reference, but kept for narrative: the examples and exit codes in [cli.md](cli.md). |
+| Hand-written | Goes out of date. Ruled out for the reference, but kept for narrative: the examples and exit codes in [cli.md](cli.md) and the pages in `docs/cli/`. |
 
 ### The website
 
@@ -102,7 +102,7 @@ handler now and then killed before it answers `hello`:
   its section (a kind's companions, `--of` and the rest, in
   [wrapp/types.md](wrapp/types.md)), and each option a section's
   synopsis gives is one the parser takes. A similar test compares
-  `--help` with [cli.md](cli.md), both ways (`CLIDocAgreementTests`, in the
+  `--help` with the pages in `docs/cli/`, both ways (`CLIDocAgreementTests`, in the
   `cli/` package).
 - **The dump-help JSON's shape** is kept as a snapshot
   (`cli/Tests/GenCLIDocsTests/dump-help-shape.json`), so an ArgumentParser
@@ -178,7 +178,8 @@ the website. To keep it in one place:
 
 - `docs/guide/` (every page in it, and its pictures), `docs/wrapp/*.md`,
   `docs/building/*.md`, `docs/extensions/*.md`,
-  `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
+  `docs/modules/*.md`, `docs/cli/*.md`, `docs/formats/*.md`,
+  `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/check-ids.md`, `docs/swift-api.md`, `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
@@ -218,15 +219,16 @@ the website. To keep it in one place:
   - **Reference**, for people writing `.wap` files who want an exact rule:
     the language (except its syntax's grammar), building, the app runtime,
     isolation, modules, the check ids and the glossary.
-  - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
-    per command, generated from the CLI's own help.
+  - **CLI Reference**, for people running `wrappa`: `docs/cli.md`, a page
+    per command (`docs/cli/`), the formats it prints (`docs/formats/`), and a
+    page per command generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
     `docs/extensions/`, opening with the tutorial
     `docs/extensions/first-handler.md`, then the Reference pages.
   - **Library API Reference**, for apps that embed wrappa's Swift library:
     `docs/swift-api.md` and the DocC reference.
   - **Architecture**, for people working on wrappa itself: the syntax
-    (`docs/wrapp/syntax.md`), the plan's schema (`docs/building/planning.md`),
+    (`docs/wrapp/syntax.md`), planning (`docs/building/planning.md`),
     the goals and principles and the architecture glossary, and under
     "Contributing" the implementation notes and this file. Only these pages, and any
     other that uses an architecture term, link to the architecture glossary;

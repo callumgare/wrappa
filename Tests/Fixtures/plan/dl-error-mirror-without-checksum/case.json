@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/cli.md § \"What it checks\"", "docs/cli.md § \"Check ids\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/cli/lint.md § \"What it checks\"", "docs/cli.md § \"Check ids\""],
   "about": "--mirror without --checksum fails the plan, as a plan fails for the reasons lint does.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["example.com", "mirror.example.org"], "inputs": {}}

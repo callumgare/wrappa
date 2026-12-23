@@ -4,7 +4,7 @@
     "docs/extensions/protocol/actions.md § \"Running a command\" - resolve is given a RUN's command, the whole of it, as written, never split into words; command: a rewritten command, run by the same RUN",
     "docs/extensions/extension-points.md § \"Its forms\" - an executable handler with --match is asked only about the commands it matches; a rewritten command may read the command its own way: Windows' \\",
     "docs/extensions/extension-points.md § \"Its forms\" - a Windows program is an executable handler's to run: a shell reads \\ in a command, so a runner for wine reads the command its own way and quotes what it hands on",
-    "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+    "docs/formats/plan.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
   "about": "The protocol's wine example: the module's runner program is asked about wine \"C:\\setup.exe\" /S, whole, in the plan phase, with no name, and rewrites it with the \\ kept and quoted for the shell; the plan names it wine:1. echo, which its --match doesn't match, is never asked.",
   "mac": {

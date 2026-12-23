@@ -99,7 +99,7 @@ extension Planning {
     }
   }
 
-  /// docs/cli.md § "What it checks" - lint warns of a `RUN --mount` while a process is
+  /// docs/cli/lint.md § "What it checks" - lint warns of a `RUN --mount` while a process is
   /// alive, as the process can reach a `bind` or `fetch` mount while it's in place
   /// (docs/wrapp/instructions/run.md § "RUN").
   mutating func warnRunMount(_ use: InstructionUse, at location: SourceLocation) {

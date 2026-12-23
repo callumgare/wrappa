@@ -12,7 +12,7 @@ func checksum(of text: String) -> Checksum {
   Checksum(sha256: SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined())!
 }
 
-/// @see docs/building/caching.md § "The download cache"
+/// @see docs/building/what-builds-keep.md § "The download cache"
 @Suite struct DownloadCacheTests {
   let root: URL
   let scratch: URL
@@ -184,7 +184,7 @@ func checksum(of text: String) -> Checksum {
   }
 }
 
-/// @see docs/building/caching.md § "The download cache" - downloading is polite.
+/// @see docs/building/what-builds-keep.md § "The download cache" - downloading is polite.
 @Suite struct DownloaderTests {
   let root: URL
 

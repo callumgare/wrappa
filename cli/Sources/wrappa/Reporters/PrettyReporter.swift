@@ -4,7 +4,7 @@ import Synchronization
 import Wrappa
 
 /// `--reporter pretty`: the table, its finished rows written once and its live rows redrawn
-/// in place, on a terminal (docs/cli.md § "Reporters"). What it draws is `PrettyScreen`'s;
+/// in place, on a terminal (docs/cli/build.md § "Reporters"). What it draws is `PrettyScreen`'s;
 /// this writes it, a frame each tick: at most 20 a second, so a burst of events is drawn
 /// once, and often enough for the spinner to turn.
 final class PrettyReporter: BuildReporter {
@@ -92,7 +92,7 @@ final class PrettyReporter: BuildReporter {
     }
   }
 
-  /// Draws the live rows at the terminal's new size (docs/cli.md § "The table's layout").
+  /// Draws the live rows at the terminal's new size (docs/cli/build.md § "The table's layout").
   func resized() {
     guard let size = output.size() else { return }
     state.withLock { state in
@@ -124,7 +124,7 @@ final class PrettyReporter: BuildReporter {
   }
 
   /// Clears the live rows and stops drawing, for a line the CLI writes as it ends at once
-  /// (docs/cli.md § "Stopping a build"). False when a frame is being drawn and they couldn't
+  /// (docs/cli/build.md § "Stopping a build"). False when a frame is being drawn and they couldn't
   /// be cleared, as the CLI won't wait for it.
   func abandon() -> Bool {
     let cleared: Void? = state.withLockIfAvailable { state in

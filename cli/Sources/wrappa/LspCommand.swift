@@ -3,7 +3,7 @@ import Foundation
 import Wrappa
 import WrappaLanguageServer
 
-/// docs/cli.md § "wrappa lsp"
+/// docs/cli/lsp.md § "wrappa lsp"
 struct Lsp: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "A language server for code editors, on standard input and output.")

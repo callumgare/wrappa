@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"Words and quoting\"",
-    "docs/building/planning.md § \"Content and spans\""
+    "docs/formats/plan.md § \"Content and spans\""
   ],
   "about": "A # starts a comment only at the start of a word, a comment may follow a node, and lines keep their numbers in the file.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

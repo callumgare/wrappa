@@ -3,7 +3,7 @@ import WrappaSyntax
 
 /// A signal in the plan, which whoever runs the build can follow by its name: its data's
 /// schema, and its triggers that follow the run order
-/// (docs/building/planning.md § "Its schema" - `signals`).
+/// (docs/formats/plan.md § "Its schema" - `signals`).
 public struct PlannedSignal: Sendable, Hashable {
   /// Its name as the target's `.wap` file names it, a module's with its namespace.
   public var name: String
@@ -30,7 +30,7 @@ public struct PlannedSignal: Sendable, Hashable {
 }
 
 /// A trigger that follows the run order: a `TRIGGER` between steps, or one an `ON` makes
-/// at a `SET` or on hearing one (docs/building/planning.md § "Its schema").
+/// at a `SET` or on hearing one (docs/formats/plan.md § "Its schema").
 public struct PlannedTrigger: Sendable, Hashable {
   /// The signal's name, as `PlannedSignal.name` gives it.
   public var signal: String
@@ -40,7 +40,7 @@ public struct PlannedTrigger: Sendable, Hashable {
   /// first: a `TRIGGER` isn't counted among the steps.
   public var afterStep: Int
   /// The run of the last step the build starts before it's reported, nil before the first
-  /// (docs/building/planning.md § "Its schema" - `after-step`).
+  /// (docs/formats/plan.md § "Its schema" - `after-step`).
   package var afterStepRun: Int?
   /// Where the `TRIGGER` that makes it is written.
   public var at: SourceLocation
@@ -49,10 +49,10 @@ public struct PlannedTrigger: Sendable, Hashable {
   /// The signal's declaration.
   package var key: String
   /// For one an `ON` triggers on hearing another, where the `ON` is written
-  /// (docs/swift-api.md § "Triggers" - by).
+  /// (docs/formats/events.md § "Triggers" - by).
   package var on: SourceLocation?
   /// The run it happens in: the `TRIGGER`'s, or, for one an `ON` makes, the run of what
-  /// the `ON` heard (docs/swift-api.md § "Triggers" - run).
+  /// the `ON` heard (docs/formats/events.md § "Triggers" - run).
   package var run: Int?
 
   var json: JSONValue {
@@ -114,7 +114,7 @@ package enum PlannedPoint: Sendable, Hashable {
   case trigger(PlannedTrigger)
   case arm(PlannedArming)
   /// A statement worked out while planning, reported where the run order reaches it
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   case statement(PlannedStatement)
 
   /// The statement it is, if it's one.
@@ -160,7 +160,7 @@ package struct StepSignal: Sendable, Hashable {
   package var processParam: String?
   /// The signal's `PARAM`s, worked out while planning, each with what it was given, which
   /// are reported just before the step arming it starts, when it runs
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   package var params: [PlannedStatement] = []
 }
 
@@ -193,7 +193,7 @@ package indirect enum ListenerNode: Sendable, Hashable {
   /// reported with the branch taken.
   case branches([ListenerBranch], decision: IfDecision)
   /// A statement, reported as it runs.
-  /// docs/swift-api.md § "The builder's events"
+  /// docs/formats/events.md § "The builder's events"
   case statement(PlannedStatement)
 }
 

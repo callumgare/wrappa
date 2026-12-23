@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - stores are those the build or the launch use, and those APP --store names, each once: names, its store key lower-cased, its retention, its sharing and its lock (null without one)",
+    "docs/formats/plan.md § \"Its schema\" - stores are those the build or the launch use, and those APP --store names, each once: names, its store key lower-cased, its retention, its sharing and its lock (null without one)",
     "docs/wrapp/instructions/store.md § \"STORE\" - it's case-insensitive, and lower-cased for everything on disk"
   ],
   "about": "A kept store a LAUNCH block reads is in the plan's stores, its key lower-cased, shared by app-bundle-id by default, with no lock; a store declared but used by nothing is left out.",

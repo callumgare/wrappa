@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/swift-api.md § \"Installing\" - .sameBundleID replaces only an app with the same id: anything else there is refused",
-    "docs/cli.md § \"wrappa build\" - --out: otherwise the build fails before it starts"
+    "docs/cli/build.md § \"wrappa build\" - --out: otherwise the build fails before it starts"
   ],
   "about": "A folder at the destination that isn't an app has no bundle id, so .sameBundleID refuses it before the first step and leaves it as it was.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

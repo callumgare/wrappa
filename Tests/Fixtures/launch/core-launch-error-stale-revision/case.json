@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"In a launch\" - a launcher whose revision of it isn't the plan's fails the step that would run it (step-failed), naming the module, the path and both revisions",
-    "docs/building/planning.md § \"A step's run\" - compiled into the launcher, which checks the revision"
+    "docs/formats/plan.md § \"A step's run\" - compiled into the launcher, which checks the revision"
   ],
   "about": "A launch naming a core module's handler at a revision the launcher's table doesn't have fails that step: the error window names the module and the revisions, and the step after it never runs.",
   "app-id": "com.example.core-launch-stale"

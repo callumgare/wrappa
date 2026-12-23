@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - in a LAUNCH block, a command reading a value only the launch knows is asked about with that value as written (${state.script}), and a rewrite keeps it so, filled in when the app reaches the step",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - every RUN's command is asked about: in a LAUNCH block",
-    "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+    "docs/formats/plan.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
   "about": "A declarative runner matches a LAUNCH block's command with the state it reads as written, and its rewrite keeps the read, to be filled in when the app reaches the step.",
   "mac": {

@@ -3,7 +3,7 @@ import Wrappa
 
 /// `wrappa lsp`: a language server for Wrapp, over the Language Server Protocol. It
 /// colours a `.wap` file (semantic tokens), shows its problems (diagnostics) and formats
-/// it (docs/language-support.md § "The language server", docs/cli.md § "wrappa lsp").
+/// it (docs/language-support.md § "The language server", docs/cli/lsp.md § "wrappa lsp").
 public actor LanguageServer {
   /// What runs a full check and formats; nil in syntax-only mode, so nothing a `.wap`
   /// file names can be run (docs/language-support.md § "In a folder not trusted").
@@ -41,7 +41,7 @@ public actor LanguageServer {
   }
 
   /// Serves the messages read from `input`, until `exit`; the code to exit with: 0 after
-  /// `shutdown`, 1 without one (docs/cli.md § "wrappa lsp").
+  /// `shutdown`, 1 without one (docs/cli/lsp.md § "wrappa lsp").
   public func serve<Input: AsyncSequence>(_ input: Input) async -> Int32
   where Input.Element == [UInt8] {
     var reader = MessageReader()

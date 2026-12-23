@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 /// `wrappa build`'s table, drawn from the builder's events alone: events in, rows out
-/// (docs/cli.md § "Progress"). A pure value: it does no I/O and reads no clock, so a live build
+/// (docs/cli/build.md § "Progress"). A pure value: it does no I/O and reads no clock, so a live build
 /// and a recorded `--reporter json` log draw the same table.
 ///
 /// A reporter applies each event as it comes (`apply`), then writes the rows that are final
@@ -18,12 +18,12 @@ import Wrappa
 /// ```
 ///
 /// `plain` reads only `takeFinishedRows`, which for it hold a step's output and triggers as
-/// they arrive (docs/cli.md § "The table as a log").
+/// they arrive (docs/cli/build.md § "The table as a log").
 struct BuildTable {
   /// Which reporter the rows are for: `pretty` redraws what's running, `plain` never redraws.
   enum Reporter: Sendable { case pretty, plain }
 
-  /// How much of the build the table shows (docs/cli.md § "Detail levels").
+  /// How much of the build the table shows (docs/cli/build.md § "Detail levels").
   enum Detail: Int, Sendable, Comparable {
     case compact, full, debug
     static func < (left: Detail, right: Detail) -> Bool { left.rawValue < right.rawValue }
@@ -64,7 +64,7 @@ struct BuildTable {
     /// or a step's, when a stage it needs is built in it.
     var headed = false
     var headedForChild = false
-    /// The table's row count at its first row, for its `END` (docs/cli.md § "Blocks in the table").
+    /// The table's row count at its first row, for its `END` (docs/cli/build.md § "Blocks in the table").
     var firstRow = 0
     /// A `FOR`'s round last headed.
     var round: Int?
@@ -89,7 +89,7 @@ struct BuildTable {
     var hiddenInCompact = false
   }
 
-  /// A process a `START` began, while it lives (docs/cli.md § "A started process's output").
+  /// A process a `START` began, while it lives (docs/cli/build.md § "A started process's output").
   struct ProcessState {
     var run: Int
     var name: String
@@ -177,7 +177,7 @@ struct BuildTable {
   }
 
   /// Applies one of the builder's events, as `wrappa-events/1` JSON
-  /// (docs/swift-api.md § "The builder's events"). A kind it doesn't know is ignored.
+  /// (docs/formats/events.md § "The builder's events"). A kind it doesn't know is ignored.
   mutating func apply(_ event: JSONValue) {
     guard let kind = event["kind"]?.stringValue, !isFinished else { return }
     let time =

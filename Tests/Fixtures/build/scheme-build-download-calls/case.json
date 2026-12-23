@@ -2,8 +2,8 @@
   "cites": [
     "docs/extensions/protocol/actions.md § \"Resolving\" - the response also gives the download's calls, as an execute step's are; they're planned, compared and run as an execute step's are, part of the step that reads the path, and in its key",
     "docs/extensions/protocol/needs.md § \"`call`: running an instruction\" - each call must be the next one declared, compared with the call as declared",
-    "docs/building/layers.md § \"Build layers\" - a fingerprint of each source it reads from outside the tree",
-    "docs/building/layers.md § \"What a source adds to a key\" - every allowed path, for a RUN, whether or not its command names it"
+    "docs/building/what-builds-keep.md § \"Layers\" - a fingerprint of each source it reads from outside the tree",
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - every allowed path, for a RUN, whether or not its command names it"
   ],
   "about": "The ftp scheme's resolve declares a RUN call for its download, which reads data/note.txt, an allowed path's, and makes it while downloading, in a tree of its own, so the ADD's step has only the patch. A second build, after data/note.txt changed, runs the step again, the call in its key, rather than restoring its layer.",
   "mac": {

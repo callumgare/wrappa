@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"wrappa hash\""
+    "docs/cli/hash.md § \"wrappa hash\""
   ],
   "about": "ADD --checksum of a source that's a symlink follows it, as wrappa hash does: the file it leads to is checked and added.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

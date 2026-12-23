@@ -7,14 +7,14 @@ import WrappaExtensionKit
 
 /// What `pretty` writes to the terminal: its live rows redrawn in place, beneath the rows
 /// already final.
-/// @see docs/cli.md § "The table's layout" - only the rows of what's running are redrawn
+/// @see docs/cli/build.md § "The table's layout" - only the rows of what's running are redrawn
 @Suite struct LiveRegionTests {
   static let begin = "\u{1B}[?2026h"
   static let end = "\u{1B}[?2026l"
   static let hide = "\u{1B}[?25l"
   static let show = "\u{1B}[?25h"
 
-  /// @see docs/cli.md § "Reporters" - the cursor is hidden while it draws, each redraw
+  /// @see docs/cli/build.md § "Reporters" - the cursor is hidden while it draws, each redraw
   /// inside synchronized output
   @Test func theFirstFrameHidesTheCursorAndWritesItsRows() {
     var region = LiveRegion()
@@ -43,7 +43,7 @@ import WrappaExtensionKit
     #expect(region.frame(finished: [], live: ["a"], width: 80, height: 24) == nil)
   }
 
-  /// @see docs/cli.md § "Reporters" - running rows taller than the terminal are cut to its
+  /// @see docs/cli/build.md § "Reporters" - running rows taller than the terminal are cut to its
   /// height, keeping the bottom ones
   @Test func liveRowsTallerThanTheTerminalAreClippedToItsHeight() {
     var region = LiveRegion()
@@ -55,7 +55,7 @@ import WrappaExtensionKit
     #expect(next == Self.begin + "\u{1B}[2F\u{1B}[J" + "4\n6\n" + Self.end)
   }
 
-  /// @see docs/cli.md § "Reporters" - when the terminal is resized, the running rows are
+  /// @see docs/cli/build.md § "Reporters" - when the terminal is resized, the running rows are
   /// redrawn at its new width
   @Test func aNarrowedTerminalsReflowedRowsAreGoneBackOver() {
     var region = LiveRegion()
@@ -106,7 +106,7 @@ import WrappaExtensionKit
 
 /// `pretty`'s writing: a frame a tick, the terminal's size, and the cursor shown again
 /// however it ends.
-/// @see docs/cli.md § "Reporters"
+/// @see docs/cli/build.md § "Reporters"
 @Suite struct PrettyReporterTests {
   /// What a reporter wrote, each write apart, and the size it's told the terminal is.
   final class Terminal: Sendable {
@@ -141,7 +141,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli.md § "Reporters" - it redraws at most 20 times a second, so a burst of
+  /// @see docs/cli/build.md § "Reporters" - it redraws at most 20 times a second, so a burst of
   /// output is drawn once
   @Test func aBurstOfEventsIsDrawnOnceAFrame() {
     let terminal = Terminal()
@@ -156,7 +156,7 @@ import WrappaExtensionKit
     #expect(terminal.written.contains("three"))
   }
 
-  /// @see docs/cli.md § "The status column"
+  /// @see docs/cli/build.md § "The status column"
   @Test func theSpinnerTurnsWithTheClock() {
     let terminal = Terminal()
     let stream = Self.running()
@@ -171,7 +171,7 @@ import WrappaExtensionKit
     #expect(terminal.writes.withLock { $0.count } == 2)
   }
 
-  /// @see docs/cli.md § "Reporters" - when the terminal is resized, the running rows are
+  /// @see docs/cli/build.md § "Reporters" - when the terminal is resized, the running rows are
   /// redrawn at its new width; the rows already written are left as they were
   @Test func aResizeRedrawsTheLiveRowsAtTheNewWidth() {
     let terminal = Terminal()
@@ -194,7 +194,7 @@ import WrappaExtensionKit
   /// The cursor, hidden while the rows are drawn, is shown again at the end: after a build
   /// that succeeded, one that failed, and one stopped partway (cancelled, its events cut
   /// short), whose running rows are left written.
-  /// @see docs/cli.md § "Reporters" - the cursor is hidden while it draws, and shown again
+  /// @see docs/cli/build.md § "Reporters" - the cursor is hidden while it draws, and shown again
   /// however wrappa ends
   @Test(arguments: ["succeeded", "failed", "cancelled"])
   func theCursorIsShownAgainHoweverItEnds(_ ending: String) async {
@@ -278,7 +278,7 @@ import WrappaExtensionKit
 }
 
 /// The table's drawn in ASCII when the locale's character set isn't UTF-8.
-/// @see docs/cli.md § "ASCII"
+/// @see docs/cli/build.md § "ASCII"
 @Suite struct LocaleTests {
   @Test func theLocalesCharacterSetIsRead() {
     #expect(ReporterSettings.localeIsUTF8(["LANG": "en_US.UTF-8"]))

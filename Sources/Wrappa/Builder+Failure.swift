@@ -11,7 +11,7 @@ extension Builder {
   /// the failure of: the one it names, while that's open, or else the innermost open,
   /// which failed on its own (a stage's signals, a link out of the app), the error placed
   /// there when it names none. None carries it when the run it names carried it already.
-  /// docs/swift-api.md § "An error" - a failed statement-ended carries error
+  /// docs/formats/events.md § "An error" - a failed statement-ended carries error
   func endOpen(failing failure: inout WrappaError) -> WrappaError {
     if let run = failure.run, cursor.endedWithError(run) {
       cursor.endAll("failed")

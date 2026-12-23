@@ -76,7 +76,7 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
   [namespace](../../glossary.md#namespace) elsewhere (`platform::sign-in`).
   Its key only says which folder it is, so renaming a store that has one keeps
   its data. The CLI names a store by its key
-  ([cli.md § "wrappa store"](../../cli.md#wrappa-store)).
+  ([cli/store.md § "wrappa store"](../../cli/store.md)).
 - **`--exclusive` says one user at a time.** On its own, the store uses
   the lock with its own key, shared as the store is; `--exclusive=<lock>`
   names a [`LOCK`](lock.md), which every store naming it shares. A store

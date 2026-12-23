@@ -105,5 +105,5 @@ instead ([Download files safely](../how-to/download-safely.md)).
   network, stores and the launch.
 - [RUN](../../wrapp/instructions/run.md): `--network`, `--mount` and the
   command's environment.
-- [wrappa build](../../cli.md#wrappa-build): `--allow-path` and
+- [wrappa build](../../cli/build.md): `--allow-path` and
   `--allow-net-req`.

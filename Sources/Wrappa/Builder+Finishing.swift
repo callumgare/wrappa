@@ -68,7 +68,7 @@ extension Builder {
   }
 
   /// `installing-started`: where the app goes, whether it's copied to another volume to
-  /// get there, and whether an app is there (docs/swift-api.md § "The builder's events").
+  /// get there, and whether an app is there (docs/formats/events.md § "The builder's events").
   func startInstalling(_ destination: URL, from work: URL) -> Timed {
     let path = destination.path(percentEncoded: false)
     var there = stat()
@@ -87,7 +87,7 @@ extension Builder {
 }
 
 /// Something the build started that has its finish whatever happens: signing, installing
-/// (docs/swift-api.md § "Every start has its finish").
+/// (docs/formats/events.md § "Every start has its finish").
 struct Timed {
   let events: EventSink
   let finished: BuildEvent.Kind

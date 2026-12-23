@@ -73,12 +73,12 @@ saves kept between launches.
 - Layers aren't kept after every step. wrappa keeps one where
   it's worth it, such as after a `RUN`, so you don't need to chain commands
   with `&&` to keep files out of a layer
-  ([Layers](../../building/layers.md)).
+  ([Layers](../../building/what-builds-keep.md#layers)).
 - The build's output reads like the `.wap` file. Docker's `--progress` is
   `--reporter` here, and `pretty` and `plain` draw a table: a row for each
   step, with its time, or `cached` for a step a layer saved, in place of
   Docker's numbered lines. `-v` shows every statement, with the values its `${…}`s
-  had ([Progress](../../cli.md#progress)).
+  had ([Progress](../../cli/build.md#progress)).
 - The result is signed. `wrappa build` signs the app, ad hoc or with
   your Developer ID, so macOS will open it.
 - The app runs on the Mac itself, not in a container. Its launch runs as

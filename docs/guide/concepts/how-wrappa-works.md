@@ -69,7 +69,7 @@ it, runs again.
 
 So it pays to put what changes least at the top of a `.wap` file: a big
 download first, the small script you keep editing last
-([Layers](../../building/layers.md)).
+([Layers](../../building/what-builds-keep.md#layers)).
 
 > **Familiar with Docker?** Docker caches its builds the same way.
 

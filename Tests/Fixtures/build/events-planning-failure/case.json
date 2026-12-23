@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/swift-api.md § \"An error\" - a planning failure has no plan: build-finished follows build-started at once, its error the problems",
-    "docs/swift-api.md § \"An error\" - problems: planning's, each {check, severity, at?, message}",
-    "docs/swift-api.md § \"The builder's events\" - build-finished: last; at once when planning fails"
+    "docs/formats/events.md § \"An error\" - a planning failure has no plan: build-finished follows build-started at once, its error the problems",
+    "docs/formats/events.md § \"An error\" - problems: planning's, each {check, severity, at?, message}",
+    "docs/formats/events.md § \"The builder's events\" - build-finished: last; at once when planning fails"
   ],
   "about": "A .wap file that can't be planned (an instruction wrappa doesn't have) gives two events only: build-started, then build-finished, failed, no step counted, its error the problems, each with its check, severity and place; no build-planned, and no run reached.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

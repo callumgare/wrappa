@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\"",
+    "docs/cli/fmt.md § \"The style\"",
     "docs/wrapp/blocks-and-scope.md § \"The top level\""
   ],
   "about": "Every stage is moved above the first top-level step, in the order written, so the steps come last; everything else at the top level keeps its order."

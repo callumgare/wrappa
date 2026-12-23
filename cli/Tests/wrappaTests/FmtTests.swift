@@ -27,7 +27,7 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
 /// `wrappa fmt` through the command: files formatted in place, a folder searched, and
 /// `--check`'s exit codes.
 @Suite struct FmtTests {
-  /// @see docs/cli.md § "wrappa fmt"
+  /// @see docs/cli/fmt.md § "wrappa fmt"
   @Test func formatsAFileInPlace() async throws {
     let folder = Folder()
     defer { folder.remove() }
@@ -37,7 +37,7 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
     #expect(try folder.read("app.wap") == formatted)
   }
 
-  /// @see docs/cli.md § "wrappa fmt" - a folder searched, with the folders inside it, for
+  /// @see docs/cli/fmt.md § "wrappa fmt" - a folder searched, with the folders inside it, for
   /// files ending in `.wap`.
   @Test func searchesAFolderForWapFiles() async throws {
     let folder = Folder()
@@ -79,7 +79,7 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
     #expect(ran.output.isEmpty)
   }
 
-  /// @see docs/cli.md § "wrappa fmt" - a file that doesn't parse isn't formatted.
+  /// @see docs/cli/fmt.md § "wrappa fmt" - a file that doesn't parse isn't formatted.
   @Test func aFileThatDoesntParseFailsAndTheRestAreFormatted() async throws {
     let folder = Folder()
     defer { folder.remove() }
@@ -113,7 +113,7 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
     }
   }
 
-  /// @see docs/cli.md § "wrappa fmt" - a path that names nothing is reported, and the rest
+  /// @see docs/cli/fmt.md § "wrappa fmt" - a path that names nothing is reported, and the rest
   /// are formatted.
   @Test func aMissingPathFailsAndTheRestAreFormatted() async throws {
     let folder = Folder()

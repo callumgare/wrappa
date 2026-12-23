@@ -4,8 +4,8 @@ import WrappaExtensionKit
 extension PlannedStatement {
   /// Its text as planned, as its layer key holds it: its keyword, options and arguments,
   /// every value worked out, but not where it was written; a download's mirrors left out,
-  /// as its checksum is in the key (docs/building/layers.md § "Build layers",
-  /// docs/building/planning.md § "The plan as JSON").
+  /// as its checksum is in the key (docs/building/what-builds-keep.md § "Layers",
+  /// docs/formats/plan.md § "The plan as JSON").
   package var keyNode: JSONValue {
     // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
     // covers what it was planned with: its input, needs and calls.
@@ -29,7 +29,7 @@ extension PlannedStatement {
   }
 
   /// `at`, with `via`, the custom instructions it was expanded from
-  /// (docs/building/planning.md § "A launch's nodes").
+  /// (docs/formats/plan.md § "A launch's nodes").
   var atJSON: JSONValue {
     var json = at.json.objectValue ?? [:]
     json["via"] = .array(via.map(JSONValue.string))
@@ -38,7 +38,7 @@ extension PlannedStatement {
 
   /// A node in the generic shape every line has; a block's nodes as `body`, or its
   /// `branches` in its place; a loop's `condition`, or `name` and `list`; what follows `=`
-  /// as `value` (docs/building/planning.md § "A launch's nodes").
+  /// as `value` (docs/formats/plan.md § "A launch's nodes").
   var json: JSONValue {
     if let execute { return executeJSON(execute) }
     var json: [String: JSONValue] = [
@@ -68,7 +68,7 @@ extension PlannedStatement {
     if let handler { json["handler"] = handler.json }
     if let codeSteps { json["statements"] = .array(codeSteps.map(\.json)) }
     if let written { json["written"] = .string(written) }
-    // docs/building/planning.md § "A launch's nodes" - result is on a node in a build that
+    // docs/formats/plan.md § "A launch's nodes" - result is on a node in a build that
     // was given a value: a command runner's PARAM in a step's handled-by.
     if when == .planned, keyword == "PARAM" { json["result"] = result ?? .null }
     if keyed {
@@ -84,7 +84,7 @@ extension PlannedStatement {
     return .object(json)
   }
 
-  /// An execute step's JSON (docs/building/planning.md § "A launch's nodes"): its input, label,
+  /// An execute step's JSON (docs/formats/plan.md § "A launch's nodes"): its input, label,
   /// needs, calls, whether it's the process, `ready`, `stop`, its unknowns, its key (null
   /// when it's worked out when built, and always in a launch) and where it is.
   private func executeJSON(_ execute: PlannedExecute) -> JSONValue {
@@ -136,7 +136,7 @@ extension PlannedStatement {
       if [.commandRunner, .editor, .mountType].contains(handling.point) {
         for step in handling.allSteps {
           // A runner's PARAM as written, with what the RUN gave it under it, as an INPUT's
-          // value is (docs/cli.md § "wrappa plan").
+          // value is (docs/cli/plan.md § "wrappa plan").
           if step.when == .planned, step.keyword == "PARAM" {
             lines.append(inner + "  › " + (step.written ?? step.keyword))
             lines.append(inner + "    # is " + (step.result ?? .null).jsonText)
@@ -226,7 +226,7 @@ extension PlannedStatement {
     programText(program.json)
   }
 
-  /// A program as its JSON in a plan gives it (docs/building/planning.md § "A step's run" -
+  /// A program as its JSON in a plan gives it (docs/formats/plan.md § "A step's run" -
   /// programs), as `wrappa plan` shows it.
   static func programText(_ program: JSONValue) -> String {
     let name = program["name"]?.stringValue ?? ""
@@ -289,7 +289,7 @@ extension PlannedStatement {
   }
 
   /// An expression known when reached, as it would be written
-  /// (docs/building/planning.md § "A launch's nodes" - the expression table).
+  /// (docs/formats/plan.md § "A launch's nodes" - the expression table).
   static func expressionText(_ expression: JSONValue) -> String {
     if let name = expression["read"]?.stringValue { return name }
     if let value = expression["value"] { return value.jsonText }
@@ -334,7 +334,7 @@ extension PlannedStatement {
 extension PlannedLaunch {
   /// In a launch, every value is tagged: `{"value": …}` for one known when planned,
   /// `{"expression": …}` for one known when reached; a block's states as the build's end
-  /// leaves them (docs/building/planning.md § "Its schema").
+  /// leaves them (docs/formats/plan.md § "Its schema").
   var json: JSONValue {
     switch form {
     case .program(let path, let arguments):

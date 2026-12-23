@@ -4,13 +4,13 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Every statement the build reads, numbered once, as the plan lists them
-// (docs/building/planning.md § "Statements").
+// (docs/formats/plan.md § "Statements").
 extension Planning {
   // MARK: Statements
 
   /// Numbers every statement of every file the build reads, once: the built file's, a
   /// module's right after the first `USE` of it, a block's body before the block
-  /// (docs/building/planning.md § "Statements").
+  /// (docs/formats/plan.md § "Statements").
   mutating func numberStatements() {
     guard !recorder.numbered else { return }
     recorder.numbered = true
@@ -67,7 +67,7 @@ extension Planning {
         if node.keywordWords == ["REGISTER", "INSTRUCTION"] {
           registered.append((id, file, node))
         }
-        // docs/building/planning.md § "Statements" - a module's statements right after its
+        // docs/formats/plan.md § "Statements" - a module's statements right after its
         // first USE's.
         if keyword == "USE", let module = loaded.imports[node.location], !done.contains(module) {
           number(module)
@@ -117,14 +117,14 @@ extension Planning {
 
   /// What a `REGISTER INSTRUCTION` registers: its keyword as the file that uses it names it,
   /// the context it's used in, its signature, and a code instruction's handler
-  /// (docs/building/planning.md § "Statements").
+  /// (docs/formats/plan.md § "Statements").
   func registers(_ node: Node, file: Int) -> JSONValue? {
     let loaded = program.files[file]
     guard let word = node.firstPlainWord, let name = word.literal?.uppercased(),
       let instruction = loaded.instructions[name]
     else { return nil }
     let prefix = loaded.isModule ? loaded.prefix.uppercased() : ""
-    // docs/building/planning.md § "Statements" - registers: "any" where either context
+    // docs/formats/plan.md § "Statements" - registers: "any" where either context
     // takes it.
     let context: String =
       switch instruction.mode {
@@ -184,7 +184,7 @@ extension Planning {
   }
 
   /// A statement a handler answered with, listed once for each use it came from and each
-  /// text it has (docs/building/planning.md § "Statements" - origin).
+  /// text it has (docs/formats/plan.md § "Statements" - origin).
   mutating func originStatement(_ node: BoundStatement, written: String) -> Int? {
     guard let code = recorder.codeUses.last else { return nil }
     let (use, handler) = (code.use, code.handler)
@@ -216,7 +216,7 @@ extension Planning {
     recorder.statements.append(statement)
     recorder.fileOf[id] = file
     noteAnswered(id, key)
-    // docs/building/planning.md § "Values" - a path span's value is the path in full, an
+    // docs/formats/plan.md § "Values" - a path span's value is the path in full, an
     // answered statement's as a file's: its paths read from the node it was planned as.
     recorder.pathSources[id] = pathSources(
       node.syntax, node, Formatter.pathWords(in: [node])[node.syntax.location])
@@ -224,7 +224,7 @@ extension Planning {
   }
 
   /// An execute step's statement: the use's instruction, its display the handler's name
-  /// for it and its label (docs/building/planning.md § "Statements" - an execute step).
+  /// for it and its label (docs/formats/plan.md § "Statements" - an execute step).
   mutating func executeStatement(name: String, label: String?) -> Int? {
     guard let code = recorder.codeUses.last else { return nil }
     let (use, handler) = (code.use, code.handler)
@@ -245,7 +245,7 @@ extension Planning {
 
   /// An answered statement listed for an earlier run of the use, with the same text, that
   /// this run hasn't listed yet: two alike in one answer are two statements
-  /// (docs/building/planning.md § "Statements" - origin).
+  /// (docs/formats/plan.md § "Statements" - origin).
   private mutating func reuseAnswered(_ key: AnswerKey) -> Int? {
     guard let last = recorder.codeUses.indices.last,
       let found = recorder.answered[key]?.first(where: {

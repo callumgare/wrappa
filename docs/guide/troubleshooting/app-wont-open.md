@@ -67,7 +67,7 @@ wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh \
 ```
 
 wrappa doesn't notarise the app. That's left to you, before you share it
-([Signing](../../cli.md#signing)).
+([Signing](../../cli/build.md#signing)).
 
 ## Only the Dock icon appears, and nothing happens
 
@@ -148,7 +148,7 @@ wrappa store remove com.example.beneath-a-steel-sky.saves --app com.example.bene
 ```
 
 `wrappa store list` shows the stores on this Mac
-([`wrappa store`](../../cli.md#wrappa-store)).
+([`wrappa store`](../../cli/store.md)).
 
 ## Still stuck
 

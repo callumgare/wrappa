@@ -1,4 +1,18 @@
-# Build layers
+# What builds keep
+
+What a build keeps on the Mac between builds, so the next one does less. There
+are three caches, in caches folders macOS may clear when it needs space:
+
+| Cache | Keeps | Where |
+| --- | --- | --- |
+| [The download cache](#the-download-cache) | Every file a build downloaded, by its hash, for every account | `/Library/Caches/wrappa/downloads/` |
+| [The layer cache](what-builds-keep.md#layers) | [Trees](../glossary.md#tree) as they were after a [step](../glossary.md#step) | `~/Library/Caches/wrappa/layers/` |
+| [Cache stores](../wrapp/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/<app id>/stores/`, or `~/Library/Caches/wrappa/stores/` for one shared by key |
+
+A cache only saves work. A build that finds one empty, or cleared, does the
+work again and gets the same result.
+
+## Layers
 
 What a build makes that the next build would make the same is kept as a
 *[layer](../glossary.md#layer)*, in `~/Library/Caches/wrappa/layers/<key>/`: a [tree](../glossary.md#tree) as it was after a
@@ -23,7 +37,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 - **A change to a step runs that step again, and every step after it, but
   never one before it.** Put what changes least first.
 - `wrappa build --cache off` builds without restoring or keeping layers.
-  `wrappa clean layers` empties the cache ([cli.md](../cli.md#wrappa-clean-layers)).
+  `wrappa clean layers` empties the cache ([cli/clean.md](../cli/clean.md)).
 - An `ADD` of a URL with no `--checksum` is downloaded on every build, to see
   whether it changed. With a checksum, its key is known without a download.
 - Layers unused for 30 days, then the least recently used beyond 40 GB, are
@@ -146,7 +160,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals)).
   A stage nothing still to run reads isn't built at all, but its steps
   are reported as restored all the same
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  ([formats/events.md § "The builder's events"](../formats/events.md)).
 - **The build's end steps keep one layer**
   ([`ON BUILD END`](../wrapp/instructions/on.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end
@@ -176,13 +190,13 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   still in place at its end. The layer is then kept at the first point
   after where nothing is, and wrappa logs the reason, as a `warning` event
   at the `LAYER-HINT`
-  ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+  ([formats/events.md § "The builder's events"](../formats/events.md)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
-  no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
+  no layer and keeps none (`wrappa build --cache`, [cli/build.md](../cli/build.md)),
   and writes nothing beside them either (the hash cache, the
   [interpreter record](#a-scripts-interpreter), the
-  [record of the step after each key](#the-record-of-the-step-after-each-key),
-  the [record of run keys](#the-record-of-run-keys)), nor prunes. A plan
+  [record of the step after each key](../internals/building.md#the-record-of-the-step-after-each-key),
+  the [record of run keys](../internals/building.md#the-record-of-run-keys)), nor prunes. A plan
   reads the hash cache and the interpreter record, to work out its keys,
   but writes neither: only a build keeping layers does.
 - **Every step that runs keeps its key's inputs**, so a miss is explained
@@ -202,10 +216,10 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   none and prune when it chooses
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and
   `wrappa clean layers --prune` prunes now
-  ([cli.md § "wrappa clean layers"](../cli.md#wrappa-clean-layers)).
+  ([cli/clean.md § "wrappa clean layers"](../cli/clean.md)).
   The two records a build keeps beside the layers, of
-  [the step after each key](#the-record-of-the-step-after-each-key) and of
-  [run keys](#the-record-of-run-keys), are pruned with them: an entry no
+  [the step after each key](../internals/building.md#the-record-of-the-step-after-each-key) and of
+  [run keys](../internals/building.md#the-record-of-run-keys), are pruned with them: an entry no
   build has reached for as long as an unused layer is kept (30 days) is
   removed. `wrappa clean layers` removes both records whole.
 
@@ -295,7 +309,7 @@ What wrappa builds, its caches and every input's path are left out of it.
     [swift-api.md § "Staging"](../swift-api.md#staging)), and the
     destination;
   - wrappa's caches (the layer cache, the hash cache, staging) and the
-    download cache ([caching.md](caching.md));
+    download cache ([what-builds-keep.md](what-builds-keep.md));
   - every input's path, which is in the key by its fingerprint instead, so
     `--allow-path ~/Games --input disc=~/Games/Disc` doesn't hash the disc.
 - **A plan's keys are the build's**: nothing left out depends on where the
@@ -335,9 +349,9 @@ A build says why a step ran rather than being restored. It says so on the
 first step of a chain that ran: a step after it
 ran because that one did, and has no reason of its own. `wrappa build -v`
 shows the reason as a label under the step
-([cli.md § "Progress"](../cli.md#progress)), and the builder's events give
+([cli/build.md § "Progress"](../cli/build.md#progress)), and the builder's events give
 it as `statement-reached`'s `cache-miss-reason`
-([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+([formats/events.md § "The builder's events"](../formats/events.md)).
 
 ```text
      0.1s │      ADD icon.icns Resources/icon.icns
@@ -347,7 +361,7 @@ it as `statement-reached`'s `cache-miss-reason`
 | Reason | When | Label |
 | --- | --- | --- |
 | `changed` | An earlier build ran another key after the same key before it: the step, or something it reads, changed | A row for each input that differs: `(Changed: icon.icns)`, `(Changed: const.scummvm-version, "2026.4.0" → "2026.5.0")`, `(Changed: its text, "RUN make" → "RUN make install")` |
-| `new` | No earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a [different step](#a-different-step) | `(New: no earlier build had a step here)` |
+| `new` | No earlier build ran a step after the same key before it, though one reached that key; or the step it ran there is a [different step](../internals/building.md#a-different-step) | `(New: no earlier build had a step here)` |
 | `pruned` | The step's key is the one an earlier build ran, and a layer is kept after it, but the cache no longer holds that layer | `(Unchanged, but its layer was pruned)` |
 | `from`, with `stage` or `folder` | A [stage](../glossary.md#stage)'s first step that ran because a step of the stage it's built `FROM` ran with a key no earlier build had, or because the folder it's built `FROM` (`FROM <path>`) holds something else | `(Built FROM scummvm, which changed)`, `(Built FROM ~/base, which changed)` |
 | `always` | The step can never be restored: it writes a [session store](../wrapp/stores.md#where-each-lives) (`session-store`), or what it downloads is only known when it's built (`known-when-built`) | `(Runs on every build: it writes a session store)`, `(Runs on every build: what it downloads is only known when built)` |
@@ -367,62 +381,13 @@ it as `statement-reached`'s `cache-miss-reason`
 <details>
 <summary>Full rules: the record of the step after each key, and a different step</summary>
 
-### The record of the step after each key
-
-- **Each step that runs is recorded** under the key before it (its
-  parent's key, above), together with the built
-  `.wap` file's real path, the target and the stage's name in the run
-  order. The record holds the step's own key, its key's inputs, and its
-  statement's planned text: its `display` with its run's values in place
-  ([planning.md](planning.md)), and the values themselves, so a `${…}` that
-  differs is named by its expression. Each holds the latest record only, so builds
-  that alternate (`--input edition=cd`, then `floppy`) each find the
-  other's, and say `changed`, which is true.
-- **A step that ran looks up the record of the key before it**:
-  - one with the step's own key: it ran though unchanged. It's `pruned`
-    when a layer is kept after it and the cache holds none at its key, and
-    has no reason when no layer is kept after it;
-  - one with another key: `changed`, with each input that differs (the
-    step's text, a source, a store, a program, its `PATH`, what's alive
-    beside it, its unpacker, wrappa's revision). A source is named by its
-    path, an input by its name, a store by its name, and a value by its
-    expression; text and values are shown before and after, a hash never;
-  - none, where the key before it is one an earlier build reached (the step
-    before it was restored, or ran with its record's key, or the stage is
-    built from nothing): `new`;
-  - none, where the key before it is new: no reason. The step that changed
-    it has one, or, for a stage's first step, `from` names the stage it's
-    built `FROM` (`stage`), or the folder it's built `FROM` (`folder`), whose
-    fingerprint is the key before it.
-- **Restoring a step marks its record as reached**, without writing it
-  again, so the record of a step that's always restored isn't pruned.
-- **The record is kept beside the layer cache**, and pruned with it
-  (above). A build with `--cache off` neither reads nor writes it.
-
-### A different step
-
-A step inserted before another, or one deleted, leaves a step finding the
-record of a different step after the same key before it. That record isn't
-compared with the step: the step is `new`, never `changed` with its text,
-when the record's step is a different one:
-
-- its instruction isn't the step's; or
-- its planned text (its `display` with its run's values in place) is that
-  of a step after it in its stage: a step was inserted before it.
-
-A deleted step leaves the step after it finding the deleted one's record:
-the same test says `new` when the two have different instructions, and
-`changed`, with their texts, when they share one.
-
-</details>
-
 ## Statements unchanged since an earlier build
 
 A build says, of each statement it reaches, whether an earlier build reached
 it the same way. `wrappa build` mutes a statement that's unchanged
-([cli.md § "Progress"](../cli.md#progress)), and the builder's events give it
+([cli/build.md § "Progress"](../cli/build.md#progress)), and the builder's events give it
 as `statement-reached`'s `unchanged`
-([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
+([formats/events.md § "The builder's events"](../formats/events.md)).
 
 - **A step is unchanged when it's restored** from a layer.
 - **Any other statement is unchanged when an earlier build reached it in the
@@ -431,7 +396,7 @@ as `statement-reached`'s `unchanged`
   and the stages it's built `FROM`.
 - **A statement worked out while planning that changes** changes every
   statement the run order reaches after it until the next step, as their
-  [run keys](#a-run-key) hold it. It reaches a step only
+  [run keys](../internals/building.md#a-run-key) hold it. It reaches a step only
   through what it changes in the step's key, such as a value the step
   reads; a step whose key changes runs, and every statement after it in its
   chain is then changed.
@@ -442,35 +407,98 @@ unchanged.
 <details>
 <summary>Full rules: run keys and their record</summary>
 
-### A run key
+## The download cache
 
-Each run of a statement worked out while planning has a run key: a hash of
+The download cache holds the downloads that are pinned by their SHA-256: an
+[`ADD --checksum`](../wrapp/instructions/add.md) of a URL, a `RUN`'s
+`fetch` [mount](../glossary.md#mount) (`sha256=`), or an [executable handler](../glossary.md#executable-handler)'s download, declared or
+asked for with a `checksum`
+([extensions/protocol/needs.md § "`download`: getting a file"](../extensions/protocol/needs.md#download-getting-a-file)). As the hash says what the file holds, the hash is
+all that's needed to find it again. An `ADD` of a URL without `--checksum` isn't
+cached: nothing names it before it's downloaded, so it's downloaded on every
+build, as the build works out its step's [layer](../glossary.md#layer) key
+([What a source adds to a key](#what-a-source-adds-to-a-key)),
+and the step adds that file. It holds files only: a folder a registered
+[path scheme](../glossary.md#path-scheme)'s handler downloads, pinned by its
+folder checksum, is checked and used but never kept, so it's downloaded each
+time a step reads it ([extensions/extension-points.md § "Downloading"](../extensions/extension-points.md#downloading)).
 
-- the built `.wap` file's real path and the target, so a build of another
-  file or target never finds one of this one's;
-- the key of the last step before it in its chain, or its stage's base (the
-  parent's key a first step has) when no step comes before it; and
-- the planned form, in order, of every statement worked out while planning
-  in its chain, or a target's top level, that the run order reaches since
-  that step (or, with none before it, since the build's start), its own
-  last.
+- **Downloads are kept by their hash**, in
+  `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once
+  per Mac, whatever its URL, whichever [`.wap` file](../glossary.md#wap-file) or [app](../glossary.md#app) asks for it, and
+  whichever account builds it.
+- **Whichever URL filled it, any later build finds it**: a download's main
+  URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
+  `fetch` mount's `mirror=`), tried in order when the one before fails
+  ([ADD](../wrapp/instructions/add.md)).
+  A file a mirror gave is checked against the hash as any download is.
+- **The folder is shared by every account.** wrappa makes it, if it isn't
+  there, writable by everyone with the sticky bit set (as `/tmp` is), so any
+  account can add a file but only the one that added it can remove it. Each
+  file is readable by every account. Where the shared folder can't be made or
+  written, is a link, or can be written by others without the sticky bit, or
+  a file in it didn't match its hash, the account's own
+  `~/Library/Caches/wrappa/downloads/` is used instead.
+- **A build looks in the cache before downloading.** A file already there is
+  used without touching the network. A [caller](../glossary.md#caller) of
+  the [Swift API](../swift-api.md) can give providers that are asked first, by the checksum,
+  such as a game's shipped downloads; what one gives is checked against the
+  checksum as a download is
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)).
+- **The hash alone decides.** A downloaded file whose hash isn't the one
+  pinned is never kept, and fails the step, so an error page served with a
+  200, or a file replaced upstream, is never used or cached. The response's
+  status code isn't trusted. With mirrors, the step fails only once every
+  URL has, its error listing each and why.
+- **The hash is checked as a file is added, and again when another account
+  uses it.** A file an account added itself is taken to be what its name
+  says, so someone who changes one on purpose (to test something) gets what
+  they asked for. The exception is a file with another name (a hard link,
+  which another account could make) or in a folder another account owns
+  (which could rename it): it's checked as another account's is. One
+  another account added is cloned first, and the clone hashed and used, so
+  a change its owner makes after the check can't reach the build. One that
+  doesn't match is set aside and downloaded again into the account's own
+  cache (below), so one account's change, or a copy cut short, never
+  reaches another's build. Each account remembers which files it has
+  checked, so a file is hashed once for each account that uses it.
+- **Builds share the cache safely**, at once and across accounts:
+  - a file is downloaded beside the cache under a name of its own, checked,
+    then moved into place in one step, so a build never finds one half
+    downloaded;
+  - a file already in place is never replaced: a build that finds one has
+    appeared while it downloaded keeps that one and throws its own away;
+  - a download in progress holds a lock on its hash, so a second build that
+    needs the same file waits for it rather than downloading it again, for
+    an hour at most;
+  - the build holding that lock writes its holder into the lock's file, in
+    the form a store's lock's holder takes: `pid`, `kind` `"build"`, `app`,
+    `name` and `since`
+    ([formats/events.md § "Locks"](../formats/events.md#locks)).
+    So a build waiting for it can say who it's waiting for
+    ([formats/events.md § "The builder's events"](../formats/events.md)).
+    A build that can only read the lock's file, as another account made it,
+    writes no holder. A waiting build names a holder only while that
+    holder's process is still running, so a holder left in the file by an
+    earlier build is never named.
 
-A statement's planned form is its text as the plan shows it (as `fmt`
-writes it, comments removed), its run's values, the branch an `IF` took, a
-`FOR`'s rounds' values, and its result
-([planning.md](planning.md)). Where it was written (its file, line and
-column) isn't in it, so a comment added above it changes nothing.
+  An interrupted download is resumed with `Range` where the server allows it,
+  asking with `If-Range` for the same file (its ETag or Last-Modified), and
+  taking only a part that starts where the download ended; otherwise it
+  starts again. A download that isn't pinned is resumed only where the
+  server names the file so, as no hash would catch two files joined
+  together. Files are asked for as stored (`Accept-Encoding: identity`).
+- **Downloading is polite**: one download at a time from each site, a host
+  (in each process using wrappa; two builds run by two processes may each
+  have one), and a User-Agent naming wrappa. On a 429 or 503 it waits as
+  `Retry-After` says, three times at most, and only then tries the next
+  mirror, if there is one.
+- **What's cached is the file as downloaded.** Unpacking it
+  (`ADD --unpack`) happens in the step, each time it runs: it isn't kept in
+  the download cache, and no [layer](../glossary.md#layer) is kept after an `ADD`.
+- **A local file pinned by a checksum** (`ADD --checksum=… <path>`) is
+  read where it is, and not copied into the cache.
 
-### The record of run keys
-
-- **A build records the run key of every statement worked out while
-  planning that it reaches**, with when it last reached it, as it ends, so
-  two builds of a file at once never count each other's. A statement is
-  unchanged when its run key is in the record and every step before it in
-  its chain was restored.
-- **The record is kept beside the layer cache**, and pruned with it: a run
-  key no build has reached for as long as an unused layer is kept (30 days)
-  is removed, and `wrappa clean layers` removes every one (above).
-- A build with `--cache off` neither reads nor writes it.
-
-</details>
+Not decided yet: whether downloads are pruned, as layers are, and a command to
+clear them. As the folder is shared, an account can remove only the files it
+added.

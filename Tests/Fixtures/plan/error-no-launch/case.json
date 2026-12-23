@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/launch.md § \"LAUNCH\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A target that reaches no LAUNCH, and has no APP --executable, fails the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

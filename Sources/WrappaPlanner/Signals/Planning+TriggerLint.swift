@@ -2,7 +2,7 @@ import WrappaSyntax
 
 // `lint` checks every `TRIGGER` against the `SIGNAL`s its file declares above it, in
 // every stage and branch, built or not, as it checks the rest of the file
-// (docs/cli.md § "What it checks"). A plan reports the same problem where it reaches the
+// (docs/cli/lint.md § "What it checks"). A plan reports the same problem where it reaches the
 // `TRIGGER`, which `lint` reports once.
 extension Planning {
   /// Reports `manual-trigger-only` for each `TRIGGER` in a file naming a signal the file

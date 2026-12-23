@@ -124,7 +124,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
+/// @see docs/cli/lint.md § "What it checks" - without the inputs a target reads, it's checked
 /// but not planned
 @Suite struct LintWithoutInputsTests {
   @Test func aTargetReadingAnInputItIsntGivenIsCheckedNotPlanned() async throws {

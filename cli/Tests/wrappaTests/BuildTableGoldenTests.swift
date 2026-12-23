@@ -9,7 +9,7 @@ import WrappaExtensionKit
 /// rows end up, coloured (its escapes shown as `\e`), at each detail level; narrow and ASCII
 /// for a few. `WRAPPA_RECORD_GOLDEN=1` writes them afresh, to be read against the spec before
 /// they're kept.
-/// @see docs/cli.md § "Progress"
+/// @see docs/cli/build.md § "Progress"
 @Suite struct BuildTableGoldenTests {
   static let goldenText = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .appending(path: "GoldenText", directoryHint: .isDirectory)
@@ -94,7 +94,7 @@ import WrappaExtensionKit
     return lines.joined(separator: "\n").replacingOccurrences(of: "\u{1B}", with: "\\e") + "\n"
   }
 
-  /// docs/cli.md § "Failures in the table" - a failure is said where it happened, and nothing is printed after the footer
+  /// docs/cli/build.md § "Failures in the table" - a failure is said where it happened, and nothing is printed after the footer
   @Test(arguments: try GoldenEventsTests.streams)
   func everyFailureIsSaid(_ stream: String) throws {
     FailuresShownCheck.expectSaid(try GoldenEventsTests.events(stream), stream)

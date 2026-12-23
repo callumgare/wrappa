@@ -14,7 +14,7 @@ import WrappaSyntax
 /// The registered handlers chosen as a step runs, by name, for its `statement-ended`:
 /// an unpacker of an archive inside another, or of one a registered scheme downloads,
 /// which `statement-reached` can't name. Set for the task running a step.
-/// See docs/swift-api.md § "The builder's events".
+/// See docs/formats/events.md § "The builder's events".
 enum HandledAsItRan {
   @TaskLocal static var names: Locked<[String]>?
 }
@@ -35,7 +35,7 @@ extension Builder {
       found = try await decide(
         planned, level: level, archive: archive, stepTemp: place.stepTemp,
         at: place.execute.step.at)
-      // docs/swift-api.md § "The builder's events" - one chosen as the
+      // docs/formats/events.md § "The builder's events" - one chosen as the
       // step runs is named in its statement-ended.
       if let found { HandledAsItRan.names?.update { $0.append(found.by) } }
     }
@@ -215,7 +215,7 @@ extension Builder {
         guard let fetched = built.keys.fetched[source] else { return planned }
         archive = fetched.file
       } else {
-        // docs/swift-api.md § "Every run is in the plan" - an unpacker chosen while building
+        // docs/formats/events.md § "Every run is in the plan" - an unpacker chosen while building
         // is part of its step, its archive's download the step's.
         // Its events are held until the step is reached, as it's decided first.
         let downloads = StepDownloads(events: held.sink, run: step.run)

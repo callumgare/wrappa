@@ -100,7 +100,7 @@ public struct Modules: Sendable {
   /// Runs a tool with what follows its name on a command line, parsed by its signature
   /// as `wrappa module` parses it: `--<name>=<value>`, one of kind `bool` bare for true,
   /// anything else an argument, each value read by its kind, a path's made absolute from
-  /// `currentFolder` (docs/cli.md § "wrappa module").
+  /// `currentFolder` (docs/cli/module.md § "wrappa module").
   public func runTool(
     _ name: String, of module: ModuleReference, params: [String: BuildRequest.InputValue] = [:],
     commandLine: [String], currentFolder: URL
@@ -127,7 +127,7 @@ public struct Modules: Sendable {
         summary: read.paramProblems.map(\.message).joined(separator: "\n"),
         problems: read.paramProblems)
     }
-    // docs/cli.md § "wrappa module" - running a tool needs every param without a default.
+    // docs/cli/module.md § "wrappa module" - running a tool needs every param without a default.
     let missing = read.params.keys.sorted().filter { read.params[$0]! == nil }
     if !missing.isEmpty {
       throw WrappaError(
@@ -148,7 +148,7 @@ public struct Modules: Sendable {
     let (file, access): (URL, BuildRequest.Access)
     switch module {
     case .core(let name):
-      // docs/cli.md § "wrappa module" - a bare name that isn't a core module this wrappa
+      // docs/cli/module.md § "wrappa module" - a bare name that isn't a core module this wrappa
       // has fails as USE fails; one the program using wrappa doesn't include, saying so.
       guard let source = wrappa.configuration.includedCoreModules[name.lowercased()] else {
         throw WrappaError.problems([CoreModuleNames.notImported(name, at: nil)])
@@ -264,7 +264,7 @@ struct ToolCommandLine {
   }
 
   /// A value read by its kind, as `--input` reads one: text as written, anything else as
-  /// its kind reads it; a path absolute (docs/cli.md § "wrappa module").
+  /// its kind reads it; a path absolute (docs/cli/module.md § "wrappa module").
   static func read(
     _ value: BuildRequest.InputValue, _ schema: Schema, folder: URL,
     refuse: (String) -> WrappaError

@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/swift-api.md § \"Installing\" - .sameBundleID replaces an app with the same id, swapped into place in one step",
-    "docs/cli.md § \"wrappa build\" - --out: an app already there is replaced if its bundle id is the one being built",
-    "docs/swift-api.md § \"The builder's events\" - installed: replaced is true when an app was there",
+    "docs/cli/build.md § \"wrappa build\" - --out: an app already there is replaced if its bundle id is the one being built",
+    "docs/formats/events.md § \"The builder's events\" - installed: replaced is true when an app was there",
     "docs/swift-api.md § \"Staging\" - the staging folder beside the destination is gone once the app is installed"
   ],
   "about": "An app already at the destination with the bundle id being built is replaced by the new one, none of the old app's files left in it, and nothing but the app is left beside it.",

@@ -5,7 +5,7 @@
     "docs/extensions/extension-points.md § \"Its forms\" - declaratively, --to replaces what --match matched, the rest of the command kept as written; a command that doesn't match isn't its own",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the program wrappa allows is the first word of the command that runs, after any rewrite",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - it's asked while planning, so the plan shows what runs: RUN python3 … # rewritten by python:3, RUN wine … # run by wine:2, naming the file and line that registered it",
-    "docs/building/planning.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+    "docs/formats/plan.md § \"Handlers a step uses\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
   "about": "The spec's bundled-python runner, registered by a module: a RUN, a custom instruction's RUN and a START whose commands start python3 are each rewritten to the app's own python, named rewritten-by python:1 (the module and its line), the program allowed the rewritten first word; echo python3 doesn't match from its start, and is left as written.",
   "mac": {

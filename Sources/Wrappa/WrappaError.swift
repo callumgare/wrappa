@@ -44,7 +44,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   /// What went wrong, as the builder's events' `error` has it (`message`), when that's less
   /// than the summary: the step it happened in left out, as the error's place says where.
   /// Nil when it's the summary.
-  /// docs/swift-api.md § "An error"
+  /// docs/formats/events.md § "An error"
   package var message: String?
 
   /// A process running from inside an app.
@@ -188,7 +188,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
 }
 
 /// Where a failure happened: its run, its statement, and where that's written
-/// (docs/swift-api.md § "An error").
+/// (docs/formats/events.md § "An error").
 struct ErrorPlace: Sendable, Hashable {
   var run: Int?
   var statement: Int?
@@ -197,7 +197,7 @@ struct ErrorPlace: Sendable, Hashable {
 
 extension WrappaError {
   /// The error as the builder's events carry it, `error`: its code, check and message,
-  /// where it happened, and what else it knows (docs/swift-api.md § "An error"). A field
+  /// where it happened, and what else it knows (docs/formats/events.md § "An error"). A field
   /// that doesn't apply is absent.
   public var json: JSONValue {
     var json: [String: JSONValue] = [

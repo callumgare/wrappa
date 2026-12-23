@@ -3,7 +3,7 @@ import WrappaSyntax
 
 /// What the parser warns about: lines that read as written, but may not be what was meant.
 ///
-/// @see docs/cli.md § "What it checks"
+/// @see docs/cli/lint.md § "What it checks"
 @Suite struct WarningTests {
   /// @see docs/wrapp/syntax.md § "Words and quoting"
   @Test func aBackslashEndingAWordWarns() throws {

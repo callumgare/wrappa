@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/needs.md § \"A download's headers\" - they aren't in the step's key: they say how a file is fetched, not what it is, and a checksum pins what's fetched",
-    "docs/building/layers.md § \"Build layers\" - a download's headers are left out of its needs there, as they say how it's fetched, not what"
+    "docs/building/what-builds-keep.md § \"Layers\" - a download's headers are left out of its needs there, as they say how it's fetched, not what"
   ],
   "about": "The same execute step, its pinned download declared with another Authorization header the second time, is restored from the layer the first build kept: its handler is asked to execute once in all, and the server is asked once.",
   "mac": {

@@ -48,7 +48,7 @@ struct ScopeCheck {
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
-// name's scope is checked as `lint` checks it (docs/cli.md § "What it checks" - every
+// name's scope is checked as `lint` checks it (docs/cli/lint.md § "What it checks" - every
 // stage, instruction, signal, store, lock and input named is declared where it can be
 // used, and nothing reads what's declared below it, whether or not a target is given).
 // Values are worked out along the run order (Planning+Stages); this checks names only.

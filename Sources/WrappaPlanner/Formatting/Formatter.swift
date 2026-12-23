@@ -2,7 +2,7 @@ import WrappaSyntax
 
 /// A `.wap` file in the one style, and what `wrappa fmt` couldn't place.
 ///
-/// See docs/cli.md § "The style".
+/// See docs/cli/fmt.md § "The style".
 public struct FormatResult: Sendable, Equatable {
   /// The file, formatted.
   public var text: String
@@ -23,7 +23,7 @@ package struct FormatFailed: Error, Sendable {
 }
 
 /// `wrappa fmt`: writes a `.wap` file in the one style from its lossless syntax tree,
-/// never changing what it means (docs/cli.md § "The style",
+/// never changing what it means (docs/cli/fmt.md § "The style",
 /// docs/architecture.md § "The parser and the planner").
 ///
 /// It lives beside the keyword table rather than in WrappaSyntax because the style reads
@@ -56,7 +56,7 @@ package enum Formatter {
 
   /// Formats a file at a path, after reading what the request lets it: the modules it
   /// uses and its code instructions' signatures, so their lines are placed by them
-  /// (docs/cli.md § "The style" - a module's instruction keeps its spacing until modules
+  /// (docs/cli/fmt.md § "The style" - a module's instruction keeps its spacing until modules
   /// are read; a code instruction's program is asked for its signature).
   package static func format(_ text: String, file: String, request: PlanningRequest)
     async throws(FormatFailed) -> FormatResult
@@ -115,7 +115,7 @@ struct FormatWriter {
   var notes: [Problem] = []
   var output: [String] = []
   /// Whether each node's chunks are kept as `displays`, with its paths' spans from
-  /// `pathWords` (docs/building/planning.md § "Content and spans").
+  /// `pathWords` (docs/formats/plan.md § "Content and spans").
   var recordsDisplays = false
   var pathWords: [SourceLocation: [PathWord]] = [:]
   var displays: [SourceLocation: [DisplayChunk]] = [:]
@@ -164,7 +164,7 @@ struct FormatWriter {
   /// moved above it, in the order written, with the comment lines leading into it; the
   /// rest keeps its order.
   ///
-  /// docs/cli.md § "The style" - every stage above the top level's FROM, or, with none,
+  /// docs/cli/fmt.md § "The style" - every stage above the top level's FROM, or, with none,
   /// above the first top-level step.
   func movingStages(_ elements: [LayoutElement]) -> [LayoutElement] {
     guard
@@ -199,7 +199,7 @@ struct FormatWriter {
   /// tree or runs a process, an instruction fmt can't see into (a custom or module's), or
   /// a block holding one.
   ///
-  /// docs/cli.md § "The style" - a step here is a statement that runs a process or
+  /// docs/cli/fmt.md § "The style" - a step here is a statement that runs a process or
   /// changes the tree.
   func isStep(_ node: Node) -> Bool {
     let words = node.keywordWords
@@ -215,7 +215,7 @@ struct FormatWriter {
   /// The top level's blank lines: one before and after each stage (its leading comments
   /// before it), none at the file's start or end, and never two in a row.
   ///
-  /// docs/cli.md § "The style" - one blank line between stages, before the comments
+  /// docs/cli/fmt.md § "The style" - one blank line between stages, before the comments
   /// that lead into a STAGE, and never two blank lines in a row.
   func spacedTopLevel(_ elements: [LayoutElement]) -> [LayoutElement] {
     var spaced: [LayoutElement] = []
@@ -291,7 +291,7 @@ struct FormatWriter {
   /// A body's lines, two spaces in from the line that opens it, with no blank line at
   /// its start or end.
   ///
-  /// docs/cli.md § "The style" - two spaces of indent for each block's body.
+  /// docs/cli/fmt.md § "The style" - two spaces of indent for each block's body.
   mutating func writeBody(rows: Range<Int>, nodes: [Node], _ indent: Int, _ context: [String]) {
     var body = collapsedBlanks(elements(rows: rows, nodes: nodes))
     while body.first?.isBlank == true { body.removeFirst() }
@@ -328,7 +328,7 @@ struct FormatWriter {
   /// A line fmt can't place keeps its indentation and spacing, its keyword written in
   /// upper case, and says so.
   ///
-  /// docs/cli.md § "The style" - where a code instruction's program gave none, fmt keeps
+  /// docs/cli/fmt.md § "The style" - where a code instruction's program gave none, fmt keeps
   /// the file's indentation for it, and says so.
   mutating func keepAsWritten(_ node: Node) {
     notes.append(

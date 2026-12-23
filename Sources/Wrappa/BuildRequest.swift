@@ -31,10 +31,10 @@ public struct BuildRequest: Sendable {
   /// leaves output out of the events (docs/swift-api.md § "Building").
   public var outputEvents = true
   /// Which layers the build uses: `.all` restores and keeps them; `.off` restores none and
-  /// keeps none (`--cache`, docs/building/layers.md § "Build layers").
+  /// keeps none (`--cache`, docs/building/what-builds-keep.md § "Layers").
   public var cache: Cache = .all
 
-  /// What is cached (docs/building/layers.md § "Build layers" - what is cached is a policy).
+  /// What is cached (docs/building/what-builds-keep.md § "Layers" - what is cached is a policy).
   public enum Cache: String, Sendable, Hashable {
     /// Layers are restored where they're kept, and kept where they aren't.
     case all
@@ -108,7 +108,7 @@ public struct BuildRequest: Sendable {
     }
   }
 
-  /// How the app is signed (docs/cli.md § "Signing").
+  /// How the app is signed (docs/cli/build.md § "Signing").
   public enum Signing: Sendable, Hashable {
     /// Ad hoc, with `/usr/bin/codesign`: the app runs on the Mac that built it.
     case adHoc

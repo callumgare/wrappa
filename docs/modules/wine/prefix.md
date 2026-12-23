@@ -43,7 +43,7 @@ which installs the Mono and Gecko that come with the build of Wine. Then:
 - **It leaves only `C:`.** Every other letter, `Z:` included, is blocked, so
   Wine can't give a mounted Mac disk one.
 - **It links nothing out of the app**, as such a link fails the build
-  ([cli.md § "Signing"](../../cli.md#signing)). A profile's folder that Wine
+  ([cli/build.md § "Signing"](../../cli/build.md#signing)). A profile's folder that Wine
   would link to the Mac's home, such as `Documents`, is an empty folder.
 - **It makes `SharedSupport/app`**, a link to the app's `Contents/` that
   drives go through. Anything already at that path is replaced.
@@ -234,7 +234,7 @@ of changed blocks.
   ([Packing](#packing)), and a new image starts a new one.
   What ends a shadow is the image changing, not the app being rebuilt: a
   rebuild whose packing is restored from the
-  [layer cache](../../building/layers.md) keeps the same image, and the
+  [layer cache](../../building/what-builds-keep.md#layers) keeps the same image, and the
   shadow.
 - **Anything that packs again makes a new image**, as `hdiutil` writes
   new ids into each: the layer pruned, `--cache off`, a cleared cache, a
@@ -249,7 +249,7 @@ of changed blocks.
 ## Tools
 
 Two [tools](../../glossary.md#tool), run outside any build
-([cli.md § "wrappa module"](../../cli.md#wrappa-module)):
+([cli/module.md § "wrappa module"](../../cli/module.md)):
 
 ```text
 wrappa module wine audit ~/Applications/Notepad++.app

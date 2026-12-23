@@ -157,7 +157,7 @@ package actor BuildMounts {
         onWaiting(key, names, holder)
       }
     } catch {
-      // docs/swift-api.md § "Every start has its finish" - a wait for a lock ends taken or
+      // docs/formats/events.md § "Every start has its finish" - a wait for a lock ends taken or
       // given up.
       if waited.withLock({ $0 }) {
         onGivenUp(key, names, error is CancellationError ? "cancelled" : "timed-out")

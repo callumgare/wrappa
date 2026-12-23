@@ -176,7 +176,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     #expect(app.errorShown()?.contains("/nonexistent/wrappa/tool") == true)
   }
 
-  /// @see docs/building/planning.md § "Its schema" - the launcher refuses a launch of a
+  /// @see docs/formats/plan.md § "Its schema" - the launcher refuses a launch of a
   /// major it doesn't know, naming it.
   @Test func aFormatOfAnUnknownMajorIsRefusedNamingIt() async throws {
     let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool", format: "wrappa-plan/2"))
@@ -209,7 +209,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     #expect(app.errorShown()?.contains("records no launch") == true)
   }
 
-  /// @see docs/building/planning.md § "Its schema" - one program's arguments that read
+  /// @see docs/formats/plan.md § "Its schema" - one program's arguments that read
   /// `${platform.…}` are expressions, worked out on the Mac the app is opened on
   @Test func anExpressionArgumentIsWorkedOutOnThisMac() async throws {
     let app = try FakeApp(

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"Build layers\" - a step that writes a session store is never restored, whatever its options: the store is new with each build, so what the step wrote there is only there if it runs; every key after it is new with each build too",
+    "docs/building/what-builds-keep.md § \"Layers\" - a step that writes a session store is never restored, whatever its options: the store is new with each build, so what the step wrote there is only there if it runs; every key after it is new with each build too",
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step"
   ],
   "about": "A RUN whose block runner's step writes a session store runs again on every build, as the step written out would, and so does the step after it that reads what it wrote: the second build doesn't fail.",

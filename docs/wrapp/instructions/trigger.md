@@ -40,10 +40,10 @@ RUN ./configure.sh
   triggers and their data. In `wrappa build`'s table, a run of one
   signal's triggers is one line holding the latest trigger's data
   ([states-and-signals.md § "Following a build"](../states-and-signals.md#following-a-build),
-  [cli.md § "Progress"](../../cli.md#progress)).
+  [cli/build.md § "Progress"](../../cli/build.md#progress)).
 - **It isn't a step**, and changes nothing in the tree. A `TRIGGER` between
   steps follows the run order, so it's replayed when a layer after it is
-  restored ([The layer cache](../../building/layers.md)).
+  restored ([The layer cache](../../building/what-builds-keep.md#layers)).
 
 </details>
 

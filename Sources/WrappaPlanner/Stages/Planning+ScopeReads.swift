@@ -3,7 +3,7 @@ import WrappaSyntax
 
 // The scope check's declarations and reads.
 // - docs/wrapp/blocks-and-scope.md § "Finding a name"
-// - docs/cli.md § "What it checks"
+// - docs/cli/lint.md § "What it checks"
 extension Planning {
   /// Declares a name: one what's there already has, for another declaration, is
   /// declared twice (docs/wrapp/blocks-and-scope.md § "Finding a name").

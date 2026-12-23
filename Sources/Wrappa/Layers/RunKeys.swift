@@ -4,7 +4,7 @@ import WrappaPlanner
 
 /// Where each run of a statement worked out while planning sits: the stage whose chain it's
 /// in, the step its run key starts from, and the runs whose planned forms its key holds
-/// (docs/building/layers.md § "A run key").
+/// (docs/internals/building.md § "A run key").
 struct RunPlaces {
   struct Place {
     /// The stage it's in, by its place in the plan (`plan.stages.count` for the build's
@@ -110,7 +110,7 @@ struct RunPlaces {
 
 /// What a build knows of earlier builds of the same `.wap` file and target, and what it
 /// records for later ones: whether each statement is unchanged
-/// (docs/building/layers.md § "Statements unchanged since an earlier build"), and why each
+/// (docs/building/what-builds-keep.md § "Statements unchanged since an earlier build"), and why each
 /// step ran (§ "Why a step ran"). Nothing with the cache off. Only the build's own task
 /// uses it.
 final class EarlierBuilds {
@@ -167,7 +167,7 @@ final class EarlierBuilds {
   }
 
   /// A run's planned form: its text as the plan shows it, its run's values, the branch an
-  /// `IF` took, a `FOR`'s rounds, its result (docs/building/layers.md § "A run key").
+  /// `IF` took, a `FOR`'s rounds, its result (docs/internals/building.md § "A run key").
   private func form(_ id: Int) -> JSONValue {
     if let known = forms[id] { return known }
     guard let run = runsByID[id] else { return .null }
@@ -196,7 +196,7 @@ final class EarlierBuilds {
 
   /// Whether a run that isn't a node is unchanged: its run key an earlier build's, and no
   /// step before it in its chain run; its run key noted, to record as reached.
-  /// docs/building/layers.md § "The record of run keys" - a statement is unchanged when its
+  /// docs/internals/building.md § "The record of run keys" - a statement is unchanged when its
   /// run key is in the record and every step before it in its chain was restored
   func unchanged(_ id: Int) -> Bool {
     guard store != nil, let place = places.places[id], let key = runKey(id) else { return false }

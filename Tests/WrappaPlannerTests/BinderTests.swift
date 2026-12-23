@@ -25,7 +25,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER UNPACKER\n  PARAM a\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/cli.md § "What it checks" - a runner's PARAMs are only options
+  /// @see docs/cli/lint.md § "What it checks" - a runner's PARAMs are only options
   @Test func aCommandRunnersParamsAreOptions() {
     #expect(
       bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM a --option\n  PARAM b\nEND") == [
@@ -104,7 +104,7 @@ private func bound(_ text: String) -> [String] {
   }
 }
 
-/// @see docs/cli.md § "What it checks"
+/// @see docs/cli/lint.md § "What it checks"
 @Suite struct SlotTests {
   @Test func optionsAndArgumentsAreChecked() {
     #expect(bound("STORE s --retention=forever") == ["wrong-kind@1"])
@@ -199,7 +199,7 @@ private func bound(_ text: String) -> [String] {
       bound("SIGNAL s\n  PARAM p\n  ON MANUAL TRIGGER\nEND") == ["manual-trigger-with-params@3"])
   }
 
-  /// @see docs/cli.md § "What it checks"
+  /// @see docs/cli/lint.md § "What it checks"
   @Test func paramsAndUsesTheChecksList() {
     #expect(
       bound("PARAM checksum --option\nPARAM p --kind=process") == [
@@ -213,7 +213,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER EDITOR ./e") == ["missing-option@1"])
   }
 
-  /// @see docs/cli.md § "wrappa module" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them, nor a module a param of their names
+  /// @see docs/cli/module.md § "wrappa module" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them, nor a module a param of their names
   @Test func aModulesParamIsntNamedWhatWrappaModuleTakes() {
     #expect(bound("PARAM allow-path --option") == ["wrong-context@1"])
     #expect(bound("PARAM help\nPARAM format") == ["wrong-context@1", "wrong-context@2"])

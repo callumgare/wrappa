@@ -3,7 +3,7 @@
 # Package.swift and every file under Sources/ (the launcher's binary included), which
 # every layer key holds, so a change to wrappa makes no old layer restorable. Run it
 # whenever anything under Sources/ changes (Scripts/format and Scripts/rebuild-launcher
-# run it): a test fails until it is. See docs/building/layers.md § "Build layers" - the
+# run it): a test fails until it is. See docs/building/what-builds-keep.md § "Layers" - the
 # builder's revision.
 #
 #   Scripts/rebuild-revision            writes the revision
@@ -64,7 +64,7 @@ cat >$revision_file <<SWIFT
 // Written by Scripts/rebuild-revision. Don't edit.
 
 /// The builder's revision: a hash of Package.swift and everything under Sources/, which
-/// every layer key holds (docs/building/layers.md § "Build layers").
+/// every layer key holds (docs/building/what-builds-keep.md § "Layers").
 enum BuilderRevision {
   static let value = "$revision"
 }

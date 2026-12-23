@@ -2,7 +2,7 @@
   "cites": [
     "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - in a build, it puts the helper in the tree, at Contents/Helpers/Install Rosetta.app",
     "docs/modules/rosetta.md § \"The helper\" - it's signed with the rest of the app, from the inside out",
-    "docs/cli.md § \"Signing\" - everything executable in it is signed, from the inside out"
+    "docs/cli/build.md § \"Signing\" - everything executable in it is signed, from the inside out"
   ],
   "about": "ROSETTA::REQUIRE on Apple silicon with Rosetta: the helper app is in the tree, its program executable, and the app, the helper included, verifies.",
   "mac": {

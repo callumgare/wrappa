@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 extension BuildTable {
-  /// How far below a block's first row its `END` names it (docs/cli.md § "Blocks in the table").
+  /// How far below a block's first row its `END` names it (docs/cli/build.md § "Blocks in the table").
   static let endNamedFrom = 10
 
   mutating func started(_ event: JSONValue) {
@@ -12,7 +12,7 @@ extension BuildTable {
     cacheOn = event["cache"]?.stringValue != "off"
   }
 
-  /// The plan: the table starts, with its header (docs/cli.md § "The header and the footer").
+  /// The plan: the table starts, with its header (docs/cli/build.md § "The header and the footer").
   mutating func planned(_ event: JSONValue) {
     guard let json = event["plan"] else { return }
     let plan = TablePlan(json: json)
@@ -36,7 +36,7 @@ extension BuildTable {
     let block = plan.isBlock(statement)
     let ends = event["ends"]?.boolValue ?? false
     // A SIGNAL's PARAMs, run in the step that arms it, aren't drawn; nor, in compact, what
-    // isn't a step (docs/cli.md § "Detail levels").
+    // isn't a step (docs/cli/build.md § "Detail levels").
     let inLeaf = parentState.map { !$0.block } ?? false
     let notStep = Self.notSteps.contains(statement.keyword)
     let visible = isFull ? !(inLeaf && !ends) : !block && ends && !notStep
@@ -86,7 +86,7 @@ extension BuildTable {
 
   /// Whether a step reached is a stage's first that runs with no reason, the cache on and no
   /// step before it in its chain restored: debug says there was nothing to restore
-  /// (docs/cli.md § "Notes in debug").
+  /// (docs/cli/build.md § "Notes in debug").
   mutating func nothingToRestore(_ id: Int, _ event: JSONValue) -> Bool {
     guard let plan, event["ends"]?.boolValue == true, let stage = plan.stageRun(of: id),
       let statement = plan.statement(of: id), !plan.isBlock(statement),
@@ -126,7 +126,7 @@ extension BuildTable {
   }
 
   /// A step's first rows written before it ends: `plain`'s at its first line of output, or a
-  /// step's when a stage it needs is built in it (docs/cli.md § "The table as a log").
+  /// step's when a stage it needs is built in it (docs/cli/build.md § "The table as a log").
   mutating func head(_ id: Int, forChild: Bool = false) {
     guard var state = runs[id], !state.headed, state.visible else { return }
     flushPending()
@@ -176,7 +176,7 @@ extension BuildTable {
   }
 
   /// A module's stage named as the run order names it.
-  /// docs/cli.md § "Custom instructions and modules in the table"
+  /// docs/cli/build.md § "Custom instructions and modules in the table"
   func renamed(_ chunk: TablePlan.Chunk, stage: String) -> TablePlan.Chunk {
     var words = chunk.display.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: false)
       .map(String.init)
@@ -240,7 +240,7 @@ extension BuildTable {
   }
 
   /// A definition's rows, its body under it, though the build doesn't run it: no status and
-  /// no values (docs/cli.md § "Blocks in the table").
+  /// no values (docs/cli/build.md § "Blocks in the table").
   mutating func definitionRows(_ id: Int, depth: Int, muted: Bool) -> [TableRow] {
     guard let plan, let statement = plan.statements[id] else { return [] }
     let rows = StatementRows(depth: depth, muted: muted, grouped: false, shortening: shortening)
@@ -255,7 +255,7 @@ extension BuildTable {
       }
       result += chunkRows
       // The plan's warnings about it, under its first line.
-      // docs/cli.md § "Warnings in the table"
+      // docs/cli/build.md § "Warnings in the table"
       if index == 0 {
         result += planWarnings(for: id).map {
           labelRow(
@@ -315,7 +315,7 @@ extension BuildTable {
   }
 
   /// Whether a run is a step, which `Slowest steps` and the footer count: not a `MOUNT`,
-  /// `START` or the like (docs/swift-api.md § "The builder's events").
+  /// `START` or the like (docs/formats/events.md § "The builder's events").
   func isStep(_ id: Int) -> Bool {
     guard let statement = plan?.statement(of: id) else { return false }
     return !Self.notSteps.contains(statement.keyword)

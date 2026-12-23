@@ -19,7 +19,7 @@ package struct StepPlace: Sendable, Hashable {
 }
 
 /// A download no checksum pins, fetched while the build looked for a layer: the file, and
-/// the hash its step's key holds (docs/building/layers.md § "What a source adds to a key").
+/// the hash its step's key holds (docs/building/what-builds-keep.md § "What a source adds to a key").
 package struct Prefetched: Sendable {
   package var file: URL
   package var sha256: String
@@ -42,7 +42,7 @@ package struct StepHandling: Sendable {
 }
 
 /// What a process a `START` began reports, for the builder's events: each line it writes,
-/// and how it ended (docs/swift-api.md § "The builder's events").
+/// and how it ended (docs/formats/events.md § "The builder's events").
 package struct StartedProcessEvents: Sendable {
   package var output: @Sendable (OutputStream, String) -> Void
   package var ended: @Sendable (ProcessEnding) -> Void

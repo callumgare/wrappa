@@ -5,7 +5,7 @@ import WrappaTestSupport
 @Suite struct CitationsTests {
   @Test func readsACitationInACodeComment() {
     let (found, malformed) = Citations.find(
-      inLine: #"/// @see docs/cli.md § "wrappa lint" - exit codes"#, location: "x:1")
+      inLine: #"/// @see docs/cli/lint.md § "wrappa lint" - exit codes"#, location: "x:1")
     #expect(malformed.isEmpty)
     #expect(found.map(\.doc) == ["docs/cli.md"])
     #expect(found.map(\.heading) == ["wrappa lint"])
@@ -85,7 +85,7 @@ import WrappaTestSupport
   }
 
   @Test func resolvesACitationAgainstTheDocs() {
-    let good = Citations.Citation(doc: "docs/cli.md", heading: "wrappa lint", location: "x:1")
+    let good = Citations.Citation(doc: "docs/cli.md", heading: "The version", location: "x:1")
     let badHeading = Citations.Citation(
       doc: "docs/cli.md", heading: "wrappa nothing", location: "x:1")
     let badDoc = Citations.Citation(doc: "docs/nothing.md", heading: "x", location: "x:1")
@@ -99,11 +99,11 @@ import WrappaTestSupport
   /// a doc's bad heading after its good one and a missing doc each time it's named.
   @Test func resolvesManyCitationsInOrder() {
     let citations = [
-      Citations.Citation(doc: "docs/cli.md", heading: "wrappa lint", location: "a:1"),
+      Citations.Citation(doc: "docs/cli.md", heading: "The version", location: "a:1"),
       Citations.Citation(doc: "docs/nothing.md", heading: "x", location: "b:1"),
       Citations.Citation(doc: "docs/cli.md", heading: "wrappa nothing", location: "c:1"),
       Citations.Citation(doc: "docs/nothing.md", heading: "y", location: "d:1"),
-      Citations.Citation(doc: "docs/cli.md", heading: "wrappa plan", location: "e:1"),
+      Citations.Citation(doc: "docs/cli.md", heading: "Check ids", location: "e:1"),
     ]
     let problems = Citations.problems(with: citations, root: Repo.root)
     #expect(problems.count == 3)

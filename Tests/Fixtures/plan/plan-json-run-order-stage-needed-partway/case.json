@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/planning.md § \"The run order\" - a stage another needs partway through (ADD stage://builder/…) runs in the step that needs it",
+    "docs/formats/plan.md § \"The run order\" - a stage another needs partway through (ADD stage://builder/…) runs in the step that needs it",
     "docs/execution-model.md § \"Without one\" - a stage it needs runs at the statement that needs it"
   ],
   "about": "In the default build, the stage an ADD reads from runs in the ADD's run: its STAGE's run in the ADD's, its RUN in the STAGE's, after the RUN before it and before the LAUNCH.",

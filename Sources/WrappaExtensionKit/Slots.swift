@@ -292,7 +292,7 @@ package struct RawCommandArgument: DeclaredSlot, Sendable {
 }
 
 /// A raw command as planned: pieces of text as written, and `${…}` values with where
-/// they stood among the shell's quotes (docs/building/planning.md § "A launch's nodes").
+/// they stood among the shell's quotes (docs/formats/plan.md § "A launch's nodes").
 public struct RawCommand: Sendable, Hashable {
   public enum Part: Sendable, Hashable {
     case text(String)

@@ -95,7 +95,7 @@ then a JSON object on a line of its own: an event of kind
 `data`.
 
 An app that builds with wrappa's Swift library reads the same events
-([The builder's events](../../swift-api.md#the-builders-events)).
+([The builder's events](../../formats/events.md)).
 
 `wrappa plan app.wap --format json` lists, under `signals`, every signal
 you can follow, with its data's schema.
@@ -145,5 +145,5 @@ END
 - [Stop an installer that hangs](stop-a-hanging-installer.md)
 - [States and signals](../../wrapp/states-and-signals.md): every watcher,
   arming, and a trigger's data
-- [Progress](../../cli.md#progress): every reporter and detail level of
+- [Progress](../../cli/build.md#progress): every reporter and detail level of
   `wrappa build`

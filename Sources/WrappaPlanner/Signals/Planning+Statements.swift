@@ -5,8 +5,8 @@ import WrappaSyntax
 // Every statement the run order reaches is reported where it reaches it, and listed in the
 // plan where it was written; one worked out while planning travels as a point, as a
 // trigger does:
-// - docs/swift-api.md § "The builder's events"
-// - docs/building/planning.md § "Its schema"
+// - docs/formats/events.md § "The builder's events"
+// - docs/formats/plan.md § "Its schema"
 extension Planning {
   /// Notes a statement worked out while planning where the run order reaches it; its place
   /// among the points pending, to fill in what it came to once it's planned. Nil in a
@@ -46,7 +46,7 @@ extension Planning {
       guard let name = ParamLine(param.syntax).name else { continue }
       let value = handles[name].map { Evaluated.value(.string($0)) } ?? scope.params[name]
       noteResult(at: noted, value, written: nil)
-      // docs/building/planning.md § "The run order" - a PARAM runs where it's given its
+      // docs/formats/plan.md § "The run order" - a PARAM runs where it's given its
       // value, with that value as its result.
       let run: Int?
       if case .value(let known)? = value {
@@ -55,7 +55,7 @@ extension Planning {
         run = recordRun(at: param.syntax.location, result: nil)
       }
       // The builder reaches its run where it's noted.
-      // docs/swift-api.md § "Runs reached and ended"
+      // docs/formats/events.md § "Runs reached and ended"
       if let noted, case .statement(var statement) = signals.pending[noted] {
         statement.run = run
         signals.pending[noted] = .statement(statement)

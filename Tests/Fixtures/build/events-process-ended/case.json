@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/swift-api.md § \"The builder's events\" - process-ended: a process a START began ends, before the statement-ended of the STOP or WAIT that ended it: run (the START's), process (its AS name), outcome (exited: status 0; stopped: by a STOP), exit-code (when it exited), duration",
-    "docs/swift-api.md § \"Runs reached and ended\" - an UNMOUNT, a START, a STOP and a WAIT are ended as a step is; a START ends once its process has started",
-    "docs/swift-api.md § \"The builder's events\" - steps: a MOUNT, START or the like isn't counted, as it isn't a step"
+    "docs/formats/events.md § \"The builder's events\" - process-ended: a process a START began ends, before the statement-ended of the STOP or WAIT that ended it: run (the START's), process (its AS name), outcome (exited: status 0; stopped: by a STOP), exit-code (when it exited), duration",
+    "docs/formats/events.md § \"Runs reached and ended\" - an UNMOUNT, a START, a STOP and a WAIT are ended as a step is; a START ends once its process has started",
+    "docs/formats/events.md § \"The builder's events\" - steps: a MOUNT, START or the like isn't counted, as it isn't a step"
   ],
   "about": "Two started processes: one that exits by itself, waited for, ends exited with exit-code 0 before its WAIT's statement-ended; one stopped by a STOP ends stopped, with no exit-code or signal, after the STOP is reached and before it ends. Each START, the WAIT and the STOP end ran; none is counted as a step.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

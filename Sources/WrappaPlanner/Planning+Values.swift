@@ -209,7 +209,7 @@ extension Planning {
   /// that's a number or a boolean is written as JSON writes it, a list is one argument
   /// for each item, and an object is an error (docs/wrapp/instructions/launch.md § "LAUNCH").
   /// Each is tagged, as everything in a launch is: `{"value": …}`, or `{"expression": …}`
-  /// for one known only when the app is opened (docs/building/planning.md § "Its schema").
+  /// for one known only when the app is opened (docs/formats/plan.md § "Its schema").
   mutating func launchArguments(_ word: Word, prefix: String = "") -> [JSONValue]? {
     if let literal = word.literal { return [["value": .string(prefix + literal)]] }
     if prefix.isEmpty, word.pieces.count == 1, case .value(let expression) = word.pieces[0] {

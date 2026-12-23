@@ -2,7 +2,7 @@ import Foundation
 import Wrappa
 
 /// What the table reads of the plan `build-planned` carries: its statements, as written and
-/// shown, and its runs, by id (docs/building/planning.md § "Its schema").
+/// shown, and its runs, by id (docs/formats/plan.md § "Its schema").
 struct TablePlan {
   /// A where: a file, as the plan names it, and a line.
   struct Place: Equatable {
@@ -17,7 +17,7 @@ struct TablePlan {
     var kind: String
   }
 
-  /// A piece of a statement's text (docs/building/planning.md § "Content and spans").
+  /// A piece of a statement's text (docs/formats/plan.md § "Content and spans").
   struct Chunk {
     var display: String
     var at: Place?
@@ -54,7 +54,7 @@ struct TablePlan {
     var values: [JSONValue]
   }
 
-  /// One of the plan's warnings (docs/building/planning.md § "Its schema").
+  /// One of the plan's warnings (docs/formats/plan.md § "Its schema").
   struct Warning {
     var check: String?
     var message: String
@@ -150,7 +150,7 @@ struct TablePlan {
   }
 
   /// Whether a statement is a block, whose body is shown under it: one with bodies, a custom
-  /// or code instruction's use, or a `USE` (docs/cli.md § "Blocks in the table").
+  /// or code instruction's use, or a `USE` (docs/cli/build.md § "Blocks in the table").
   func isBlock(_ statement: Statement) -> Bool {
     statement.bodies != nil || statement.registeredBy != nil || statement.keyword == "USE"
   }

@@ -18,7 +18,7 @@ import WrappaExtensionKit
     #expect(!ran.output.contains("replay"))
   }
 
-  /// @see docs/cli.md § "The table as a log"
+  /// @see docs/cli/build.md § "The table as a log"
   @Test func itDrawsALogAsPlainAtItsDetailLevel() async throws {
     for (flags, level) in [([String](), "compact"), (["-v"], "full"), (["-vv"], "debug")] {
       let ran = try await runWrappa(
@@ -34,7 +34,7 @@ import WrappaExtensionKit
     }
   }
 
-  /// @see docs/cli.md § "Reporters" - json writes one JSON object a line
+  /// @see docs/cli/build.md § "Reporters" - json writes one JSON object a line
   @Test func itWritesTheEventsAsJSON() async throws {
     let ran = try await runWrappa(
       ["replay", Self.triggers, "--reporter", "json", "--speed", "1000"], in: nil)
@@ -85,7 +85,7 @@ import WrappaExtensionKit
 
   /// A replay stopped by a signal shows the cursor `pretty` hid, and exits as a stopped
   /// command does.
-  /// @see docs/cli.md § "Stopping a build"
+  /// @see docs/cli/build.md § "Stopping a build"
   @Test func aStoppedReplayShowsTheCursorAgain() async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-replay-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -121,7 +121,7 @@ import WrappaExtensionKit
 
   /// A replay that calls `exit` with the cursor hidden (a debug build's hook for this
   /// test) shows it again on its way out.
-  /// @see docs/cli.md § "Reporters" - the cursor is hidden while it draws, and shown again
+  /// @see docs/cli/build.md § "Reporters" - the cursor is hidden while it draws, and shown again
   /// however wrappa ends
   @Test func exitingShowsTheCursorAgain() async throws {
     let ran = try await runWrappa(

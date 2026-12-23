@@ -102,7 +102,7 @@ APP --executable=MacOS/my-launcher \
   Wine's need to write code into memory
   (`com.apple.security.cs.allow-unsigned-executable-memory`). Every
   executable the build signs is signed with them, the launcher included
-  ([cli.md § "Signing"](../../cli.md#signing)).
+  ([cli/build.md § "Signing"](../../cli/build.md#signing)).
   - **They add up, rather than the last winning**: each `APP` adds to the
     set, through `FROM` and from the top level, so `wine::macfixes-11.23-build4` declares
     what Wine needs and a stage built from it adds its own. None is ever
@@ -144,7 +144,7 @@ APP --executable=MacOS/my-launcher \
     has no launch of wrappa's, so nothing makes or removes a session for
     its program, and the store's folder would have no path.
   - **The app records each one**, with the stores the build uses, in its
-    `launch.json` ([building/planning.md § "Its schema"](../../building/planning.md#its-schema)),
+    `launch.json` ([formats/plan.md § "Its schema"](../../formats/plan.md#its-schema)),
     and those are the only stores its program finds by name.
 - **For each other value, the last `APP` a stage reaches wins** (`--icon` and
   `--icon-checksum` together, as one, and `--executable` and its `--store`s

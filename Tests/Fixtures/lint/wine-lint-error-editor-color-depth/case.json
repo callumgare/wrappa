@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md \u00a7 \"What it checks\" - where it plans, its code instructions, command runners and editors are asked in the plan phase, with the states as they stand",
+    "docs/cli/lint.md \u00a7 \"What it checks\" - where it plans, its code instructions, command runners and editors are asked in the plan phase, with the states as they stand",
     "docs/modules/wine.md \u00a7 \"Versions and their features\" - a step that needs a feature the version lacks fails the plan (feature-missing)"
   ],
   "about": "lint fails an EDIT --registry of ColorDepth with a test-only Wine version lacking color-depth (feature-missing), as plan does.",

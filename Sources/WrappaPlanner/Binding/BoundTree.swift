@@ -84,7 +84,7 @@ package enum BoundValue: Sendable {
 }
 
 /// A use no handler could check without planning, or without what's still to come
-/// (docs/cli.md § "What it checks").
+/// (docs/cli/lint.md § "What it checks").
 public struct UncheckedUse: Sendable, Hashable, CustomStringConvertible {
   /// The instruction's keyword, as written.
   public var keyword: String

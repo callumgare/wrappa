@@ -6,9 +6,9 @@ import WrappaExtensionKit
 /// Schema wrappa's kinds take (docs/wrapp/types.md § "The JSON form"), and its top level is
 /// a `oneOf` naming each event's, which is checked against the one its `kind` names.
 /// The published schema is open, as a later wrappa may add fields; `load(strict: true)` closes
-/// each object it describes (but a plan's, which docs/building/planning.md describes), so a
+/// each object it describes (but a plan's, which docs/formats/plan.md describes), so a
 /// test finds a field the spec doesn't have.
-/// (See docs/swift-api.md § "The builder's events".)
+/// (See docs/formats/events.md § "The builder's events".)
 struct EventsSchema {
   /// The `$defs`, by name.
   let defs: [String: JSONValue]

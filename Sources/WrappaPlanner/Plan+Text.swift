@@ -3,8 +3,8 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // The plan as `wrappa plan` prints it: each statement the run order reaches as its chunks'
-// `display`, each value in place where it's known (docs/cli.md § "wrappa plan",
-// docs/building/planning.md § "Content and spans").
+// `display`, each value in place where it's known (docs/cli/plan.md § "wrappa plan",
+// docs/formats/plan.md § "Content and spans").
 extension Plan {
   /// The plan as text: each run's statement as `fmt` lays it out, its values in place, a
   /// block's runs indented under it, a branch not taken `(Not taken)`, a custom or code
@@ -16,7 +16,7 @@ extension Plan {
   }
 
   /// A run's statement as the plan's text shows it: each chunk's `display`, its run's
-  /// values in place, a line each (docs/building/layers.md § "A run key" - its planned form).
+  /// values in place, a line each (docs/internals/building.md § "A run key" - its planned form).
   package func plannedText(of run: PlanRun) -> String? {
     guard statements.indices.contains(run.statement - 1) else { return nil }
     let statement = statements[run.statement - 1]
@@ -120,7 +120,7 @@ private struct PlanTextWriter {
     } else {
       lines += Self.decodedNotes(run, indent: inner)
     }
-    // An input's value as it was read: given, or its default (docs/cli.md § "wrappa plan").
+    // An input's value as it was read: given, or its default (docs/cli/plan.md § "wrappa plan").
     if keyword == "INPUT", let result = run.fields["result"] {
       lines.append(inner + "# is " + result.jsonText)
     }
@@ -131,7 +131,7 @@ private struct PlanTextWriter {
       return lines
     }
     // The LAUNCH the target reached: its steps as planned for the launch, the handlers that
-    // take part in each under it (docs/building/planning.md § "The plan as JSON" - what the
+    // take part in each under it (docs/formats/plan.md § "The plan as JSON" - what the
     // plan records is in it, in text as in JSON).
     if run.run == lastLaunchRun, let launch = plan.launch, case .steps(let nodes, _) = launch.form {
       for node in nodes { lines += node.unplacedLines(indent: inner) }
@@ -159,7 +159,7 @@ private struct PlanTextWriter {
     if keyword == "STAGE", let name = run.fields["stage"]?.stringValue, words.count >= 2 {
       words[1] = name
     }
-    // A folder FROM names, in full, as every path in a plan is (docs/building/planning.md
+    // A folder FROM names, in full, as every path in a plan is (docs/formats/plan.md
     // § "Its schema" - the top level's FROM).
     if let folder = run.fields["from"]?["folder"]?.stringValue,
       let from = words.firstIndex(where: { $0.uppercased() == "FROM" }), from + 1 < words.count

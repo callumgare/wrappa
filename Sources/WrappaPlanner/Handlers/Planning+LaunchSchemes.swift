@@ -20,7 +20,7 @@ package struct PlannedPathScheme: Sendable, Hashable {
   var context: JSONValue?
 
   /// As `launch.json` holds it, newest first among a node's `path-schemes`
-  /// (docs/building/planning.md § "A launch's nodes").
+  /// (docs/formats/plan.md § "A launch's nodes").
   var json: JSONValue {
     var json: [String: JSONValue] = [
       "scheme": .string(scheme), "by": .string(by),

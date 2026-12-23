@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/layers.md § \"What a source adds to a key\" - a download no checksum pins adds the hash of what was downloaded, fetched while looking for a layer, and the step adds that file",
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a download no checksum pins adds the hash of what was downloaded, fetched while looking for a layer, and the step adds that file",
     "docs/extensions/executable-handlers.md § \"When it's built\" - an execute step's key covers what it was planned with: its input, needs and calls"
   ],
   "about": "An execute step makes a declared ADD call of an unpinned URL. Each build fetches it once, while looking for a layer, and the call adds that file; the second build, when the server gives something else, runs the step again rather than restoring the stale copy.",

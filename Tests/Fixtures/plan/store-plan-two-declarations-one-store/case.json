@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/store.md § \"STORE\" - two declarations of one store, which land on the same folder (the same retention, sharing and key), are one store if they declare it the same way",
-    "docs/building/planning.md § \"Its schema\" - stores: each once"
+    "docs/formats/plan.md § \"Its schema\" - stores: each once"
   ],
   "about": "A module's store and the .wap file's, with different names but the same retention, sharing and key, declared the same way, are one store, listed once.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

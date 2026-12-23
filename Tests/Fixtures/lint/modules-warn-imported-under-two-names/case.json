@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/use.md § \"USE\" - lint warns about a file importing one module under two names",
-    "docs/cli.md § \"What it checks\" - warnings: a file importing one module under two names"
+    "docs/cli/lint.md § \"What it checks\" - warnings: a file importing one module under two names"
   ],
   "about": "One file importing a module under two names, with the same values, is a warning, not an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

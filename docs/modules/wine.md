@@ -127,7 +127,7 @@ runtime would otherwise refuse Wine:
 
 An ad hoc build signs Wine's programs again, with those entitlements. It leaves
 Wine's libraries as they are, so apps go on sharing their blocks on disk. A
-`--sign` build signs them all again ([cli.md § "Signing"](../cli.md#signing)).
+`--sign` build signs them all again ([cli/build.md § "Signing"](../cli/build.md#signing)).
 
 ### Versions and their features
 
@@ -220,7 +220,7 @@ whatever the importer calls the module, and never the same as an app's own
   and `WINE::PREFIX --create` stay one layer for every app
   ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
   is keyed to that app
-  ([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
+  ([building/what-builds-keep.md § "Layers"](../building/what-builds-keep.md#layers)).
   `gstreamer-build` is shared by key, so it doesn't key a step to an app.
 - **GStreamer's registry** is its cache of what its plugins offer. With no
   registry that matches, GStreamer loads every plugin again, about a minute

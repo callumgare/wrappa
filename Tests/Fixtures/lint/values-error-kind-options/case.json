@@ -3,7 +3,7 @@
     "docs/wrapp/types.md § \"Kinds\"",
     "docs/wrapp/types.md § \"A value in a word\"",
     "docs/wrapp/instructions/input.md § \"Declaring one\"",
-    "docs/cli.md § \"What it checks\""
+    "docs/cli/lint.md § \"What it checks\""
   ],
   "about": "A kind's options check its values: --one-of, --min and --max (a number's, a list's length), --pattern, --of, integer, and a default that doesn't parse as JSON of a non-text kind.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

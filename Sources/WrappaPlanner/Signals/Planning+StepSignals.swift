@@ -56,7 +56,7 @@ extension Planning {
       // The process by the name the plan knows it by: the caller's, through a body's own
       // name for it (docs/wrapp/blocks-and-scope.md § "Lexical scope").
       signal.params = armedParams(decl, process: asName.flatMap(planName))
-      // docs/building/planning.md § "The run order" - a SIGNAL's PARAMs run in each step
+      // docs/formats/plan.md § "The run order" - a SIGNAL's PARAMs run in each step
       // that arms it, first.
       for index in signal.params.indices {
         signal.params[index].run = recordRun(
@@ -85,7 +85,7 @@ extension Planning {
 
   /// A signal's `PARAM`s as a step arming it gives them: its process, by the handle's
   /// name, or `null` for a `RUN`'s own; the rest their defaults
-  /// (docs/swift-api.md § "The builder's events").
+  /// (docs/formats/events.md § "The builder's events").
   func armedParams(_ decl: SignalDecl, process: String?) -> [PlannedStatement] {
     decl.params.compactMap { param in
       guard let at = param.at else { return nil }

@@ -84,7 +84,7 @@ import WrappaExtensionKit
     return planned.plan?.target ?? planned.problems.joined()
   }
 
-  /// @see docs/building/planning.md § "The run order" - named as the target's `.wap` file calls
+  /// @see docs/formats/plan.md § "The run order" - named as the target's `.wap` file calls
   /// it, whatever order its imports are read in, by any of its names
   @Test func aModulesStageIsFoundByAnyOfItsNamesAndShownByTheShortest() async throws {
     let wineFirst = "USE ./mods/wine.wap\nUSE ./mods/eng.wap\nAPP --default-id=a.b"

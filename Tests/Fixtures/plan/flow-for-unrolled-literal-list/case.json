@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/for.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
-    "docs/building/planning.md § \"The run order\" - a FOR's body has runs for each round"
+    "docs/formats/plan.md § \"The run order\" - a FOR's body has runs for each round"
   ],
   "about": "A FOR over a list known when planned is in the plan as its body's steps once for each item, in order, with the item read as const.<name>.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
