@@ -34,6 +34,9 @@ print "== website: the published docs"
 export WRAPPA_REPO_URL=${WRAPPA_REPO_URL:-https://github.com/callumgare/wrappa}
 node website/scripts/sync-docs.mjs
 
+print "== website: the docs' diagrams"
+node website/scripts/check-mermaid.mjs
+
 print "== website: the CLI reference"
 cli=$root/cli
 mkdir -p .build

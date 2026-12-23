@@ -27,7 +27,7 @@ export const published = [
   'modules/',
   'execution-model.md',
   'glossary.md',
-  'architecture-glossary.md',
+  'architecture.md',
   'app-runtime.md',
   'cli.md',
   'check-ids.md',
@@ -118,6 +118,8 @@ function rewrite(target, from, pages) {
   }
   // An article in a target's DocC catalog is a page of the API reference, under /api/.
   const article = resolved.match(/^\.\.\/Sources\/([^/]+)\/\1\.docc\/([^/]+)\.md$/);
+  // A catalog's own page (`WineKit.docc/WineKit.md`) is the module's page, at its folder.
+  if (article && article[1] === article[2]) return `/api/documentation/${article[1].toLowerCase()}/`;
   if (article) return `/api/documentation/${article[1].toLowerCase()}/${article[2].toLowerCase()}`;
   if (!repoURL) return null;
   const inRepo = path.posix.normalize(path.posix.join('docs', resolved));

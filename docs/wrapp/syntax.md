@@ -26,7 +26,7 @@ END
 
 ## Lines
 
-The parser reads a `.wap` file as [nodes](../architecture-glossary.md#node),
+The parser reads a `.wap` file as [nodes](../architecture.md#node),
 in one shape, whatever their keyword; each node of a correct file is a
 [statement](../glossary.md#statement):
 

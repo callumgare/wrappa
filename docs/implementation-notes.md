@@ -1539,7 +1539,7 @@ text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, gener
      run by the builder               run by the launcher's interpreter
 ```
 
-- **A syntax tree** is the file as a tree of [nodes](architecture-glossary.md#node), each with its exact
+- **A syntax tree** is the file as a tree of [nodes](architecture.md#node), each with its exact
   text and position. *Lossless* means printing it gives back the file
   byte for byte, comments and spacing included, which is what `fmt` and an
   editor need.

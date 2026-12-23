@@ -152,6 +152,23 @@ modules, no inputs, no allowed paths and no `--target`. So a block that adds a
 file from the Mac can't be `lint-clean`. Check a block with `./wrappa lint` on a
 file holding it before marking it.
 
+## Diagrams
+
+Draw a diagram where a picture teaches more than prose: a sequence of steps between
+parts, what nests in what, or how a value moves. Don't draw one to decorate a page, or
+to repeat a list or a table beside it.
+
+- **Mermaid only**, in a ```` ```mermaid ```` block. GitHub draws it, and the site
+  draws it in the page's light or dark theme. DocC doesn't, so a DocC article links
+  to the page with the diagram instead.
+- **Small trees and file layouts stay `text`**: a folder tree reads better as text.
+- **Label edges and nodes in the page's words**: a diagram uses the terms its page
+  does, never the code's names unless the page is about them.
+- **A generated diagram isn't edited by hand.** docs/architecture.md's target
+  diagram is drawn from `Package.swift` (`Scripts/regenerate architecture`).
+- `Scripts/build-website` parses every block (`website/scripts/check-mermaid.mjs`),
+  so a diagram that doesn't parse fails the build.
+
 ## Before you commit
 
 1. Read the page as its reader would. Would a beginner on a Guide page meet a

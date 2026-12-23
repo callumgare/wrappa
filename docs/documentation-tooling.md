@@ -179,7 +179,7 @@ the website. To keep it in one place:
 - `docs/guide/` (every page in it, and its pictures), `docs/wrapp/*.md`,
   `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
-  `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
+  `docs/architecture.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/check-ids.md`, `docs/swift-api.md`, `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/implementation-notes.md` and this file are published on the site.

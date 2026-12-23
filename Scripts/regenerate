@@ -24,15 +24,17 @@
 #                   cli/Tests/GenCLIDocsTests keeps (cli/Tests/GenCLIDocsTests/dump-help-shape.json):
 #                   it follows swift-argument-parser's version, so it's judged by
 #                   cli/Package.resolved alone. Read its difference before committing it.
+#   architecture    docs/architecture.md's diagram of the package's targets, drawn from
+#                   Package.swift by PackageTests' ArchitectureDiagramTests.
 #
-# grammar and cli-snapshot have no cheap check: each is judged by a hash of what it's made
+# grammar, cli-snapshot and architecture have no cheap check: each is judged by a hash of what it's made
 # from, stale when that differs both from the hash at the last commit that changed its output
 # and from the hash when this script last ran it (kept in .build/regenerate/). An input
 # changed since without changing the output (a refactor of the highlighter) runs it once.
 set -euo pipefail
 cd "${0:A:h}/.."
 
-all=(rosetta-helper icon core-modules launcher revision grammar cli-snapshot)
+all=(rosetta-helper icon core-modules launcher revision grammar cli-snapshot architecture)
 chosen=()
 forced=false
 while (( $# )); do
@@ -106,6 +108,14 @@ cli_snapshot_hash() {
 }
 cli_snapshot_inputs=(cli/Package.resolved)
 cli_snapshot_outputs=(cli/Tests/GenCLIDocsTests/dump-help-shape.json)
+
+# What the target diagram is made from: the package's manifest, and the test that draws it.
+architecture_hash() {
+  { find Package.swift Tests/PackageTests/ArchitectureDiagramTests.swift -type f 2>/dev/null || true } |
+    hash_files | shasum -a 256 | cut -c1-16
+}
+architecture_inputs=(Package.swift Tests/PackageTests/ArchitectureDiagramTests.swift)
+architecture_outputs=(docs/architecture.md)
 
 # Whether a rebuild with no check of its own is stale: what it's made from hashes neither
 # as at the last commit that changed its output (whose output is taken as current, as CI
@@ -188,6 +198,12 @@ if wanted cli-snapshot && { $forced || stale_by_hash cli-snapshot; }; then
   (cd cli && WRAPPA_UPDATE_SNAPSHOTS=1 swift test --filter DumpHelpShapeTests)
   record cli-snapshot
   git diff --stat -- $cli_snapshot_outputs
+fi
+
+if wanted architecture && { $forced || stale_by_hash architecture; }; then
+  run architecture
+  WRAPPA_UPDATE_ARCHITECTURE=1 swift test --filter ArchitectureDiagramTests
+  record architecture
 fi
 
 if (( ${#ran} )); then
