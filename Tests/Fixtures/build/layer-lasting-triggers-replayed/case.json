@@ -1,7 +1,6 @@
 {
   "cites": [
     "docs/building/layers.md § \"Build layers\" - a build restores the deepest layer each stage has kept, reports the triggers that follow the run order of the steps it covers again, in order, from the plan being built; triggers that follow a process aren't replayed",
-    "docs/execution-model.md § \"What a restored layer replays\"",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - when a layer is restored, the lasting triggers of the steps it covers are reported again, in order, from the plan being built, so a caller hears the data the .wap file now gives even when it has changed since the layer was made",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - a moment is reported as it happens and never replayed: a step restored from a layer runs nothing, so nothing triggers",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - no step reads a signal, so a TRIGGER written only to be followed changes no cached layer",

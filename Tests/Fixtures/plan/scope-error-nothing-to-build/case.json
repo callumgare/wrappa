@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a file with no top-level steps can't be built without a --target, unless it has no stage and a LAUNCH",
+    "docs/wrapp/instructions/stage.md § \"STAGE\" - a file with stages whose top level has no step and no FROM can't be built without a --target",
     "docs/cli.md § \"What it checks\" - the target (the top level, without --target) has something to build"
   ],
   "about": "A file with stages whose top level has no steps, built without a target, fails rather than building its last stage as Docker would.",

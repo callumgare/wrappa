@@ -1,7 +1,6 @@
 {
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - a top level of FROM and no step builds that stage as the default build",
-    "docs/wrapp/blocks-and-scope.md § \"The top level\" - a top level with a FROM has something to build, with steps or none",
     "docs/check-ids.md § \"`nothing-to-build`\""
   ],
   "about": "A top level whose only build is FROM base plans, without a target, as the default build of base: no nothing-to-build.",

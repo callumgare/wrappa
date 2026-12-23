@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Declaring a signal\"",
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\"",
     "docs/wrapp/states-and-signals.md § \"Arming a signal\"",
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\"",
     "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\"",

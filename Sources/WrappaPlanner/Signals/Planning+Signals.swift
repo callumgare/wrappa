@@ -65,7 +65,7 @@ extension Planning {
           location: syntax.location))
       return
     }
-    // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a state
+    // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a state
     // are never named alike.
     if isDeclared("state", name) {
       problems.append(
@@ -93,7 +93,7 @@ extension Planning {
       if let planned = await armedWatcher(decl, written: written) {
         decl.planned = planned
         own = Self.ownFields(planned)
-        // docs/wrapp/states-and-signals.md § "Declaring a signal" - one armed at the
+        // docs/wrapp/instructions/signal.md § "SIGNAL" - one armed at the
         // top level whose watcher reads the tree can't exist there.
         // A launch's is armed in the launch, which has no tree.
         if params.isEmpty && stage == nil && planned.readsTree && !flow.inLaunch {

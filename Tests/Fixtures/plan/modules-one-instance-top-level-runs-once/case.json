@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/execution-model.md § \"A module's top level\" - it runs once, the first time the build reaches a USE of the module, so a second USE doesn't set its states again",
+    "docs/wrapp/instructions/use.md § \"USE\" - it runs once, the first time the build reaches a USE of the module, so a second USE doesn't set its states again",
     "docs/modules/overview.md § \"Its name\" - the same module imported twice, under two names, is one module under two namespaces"
   ],
   "about": "One module file imported twice with the same values is one module: its top level runs once, so its SET runs once, seen through either name.",

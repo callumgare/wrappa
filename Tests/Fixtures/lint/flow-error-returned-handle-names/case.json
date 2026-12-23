@@ -1,6 +1,5 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\"",
     "docs/wrapp/instructions/return.md § \"RETURN\" - a returned handle's name in the body is the body's own; only the caller's AS name is declared in the using stage",
     "docs/cli.md § \"Check ids\" - unexpected-as"
   ],

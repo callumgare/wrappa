@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"The style\"",
-    "docs/wrapp/blocks-and-scope.md § \"Ending a block\""
+    "docs/cli.md § \"The style\""
   ],
   "about": "REGISTER, LAUNCH, REPEAT (closed by UNTIL), TRY with ELSE, WHILE and a launch's ON each indent their body two spaces, nested ones adding up."
 }

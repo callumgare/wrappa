@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrapp/blocks-and-scope.md § "Ending a block"
+/// @see docs/wrapp/syntax.md § "Lines"
 @Suite struct BodyTests {
   @Test func aBodyHoldsTheLinesUpToItsEnd() throws {
     let text = """

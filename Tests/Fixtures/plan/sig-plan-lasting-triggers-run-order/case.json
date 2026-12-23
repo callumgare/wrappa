@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/planning.md § \"Its schema\" - a signal's triggers are those that follow the run order, in order, each its data, the run of the last step the build starts before it (null before the first) and where its TRIGGER is written",
     "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it",
-    "docs/wrapp/states-and-signals.md § \"The run order\" - a stage it adds from runs at the step that adds from it",
+    "docs/execution-model.md § \"The run order\" - a stage it adds from runs at the step that adds from it",
     "docs/swift-api.md § \"The builder's events\" - a TRIGGER isn't counted among the steps"
   ],
   "about": "With a target, the top level's TRIGGER comes first (no step before it), then base's, then main's up to its ADD, builder's (run at that ADD), and the rest of main's, each with the run of the last step started before it (null before any), a TRIGGER not being one; the ADD's run is numbered before builder's, so main-end names it.",

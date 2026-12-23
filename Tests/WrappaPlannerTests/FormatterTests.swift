@@ -145,8 +145,8 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
         == "# the stage\nSTAGE s\nEND\n\n# adds\nADD a b\n")
   }
 
-  /// docs/wrapp/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
-  /// and START, STOP, WAIT, MOUNT and UNMOUNT.
+  /// docs/cli.md § "The style" - a step here is a statement that runs a process or
+  /// changes the tree.
   @Test func onlyAStepIsMovedPast() throws {
     #expect(
       try formatted("APP --name=A\nLAUNCH x\nSTAGE s\nEND\n")

@@ -1,9 +1,8 @@
 {
   "cites": [
     "docs/execution-model.md § \"Without one\"",
-    "docs/wrapp/blocks-and-scope.md § \"The top level\"",
-    "docs/wrapp/states-and-signals.md § \"The run order\"",
-    "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - a state is one handle, with one value along the build's run order"
+    "docs/execution-model.md § \"The run order\"",
+    "docs/wrapp/instructions/state.md § \"STATE\" - it has one value along the build's run order"
   ],
   "about": "Without a target, a stage the top level adds from runs at the ADD that needs it: it sees the top-level state as set above that step, and its SET is seen by the top level's lines below it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -58,7 +58,7 @@ struct Frame {
   /// - docs/wrapp/blocks-and-scope.md § "Contexts"
   /// - docs/wrapp/blocks-and-scope.md § "Scope blocks"
   /// - docs/wrapp/blocks-and-scope.md § "Plain blocks"
-  /// - docs/wrapp/states-and-signals.md § "Declaring a signal"
+  /// - docs/wrapp/instructions/signal.md § "SIGNAL"
   func refusal(of keyword: Keyword, _ node: Node) -> String? {
     switch keyword.name {
     case "PARAM": return paramRefusal(ParamLine(node)).map { $0.message }

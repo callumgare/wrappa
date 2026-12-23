@@ -45,7 +45,7 @@ extension Plan {
   /// Every step in the order the build runs it, with its stage's place in `stages` and its
   /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
   /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
-  /// are (docs/wrapp/states-and-signals.md § "The run order").
+  /// are (docs/execution-model.md § "The run order").
   public var runOrder: [(stage: Int, position: Int, step: PlannedStatement)] {
     var order: [(stage: Int, position: Int, step: PlannedStatement)] = []
     var done: Set<Int> = []

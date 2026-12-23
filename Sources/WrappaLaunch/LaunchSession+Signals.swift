@@ -186,7 +186,7 @@ extension LaunchSession {
 
   /// A moment a watcher found: its data converted by its signal's fields, or, when it
   /// doesn't fit them, a failure of the launch naming the watcher's line
-  /// (docs/wrapp/states-and-signals.md § "Declaring a signal").
+  /// (docs/wrapp/instructions/signal.md § "SIGNAL").
   private func moment(_ key: String, _ found: Found, at: PlanLocation) {
     guard let decl = signals.decls[key] else {
       // An `ON`'s watcher written in place: its data can't be read.

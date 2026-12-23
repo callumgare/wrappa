@@ -82,7 +82,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(data(events, of: "got") == [["s": ["prefix": "abc", "drives": ["C:"]]]])
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Declaring a signal" - a watcher's data is checked against its signal's fields
+  /// @see docs/wrapp/instructions/signal.md § "SIGNAL" - a watcher's data is checked against its signal's fields
   @Test func aWatchersDataFitsWithARecordField() async throws {
     let (events, error) = try await built(
       session + """

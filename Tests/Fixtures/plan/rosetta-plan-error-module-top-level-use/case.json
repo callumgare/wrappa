@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/execution-model.md § \"A module's top level\" - its steps never run, and a code instruction's use whose step never runs sets nothing",
+    "docs/wrapp/instructions/use.md § \"USE\" - its steps never run, and a code instruction's use whose step never runs sets nothing",
     "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - used in a launch whose app has no helper, it fails the plan (rosetta-helper-missing)"
   ],
   "about": "A module's top-level ROSETTA::REQUIRE never runs, so it adds no helper and sets nothing: the importer's launch use fails the plan.",

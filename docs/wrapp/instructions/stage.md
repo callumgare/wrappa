@@ -34,7 +34,7 @@ END
 **Good to know**
 
 - **A stage is built only when it's needed**: as the target (`--target`), or
-  because a stage being built is built on or copies from it.
+  because the top level or a stage being built is built on or copies from it.
 - How the top level runs, with a `--target` and without one, is
   [execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree).
 - A `FROM` with a `/` in it is a folder on the Mac; any other is a stage's name.
@@ -42,7 +42,8 @@ END
 > **Familiar with Docker?** A `STAGE … END` block is a build stage, like a
 > Dockerfile's `FROM … AS <name>`, with its statements inside the block.
 > `FROM <stage>` builds on another stage. `ADD stage://<stage>/<path>` copies
-> from one, as `COPY --from` does.
+> from one, as `COPY --from` does. Docker builds the last stage when none is
+> named. Here a stage is built only when it's asked for.
 
 <details>
 <summary>Full rules: names, FROM a stage or a path, and when a stage is built</summary>
@@ -54,7 +55,7 @@ END
 - **Without `FROM`**, the stage starts from an empty tree, and, with a target, from what the top level recorded.
   A module's stage starts from none of its module's top-level `APP`s and
   `LAUNCH`es, which are its own default build's
-  ([execution-model.md § "A module's top level"](../../execution-model.md#a-modules-top-level)).
+  ([USE](use.md)).
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
@@ -87,8 +88,18 @@ END
     instructions a stage has, so how its statements read, mustn't depend on a
     value ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
 - **A stage is built only when it's needed**: when it's the target
-  (`--target`), or another stage being built is built on or copies from it
+  (`--target`), or the top level, or another stage being built, is built on or
+  copies from it
   ([execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
+- **A file with stages whose top level has no step and no [`FROM`](from.md)
+  can't be built without a `--target`**, as an empty Dockerfile can't be. A
+  top-level `LAUNCH` there is only the stages' default.
+- **A file with no stage whose top level has a `LAUNCH` and no step builds an
+  app that runs a program already on the Mac**, from an empty tree, as a
+  Dockerfile of `FROM` and `CMD` builds an image that adds no files.
+  `APP --default-id=com.example.stay-awake` and
+  `LAUNCH /usr/bin/caffeinate -d` alone make an app. With no step, `FROM` or
+  `LAUNCH`, it can't be built.
 
 </details>
 

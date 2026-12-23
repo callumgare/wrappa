@@ -342,7 +342,7 @@ extension Planning {
     {
       problems.append(undeclaredStage(stage, at: source.location))
     }
-    // docs/wrapp/blocks-and-scope.md § "The top level" - lint warns about a module's
+    // docs/wrapp/instructions/use.md § "USE" - lint warns about a module's
     // top-level steps, which never run.
     if moduleTopLevel && Self.treeKeywords.contains(keyword.name) {
       warnings.append(

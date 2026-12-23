@@ -119,7 +119,7 @@ struct ParseState {
 
   /// Reads one line that's a node, or `END`, or a closing line of an open body.
   ///
-  /// See docs/wrapp/blocks-and-scope.md § "Ending a block".
+  /// See docs/wrapp/syntax.md § "Lines".
   private mutating func parseLine() {
     let words = roughWords()
     let closingKeyword = signatures.closingLine(words)

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"Watching\" - a trigger whose data doesn't match its fields is answered with an error, and fails the step that armed the signal; a signal is disarmed, and unwatch sent, however what armed it ends, a failure included",
-    "docs/wrapp/states-and-signals.md § \"Declaring a signal\" - any data a watcher finds that doesn't fit the signal's fields fails the build"
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\" - with a module's watchable, data that doesn't fit the signal's fields fails the step that armed the signal, while that step runs"
   ],
   "about": "A registered watcher's trigger whose port is text, not an integer: it's answered with an error, doesn't trigger the signal, and fails the RUN that armed it; the signal is disarmed as that step ends, so the watch is sent unwatch.",
   "mac": {"arch": "arm64", "macos": "15.4"},

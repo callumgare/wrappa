@@ -48,7 +48,7 @@ struct WatcherScope {
 
 // Watchers: their words checked, and their values worked out where they're armed.
 // - docs/wrapp/states-and-signals.md § "Signals"
-// - docs/wrapp/states-and-signals.md § "Declaring a signal"
+// - docs/wrapp/instructions/signal.md § "SIGNAL"
 // - docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
 extension Planning {
   /// A watcher's words worked out: nil when they're wrong, which is reported.
@@ -248,7 +248,7 @@ extension Planning {
 
   /// A watched path, tagged: one in the app as a plan writes it, from `Contents/`; one
   /// outside it in full, read only when it's allowed, as an `ADD`'s source is
-  /// (docs/wrapp/states-and-signals.md § "Declaring a signal"); or one known only
+  /// (docs/wrapp/instructions/signal.md § "SIGNAL"); or one known only
   /// where it's armed (a process's output).
   private mutating func watchedPath(_ word: Word) async -> JSONValue? {
     var worked = value(of: word)

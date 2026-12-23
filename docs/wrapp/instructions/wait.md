@@ -22,6 +22,9 @@ WAIT indexer                        # …and must exit 0 before the build goes o
   one does. One that has ended by itself before the `WAIT` is alive until
   then: the `WAIT` returns at once, and fails with its status.
 
+> **Not yet supported:** waiting until a signal triggers
+> (`WAIT --until=<signal>`), rather than until a process ends.
+
 <details>
 <summary>Errors</summary>
 

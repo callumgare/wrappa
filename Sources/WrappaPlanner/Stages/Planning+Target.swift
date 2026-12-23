@@ -20,7 +20,7 @@ extension Planning {
             location: nil))
       }
     } else if !Self.buildsSomething(program.files[0].bound.nodes) {
-      // docs/wrapp/blocks-and-scope.md § "The top level" - a file whose top level has no
+      // docs/wrapp/instructions/stage.md § "STAGE" - a file whose top level has no
       // step can't be built without a --target, unless it has no stage and a LAUNCH.
       problems.append(
         Problem(

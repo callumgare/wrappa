@@ -3,8 +3,8 @@
 Names a signal: a [watchable](../../glossary.md#watchable) written with its
 arguments, which is its watcher. [`ON SIGNAL`](on.md)s listen to it by its
 name and read its data as `${signal.<name>.<field>}`. Its parameters are what
-it's given when it's armed
-([states-and-signals.md § "Declaring a signal"](../states-and-signals.md#declaring-a-signal)).
+it's given when it's armed. Naming a watcher lets several `ON`s listen to it, a
+step arm it, or a module export it.
 
 ```wrapp
 SIGNAL <name> ON <watcher>
@@ -42,47 +42,65 @@ SIGNAL progress ON MANUAL TRIGGER
 - A top-level signal with no parameters can't watch the tree (a `FILE` path,
   say), as the top level has no tree. Declare it in a stage.
 
+> **Not yet supported:** a signal with more than one watcher, or one `ON`
+> listening to several signals.
+
 <details>
-<summary>Full rules: the block, arming, fields and scope</summary>
+<summary>Full rules: the block, parameters, data, watched paths, the top level and scope</summary>
 
 - **On one line**, for a signal with no parameters and no fields. A `SIGNAL`
   with nothing after its name starts a block.
-- **The block holds its [`PARAM`](param.md)s, then one `ON`**, a single line
-  naming its watcher, **then any [`FIELD`](field.md)s**, and nothing else. The
-  watcher reads each parameter as `${param.<name>}`, and one of a handle's
-  kind by its name (`ON PROCESS installer --end`).
-- **It's one signal, armed or unarmed**: armed, it can be triggered;
-  unarmed, it can't, until something arms it
-  ([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)).
-  - **With no `PARAM`s, it's armed from its declaration** until the end of
-    its scope. In a launch, that's the launch's end. In a build, it's while
-    anything that can see it is built (a top-level one for the whole build,
-    one declared in a stage while that stage and the stages built `FROM` it
-    are). Every
-    stage that can see it hears the same triggers.
-  - **With `PARAM`s, it's unarmed until something arms it** with its
-    arguments: `RUN --monitor-process`, `START --monitor-process`,
-    `START --ready-when`, `--fail-when` or `--done-when`, or a code
-    instruction run as a process. It's disarmed when that thing ends, and
-    may be armed again later, with other arguments.
-  - **Arming it while it's armed is an error** naming both causes. Two at
-    once are two signals, each named, each given to its own `RUN` or
-    `START`.
+- **The block holds its [`PARAM`](param.md)s, in order, then one `ON`**, a
+  single line, with no body, naming its watcher, **then any
+  [`FIELD`](field.md)s**, and nothing else.
+- **Its watcher reads each parameter as `${param.<name>}`**, with
+  [lexical scope](../blocks-and-scope.md#lexical-scope) ending at the block's
+  `END`, as a custom instruction's body reads its own. `PARAM` works the same
+  in both, `--kind` and `--default` included. A parameter of a handle's kind
+  is a handle in the block, under its name: `ON PROCESS installer --end`, its
+  fields read as `${param.installer.output}`.
+- **What arms it, for how long, and arming it twice** are
+  [states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)'s.
 - **`ON MANUAL TRIGGER`** is the watcher of a signal triggered only by
-  [`TRIGGER`](trigger.md), its data declared by its `FIELD`s. One with
-  `PARAM`s is an error, as nothing would arm it.
-- **Its `FIELD`s say what its data is**: a `MANUAL TRIGGER` signal's, given
-  by each `TRIGGER`, or the kind of a watcher's (a regex group is text
-  unless its `FIELD` says otherwise, and is converted, or it's an error
-  naming the line).
-- **One with no parameters, at the top level, whose watcher reads the tree**
-  (a `FILE` path) is an error, whether or not a target is given, as the top
-  level has no tree with one
+  [`TRIGGER`](trigger.md). One with `PARAM`s is an error, as nothing would arm
+  it. A `TRIGGER` naming any other signal is an error.
+- **A `FIELD` declares a field of its data**, in the schema language
+  ([types.md](../types.md)). A `MANUAL TRIGGER` signal's fields are given as a
+  `TRIGGER`'s options (`TRIGGER progress --done=3 --total=10`). Another
+  watcher's are what it finds, and a `FIELD` says what one is: a regex group
+  is text, converted to a number by `FIELD done --kind=number`, or an error
+  naming the line when it isn't one.
+- **Data a watcher finds that doesn't fit the signal's `FIELD`s is an
+  error**: text for a `bool` other than `true` or `false`, a number that isn't
+  finite, a value not in its `--one-of`, or a field with no `--default` that
+  an optional group left out.
+  - With one of wrappa's own watchables (`LOG`, `FILE`), it fails the build or
+    the launch, naming the watcher's line, whatever step is running then. At
+    launch, no `TRY` catches it.
+  - With a module's watchable, it fails the step that armed the signal, while
+    that step runs, and otherwise the build or the launch
+    ([extension-protocol.md § "Watching"](../../extensions/extension-protocol.md#watching)).
+- **A watcher's path outside the app is read as any path is**: allowed by
+  an allowed path or an input's path, and checked as an `ADD`'s source is
+  ([isolation.md § "Paths outside the app"](../../isolation.md#paths-outside-the-app)).
+  So `ON LOG /var/log/install.log …` needs `/var/log/install.log` allowed.
+- **One declared in a stage watches that stage's tree**, and in a stage built
+  `FROM` it, that stage's own; one with parameters,
+  the tree of the stage whose step arms it.
+- **A signal with no parameters, declared at the top level, whose watcher reads
+  the tree** (a `FILE` path in it) **is an error**, whether or not a target is
+  given, as it's armed there, where there may be no tree
   ([execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
-  One with parameters watches the tree of the stage that arms it.
-- **It has inherited scope**, and a signal and a state are never named alike.
-- **What's known when planned is substituted at its statement, a `${param.…}`
-  where it's armed, and a `${state.…}` as it's watched.**
+  So is a top-level [`ON`](on.md) with its watcher written in place that reads
+  the tree, being an unnamed signal with no parameters armed there.
+- **It has inherited scope**, as any declaration, and shares its names with
+  states: a signal and a state are never named alike.
+- **What's known when planned is substituted where it's declared**
+  (`${const.…}`, `${input.…}`), **a `${param.…}` where it's armed, and a
+  `${state.…}` as it's watched.**
+- **A custom instruction can return one**, which the caller names with `AS`
+  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`), so a module's
+  signal can be made as many times as it's needed ([RETURN](return.md)).
 
 </details>
 

@@ -315,7 +315,7 @@ extension Planning {
           problems.append(declaredTwice(frame, kind.rawValue + "." + asName))
           continue
         }
-        // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a
+        // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a
         // state are never named alike, a returned one's AS name as a declared one's.
         let other = kind == .signal ? "state" : kind == .state ? "signal" : nil
         if let other, isDeclared(other, asName) {

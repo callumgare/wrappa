@@ -63,15 +63,17 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 - It only listens: it never arms its signal.
 
 > **Not yet supported:** a process named by a pattern (a glob or regex), as
-> well as by `--named`'s exact name.
+> well as by `--named`'s exact name; and a guard that stops a launch whose
+> `ON`s trigger one another without end, as a build's limits do
+> ([states-and-signals.md § "Signals"](../states-and-signals.md#signals)).
 
 <details>
 <summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
 
 - **It only listens**: it hears its signal's triggers from its statement on,
   whenever the signal is [armed](../../glossary.md#armed), and never arms it.
-  What arms a signal is in [`SIGNAL`](signal.md)
-  ([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)).
+  What arms a signal is in
+  [states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal).
 - **An `ON` with its watcher written in place** is an unnamed signal with
   no parameters, armed from its statement. Its data can't be read.
 - **`ON` is always followed by a keyword naming its watchable**, so the
@@ -182,7 +184,7 @@ END
   [run order](../../glossary.md#run-order) carries on through the end steps.
   One end step's state is read by those after it, and a `LAUNCH` starts
   from after the last, so it sees the states they leave
-  ([states-and-signals.md § "The run order"](../states-and-signals.md#the-run-order)).
+  ([execution-model.md § "The run order"](../../execution-model.md#the-run-order)).
 - **It's planned like any step**, and the plan lists the end steps after
   the stages', in the order they'll run
   ([building/planning.md](../../building/planning.md)).

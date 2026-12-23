@@ -51,30 +51,9 @@ SET phase = "installing"
 RUN echo ${state.phase}      # "installing"
 ```
 
-- **Which stages can name it is scoped**: it has inherited scope and is
-  never declared twice, as a `CONST`
-  ([blocks-and-scope.md § "Inherited scope"](blocks-and-scope.md#inherited-scope)).
-  It's named where it's declared and in the stages built from there, and in
-  every stage, for a top-level one.
-- **It's one state, with one value along the build's run order**, as a
-  variable in a script is: a step reads what the last `SET` the build ran
-  left it as, in whichever stage. The run order is fixed by the target
-  ([The run order](#the-run-order)), so what a step reads is the same in
-  every build of that target.
-- **A stage that wants a value of its own declares a state of its own**,
-  which no sibling can name; one that wants its context's value reads a
-  shared one. Which is meant is written down, not implied by where the stage
-  sits.
-
-  ```wrapp
-  STATE arch = "x86_64"
-
-  STAGE prefix32
-    STATE prefix-arch = "i386"   # this stage's own: no sibling can name it
-    SET arch = "i386"            # the shared one: read as "i386" by what runs after this
-  END
-  ```
-
+- **It has one value along the build's run order, and inherited scope**:
+  what a step reads, and which stages can name it, are
+  [`STATE`](instructions/state.md)'s rules.
 - **A step reads a state's value when it's reached.** In a build that's
   where the run order reaches it, worked out when it's planned. In a
   [`LAUNCH` block](instructions/launch.md#the-block-form) it's when the app gets
@@ -83,7 +62,7 @@ RUN echo ${state.phase}      # "installing"
   ([building/layers.md](../building/layers.md)), so a stage built for two
   targets, which reach it with different values, may build twice.
 - **A custom instruction can return one**, which the caller names with `AS`
-  ([instructions.md](instructions.md)).
+  ([RETURN](instructions/return.md)).
 - **A module's states** are read as `${wine::state.<name>}`; a `SET` can't
   change one ([modules/overview.md](../modules/overview.md)).
 
@@ -121,8 +100,8 @@ For a state:
 ## Following a build
 
 Whoever runs a build (the person running `wrappa build`, or a program using
-the [Swift API](../swift-api.md)) can follow it as it runs
-([execution-model.md § "Following a build"](../execution-model.md#following-a-build)).
+the [Swift API](../swift-api.md)) can follow it as it runs, through its
+events and its signals' triggers.
 
 The builder reports what it's doing as it happens, in one stream with the
 build's triggers: what `wrappa build --reporter json` prints and a caller
@@ -147,7 +126,7 @@ in its body, a watcher, or a code instruction's handler. The events and their JS
   no name to follow: it isn't in the plan, and its own triggers aren't
   reported, only the signals its body triggers.
 - **A trigger that follows the run order is reported when the build reaches
-  it**, before the line after it. A [`TRIGGER`](instructions.md) between
+  it**, before the line after it. A [`TRIGGER`](instructions/trigger.md) between
   steps is reported there. One from a state changing or a condition
   becoming true is reported at the `SET` that does it. One an
   `ON SIGNAL`'s body triggers on hearing a lasting trigger is reported
@@ -198,54 +177,6 @@ STAGE game FROM wine::macfixes-11.23-build4
 END
 ```
 
-### The run order
-
-A build's run order is fixed by its target, so it's known when planned, and
-whatever a step reads is the same in every build of that target.
-
-- **Stages run where a build of the target, one step at a time, would reach
-  them: right before they're needed, not after, and not before.** A stage's
-  `FROM` stage runs before its body; a stage it adds from runs at the step
-  that adds from it, the stage needing it waiting there; a stage needed in
-  two places runs at the first. This depends only on the target and the
-  steps, never on the order stages are written in.
-- **With `--target`, the top level runs first, without a tree**, so every
-  top-level declaration and `SET` is in place before the first stage runs.
-  Without one, the top level is one stage, its
-  [`FROM`](instructions/from.md) stage running where `FROM` is written, and
-  a stage it needs sees the top level as it stands at the step or `FROM`
-  that needs it
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-
-  ```wrapp
-  STATE foo = "top level"
-  STAGE base
-    SET foo = "base"
-  END
-  STAGE builder
-    RUN mkdir -p some && echo ${state.foo} > some/file    # "main body"
-    SET foo = "builder"
-  END
-  STAGE main FROM base
-    SET foo = "main body"
-    ADD stage://builder/some/file Resources/
-    RUN echo ${state.foo}                # "builder"
-  END
-  # the target main runs: base, main's body to its ADD, builder, the rest of main
-  ```
-
-- **The end steps come last**: once the target's last step has run, its
-  [`ON BUILD END`](instructions/on.md#on-build-end) steps run, last-registered
-  first, and the run order carries on through them. A state one sets is
-  read by those after it, and a `LAUNCH` starts from after the last of
-  them, each state at its value there.
-- **Stages that set or read the same state, or arm, trigger or listen to the
-  same signal (a `QUIET` reading it included), run one after another**, in
-  the run order. wrappa builds
-  stages side by side, for speed, only where they share none of these, so
-  neither a step's values, an arming error, nor the order of the triggers
-  that follow the run order depends on scheduling.
-
 ## Signals
 
 A signal triggers each time its [watcher](../glossary.md#watcher) finds
@@ -267,9 +198,13 @@ body each time what it names triggers:
 | `PROCESS <process> --end` | a matching process ends |
 | `PROCESS <process> --window` | a matching process puts a window on screen |
 
-A `SIGNAL` block's watcher may also be `MANUAL TRIGGER`: it triggers only
-when a [`TRIGGER`](instructions.md) names the signal
-([Declaring a signal](#declaring-a-signal)).
+A signal is declared with [`SIGNAL`](instructions/signal.md), which names a
+watcher and gives its parameters and the fields of its data. Its watcher may
+also be `MANUAL TRIGGER`: it triggers only when a
+[`TRIGGER`](instructions/trigger.md) names the signal.
+
+How an `ON` is written, how it names a process, its `--when` and `--latest`,
+and the order `ON`s run in are on [ON](instructions/on.md)'s page.
 
 **Good to know**
 
@@ -280,23 +215,8 @@ when a [`TRIGGER`](instructions.md) names the signal
 - wrappa looks at each watcher once a second, and never misses a `LOG` line.
 
 <details>
-<summary>Full rules: writing ON, processes, queues, limits and how watchers are read</summary>
+<summary>Full rules: triggers without end, and how watchers are read</summary>
 
-- **`ON` is always followed by a keyword naming its watchable**, so the
-  forms never overlap. A handle (a signal, a state, a process) is written by
-  its name, and a value is read with `${…}`.
-- **A process** is a process's name: a signal's parameter of kind `process`
-  (`ON PROCESS installer --end`), or one started with `AS`
-  (`ON PROCESS wineserver --end`) ([Watching a process](#watching-a-process)).
-  **`--named="<name>"`** in its place is any process on the Mac with exactly
-  that name (`ON PROCESS --named="Steam" --start`).
-- **A process's output is a file**, watched with `LOG`:
-  `ON LOG "${param.installer.output}" MATCHES "…"`.
-- **`--when=<condition>`** keeps only the triggers for which the condition
-  holds.
-- **Triggers queue**: each is handled by every `ON` listening to it before
-  the next. **`--latest`** keeps at most one waiting for its `ON`, the
-  newest, for a watcher that triggers faster than its `ON` keeps up.
 - **Triggers without end fail a build**: an `ON` that triggers a signal it hears,
   directly or through others, would trigger for ever. More than 50,000
   triggers that follow the run order fail the plan
@@ -307,12 +227,7 @@ when a [`TRIGGER`](instructions.md) names the signal
   does, whatever step is running then. A body that triggers its own signal
   only while an `IF` holds can stop, so neither is an error before it
   happens. **Neither limit applies to a launch**: an `ON STATE CHANGE` that
-  sets its own state may loop there for as long as it's written to, and a
-  guard for a launch is [not decided yet](#not-decided-yet).
-- **For one trigger, its `ON`s run in the order they're written**, each
-  finishing before the next starts. So at launch an `ON` that sets states
-  another reads comes first, and lint warns when one that reads a state is
-  written above the one that sets it, for the same signal.
+  sets its own state may loop there for as long as it's written to.
 
 wrappa looks at each watcher once a second, and reads a `LOG` in order, so no
 line is missed. A line ends at a line feed, a carriage return and a line
@@ -324,75 +239,6 @@ trigger sooner: `PROCESS <process> --end` for a process wrappa started may
 trigger as it ends.
 
 </details>
-
-### Declaring a signal
-
-[`SIGNAL`](instructions/signal.md) names a watcher, so that several `ON`s can
-listen to it, a step can arm it, or a module can export it, and declares the
-parameters it's given, as a function does, and the fields of its data:
-
-```wrapp
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
-  FIELD done --kind=number
-  FIELD total --kind=number
-END
-
-SIGNAL steam-running ON PROCESS --named="Steam" --start
-
-SIGNAL progress
-  ON MANUAL TRIGGER
-  FIELD done --kind=number
-  FIELD total --kind=number
-END
-```
-
-- **A block holds its [`PARAM`](instructions/param.md)s, in order, then its
-  one `ON`**, a single line, with no body, naming its watcher, **and the
-  `FIELD`s of its data**. Nothing else can be written in it. A signal with no
-  parameters or fields can be written on one line.
-- **Its watcher reads each parameter as `${param.<name>}`**, with lexical
-  scope ending at the block's `END`, as a custom instruction's body reads
-  its own. `PARAM` works the same in both, `--kind` and `--default`
-  included. A parameter of a handle's kind is a handle in the block, under
-  its name: `ON PROCESS installer --end`, its fields read as
-  `${param.installer.output}`.
-- **A `FIELD` declares a field of its data**, in the schema language
-  ([types.md](types.md)). A `MANUAL TRIGGER` signal's fields are given as a
-  `TRIGGER`'s options (`TRIGGER progress --done=3 --total=10`); another
-  watcher's are what it finds, and a `FIELD` says what one is: a regex group
-  is text, converted to a number by `FIELD done --kind=number`, or an error
-  naming the line when it isn't one. As a build runs, that error fails the
-  build, naming the watcher's line, as a step failing does, whatever step is
-  running then. So does any data a watcher finds that doesn't fit the
-  signal's `FIELD`s, as a `TRIGGER`'s wouldn't: text for a `bool` other
-  than `true` or `false`, a number that isn't finite, a value not in its
-  `--one-of`, or a field with no `--default` that an optional group left
-  out.
-- **A watcher's path outside the app is read as any path is**: allowed by
-  an allowed path or an input's path, and checked as an `ADD`'s source is
-  ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
-  so `ON LOG /var/log/install.log …` needs `/var/log/install.log` allowed.
-- **A `MANUAL TRIGGER` signal with `PARAM`s is an error**, as nothing would
-  arm it. A `TRIGGER` naming any other signal is an error.
-- **It has inherited scope**, as any declaration, and shares its names with
-  states: a signal and a state are never named alike.
-- **What's known when planning is substituted where it's declared**
-  (`${const.…}`, `${input.…}`), **a `${param.…}` where it's armed, and a
-  `${state.…}` as it's watched.**
-- **One whose watcher can't exist where it's armed fails the plan.** A
-  signal with no parameters declared at the top level is armed there. If
-  its watcher reads the tree (a `FILE` path in it), it's an error, whether
-  or not a target is given, as the same `.wap` file can be built either way
-  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-  So is a top-level `ON` with its watcher written in place that reads the
-  tree, being an unnamed signal with no parameters armed there. One with
-  parameters is armed by a step in a stage, and watches that stage's tree.
-- **A custom instruction can return one**, which the caller names with `AS`
-  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`), so a module's
-  signal can be made as many times as it's needed
-  ([instructions.md](instructions.md)).
 
 ### Arming a signal
 
@@ -515,8 +361,8 @@ RUN --fail-when=stuck wine 'D:\putty-installer.exe'
   Each is a named signal's handle, written by its name (`wine::busy` for a
   module's).
 - **It has no data.**
-- **It's one watcher that reads several signals**, so a signal still has
-  one watcher ([Not decided yet](#not-decided-yet)).
+- **It's one watcher that reads several signals**, so a signal watching it
+  still has one watcher ([SIGNAL](instructions/signal.md)).
 - **`STALLED` stays as it is**, watching one folder's size; `QUIET` is for
   progress that other signals report.
 
@@ -644,9 +490,9 @@ an unnamed signal with no parameters, armed from its line
 
 - **`ON BUILD END` is the exception**: it isn't a trigger, but a fixed
   point at the end of the run order, so its body holds steps, and may
-  `SET` ([instructions.md § "`ON BUILD END`"](instructions/on.md#on-build-end)).
+  `SET` ([ON § "`ON BUILD END`"](instructions/on.md#on-build-end)).
 - **In a stage, or at the top level, its body may only
-  [`TRIGGER`](instructions.md) signals**, with `IF`s around its `TRIGGER`s,
+  [`TRIGGER`](instructions/trigger.md) signals**, with `IF`s around its `TRIGGER`s,
   and nothing else; `--when=` and `--latest` work as anywhere. It can't
   `SET`, so nothing a step reads depends on when a trigger happens: this is
   how a build reports progress. Ending or failing a step on a signal is a
@@ -654,7 +500,7 @@ an unnamed signal with no parameters, armed from its line
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
   - **It listens from its line to the end of its stage, in the run order**,
     and hears whatever happens in that time, in any stage, as the run order
-    fixes what that is ([The run order](#the-run-order)). So no `ON` hears
+    fixes what that is ([The run order](../execution-model.md#the-run-order)). So no `ON` hears
     the end steps, which come after the target's last step: not a `SET`
     among them, nor what they run.
   - **Its body never holds an `ON`**, here or in a launch.
@@ -688,7 +534,7 @@ an unnamed signal with no parameters, armed from its line
     though the top level runs before the first stage, until the target's
     last step, as any `ON` stops before the end steps.
 - **In a `LAUNCH` block, anything a launch may run but an `ON`**
-  ([instructions.md § "The block form"](instructions/launch.md#the-block-form)). It
+  ([LAUNCH § "The block form"](instructions/launch.md#the-block-form)). It
   listens from its line until the launch ends.
   - **Its bodies run beside the launch's steps**, as triggers come, one
     trigger at a time as the queue says ([Signals](#signals)): a step of
@@ -715,27 +561,3 @@ an unnamed signal with no parameters, armed from its line
     one. A body that sets the state it listens to is allowed, and loops if
     written to: there's no `lint` error, and an `ON` hears its own body's
     changes.
-
-## Not decided yet
-
-> **Not yet supported:** each of these is left out for now, and possible later.
-
-- **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
-  with several `ON`s (`--any`, `--all`), and which fields a combination
-  has. A signal has one watcher for now.
-  [`QUIET`](#quiet-nothing-for-a-while) is one watcher that reads several
-  signals, with no data, so it leaves this open.
-- **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
-  until a process ends, such as for Steam to be signed in.
-- **Following a launch's signals**: in the launch's log, or by the app that built it.
-- **A process by pattern** (a glob or regex), as well as `--named`'s exact
-  name.
-- **A guard that stops a launch when a loop looks endless**: many triggers,
-  with nothing else happening, as an `ON STATE CHANGE` that sets its own
-  state can make. A build's limits on triggers ([Signals](#signals)) aren't
-  a launch's.
-
-A value read from a file is left out for now, while building and at launch.
-While building it would be Nix's import from derivation, a build feeding its
-own planning; at launch nothing yet needs it. It can come back as a feature
-of its own when a `.wap` file needs one.

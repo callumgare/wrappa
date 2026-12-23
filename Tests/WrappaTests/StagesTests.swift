@@ -46,9 +46,9 @@ private struct Files {
   func remove() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// @see docs/wrapp/states-and-signals.md § "The run order"
+/// @see docs/execution-model.md § "The run order"
 @Suite struct RunOrderTests {
-  /// @see docs/wrapp/states-and-signals.md § "The run order" - a stage it adds from runs at
+  /// @see docs/execution-model.md § "The run order" - a stage it adds from runs at
   /// the step that adds from it, so it's planned before the stage holding that step
   @Test func aStageAStageAddsFromIsListedBeforeIt() async throws {
     var files = try Files([
@@ -74,7 +74,7 @@ private struct Files {
     #expect(plan.stages[2].steps[0].arguments[0] == "stage://tools/MacOS/t")
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "The top level" - with a --target, the top
+  /// @see docs/execution-model.md § "With a target" - the top
   /// level runs first, without a tree
   @Test func withATargetTheTopLevelsStepsAreSkippedAndItsDeclarationsKept() async throws {
     var files = try Files([

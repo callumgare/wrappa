@@ -132,27 +132,26 @@ When a value is known, and what may be computed then, is
   so whether a stage exists never depends on an `IF`.
 - **A `REGISTER` can be written at the top level, in a stage, or in another
   `REGISTER`'s block, but never inside an `IF`, a `FOR`, a `REPEAT`, a
-  `WHILE` or a `TRY`**, as a `USE` can't be either
-  ([modules/overview.md](../modules/overview.md)). So what a keyword means,
-  and whether its line opens a body, never depends on a value
+  `WHILE` or a `TRY`**, as a [`USE`](instructions/use.md) can't be either.
+  What a keyword means never depends on a value
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
-  It has inherited scope, as any declaration does: a stage can use what's registered in the top level before it runs, above it
-  in the stage, or in a stage it's built `FROM`. One in a block is
-  registered in the stage using that block
-  ([In a `REGISTER` block](#in-a-register-block)).
+  It has inherited scope, as any declaration does: a stage can use what's
+  registered in the top level before it runs, above it in the stage, or in a
+  stage it's built `FROM`. One in a block is registered in the stage using
+  that block ([In a `REGISTER` block](#in-a-register-block)).
 
 ## Plain blocks
 
 | Block | Holds |
 | --- | --- |
 | [`IF`](instructions/if.md), `ELSE IF`, `ELSE` | Statements for some builds, or some launches, only |
-| [`FOR <name> IN <list>`](instructions.md) | Statements run once for each item of a list known where it's reached ([In a `FOR`](#in-a-for)) |
-| [`REPEAT` … `UNTIL <condition>`, `WHILE <condition>`](instructions.md) | Statements run again until, or while, a condition holds: in a launch only, as decided in [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when) |
-| [`TRY` … `ELSE`](instructions.md) | Statements whose failure runs the `ELSE` branch instead of ending the launch: in a launch only |
+| [`FOR <name> IN <list>`](instructions/for.md) | Statements run once for each item of a list ([In a `FOR`](#in-a-for)) |
+| [`REPEAT` … `UNTIL <condition>`](instructions/repeat.md), [`WHILE <condition>`](instructions/while.md) | Statements run again until, or while, a condition holds: in a launch only |
+| [`TRY` … `ELSE`](instructions/try.md) | Statements whose failure runs the `ELSE` branch: in a launch only |
 | [`LAUNCH`](instructions/launch.md#the-block-form), as a block | Steps run when the app is opened, not by the build |
 | [`LAYER-HINT`](instructions/layer-hint.md) | Steps, with a layer kept after the last of them and none inside |
 | [`ON`](instructions/on.md) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
-| [`ON BUILD END`](instructions/on.md#on-build-end) | Steps run once the target's last step has run, last-registered first, inherited through `FROM` |
+| [`ON BUILD END`](instructions/on.md#on-build-end) | Steps run once the target's last step has run |
 
 - **What's declared in a plain block belongs to the stage, or top level,
   around it**: an `INPUT`, `CONST` or `STATE` declared in an `IF` branch or a
@@ -162,16 +161,6 @@ When a value is known, and what may be computed then, is
   in the same `IF`, which has one `END`. A `TRY`'s `ELSE` does the same;
   `ELSE IF` after a `TRY` is an error, and an `IF` is written inside its
   `ELSE` instead.
-
-## Ending a block
-
-- **`END` closes the innermost open block**, unless its signature names
-  another closing word: `UNTIL <condition>` closes a `REPEAT`. A closing
-  word, with what follows it on its line, belongs to the block's statement,
-  not a statement of its own. A block left open at the end of a file is an
-  error, naming the statement that opened it.
-- **`wrappa fmt` indents each block's body two spaces**
-  ([cli.md § "The style"](../cli.md#the-style)).
 
 ## Scope
 
@@ -213,29 +202,9 @@ way:
     `COPY --from` does. None of that stage's declarations come with them.
   - **`FROM <path>` passes on no declarations**, as the folder it names
     isn't a `.wap` file's stage.
-- **A state is one [handle](../glossary.md#handle), with one value along
-  the build's run order**, as a variable in a script is. Which stages can
-  name it is scoped, as for any declaration: the stage that declares it and
-  the stages built from it, or every stage for a top-level one. A `SET`
-  changes that one state, and a step reads what the last `SET` the build
-  ran left it as, in whichever stage it ran. The run order is fixed by the
-  target
-  ([states-and-signals.md § "The run order"](states-and-signals.md#the-run-order)),
-  so what a step reads is known when planned, and the same in every build
-  of that target.
-
-  ```wrapp
-  STATE arch = "arm64"
-
-  STAGE prefix32
-    STATE prefix-arch = "win32"   # its own: no sibling can name it
-    SET arch = "x86_64"           # the shared one, for whatever runs after this
-  END
-  ```
-
-  A stage that wants a value of its own declares a state of its own; one
-  that wants its context's value reads a shared one. Which is meant is
-  written down, not implied by where the stage sits.
+- **A state's name is scoped as any declaration's is, but its value isn't**:
+  it has one value along the build's run order, whichever stage sets or reads
+  it ([STATE](instructions/state.md)).
 - **A stage starts from the top level as it stands where the stage runs**,
   a difference from Docker: it's as if each stage were built `FROM` the top
   level's declarations, but not its tree. With a `--target`, the top level
@@ -257,15 +226,6 @@ way:
   END
   ```
 
-  ```wrapp
-  STATE mode = "a"
-  RUN echo ${state.mode}    # "a", built without a target; skipped with one
-  SET mode = "b"
-  STAGE s
-    RUN echo ${state.mode}  # "b", built with --target=s: the top level runs first
-  END
-  ```
-
 - **The top level's own steps are a sequence too**: one sees only the
   top-level declarations above it, and a state as it stands there.
 - **The order stages are written in never matters.** What a stage has comes
@@ -276,7 +236,7 @@ way:
   adds from itself, directly or through others, is an error, reported
   once, at the first `STAGE` of the cycle in the file, naming the chain. Stages run in
   an order that depends only on the target, never on where they're written
-  ([states-and-signals.md § "The run order"](states-and-signals.md#the-run-order)).
+  ([execution-model.md § "The run order"](../execution-model.md#the-run-order)).
 - **Every value a build's steps read is known when planned**
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)),
   as a build's `ON` may only trigger signals, never `SET` a state
@@ -303,8 +263,7 @@ END
   from its line to its `END`, where it ends: it has lexical scope. A name an
   outer `CONST` already has is an error, as nothing is shadowed
   ([Finding a name](#finding-a-name)).
-- **Its body may not declare anything**, an error, as a declaration there
-  would be made again on each pass.
+- **Its body may not declare anything** ([FOR](instructions/for.md)).
 
 #### In a `REPEAT`, `WHILE` or `TRY`
 
@@ -318,13 +277,11 @@ A `LAUNCH` block is written in a stage, or at the top level, but runs when
 the app is opened, after the whole build. A line reads what was declared and
 set before it *ran*, so:
 
-- **A launch starts from the build's end**: with everything the target has at
-  its end, and each state at its value there, as if the block were written
-  after the target's last line. A `LAUNCH` block in a stage the target is
-  built `FROM` reads the target's values, not those at the `LAUNCH` line,
-  and a launch may read what's declared below its `LAUNCH` line: the rule
-  against reading from below is the build's
-  ([The top level](#the-top-level)), not the launch's.
+- **A launch starts from the build's end**
+  ([LAUNCH § "The block form"](instructions/launch.md#the-block-form)). So it
+  may read what's declared below its `LAUNCH` statement: the rule against
+  reading from below is the build's ([The top level](#the-top-level)), not the
+  launch's.
 - **What it declares is the launch's own** (it may declare a `CONST`,
   `STATE` or `SIGNAL`), read below it in the launch. The build never sees
   it, and a stage built `FROM` this one doesn't inherit it.
@@ -338,7 +295,6 @@ set before it *ran*, so:
 - **A process the build defines can't be named in it**: by the time the app
   runs, it has run, or never will.
 
-([instructions.md § "The block form"](instructions/launch.md#the-block-form))
 
 ### Lexical scope
 
@@ -349,7 +305,7 @@ These have it:
 
 - **`PARAM`** declares a parameter of a custom instruction, a signal or a
   command runner, in its signature ([Contexts](#contexts),
-  [instructions.md](instructions.md)), which can be used only in that block.
+  [PARAM](instructions/param.md)), which can be used only in that block.
   It also declares a parameter of a module, at the start of its top level,
   given on `USE`, which can be used anywhere in the module's file
   ([modules/overview.md § "Its params"](../modules/overview.md#its-params)).
@@ -364,7 +320,7 @@ These have it:
 - **A `FOR`'s name**, read as `${const.<name>}` until its `END`
   ([In a `FOR`](#in-a-for)).
 - **A returned handle's name in the body that returns it**
-  ([Returning a handle](#returning-a-handle)).
+  ([RETURN](instructions/return.md)).
 - **`${error.…}`**, a failure, read only in the `ELSE` of a `TRY`
   ([value-expressions.md](value-expressions.md)).
 
@@ -425,7 +381,7 @@ command runner's handler works the same way, used by the step it handles:
   declared again: a store or lock whose declarations agree
   ([STORE](instructions/store.md)). The same goes for using it in a stage and in a
   stage built `FROM` that one. What it returns is the exception
-  ([Returning a handle](#returning-a-handle)).
+  ([RETURN](instructions/return.md)).
 
 What the body reads comes from where the instruction is defined, not from
 where it's used:
@@ -470,33 +426,6 @@ using it, and its steps change that stage's tree.
   the importer names the module's things: `TOOLS::SETUP`, whose body declares
   `CONST bin`, declares `${tools::const.bin}` in the stage using it
   ([Finding a name](#finding-a-name)).
-
-#### Returning a handle
-
-A custom instruction can make something for its caller to name, a
-started process or a signal, and return it with `RETURN`, the last statement of
-its body; the caller names it with `AS`
-([instructions.md](instructions.md)):
-
-```wrapp
-REGISTER INSTRUCTION server
-  # the body's own name
-  START Resources/server/run --port=8123 AS server
-  RETURN server
-END
-
-STAGE game
-  SERVER AS api       # declares api in game
-  SERVER AS admin     # and admin: server is never declared in game
-END
-```
-
-- **A returned handle's name in the body is the body's own**, lexically.
-  Only the caller's `AS` name is declared in the using stage, with inherited
-  scope, so an instruction whose only declaration is what it returns can be
-  used any number of times in one stage.
-- **What else its body declares keeps inherited scope**, as above, so using
-  it twice declares that twice, an error.
 
 ### Finding a name
 
@@ -545,62 +474,22 @@ ADD --chmod=755 --checksum=sha256:4c13… https://example.com/tool MacOS/
 LAUNCH MacOS/tool
 ```
 
-How the top level runs with and without a [tree](../glossary.md#tree) is
-[execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
-what it means for scope is here.
+How the top level runs with a `--target`, and without one, is
+[execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree).
+When a file with no top-level step can be built is [STAGE](instructions/stage.md)'s.
+What the top level means for scope is here:
 
-- **Without a `--target`, the top level is the build**: one stage, starting
-  from an empty tree, or from a stage or folder its
-  [`FROM`](instructions/from.md) names, and able to add from any stage
-  (`ADD stage://<stage>/<path>`). Its statements run in the order written,
-  as one sequence, wherever they are among the stages. A stage it needs,
-  directly or through others, runs at the statement that needs it, a step
-  or its `FROM`, and sees the top level as it stands there: what's declared
-  or set below that statement isn't there yet.
-- **With a `--target`, the top level runs first, without a tree**, so
-  everything it declares, sets and records is in place before the first
-  stage runs, as Docker's `ARG`s before the first `FROM` are. Every stage
-  starts from it, its own statements winning over it. The build then makes
-  that stage and the stages it needs, as Docker does.
-  - **What runs a process or changes the tree is skipped**: the steps
-    (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
-    `UNMOUNT`. So is `FROM`, so no stage starts from what it passes on, and
-    a statement that takes effect may not read a name only `FROM` gives,
-    with or without a target.
-  - **Everything else takes effect, in the run order**: declarations, `SET`,
-    `IF`, `USE`, `REGISTER`, `APP` and `LAUNCH`. An `ON` listens, its body only triggering
-    signals, as a build's always does. A signal with no parameters declared
-    there, and so armed there, whose watcher reads the tree (a `FILE` path)
-    is an error, with or without a target
-    ([states-and-signals.md § "Declaring a signal"](states-and-signals.md#declaring-a-signal)).
+- **Its statements are a sequence**, wherever they are among the stages: one
+  sees only the top-level declarations above it, and a state as it stands
+  there ([Inherited scope](#inherited-scope)).
 - **Reading a top-level declaration from below where it's declared is an
   error `wrappa lint` reports, whether or not a target is given**, as the
   same `.wap` file can be built either way. That's a step reading one
   declared below it, or a stage reading one declared below the step or
   `FROM` that needs it ([Inherited scope](#inherited-scope)).
-- **A file with no stage whose top level has a `LAUNCH` and no step builds
-  an app that runs a program already on the Mac**, from an empty tree, as a
-  Dockerfile of `FROM` and `CMD` builds an image that adds no files.
-  `APP --default-id=com.example.stay-awake` and
-  `LAUNCH /usr/bin/caffeinate -d` alone make an app.
-- **A top level with a `FROM` has something to build**, with steps or
-  none: `FROM bass` alone builds what `--target bass` does.
-- **Any other file with no top-level steps can't be built without a
-  `--target`**, as an empty Dockerfile can't be. In a file with stages, a
-  top-level `LAUNCH` is only the stages' default. This differs from Docker,
-  which builds the last stage: here a stage is built only when it's asked
-  for, by `--target`, by the top level's `FROM`, or by what builds on or
-  copies from it.
-- **A module's top level runs once, without a tree**, the first time the
-  build reaches a `USE` of it: its declarations and `SET`s take effect, its
-  steps and `FROM` never run, and its `APP`s and `LAUNCH`es are its own
-  default build's, never the importer's. `wrappa lint` warns about its
-  top-level steps and `FROM` ([modules/overview.md](../modules/overview.md)).
 - **`wrappa fmt` moves every stage above the top level's `FROM`**, or,
   with none, above its first step, so the stages come before what builds
   on them, as a Dockerfile's do. Where a stage is written doesn't change what it does, as
   it sees the top level where it runs, not where it's written, and the top
   level's own order is kept, so this never changes what anything reads
   ([cli.md § "The style"](../cli.md#the-style)).
-- **They're a sequence**: one sees only the top-level declarations above it,
-  and a state as it stands there ([Inherited scope](#inherited-scope)).

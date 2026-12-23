@@ -5,7 +5,7 @@ import WrappaSyntax
 // its names made the importer's.
 // - docs/modules/overview.md § "Importing"
 // - docs/modules/overview.md § "Its params"
-// - docs/execution-model.md § "A module's top level"
+// - docs/wrapp/instructions/use.md § "USE"
 extension Planning {
   mutating func planUse(_ node: BoundStatement) async {
     let syntax = node.syntax
@@ -55,7 +55,7 @@ extension Planning {
   /// A module's top level, run once, without a tree, the first time the build reaches a
   /// `USE` of it: its declarations and `SET`s take effect, its steps never run, and its
   /// `APP`s and `LAUNCH`es are its own default build's.
-  /// See docs/execution-model.md § "A module's top level".
+  /// See docs/wrapp/instructions/use.md § "USE".
   private mutating func runModuleTopLevel(
     _ module: Int, values: [String: Evaluated], at location: SourceLocation
   ) async {

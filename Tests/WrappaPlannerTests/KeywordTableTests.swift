@@ -94,7 +94,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(shape("REGISTER INSTRUCTION patch")?.keywordWords == 2)
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "Ending a block"
+  /// @see docs/wrapp/syntax.md § "Lines"
   @Test func closingLinesAreTheSignatures() {
     #expect(shape("IF x")?.closings.map(\.words) == [["ELSE", "IF"], ["ELSE"]])
     #expect(shape("TRY")?.closings.map(\.words) == [["ELSE"]])

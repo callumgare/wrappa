@@ -28,7 +28,7 @@ extension Planning {
   }
 
   /// The end steps: each block's steps, last-registered first, the run order carrying on
-  /// through them (docs/wrapp/states-and-signals.md § "The run order" - the end
+  /// through them (docs/execution-model.md § "The run order" - the end
   /// steps come last). Every `ON` has stopped listening by then, at its own stage's end.
   mutating func planBuildEnd(_ blocks: [EndBlock]) async -> [PlannedStatement] {
     endListeners(of: nil, all: true)

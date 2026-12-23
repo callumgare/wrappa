@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/processes-and-mounts.md § \"Processes and mounts\" - they need a tree: where there's none (the top level, given a --target) they're skipped, as steps are",
+    "docs/execution-model.md § \"The top level and the tree\" - what runs a process needs a tree: START, STOP and the like are skipped where there's none, as steps are",
     "docs/execution-model.md § \"With a target\""
   ],
   "about": "Given a target, a top-level START is skipped: it's in no stage, and nothing is alive beside the target's steps.",

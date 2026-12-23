@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - it listens from its line to the end of its stage, in the run order, and hears whatever happens in that time, in any stage",
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - it listens from its line to the end of its stage, in the run order",
-    "docs/wrapp/states-and-signals.md § \"The run order\""
+    "docs/execution-model.md § \"The run order\""
   ],
   "about": "base's ON hears base's SET, and stops at base's end, so it doesn't hear main's; main's ON hears the SET in builder, run at main's ADD after the ON's line, and main's own.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -22,7 +22,7 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
   return app
 }
 
-/// @see docs/wrapp/states-and-signals.md § "The run order"
+/// @see docs/execution-model.md § "The run order"
 @Suite struct BuildOrderTests {
   /// A stage the top level needs runs at the step that adds from it, and steps are
   /// numbered in the order they run.

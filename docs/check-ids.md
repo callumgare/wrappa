@@ -1246,7 +1246,7 @@ LAUNCH /usr/bin/true
 
 ### `nothing-to-build`
 
-A file whose top level builds nothing (no step and no `FROM`, nor, in a file with no stage, a `LAUNCH`) built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
+A file whose top level builds nothing (no step and no `FROM`, nor, in a file with no stage, a `LAUNCH`) built without a `--target` ([wrapp/instructions/stage.md](wrapp/instructions/stage.md)).
 
 Raised by: [`STAGE`](wrapp/instructions/stage.md).
 
@@ -2944,7 +2944,7 @@ END
 
 ### `top-level-watcher-reads-tree`
 
-A signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrapp/states-and-signals.md § "Declaring a signal"](wrapp/states-and-signals.md#declaring-a-signal)).
+A signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrapp/instructions/signal.md](wrapp/instructions/signal.md)).
 
 Raised by: [`ON`](wrapp/instructions/on.md) and [`SIGNAL`](wrapp/instructions/signal.md).
 

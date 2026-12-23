@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"In a `LAUNCH` block\" - a launch starts from the build's end, with everything the target has at its end, as if the block were written after the target's last line",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - it runs after the whole build, so it starts from the build's end, as if it were written there: with everything the target has at its end",
     "docs/building/planning.md § \"A launch's nodes\" - {\"value\": …} for one known when planned"
   ],
   "about": "A LAUNCH block starts from the build's end, so it reads a CONST the top level declares below the LAUNCH line, known when planned.",

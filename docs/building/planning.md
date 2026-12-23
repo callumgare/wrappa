@@ -3,7 +3,7 @@
 Before a build runs anything, its [target](../glossary.md#target) is worked out into a [plan](../glossary.md#plan).
 The plan holds the [stages](../glossary.md#stage) it needs, in the [run order](../glossary.md#run-order), which the target fixes, so whatever a
 [step](../glossary.md#step) reads is the same in every build of that target
-([wrapp/states-and-signals.md § "The run order"](../wrapp/states-and-signals.md#the-run-order)).
+([execution-model.md § "The run order"](../execution-model.md#the-run-order)).
 It also holds the [top level](../glossary.md#top-level): run first, without a [tree](../glossary.md#tree), given a target, or as a stage
 of its own without one
 ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).

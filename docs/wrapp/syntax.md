@@ -53,11 +53,12 @@ closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 - **One node a line**, with its continuations
   ([Words and quoting](#words-and-quoting)). A body's nodes follow on the
   lines after it, up to its closing line.
-- **`END` closes the innermost open body.** It's part of the node that
-  opened it, not a node of its own. A body left open at the end of a file is
-  an error, naming the line that opened it. `ELSE IF` and `ELSE` close the
-  branch before them and open the next, in the same `IF`; `UNTIL
-  <condition>` closes a `REPEAT`.
+- **`END` closes the innermost open body**, unless its signature names
+  another closing word: `UNTIL <condition>` closes a `REPEAT`. `ELSE IF` and
+  `ELSE` close the branch before them and open the next, in the same `IF`. A
+  closing word, with what follows it on its line, belongs to the statement
+  that opened the body, and isn't a statement of its own. A body left open at
+  the end of a file is an error, naming the statement that opened it.
 
 ### Places in a file
 

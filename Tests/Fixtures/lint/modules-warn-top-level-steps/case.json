@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"The top level\" - wrappa lint warns about its top-level steps",
+    "docs/wrapp/instructions/use.md § \"USE\" - what needs a tree never runs, and lint warns of each",
     "docs/cli.md § \"What it checks\" - warnings: a module's top-level steps, which never run when it's imported"
   ],
   "about": "A step at an imported module's top level never runs, so lint warns about it.",

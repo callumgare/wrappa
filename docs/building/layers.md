@@ -143,8 +143,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   in order, from the [plan](../glossary.md#plan) being built. Triggers that
   follow a process (a log, a file) aren't replayed, as a restored layer
   never ran it
-  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals),
-  [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)).
+  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals)).
   A stage nothing still to run reads isn't built at all, but its steps
   are reported as restored all the same
   ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).

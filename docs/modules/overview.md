@@ -153,7 +153,7 @@ What a module defines is named `<module>::<name>`:
   as nothing can name them, though its top-level declarations and `SET`s take effect
   ([Importing](#importing)); the build's default target is the importing
   `.wap` file's top level
-  ([blocks-and-scope.md § "The top level"](../wrapp/blocks-and-scope.md#the-top-level)).
+  ([execution-model.md § "Without one"](../execution-model.md#without-one)).
 
 ## Its params
 

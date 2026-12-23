@@ -3,7 +3,7 @@ import WrappaSyntax
 
 // What the scope check reads of custom instructions' uses and of handles.
 // - docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
-// - docs/wrapp/blocks-and-scope.md § "Returning a handle"
+// - docs/wrapp/instructions/return.md § "RETURN"
 extension Planning {
   /// A custom instruction's use declares in the stage using it what its body declares,
   /// a module's under the module's name, and the handle it returns under its `AS` name;

@@ -87,6 +87,11 @@ The app holds wrappa's *launcher*, the program macOS starts when someone
 opens it. The launcher reads what the build recorded and runs the launch:
 the program `LAUNCH` named, or the steps in a `LAUNCH` block.
 
+A `.wap` file is for building first: it reads as a list of steps, in the
+order they run. A `LAUNCH` block can do more than start one program, but for
+anything complicated, write a script and launch that
+([A build language first](../../execution-model.md#a-build-language-first)).
+
 The launch runs as the person who opened the app, outside any sandbox. It
 can keep their data, such as a game's saves, in a *store*: a folder outside
 the app that survives a rebuild ([Stores](../../wrapp/stores.md)).

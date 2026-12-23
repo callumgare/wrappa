@@ -107,7 +107,7 @@ public struct Node: Sendable, Equatable {
 /// A body's further branch, begun by a closing line the signature names: `ELSE IF
 /// <condition>`, `ELSE`, or `UNTIL <condition>`, which ends the body and has none.
 ///
-/// See docs/wrapp/blocks-and-scope.md § "Ending a block".
+/// See docs/wrapp/syntax.md § "Lines".
 public struct Branch: Sendable, Equatable {
   /// The closing line's keyword as written, its words joined by one space.
   public var keyword: String

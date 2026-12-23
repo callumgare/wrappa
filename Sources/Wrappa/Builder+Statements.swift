@@ -34,7 +34,7 @@ extension Builder {
           continue
         }
         // A top level's, with a target, is armed before any stage's tree is made, and
-        // never reads one (docs/wrapp/states-and-signals.md § "Declaring a signal").
+        // never reads one (docs/wrapp/instructions/signal.md § "SIGNAL").
         let contents = built.inProgress[arming.stage ?? ""]
         guard contents != nil || arming.wholeBuild else { continue }
         await bus.arm(arming, contents: contents)

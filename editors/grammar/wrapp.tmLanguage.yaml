@@ -87,7 +87,7 @@ repository:
 
   statement:
     patterns:
-      # docs/wrapp/blocks-and-scope.md § "Ending a block".
+      # docs/wrapp/syntax.md § "Lines".
       - begin: '^\s*((?i:ELSE))[ \t]+((?i:IF))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.control.wrapp }

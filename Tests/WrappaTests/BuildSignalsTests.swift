@@ -93,7 +93,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "again").count <= 50_000)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "The run order" - with --target, the top
+  /// @see docs/execution-model.md § "The run order" - with --target, the top
   /// level runs first, without a tree
   /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a top-level signal
   /// with no parameters is armed for the whole build

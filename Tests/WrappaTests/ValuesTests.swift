@@ -56,7 +56,7 @@ private struct Planned {
 
 /// A `.wap` file with a top-level step, after its own lines, if it has none: a file with no
 /// top-level steps can't be built without a target
-/// (docs/wrapp/blocks-and-scope.md § "The top level").
+/// (docs/wrapp/instructions/stage.md § "STAGE").
 func withAStep(_ text: String) -> String {
   let steps = ["ADD ", "RUN ", "EDIT "]
   let hasOne = text.split(separator: "\n").contains { line in

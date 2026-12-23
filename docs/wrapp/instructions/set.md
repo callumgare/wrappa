@@ -35,7 +35,7 @@ SET attempt = state.attempt + 1      # an expression, worked out when planned
 - **A caller isn't told of it**: a caller follows a build's signals, not its
   states. A `.wap` file publishes a state it wants followed with an
   [`ON STATE CHANGE`](on.md) that triggers a signal
-  ([execution-model.md § "Following a build"](../../execution-model.md#following-a-build)).
+  ([states-and-signals.md § "Following a build"](../states-and-signals.md#following-a-build)).
 - **In a launch's `ON` body, it sets the state each time the `ON` runs**, so
   the state is known only when reached from there. A build's `ON` can't
   `SET`, except `ON BUILD END`, whose body runs in the run order ([ON](on.md)).

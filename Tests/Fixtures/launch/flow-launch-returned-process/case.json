@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/return.md § \"RETURN\" - RETURN <a node that makes one>, with its name left out wherever it would be (RETURN START …)",
-    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\" - only the caller's AS name is declared in the using stage, so an instruction whose only declaration is what it returns can be used any number of times",
+    "docs/wrapp/instructions/return.md § \"RETURN\" - only the caller's AS name is declared in the using stage, so an instruction whose only declaration is what it returns can be used any number of times",
     "docs/wrapp/instructions/param.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name"
   ],
   "about": "A launch uses an instruction returning a started helper twice, under two AS names; one is stopped through another instruction's PARAM of kind process, the other by its AS name, in that order, before the launch's last step.",

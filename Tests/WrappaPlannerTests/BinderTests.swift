@@ -33,7 +33,7 @@ private func bound(_ text: String) -> [String] {
       ])
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Declaring a signal"
+  /// @see docs/wrapp/instructions/signal.md § "SIGNAL"
   @Test func aSignalHoldsItsParamsThenOneOnThenFields() {
     #expect(bound("SIGNAL s\n  PARAM p --kind=process\n  ON PROCESS p --end\n  FIELD f\nEND") == [])
     #expect(bound("SIGNAL s\n  FIELD f\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@2"])

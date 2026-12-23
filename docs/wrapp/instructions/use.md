@@ -47,10 +47,16 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
   differ, and `lint` when the values are written out. Two with the same
   values are the same module, under each name. "It" is the module's file,
   by its resolved path, or a core module by its name.
-- **The module's top level runs once, without a tree**, the first time the
-  build reaches a `USE` of it: its declarations and `SET`s take effect, and
-  its steps never run. A second `USE` doesn't set its states again
+- **The module's top level runs once, without a
+  [tree](../../glossary.md#tree)**, the first time the build reaches a `USE`
+  of it, so a second `USE` doesn't set its states again. Its declarations and
+  `SET`s take effect. What needs a tree (`ADD`, `RUN`, `EDIT`, `START`, `STOP`,
+  `WAIT`, `MOUNT` and `UNMOUNT`, and its `FROM`) never runs, and `lint` warns
+  of each. So a code instruction's use with an execute
+  step sets nothing there, as at the top level of a build given a target
   ([execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
+- **Its `APP`s, `LAUNCH`es and `ON BUILD END`s are its own default build's**,
+  and never the importer's.
 - **`lint` warns about a file importing one module under two names**. A
   module that a file and one of its imports both use (an app and the wine
   module both using `rosetta`) is ordinary, and isn't warned about.

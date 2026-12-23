@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"States\"",
+    "docs/wrapp/instructions/state.md § \"STATE\" - it has one value along the build's run order",
     "docs/wrapp/states-and-signals.md § \"Known when planning\"",
     "docs/wrapp/instructions/set.md § \"SET\""
   ],

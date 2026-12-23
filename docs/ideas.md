@@ -224,3 +224,41 @@ A build's and a launch's work start a handler process for each step. If performa
 asks, a launch could keep one per implementation (a launch block can run an instruction
 many times, with no sandbox to match), and a build one per sandbox profile, reused
 while the steps' needs are the same.
+
+## States and signals: not decided yet
+
+> **Not yet supported:** each of these is left out for now, and possible later.
+
+- **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
+  with several `ON`s (`--any`, `--all`), and which fields a combination
+  has. A signal has one watcher for now.
+  [`QUIET`](wrapp/states-and-signals.md#quiet-nothing-for-a-while) is one watcher that reads several
+  signals, with no data, so it leaves this open.
+- **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
+  until a process ends, such as for Steam to be signed in.
+- **Following a launch's signals**: in the launch's log, or by the app that built it.
+- **A process by pattern** (a glob or regex), as well as `--named`'s exact
+  name.
+- **A guard that stops a launch when a loop looks endless**: many triggers,
+  with nothing else happening, as an `ON STATE CHANGE` that sets its own
+  state can make. A build's limits on triggers ([Signals](wrapp/states-and-signals.md#signals)) aren't
+  a launch's.
+
+## Processes and mounts: not decided yet
+
+- **Whether a process that ends unexpectedly fails the build** as soon as
+  wrappa notices, rather than at its `WAIT` or `STOP`.
+- **The names**: `START` reuses Docker's container command; `SPAWN` would
+  leave nothing of an old meaning behind.
+
+## What a `.wap` file may compute: not decided yet
+
+From [execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when).
+
+- **User functions that return a value are left out for now**, not
+  forbidden: a function returning a value is a second kind of callable, to
+  take on when a `.wap` file needs one. There are no built-in functions yet
+  either.
+- **A value read from a file is left out for now**, while building and at
+  launch. While building it would be a build feeding planning, as Nix's
+  import from derivation is.

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/return.md § \"RETURN\" - it has two forms: RETURN <handle>, one the body made and named; or RETURN <a node that makes one>, with its name left out wherever it would be",
-    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\" - only the caller's AS name is declared in the using stage",
+    "docs/wrapp/instructions/return.md § \"RETURN\" - only the caller's AS name is declared in the using stage",
     "docs/wrapp/instructions/param.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name",
     "docs/building/planning.md § \"A launch's nodes\" - a TRIGGER node has its signal's name as its argument; a STOP or WAIT node has the process's name as its argument"
   ],

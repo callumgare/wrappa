@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Declaring a signal\" - it has inherited scope, as any declaration, and shares its names with states: a signal and a state are never named alike",
-    "docs/wrapp/instructions/signal.md § \"SIGNAL\" - a signal and a state are never named alike",
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\" - it has inherited scope, as any declaration, and shares its names with states: a signal and a state are never named alike",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A signal named as a state declared above it, and a state in a stage named as a top-level signal it inherits, are each an error at the second declaration.",

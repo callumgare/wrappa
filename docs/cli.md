@@ -285,7 +285,7 @@ problem's line:
   `APP --executable`, never both, so a problem only a plan shows fails the
   check, not a build. Without the inputs a target reads, it's checked but not
   planned. A file whose top level builds nothing
-  ([The top level](wrapp/blocks-and-scope.md#the-top-level)), given no
+  ([STAGE](wrapp/instructions/stage.md)), given no
   `--target`, is checked but not planned either, as it may be a [module](glossary.md#module), which only a
   `USE` builds; `plan` and `build` fail it (`nothing-to-build`).
   Where it plans, its code instructions, command runners and editors, and
@@ -400,7 +400,7 @@ say where a statement is written. As JSON, it's the plan
 
 | Option | Meaning |
 | --- | --- |
-| `--target <stage>` | The stage to build. Without it, the file's top level is built, and a file whose top level builds nothing fails ([The top level](wrapp/blocks-and-scope.md#the-top-level)) |
+| `--target <stage>` | The stage to build. Without it, the file's top level is built, and a file whose top level builds nothing fails ([STAGE](wrapp/instructions/stage.md)) |
 | `--input <name>=<value>` | An input's value, by name. Repeatable, an input given once: giving one twice is a wrong command line (2). |
 | `--allow-path <path>` | A folder or file outside the app the build may read: relative or absolute; or `*` for any path, with a warning ([isolation.md § "Allowed paths"](isolation.md#allowed-paths)). Repeatable. |
 | `--allow-net-req <url>` | A URL the build may request, with everything beneath it, or a host alone (`example.com`); or `*` for any request, with a warning ([isolation.md § "Allowed requests"](isolation.md#allowed-requests)). Repeatable. |

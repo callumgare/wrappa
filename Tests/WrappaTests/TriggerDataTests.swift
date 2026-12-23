@@ -6,7 +6,7 @@ import WrappaTestSupport
 @testable import Wrappa
 
 /// A watcher's data checked against its signal's, as a `TRIGGER`'s is when planned.
-/// @see docs/wrapp/states-and-signals.md § "Declaring a signal" - a regex group is
+/// @see docs/wrapp/instructions/signal.md § "SIGNAL" - a regex group is
 /// text, converted by its FIELD, or an error naming the line when it isn't one
 @Suite struct TriggerDataTests {
   struct Case: Sendable, CustomTestStringConvertible {

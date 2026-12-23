@@ -215,7 +215,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   /// A watcher's moment as its signal's data: each field converted to its `FIELD`'s kind
   /// (a regex group is text until a `FIELD` says otherwise), each default filled in, and
   /// the whole checked against the signal's schema; or why it doesn't fit
-  /// (docs/wrapp/states-and-signals.md § "Declaring a signal").
+  /// (docs/wrapp/instructions/signal.md § "SIGNAL").
   package static func data(
     _ found: Found, kinds: [String: JSONValue], defaults: [String: JSONValue], schema: JSONValue
   ) -> Result<JSONValue, DataMismatch> {

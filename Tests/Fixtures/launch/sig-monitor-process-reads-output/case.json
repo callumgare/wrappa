@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Arming a signal\" - RUN --monitor-process=<signal> arms it with the process the step runs, while the step runs; a LOG armed with a process reads its output from its first line",
-    "docs/wrapp/states-and-signals.md § \"Declaring a signal\" - its watcher reads each parameter as ${param.<name>}, a parameter of kind process its fields as ${param.<name>.output}",
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\" - its watcher reads each parameter as ${param.<name>}, a parameter of kind process its fields as ${param.<name>.output}",
     "docs/wrapp/states-and-signals.md § \"Watching a process\" - a step ends only once its signals' ONs are done: after the process exits, each watcher is read a last time, and the step waits for every ON body running to finish"
   ],
   "about": "A signal declared in a launch, armed with a RUN's process by --monitor-process, watches the process's output through ${param.p.output}; its ON's body writes the matched group, and the next step, run only once that body is done, sees it.",

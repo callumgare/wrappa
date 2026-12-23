@@ -19,7 +19,7 @@ public enum RestKind: Sendable, Equatable {
 
 /// A closing line other than `END` that a body's signature names, and its shape.
 ///
-/// See docs/wrapp/blocks-and-scope.md § "Ending a block".
+/// See docs/wrapp/syntax.md § "Lines".
 public struct Closing: Sendable, Equatable {
   /// The closing line's keyword's words, compared case-insensitively: `["ELSE", "IF"]`.
   public var words: [String]

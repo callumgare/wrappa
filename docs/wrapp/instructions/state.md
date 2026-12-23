@@ -46,12 +46,22 @@ STATE window = {width: 800, height: 600}         # an object with exactly those 
   script does: a step reads what the last `SET` the build ran left it as,
   in whichever stage. The run order is fixed by the target, so it's the
   same in every build of that target
-  ([states-and-signals.md § "The run order"](../states-and-signals.md#the-run-order)).
+  ([execution-model.md § "The run order"](../../execution-model.md#the-run-order)).
 - **Which stages can name it is scoped**: it has inherited scope, so it's
   named where it's declared and in the stages built from there (every
   stage, for a top-level one), and one the stage already has can't be
   declared again, only `SET`. A stage that wants a value of its own declares
-  a state of its own.
+  a state of its own, which no sibling can name:
+
+  ```wrapp
+  STATE arch = "x86_64"
+
+  STAGE prefix32
+    STATE prefix-arch = "i386"   # this stage's own: no sibling can name it
+    SET arch = "i386"            # the shared one: read as "i386" by what runs after this
+  END
+  ```
+
 - **In a build, it's always known when planned**, as only the `SET`s in the
   run order change it. At launch, one an `ON` sets is known only when
   reached

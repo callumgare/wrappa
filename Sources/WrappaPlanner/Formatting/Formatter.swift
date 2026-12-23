@@ -199,8 +199,8 @@ struct FormatWriter {
   /// tree or runs a process, an instruction fmt can't see into (a custom or module's), or
   /// a block holding one.
   ///
-  /// docs/wrapp/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
-  /// and START, STOP, WAIT, MOUNT and UNMOUNT.
+  /// docs/cli.md § "The style" - a step here is a statement that runs a process or
+  /// changes the tree.
   func isStep(_ node: Node) -> Bool {
     let words = node.keywordWords
     switch words.first {
@@ -291,8 +291,7 @@ struct FormatWriter {
   /// A body's lines, two spaces in from the line that opens it, with no blank line at
   /// its start or end.
   ///
-  /// docs/wrapp/blocks-and-scope.md § "Ending a block" - fmt indents each block's
-  /// body two spaces.
+  /// docs/cli.md § "The style" - two spaces of indent for each block's body.
   mutating func writeBody(rows: Range<Int>, nodes: [Node], _ indent: Int, _ context: [String]) {
     var body = collapsedBlanks(elements(rows: rows, nodes: nodes))
     while body.first?.isBlank == true { body.removeFirst() }

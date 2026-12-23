@@ -59,8 +59,7 @@ struct PlanningPlace {
 }
 
 // Planning in the run order: the top level, and each stage where the run order reaches it.
-// - docs/execution-model.md § "The phases" - the run order
-// - docs/wrapp/states-and-signals.md § "The run order"
+// - docs/execution-model.md § "The run order"
 // - docs/execution-model.md § "The top level and the tree"
 extension Planning {
   var place: PlanningPlace {
@@ -134,7 +133,7 @@ extension Planning {
     }
     // A stage of the built `.wap` file starts from its top level, and its records with a
     // target; a module's from its module's top level, whose records are its own default
-    // build's (docs/execution-model.md § "A module's top level").
+    // build's (docs/wrapp/instructions/use.md § "USE").
     var start = PlanningPlace(
       names: key.file == 0 ? topNames : instances[key.file]?.names ?? [:],
       params: key.file == 0 ? rootParams() : instances[key.file]?.values ?? [:],

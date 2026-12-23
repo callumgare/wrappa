@@ -80,7 +80,7 @@ extension SignalBus {
   /// A moment a watcher found: its data, each field of its kind, checked against the
   /// signal's schema, as a `TRIGGER`'s is when planned. Data that doesn't fit fails the
   /// build, naming the watcher's line.
-  /// See docs/wrapp/states-and-signals.md § "Declaring a signal" - a regex group is
+  /// See docs/wrapp/instructions/signal.md § "SIGNAL" - a regex group is
   /// text, converted by its `FIELD`, or an error naming the line when it isn't one.
   func moment(_ key: String, _ found: Found, at place: WatcherPlace) {
     let cause = watcherCause(place)

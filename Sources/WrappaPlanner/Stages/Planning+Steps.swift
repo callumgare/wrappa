@@ -15,7 +15,7 @@ extension Planning {
 
   /// Whether a file's top level builds something without a target: a step, in any branch,
   /// or something that may be one, a custom or module instruction's use; or, in a file with
-  /// no stage, a `LAUNCH` (docs/wrapp/blocks-and-scope.md § "The top level" - a file with
+  /// no stage, a `LAUNCH` (docs/wrapp/instructions/stage.md § "STAGE" - a file with
   /// no stage whose top level has a LAUNCH and no step builds an app that runs a program
   /// already on the Mac).
   static func buildsSomething(_ nodes: [BoundStatement]) -> Bool {

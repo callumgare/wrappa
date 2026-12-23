@@ -357,7 +357,7 @@ carries it out
 Whoever runs a build: the person running `wrappa build`, or a program using
 the Swift API. A caller follows a build through its [events](#event) and
 its signals' [triggers](#trigger), never its states
-([execution-model.md](execution-model.md#following-a-build)).
+([wrapp/states-and-signals.md § "Following a build"](wrapp/states-and-signals.md#following-a-build)).
 
 ### Default build
 
@@ -427,7 +427,7 @@ round. Each run has an id, which the plan and the builder's
 The order a build runs its [statements](#statement) in, fixed by the
 [target](#target), so whatever a step reads is the same in every build of
 that target
-([execution-model.md § "The phases"](execution-model.md#the-phases)).
+([execution-model.md § "The run order"](execution-model.md#the-run-order)).
 
 ### Session
 

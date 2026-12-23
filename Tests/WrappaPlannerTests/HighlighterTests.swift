@@ -159,7 +159,7 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
       ])
   }
 
-  /// docs/wrapp/blocks-and-scope.md § "Ending a block"
+  /// docs/wrapp/syntax.md § "Lines"
   @Test func whatFollowsAnEndIsStillHighlighted() {
     #expect(
       parts("IF x\nEND \"a\" # done").suffix(3) == [

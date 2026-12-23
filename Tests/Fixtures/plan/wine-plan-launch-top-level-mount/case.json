@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"In a `LAUNCH` block\" - A launch starts from the build's end",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - it starts from the build's end",
     "docs/modules/wine.md § \"Links\" - exactly, at launch"
   ],
   "about": "A LAUNCH block at the top level of a .wap file with no stages finds the module's mount type it USEs, as the build's end has it, though the module's own build-end planning came last.",

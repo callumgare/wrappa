@@ -96,9 +96,23 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
   scope ([Lexical scope](../blocks-and-scope.md#lexical-scope)). Only the
   caller's `AS` name is declared in the using stage, so an instruction
   whose only declaration is what it returns can be used any number of
-  times in one stage. What else its body declares keeps inherited scope, so
-  using one that declares more than it returns twice in a stage declares
-  that twice, an error.
+  times in one stage:
+
+  ```wrapp
+  REGISTER INSTRUCTION server
+    START Resources/server/run --port=8123 AS server   # the body's own name
+    RETURN server
+  END
+
+  STAGE game
+    SERVER AS api       # declares api in game
+    SERVER AS admin     # and admin: server is never declared in game
+  END
+  ```
+
+  What else its body declares keeps inherited scope, so using one that
+  declares more than it returns twice in a stage declares that twice, an
+  error.
   The plan, and a launch, know it by the caller's name too: a process
   started as `server` in `SERVER AS api`'s body is `api`, and a signal or
   state returned by a module's instruction is the caller's (`up`, not

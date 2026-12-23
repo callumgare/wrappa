@@ -39,19 +39,17 @@ STOP wineserver
 
 - **`RUN --mount` is the one-step form**: a `MOUNT` before the step and an
   `UNMOUNT` after it, written in one
-  ([instructions.md § "RUN"](instructions/run.md)).
+  ([RUN](instructions/run.md)).
 - **A mount's type is wrappa's or a module's**: `store`, `bind` and
   `fetch`, or one a module registers, such as the wine module's drives
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
   A module's type that replaces its target is the one mount whose target
   may exist, which wrappa sets aside while it's in place.
-- **They need a tree**: `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT` run a
-  process or change the tree, so where there's none (the top level, given a
-  `--target`, and a module's top level) they're skipped, as steps are
+- **They need a tree**, and are skipped where there's none
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **What's alive while a step runs can be reached by it**: a started
   process's server socket, a mount's files
-  ([instructions.md § "MOUNT"](instructions/mount.md) says which mounts a
+  ([MOUNT](instructions/mount.md) says which mounts a
   sandbox allows).
 - **A process is watched through signals**: `--monitor-process` and
   `--ready-when` arm a signal with it
@@ -188,7 +186,7 @@ names it, and it's stopped with that process
 The same instructions, but a mount is only of a module's type usable at
 launch, whose target is outside the app, as a launch changes nothing in
 the signed app
-([instructions.md § "The block form"](instructions/launch.md#the-block-form)).
+([LAUNCH § "The block form"](instructions/launch.md#the-block-form)).
 A Wine prefix's links to stores, made in its attached image, are one.
 
 ```wrapp
@@ -262,11 +260,3 @@ running when it's reached is ended as a `RUN`'s command is, failing the
 step: `SIGTERM`, then `SIGKILL` once the grace has
 passed. What its work handed to a started process (`belongs-to`) is never
 sent either: it's left to that process.
-
-## Not decided yet
-
-- **Whether a process that ends unexpectedly fails the build** as soon as
-  wrappa notices, rather than at its `WAIT` or `STOP`.
-- **The names**: `START` reuses Docker's container command; `SPAWN` would
-  leave nothing of an old meaning behind.
-

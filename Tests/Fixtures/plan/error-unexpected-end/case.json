@@ -1,7 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/syntax.md § \"Lines\"",
-    "docs/wrapp/blocks-and-scope.md § \"Ending a block\""
+    "docs/wrapp/syntax.md § \"Lines\""
   ],
   "about": "END closes the innermost open body, so one with no body open is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

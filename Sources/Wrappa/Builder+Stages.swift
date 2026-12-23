@@ -8,7 +8,7 @@ import WrappaRuntime
 extension Builder {
   /// Builds the target's stage in the run order: what it's built `FROM` first, then its
   /// steps in order, a stage a step adds from (`ADD stage://`) built where that step is
-  /// reached (docs/wrapp/states-and-signals.md § "The run order"). Each stage is built
+  /// reached (docs/execution-model.md § "The run order"). Each stage is built
   /// in a tree of its own: empty, a clone of the stage it's built `FROM`, or a clone of the
   /// folder it's built from (docs/wrapp/instructions/stage.md § "STAGE"), or the deepest
   /// layer it has kept, restored (docs/building/layers.md § "Build layers"). The last stage

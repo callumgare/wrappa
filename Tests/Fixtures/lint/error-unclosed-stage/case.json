@@ -1,7 +1,6 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"Lines\"",
-    "docs/wrapp/blocks-and-scope.md § \"Ending a block\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A body left open at the end of the file is an error naming the line that opened it, not the inner block the last END closed.",

@@ -33,7 +33,7 @@ extension Planning {
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.consts[id] = given(value, schema, "CONST \(name)", at: node.syntax.location)
     case "STATE":
-      // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a state
+      // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a state
       // are never named alike.
       if isDeclared("signal", name) {
         problems.append(
