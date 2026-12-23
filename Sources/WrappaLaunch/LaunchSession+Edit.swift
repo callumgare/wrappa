@@ -5,7 +5,7 @@ import WrappaValues
 
 /// A launch's `EDIT`: a file in one of the launch's stores, edited as a build's `EDIT`
 /// edits the app's, as the app is never written to once built
-/// (docs/wrapp/instructions.md § "EDIT"). A target worked out only when reached that
+/// (docs/wrapp/instructions/edit.md § "EDIT"). A target worked out only when reached that
 /// isn't in a store fails the step, as no command failed.
 extension LaunchSession {
   func edit(_ node: LaunchNode) async throws(LaunchFailure) {

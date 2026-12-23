@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"What it needs\" - mounts: never in a launch, as a RUN --mount there isn't (mount-type-not-at-launch): each places something in the signed app",
-    "docs/wrapp/instructions.md § \"The block form\" - wrappa's own mount types aren't taken in a launch"
+    "docs/wrapp/instructions/launch.md § \"The block form\" - wrappa's own mount types aren't taken in a launch"
   ],
   "about": "A launch-only use's execute step needs a store mounted in its tree, which is the signed app's Contents: the plan fails at the use with mount-type-not-at-launch.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

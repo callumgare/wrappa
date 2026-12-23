@@ -177,7 +177,7 @@ struct Planning {
   /// What its top level recorded, which, with a target, every stage starts from.
   var topRecords: (AppRecord, PlannedLaunch?) = (AppRecord(), nil)
   /// The top level's own `FROM`, as the plan writes it; and the names it passed on, which
-  /// reach the top level alone (docs/wrapp/instructions.md § "FROM").
+  /// reach the top level alone (docs/wrapp/instructions/from.md § "FROM").
   var topFrom = TopFrom()
   var rootParamValues: [String: Evaluated]?
   /// Each module's one instance, by its file.
@@ -329,7 +329,7 @@ struct Planning {
           message: "nothing says what the app runs: give it a LAUNCH, or an APP --executable",
           location: nil))
     }
-    // docs/wrapp/instructions.md § "APP" - a target with --executable has no LAUNCH.
+    // docs/wrapp/instructions/app.md § "APP" - a target with --executable has no LAUNCH.
     if let launch, let executable = app.executable {
       problems.append(
         Problem(
@@ -337,7 +337,7 @@ struct Planning {
           message: "the app's executable is \(executable) (APP --executable), so nothing would "
             + "run its LAUNCH: give one or the other", location: launch.at))
     }
-    // docs/wrapp/instructions.md § "APP" - `wrappa` isn't an app's id, the caller's included.
+    // docs/wrapp/instructions/app.md § "APP" - `wrappa` isn't an app's id, the caller's included.
     if let id = request.appID, id.lowercased() == "wrappa" {
       problems.append(
         Problem(

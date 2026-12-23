@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"TRY\" - a quit isn't a failure: the person quitting never runs an ELSE",
+    "docs/wrapp/instructions/try.md § \"TRY\" - a quit isn't a failure: the person quitting never runs an ELSE",
     "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no TRY's ELSE runs for it",
     "docs/wrapp/value-expressions.md § \"The failure a `TRY` reads\" - a quit isn't a failure, and never runs an ELSE"
   ],

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - it's written above the first step",
+    "docs/wrapp/instructions/from.md § \"FROM\" - it's written above the first step",
     "docs/check-ids.md § \"`from-below-step`\"",
     "docs/cli.md § \"What it checks\""
   ],

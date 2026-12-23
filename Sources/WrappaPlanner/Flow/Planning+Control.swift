@@ -16,7 +16,7 @@ extension Planning {
   /// declared only in a branch not taken has no value, so reading it is an error; when the
   /// condition isn't known (`lint` without an input), nothing is planned and what the
   /// branches declare is unknown.
-  /// See docs/wrapp/instructions.md § "IF", docs/wrapp/blocks-and-scope.md
+  /// See docs/wrapp/instructions/if.md § "IF", docs/wrapp/blocks-and-scope.md
   /// § "In an `IF`".
   mutating func planIf(_ node: BoundStatement) async {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
@@ -161,7 +161,7 @@ extension Planning {
   /// A `FOR` over a list known when planned, unrolled: its body planned once for each
   /// item, the item read as `${const.<name>}` until its `END`. A name a `CONST` around it
   /// already has is declared twice.
-  /// See docs/wrapp/instructions.md § "FOR", docs/wrapp/blocks-and-scope.md
+  /// See docs/wrapp/instructions/for.md § "FOR", docs/wrapp/blocks-and-scope.md
   /// § "In a `FOR`".
   mutating func planFor(_ node: BoundStatement) async {
     guard let name = node.syntax.firstPlainWord?.literal, let list = node.syntax.expression else {
@@ -186,7 +186,7 @@ extension Planning {
     case .reached:
       // Never reached, as for `decide`'s: a build's FOR is planned in a build's scope,
       // where `Scope` refuses every read known only when reached first. See
-      // docs/wrapp/instructions.md § "FOR" - known when planned, in a build.
+      // docs/wrapp/instructions/for.md § "FOR" - known when planned, in a build.
       preconditionFailure("a build's FOR list known only when reached")
     case .unknown:
       return
@@ -217,7 +217,7 @@ extension Planning {
 
   /// A `LAYER-HINT`, kept as a node with its body's steps, as its layer is the build's to
   /// keep; where there's no tree its steps are skipped, and it's dropped
-  /// (docs/wrapp/instructions.md § "LAYER-HINT").
+  /// (docs/wrapp/instructions/layer-hint.md § "LAYER-HINT").
   mutating func planLayerHint(_ node: BoundStatement) async {
     // docs/wrapp/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
     if let outer = flow.layerHints.last {

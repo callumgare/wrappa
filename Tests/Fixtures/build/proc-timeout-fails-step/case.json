@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long",
+    "docs/wrapp/instructions/run.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - RUN --timeout"
   ],
   "about": "A command still running at its --timeout is ended and fails the step, and isn't left running.",

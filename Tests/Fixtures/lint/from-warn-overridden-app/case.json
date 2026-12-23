@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - one above it loses to the stage's, a warning",
+    "docs/wrapp/instructions/from.md § \"FROM\" - one above it loses to the stage's, a warning",
     "docs/check-ids.md § \"`overridden-by-from`\"",
     "docs/cli.md § \"What it checks\""
   ],

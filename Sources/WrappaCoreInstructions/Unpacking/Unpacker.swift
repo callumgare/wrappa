@@ -2,7 +2,7 @@ import CWrappaSystem
 import Foundation
 import WrappaExtensionKit
 
-/// wrappa's own unpackers (docs/wrapp/instructions.md § "ADD" - `--unpack`): the
+/// wrappa's own unpackers (docs/wrapp/instructions/add.md § "ADD" - `--unpack`): the
 /// formats macOS unpacks itself, recognised from their contents, not their names.
 ///
 /// - zip (a self-extracting one too), 7z, RAR, cab, tar plain or compressed, cpio, xar
@@ -128,7 +128,7 @@ package enum Unpacker {
 
   /// Writes a folder in an archive, and everything beneath it, to `target`, as unpacking
   /// all of an archive writes its entries: never outside it, never through a link
-  /// (docs/wrapp/instructions.md § "ADD" - given a path, just that file or folder).
+  /// (docs/wrapp/instructions/add.md § "ADD" - given a path, just that file or folder).
   static func extractFolder(_ wanted: [String], from archive: URL, to target: URL) throws {
     let writer = try EntryWriter(root: target)
     try read(archive) { entry, reader in

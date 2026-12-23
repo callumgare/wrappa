@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/types.md § \"A value in a word\"",
     "docs/wrapp/syntax.md § \"Words and quoting\"",
-    "docs/wrapp/instructions.md § \"CONST\""
+    "docs/wrapp/instructions/const.md § \"CONST\""
   ],
   "about": "A word that's one ${…} keeps its value; one with anything else is text, a number written as JSON; spaces and quotes inside ${…} don't split or end the word.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

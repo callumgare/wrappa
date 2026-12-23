@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - a custom FROM is used in a stage, and never at the top level. Such a name is a warning"
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - a custom FROM is used in a stage, and never at the top level. Such a name is a warning"
   ],
   "about": "A custom instruction named FROM is used in a stage, and is a name-of-another-context warning, as the top level's FROM is the core one.",
   "mac": {

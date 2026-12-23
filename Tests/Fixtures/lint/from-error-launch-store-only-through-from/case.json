@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives",
+    "docs/wrapp/instructions/from.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives",
     "docs/check-ids.md § \"`read-only-through-from`\""
   ],
   "about": "A top-level LAUNCH takes effect with a target, so its block reading a store only the FROM stage declares is an error.",

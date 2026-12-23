@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
-    "docs/wrapp/instructions.md § \"SIGNAL\"",
-    "docs/wrapp/instructions.md § \"REGISTER KIND\""
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\"",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\""
   ],
   "about": "A SIGNAL block holds only its PARAMs, one ON and FIELDs, and a REGISTER KIND block only FIELDs: an instruction in either is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -782,7 +782,7 @@ One that doesn't answer within its time (a minute) is ended as a
   one that can't start) while the step that armed its signal is still
   running fails that step. The step is ended, as its
   `--fail-when` would end it, and fails naming why, which at launch a
-  [`TRY`](../wrapp/instructions.md#try) around it catches. Once that
+  [`TRY`](../wrapp/instructions/try.md) around it catches. Once that
   step has finished (a `START`'s `--monitor-process`, after it started),
   or for a signal armed by its declaration, it fails the build or launch
   itself, naming no step: not the step running then, which didn't arm it,
@@ -1124,7 +1124,7 @@ word.
   changes. A handler that says so of a store that does change what it
   writes gets stale layers restored.
 - **A `checksum` is checked before the step starts**: a file's SHA-256 of its
-  bytes, a folder's [folder checksum](../wrapp/instructions.md#add). One
+  bytes, a folder's [folder checksum](../wrapp/instructions/add.md). One
   that doesn't match fails the step before the handler runs. As
   everywhere in isolation, this guards against accidents: a file changed
   after it's checked isn't caught.
@@ -1271,7 +1271,7 @@ whole plan; nothing promises it stays that way.
 
 ## At launch
 
-In a [`LAUNCH` block](../wrapp/instructions.md#the-block-form), the app's
+In a [`LAUNCH` block](../wrapp/instructions/launch.md#the-block-form), the app's
 launcher speaks the same protocol as a build, in the `launch` phase:
 
 - **A use isn't planned again.** It was planned once, when the app was

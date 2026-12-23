@@ -164,7 +164,7 @@ func withAStep(_ text: String) -> String {
     #expect(report.problems.first?.message.contains("declared below, on line 2") == true)
   }
 
-  /// @see docs/wrapp/instructions.md § "SET"
+  /// @see docs/wrapp/instructions/set.md § "SET"
   @Test func aSetNamesAState() async throws {
     let test = try Case(
       "CONST c = 1\nSET c = 2\nAPP --default-id=a.b --name=n${const.c}\nLAUNCH /usr/bin/true")
@@ -348,7 +348,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "LAUNCH" - its arguments are text
+/// @see docs/wrapp/instructions/launch.md § "LAUNCH" - its arguments are text
 @Suite struct LaunchArgumentTests {
   @Test func aListIsOneArgumentForEachItemAndAnObjectAnError() async throws {
     let test = try Case(

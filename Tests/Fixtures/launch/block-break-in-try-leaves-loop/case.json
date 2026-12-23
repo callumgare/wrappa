@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"BREAK\" - in a TRY, it leaves the loop around the TRY, not only the TRY",
-    "docs/wrapp/instructions.md § \"TRY\" - BREAK in a TRY leaves the loop around it",
-    "docs/wrapp/instructions.md § \"WHILE\" - BREAK leaves it while its condition still holds",
-    "docs/wrapp/instructions.md § \"BREAK\" - leaves the loop around it, going on from the line after the loop's end"
+    "docs/wrapp/instructions/break.md § \"BREAK\" - in a TRY, it leaves the loop around the TRY, not only the TRY",
+    "docs/wrapp/instructions/try.md § \"TRY\" - BREAK in a TRY leaves the loop around it",
+    "docs/wrapp/instructions/while.md § \"WHILE\" - BREAK leaves it while its condition still holds",
+    "docs/wrapp/instructions/break.md § \"BREAK\" - leaves the loop around it, going on from the line after the loop's end"
   ],
   "about": "A BREAK inside an IF inside a TRY, on a WHILE's second pass, leaves the WHILE (not only the TRY) while its condition still holds, and the launch goes on after the loop.",
   "mac": {"arch": "arm64", "macos": "15.4"},

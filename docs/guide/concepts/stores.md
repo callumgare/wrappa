@@ -110,6 +110,6 @@ step that needs a store mounts a `cache` or `session` store instead.
   store, passing it to the program, seeding it, finding it on the Mac.
 - [Stores](../../wrapp/stores.md): retention, sharing, keys and locks in
   full.
-- [STORE](../../wrapp/instructions.md#store) and
-  [LOCK](../../wrapp/instructions.md#lock): every option.
+- [STORE](../../wrapp/instructions/store.md) and
+  [LOCK](../../wrapp/instructions/lock.md): every option.
 - [wrappa store](../../cli.md#wrappa-store): listing and removing stores.

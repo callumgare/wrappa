@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - --uses allows another program the same way: a path, or a name on the search path",
+    "docs/wrapp/instructions/run.md § \"RUN\" - --uses allows another program the same way: a path, or a name on the search path",
     "docs/isolation.md § \"Which programs\" - each a RUN names with --uses",
     "docs/isolation.md § \"The search path\" - the folder of each program the step uses is added"
   ],

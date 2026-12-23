@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Running programs\" - --monitor-process works, the program being the process",
-    "docs/wrapp/instructions.md § \"RUN\" - --fail-when ends the process when the signal is triggered and fails the step, naming the trigger"
+    "docs/wrapp/instructions/run.md § \"RUN\" - --fail-when ends the process when the signal is triggered and fails the step, naming the trigger"
   ],
   "about": "A Wine RUN given --fail-when is run as a process: once its signal triggers, its program is ended and the step fails, naming the signal, with nothing of Wine's left running.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

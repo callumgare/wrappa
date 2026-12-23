@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/execution-model.md § \"With a target\" - every stage starts from it: the stage's own statements win over it",
-    "docs/wrapp/instructions.md § \"LAUNCH\""
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\""
   ],
   "about": "A stage's own APP and LAUNCH win over the top level's, and a stage built FROM it inherits them.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

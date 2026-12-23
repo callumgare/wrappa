@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - a bind mount's source: a file of the Mac's, or a path scheme's that resolves to one of these",
+    "docs/wrapp/instructions/run.md § \"RUN\" - a bind mount's source: a file of the Mac's, or a path scheme's that resolves to one of these",
     "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form where something is read from: a bind mount's source",
     "docs/extensions/extension-protocol.md § \"Resolving\" - use source for a bind mount's source; a path with no scheme answered for source is a file of the Mac's, from the context's folder"
   ],

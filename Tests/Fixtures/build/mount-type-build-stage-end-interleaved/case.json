@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - what's still alive at the end of a stage is stopped by wrappa, newest first",
-    "docs/wrapp/instructions.md § \"MOUNT\" - without AS, the mount can't be unmounted, and lasts until its stage's end",
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - without AS, the mount can't be unmounted, and lasts until its stage's end",
     "docs/extensions/extension-protocol.md § \"Mount types\" - remove's steps run wherever wrappa removes what's in place"
   ],
   "about": "A process started, then a MOUNT of a registered type left in place, then another process, all alive at the stage's end: they end newest first, interleaved, so the newer process is stopped first, then the mount's remove step runs while the older process is still alive, and the older is stopped last (each records its end in the tree).",

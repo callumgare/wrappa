@@ -3,7 +3,7 @@
 An [**input**](../glossary.md#input) is a value a build is given from
 outside, as Docker's build arguments are (`ARG`, `--build-arg`): a disc to
 install from, a download, the app being updated, a choice. A `.wap` file
-declares each one it reads with [`INPUT`](instructions.md#input), and reads
+declares each one it reads with [`INPUT`](instructions/input.md), and reads
 it as `${input.<name>}`, or `input.<name>` where a line expects a whole
 expression.
 
@@ -105,10 +105,10 @@ instruction:
 
 - **`STAGE update FROM ${input.previous}`** starts a stage from the app the
   input's path names, as a path written out would
-  ([instructions.md § "STAGE"](instructions.md#stage)).
+  ([instructions.md § "STAGE"](instructions/stage.md)).
 - **`ADD ${input.disc} …`** adds the folder it names, and
   `ADD ${input.disc}/setup.exe …` a file in it
-  ([instructions.md § "ADD"](instructions.md#add)).
+  ([instructions.md § "ADD"](instructions/add.md)).
 
 ## What it allows
 

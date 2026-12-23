@@ -66,21 +66,21 @@ list of exceptions:
 | A statement in… | May use… |
 | --- | --- |
 | the top level, a stage, a handler, a launch, an `ON`'s body | the build's and launch's instructions, as the table below says |
-| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | [`PARAM`](instructions.md#param) |
-| a signal (a `SIGNAL` block) | its signature's `PARAM`s, then `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions.md#field) (the data of a signal triggered by hand) |
+| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | [`PARAM`](instructions/param.md) |
+| a signal (a `SIGNAL` block) | its signature's `PARAM`s, then `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions/field.md) (the data of a signal triggered by hand) |
 | a kind (a `REGISTER KIND` block) | `FIELD` |
 
 | Context | Opened by | Holds | Values known |
 | --- | --- | --- | --- |
-| the top level | the file | what a stage holds, `STAGE`, and one [`FROM`](instructions.md#from) | when planned |
-| a stage | [`STAGE`](instructions.md#stage) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
-| a handler | [`REGISTER`](instructions.md#register)'s block form | what a stage holds; a custom instruction's, what a stage holds or what a launch holds, as its body decides: one with a launch's only lines (`TRY`, `WHILE`, `REPEAT`, `BREAK`, or a launch's only instruction) is used only in a launch, one with a build's only lines (`ADD`, a record, `INPUT`, …) only in a build, and one line of each is an error | where it's used |
+| the top level | the file | what a stage holds, `STAGE`, and one [`FROM`](instructions/from.md) | when planned |
+| a stage | [`STAGE`](instructions/stage.md) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
+| a handler | [`REGISTER`](instructions/register.md)'s block form | what a stage holds; a custom instruction's, what a stage holds or what a launch holds, as its body decides: one with a launch's only lines (`TRY`, `WHILE`, `REPEAT`, `BREAK`, or a launch's only instruction) is used only in a launch, one with a build's only lines (`ADD`, a record, `INPUT`, …) only in a build, and one line of each is an error | where it's used |
 | a build's `ON` body | an `ON` in the top level, a stage or a handler | `TRIGGER`s, and `IF`s around them | when reached |
-| a build's end | [`ON BUILD END`](instructions.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH`, `LAYER-HINT` and `ON` | when planned |
-| a launch | a `LAUNCH` block ([The block form](instructions.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
+| a build's end | [`ON BUILD END`](instructions/on.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH`, `LAYER-HINT` and `ON` | when planned |
+| a launch | a `LAUNCH` block ([The block form](instructions/launch.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
 | a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
-| a signal | [`SIGNAL`](instructions.md#signal)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
+| a signal | [`SIGNAL`](instructions/signal.md)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
 | a kind | `REGISTER KIND` ([types.md](types.md)) | `FIELD`s | when planned |
 
 When a value is known, and what may be computed then, is
@@ -124,9 +124,9 @@ When a value is known, and what may be computed then, is
 
 | Block | Opened by | What it's for |
 | --- | --- | --- |
-| A stage | [`STAGE <name> [FROM <stage or path>]`](instructions.md#stage) | A tree that can be built on, copied from or built as the target |
+| A stage | [`STAGE <name> [FROM <stage or path>]`](instructions/stage.md) | A tree that can be built on, copied from or built as the target |
 | A handler | [`REGISTER <extension point> …`](../extensions/extension-points.md) | A custom instruction (`REGISTER INSTRUCTION <name>`), used by its name, with its `PARAM`s; or an unpacker's or path scheme's handler, with its `${handler.…}` |
-| A signal | [`SIGNAL <name>`](instructions.md#signal) | A watcher, named, with the `PARAM`s it's given where it's armed |
+| A signal | [`SIGNAL <name>`](instructions/signal.md) | A watcher, named, with the `PARAM`s it's given where it's armed |
 
 - **A `STAGE` is written only at the top level**, outside every other block,
   so whether a stage exists never depends on an `IF`.
@@ -145,14 +145,14 @@ When a value is known, and what may be computed then, is
 
 | Block | Holds |
 | --- | --- |
-| [`IF`](instructions.md#if), `ELSE IF`, `ELSE` | Statements for some builds, or some launches, only |
+| [`IF`](instructions/if.md), `ELSE IF`, `ELSE` | Statements for some builds, or some launches, only |
 | [`FOR <name> IN <list>`](instructions.md) | Statements run once for each item of a list known where it's reached ([In a `FOR`](#in-a-for)) |
 | [`REPEAT` … `UNTIL <condition>`, `WHILE <condition>`](instructions.md) | Statements run again until, or while, a condition holds: in a launch only, as decided in [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when) |
 | [`TRY` … `ELSE`](instructions.md) | Statements whose failure runs the `ELSE` branch instead of ending the launch: in a launch only |
-| [`LAUNCH`](instructions.md#the-block-form), as a block | Steps run when the app is opened, not by the build |
-| [`LAYER-HINT`](instructions.md#layer-hint) | Steps, with a layer kept after the last of them and none inside |
-| [`ON`](instructions.md#on) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
-| [`ON BUILD END`](instructions.md#on-build-end) | Steps run once the target's last step has run, last-registered first, inherited through `FROM` |
+| [`LAUNCH`](instructions/launch.md#the-block-form), as a block | Steps run when the app is opened, not by the build |
+| [`LAYER-HINT`](instructions/layer-hint.md) | Steps, with a layer kept after the last of them and none inside |
+| [`ON`](instructions/on.md) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
+| [`ON BUILD END`](instructions/on.md#on-build-end) | Steps run once the target's last step has run, last-registered first, inherited through `FROM` |
 
 - **What's declared in a plain block belongs to the stage, or top level,
   around it**: an `INPUT`, `CONST` or `STATE` declared in an `IF` branch or a
@@ -206,7 +206,7 @@ way:
   the `INPUT` were never written.
 - **`STAGE … FROM <stage>` passes on everything the stage had at its end**,
   as well as its tree: its declarations, and what it inherited in turn. The
-  top level's own [`FROM`](instructions.md#from) passes on the same, where
+  top level's own [`FROM`](instructions/from.md) passes on the same, where
   it's reached in the default build, to the top level alone: another stage
   starts from the top level's own declarations.
   - **`ADD stage://<stage>/<path>` takes only files**, as Docker's
@@ -338,7 +338,7 @@ set before it *ran*, so:
 - **A process the build defines can't be named in it**: by the time the app
   runs, it has run, or never will.
 
-([instructions.md § "The block form"](instructions.md#the-block-form))
+([instructions.md § "The block form"](instructions/launch.md#the-block-form))
 
 ### Lexical scope
 
@@ -551,7 +551,7 @@ what it means for scope is here.
 
 - **Without a `--target`, the top level is the build**: one stage, starting
   from an empty tree, or from a stage or folder its
-  [`FROM`](instructions.md#from) names, and able to add from any stage
+  [`FROM`](instructions/from.md) names, and able to add from any stage
   (`ADD stage://<stage>/<path>`). Its statements run in the order written,
   as one sequence, wherever they are among the stages. A stage it needs,
   directly or through others, runs at the statement that needs it, a step

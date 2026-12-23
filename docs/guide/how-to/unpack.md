@@ -23,7 +23,7 @@ wrappa unpacks the formats macOS can unpack itself, so nothing needs
 installing: zip, 7z, tar (plain or compressed), `.dmg` and `.iso` among
 them. It recognises the format from the file's contents, not its name. The
 full list is in the rules for
-[ADD](../../wrapp/instructions.md#add).
+[ADD](../../wrapp/instructions/add.md).
 
 ## If you want one file or folder from it
 
@@ -125,7 +125,7 @@ END
 
 ## See also
 
-- [ADD](../../wrapp/instructions.md#add): every format wrappa unpacks itself,
+- [ADD](../../wrapp/instructions/add.md): every format wrappa unpacks itself,
   and the full rules for `--unpack` and `--accept-license`
 - [REGISTER UNPACKER](../../extensions/extension-points.md#register-unpacker)
 - [The wine module](../../modules/wine.md)

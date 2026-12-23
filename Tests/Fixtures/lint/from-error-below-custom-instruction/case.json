@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a step here is … a use of a custom, module or code instruction, which may change the tree"
+    "docs/wrapp/instructions/from.md § \"FROM\" - a step here is … a use of a custom, module or code instruction, which may change the tree"
   ],
   "about": "A FROM below a use of a custom instruction is below a step.",
   "mac": {

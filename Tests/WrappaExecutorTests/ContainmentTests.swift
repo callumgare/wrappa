@@ -102,7 +102,7 @@ import WrappaTestSupport
     #expect(killTagged(tag).isEmpty)
   }
 
-  /// docs/wrapp/instructions.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
+  /// docs/wrapp/instructions/stop.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
   /// ten seconds later: one deadline, not one for the process and another for its sandbox.
   @Test(.timeLimit(.minutes(1)))
   func stopKillsWhatIgnoresSIGTERMAfterOneGrace() async throws {

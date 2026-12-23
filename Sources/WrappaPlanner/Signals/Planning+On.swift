@@ -5,7 +5,7 @@ import WrappaValues
 // `ON` along the run order, and the records of those that hear moments as the build runs.
 extension Planning {
   /// An `ON` reached: it listens from here to its stage's end
-  /// (docs/wrapp/instructions.md § "ON").
+  /// (docs/wrapp/instructions/on.md § "ON").
   mutating func planOn(_ node: BoundStatement, _ keyword: Keyword) async {
     let syntax = node.syntax
     var listener = ActiveListener(

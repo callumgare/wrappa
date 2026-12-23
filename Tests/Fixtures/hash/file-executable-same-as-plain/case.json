@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\"",
+    "docs/wrapp/instructions/add.md § \"ADD\"",
     "docs/cli.md § \"wrappa hash\""
   ],
   "about": "A file given alone is hashed as its bytes alone: its executable bit isn't part of it, so this matches file-bytes.",

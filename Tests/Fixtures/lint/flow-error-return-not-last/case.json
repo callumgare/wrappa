@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RETURN\" - it's the last statement of the body, or of each branch of a final IF"
+    "docs/wrapp/instructions/return.md § \"RETURN\" - it's the last statement of the body, or of each branch of a final IF"
   ],
   "about": "RETURN is the last statement of a custom instruction's body, never an early exit: one with a statement after it is an error.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

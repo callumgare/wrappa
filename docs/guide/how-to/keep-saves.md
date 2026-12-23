@@ -38,7 +38,7 @@ END
 
 If the program has no option for where it writes, and writes to the folder
 it starts in, `cd` to the store's folder in the `RUN` before starting it
-([LAUNCH](../../wrapp/instructions.md#launch)).
+([LAUNCH](../../wrapp/instructions/launch.md)).
 
 If the program is a Windows program run through the wine module, link the
 store where the program writes, with the module's `wine::link` mount
@@ -127,6 +127,6 @@ the layer cache, leaves its stores alone.
 ## See also
 
 - [Stores](../../wrapp/stores.md): retention, sharing, keys and locks
-- [STORE](../../wrapp/instructions.md#store) and
-  [The block form](../../wrapp/instructions.md#the-block-form) of `LAUNCH`
+- [STORE](../../wrapp/instructions/store.md) and
+  [The block form](../../wrapp/instructions/launch.md#the-block-form) of `LAUNCH`
 - [wrappa store](../../cli.md#wrappa-store)

@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions.md § \"ADD\"", "docs/building/caching.md § \"The download cache\"", "docs/wrapp/paths.md § \"`http` and `https`\"", "docs/isolation.md § \"Requests wrappa makes\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/building/caching.md § \"The download cache\"", "docs/wrapp/paths.md § \"`http` and `https`\"", "docs/isolation.md § \"Requests wrappa makes\""],
   "about": "A URL pinned by a checksum needs no allowing: it's downloaded once, named by its URL's last segment under a <dest> ending in /, given mode 644, and kept in the download cache under its hash.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

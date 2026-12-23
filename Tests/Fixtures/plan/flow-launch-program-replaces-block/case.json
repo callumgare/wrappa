@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - a LAUNCH <program> after it replaces its steps"
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a LAUNCH <program> after it replaces its steps"
   ],
   "about": "A LAUNCH program after a LAUNCH block replaces its steps: the plan's launch is the program, with no steps.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

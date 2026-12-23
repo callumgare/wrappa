@@ -3,7 +3,7 @@
     "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - at launch, a path outside the app that its needs reach; wrappa puts it back once the mount's last remove step has run, whatever happened",
     "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - at launch, each set-aside is recorded in its store's set-asides/ before it's moved, and the record cleared once it's put back",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a type may replace its target: wrappa puts it back when the mount is removed, whatever happens; a type used in a launch has its target outside the app",
-    "docs/wrapp/instructions.md § \"The block form\" - a mount in it, by a RUN's --mount, lasts until its step ends",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in it, by a RUN's --mount, lasts until its step ends",
     "docs/extensions/executable-handlers.md § \"Mount types\" - one that replaces its target asks wrappa, as it's placed, to set the path its target resolved to aside, and wrappa puts it back after its remove steps, whatever happened"
   ],
   "about": "At launch, a replacing type mounted over a folder in a store: its place step sets the folder aside and puts its own there, which the command reads before failing; the launch fails, the remove step runs, and wrappa puts the original folder back in the store. While it's set aside its record is in the store's set-asides/ (the place step checks), and it's cleared once it's back.",

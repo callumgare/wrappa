@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\" - its target is a file or a folder, a path in the app as everywhere"
+    "docs/wrapp/instructions/edit.md § \"EDIT\" - its target is a file or a folder, a path in the app as everywhere"
   ],
   "about": "In a build, EDIT changes a file in the app or on the Mac: a stage's path, which no registered scheme resolves, is wrong-kind.",
   "mac": {

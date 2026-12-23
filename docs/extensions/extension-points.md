@@ -20,16 +20,16 @@ wrappa's own support is registered the same way, before anything in a
 
 - its instructions (`ADD`, `RUN`, …) for `INSTRUCTION`;
 - the formats macOS unpacks itself for `UNPACKER`
-  ([ADD](../wrapp/instructions.md#add));
+  ([ADD](../wrapp/instructions/add.md));
 - `http` and `https` for `PATH-SCHEME`, which download a URL, and which
   registrations stack on ([Downloading](#downloading));
 - `--ini` and `--plist` for `EDITOR`
-  ([EDIT](../wrapp/instructions.md#edit));
+  ([EDIT](../wrapp/instructions/edit.md));
 - nothing for `COMMAND-RUNNER`: without a runner, the shell runs a command
   as written;
 - nothing for `TOOL`: wrappa's own commands are its CLI's;
 - `store`, `bind` and `fetch` for `MOUNT-TYPE`
-  ([RUN](../wrapp/instructions.md#run));
+  ([RUN](../wrapp/instructions/run.md));
 - `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `QUIET`,
   `STATE CHANGE`, `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
@@ -135,7 +135,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   4. then wrappa's own.
 
   For a top-level step in the default build, the top level's own below its
-  [`FROM`](../wrapp/instructions.md#from) come first, then those of the
+  [`FROM`](../wrapp/instructions/from.md) come first, then those of the
   stage it names and that stage's `FROM` chain, then the top level's above
   `FROM`, then wrappa's own, as in the run order.
 - **Which registrations a step can use is decided while planning**: those
@@ -191,7 +191,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 Defines a custom instruction, used by its name like any other: made of the
 statements in its body, or implemented by an executable handler, a code
 instruction. Its rules are with the other instructions
-([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions.md#register-instruction))
+([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions/register.md#register-instruction))
 and, for an executable handler, in
 [executable-handlers.md § "Code instructions"](executable-handlers.md#code-instructions).
 
@@ -218,8 +218,8 @@ REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha25
 ```
 
 A way to unpack archives that macOS can't, used wherever wrappa unpacks:
-`ADD --unpack` ([ADD](../wrapp/instructions.md#add)) and a `fetch` mount's
-`unpack=true` ([RUN](../wrapp/instructions.md#run)).
+`ADD --unpack` ([ADD](../wrapp/instructions/add.md)) and a `fetch` mount's
+`unpack=true` ([RUN](../wrapp/instructions/run.md)).
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
   it, ignoring case: `.tar.zst`. The name is the one the source is written
@@ -442,7 +442,7 @@ registered or replaced. They're specified with wrappa's other schemes, in
 REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:<hash>] <path>
 ```
 
-A kind of change [`EDIT`](../wrapp/instructions.md#edit) makes to a
+A kind of change [`EDIT`](../wrapp/instructions/edit.md) makes to a
 file or folder, beside wrappa's own `--ini` and `--plist`. A module that
 knows a format registers one, so a `.wap` file changes it with `EDIT` rather
 than an instruction of the module's own:
@@ -485,7 +485,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   `EDIT`'s rules for a target it names: one known when planned fails the
   plan, and one known only when reached must be in one of the launch's
   stores, checked before its editor's work is sent
-  ([wrapp/instructions.md § "EDIT"](../wrapp/instructions.md#edit)).
+  ([wrapp/instructions.md § "EDIT"](../wrapp/instructions/edit.md)).
   One with no target is given the editor's default target all the same, a
   path in the app as registered, which `launch-writes-app` doesn't apply
   to. The editor, told the use is in a launch, places the change outside
@@ -624,7 +624,7 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 ```
 
 - **A block declares them with `PARAM … --option`**, read as
-  `${param.<name>}` ([wrapp/instructions.md § "PARAM"](../wrapp/instructions.md#param)).
+  `${param.<name>}` ([wrapp/instructions.md § "PARAM"](../wrapp/instructions/param.md)).
   Every one is an option: the command is its only argument. An executable
   handler is given them with the `RUN`'s own and checks them, as a code
   instruction checks its options
@@ -685,7 +685,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   mount's settings before anything runs. `type=` is wrappa's. Written as a
   word, a setting given more than once is a list, and one given bare is
   `true`; written as an object, each is a field
-  ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)).
+  ([wrapp/instructions.md § "RUN"](../wrapp/instructions/run.md)).
   `rebuild-on-contents-change` is wrappa's too, and can't be one of a
   type's settings: given on a mount of a type whose source is a store, it
   says whether the store's contents are in the step's key, as on a `store`
@@ -742,7 +742,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   saved from the crashed launch (changes written through the mount, copied
   back to where they're kept) is lost. It's the one exception to "a
   mount never hides a file"
-  ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)),
+  ([wrapp/instructions.md § "RUN"](../wrapp/instructions/run.md)),
   for a type that replaces a folder (a link to a store in place of the
   folder a program writes to).
 - **It's told what's alive**, when it's planned and when it's placed, as
@@ -754,7 +754,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   the plan (`wrong-context`), naming the chain that reached it.
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
-  ([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
+  ([wrapp/instructions.md § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
   A `target` setting that's a path in the app by its kind
   (`wrappa:app-relative-path`) fails the plan (`launch-writes-app`);
   one that resolves inside the app bundle when the launch reaches it, as
@@ -853,7 +853,7 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   - `MANUAL TRIGGER`: a signal only `TRIGGER` triggers.
 
   `BUILD` is reserved too, for
-  [`ON BUILD END`](../wrapp/instructions.md#on-build-end), which isn't
+  [`ON BUILD END`](../wrapp/instructions/on.md#on-build-end), which isn't
   a watcher.
 - **A watcher's arguments and fields** are its watchable's to give, in the
   [schema language](../wrapp/types.md), so `lint` checks a watcher's

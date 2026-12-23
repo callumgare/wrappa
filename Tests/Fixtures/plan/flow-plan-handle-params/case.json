@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"PARAM\" - a PARAM of a handle's kind (process, signal, state, store, …) is a handle in the body, under its name: written bare where a handle is named, and its fields read as ${param.<name>.…}; it's given by a handle's name",
+    "docs/wrapp/instructions/param.md § \"PARAM\" - a PARAM of a handle's kind (process, signal, state, store, …) is a handle in the body, under its name: written bare where a handle is named, and its fields read as ${param.<name>.…}; it's given by a handle's name",
     "docs/wrapp/blocks-and-scope.md § \"Lexical scope\" - a PARAM of a handle's kind (--kind=process) is a handle in the body, under its name",
     "docs/wrapp/value-expressions.md § \"Handles and values\" - a PARAM of a handle's kind is a handle in the body, under its name"
   ],

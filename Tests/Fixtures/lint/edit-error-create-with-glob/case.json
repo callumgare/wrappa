@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\"",
+    "docs/wrapp/instructions/edit.md § \"EDIT\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "--create takes a file only: with an --ini glob there's no one file to make, which is found when the build is planned, as the line shows it; a malformed --ini or --plist is the wrong kind.",

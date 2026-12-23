@@ -39,7 +39,7 @@ extension Planning {
 
   /// Notes the `PARAM`s a body opens with where they're given their values, each with
   /// its value as its `result`; one of a handle's kind, the name it was given, from
-  /// `handles` (docs/wrapp/instructions.md § "PARAM" - reported where it's given its value).
+  /// `handles` (docs/wrapp/instructions/param.md § "PARAM" - reported where it's given its value).
   mutating func noteParams(of body: [BoundStatement], handles: [String: String] = [:]) {
     for param in body.prefix(while: { $0.syntax.keyword.uppercased() == "PARAM" }) {
       let noted = noteStatement(param)

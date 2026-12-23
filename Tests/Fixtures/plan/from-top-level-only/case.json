@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a top level of FROM and no step builds that stage as the default build",
+    "docs/wrapp/instructions/from.md § \"FROM\" - a top level of FROM and no step builds that stage as the default build",
     "docs/wrapp/blocks-and-scope.md § \"The top level\" - a top level with a FROM has something to build, with steps or none",
     "docs/check-ids.md § \"`nothing-to-build`\""
   ],

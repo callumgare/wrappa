@@ -6,7 +6,7 @@ import WrappaTestSupport
 @testable import WrappaCoreInstructions
 
 /// wrappa's own unpackers, and what they refuse
-/// (docs/wrapp/instructions.md § "ADD" - `--unpack`).
+/// (docs/wrapp/instructions/add.md § "ADD" - `--unpack`).
 @Suite struct UnpackerTests {
   let root: URL
   let source: URL
@@ -182,7 +182,7 @@ import WrappaTestSupport
       } != nil)
   }
 
-  /// @see docs/wrapp/instructions.md § "ADD" - `--accept-license`
+  /// @see docs/wrapp/instructions/add.md § "ADD" - `--accept-license`
   @Test(arguments: [true, false])
   func readsWhetherAnImageAsksForALicence(asks: Bool) {
     let info = """

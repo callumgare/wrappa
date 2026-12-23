@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAUNCH\"",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A target that reaches no LAUNCH, and has no APP --executable, fails the plan.",

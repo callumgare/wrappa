@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - it passes them on to the top level alone: another stage starts from the top level's own declarations, never from what FROM passes on"
+    "docs/wrapp/instructions/from.md § \"FROM\" - it passes them on to the top level alone: another stage starts from the top level's own declarations, never from what FROM passes on"
   ],
   "about": "A stage a top-level step below FROM needs doesn't see what FROM passes on: reading the FROM stage's CONST there is undeclared-name, as it would be with a target.",
   "mac": {

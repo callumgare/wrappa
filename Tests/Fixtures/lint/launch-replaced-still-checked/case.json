@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAUNCH\" - each one reached is checked at its line, those a later one replaces too",
-    "docs/wrapp/instructions.md § \"LAUNCH\" - its program's path reading anything known only when reached fails the plan",
-    "docs/wrapp/instructions.md § \"LAUNCH\" - an object is an error",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - each one reached is checked at its line, those a later one replaces too",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - its program's path reading anything known only when reached fails the plan",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - an object is an error",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "One-program LAUNCHes a later LAUNCH replaces are still checked, each at its line and in line order: a path known only when reached, a path that leaves the app, an object argument. One reading a state, set later, is fine.",

@@ -12,7 +12,7 @@ enum MountSettingValue {
 
 /// A mount's settings as written, read before anything is worked out, so each setting's
 /// value is worked out, or marked unknown, on its own
-/// (docs/wrapp/instructions.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object).
 struct WrittenMount {
   var settings: [(name: String, value: MountSettingValue)]
 

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - `wrappa` isn't an app's id, in any case: the caller giving it fails the plan, so a build fails before its first step",
+    "docs/wrapp/instructions/app.md § \"APP\" - `wrappa` isn't an app's id, in any case: the caller giving it fails the plan, so a build fails before its first step",
     "docs/check-ids.md § \"`reserved-app-id`\""
   ],
   "about": "A build whose caller gives the app id wrappa fails with reserved-app-id, though APP gives an id of its own.",

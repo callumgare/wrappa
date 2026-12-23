@@ -105,7 +105,7 @@ repository:
         end: '{{end}}'
         patterns: [{ include: '#words' }]
       # docs/wrapp/syntax.md § "A raw command"; after RETURN too, which reads the rest as
-      # the statement it makes (docs/wrapp/instructions.md § "RETURN").
+      # the statement it makes (docs/wrapp/instructions/return.md § "RETURN").
       - begin: '^\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
@@ -154,7 +154,7 @@ repository:
           - include: '#comment-trailing'
           - include: '#continuation'
           - include: '#word-parts'
-      # docs/wrapp/instructions.md § "RETURN": what makes one, read as it's written
+      # docs/wrapp/instructions/return.md § "RETURN": what makes one, read as it's written
       # elsewhere.
       - begin: '^\s*((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+((?i:{{multiWord}}|{{keywords}}))(?=\s|$))?'
         beginCaptures:

@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions.md § \"ADD\"", "docs/cli.md § \"Check ids\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/cli.md § \"Check ids\""],
   "about": "--unpack's source must be a file, not a folder; a folder of the Mac's is known to be one when planned.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}

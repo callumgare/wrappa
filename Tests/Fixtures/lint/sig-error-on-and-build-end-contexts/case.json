@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - in a stage, or at the top level, its body may only TRIGGER signals, with IFs around them: it can't SET",
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - its body holds what a stage's does but a declaration: never APP, LAUNCH, an ON, or a declaration; in a LAUNCH block, it fails the plan, and lint"
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - its body holds what a stage's does but a declaration: never APP, LAUNCH, an ON, or a declaration; in a LAUNCH block, it fails the plan, and lint"
   ],
   "about": "A SET in a build's ON body, a STATE, an APP and an ON in an ON BUILD END's body, and an ON BUILD END in a LAUNCH block are each in a context that doesn't take them.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

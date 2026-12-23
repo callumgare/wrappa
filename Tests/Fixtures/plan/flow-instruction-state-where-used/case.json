@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - a state has one value along the build's run order, and the body reads it as it stands where the instruction is used",
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - a state it reads has its value where the instruction is used"
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - a state it reads has its value where the instruction is used"
   ],
   "about": "A custom instruction's body finds names where it's defined, and reads a state's value where it's used: each use sees the state as the SETs above that use left it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -104,7 +104,7 @@ private struct Files {
     #expect(try await files.plan().problems == ["unknown-target@0"])
   }
 
-  /// @see docs/wrapp/instructions.md § "STAGE" - a value naming a stage is an error
+  /// @see docs/wrapp/instructions/stage.md § "STAGE" - a value naming a stage is an error
   @Test func aValueGivenToFromIsAPath() async throws {
     var files = try Files([
       "app.wap": """
@@ -124,7 +124,7 @@ private struct Files {
     #expect(try await files.plan().problems == ["wrong-kind@6"])
   }
 
-  /// @see docs/wrapp/instructions.md § "STAGE" - a path is read only if it's allowed
+  /// @see docs/wrapp/instructions/stage.md § "STAGE" - a path is read only if it's allowed
   @Test func aFolderBuiltFromIsReadOnlyWhenAllowed() async throws {
     var files = try Files(
       [
@@ -203,7 +203,7 @@ private struct Files {
     #expect(try await files.plan().problems == [])
   }
 
-  /// @see docs/wrapp/instructions.md § "STAGE" - a FROM stage passes on what it
+  /// @see docs/wrapp/instructions/stage.md § "STAGE" - a FROM stage passes on what it
   /// records; a stage with none has its parent's
   @Test func aModulesStageStartsFromNoneOfItsTopLevelsRecords() async throws {
     var files = try Files([

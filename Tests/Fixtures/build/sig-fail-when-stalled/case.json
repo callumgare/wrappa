@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - STALLED triggers when the folder's size hasn't changed for that long, so --fail-when given a signal watching it fails a step that's stopped making progress",
-    "docs/wrapp/instructions.md § \"RUN\" - --fail-when ends the process when the signal is triggered and fails the step, naming the trigger; one with no parameters is armed already, and its next trigger is waited for"
+    "docs/wrapp/instructions/run.md § \"RUN\" - --fail-when ends the process when the signal is triggered and fails the step, naming the trigger; one with no parameters is armed already, and its next trigger is waited for"
   ],
   "about": "A command whose folder stops growing for two seconds is ended, well before its timeout, failing the step and naming the STALLED signal.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -162,7 +162,7 @@ closing word: `END`, or another its [signature](#signature) names (`ELSE`,
 
 ### Build end
 
-Where [`ON BUILD END`](wrapp/instructions.md#on-build-end)'s steps
+Where [`ON BUILD END`](wrapp/instructions/on.md#on-build-end)'s steps
 run: after the [target](#target)'s last [step](#step), on the finished
 [tree](#tree), before the app is signed, last-registered first, as Go's
 `defer` runs. They're inherited through `FROM`, keep one [layer](#layer),
@@ -222,7 +222,7 @@ An instruction a `.wap` file or module defines, used by its name
 used, or implemented by a program, a [code instruction](#code-instruction).
 It's a macro, expanded while planning, and never recursive. One may return a
 [handle](#handle), which the caller names with `AS`
-([wrapp/instructions.md](wrapp/instructions.md#register-instruction)).
+([wrapp/instructions.md](wrapp/instructions/register.md#register-instruction)).
 
 ### Default build
 
@@ -409,7 +409,7 @@ What the [app](#app) does when someone opens it: starts one program
 (`LAUNCH <program>`), or runs the statements of a `LAUNCH` block. It's recorded
 with the app, not run by the build, and the last `LAUNCH` a stage reaches
 wins ([app-runtime.md](app-runtime.md),
-[wrapp/instructions.md](wrapp/instructions.md#launch)). `launch` is
+[wrapp/instructions.md](wrapp/instructions/launch.md)). `launch` is
 also the [phase](#phase) in which it runs.
 
 ### Launcher
@@ -445,7 +445,7 @@ lock ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-he
 Another URL for the same download, given with `ADD --mirror` or a `fetch`
 mount's `mirror=`, and tried in order after the main URL fails. It's
 allowed only with a checksum, which is what makes another URL safe
-([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
+([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md)).
 
 ### Module
 
@@ -653,7 +653,7 @@ Docker's meaning only: what `ADD` reads from, and a mount's `source=`. Its
 A named [tree](#tree) a `.wap` file can build, as in a multi-stage Dockerfile:
 a `STAGE <name> [FROM <stage or path>]` block. A stage can be built on
 (`FROM <stage>`), added from (`ADD stage://<stage>/<path>`), or built as the
-[target](#target) ([wrapp/instructions.md](wrapp/instructions.md#stage)).
+[target](#target) ([wrapp/instructions.md](wrapp/instructions/stage.md)).
 
 ### Staging
 

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"START\" - a process is started once: a name that's started again, in a target, fails the plan",
+    "docs/wrapp/instructions/start.md § \"START\" - a process is started once: a name that's started again, in a target, fails the plan",
     "docs/wrapp/processes-and-mounts.md § \"Known when planning\""
   ],
   "about": "The same name started in each branch of an IF is started once in a build, as only one branch is taken: the plan has the taken branch's START, alive beside the RUN after it.",

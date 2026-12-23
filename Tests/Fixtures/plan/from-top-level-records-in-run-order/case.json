@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - records combine in the run order: the stage's APPs and LAUNCH are reached at FROM; a top-level APP value below it wins, one above it loses",
-    "docs/wrapp/instructions.md § \"APP\" - the top level reaches its FROM stage's APPs where its FROM is; entitlements add up",
-    "docs/wrapp/instructions.md § \"LAUNCH\" - the top level reaches its FROM stage's LAUNCH where its FROM is"
+    "docs/wrapp/instructions/from.md § \"FROM\" - records combine in the run order: the stage's APPs and LAUNCH are reached at FROM; a top-level APP value below it wins, one above it loses",
+    "docs/wrapp/instructions/app.md § \"APP\" - the top level reaches its FROM stage's APPs where its FROM is; entitlements add up",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - the top level reaches its FROM stage's LAUNCH where its FROM is"
   ],
   "about": "An APP above FROM loses the values the stage's APP gives (the id), one below wins (the name), entitlements add up, and a LAUNCH below FROM replaces the stage's.",
   "mac": {

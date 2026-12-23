@@ -60,7 +60,7 @@ private func bound(_ text: String) -> [String] {
       bound(text) == ["wrong-context@2", "wrong-context@3", "wrong-context@5", "wrong-context@6"])
   }
 
-  /// @see docs/wrapp/instructions.md § "`ON BUILD END`"
+  /// @see docs/wrapp/instructions/on.md § "`ON BUILD END`"
   @Test func aBuildsEndHoldsStepsButNoDeclarationOrRecord() {
     let text =
       "ON BUILD END\n  RUN true\n  SET x = 1\n  CONST c = 1\n  APP --name=x\n  LAUNCH x\nEND"
@@ -88,7 +88,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("LAYER-HINT\n  LAYER-HINT\n  END\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN"
+  /// @see docs/wrapp/instructions/return.md § "RETURN"
   @Test func aReturnIsACustomInstructionsAndReadsAsTheNodeItReturns() {
     let text =
       "REGISTER INSTRUCTION busy\n  RETURN SIGNAL\n    PARAM p --kind=process\n    ON PROCESS p --end\n  END\nEND"
@@ -128,7 +128,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("APP --name=x = 1") == ["unexpected-assignment@1"])
   }
 
-  /// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
+  /// @see docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION"
   @Test func aCustomInstructionIsGivenItsParams() {
     let text =
       "REGISTER INSTRUCTION patch\n  PARAM id\n  PARAM fast --option --kind=bool\n  RUN true\nEND\n"
@@ -162,11 +162,11 @@ private func bound(_ text: String) -> [String] {
     #expect(bound.problems.isEmpty, "\(bound.problems)")
     // A RUN's or START's is checked by the planner against the runner that runs its
     // command, and EDIT's against the editors registered, so neither is listed
-    // (docs/wrapp/instructions.md § "EDIT").
+    // (docs/wrapp/instructions/edit.md § "EDIT").
     #expect(bound.unchecked.isEmpty)
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN"
+  /// @see docs/wrapp/instructions/return.md § "RETURN"
   @Test func aReturnMayUseAnInstructionThatReturnsOne() {
     let busy =
       "REGISTER INSTRUCTION busy-signal\n  PARAM idle-after --option --default=5s\n  RETURN SIGNAL\n"
@@ -183,14 +183,14 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER INSTRUCTION b\n  RETURN --kinds=x y\nEND") == ["unknown-option@2"])
   }
 
-  /// @see docs/wrapp/instructions.md § "MOUNT"
+  /// @see docs/wrapp/instructions/mount.md § "MOUNT"
   @Test func aMountIsAWordOrAnObjectNotBothNorNeither() {
     #expect(bound("MOUNT = {type: \"store\"} AS d") == [])
     #expect(bound("MOUNT") == ["wrong-argument-count@1"])
     #expect(bound("MOUNT type=bind = {type: \"bind\"}") == ["wrong-argument-count@1"])
   }
 
-  /// @see docs/wrapp/instructions.md § "SIGNAL"
+  /// @see docs/wrapp/instructions/signal.md § "SIGNAL"
   @Test func aSignalNamesAWatcherThatCanArmIt() {
     #expect(bound("SIGNAL s\n  FIELD f\nEND") == ["wrong-context@2", "missing-watcher@1"])
     #expect(bound("SIGNAL s ON") == ["wrong-argument-count@1"])

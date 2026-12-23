@@ -120,7 +120,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 
 ## See also
 
-- [ADD](../../wrapp/instructions.md#add): checksums, mirrors and destinations
+- [ADD](../../wrapp/instructions/add.md): checksums, mirrors and destinations
 - [wrappa hash](../../cli.md#wrappa-hash)
 - [The download cache](../../building/caching.md#the-download-cache)
 - [Network access](../../isolation.md#network-access)

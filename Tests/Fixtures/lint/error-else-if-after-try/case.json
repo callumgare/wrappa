@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Plain blocks\"",
-    "docs/wrapp/instructions.md § \"TRY\"",
+    "docs/wrapp/instructions/try.md § \"TRY\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "ELSE IF after a TRY is an error: TRY's only closing line besides END is ELSE.",

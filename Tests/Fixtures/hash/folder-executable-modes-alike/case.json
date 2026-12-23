@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\""
+    "docs/wrapp/instructions/add.md § \"ADD\""
   ],
   "about": "An executable file read-only to all hashes as one with 755: this matches folder-executable-file.",
   "path": "."

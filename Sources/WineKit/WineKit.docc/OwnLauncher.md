@@ -11,7 +11,7 @@ APP --executable=MacOS/my-launcher \
 ```
 
 - **It finds the module's stores** by name, when the `.wap` file names them
-  on `APP` (docs/wrapp/instructions.md § "APP"),
+  on `APP` (docs/wrapp/instructions/app.md § "APP"),
   or by their fixed keys (docs/modules/wine.md § "Its stores"). It holds their locks
   through `WrappaRuntime`
   (docs/swift-api.md § "WrappaRuntime"), and

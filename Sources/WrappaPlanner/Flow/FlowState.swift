@@ -17,12 +17,12 @@ struct Definition {
   /// A code instruction's registration; nil for a block's.
   var code: CodeRegistration?
   /// Whether it's registered at the built `.wap` file's own top level, where what `FROM`
-  /// passes on is restricted in its body (docs/wrapp/instructions.md § "FROM").
+  /// passes on is restricted in its body (docs/wrapp/instructions/from.md § "FROM").
   var topLevel = false
 }
 
 /// Where planning is in custom instructions' bodies: each expansion is planned as if its
-/// body were written where it's used (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
+/// body were written where it's used (docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION").
 struct Expansion {
   /// The expansion whose declarations are being made: 0 outside every body.
   var id = 0
@@ -76,7 +76,7 @@ struct PendingLaunch {
   var expansion: Expansion
   /// Whether it's written at the built `.wap` file's own top level, or in a body that's
   /// restricted as one (a top-level `REGISTER` block's), where it takes effect with a
-  /// target too (docs/wrapp/instructions.md § "FROM").
+  /// target too (docs/wrapp/instructions/from.md § "FROM").
   var topLevel = false
 }
 

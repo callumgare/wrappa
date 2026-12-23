@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"Layers\" - no layer is kept while a mount is in place: everything from a MOUNT to its UNMOUNT is in one layer, kept at the first point after where nothing is",
-    "docs/wrapp/instructions.md § \"MOUNT\" - it isn't a step, and keeps no layer: no layer is kept while it's in place"
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - it isn't a step, and keeps no layer: no layer is kept while it's in place"
   ],
   "about": "No layer is kept while a MOUNT's mount is in place: changing the second step under it runs both steps under it again; the layer kept at the UNMOUNT is restored when only the step after it changes.",
   "mac": {"arch": "arm64", "macos": "15.4"},

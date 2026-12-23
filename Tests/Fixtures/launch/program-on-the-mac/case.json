@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Launching\" - a program at an absolute path on this Mac is started, in the app's Contents/",
-    "docs/wrapp/instructions.md § \"LAUNCH\" - the program is a path in the app, or an absolute path, a program of the host's"
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - the program is a path in the app, or an absolute path, a program of the host's"
   ],
   "about": "A one-program launch of an absolute path on the Mac (/bin/sh) starts it in the app's Contents/, so its argument, a path in the app, finds the script there.",
   "mac": {

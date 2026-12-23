@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\" - --rebuild-on-contents-change=false with any other source than a store's is an error (rebuild-without-store)",
-    "docs/wrapp/instructions.md § \"RUN\" - rebuild-on-contents-change=false is on a mount whose source is a store (store, a bind of a store:// path, or a module's mount type); on a bind of anything else, or a fetch, it's an error (rebuild-without-store)",
+    "docs/wrapp/instructions/add.md § \"ADD\" - --rebuild-on-contents-change=false with any other source than a store's is an error (rebuild-without-store)",
+    "docs/wrapp/instructions/run.md § \"RUN\" - rebuild-on-contents-change=false is on a mount whose source is a store (store, a bind of a store:// path, or a module's mount type); on a bind of anything else, or a fetch, it's an error (rebuild-without-store)",
     "docs/cli.md § \"What it checks\" - every rebuild-on-contents-change=false is on an ADD or a mount whose source is a store"
   ],
   "about": "rebuild-on-contents-change=false is an error on an ADD of a file of the .wap file's folder, a bind of one and a fetch; on an ADD of a store:// path, a bind of one and a store mount it's allowed.",

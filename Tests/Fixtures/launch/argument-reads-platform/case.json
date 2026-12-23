@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument, worked out on the Mac the app is opened on",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument, worked out on the Mac the app is opened on",
     "docs/wrapp/value-expressions.md § \"The Mac\" - platform.arch is the Mac's own architecture; platform.macos is \"<major>.<minor>\"",
     "docs/execution-model.md § \"When a value is known\""
   ],

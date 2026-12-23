@@ -4,7 +4,7 @@ import WrappaSyntax
 // A mount in a launch: wrappa's own types place something in the signed app, so they
 // fail the plan there; a registered type usable at launch is planned as its type's place
 // and remove steps.
-// - docs/wrapp/instructions.md § "The block form"
+// - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/wrapp/stores.md § "At launch"
 // - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
 extension Planning {
@@ -32,7 +32,7 @@ extension Planning {
   }
 
   /// A `MOUNT` in a launch: its type's place and remove steps, kept until its `UNMOUNT`
-  /// or the launch's end (docs/wrapp/instructions.md § "MOUNT").
+  /// or the launch's end (docs/wrapp/instructions/mount.md § "MOUNT").
   mutating func launchMount(_ node: BoundStatement) async -> PlannedStatement? {
     guard let typed = await planTypeMounts("MOUNT", node) else { return nil }
     guard let mount = typed.first else {

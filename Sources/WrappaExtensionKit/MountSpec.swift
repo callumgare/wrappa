@@ -2,9 +2,9 @@ import Foundation
 
 /// A mount as a `RUN --mount` or a `MOUNT` writes it: its type and settings, read from a
 /// word (`type=bind,source=a.iss,target=a.iss`) or an object
-/// (docs/wrapp/instructions.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object).
 package struct MountSpec: Sendable, Hashable {
-  /// wrappa's own types (docs/wrapp/instructions.md § "RUN").
+  /// wrappa's own types (docs/wrapp/instructions/run.md § "RUN").
   package enum Kind: String, Sendable, Hashable {
     case store, bind, fetch
   }
@@ -89,7 +89,7 @@ package struct MountSpec: Sendable, Hashable {
     var spec = MountSpec(kind: kind, target: target)
     // Read on every kind, so one whose source isn't a store is reported as such
     // (rebuild-without-store) rather than as an unknown setting
-    // (docs/wrapp/instructions.md § "RUN").
+    // (docs/wrapp/instructions/run.md § "RUN").
     spec.rebuildOnContentsChange = try settings.flag("rebuild-on-contents-change", default: true)
     switch kind {
     case .store:

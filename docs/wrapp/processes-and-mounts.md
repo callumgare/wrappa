@@ -3,12 +3,12 @@
 A `RUN`'s [process](../glossary.md#process) lives only for its step.
 Something that should outlive a step, such as a server that many steps use,
 is started with
-[`START`](instructions.md#start) and ended with [`STOP`](instructions.md#stop)
-or [`WAIT`](instructions.md#wait). Something a process should reach for a
+[`START`](instructions/start.md) and ended with [`STOP`](instructions/stop.md)
+or [`WAIT`](instructions/wait.md). Something a process should reach for a
 while, such as a store or a file of the Mac's, is placed in the
-[tree](../glossary.md#tree) with [`MOUNT`](instructions.md#mount) and removed
+[tree](../glossary.md#tree) with [`MOUNT`](instructions/mount.md) and removed
 with
-[`UNMOUNT`](instructions.md#unmount).
+[`UNMOUNT`](instructions/unmount.md).
 
 ```wrapp
 USE wine      # its command runner runs `wine C:\…` (unquoted, the shell would take the `\`)
@@ -39,7 +39,7 @@ STOP wineserver
 
 - **`RUN --mount` is the one-step form**: a `MOUNT` before the step and an
   `UNMOUNT` after it, written in one
-  ([instructions.md § "RUN"](instructions.md#run)).
+  ([instructions.md § "RUN"](instructions/run.md)).
 - **A mount's type is wrappa's or a module's**: `store`, `bind` and
   `fetch`, or one a module registers, such as the wine module's drives
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
@@ -51,7 +51,7 @@ STOP wineserver
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **What's alive while a step runs can be reached by it**: a started
   process's server socket, a mount's files
-  ([instructions.md § "MOUNT"](instructions.md#mount) says which mounts a
+  ([instructions.md § "MOUNT"](instructions/mount.md) says which mounts a
   sandbox allows).
 - **A process is watched through signals**: `--monitor-process` and
   `--ready-when` arm a signal with it
@@ -187,7 +187,7 @@ names it, and it's stopped with that process
 The same instructions, but a mount is only of a module's type usable at
 launch, whose target is outside the app, as a launch changes nothing in
 the signed app
-([instructions.md § "The block form"](instructions.md#the-block-form)).
+([instructions.md § "The block form"](instructions/launch.md#the-block-form)).
 A Wine prefix's links to stores, made in its attached image, are one.
 
 ```wrapp
@@ -216,7 +216,7 @@ END
     failed step once what it started has ended too.
   - **What a `RUN` leaves running by accident is waited for too.** A
     process meant to run beside the steps after it is started with
-    [`START`](instructions.md#start) instead, and one that belongs to a
+    [`START`](instructions/start.md) instead, and one that belongs to a
     started process (a command runner's `belongs-to`) is left to it, as in
     a build.
   - **A step ended early is ended whole**: its `--timeout`, counted

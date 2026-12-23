@@ -58,7 +58,7 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
   }
 }
 
-/// @see docs/wrapp/instructions.md § "STAGE"
+/// @see docs/wrapp/instructions/stage.md § "STAGE"
 @Suite struct BuildTreeTests {
   /// A FROM path that's a link to a folder clones the folder, recorded where it leads.
   @Test func aFromPathThroughALinkClonesTheFolder() async throws {

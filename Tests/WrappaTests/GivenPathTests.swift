@@ -42,7 +42,7 @@ private func echoed(_ command: String?) -> String? {
 /// @see docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
 /// given
 @Suite struct GivenPathTests {
-  /// @see docs/wrapp/instructions.md § "TRIGGER"
+  /// @see docs/wrapp/instructions/trigger.md § "TRIGGER"
   @Test func aTriggersDataHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
@@ -88,7 +88,7 @@ private func echoed(_ command: String?) -> String? {
     #expect(!disc.contains("\"assets/y\""), "\(disc)")
   }
 
-  /// @see docs/wrapp/instructions.md § "STATE"
+  /// @see docs/wrapp/instructions/state.md § "STATE"
   @Test(arguments: [
     "STATE st --kind=media", "CONST st --kind=media", "STATE st --kind=list --of=media",
   ])
@@ -107,7 +107,7 @@ private func echoed(_ command: String?) -> String? {
     #expect(standard(echoed(commands.first)) == full(flow.folder, "assets/z"), "\(commands)")
   }
 
-  /// @see docs/wrapp/instructions.md § "SET"
+  /// @see docs/wrapp/instructions/set.md § "SET"
   @Test func aSetsValueHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
@@ -235,7 +235,7 @@ private func echoed(_ command: String?) -> String? {
 
   /// A custom instruction's `PARAM` default is its definition's: a record's paths in the
   /// folder of the file defining it.
-  /// @see docs/wrapp/instructions.md § "PARAM"
+  /// @see docs/wrapp/instructions/param.md § "PARAM"
   @Test func aParamsDefaultRecordIsInTheDefiningFilesFolder() async throws {
     let flow = try FlowCase(
       """
@@ -290,7 +290,7 @@ private func echoed(_ command: String?) -> String? {
     #expect(echoed(commands.first) == "stage://base/x", "\(commands)")
   }
 
-  /// @see docs/wrapp/instructions.md § "PARAM"
+  /// @see docs/wrapp/instructions/param.md § "PARAM"
   @Test func aParamsValueKeepsItsScheme() async throws {
     let flow = try FlowCase(
       """

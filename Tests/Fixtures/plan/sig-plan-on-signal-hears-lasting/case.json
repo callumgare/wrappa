@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Its signals\" - one an ON SIGNAL's body triggers on hearing a lasting trigger is lasting too, right after the trigger it heard",
-    "docs/wrapp/instructions.md § \"ON\" - --when runs it only for the triggers for which the condition holds",
+    "docs/wrapp/instructions/on.md § \"ON\" - --when runs it only for the triggers for which the condition holds",
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - its body may only TRIGGER signals, with IFs around its TRIGGERs",
     "docs/execution-model.md § \"When a value is known\" - an IF is decided when it's reached, in an ON's body"
   ],

@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// One `--plist=<key>[:<type>]=<value>`: split at the first `=`, and the key at its last
-/// `:` when a type follows it (docs/wrapp/instructions.md § "EDIT").
+/// `:` when a type follows it (docs/wrapp/instructions/edit.md § "EDIT").
 package struct PlistSetting: Sendable, Hashable {
   /// The four types a key may be set as.
   package enum ValueType: String, Sendable, Hashable {
@@ -38,7 +38,7 @@ package struct PlistSetting: Sendable, Hashable {
 }
 
 /// `EDIT --plist`'s editor: sets top-level keys of a property list, keeping its format
-/// (XML or binary) and its keys' types (docs/wrapp/instructions.md § "EDIT").
+/// (XML or binary) and its keys' types (docs/wrapp/instructions/edit.md § "EDIT").
 package enum PlistEditor {
   /// A new property list, as `--create` makes one: an empty dictionary, in XML.
   package static let empty = Data(

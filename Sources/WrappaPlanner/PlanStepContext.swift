@@ -185,7 +185,7 @@ actor PlanStepContext: CoreStepContext {
 
   /// A mount's source is checked as an `ADD`'s is: a bind's path of the Mac's must be
   /// allowed and there; a fetch is pinned by its `sha256`, so it needs nothing allowed
-  /// (docs/wrapp/instructions.md § "RUN" - its mounts).
+  /// (docs/wrapp/instructions/run.md § "RUN" - its mounts).
   func checkMount(_ mount: MountSpec) async throws {
     switch mount.kind {
     case .bind:

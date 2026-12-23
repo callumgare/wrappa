@@ -136,7 +136,7 @@ struct Frame {
     if words[0] == "STAGE" && !isFile {
       return "a STAGE is written only at the top level, outside every other block"
     }
-    // docs/wrapp/instructions.md § "FROM" - the top level's own, outside every block.
+    // docs/wrapp/instructions/from.md § "FROM" - the top level's own, outside every block.
     if keyword.name == "FROM" && keyword.contexts == Keyword.from.contexts && !isFile {
       return "a FROM is written only at the top level, outside every block: a stage gives "
         + "its base in its STAGE line"

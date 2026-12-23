@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\""],
   "about": "A symlink in an archive is kept as it is.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}

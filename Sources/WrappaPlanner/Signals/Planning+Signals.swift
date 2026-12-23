@@ -53,7 +53,7 @@ extension Planning {
   // MARK: SIGNAL
 
   /// `SIGNAL`: its parameters, watcher and fields, its data's schema, and, for one with no
-  /// parameters, its watcher armed from here (docs/wrapp/instructions.md § "SIGNAL").
+  /// parameters, its watcher armed from here (docs/wrapp/instructions/signal.md § "SIGNAL").
   mutating func planSignal(_ node: BoundStatement) async {
     let syntax = node.syntax
     guard let name = syntax.firstPlainWord?.literal else { return }

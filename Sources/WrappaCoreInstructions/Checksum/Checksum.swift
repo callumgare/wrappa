@@ -3,7 +3,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// A checksum, as `ADD --checksum` pins a source: SHA-256, written `sha256:<hex>`
-/// (docs/wrapp/instructions.md § "ADD").
+/// (docs/wrapp/instructions/add.md § "ADD").
 ///
 /// What's hashed follows from what's hashed: a file as its bytes, a folder as its NAR
 /// serialisation, the folder checksum.

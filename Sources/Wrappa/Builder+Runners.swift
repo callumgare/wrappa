@@ -40,7 +40,7 @@ extension Builder {
     // for all of its runner's steps.
     let placed = try await context.placeMounts(specs)
     do {
-      // docs/wrapp/instructions.md § "RUN" - `--timeout` ends a handled RUN's work as
+      // docs/wrapp/instructions/run.md § "RUN" - `--timeout` ends a handled RUN's work as
       // it ends a RUN's command, and fails the step.
       let limit = planned.options.first { $0.name == "timeout" }?.value?.stringValue
         .flatMap(DurationText.seconds)

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Downloading\" - what's downloaded is then wrappa's, as for an https:// URL: checked against ADD's --checksum",
-    "docs/wrapp/instructions.md § \"ADD\" - a source that doesn't match --checksum fails the step"
+    "docs/wrapp/instructions/add.md § \"ADD\" - a source that doesn't match --checksum fails the step"
   ],
   "about": "The scheme's handler writes a file that doesn't match the ADD's checksum: the download fails as an https URL's would, and nothing is kept in the download cache.",
   "mac": {

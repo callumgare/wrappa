@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAYER-HINT\""
+    "docs/wrapp/instructions/layer-hint.md § \"LAYER-HINT\""
   ],
   "about": "A LAYER-HINT's steps run in order, as written: the file the first makes, the second removes, and the third's is there.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

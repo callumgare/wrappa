@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps: the RUN's --uses and --network are added to each RUN's own",
-    "docs/wrapp/instructions.md § \"RUN\" - --uses=<program> allows another program the same way: a path, or a name on the search path; its environment's PATH has the folders of the programs it uses",
+    "docs/wrapp/instructions/run.md § \"RUN\" - --uses=<program> allows another program the same way: a path, or a name on the search path; its environment's PATH has the folders of the programs it uses",
     "docs/isolation.md § \"Which programs\" - each a RUN names with --uses"
   ],
   "about": "greeter, in a search-path folder nothing allows, runs in the block runner's step only because the RUN's --uses=greeter is added to it (its first word, mkdir, names no such program).",

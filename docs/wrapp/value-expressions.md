@@ -7,14 +7,14 @@ where it comes from: `${const.install-dir}` in a word, or
 
 | Namespace | What it is | Declared by |
 | --- | --- | --- |
-| `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](input.md)) | [`INPUT`](instructions.md#input) |
+| `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](input.md)) | [`INPUT`](instructions/input.md) |
 | `param.<name>` | in a `REGISTER INSTRUCTION` block, a parameter: an argument or option where it's used, or the `PARAM`'s default; in a `SIGNAL` block, what it's given where it's armed ([Arming a signal](states-and-signals.md#arming-a-signal)); in a `REGISTER COMMAND-RUNNER` block, an option given on the `RUN` or `START`, or the default ([Its options](../extensions/extension-points.md#its-options)); anywhere in a module, an option given on its `USE`, or the default ([Its params](../modules/overview.md#its-params)), the closest `PARAM` of a name being the one read. One of a handle's kind is a handle ([Handles and values](#handles-and-values)) | [`PARAM`](instructions.md) |
 | `handler.<name>` | in an unpacker's, path scheme's or command runner's `REGISTER` block, what the handler is given ([Extension points](../extensions/extension-points.md)) | the extension point |
-| `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions.md#const), `FOR` |
-| `state.<name>` | a value that can change, read as it stands where it's read ([States](states-and-signals.md#states)) | [`STATE`](instructions.md#state), changed by [`SET`](instructions.md#set) |
-| `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](#a-triggers-data)) | [`SIGNAL`](instructions.md#signal) |
-| `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions.md#start) |
-| `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions.md#store) |
+| `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions/const.md), `FOR` |
+| `state.<name>` | a value that can change, read as it stands where it's read ([States](states-and-signals.md#states)) | [`STATE`](instructions/state.md), changed by [`SET`](instructions/set.md) |
+| `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](#a-triggers-data)) | [`SIGNAL`](instructions/signal.md) |
+| `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions/start.md) |
+| `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions/store.md) |
 | `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | `TRY` ([instructions.md](instructions.md)) |
 | `platform.arch`, `platform.macos` | the Mac: in a build, the one building; in a launch, the one the app is opened on, which may not be the one that built it ([The Mac](#the-mac)) | the core |
 
@@ -170,7 +170,7 @@ it (`too-deep`).
 ## The failure a `TRY` reads
 
 In a `TRY`'s `ELSE`, `${error.<field>}` reads the failure that ran it
-([instructions.md § "TRY"](instructions.md#try)):
+([instructions.md § "TRY"](instructions/try.md)):
 
 | Field | Is |
 | --- | --- |

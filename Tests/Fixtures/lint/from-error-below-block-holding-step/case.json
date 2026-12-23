@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a step here is what wrappa fmt counts as one: … an IF, FOR or LAYER-HINT holding any of them"
+    "docs/wrapp/instructions/from.md § \"FROM\" - a step here is what wrappa fmt counts as one: … an IF, FOR or LAYER-HINT holding any of them"
   ],
   "about": "A FROM below an IF that holds a step is below a step.",
   "mac": {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - the other keys a bundle needs are set only when missing: CFBundlePackageType (APPL), CFBundleInfoDictionaryVersion and LSMinimumSystemVersion"
+    "docs/wrapp/instructions/app.md § \"APP\" - the other keys a bundle needs are set only when missing: CFBundlePackageType (APPL), CFBundleInfoDictionaryVersion and LSMinimumSystemVersion"
   ],
   "about": "With no Info.plist in the tree, the app's has the keys a bundle needs: its package type APPL, the dictionary version, and macOS 15.0 as its minimum.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

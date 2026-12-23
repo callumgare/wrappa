@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/layers.md § \"What a source adds to a key\" - a download without a checksum is in the key as the hash of what was downloaded",
     "docs/building/layers.md § \"What a source adds to a key\" - what's only known once something is fetched is found while looking for a layer: a URL whose file changed upstream makes its step and every step after it fresh, and one that didn't restores as usual",
-    "docs/wrapp/instructions.md § \"ADD\" - without a checksum, a URL is downloaded every time the step runs; the file downloaded while the keys are worked out is the one the step adds, so it's never downloaded twice in one build"
+    "docs/wrapp/instructions/add.md § \"ADD\" - without a checksum, a URL is downloaded every time the step runs; the file downloaded while the keys are worked out is the one the step adds, so it's never downloaded twice in one build"
   ],
   "about": "An unpinned download is fetched once in each build, before a layer is chosen: unchanged upstream, the build is restored entirely; changed, the ADD and the step after it run again with the new file.",
   "mac": {"arch": "arm64", "macos": "15.4"},

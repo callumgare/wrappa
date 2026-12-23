@@ -51,7 +51,7 @@ struct FlowCase {
   func remove() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// @see docs/wrapp/instructions.md § "IF"
+/// @see docs/wrapp/instructions/if.md § "IF"
 @Suite struct IfTests {
   /// @see docs/wrapp/blocks-and-scope.md § "In an `IF`" - one declared only in a branch
   /// that isn't taken has no value, so using it is an error when the build is planned
@@ -94,7 +94,7 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "FOR"
+/// @see docs/wrapp/instructions/for.md § "FOR"
 @Suite struct ForTests {
   /// @see docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name ends at its END
   @Test func itsNameEndsAtItsEnd() async throws {
@@ -119,7 +119,7 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "LAYER-HINT"
+/// @see docs/wrapp/instructions/layer-hint.md § "LAYER-HINT"
 @Suite struct LayerHintTests {
   /// @see docs/building/planning.md § "The run order" - nesting is by in alone: that's a
   /// STAGE, the IF whose branch it's in, a FOR, a LAYER-HINT, or a custom or code
@@ -143,7 +143,7 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
+/// @see docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION"
 @Suite struct ExpansionTests {
   /// @see docs/building/planning.md § "The run order" - a custom instruction's use is a run,
   /// its body's statements runs in it
@@ -171,7 +171,7 @@ struct FlowCase {
     #expect(runs[3]["in"] == nil && runs[6]["in"] == nil)
   }
 
-  /// @see docs/wrapp/instructions.md § "PARAM" - a default must be of its kind, and a
+  /// @see docs/wrapp/instructions/param.md § "PARAM" - a default must be of its kind, and a
   /// value of another kind fails the plan
   @Test func aParamGivenAValueOfAnotherKindFailsThePlan() async throws {
     let flow = try FlowCase(
@@ -253,7 +253,7 @@ struct FlowCase {
     #expect(report.problems.first?.message.contains("A › B › C › A") == true)
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN" - it's the last statement of the body, or of
+  /// @see docs/wrapp/instructions/return.md § "RETURN" - it's the last statement of the body, or of
   /// each branch of a final IF, so every path returns one handle, every branch the same kind
   @Test func everyPathReturnsOneKindOfHandle() async throws {
     let flow = try FlowCase(

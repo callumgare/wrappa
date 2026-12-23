@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module",
-    "docs/wrapp/instructions.md § \"REGISTER KIND\" - a PARAM, FIELD, STATE or RETURN can then name it in its --kind",
+    "docs/wrapp/instructions/register.md § \"REGISTER KIND\" - a PARAM, FIELD, STATE or RETURN can then name it in its --kind",
     "docs/wrapp/types.md § \"REGISTER KIND\" - a kind holds values only, so a value of the kind can be a STATE's, a CONST's or an INPUT's",
     "docs/wrapp/types.md § \"Kinds\" - --default=<value> is its value when it isn't given"
   ],

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - ON BUILD END, whose body holds steps, counts too"
+    "docs/wrapp/instructions/from.md § \"FROM\" - ON BUILD END, whose body holds steps, counts too"
   ],
   "about": "A FROM below an ON BUILD END is below a step.",
   "mac": {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - written twice, it's an error, as the top level is one stage",
+    "docs/wrapp/instructions/from.md § \"FROM\" - written twice, it's an error, as the top level is one stage",
     "docs/check-ids.md § \"`from-twice`\"",
     "docs/cli.md § \"What it checks\""
   ],

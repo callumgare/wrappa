@@ -8,7 +8,7 @@ import WrappaExtensionKit
 extension LaunchSession {
   /// The runner's steps, in the step's place; a `RUN`'s ended, and the step failed, once
   /// its `--timeout` has passed, as its command would be
-  /// (docs/wrapp/instructions.md § "RUN").
+  /// (docs/wrapp/instructions/run.md § "RUN").
   func runHandled(_ node: LaunchNode, by handling: JSONValue) async throws(LaunchFailure)
     -> Flow
   {

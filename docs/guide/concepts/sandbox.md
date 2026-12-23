@@ -103,7 +103,7 @@ instead ([Download files safely](../how-to/download-safely.md)).
 
 - [Isolation](../../isolation.md): every rule for paths, programs, the
   network, stores and the launch.
-- [RUN](../../wrapp/instructions.md#run): `--network`, `--mount` and the
+- [RUN](../../wrapp/instructions/run.md): `--network`, `--mount` and the
   command's environment.
 - [wrappa build](../../cli.md#wrappa-build): `--allow-path` and
   `--allow-net-req`.

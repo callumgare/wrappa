@@ -116,7 +116,11 @@ export default defineConfig({
                   label: 'Wrapp',
                   items: [
                     'wrapp/overview',
-                    'wrapp/instructions',
+                    {
+                      label: 'Instructions',
+                      collapsed: true,
+                      items: ['wrapp/instructions', { autogenerate: { directory: 'wrapp/instructions' } }],
+                    },
                     'wrapp/paths',
                     'wrapp/input',
                     'wrapp/blocks-and-scope',

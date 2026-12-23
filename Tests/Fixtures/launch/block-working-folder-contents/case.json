@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - a RUN in it starts in the app's Contents/, so its paths mean what they do when the app is built",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a RUN in it starts in the app's Contents/, so its paths mean what they do when the app is built",
     "docs/app-runtime.md § \"Isolation\" - each step of a LAUNCH block starts in the app's Contents/"
   ],
   "about": "Each RUN of a block starts in the app's Contents/, a cd in one step not carrying over to the next.",

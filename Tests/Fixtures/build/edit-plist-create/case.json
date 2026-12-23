@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "--create makes a missing property list as XML holding an empty dictionary, and the step's keys are set in it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

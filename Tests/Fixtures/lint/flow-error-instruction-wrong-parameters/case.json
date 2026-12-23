@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"PARAM\" - one with no default must be given; giving an argument too many, or an option it doesn't declare, is an error",
+    "docs/wrapp/instructions/param.md § \"PARAM\" - one with no default must be given; giving an argument too many, or an option it doesn't declare, is an error",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A custom instruction's use is checked against its PARAMs: an argument missing or too many, an option it doesn't declare, and an option with no default not given are errors.",

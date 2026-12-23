@@ -29,7 +29,7 @@ A `.wap` file has two kinds of thing that change while it runs, kept apart:
   order reaches it ([States](#states)).
 - **A [signal](../glossary.md#signal)** is something happening: a log line
   matching, a process ending. It has no value of its own, only each
-  [trigger](../glossary.md#trigger), which an [`ON`](instructions.md#on)
+  [trigger](../glossary.md#trigger), which an [`ON`](instructions/on.md)
   listens for ([Signals](#signals)).
 
 Whoever runs a build follows it through its signals' triggers ([Following a
@@ -39,11 +39,11 @@ signal triggers during a build, as a build's `ON` may only trigger signals
 
 ## States
 
-A state is declared with [`STATE`](instructions.md#state), which makes one
+A state is declared with [`STATE`](instructions/state.md), which makes one
 state, a [handle](../glossary.md#handle) written by its name
 (`SET phase`, `ON STATE CHANGE phase`). Its value is read as
 `${state.<name>}` ([value-expressions.md](value-expressions.md)), and changed
-by [`SET`](instructions.md#set).
+by [`SET`](instructions/set.md).
 
 ```wrapp
 STATE phase = "starting"
@@ -77,7 +77,7 @@ RUN echo ${state.phase}      # "installing"
 
 - **A step reads a state's value when it's reached.** In a build that's
   where the run order reaches it, worked out when it's planned. In a
-  [`LAUNCH` block](instructions.md#the-block-form) it's when the app gets
+  [`LAUNCH` block](instructions/launch.md#the-block-form) it's when the app gets
   there.
 - **A step that reads one keys its layer by the value**
   ([building/layers.md](../building/layers.md)), so a stage built for two
@@ -212,7 +212,7 @@ whatever a step reads is the same in every build of that target.
 - **With `--target`, the top level runs first, without a tree**, so every
   top-level declaration and `SET` is in place before the first stage runs.
   Without one, the top level is one stage, its
-  [`FROM`](instructions.md#from) stage running where `FROM` is written, and
+  [`FROM`](instructions/from.md) stage running where `FROM` is written, and
   a stage it needs sees the top level as it stands at the step or `FROM`
   that needs it
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
@@ -235,7 +235,7 @@ whatever a step reads is the same in every build of that target.
   ```
 
 - **The end steps come last**: once the target's last step has run, its
-  [`ON BUILD END`](instructions.md#on-build-end) steps run, last-registered
+  [`ON BUILD END`](instructions/on.md#on-build-end) steps run, last-registered
   first, and the run order carries on through them. A state one sets is
   read by those after it, and a `LAUNCH` starts from after the last of
   them, each state at its value there.
@@ -250,14 +250,14 @@ whatever a step reads is the same in every build of that target.
 
 A signal triggers each time its [watcher](../glossary.md#watcher) finds
 something: a [watchable](../glossary.md#watchable), such as `LOG` or
-`PROCESS`, written with its arguments. An [`ON`](instructions.md#on) runs its
+`PROCESS`, written with its arguments. An [`ON`](instructions/on.md) runs its
 body each time what it names triggers:
 
 | `ON` … | Triggers when |
 | --- | --- |
 | `SIGNAL <signal>` | the named signal does, while it's armed: `ON SIGNAL copying`, its name written as a store's or a stage's is |
 | `STATE CHANGE <state>` | the state's value changes: a `SET` to the value it already has isn't a change |
-| `CONDITION <expression>` (`ON CONDITION state.copied == state.total`), as [`IF`](instructions.md#if) takes one | the expression becomes true |
+| `CONDITION <expression>` (`ON CONDITION state.copied == state.total`), as [`IF`](instructions/if.md) takes one | the expression becomes true |
 | `LOG <path> MATCHES "<regex>"` or `CONTAINS "<text>"` | a line written to the file after the `ON` began listening has the text, or matches the regex |
 | `FILE <path>` | the file appears |
 | `GROWS <path>` | the folder's size changes |
@@ -327,7 +327,7 @@ trigger as it ends.
 
 ### Declaring a signal
 
-[`SIGNAL`](instructions.md#signal) names a watcher, so that several `ON`s can
+[`SIGNAL`](instructions/signal.md) names a watcher, so that several `ON`s can
 listen to it, a step can arm it, or a module can export it, and declares the
 parameters it's given, as a function does, and the fields of its data:
 
@@ -348,7 +348,7 @@ SIGNAL progress
 END
 ```
 
-- **A block holds its [`PARAM`](instructions.md#param)s, in order, then its
+- **A block holds its [`PARAM`](instructions/param.md)s, in order, then its
   one `ON`**, a single line, with no body, naming its watcher, **and the
   `FIELD`s of its data**. Nothing else can be written in it. A signal with no
   parameters or fields can be written on one line.
@@ -644,7 +644,7 @@ an unnamed signal with no parameters, armed from its line
 
 - **`ON BUILD END` is the exception**: it isn't a trigger, but a fixed
   point at the end of the run order, so its body holds steps, and may
-  `SET` ([instructions.md § "`ON BUILD END`"](instructions.md#on-build-end)).
+  `SET` ([instructions.md § "`ON BUILD END`"](instructions/on.md#on-build-end)).
 - **In a stage, or at the top level, its body may only
   [`TRIGGER`](instructions.md) signals**, with `IF`s around its `TRIGGER`s,
   and nothing else; `--when=` and `--latest` work as anywhere. It can't
@@ -688,7 +688,7 @@ an unnamed signal with no parameters, armed from its line
     though the top level runs before the first stage, until the target's
     last step, as any `ON` stops before the end steps.
 - **In a `LAUNCH` block, anything a launch may run but an `ON`**
-  ([instructions.md § "The block form"](instructions.md#the-block-form)). It
+  ([instructions.md § "The block form"](instructions/launch.md#the-block-form)). It
   listens from its line until the launch ends.
   - **Its bodies run beside the launch's steps**, as triggers come, one
     trigger at a time as the queue says ([Signals](#signals)): a step of

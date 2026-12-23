@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"What it needs\" - a downloads or mounts need is checked as its ADD or RUN mount would be: a stage:// path has its stage planned, and built before the step",
-    "docs/wrapp/instructions.md § \"RUN\" - a bind mount's source: a path scheme's that resolves to one of these",
+    "docs/wrapp/instructions/run.md § \"RUN\" - a bind mount's source: a path scheme's that resolves to one of these",
     "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form where something is read from: a bind mount's source"
   ],
   "about": "A code instruction's execute step needs a bind of tools://MacOS/convert, a registered scheme's path that resolves to another stage's file: it's resolved as a bind's source is, so the plan records the stage:// path and plans the toolbox stage first.",

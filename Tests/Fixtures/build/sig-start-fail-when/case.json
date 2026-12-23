@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"START\" - --fail-when ends the process when the signal is triggered, and fails the build, naming the trigger; it arms its signal for as long as the process runs",
+    "docs/wrapp/instructions/start.md § \"START\" - --fail-when ends the process when the signal is triggered, and fails the build, naming the trigger; it arms its signal for as long as the process runs",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - START --fail-when ends a started process when the signal triggers, and fails, naming the trigger",
     "docs/swift-api.md § \"Failing\" - step-failed: a started process ended by its START --fail-when signal, naming the signal"
   ],

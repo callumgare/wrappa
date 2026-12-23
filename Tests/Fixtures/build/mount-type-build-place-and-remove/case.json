@@ -3,7 +3,7 @@
     "docs/extensions/executable-handlers.md § \"Mount types\" - for each mount of it, the steps that place it, before its step, and those that remove it, after its step; its steps' work is done as a code instruction's is, in the sandbox its needs make at build",
     "docs/extensions/extension-protocol.md § \"Mount types\" - place's steps run where the mount is placed, before its step; remove's where it's removed, after its step",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - something a module places for some steps, given by a RUN's --mount as any mount is, so it has a mount's lifetime",
-    "docs/wrapp/instructions.md § \"RUN\" - --mount is placed before the shell starts and removed after"
+    "docs/wrapp/instructions/run.md § \"RUN\" - --mount is placed before the shell starts and removed after"
   ],
   "about": "A RUN mounts a file's own marker type: its place step writes the marker before the command, which reads it, and its remove step deletes it after, all within the RUN's one step, so the app has what the command copied and no marker.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -3,7 +3,7 @@
 Set the options a program reads from its settings file, such as ScummVM's
 `scummvm.ini` or DOSBox Staging's config, without editing the file by hand.
 
-Use [`EDIT`](../../wrapp/instructions.md#edit). It changes only the keys you
+Use [`EDIT`](../../wrapp/instructions/edit.md). It changes only the keys you
 name, and keeps the rest of the file as it was.
 
 ## Change an .ini file at build time
@@ -27,7 +27,7 @@ match without case, as Windows reads an `.ini` file.
   directly in it) or a glob such as `Resources/configs/*.conf`.
 
 The file doesn't need to end in `.ini`. Any file in the common `.ini` form
-works ([the `.ini` dialect](../../wrapp/instructions.md#edit)).
+works ([the `.ini` dialect](../../wrapp/instructions/edit.md)).
 
 ## Change a property list
 
@@ -44,7 +44,7 @@ LAUNCH /usr/bin/caffeinate -d
 Only top-level keys can be set. A property list is rewritten, so an XML
 file loses its comments and layout. `APP` writes into the app's `Info.plist`
 after this. It keeps your other keys, and replaces the ones it sets itself
-([`APP`](../../wrapp/instructions.md#app)).
+([`APP`](../../wrapp/instructions/app.md)).
 
 ## Change a setting each time the app opens
 
@@ -128,7 +128,7 @@ with its store paths left to work out when the app opens.
 
 ## See also
 
-- [`EDIT`](../../wrapp/instructions.md#edit): every option, and how an
+- [`EDIT`](../../wrapp/instructions/edit.md): every option, and how an
   untidy `.ini` file is edited
 - [`REGISTER EDITOR`](../../extensions/extension-points.md#register-editor),
   to add an editor of your own

@@ -411,7 +411,7 @@ its JSON Schema,
   `statement-ended`, or the block, before its.
 - **A `MOUNT` isn't a step, but the build runs it**: it's ended as a step
   is, its outcome `ran`, `restored`, `failed` or `cancelled`. One that fails
-  fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions.md#mount)).
+  fails the build naming its line ([wrapp/instructions.md § "MOUNT"](wrapp/instructions/mount.md)).
   Its `handled-by` names its mount type when that's a registered handler's
   ([Handlers a step uses](#handlers-a-step-uses)).
   So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
@@ -920,7 +920,7 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   `.wap` file made from an input or a module's param.
 - **`StoreLocation(app:named:)` finds only a recorded store**: one the
   build uses, or one the `.wap` file names with
-  [`APP --store`](wrapp/instructions.md#app). Any other name fails,
+  [`APP --store`](wrapp/instructions/app.md). Any other name fails,
   saying so, though the store may exist; a program that needs it names it
   on `APP`, or finds it by its key.
 - **A name is written as the `.wap` file names the store**: `saves` for one

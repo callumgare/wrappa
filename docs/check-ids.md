@@ -904,7 +904,7 @@ The fix: give `--target scummvm`, or build the top level on the stage with `FROM
 
 ## `from-twice`
 
-A second `FROM` at the top level, which is one stage and so builds on one base ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+A second `FROM` at the top level, which is one stage and so builds on one base ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md)).
 
 <!-- expect: from-twice -->
 ```wrapp
@@ -938,7 +938,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `from-below-step`
 
-A top-level `FROM` below the top level's first step, whose work the stage's tree would replace ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+A top-level `FROM` below the top level's first step, whose work the stage's tree would replace ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md)).
 
 <!-- expect: from-below-step -->
 ```wrapp
@@ -966,7 +966,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `read-only-through-from`
 
-A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`, `LAUNCH`, `ON`, `TRIGGER`, `ON BUILD END` or a `REGISTER` block's body, using a name only the top level's `FROM` gives: reading its value, or naming its signal, store or lock. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)). A step may use such a name.
+A top-level statement that takes effect with a `--target`, such as a declaration, `SET`, an `IF`'s condition, a `FOR`'s list, `APP`, `LAUNCH`, `ON`, `TRIGGER`, `ON BUILD END` or a `REGISTER` block's body, using a name only the top level's `FROM` gives: reading its value, or naming its signal, store or lock. With a target, `FROM` is skipped, so the name isn't there; it's reported whether or not a target is given, as the same `.wap` file can be built either way ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md)). A step may use such a name.
 
 <!-- expect: read-only-through-from -->
 ```wrapp
@@ -994,7 +994,7 @@ LAUNCH ${const.engine}/Contents/MacOS/scummvm
 
 ## `overridden-by-from`
 
-A warning: a top-level `APP` value or `LAUNCH` written above the top level's `FROM` that the stage's `APP` or `LAUNCH` replaces, as records combine in the run order and the stage's are reached at `FROM` ([wrapp/instructions.md § "FROM"](wrapp/instructions.md#from)).
+A warning: a top-level `APP` value or `LAUNCH` written above the top level's `FROM` that the stage's `APP` or `LAUNCH` replaces, as records combine in the run order and the stage's are reached at `FROM` ([wrapp/instructions.md § "FROM"](wrapp/instructions/from.md)).
 
 <!-- expect: overridden-by-from -->
 ```wrapp
@@ -1376,7 +1376,7 @@ LAUNCH MacOS/putty
 
 ## `return-not-last`
 
-A `RETURN` that isn't the last statement of its body, or of a branch of a final `IF` ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)).
+A `RETURN` that isn't the last statement of its body, or of a branch of a final `IF` ([wrapp/instructions.md § "RETURN"](wrapp/instructions/return.md)).
 
 <!-- expect: return-not-last -->
 ```wrapp
@@ -1443,7 +1443,7 @@ LAUNCH MacOS/openttd
 
 ## `ambiguous-return`
 
-A `RETURN <name>` whose body declares the name as more than one kind of handle (`STATE server` and `START … AS server`), with no `--kind` saying which ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)).
+A `RETURN <name>` whose body declares the name as more than one kind of handle (`STATE server` and `START … AS server`), with no `--kind` saying which ([wrapp/instructions.md § "RETURN"](wrapp/instructions/return.md)).
 
 <!-- expect: ambiguous-return -->
 ```wrapp
@@ -1858,7 +1858,7 @@ LAUNCH MacOS/stay-awake
 
 ## `two-editors`
 
-An `EDIT` with options of two editors (`--ini` and `--plist`), which uses one ([wrapp/instructions.md § "EDIT"](wrapp/instructions.md#edit)).
+An `EDIT` with options of two editors (`--ini` and `--plist`), which uses one ([wrapp/instructions.md § "EDIT"](wrapp/instructions/edit.md)).
 
 <!-- expect: two-editors -->
 ```wrapp
@@ -1929,7 +1929,7 @@ warning[any-request-allowed]: any request may be made: requests aren't being che
 
 ## `mirror-without-checksum`
 
-An `ADD --mirror` on an `ADD` with no `--checksum`, which is what makes another URL safe ([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
+An `ADD --mirror` on an `ADD` with no `--checksum`, which is what makes another URL safe ([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md)).
 
 <!-- expect: mirror-without-checksum -->
 ```wrapp
@@ -2061,7 +2061,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
 
 ## `accept-license-without-unpack`
 
-An `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
+An `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrapp/instructions.md § "ADD"](wrapp/instructions/add.md)).
 
 <!-- expect: accept-license-without-unpack -->
 ```wrapp
@@ -2166,7 +2166,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `started-twice`
 
-A `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrapp/instructions.md § "START"](wrapp/instructions.md#start)).
+A `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrapp/instructions.md § "START"](wrapp/instructions/start.md)).
 
 <!-- expect: started-twice -->
 ```wrapp
@@ -2219,7 +2219,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ## `run-mount-while-alive`
 
-A warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrapp/instructions.md § "RUN"](wrapp/instructions.md#run)).
+A warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrapp/instructions.md § "RUN"](wrapp/instructions/run.md)).
 
 <!-- expect: run-mount-while-alive -->
 ```wrapp
@@ -2304,7 +2304,7 @@ LAUNCH /usr/bin/true
 
 ## `session-shared-by-key`
 
-A session store shared by key ([wrapp/instructions.md § "STORE"](wrapp/instructions.md#store)).
+A session store shared by key ([wrapp/instructions.md § "STORE"](wrapp/instructions/store.md)).
 
 <!-- expect: session-shared-by-key -->
 ```wrapp
@@ -2426,7 +2426,7 @@ LAUNCH /usr/bin/true
 
 ## `app-store-needs-executable`
 
-An `APP --store` on an `APP` that gives no `--executable` ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
+An `APP --store` on an `APP` that gives no `--executable` ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)).
 
 <!-- expect: app-store-needs-executable -->
 ```wrapp
@@ -2491,7 +2491,7 @@ RUN /usr/bin/true
 
 ## `manual-trigger-only`
 
-A `TRIGGER` naming a signal whose watcher isn't `MANUAL TRIGGER` ([wrapp/instructions.md § "TRIGGER"](wrapp/instructions.md#trigger)).
+A `TRIGGER` naming a signal whose watcher isn't `MANUAL TRIGGER` ([wrapp/instructions.md § "TRIGGER"](wrapp/instructions/trigger.md)).
 
 <!-- expect: manual-trigger-only -->
 ```wrapp
@@ -2755,7 +2755,7 @@ END
 
 ## `mount-type-not-at-launch`
 
-A mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT`, `RUN --mount` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form)).
+A mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT`, `RUN --mount` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([wrapp/instructions.md § "The block form"](wrapp/instructions/launch.md#the-block-form)).
 
 <!-- expect: mount-type-not-at-launch -->
 ```wrapp
@@ -2805,7 +2805,7 @@ LAUNCH /usr/bin/true
 
 ## `launch-writes-app`
 
-An `EDIT` in a launch of a path in the app, which is never written to once built ([wrapp/instructions.md § "EDIT"](wrapp/instructions.md#edit)), or a mount in a launch whose type's `target` setting is a path in the app by its kind ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
+An `EDIT` in a launch of a path in the app, which is never written to once built ([wrapp/instructions.md § "EDIT"](wrapp/instructions/edit.md)), or a mount in a launch whose type's `target` setting is a path in the app by its kind ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
 
 <!-- expect: launch-writes-app -->
 ```wrapp

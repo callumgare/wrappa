@@ -124,7 +124,7 @@ package struct Binder {
     let child = frame.child(rule, point: point)
     var first = child
     bound.body = bindBody(body, in: &first, depth: depth + 1)
-    // docs/wrapp/instructions.md § "SIGNAL" - the block holds one ON, naming its watcher.
+    // docs/wrapp/instructions/signal.md § "SIGNAL" - the block holds one ON, naming its watcher.
     if child.context == .signal && !first.watcherSeen {
       report(
         "missing-watcher", "A SIGNAL block names its watcher with one ON line.",
@@ -158,7 +158,7 @@ package struct Binder {
     if frame.context == .signal && keyword.name == "PARAM" { frame.paramsSeen = true }
     if frame.context == .signal && keyword.words[0] == "ON" {
       frame.watcherSeen = true
-      // docs/wrapp/instructions.md § "SIGNAL" - nothing would arm it.
+      // docs/wrapp/instructions/signal.md § "SIGNAL" - nothing would arm it.
       if keyword.name == "ON MANUAL TRIGGER" && frame.paramsSeen {
         report(
           "manual-trigger-with-params",
@@ -192,7 +192,7 @@ package struct Binder {
 
   /// `RETURN`: its own `--kind`, then a handle's name, the node it returns, read as that
   /// node with its name left out, or a use of an instruction that returns one
-  /// (docs/wrapp/instructions.md § "RETURN").
+  /// (docs/wrapp/instructions/return.md § "RETURN").
   mutating func bindReturn(
     _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundStatement
   ) -> BodyRule {

@@ -10,7 +10,7 @@ of its own without one
 Planning works out everything [known when planned](../glossary.md#known-when-planned)
 ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)),
 except what a `LAUNCH` [block](../glossary.md#block) leaves for when the [app](../glossary.md#app) runs
-([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
+([wrapp/instructions.md § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
 It expands [custom instructions](../glossary.md#custom-instruction), works out
 `${…}` and [expressions](../glossary.md#expression), and decides `IF`s for this build (the
 Mac, and the [inputs](../glossary.md#input) it's given). Every path comes out in full form, an input's path included,
@@ -120,13 +120,13 @@ thing.
 - **A download's [mirrors](../glossary.md#mirror) are listed with it**, in
   the order they're tried: an `ADD`'s `--mirror`s among its options, a
   `fetch` mount's `mirror`s among its settings
-  ([wrapp/instructions.md § "ADD"](../wrapp/instructions.md#add)),
+  ([wrapp/instructions.md § "ADD"](../wrapp/instructions/add.md)),
   in text as in JSON. They're not in its layer key, as its checksum is.
 - **What the plan [records](../glossary.md#record) is in it too**, in text as in JSON: each stage's `APP` (and so the
   app's executable, wrappa's launcher unless `APP --executable` names another) and `LAUNCH`,
   a `LAUNCH` block's steps planned as a build's are. So are the app's
   entitlements, the whole set its `APP`s add up to
-  ([wrapp/instructions.md § "APP"](../wrapp/instructions.md#app)).
+  ([wrapp/instructions.md § "APP"](../wrapp/instructions/app.md)).
 - **Its [signals](../glossary.md#signal)**: every signal in the plan, which whoever runs the build
   can follow, each with its data's schema (the JSON form of its `FIELD`s,
   [wrapp/types.md § "The JSON form"](../wrapp/types.md#the-json-form)),
@@ -198,7 +198,7 @@ there's nothing):
   read as: given, or its default; of its kind (`--input port=8123` for a
   `number` input is `8123`); a `host-relative-path` in full.
 - **`stores`** are those the build or the launch use, and those
-  [`APP --store`](../wrapp/instructions.md#app) names, each once. Each has
+  [`APP --store`](../wrapp/instructions/app.md) names, each once. Each has
   the `names` it's declared under, with their namespaces as a launch's
   `{"read": "store.…"}` names them (`platform::sign-in`). It has its
   [store key](../glossary.md#store-key), lower-cased, as worked out when
@@ -244,7 +244,7 @@ there's nothing):
 - **A field that doesn't apply is absent**, never `null`, except where
   `null` is a value meaning none: `branch-taken`, an entry of `values`,
   `after-step` and `from`, and the top level's fields above.
-- **The top level's [`FROM`](../wrapp/instructions.md#from)**, in the
+- **The top level's [`FROM`](../wrapp/instructions/from.md)**, in the
   default build, is a run of its own, just after the runs of the stage it
   names, with `from` as a `STAGE`'s run has it
   ([The run order](#the-run-order)). In text, a folder it names is shown in
@@ -254,7 +254,7 @@ there's nothing):
   top level runs without a tree, so its `FROM` and its steps have no runs
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **`build-end`** is the target's
-  [`ON BUILD END`](../wrapp/instructions.md#on-build-end) steps' runs, in the
+  [`ON BUILD END`](../wrapp/instructions/on.md#on-build-end) steps' runs, in the
   order they'll run (last-registered first), each as a run in `run-order`
   is, their ids carrying on from its last; `[]` with none. An end step's
   run has `stage`, the stage whose `ON BUILD END` registered it (`null` for

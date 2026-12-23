@@ -70,7 +70,7 @@ RUN --done-when=finished ./install-data.sh
 ```
 
 `START` takes `--fail-when` too, for a process that runs beside other steps
-([START](../../wrapp/instructions.md#start)).
+([START](../../wrapp/instructions/start.md)).
 
 ## A complete example
 
@@ -129,6 +129,6 @@ to `--fail-when` instead.
 
 - [Show progress while an installer runs](show-progress.md)
 - [Signals](../concepts/signals.md): what a signal and a trigger are
-- [RUN](../../wrapp/instructions.md#run): `--fail-when`, `--done-when` and
+- [RUN](../../wrapp/instructions/run.md): `--fail-when`, `--done-when` and
   `--timeout`
 - [Arming a signal](../../wrapp/states-and-signals.md#arming-a-signal)

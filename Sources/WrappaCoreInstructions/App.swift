@@ -1,6 +1,6 @@
 import WrappaExtensionKit
 
-/// `APP`: says what the app is (docs/wrapp/instructions.md § "APP"). A record, not a
+/// `APP`: says what the app is (docs/wrapp/instructions/app.md § "APP"). A record, not a
 /// step: the plan keeps what it says, and the build writes it into the app.
 public struct App: WrappaInstruction {
   public static let keyword = "APP"
@@ -20,7 +20,7 @@ public struct App: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("APP is wrappa's own")
     }
-    // docs/wrapp/instructions.md § "APP" - a path in the app's MacOS/, as macOS looks
+    // docs/wrapp/instructions/app.md § "APP" - a path in the app's MacOS/, as macOS looks
     // for a bundle's executable only there: checked once `.` and `..` are taken out, so
     // `MacOS/../Resources/x` isn't.
     var program: String?
@@ -35,7 +35,7 @@ public struct App: WrappaInstruction {
       program = normalized
     }
     // `wrappa` isn't an id, in any case: it would share the folders wrappa keeps stores
-    // shared by key in (docs/wrapp/instructions.md § "APP").
+    // shared by key in (docs/wrapp/instructions/app.md § "APP").
     if let defaultID, defaultID.lowercased() == "wrappa" {
       throw core.problem(
         "reserved-app-id",
@@ -43,7 +43,7 @@ public struct App: WrappaInstruction {
           + "folders wrappa keeps stores shared by key in")
     }
     // An icon outside the app is read only if it's allowed, as an ADD's source is
-    // (docs/wrapp/instructions.md § "APP").
+    // (docs/wrapp/instructions/app.md § "APP").
     if let icon, icon.hasPrefix("/") {
       _ = try await step.fsAccess(icon, checksum: iconChecksum)
     }

@@ -10,7 +10,7 @@ extension Builder {
   /// steps in order, a stage a step adds from (`ADD stage://`) built where that step is
   /// reached (docs/wrapp/states-and-signals.md § "The run order"). Each stage is built
   /// in a tree of its own: empty, a clone of the stage it's built `FROM`, or a clone of the
-  /// folder it's built from (docs/wrapp/instructions.md § "STAGE"), or the deepest
+  /// folder it's built from (docs/wrapp/instructions/stage.md § "STAGE"), or the deepest
   /// layer it has kept, restored (docs/building/layers.md § "Build layers"). The last stage
   /// is the target, whose tree is the app's.
   func buildStages(work: URL, appName: String, appID: String) async throws -> (
@@ -53,7 +53,7 @@ extension Builder {
         await reach(top, bus: bus, built: built)
       }
       try await buildStage(last, run: run, built: built, whole: whole)
-      // docs/wrapp/instructions.md § "APP" - an icon in another stage's tree
+      // docs/wrapp/instructions/app.md § "APP" - an icon in another stage's tree
       // (stage://…) is copied in after the last step, so that stage is built by then.
       if let icon = plan.app.icon, let (name, _) = StagePath.split(icon),
         let index = plan.stages.firstIndex(where: { $0.name == name })
@@ -296,7 +296,7 @@ extension Builder {
 
   /// The end steps, once the target's last step has run and what's alive in it has been
   /// stopped: each numbered on from the target's, in its stage's name, and positioned
-  /// among the end steps (docs/wrapp/instructions.md § "`ON BUILD END`"). The build's end
+  /// among the end steps (docs/wrapp/instructions/on.md § "`ON BUILD END`"). The build's end
   /// layer, of the finished tree, is restored where it's kept, and kept where it isn't
   /// (docs/building/layers.md § "Build layers"), on the run of the last end step, or else
   /// the target's last step.

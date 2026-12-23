@@ -185,7 +185,7 @@ package struct RequestURL: Sendable, Hashable {
   }
 
   /// Its last segment, percent-decoded: a download's name. Nil when the path ends in `/`
-  /// or is empty (docs/wrapp/instructions.md § "ADD" - a download's name).
+  /// or is empty (docs/wrapp/instructions/add.md § "ADD" - a download's name).
   package static func name(of text: String) -> String? {
     guard let components = URLComponents(string: text) else { return nil }
     let path = components.percentEncodedPath

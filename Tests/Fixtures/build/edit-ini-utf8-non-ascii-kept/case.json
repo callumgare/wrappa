@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "A UTF-8 file's other text is kept and it takes a value that isn't ASCII, written as UTF-8.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - or a folder on the Mac, which must be allowed"
+    "docs/wrapp/instructions/from.md § \"FROM\" - or a folder on the Mac, which must be allowed"
   ],
   "about": "Without a target, a top-level FROM a folder starts the app with a clone of the folder.",
   "mac": {

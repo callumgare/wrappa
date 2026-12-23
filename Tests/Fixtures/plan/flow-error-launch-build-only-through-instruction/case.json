@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - one reached any way fails the plan: written in the block, in a custom instruction's block it uses; the error names the chain that reached it",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - one reached any way fails the plan: written in the block, in a custom instruction's block it uses; the error names the chain that reached it",
     "docs/wrapp/blocks-and-scope.md § \"Contexts\" - a custom instruction's body counts as written where it's used"
   ],
   "about": "A custom instruction whose body ADDs may be used in the build, but used in a LAUNCH block it reaches ADD, which a launch doesn't take, failing the plan.",

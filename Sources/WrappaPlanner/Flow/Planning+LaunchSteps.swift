@@ -3,7 +3,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A launch's steps and declarations, their values tagged: docs/building/planning.md
-// § "Its schema", docs/wrapp/instructions.md § "The block form".
+// § "Its schema", docs/wrapp/instructions/launch.md § "The block form".
 extension Planning {
   /// A bound value, tagged.
   mutating func launchValue(_ value: BoundValue) -> JSONValue? {
@@ -20,7 +20,7 @@ extension Planning {
       // docs/extensions/extension-points.md § "Its options" - a RUN's or START's options
       // RUN doesn't have are its command runner's.
       if !option.declared && runners { continue }
-      // docs/wrapp/instructions.md § "EDIT" - an option no editor takes is an error
+      // docs/wrapp/instructions/edit.md § "EDIT" - an option no editor takes is an error
       // (a registered editor's edit was planned before this).
       guard option.declared else {
         let keyword = node.syntax.keyword.uppercased()

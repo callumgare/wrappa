@@ -17,7 +17,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
 /// A use's `AS` name is declared in the caller as if the caller had declared the node
 /// itself, so it never shadows one there.
-/// @see docs/wrapp/instructions.md § "RETURN" - the caller's AS name is declared as if the
+/// @see docs/wrapp/instructions/return.md § "RETURN" - the caller's AS name is declared as if the
 /// caller had declared the node itself, with the same rules
 @Suite struct ReturnedNameClashTests {
   static let returners = """
@@ -158,7 +158,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
 /// A returned handle that's really a caller's node, passed in as a param, is that node
 /// wherever the caller names it.
-/// @see docs/wrapp/instructions.md § "RETURN" - the plan, and a launch, know it by the
+/// @see docs/wrapp/instructions/return.md § "RETURN" - the plan, and a launch, know it by the
 /// caller's name
 @Suite struct ReturnedParamTests {
   static let pass = """
@@ -219,7 +219,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 }
 
 /// A body names the process it returns by its own name, whether or not the use names it.
-/// @see docs/wrapp/instructions.md § "RETURN" - a returned handle's name in the body is
+/// @see docs/wrapp/instructions/return.md § "RETURN" - a returned handle's name in the body is
 /// the body's own
 @Suite struct ReturnedWithoutAsTests {
   @Test func aSignalWatchingItListensToTheProcess() async throws {

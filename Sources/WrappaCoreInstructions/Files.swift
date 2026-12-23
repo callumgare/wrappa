@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// A file's or folder's checksum, as `ADD --checksum` pins one
-/// (docs/wrapp/instructions.md § "ADD").
+/// (docs/wrapp/instructions/add.md § "ADD").
 package enum FileChecksum {
   /// The checksum of a file's bytes.
   package static func of(_ file: URL) throws -> String {
@@ -11,7 +11,7 @@ package enum FileChecksum {
 
   /// Fails unless what's at a path matches a checksum: a file's bytes, or a folder's NAR
   /// serialisation (the folder checksum). A mismatch names it `shown`, where what's
-  /// checked is a copy of what was written (docs/wrapp/instructions.md § "ADD").
+  /// checked is a copy of what was written (docs/wrapp/instructions/add.md § "ADD").
   package static func verify(_ path: URL, matches expected: String, shown: String? = nil)
     throws
   {
@@ -159,7 +159,7 @@ package struct AppTree: Sendable {
 }
 
 /// Copying into the tree as `ADD` does, which follows Docker's `COPY`
-/// (docs/wrapp/instructions.md § "ADD").
+/// (docs/wrapp/instructions/add.md § "ADD").
 package enum FileCopy {
   /// Adds a file or folder of the Mac's at a path in the app.
   ///

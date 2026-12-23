@@ -101,7 +101,7 @@ const lines = statements.map((statement, i) => {
               <template>
                 <div class="signature">{line.signature}</div>
                 <p>{line.text}</p>
-                <a class="more" href={`/wrapp/instructions/#${line.keyword.toLowerCase()}`}>
+                <a class="more" href={`/wrapp/instructions/${line.keyword.toLowerCase()}/`}>
                   Read about {line.keyword} →
                 </a>
               </template>

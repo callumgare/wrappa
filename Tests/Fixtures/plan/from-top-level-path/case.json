@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - or a folder on the Mac, which must be allowed; a path passes on its folder's files only",
+    "docs/wrapp/instructions/from.md § \"FROM\" - or a folder on the Mac, which must be allowed; a path passes on its folder's files only",
     "docs/building/planning.md § \"Its schema\" - the top level's FROM, in the default build, is a run of its own, just after the runs of the stage it names, with from as a STAGE's run has it; that stage runs where the FROM is reached, after the declarations above it and before the top level's first step"
   ],
   "about": "A top-level FROM with a / in it names a folder: the FROM's run has from as that folder's absolute path, and no stage is planned for it.",

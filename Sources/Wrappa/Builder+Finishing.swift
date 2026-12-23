@@ -9,7 +9,7 @@ import WrappaRuntime
 
 extension Builder {
   /// The app's icon: one in the app's `Resources/` used where it is, any other copied
-  /// in, or wrappa's generic icon (docs/wrapp/instructions.md § "APP"); and the name
+  /// in, or wrappa's generic icon (docs/wrapp/instructions/app.md § "APP"); and the name
   /// `CFBundleIconName` gives, only for the generic icon, whose asset catalog has it.
   func placeIcon(in contents: URL, tree: AppTree, stages: [String: URL]) throws -> (
     file: String, name: String?
@@ -39,7 +39,7 @@ extension Builder {
             check: "file-missing", message: "the app's icon \(icon) isn't there", location: nil)
         ])
       }
-      // docs/wrapp/instructions.md § "APP" - --icon-checksum: an icon that doesn't
+      // docs/wrapp/instructions/app.md § "APP" - --icon-checksum: an icon that doesn't
       // match fails the build, with ADD --checksum's code.
       if let checksum = plan.app.iconChecksum {
         do {

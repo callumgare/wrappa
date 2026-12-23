@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
+    "docs/wrapp/instructions/for.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
     "docs/building/planning.md § \"The run order\" - a FOR's body has runs for each round",
     "docs/wrapp/blocks-and-scope.md § \"In a `FOR`\""
   ],

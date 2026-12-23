@@ -147,4 +147,4 @@ scummvm::engine` too.
 
 - [Modules](../../modules/overview.md): importing, names, params, stores
   and `USE … DIRECTLY`.
-- [USE](../../wrapp/instructions.md#use)
+- [USE](../../wrapp/instructions/use.md)

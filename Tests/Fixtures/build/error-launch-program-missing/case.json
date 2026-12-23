@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAUNCH\""
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\""
   ],
   "about": "A build fails when the program in the app its LAUNCH runs isn't there once it's built.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

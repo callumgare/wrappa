@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"WAIT\" - waits for a process STARTed with AS <name> to end by itself, and fails as it does: it's how a process's own end is part of the launch"
+    "docs/wrapp/instructions/wait.md § \"WAIT\" - waits for a process STARTed with AS <name> to end by itself, and fails as it does: it's how a process's own end is part of the launch"
   ],
   "about": "A WAIT on a started process that writes three lines and exits 0 returns only once it has ended, so the next step sees all three lines, and the launch succeeds.",
   "mac": {"arch": "arm64", "macos": "15.4"},

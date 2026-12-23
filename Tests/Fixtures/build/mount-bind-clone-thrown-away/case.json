@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - type=bind: a file of the Mac's, cloned in, a relative one in the .wap file's folder",
-    "docs/wrapp/instructions.md § \"RUN\" - it's placed before the shell starts and removed after, so the command reaches it at its target",
+    "docs/wrapp/instructions/run.md § \"RUN\" - type=bind: a file of the Mac's, cloned in, a relative one in the .wap file's folder",
+    "docs/wrapp/instructions/run.md § \"RUN\" - it's placed before the shell starts and removed after, so the command reaches it at its target",
     "docs/isolation.md § \"Inside and outside the app\" - where a step reads a file of the Mac building it, a relative path is in the .wap file's folder: a bind mount's source="
   ],
   "about": "A bind mount of a relative source (the .wap file's folder) is a writable clone at its target while the step runs: the step reads it and changes it, the change is thrown away (the next mount of the same source reads the original), and the target is gone once the step ends.",

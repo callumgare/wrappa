@@ -70,7 +70,7 @@ GAME-SAVES beneath-a-steel-sky AS saves    # a store named saves, read as ${stor
 ```
 
 An instruction returns handles only, never a value
-([RETURN](../../wrapp/instructions.md#return)).
+([RETURN](../../wrapp/instructions/return.md)).
 
 ## A complete example
 
@@ -146,7 +146,7 @@ It's used the same way, and its program says which options it takes
 
 ## See also
 
-- [REGISTER INSTRUCTION](../../wrapp/instructions.md#register-instruction),
-  [PARAM](../../wrapp/instructions.md#param) and
-  [RETURN](../../wrapp/instructions.md#return)
+- [REGISTER INSTRUCTION](../../wrapp/instructions/register.md#register-instruction),
+  [PARAM](../../wrapp/instructions/param.md) and
+  [RETURN](../../wrapp/instructions/return.md)
 - [Extension points](../../extensions/extension-points.md#register-instruction)

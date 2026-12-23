@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - LSMinimumSystemVersion is raised to 15.0 when it's lower, as the launcher needs macOS 15"
+    "docs/wrapp/instructions/app.md § \"APP\" - LSMinimumSystemVersion is raised to 15.0 when it's lower, as the launcher needs macOS 15"
   ],
   "about": "A minimum macOS below 15.0 is raised to 15.0, compared as a version (10.13 is lower, though it sorts after 15.0 as text).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -21,7 +21,7 @@ extension Planning {
           what: "\(Self.shown(key)), which \(name.uppercased()) declares,")
       }
     }
-    // docs/wrapp/instructions.md § "RETURN" - the caller's AS name is declared as if
+    // docs/wrapp/instructions/return.md § "RETURN" - the caller's AS name is declared as if
     // the caller had declared the node returned, with the same rules: a process's or
     // mount's beside another's of its name, a state's beside a state's, is declared twice;
     // beside another kind's, it isn't. Signals, stores and locks
@@ -177,7 +177,7 @@ extension Planning {
         let existing = names["handle." + name],
         existing.id != DeclID(file, syntax.asName!.location)
       {
-        // docs/wrapp/instructions.md § "START" - a process is started once, which the
+        // docs/wrapp/instructions/start.md § "START" - a process is started once, which the
         // plan checks too, at the same line.
         problems.append(
           Problem(
@@ -195,7 +195,7 @@ extension Planning {
     guard let read, let name = read.literal, names["handle." + name] == nil,
       !params.contains(name)
     else { return }
-    // docs/wrapp/instructions.md § "RETURN" - `RETURN <handle>` of any node the body
+    // docs/wrapp/instructions/return.md § "RETURN" - `RETURN <handle>` of any node the body
     // declares that makes one: a signal, store or lock too, which this check doesn't
     // track.
     if keyword.name == "RETURN", checked.bodyHandles.last?.contains(name) == true { return }

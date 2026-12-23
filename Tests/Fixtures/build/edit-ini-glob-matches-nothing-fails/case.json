@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "A glob that matches no file fails the step, naming the pattern.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

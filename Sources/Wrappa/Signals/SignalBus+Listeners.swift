@@ -147,7 +147,7 @@ extension SignalBus {
         for (field, tagged) in fields {
           data[field] = try ReachedValues.evaluate(tagged, at: at, resolve: resolve)
         }
-        // docs/wrapp/instructions.md § "TRIGGER" - each option of its field's kind.
+        // docs/wrapp/instructions/trigger.md § "TRIGGER" - each option of its field's kind.
         if let signal = signals[key], let problem = Self.dataProblem(.object(data), of: signal) {
           throw Problem(check: "wrong-kind", message: "TRIGGER \(name): \(problem)", location: at)
         }

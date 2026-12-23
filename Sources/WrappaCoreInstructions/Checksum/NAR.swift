@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// The folder checksum: Nix's NAR serialisation of a folder, hashed with SHA-256
-/// (docs/wrapp/instructions.md § "ADD" - the folder checksum). wrappa writes NAR itself
+/// (docs/wrapp/instructions/add.md § "ADD" - the folder checksum). wrappa writes NAR itself
 /// rather than running Nix: entries sorted by their names' bytes, the executable bit the
 /// owner's (`S_IXUSR`), as Nix reads it. The `Tests/Fixtures/hash/` vectors are checked
 /// against a second NAR written out byte by byte in the tests; the `nix-hash` cross-check

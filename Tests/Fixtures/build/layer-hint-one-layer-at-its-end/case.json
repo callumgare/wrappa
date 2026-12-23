@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAYER-HINT\" - where a layer is worth keeping: once, after its last step, and none inside it",
+    "docs/wrapp/instructions/layer-hint.md § \"LAYER-HINT\" - where a layer is worth keeping: once, after its last step, and none inside it",
     "docs/building/layers.md § \"Build layers\" - LAYER-HINT is a hint, not a promise: it says its steps are worth one layer, kept after the last, and none between them",
     "docs/building/layers.md § \"Build layers\" - today, a layer is kept at the end of a LAYER-HINT block, but not inside one"
   ],

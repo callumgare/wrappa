@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\""
+    "docs/wrapp/instructions/app.md § \"APP\""
   ],
   "about": "The caller's app id wins over APP --default-id.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

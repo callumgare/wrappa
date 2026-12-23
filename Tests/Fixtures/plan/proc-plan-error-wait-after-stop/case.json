@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"WAIT\" - after a WAIT or a STOP, the process has ended, and a second of either fails the plan"
+    "docs/wrapp/instructions/wait.md § \"WAIT\" - after a WAIT or a STOP, the process has ended, and a second of either fails the plan"
   ],
   "about": "A WAIT for a process already stopped fails the plan, naming the WAIT.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

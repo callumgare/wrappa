@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"What it checks\" - every STOP, WAIT and UNMOUNT names a process or mount alive there, once",
-    "docs/wrapp/instructions.md § \"UNMOUNT\" - one of a mount not in place fails the plan"
+    "docs/wrapp/instructions/unmount.md § \"UNMOUNT\" - one of a mount not in place fails the plan"
   ],
   "about": "lint fails an UNMOUNT of a mount already unmounted.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

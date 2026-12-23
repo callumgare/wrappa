@@ -48,7 +48,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(KeywordTable.keyword(startingWith: ["REGISTER", point])?.name == "REGISTER \(point)")
   }
 
-  /// @see docs/wrapp/instructions.md § "ON"
+  /// @see docs/wrapp/instructions/on.md § "ON"
   @Test func onTakesItsLongestKeyword() {
     #expect(
       KeywordTable.keyword(startingWith: ["on", "state", "change", "x"])?.name == "ON STATE CHANGE")

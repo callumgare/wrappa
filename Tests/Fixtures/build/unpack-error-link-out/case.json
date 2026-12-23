@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrapp/instructions.md § \"ADD\"", "docs/cli.md § \"Signing\"", "docs/swift-api.md § \"Failing\""],
+  "cites": ["docs/wrapp/instructions/add.md § \"ADD\"", "docs/cli.md § \"Signing\"", "docs/swift-api.md § \"Failing\""],
   "about": "A symlink unpacked from an archive that leads out of the app fails the build, as any does.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}

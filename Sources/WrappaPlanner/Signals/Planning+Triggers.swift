@@ -8,7 +8,7 @@ extension Planning {
   // MARK: TRIGGER
 
   /// `TRIGGER` between steps: a node among the stage's steps, but no step, its trigger
-  /// reported where the run order reaches it (docs/wrapp/instructions.md § "TRIGGER").
+  /// reported where the run order reaches it (docs/wrapp/instructions/trigger.md § "TRIGGER").
   mutating func planTrigger(_ node: BoundStatement) {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,
@@ -69,7 +69,7 @@ extension Planning {
   }
 
   /// A `TRIGGER`'s data: each option one of its signal's fields, of its kind, and every
-  /// field with no default given (docs/wrapp/instructions.md § "TRIGGER"). Nil when
+  /// field with no default given (docs/wrapp/instructions/trigger.md § "TRIGGER"). Nil when
   /// something's wrong, which is reported.
   mutating func triggerData(_ node: Node, _ decl: SignalDecl) -> [String: Evaluated]? {
     var data: [String: Evaluated] = [:]

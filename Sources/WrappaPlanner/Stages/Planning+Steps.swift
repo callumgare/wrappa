@@ -33,7 +33,7 @@ extension Planning {
       case .custom, .unchecked, .unknown: return true
       case .keyword(let keyword):
         if keyword.name == "LAUNCH" { return orLaunch }
-        // docs/wrapp/instructions.md § "FROM" - a top level with a FROM has something to
+        // docs/wrapp/instructions/from.md § "FROM" - a top level with a FROM has something to
         // build, with steps or none.
         if keyword.name == "FROM" { return true }
         if treeKeywords.contains(keyword.name) { return true }
@@ -74,7 +74,7 @@ extension Planning {
   mutating func planReached(_ node: BoundStatement, run: Int?) async {
     recorder.reached.append(run)
     defer { recorder.reached.removeLast() }
-    // docs/wrapp/instructions.md § "FROM" - a top-level statement that takes effect with a
+    // docs/wrapp/instructions/from.md § "FROM" - a top-level statement that takes effect with a
     // target uses nothing only FROM gives; a step may.
     let restricted = scope.fromOnly
     scope.fromOnly = fromOnly(for: node)
@@ -105,7 +105,7 @@ extension Planning {
         await planOther(keyword, node)
       }
     case .custom(let name):
-      // docs/wrapp/instructions.md § "FROM" - a use of an instruction only the skipped
+      // docs/wrapp/instructions/from.md § "FROM" - a use of an instruction only the skipped
       // FROM's stage registers is skipped whole, as a step is.
       if atTopLevel && topFrom.skipped
         && checked.rootFromPassedOn.contains(NameKey.instruction(name))
@@ -132,7 +132,7 @@ extension Planning {
   }
 
   /// Notes a top-level `APP`'s options, or a `LAUNCH`, written above the default build's
-  /// `FROM`, for `overridden-by-from` (docs/wrapp/instructions.md § "FROM").
+  /// `FROM`, for `overridden-by-from` (docs/wrapp/instructions/from.md § "FROM").
   private mutating func noteRecordAboveFrom(_ node: BoundStatement) {
     guard atTopLevel && hasTree && !topFrom.reached && expansion.via.isEmpty else { return }
     if node.syntax.keyword.uppercased() == "LAUNCH" {
@@ -161,7 +161,7 @@ extension Planning {
     switch keyword.name {
     case "STAGE", "PARAM":
       // A stage is planned where the run order needs it
-      // (docs/wrapp/instructions.md § "STAGE"); a PARAM is its signature's.
+      // (docs/wrapp/instructions/stage.md § "STAGE"); a PARAM is its signature's.
       return
     case "USE": await planUse(node)
     case "IF": await planIf(node)
@@ -233,7 +233,7 @@ extension Planning {
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath
-    // docs/wrapp/instructions.md § "MOUNT" - it isn't a step: not counted, and what
+    // docs/wrapp/instructions/mount.md § "MOUNT" - it isn't a step: not counted, and what
     // the run order reaches before it is reached before the step after it, but the
     // statements before it, which are reported before it
     // (docs/swift-api.md § "The builder's events").

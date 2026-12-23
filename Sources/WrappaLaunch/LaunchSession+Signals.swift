@@ -10,7 +10,7 @@ import WrappaValues
 // steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger ends or fails.
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 // - docs/wrapp/states-and-signals.md § "Arming a signal"
-// - docs/wrapp/instructions.md § "ON", § "TRIGGER"
+// - docs/wrapp/instructions/on.md § "ON", § "TRIGGER"
 extension LaunchSession {
   /// How often the watchers are read: once a second
   /// (docs/wrapp/states-and-signals.md § "Signals").
@@ -235,7 +235,7 @@ extension LaunchSession {
     signals.listeners.append(listener)
   }
 
-  /// docs/wrapp/instructions.md § "ON" - a `SET` that changes a state is heard by each
+  /// docs/wrapp/instructions/on.md § "ON" - a `SET` that changes a state is heard by each
   /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
   func stateSet(_ name: String, from before: JSONValue?) {
     guard states[name] != before else { return }
@@ -253,7 +253,7 @@ extension LaunchSession {
   // MARK: Triggers
 
   /// `TRIGGER <signal>`: its data, each field given or its default, checked against the
-  /// signal's fields (docs/wrapp/instructions.md § "TRIGGER").
+  /// signal's fields (docs/wrapp/instructions/trigger.md § "TRIGGER").
   func trigger(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName, let decl = signals.decls[LaunchSignalDecl.key(name)]
     else { throw failure(node, "it triggers a signal the launch doesn't know") }
@@ -317,7 +317,7 @@ extension LaunchSession {
     }
     guard quitSignal == nil, !signals.closing, sideFailure == nil else { return }
     for (index, listener) in signals.listeners.enumerated() where listener.key == key {
-      // docs/wrapp/instructions.md § "ON" - --latest: a trigger waiting for it is
+      // docs/wrapp/instructions/on.md § "ON" - --latest: a trigger waiting for it is
       // dropped for a newer one.
       if listener.latest { signals.queue.removeAll { $0.listener == index } }
       let id = signals.nextTrigger

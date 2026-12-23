@@ -3,10 +3,10 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `INPUT`, `CONST`, `STATE` and `SET` along the run order:
-// - docs/wrapp/instructions.md § "INPUT"
-// - docs/wrapp/instructions.md § "CONST"
-// - docs/wrapp/instructions.md § "STATE"
-// - docs/wrapp/instructions.md § "SET"
+// - docs/wrapp/instructions/input.md § "INPUT"
+// - docs/wrapp/instructions/const.md § "CONST"
+// - docs/wrapp/instructions/state.md § "STATE"
+// - docs/wrapp/instructions/set.md § "SET"
 // - docs/wrapp/types.md § "Kinds"
 extension Planning {
   /// Plans a declaration, or a `SET`: nothing a step runs, but what the steps below read
@@ -106,7 +106,7 @@ extension Planning {
   }
 
   /// `SET <name> = <expression>`: the state's next value along the run order, of its kind
-  /// (docs/wrapp/instructions.md § "SET").
+  /// (docs/wrapp/instructions/set.md § "SET").
   mutating func planSet(_ name: String, _ node: Node) {
     let value = node.assignment.map { evaluate($0) } ?? .unknown
     guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {

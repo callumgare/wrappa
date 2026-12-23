@@ -3,7 +3,7 @@
     "docs/isolation.md § \"Which programs\" - a RUN's first word",
     "docs/isolation.md § \"How one is resolved\" - a bare name is looked up on the search path wrappa was given, the whole of it, not only the step's; a program elsewhere is allowed alone",
     "docs/isolation.md § \"The search path\" - the folder of each program the step uses is added, so the shell finds the program",
-    "docs/wrapp/instructions.md § \"RUN\" - the program its command starts is allowed"
+    "docs/wrapp/instructions/run.md § \"RUN\" - the program its command starts is allowed"
   ],
   "about": "A RUN's first word, found on the search path in a folder no allowed path covers, is allowed and run: the step's PATH gets its folder, and its sandbox lets it be read and run.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

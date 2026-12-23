@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - type=bind: a file or folder of the Mac's, cloned in: one the build may read",
+    "docs/wrapp/instructions/run.md § \"RUN\" - type=bind: a file or folder of the Mac's, cloned in: one the build may read",
     "docs/isolation.md § \"Paths outside the app\""
   ],
   "about": "A bind mount's source beside the .wap file isn't readable for being there: with no allowed path, the plan fails at the step.",

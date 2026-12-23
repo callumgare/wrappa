@@ -4,9 +4,9 @@ import WrappaExtensionKit
 
 @testable import Wrappa
 
-/// @see docs/wrapp/instructions.md § "RETURN"
+/// @see docs/wrapp/instructions/return.md § "RETURN"
 @Suite struct ReturnedHandleTests {
-  /// @see docs/wrapp/instructions.md § "RETURN" - returning what another instruction
+  /// @see docs/wrapp/instructions/return.md § "RETURN" - returning what another instruction
   /// returns composes
   @Test func aReturnedUsePassesItsHandleOnToTheCallersName() async throws {
     let flow = try FlowCase(
@@ -30,7 +30,7 @@ import WrappaExtensionKit
     #expect(plan.steps[1].arguments.first == "api")
   }
 
-  /// @see docs/wrapp/instructions.md § "PARAM" - a PARAM of a handle's kind is a
+  /// @see docs/wrapp/instructions/param.md § "PARAM" - a PARAM of a handle's kind is a
   /// handle in the body, under its name
   @Test func aParamReturnedIsTheHandleItWasGiven() async throws {
     let flow = try FlowCase(
@@ -78,7 +78,7 @@ import WrappaExtensionKit
     #expect(command?.last?["read"] == ["expression": ["read": "state.mode"]])
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN" - a returned LOCK made by the RETURN must give --key, as its key would otherwise be its name
+  /// @see docs/wrapp/instructions/return.md § "RETURN" - a returned LOCK made by the RETURN must give --key, as its key would otherwise be its name
   @Test func aReturnedLockGivesItsKey() async throws {
     let flow = try FlowCase(
       """
@@ -94,7 +94,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrapp/instructions.md § "PARAM" - a PARAM of a handle's kind is a handle
+/// @see docs/wrapp/instructions/param.md § "PARAM" - a PARAM of a handle's kind is a handle
 /// in the body, under its name; it's given by a handle's name
 @Suite struct HandleParamTests {
   @Test func aStageParamIsTheStageItWasGiven() async throws {

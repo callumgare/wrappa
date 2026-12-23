@@ -135,7 +135,7 @@ WINE::INSTALL [--version=<version>]
     features are recorded in the module's own states as it's planned.
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
-- **Gives the app Wine's [entitlements](../wrapp/instructions.md#app)**:
+- **Gives the app Wine's [entitlements](../wrapp/instructions/app.md)**:
   `com.apple.security.cs.allow-unsigned-executable-memory`,
   `allow-dyld-environment-variables` for its library paths, and what else
   the hardened runtime refuses Wine. Exactly, with
@@ -251,7 +251,7 @@ state `prefix` says which it is: `none`, `created` or `packed`.
     prefix, through which a drive's link reaches the rest of the app
     ([Drives](#drives)). It stays inside the app, so signing allows it;
   - **sets `prefix` to `created`**, and registers an
-    [`ON BUILD END`](../wrapp/instructions.md#on-build-end) that packs
+    [`ON BUILD END`](../wrapp/instructions/on.md#on-build-end) that packs
     the prefix if `prefix` is still `created` then, so the `.wap` file never
     writes it, and nothing is packed once the prefix is packed or deleted.
 

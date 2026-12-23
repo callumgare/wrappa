@@ -8,7 +8,7 @@ extension Planning {
   /// A `MOUNT` written as an object after `=` is worked out, and its step's argument;
   /// each `stage://` source a mount clones from has its stage planned first, as an `ADD`'s
   /// is. Returns those sources, each as the plan names it; nil when one was reported.
-  /// See docs/wrapp/instructions.md § "MOUNT", docs/wrapp/paths.md § "`stage://`".
+  /// See docs/wrapp/instructions/mount.md § "MOUNT", docs/wrapp/paths.md § "`stage://`".
   mutating func planMounts(_ keyword: String, _ planned: inout PlannedUse, node: Node) async
     -> [String: String]?
   {
@@ -34,7 +34,7 @@ extension Planning {
 
   /// Options the instruction doesn't declare, each reported; true when there were any.
   mutating func reportForeign(_ keyword: String, _ foreign: [BoundOption]) -> Bool {
-    // docs/wrapp/instructions.md § "EDIT" - an option no editor in the stage takes is
+    // docs/wrapp/instructions/edit.md § "EDIT" - an option no editor in the stage takes is
     // an error; a registered editor's are planned before this.
     if keyword == "EDIT" && !foreign.isEmpty {
       for option in foreign {
@@ -62,7 +62,7 @@ extension Planning {
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up
-  /// (docs/wrapp/instructions.md § "APP").
+  /// (docs/wrapp/instructions/app.md § "APP").
   mutating func merge(_ record: AppRecord) {
     app.defaultID = record.defaultID ?? app.defaultID
     app.name = record.name ?? app.name

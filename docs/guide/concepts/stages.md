@@ -149,8 +149,8 @@ from the stages, as in the `stage://` example, work too.
 
 - [What's in an app bundle](app-bundles-and-paths.md): the tree a stage
   builds, and the paths in it.
-- [`STAGE`](../../wrapp/instructions.md#stage) and
-  [`FROM`](../../wrapp/instructions.md#from): every rule, including
+- [`STAGE`](../../wrapp/instructions/stage.md) and
+  [`FROM`](../../wrapp/instructions/from.md): every rule, including
   building on a folder on your Mac.
 - [The top level](../../wrapp/blocks-and-scope.md#the-top-level) and
   [The top level and the tree](../../execution-model.md#the-top-level-and-the-tree):

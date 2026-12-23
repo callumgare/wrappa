@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FOR\" - over a list known where it's reached: known when reached, at launch",
-    "docs/wrapp/instructions.md § \"FOR\" - runs its body once for each item of its list, in order, with the item read as ${const.<name>}",
+    "docs/wrapp/instructions/for.md § \"FOR\" - over a list known where it's reached: known when reached, at launch",
+    "docs/wrapp/instructions/for.md § \"FOR\" - runs its body once for each item of its list, in order, with the item read as ${const.<name>}",
     "docs/wrapp/syntax.md § \"A raw command\" - a ${…} reaches the shell as exactly its value: outside quotes, one single-quoted word",
     "docs/execution-model.md § \"When a value is known\" - in a LAUNCH block, a state is read as it stands when the line reading it is reached"
   ],

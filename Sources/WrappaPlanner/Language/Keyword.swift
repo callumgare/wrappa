@@ -40,7 +40,7 @@ package struct Keyword: Sendable {
   }
 
   /// Whether its forms name what they declare first (`STORE <name>`), so a `RETURN` of it
-  /// leaves the name out (docs/wrapp/instructions.md § "RETURN").
+  /// leaves the name out (docs/wrapp/instructions/return.md § "RETURN").
   package var namesFirst: Bool {
     forms.allSatisfy { $0.slots.first { $0.role != .option }?.name == "name" }
   }

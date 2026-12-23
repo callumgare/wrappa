@@ -51,7 +51,7 @@ the build fails, naming the file.
 The hardened runtime refuses some things a program may do, such as writing
 code into memory. If your program needs one of them, give the app the
 entitlement with `APP --entitlement`
-([APP](../../wrapp/instructions.md#app)):
+([APP](../../wrapp/instructions/app.md)):
 
 ```wrapp
 APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory

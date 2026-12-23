@@ -110,7 +110,7 @@ LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2
 A bare `--unpack` unpacks the whole zip into `Resources/`, so the game ends
 up in `Resources/bass-cd-1.2`. wrappa tells a zip from a disk image by what's
 inside it, so both use the same option
-([ADD](../../wrapp/instructions.md#add)). The new `LAUNCH` replaces the old
+([ADD](../../wrapp/instructions/add.md)). The new `LAUNCH` replaces the old
 one: the last one wins. ScummVM's `--path` names the game's folder, and
 `--auto-detect` starts the game it finds there.
 
@@ -141,7 +141,7 @@ END
 
 **A `LAUNCH` of one program can't read a store, so the program is started
 by a `RUN` in a `LAUNCH` block.** A block runs its steps in order when
-someone opens the app ([The block form](../../wrapp/instructions.md#the-block-form)).
+someone opens the app ([The block form](../../wrapp/instructions/launch.md#the-block-form)).
 
 ## Give it an icon
 
@@ -164,7 +164,7 @@ ADD icon.icns Resources/icon.icns
 
 - `--icon` names an `.icns` file in the app. macOS looks for an app's icon
   only in its `Resources/` folder, so the `ADD` puts it there
-  ([APP](../../wrapp/instructions.md#app)).
+  ([APP](../../wrapp/instructions/app.md)).
 - `icon.icns` is outside the app, as Stay Awake's script was. The build
   reads it only if you allow it with `--allow-path icon.icns`.
 
@@ -279,7 +279,7 @@ The app has an icon of its own, copied in from beside the `.wap` file.
 - [Tutorial: a Windows program](windows-program.md): run a Windows program
   in an app, with the wine module.
 - [Stores](../../wrapp/stores.md): every kind of store, and where each lives.
-- [ADD](../../wrapp/instructions.md#add): checksums, mirrors and every
+- [ADD](../../wrapp/instructions/add.md): checksums, mirrors and every
   format `--unpack` reads.
-- [LAUNCH](../../wrapp/instructions.md#launch): what a launch can run, and
+- [LAUNCH](../../wrapp/instructions/launch.md): what a launch can run, and
   the block form.

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - the file keeps its format: a binary Info.plist stays binary"
+    "docs/wrapp/instructions/app.md § \"APP\" - the file keeps its format: a binary Info.plist stays binary"
   ],
   "about": "A binary Info.plist in the tree is merged into and stays binary, its own key kept.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -3,12 +3,12 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-// A one-program `LAUNCH`: docs/wrapp/instructions.md § "LAUNCH".
+// A one-program `LAUNCH`: docs/wrapp/instructions/launch.md § "LAUNCH".
 extension Planning {
   /// `LAUNCH <program> [<argument>…]`: its first word the program, the rest its
   /// arguments, an option-looking word among them as written
   /// (docs/wrapp/syntax.md § "Options" - before a LAUNCH's program), each text
-  /// (docs/wrapp/instructions.md § "LAUNCH" - its arguments are text). It's planned at
+  /// (docs/wrapp/instructions/launch.md § "LAUNCH" - its arguments are text). It's planned at
   /// the build's end: a state is read at its value there, and `${platform.…}` when the
   /// app is opened, so tagged as an expression:
   /// docs/execution-model.md § "When a value is known". Every one reached is also checked

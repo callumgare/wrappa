@@ -32,7 +32,7 @@ public struct Plan: Sendable {
   /// along the run order (docs/building/planning.md § "Its schema" - `signals`).
   public var signals: [PlannedSignal] = []
   /// The target's `ON BUILD END` steps, in the order they run: last-registered first
-  /// (docs/wrapp/instructions.md § "`ON BUILD END`").
+  /// (docs/wrapp/instructions/on.md § "`ON BUILD END`").
   public var buildEnd: [PlannedStatement] = []
   /// What the run order reaches after the last end step: the triggers its `SET`s make.
   package var buildEndAfter: [PlannedPoint] = []
@@ -66,7 +66,7 @@ public struct Plan: Sendable {
   public var topLevelStatements: [PlannedStatement]? { topLevel?.compactMap(\.statement) }
 }
 
-/// What the plan records of the app (docs/wrapp/instructions.md § "APP").
+/// What the plan records of the app (docs/wrapp/instructions/app.md § "APP").
 public struct PlannedApp: Sendable, Hashable {
   /// Its bundle id; `nil` when nothing gives one, which fails a build.
   public var id: String?
@@ -81,7 +81,7 @@ public struct PlannedApp: Sendable, Hashable {
   /// The entitlements its `APP`s add up to, sorted.
   public var entitlements: [String]
   /// `APP --executable`'s program, a path in the app from `Contents/`, in the launcher's
-  /// place; nil for wrappa's launcher (docs/wrapp/instructions.md § "APP").
+  /// place; nil for wrappa's launcher (docs/wrapp/instructions/app.md § "APP").
   public var executable: String?
 }
 
@@ -99,7 +99,7 @@ public struct PlannedStage: Sendable {
   package var before: [PlannedPoint] = []
   package var after: [PlannedPoint] = []
 
-  /// What a stage starts from (docs/wrapp/instructions.md § "STAGE").
+  /// What a stage starts from (docs/wrapp/instructions/stage.md § "STAGE").
   public enum From: Sendable, Hashable {
     /// Another stage, by its name as `name` gives one.
     case stage(String)
@@ -257,7 +257,7 @@ public struct PlannedStatement: Sendable, Hashable {
 
   /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
   /// `TRIGGER` or a `MOUNT`, which aren't steps.
-  /// docs/wrapp/instructions.md § "LAYER-HINT", § "MOUNT"
+  /// docs/wrapp/instructions/layer-hint.md § "LAYER-HINT", § "MOUNT"
   /// docs/swift-api.md § "The builder's events"
   public var runnable: [PlannedStatement] { executed.filter(\.isStep) }
 
@@ -274,7 +274,7 @@ public struct PlannedStatement: Sendable, Hashable {
   }
 
   /// Whether it's a step: numbered, with its own events and layer key. A `MOUNT` isn't
-  /// (docs/wrapp/instructions.md § "MOUNT"), nor a code instruction's use, whose
+  /// (docs/wrapp/instructions/mount.md § "MOUNT"), nor a code instruction's use, whose
   /// steps are.
   package var isStep: Bool {
     if when == .planned { return false }
@@ -284,7 +284,7 @@ public struct PlannedStatement: Sendable, Hashable {
 }
 
 /// What a `LAUNCH` records: one program and its arguments, or a block's steps
-/// (docs/wrapp/instructions.md § "LAUNCH", § "The block form").
+/// (docs/wrapp/instructions/launch.md § "LAUNCH", § "The block form").
 public struct PlannedLaunch: Sendable, Hashable {
   public enum Form: Sendable, Hashable {
     /// A path in the app, from `Contents/`, or an absolute path of the Mac's, and its

@@ -115,4 +115,4 @@ file.
   full.
 - [The app at runtime](../../app-runtime.md): what the launcher does when
   the app opens.
-- [`APP`](../../wrapp/instructions.md#app): what goes in `Info.plist`.
+- [`APP`](../../wrapp/instructions/app.md): what goes in `Info.plist`.

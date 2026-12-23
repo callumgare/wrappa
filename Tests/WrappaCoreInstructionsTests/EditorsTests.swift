@@ -18,7 +18,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions/edit.md § "EDIT"
 @Suite struct IniEditorTests {
   func editBytes(_ data: [UInt8], _ options: [String]) throws -> [UInt8] {
     try IniEditor.edit(data, settings: options.map { IniSetting($0)! }, keysMustExist: false)
@@ -189,7 +189,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions/edit.md § "EDIT"
 @Suite struct PlistEditorTests {
   func xml(_ dictionary: [String: Any]) throws -> Data {
     try PropertyListSerialization.data(fromPropertyList: dictionary, format: .xml, options: 0)
@@ -293,7 +293,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions/edit.md § "EDIT"
 @Suite struct GlobTests {
   @Test(arguments: [
     ("*.ini", "a.ini", true), ("*.ini", "a.INI", false), ("*.ini", ".hidden.ini", false),

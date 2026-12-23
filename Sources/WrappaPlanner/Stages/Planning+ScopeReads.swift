@@ -92,7 +92,7 @@ extension Planning {
   }
 
   /// A name only the top level's `FROM` gives, read by a statement that takes effect with a
-  /// target, where `FROM` is skipped (docs/wrapp/instructions.md § "FROM").
+  /// target, where `FROM` is skipped (docs/wrapp/instructions/from.md § "FROM").
   func readOnlyThroughFrom(_ key: String, at location: SourceLocation) -> Problem {
     Self.readOnlyThroughFrom(key, at: location)
   }

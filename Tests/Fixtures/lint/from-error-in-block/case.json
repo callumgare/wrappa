@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - in a stage, a block or any other context it's an error",
+    "docs/wrapp/instructions/from.md § \"FROM\" - in a stage, a block or any other context it's an error",
     "docs/check-ids.md § \"`wrong-context`\""
   ],
   "about": "A FROM inside an IF at the top level is wrong-context: what the tree starts from never depends on a value.",

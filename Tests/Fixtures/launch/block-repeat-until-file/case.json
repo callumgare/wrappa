@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"REPEAT\" - runs its body, then again until its condition holds, checked after each pass, so the body runs at least once",
-    "docs/wrapp/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped",
+    "docs/wrapp/instructions/repeat.md § \"REPEAT\" - runs its body, then again until its condition holds, checked after each pass, so the body runs at least once",
+    "docs/wrapp/instructions/try.md § \"TRY\" - if a step in it fails, the rest of the body is skipped",
     "docs/execution-model.md § \"What may be computed when\" - known when reached (a launch): REPEAT … UNTIL, TRY … ELSE, and SET to any expression"
   ],
   "about": "A REPEAT … UNTIL a state a TRY sets once a file exists: the file appears on the third pass, so the body runs three times; a REPEAT whose condition is true at once still runs its body once.",

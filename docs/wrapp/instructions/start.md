@@ -1,0 +1,91 @@
+# START
+
+Starts a process that runs beside the statements after it, until its
+[`STOP`](stop.md) or [`WAIT`](wait.md)
+([processes-and-mounts.md](../processes-and-mounts.md)).
+
+```wrapp
+START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<signal>]… [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
+```
+
+```wrapp
+START caffeinate -i AS awake        # keeps the Mac awake…
+RUN ./install-data.sh               # …while this long step runs
+STOP awake
+
+USE wine                            # its command runner runs `wine C:\…`
+START wineserver --foreground --persistent AS wineserver
+RUN wine C:\setup\setup.exe /s      # both installers share one Wine server
+RUN wine C:\setup\patch.exe /s
+STOP wineserver
+```
+
+| Option | Does |
+| --- | --- |
+| `--ready-when=<signal>` | Moves on when the signal is next triggered, instead of once the process has started. |
+| `--fail-when=<signal>` | Ends the process and fails the build, or the launch, when the signal is triggered. Can be given more than once. |
+| `--monitor-process=<signal>` | Arms a signal with the process while it runs. Can be given more than once. |
+| `--network`, `--uses`, a runner's options | As a [`RUN`](run.md)'s. |
+
+**Good to know**
+
+- **Without `AS <name>`, the process can't be stopped or waited for.** It lasts
+  until its stage's end.
+- The command ends at the statement's last unquoted `AS <name>`, in any case:
+  `START say Save as draft` runs `say Save` as a process named `draft`. Quote
+  the word to keep it (`"as"`).
+- A `START` isn't a step and keeps no layer, though what the process writes
+  lands in the tree.
+
+<details>
+<summary>Full rules: readiness, failing, naming and layers</summary>
+
+- **It starts the process and moves on once it's ready**, so the next statement
+  runs beside it. The process is run as a `RUN`'s command is: with a shell,
+  its sandbox and environment built from its own options and the mounts in
+  place as it starts, a command runner asked about it ([RUN](run.md)).
+- **`--ready-when=<signal>`** moves on when the signal is next triggered.
+  Given a signal with parameters, it arms it with the process until its
+  first trigger; given one with none, which is armed already, it waits for
+  its next trigger. Without it, a command runner that runs the command says
+  when it's ready, and otherwise it's ready once started.
+- **`--fail-when=<signal>`**, as many as needed, ends the process when the
+  signal is triggered, and fails the build, or the launch, naming the
+  trigger. It arms its signal as `--ready-when` does, for as long as the
+  process runs.
+- **`--monitor-process=<signal>`**, as many as needed, arms a signal with
+  parameters with the process for as long as it runs, as a `RUN`'s does.
+- **`AS <name>` names it**, a handle with inherited scope, written bare
+  where a process is named (`STOP wineserver`) and read as
+  `${process.<name>.…}`: its program and its output as files. It's never a
+  mount's name. The command ends at the statement's last unquoted `AS <name>`,
+  and `AS` is case-insensitive, so `START say Save as draft` runs `say Save`
+  as a process named `draft`; `START say Save "as" draft` keeps the word.
+  `fmt` writes it `AS`, and `lint` warns of a lower-case `as` ending a
+  command, in case quotes were meant
+  ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
+- **Without `AS`**, the process can't be named, so it can't be stopped or
+  waited for: it lasts until its stage's end.
+- **It isn't a step**: it changes nothing in the tree itself, and keeps no
+  layer. What the process writes lands in the tree as it runs. Its command
+  and options are in the key of every step while it's alive
+  ([processes-and-mounts.md § "Layers"](../processes-and-mounts.md#layers)).
+- **A process is started once**: a name that's started again, in a target,
+  fails the plan.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `started-twice` | A name a process was started with already, in the stage or in what it inherits. |
+| `lowercase-as` | A warning: a lower-case `as` ending the command. |
+| `not-a-process-signal` | A signal whose parameters don't take the one process the option gives. |
+| `armed-twice` | A signal armed where it's armed already. |
+| `unknown-option` | An option neither `START` nor the command runner takes. |
+| `program-not-found` | The command's program, or a `--uses`, isn't found. |
+| `alive-at-stage-end` | A warning: a named process still alive at its stage's end. |
+
+</details>

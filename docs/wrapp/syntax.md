@@ -180,7 +180,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
   `--buttons=["Try Again", "Quit"]` is a list of two, and
   `--default={width: 800, height: 600}` an object. So a mount can be
   written as an object, `--mount={type: "bind", …}`, where a setting holds
-  a comma ([instructions.md § "RUN"](instructions.md#run)).
+  a comma ([instructions.md § "RUN"](instructions/run.md)).
 - **Options may be written anywhere among a line's words, as long as
   they come**:
   - **before `=`**, as what follows it is an expression to the end of the
@@ -236,7 +236,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 
 A `RUN`'s or `START`'s command is the shell's, as in Docker: it's handed on
 as written once `${…}` values are read into it and continued lines joined
-([instructions.md § "RUN"](instructions.md#run)). A continued line is
+([instructions.md § "RUN"](instructions/run.md)). A continued line is
 joined to the one before it by one space, the `\` and the line's indent
 taken out, and the command's trailing spaces are dropped.
 
@@ -374,7 +374,7 @@ The slot decides how a word is read, never the word:
   `FROM base as builder` is.
 - **A `.wap` file's own instructions are too**, though by convention
   `REGISTER INSTRUCTION` names one in lower case, and it's used in upper
-  case ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
+  case ([instructions.md § "REGISTER INSTRUCTION"](instructions/register.md#register-instruction)).
 - **Operators are case-insensitive, upper case by convention**: `AND`,
   `OR`, `NOT`, `IN`, `HAS`. `==` compares, and `=` only assigns
   ([value-expressions.md](value-expressions.md)).
@@ -391,7 +391,7 @@ The slot decides how a word is read, never the word:
   plan names it as its `STAGE` writes it.
 - **An instruction's name** is an ASCII letter followed by ASCII letters,
   digits and `-`, as the core's are (`LAYER-HINT`), and case-insensitive
-  ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
+  ([instructions.md § "REGISTER INSTRUCTION"](instructions/register.md#register-instruction)).
 - **A module's name follows the rule for stage names**, and can't be `app`
   ([modules/overview.md](../modules/overview.md)).
 - **A letter in a name is an ASCII one** (`a` to `z`, `A` to `Z`), and a

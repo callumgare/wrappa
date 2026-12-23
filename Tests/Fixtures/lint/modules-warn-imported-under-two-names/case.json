@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/overview.md § \"Its name\" - lint warns about one file importing one module under two names",
-    "docs/wrapp/instructions.md § \"USE\"",
+    "docs/wrapp/instructions/use.md § \"USE\"",
     "docs/cli.md § \"What it checks\" - warnings: a file importing one module under two names"
   ],
   "about": "One file importing a module under two names, with the same values, is a warning, not an error.",

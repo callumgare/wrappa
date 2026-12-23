@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// A `SIGNAL` declared: its parameters, its watcher as written, and its data's fields
-/// (docs/wrapp/instructions.md § "SIGNAL").
+/// (docs/wrapp/instructions/signal.md § "SIGNAL").
 struct SignalDecl {
   var key: String
   var id: DeclID
@@ -87,7 +87,7 @@ struct ActiveListener {
 }
 
 /// An `ON BUILD END` reached: its body, planned at the build's end
-/// (docs/wrapp/instructions.md § "`ON BUILD END`").
+/// (docs/wrapp/instructions/on.md § "`ON BUILD END`").
 struct EndBlock {
   var node: BoundStatement
   var context: SignalContext
@@ -95,7 +95,7 @@ struct EndBlock {
   var stage: String?
   var id: DeclID
   /// Whether it's written at the built `.wap` file's own top level, or in a body restricted
-  /// as one: its steps use nothing only `FROM` gives (docs/wrapp/instructions.md § "FROM").
+  /// as one: its steps use nothing only `FROM` gives (docs/wrapp/instructions/from.md § "FROM").
   var topLevel = false
 }
 

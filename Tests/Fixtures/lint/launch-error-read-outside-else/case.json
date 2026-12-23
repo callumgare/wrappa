@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/value-expressions.md § \"The failure a `TRY` reads\" - in a TRY's ELSE, ${error.<field>} reads the failure that ran it",
-    "docs/wrapp/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}, readable only there",
+    "docs/wrapp/instructions/try.md § \"TRY\" - ELSE reads the failure as ${error.<field>}, readable only there",
     "docs/wrapp/value-expressions.md § \"Value expressions\" - an ${error.…} has lexical scope, read only in a TRY's ELSE; reading something undeclared is an error everywhere",
     "docs/cli.md § \"Check ids\" - undeclared-name"
   ],

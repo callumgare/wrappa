@@ -213,7 +213,7 @@ package struct IfDecision: Sendable, Hashable {
 }
 
 /// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's
-/// in, counted in the order they run (docs/wrapp/instructions.md § "`ON BUILD END`").
+/// in, counted in the order they run (docs/wrapp/instructions/on.md § "`ON BUILD END`").
 package struct EndPlace: Sendable, Hashable {
   package var stage: String?
   package var body: Int

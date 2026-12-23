@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import Wrappa
 
-/// @see docs/wrapp/instructions.md § "The block form"
+/// @see docs/wrapp/instructions/launch.md § "The block form"
 @Suite struct LaunchBlockTests {
   /// @see docs/building/planning.md § "Its schema" - `states` holding each state the target
   /// has at the build's end, with its value there
@@ -58,7 +58,7 @@ import WrappaExtensionKit
         && run.arguments[0]["command"]?[3]?["read"] == ["expression": ["read": "const.inner"]])
   }
 
-  /// @see docs/wrapp/instructions.md § "TRY" - ELSE reads the failure as ${error.…},
+  /// @see docs/wrapp/instructions/try.md § "TRY" - ELSE reads the failure as ${error.…},
   /// readable only there
   @Test func aFailureIsReadOnlyInATrysElse() async throws {
     let flow = try FlowCase(

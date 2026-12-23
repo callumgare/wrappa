@@ -3,7 +3,7 @@
     "docs/building/layers.md § \"Build layers\" - each store a step reaches: its identity, always (its retention, its sharing, its store key, and its app id), and a fingerprint of what it holds unless the step says the store's changes don't change what it writes: rebuild-on-contents-change=false on the mount, or on ADD; a step that says so of a store that does change what it writes gets stale layers restored",
     "docs/building/layers.md § \"What a source adds to a key\" - store://<store>/<path> is in the key as the store's identity, and a fingerprint of what it holds unless rebuild-on-contents-change=false",
     "docs/wrapp/stores.md § \"Stores\" - rebuild-on-contents-change=false leaves the fingerprint out, keeping the identity",
-    "docs/wrapp/instructions.md § \"ADD\" - --rebuild-on-contents-change=false keys the step on the store without what it holds; a layer may then hold a stale copy"
+    "docs/wrapp/instructions/add.md § \"ADD\" - --rebuild-on-contents-change=false keys the step on the store without what it holds; a layer may then hold a stale copy"
   ],
   "about": "With rebuild-on-contents-change=false on a store mount and on an ADD of a store:// path, changing what the store holds restores the stale copies; declaring the store under another key, another store, runs both steps again.",
   "mac": {"arch": "arm64", "macos": "15.4"},

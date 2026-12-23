@@ -169,7 +169,7 @@ struct StageGraph {
 
   /// The stages `ADD stage://<stage>/…` sources name in nodes, at any depth, as written.
   /// A name a stage `PARAM` declares is the stage given, not the file's, in its body and
-  /// the blocks inside it (docs/wrapp/instructions.md § "PARAM" - a stage given hides
+  /// the blocks inside it (docs/wrapp/instructions/param.md § "PARAM" - a stage given hides
   /// a stage of the same name).
   static func stageSources(
     in nodes: [Node], depth: Int = 0, hidden: Set<String> = []

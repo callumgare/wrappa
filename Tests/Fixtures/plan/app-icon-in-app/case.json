@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\"",
+    "docs/wrapp/instructions/app.md § \"APP\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "An APP --icon already in the app's Resources/ is used where it is, as a path in the app.",

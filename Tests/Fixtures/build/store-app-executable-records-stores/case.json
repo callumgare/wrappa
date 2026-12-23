@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - --store: the app records each one, with the stores the build uses, in its launch.json, and those are the only stores its program finds by name",
+    "docs/wrapp/instructions/app.md § \"APP\" - --store: the app records each one, with the stores the build uses, in its launch.json, and those are the only stores its program finds by name",
     "docs/building/planning.md § \"Its schema\" - an app with APP --executable has a launch.json too, with \"launch\": null, so its program can find its stores by name: those the build uses and those APP --store names, and no others"
   ],
   "about": "An APP --executable app's launch.json has launch null and the stores APP --store names, keys lower-cased and each lock as its key and sharing; a store declared but neither used nor named (saves) isn't recorded. The store is a kept one, so the build makes nothing on disk.",

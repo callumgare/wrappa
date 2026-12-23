@@ -5,7 +5,7 @@ import Testing
 
 /// What a use returns is worked out once per instruction, however many times a body uses
 /// another, and a cycle ends it.
-/// @see docs/wrapp/instructions.md § "RETURN" - the instruction it uses, worked out
+/// @see docs/wrapp/instructions/return.md § "RETURN" - the instruction it uses, worked out
 /// first, as nothing recurses
 @Suite(.timeLimit(.minutes(10))) struct ReturnedKindWorkTests {
   /// How long a lint or plan below may take. Alone it's under a second, but in the whole

@@ -36,7 +36,7 @@ struct ScopeCheck {
   var bodyHandles: [Set<String>] = []
   /// The names only the top level's `FROM` gave it, which the statement being checked may
   /// not read, as it takes effect with a target, where `FROM` is skipped; empty for a step
-  /// (docs/wrapp/instructions.md § "FROM").
+  /// (docs/wrapp/instructions/from.md § "FROM").
   var fromOnly: Set<String> = []
   /// Whether a body whose steps may run with a target is being checked: an `ON BUILD END`
   /// body's are the target's end steps, and a `REGISTER` block's run wherever its handler
@@ -80,7 +80,7 @@ extension Planning {
     var from = TopLevelFrom()
     for node in program.files[file].bound.nodes {
       // A stage sees the top level's own names, never what its FROM passed on
-      // (docs/wrapp/instructions.md § "FROM").
+      // (docs/wrapp/instructions/from.md § "FROM").
       timeline.append(names.filter { !from.passedOn.contains($0.key) })
       if case .keyword(let keyword) = node.meaning, keyword.name == "FROM" {
         // The stage FROM names sees the top level as it stands here.
@@ -146,7 +146,7 @@ extension Planning {
   ) {
     let syntax = node.syntax
     let isModule = program.files[file].isModule
-    // docs/wrapp/instructions.md § "FROM" - a step may read a name only FROM gives.
+    // docs/wrapp/instructions/from.md § "FROM" - a step may read a name only FROM gives.
     let restricted = checked.fromOnly
     if !checked.inEndBody && Self.readsAsStep(node) { checked.fromOnly = [] }
     defer { checked.fromOnly = restricted }

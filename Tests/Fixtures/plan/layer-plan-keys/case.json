@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/planning.md § \"A step's run\" - key: its layer key, in hex",
     "docs/building/layers.md § \"Build layers\" - every step has a key",
-    "docs/wrapp/instructions.md § \"TRIGGER\" - it isn't a step"
+    "docs/wrapp/instructions/trigger.md § \"TRIGGER\" - it isn't a step"
   ],
   "about": "Every step planned in a build has its layer key in hex, a LAYER-HINT's steps and the end steps included; a TRIGGER, which isn't a step, has none.",
   "mac": {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"STOP\" - a process that has already ended is fine: STOP then only reports how it ended, and an exit before the STOP doesn't fail the build",
+    "docs/wrapp/instructions/stop.md § \"STOP\" - a process that has already ended is fine: STOP then only reports how it ended, and an exit before the STOP doesn't fail the build",
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - reported at its STOP, which doesn't fail"
   ],
   "about": "A started process that exited 4 before its STOP fails nothing: the STOP only reports it, and the build succeeds.",

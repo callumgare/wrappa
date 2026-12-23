@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\"",
+    "docs/wrapp/instructions/add.md § \"ADD\"",
     "docs/cli.md § \"wrappa hash\""
   ],
   "about": "An empty file given alone is the SHA-256 of no bytes.",

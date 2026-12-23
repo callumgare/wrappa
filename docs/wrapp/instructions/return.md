@@ -1,0 +1,149 @@
+# RETURN
+
+The handle a custom instruction gives the statement that uses it, which
+names it with `AS`. It's how something to reuse is defined: a module's
+"busy" signal, a started server.
+
+```wrapp
+RETURN [--kind=<kind>] <handle>
+RETURN [--kind=<kind>] <a use that makes one>
+```
+
+```wrapp
+# Part of the wine module
+REGISTER INSTRUCTION busy-signal
+  PARAM idle-after --option --kind=duration --default=10s
+  RETURN SIGNAL
+    PARAM process --kind=process
+    ON CPU-IDLE ${param.idle-after}
+  END
+END
+
+USE ./modules/net.wap
+
+REGISTER INSTRUCTION server
+  SIGNAL server-up ON NET::PORT-OPEN 8123
+  START --ready-when=server-up Resources/server/run --port=8123 AS server
+  RUN ./seed-database.sh
+  RETURN --kind=process server
+END
+```
+
+```wrapp
+WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy
+WINE::BUSY-SIGNAL AS patcher-busy
+SERVER AS api
+```
+
+**Good to know**
+
+- **It's the last statement of the body**, or of each branch of a final
+  `IF`, never an early exit.
+- What the instruction returns is worked out from its `RETURN` without
+  running anything, so `lint` and editors know it.
+- It returns handles only: a signal, a state, a process, a store, a lock
+  or a mount, not a value.
+
+<details>
+<summary>Full rules: its two forms, kinds, names and scope, and returned stores</summary>
+
+- **It has two forms**: `RETURN <handle>`, one the body made and named; or
+  `RETURN <a use that makes one>`, an instruction's use that's part of the
+  `RETURN` statement, with its name left out wherever it
+  would be (`RETURN SIGNAL …`, `RETURN START …`,
+  `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
+  (`RETURN SIGNAL ON MANUAL TRIGGER`). Returning what another instruction
+  returns composes: `RETURN WINE::BUSY-SIGNAL --idle-after=10s`.
+  A word naming a handle the body declares is that handle, even where an
+  instruction has the same name (`RETURN server` in `SERVER`'s own body).
+- **What the instruction returns is worked out from its `RETURN`**: from
+  the use it returns (`RETURN SIGNAL …` is a signal), the declaration it
+  names (`RETURN server`), or the instruction it uses
+  (`RETURN WINE::BUSY-SIGNAL …`, worked out first, as nothing recurses).
+  It's known without running the `.wap` file, so `lint`, the plan, an editor
+  and generated docs show it as if it were declared, and check its uses
+  (a `--monitor-process` given a process is an error). A code instruction,
+  having no body, gives it in its `signature` answer, and says which of its
+  steps makes it
+  ([extensions/extension-protocol.md](../../extensions/extension-protocol.md)).
+- **`RETURN --kind=<kind>` may state it as well**, as `PARAM`'s and
+  `FIELD`'s `--kind` may: if what's returned differs, it's an error at the
+  `RETURN`, in the module, rather than at a use in someone else's
+  `.wap` file. It's worth writing where the kind isn't in the statement
+  (`RETURN --kind=process server`,
+  `RETURN --kind=signal WINE::BUSY-SIGNAL …`). `RETURN`'s own options come
+  before the use it returns, which has options of its own.
+- **It's the last statement of the body, or of each branch of a final `IF`**, so
+  it's never an early exit: every path returns one handle, and every branch
+  the same kind, checked whether it's taken or not.
+  A final `IF` returning in some branches returns in every one, with an
+  `ELSE` ([`missing-return`](../../check-ids.md#missing-return)).
+- **A returned handle's name in the body is the body's own**, with lexical
+  scope ([Lexical scope](../blocks-and-scope.md#lexical-scope)). Only the
+  caller's `AS` name is declared in the using stage, so an instruction
+  whose only declaration is what it returns can be used any number of
+  times in one stage. What else its body declares keeps inherited scope, so
+  using one that declares more than it returns twice in a stage declares
+  that twice, an error.
+  The plan, and a launch, know it by the caller's name too: a process
+  started as `server` in `SERVER AS api`'s body is `api`, and a signal or
+  state returned by a module's instruction is the caller's (`up`, not
+  `m::up`). A use with no `AS` leaves it with no name the caller can
+  write: what it returns is named by the use, `<instruction>#<n>`, which
+  no `.wap` file can write, and that's the plan's name for it, a process's
+  or mount's as a signal's, state's or lock's. The body still names it by
+  its own name, whether or not the use has an `AS`: `STOP server`,
+  `WAIT server`, `ON PROCESS server` and a watcher of it work in its body,
+  in a build and in a launch.
+- **The caller's `AS` name is declared as if the caller had declared the
+  handle itself**, with the same rules: one the caller has already is
+  `declared-twice`, in a build and in a launch, as `STATE mode` then
+  `MODE AS mode` would be, since nothing is ever shadowed
+  ([blocks-and-scope.md § "Finding a name"](../blocks-and-scope.md#finding-a-name)).
+  It's declared as the kind of handle the use returns, so whatever the
+  caller may declare beside that handle it may have beside the use, and the
+  reverse. `START … AS m` then `MODE AS m` (`MODE` returning a state) is
+  fine, as `START … AS m` then `STATE m` is. `START … AS p` then
+  `SERVE AS p` (`SERVE` returning a process) is `declared-twice`. A
+  returned signal and a state, or a returned state and a signal, named
+  alike are `signal-and-state-share-name`, as declaring them would be.
+  A returned param is the handle it was given: `PASS phase AS other` sets
+  and reads `phase` wherever the caller writes `other`, and a store's is
+  the store it was given, in the plan's `stores` by that name. A build's
+  names for its processes and mounts never reach a launch.
+- **`RETURN <name>` takes any statement in the body that makes a
+  handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
+  or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
+  name, of the kind that use returns (`INNER AS x` then `RETURN x`). So a
+  handle of any kind is passed on through any number of instructions.
+  A name the body declares as more than one kind of handle (`STATE server` and
+  `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
+  (`ambiguous-return`), unless `--kind` says which
+  (`RETURN --kind=process server`); the other keeps inherited scope, as
+  anything else the body declares does.
+- **A returned store must give `--key`**, which says which store it is;
+  the caller's `AS` name is its name in the caller's file. One without
+  fails `lint`
+  ([stores.md § "A returned store"](../stores.md#a-returned-store)). So must
+  a returned `LOCK` made by the `RETURN` (`RETURN LOCK --key=…`), as its
+  key would otherwise be its name (`store-key-needed`).
+- **A custom instruction returns handles only**, never a value.
+
+> **Not yet supported:** a custom instruction returning a value.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `return-not-last` | It isn't the last statement of its body, or of a branch of a final `IF`. |
+| `missing-return` | A final `IF` returns in some branches but not every one, or has no `ELSE`. |
+| `ambiguous-return` | `RETURN <name>` names a handle the body declares as two kinds, with no `--kind`. |
+| `wrong-kind` | What it returns isn't its `--kind`, or its branches return different kinds. |
+| `declared-twice` | The caller's `AS` name is declared already. |
+| `signal-and-state-share-name` | The caller's `AS` name makes a signal and a state share a name. |
+| `store-key-needed` | A returned store, or a `LOCK` the `RETURN` makes, has no `--key`. |
+
+</details>

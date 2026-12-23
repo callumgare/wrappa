@@ -2,7 +2,7 @@
   "cites": [
     "docs/app-runtime.md § \"Before the first step\" - a bare name is looked for on the launcher's own PATH",
     "docs/building/planning.md § \"A launch's nodes\" - a bare name's path is null, which the launcher looks for on its own PATH when the app is opened",
-    "docs/wrapp/instructions.md § \"The block form\" - a RUN in it runs with the launcher's environment"
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a RUN in it runs with the launcher's environment"
   ],
   "about": "A RUN whose first word is a bare name found on no folder of the build's search path, but on the PATH the launcher is given, builds, passes the programs check and runs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

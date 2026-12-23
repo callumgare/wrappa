@@ -10,7 +10,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
 }
 
 /// `RETURN <name>` of each node a body declares that makes a handle.
-/// @see docs/wrapp/instructions.md § "RETURN" - `RETURN <handle>`, one the body made and
+/// @see docs/wrapp/instructions/return.md § "RETURN" - `RETURN <handle>`, one the body made and
 /// named
 @Suite struct ReturnedDeclarationTests {
   @Test(arguments: [false, true])
@@ -141,7 +141,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "RETURN" - a name a body declares as more than one
+/// @see docs/wrapp/instructions/return.md § "RETURN" - a name a body declares as more than one
 /// kind of node is ambiguous (clarified 2026-12-11)
 @Suite struct AmbiguousReturnTests {
   @Test func aNameDeclaredAsTwoKindsIsAmbiguous() async throws {
@@ -190,7 +190,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
 
 /// `RETURN <name>` of a name a use declared with `AS`: what that use returns, of whatever
 /// kind, passed on through two levels.
-/// @see docs/wrapp/instructions.md § "RETURN" - a use's AS name may be returned
+/// @see docs/wrapp/instructions/return.md § "RETURN" - a use's AS name may be returned
 @Suite struct NestedReturnTests {
   /// Two instructions, `inner` declaring a node and returning it, and `outer` using it and
   /// returning what it returns.
@@ -299,7 +299,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     #expect(plan.steps[0].asName == "api")
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN" - a name the body declares as more than
+  /// @see docs/wrapp/instructions/return.md § "RETURN" - a name the body declares as more than
   /// one kind of node is ambiguous (clarified 2026-12-11)
   @Test func aUsesNameTheBodyAlsoDeclaresAsAnotherKindIsAmbiguous() async throws {
     let flow = try FlowCase(
@@ -324,7 +324,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
 }
 
 /// `RETURN SIGNAL ON <watcher>`: the one-line `SIGNAL` with its name left out.
-/// @see docs/wrapp/instructions.md § "RETURN" - `RETURN <a node that makes one>`, with
+/// @see docs/wrapp/instructions/return.md § "RETURN" - `RETURN <a node that makes one>`, with
 /// its name left out wherever it would be
 @Suite struct ReturnedOneLineSignalTests {
   @Test(arguments: [false, true])

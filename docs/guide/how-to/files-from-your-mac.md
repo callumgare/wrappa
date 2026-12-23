@@ -17,7 +17,7 @@ allow a path in three ways:
 
 ## Ask for a path with an input
 
-Declare an [`INPUT`](../../wrapp/instructions.md#input) of the kind
+Declare an [`INPUT`](../../wrapp/instructions/input.md) of the kind
 `host-relative-path`, and read it as `${input.<name>}`:
 
 ```wrapp

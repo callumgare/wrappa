@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"The style\"",
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\""
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\""
   ],
   "about": "A custom instruction's name is written in lower case where REGISTER INSTRUCTION defines it, and in upper case where it's used; PARAM and REGISTER INSTRUCTION's keywords in upper case."
 }

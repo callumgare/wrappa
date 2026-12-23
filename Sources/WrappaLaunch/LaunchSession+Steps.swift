@@ -5,7 +5,7 @@ import WrappaValues
 
 /// A `LAUNCH` block run: its steps in order, each when the one before it ends, its
 /// values worked out as they're reached (docs/app-runtime.md § "Launching" - a launch of
-/// steps; docs/wrapp/instructions.md § "The block form").
+/// steps; docs/wrapp/instructions/launch.md § "The block form").
 extension LaunchSession {
   /// What running nodes came to: on to the next, out of the innermost loop (`BREAK`), or
   /// the person quit, so nothing more runs.
@@ -132,7 +132,7 @@ extension LaunchSession {
     return true
   }
 
-  /// docs/wrapp/instructions.md § "IF" - the first branch whose condition holds, or
+  /// docs/wrapp/instructions/if.md § "IF" - the first branch whose condition holds, or
   /// the `ELSE`, decided when reached.
   private func runIf(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     for branch in node.branches {
@@ -142,7 +142,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrapp/instructions.md § "TRY" - a step that fails in its body skips the
+  /// docs/wrapp/instructions/try.md § "TRY" - a step that fails in its body skips the
   /// rest, and its `ELSE` runs reading the failure as `${error.…}`, or, with none, the
   /// failure is ignored. A quit isn't a failure: it never runs an `ELSE`. A `BREAK` in it
   /// leaves its loop.
@@ -165,7 +165,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrapp/instructions.md § "WHILE", § "REPEAT" - `WHILE` checks its condition
+  /// docs/wrapp/instructions/while.md § "WHILE", § "REPEAT" - `WHILE` checks its condition
   /// before each pass, `REPEAT` its `UNTIL` after, so its body runs at least once; a
   /// `BREAK` leaves the loop.
   private func runLoop(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
@@ -185,7 +185,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrapp/instructions.md § "FOR" - once for each item of a list known when
+  /// docs/wrapp/instructions/for.md § "FOR" - once for each item of a list known when
   /// reached, the item read by its name until the `END`.
   private func runFor(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     guard let name = node.loopName, let tagged = node.list else {
@@ -211,7 +211,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrapp/instructions.md § "CONST", § "STATE", § "SET" - its value worked out
+  /// docs/wrapp/instructions/const.md § "CONST", § "STATE", § "SET" - its value worked out
   /// when reached, of its kind, or the step fails naming the value.
   private func declare(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName else { throw failure(node, "it names nothing") }

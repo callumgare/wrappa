@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - the stage runs where FROM is reached, and sees the top level as it stands there",
+    "docs/wrapp/instructions/from.md § \"FROM\" - the stage runs where FROM is reached, and sees the top level as it stands there",
     "docs/wrapp/states-and-signals.md § \"The run order\" - its FROM stage running where FROM is written",
     "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - a state is one handle, with one value along the build's run order"
   ],

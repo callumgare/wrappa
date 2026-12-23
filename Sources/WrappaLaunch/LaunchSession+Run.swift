@@ -8,7 +8,7 @@ import WrappaValues
 /// A launch's `RUN`: its command, its `${…}` worked out when reached and quoted as a
 /// build's are, run by `/bin/sh -c` in the app's `Contents/`, unsandboxed, with the
 /// launcher's environment plus `WRAPPA_LAUNCH`; the step ends when its command and
-/// everything it started have ended (docs/wrapp/instructions.md § "RUN";
+/// everything it started have ended (docs/wrapp/instructions/run.md § "RUN";
 /// docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"; docs/isolation.md
 /// § "At launch").
 extension LaunchSession {

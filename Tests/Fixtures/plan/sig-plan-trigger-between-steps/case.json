@@ -2,7 +2,7 @@
   "cites": [
     "docs/building/planning.md § \"The run order\" - every statement the run order reaches has a run, a TRIGGER included",
     "docs/building/planning.md § \"Its schema\" - a trigger's after-step is the run of the last step the build starts before it's reported (null before the first), a TRIGGER not being one",
-    "docs/wrapp/instructions.md § \"TRIGGER\" - it may be written between steps in a build"
+    "docs/wrapp/instructions/trigger.md § \"TRIGGER\" - it may be written between steps in a build"
   ],
   "about": "TRIGGERs between steps are runs of their own among the steps', and each of the signal's triggers names the last RUN's run before it: null, then the first RUN's (4). A signal with no fields has empty data.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

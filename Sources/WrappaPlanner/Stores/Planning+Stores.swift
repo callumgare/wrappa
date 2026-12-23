@@ -79,7 +79,7 @@ struct StorePlanning {
 
 // `STORE`, `LOCK` and `RETURN STORE` along the run order, and the stores steps reach.
 // - docs/wrapp/stores.md § "Stores"
-// - docs/wrapp/instructions.md § "STORE", § "LOCK"
+// - docs/wrapp/instructions/store.md § "STORE", § "LOCK"
 extension Planning {
   /// `STORE <name> …`: declared for what's below it.
   mutating func planStore(_ node: BoundStatement) {
@@ -108,7 +108,7 @@ extension Planning {
     stores.returned[expansion.id] = NameEntry(id: id)
   }
 
-  /// `LOCK <name> …` (docs/wrapp/instructions.md § "LOCK").
+  /// `LOCK <name> …` (docs/wrapp/instructions/lock.md § "LOCK").
   mutating func planLock(_ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     if isDeclared("lock", name) {
@@ -217,7 +217,7 @@ extension Planning {
             + "give it a --key of its own, such as <app id>.\(name), so a store renamed in the "
             + ".wap file keeps its data", location: node.location))
     }
-    // docs/wrapp/instructions.md § "STORE" - a session store can't be shared by key.
+    // docs/wrapp/instructions/store.md § "STORE" - a session store can't be shared by key.
     if retention == .session && sharedBy == .key {
       problems.append(
         Problem(
@@ -250,7 +250,7 @@ extension Planning {
   }
 
   /// `--exclusive=<lock>`: the `LOCK` it names, which must be declared, written bare, and
-  /// shared by key if the store is (docs/wrapp/instructions.md § "STORE").
+  /// shared by key if the store is (docs/wrapp/instructions/store.md § "STORE").
   private mutating func namedLock(
     _ written: String?, of store: inout DeclaredStore, what: String, at location: SourceLocation
   ) {
@@ -369,7 +369,7 @@ extension Planning {
   mutating func recordUse(_ store: DeclaredStore, as written: String) -> PlannedStore? {
     guard let folder = store.folder, store.lockKnown else { return nil }
     // As the launch knows it: a param's by the name it was given, a returned one's by the
-    // caller's (docs/wrapp/instructions.md § "RETURN").
+    // caller's (docs/wrapp/instructions/return.md § "RETURN").
     let parts = written.components(separatedBy: "::")
     let name = scope.launchName(
       Lookup(modules: Array(parts.dropLast()), namespace: "store", name: parts.last!, path: []))

@@ -60,7 +60,7 @@ wrappa decides where to keep layers itself. It keeps one after a `RUN`, at
 the end of a stage another builds on or copies from, and at the end of a `LAYER-HINT`
 block. An `ADD` on its own keeps none, so the block above asks for one
 layer after the two downloads
-([LAYER-HINT](../../wrapp/instructions.md#layer-hint)).
+([LAYER-HINT](../../wrapp/instructions/layer-hint.md)).
 
 > **Familiar with Docker?** Docker caches its builds the same way, except that
 > it keeps a layer for every instruction. wrappa chooses the layers, so you

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - --executable: it's a path in the app's MacOS/, as macOS looks for a bundle's executable only there"
+    "docs/wrapp/instructions/app.md § \"APP\" - --executable: it's a path in the app's MacOS/, as macOS looks for a bundle's executable only there"
   ],
   "about": "lint fails an APP --executable whose path, once . and .. are taken out, isn't a file in MacOS/: one that leaves MacOS/ through .., MacOS/ itself, and one elsewhere in the app. One that stays in MacOS/ through ./ and .. passes.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

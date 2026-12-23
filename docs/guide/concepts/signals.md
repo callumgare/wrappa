@@ -150,8 +150,8 @@ Trigger a signal there instead, and let whoever runs the build follow it.
   [Stop an installer that hangs](../how-to/stop-a-hanging-installer.md).
 - [States and signals](../../wrapp/states-and-signals.md): arming, a
   trigger's data, `QUIET`, and the run order.
-- [SIGNAL](../../wrapp/instructions.md#signal),
-  [ON](../../wrapp/instructions.md#on) and
-  [TRIGGER](../../wrapp/instructions.md#trigger).
+- [SIGNAL](../../wrapp/instructions/signal.md),
+  [ON](../../wrapp/instructions/on.md) and
+  [TRIGGER](../../wrapp/instructions/trigger.md).
 - [Signals](../../modules/wine.md#signals) in the wine module: a signal for
   when Wine has gone idle.

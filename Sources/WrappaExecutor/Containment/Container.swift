@@ -194,7 +194,7 @@ package final class Container: Sendable {
   }
 
   /// Stops what's in the sandbox: `SIGTERM`, then `SIGKILL` of what's left after the
-  /// grace, as `STOP` does (docs/wrapp/instructions.md § "STOP"). Returns what
+  /// grace, as `STOP` does (docs/wrapp/instructions/stop.md § "STOP"). Returns what
   /// couldn't be ended.
   package func stop() async -> [pid_t] {
     guard !members().isEmpty else { return [] }

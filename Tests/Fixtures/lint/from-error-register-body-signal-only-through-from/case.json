@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives: … a REGISTER block's (run wherever its handler is used)",
+    "docs/wrapp/instructions/from.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives: … a REGISTER block's (run wherever its handler is used)",
     "docs/check-ids.md § \"`read-only-through-from`\""
   ],
   "about": "A top-level REGISTER block's body runs wherever its handler is used, with a target too, so its TRIGGER of a signal only the FROM stage declares is an error.",

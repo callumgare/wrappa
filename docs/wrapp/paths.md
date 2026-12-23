@@ -218,7 +218,7 @@ END
 - **A pinned one is kept in the
   [download cache](../building/caching.md#the-download-cache)**, and checked
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`
-  ([instructions.md § "ADD"](instructions.md#add)).
+  ([instructions.md § "ADD"](instructions/add.md)).
 - **A request must be allowed or pinned**
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
 - **A `.wap` file or module can register for them too** (a download that

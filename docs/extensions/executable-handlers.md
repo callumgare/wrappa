@@ -66,7 +66,7 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   inside an input's path
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   `--checksum` is of the file's bytes for an executable, and the
-  [folder checksum](../wrapp/instructions.md#add) for a bundle.
+  [folder checksum](../wrapp/instructions/add.md) for a bundle.
   A pinned one is copied into a folder of wrappa's own, the copy is
   checked against `--checksum`, and the copy is what runs, so a file
   swapped at the path after it's checked never runs. So a pinned script
@@ -139,7 +139,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 ```
 
 - **`<name>`** follows the rules for any custom instruction's name
-  ([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions.md#register-instruction)),
+  ([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions/register.md#register-instruction)),
   and it can be defined, and is used, wherever a block one can be.
 - **Its options and arguments are its own**: its signature declares them,
   and the instruction checks their values. An option it doesn't take, or a
@@ -153,7 +153,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
   ([As a process](#as-a-process)); on any other, it fails the plan.
 - **It may return a [handle](../glossary.md#handle)**, which the line
   using it names with `AS`, as a block custom instruction's `RETURN` does
-  ([wrapp/instructions.md § "RETURN"](../wrapp/instructions.md#return)). Its
+  ([wrapp/instructions.md § "RETURN"](../wrapp/instructions/return.md)). Its
   signature gives the handle's kind, so a use is checked without planning
   (a process given to `--monitor-process` is an error), and its plan's
   answer says which of its statements makes it
@@ -242,7 +242,7 @@ SharedSupport/fonts/`), in order.
   A module's handler may set its own module's states, even used in an
   importer's stage, as the module's instructions are how its states
   change; another's handler may only set the states it could `SET`
-  ([wrapp/instructions.md § "SET"](../wrapp/instructions.md#set)).
+  ([wrapp/instructions.md § "SET"](../wrapp/instructions/set.md)).
 - **It may declare [signals](../glossary.md#signal) of its own**, which its
   execute steps trigger while they run, to report progress: each a name and
   its data's schema. They're named as its states are: a module's handler
@@ -569,10 +569,10 @@ without asking.
   through a custom instruction's block, or by another code instruction's
   statement or call, however deep. The error names the chain that reached it
   (`LAUNCH` › `SETUP` › `ADD`;
-  [wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
+  [wrapp/instructions.md § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
 - **wrappa's own** follow the same rule, and which of them a launch may run
   is listed with the `LAUNCH` block
-  ([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
+  ([wrapp/instructions.md § "The block form"](../wrapp/instructions/launch.md#the-block-form)).
   None of wrappa's own is launch-only.
 - **One that can be used in both may do different things in each**: declare
   other statements or needs at launch (writing to a store's folder, as the app
@@ -595,7 +595,7 @@ The same for its statements and its calls:
 
 ## In a launch
 
-In a [`LAUNCH` block](../wrapp/instructions.md#the-block-form), a code
+In a [`LAUNCH` block](../wrapp/instructions/launch.md#the-block-form), a code
 instruction's statements run when the app is opened, by the app's launcher.
 
 - **It isn't planned again.** Its use was planned when the app was built,

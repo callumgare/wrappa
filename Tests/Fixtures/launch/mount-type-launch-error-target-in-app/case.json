@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a type used in a launch has its target outside the app; one whose target resolves inside the app bundle fails its step before its place steps run",
-    "docs/wrapp/instructions.md § \"MOUNT\" - in a launch, only a mount of a type usable there, whose target is outside the app"
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - in a launch, only a mount of a type usable there, whose target is outside the app"
   ],
   "about": "In a LAUNCH block, a MOUNT of a launch-usable type whose target setting is a path inside the app bundle fails its step before its place step runs: nothing is placed, the step after never runs, and the launcher exits 1.",
   "mac": {"arch": "arm64", "macos": "15.4"},

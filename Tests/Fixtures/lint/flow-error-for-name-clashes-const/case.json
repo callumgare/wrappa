@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FOR\" - a name an outer CONST already has is an error",
+    "docs/wrapp/instructions/for.md § \"FOR\" - a name an outer CONST already has is an error",
     "docs/wrapp/blocks-and-scope.md § \"Finding a name\" - a FOR's name follows the same rule: one a CONST around it already has is an error"
   ],
   "about": "A FOR's name that a CONST around it already has is an error, as nothing is shadowed.",

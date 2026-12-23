@@ -1,7 +1,7 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `ADD`: puts a file or folder in the tree (docs/wrapp/instructions.md § "ADD"): one
+/// `ADD`: puts a file or folder in the tree (docs/wrapp/instructions/add.md § "ADD"): one
 /// of the Mac's, another stage's (`stage://`) or a download, as it is or unpacked.
 public struct Add: WrappaInstruction {
   public static let keyword = "ADD"
@@ -57,7 +57,7 @@ public struct Add: WrappaInstruction {
       }
       try await core.requestAccess(source, pinned: checksum != nil)
     }
-    // docs/wrapp/instructions.md § "ADD" - a stage's path is always allowed: it's read
+    // docs/wrapp/instructions/add.md § "ADD" - a stage's path is always allowed: it's read
     // from that stage's tree, built first.
     let read =
       stage == nil && !download && store == nil
@@ -82,7 +82,7 @@ public struct Add: WrappaInstruction {
         if let checksum {
           // What's checked is what's added, alone: a copy of the source of its own, before
           // it's merged into what's at <dest>, unpacked, or given --chmod
-          // (docs/wrapp/instructions.md § "ADD" - a folder is checked as it's added).
+          // (docs/wrapp/instructions/add.md § "ADD" - a folder is checked as it's added).
           let copy = temporary.appending(
             path: "checked-\(UUID().uuidString)/\(from.lastPathComponent)")
           try FileManager.default.createDirectory(
@@ -142,14 +142,14 @@ public struct Add: WrappaInstruction {
   /// The options that go only with others: `--accept-license` with `--unpack`, `--mirror`
   /// with `--checksum` and a download.
   func checkOptions(_ core: any CoreStepContext, levels: [String?], download: Bool) throws {
-    // docs/wrapp/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
+    // docs/wrapp/instructions/add.md § "ADD" - `--accept-license` only with `--unpack`.
     if acceptLicense && levels.isEmpty {
       throw core.problem(
         "accept-license-without-unpack",
         "ADD --accept-license needs --unpack: only a disk image being unpacked has a licence agreement to accept"
       )
     }
-    // docs/wrapp/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
+    // docs/wrapp/instructions/add.md § "ADD" - `--mirror` only with `--checksum`, and only
     // for a download.
     if !mirrors.isEmpty {
       if checksum == nil {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A one-program LAUNCH whose argument reads a started process's ${process.…}, known only when reached, is a lint error, known-when-reached.",

@@ -7,7 +7,7 @@ import WrappaSyntax
 extension Planning {
   /// Reports `manual-trigger-only` for each `TRIGGER` in a file naming a signal the file
   /// declares above it, in the blocks it's in, with a watcher other than `MANUAL TRIGGER`
-  /// (docs/wrapp/instructions.md § "TRIGGER"). A name declared twice is an error of its
+  /// (docs/wrapp/instructions/trigger.md § "TRIGGER"). A name declared twice is an error of its
   /// own (docs/wrapp/blocks-and-scope.md § "Inherited scope"), so the declarations a
   /// `TRIGGER` sees are of one signal; where `IF` branches declare it differently, it's
   /// reported only when none of them is `MANUAL TRIGGER`. A signal from elsewhere (a

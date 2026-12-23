@@ -94,7 +94,7 @@ public struct BuildRequest: Sendable {
   }
 
   /// The caller's own id and icon for the app, which win over the `.wap` file's
-  /// (docs/wrapp/instructions.md § "APP").
+  /// (docs/wrapp/instructions/app.md § "APP").
   public struct AppOverride: Sendable, Hashable {
     /// The app's bundle id, over the `.wap` file's.
     public var id: String?

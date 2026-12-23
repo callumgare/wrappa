@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\""
+    "docs/wrapp/instructions/add.md § \"ADD\""
   ],
   "about": "ADD --chmod sets the mode, in octal, and without it a file from the Mac keeps its own.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

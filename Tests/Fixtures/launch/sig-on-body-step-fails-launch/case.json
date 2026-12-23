@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - a step that fails in a body fails the launch, unless it's in a TRY in the body, as any step does",
-    "docs/wrapp/instructions.md § \"ON\" - in a LAUNCH block, a step that fails in its body fails the launch unless it's in a TRY",
+    "docs/wrapp/instructions/on.md § \"ON\" - in a LAUNCH block, a step that fails in its body fails the launch unless it's in a TRY",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status",
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
   ],

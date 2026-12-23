@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md \u00a7 \"FROM\" - a statement there that takes effect with a target \u2026 may not read a name that only FROM gives, whether or not a target is given: \u2026 LAUNCH (above FROM too)",
+    "docs/wrapp/instructions/from.md \u00a7 \"FROM\" - a statement there that takes effect with a target \u2026 may not read a name that only FROM gives, whether or not a target is given: \u2026 LAUNCH (above FROM too)",
     "docs/check-ids.md \u00a7 \"`read-only-through-from`\"",
     "docs/wrapp/blocks-and-scope.md \u00a7 \"In a `LAUNCH` block\""
   ],

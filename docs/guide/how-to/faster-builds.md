@@ -20,7 +20,7 @@ wrappa decides where to keep layers. If several steps are worth one layer,
 wrap them in a `LAYER-HINT` block. wrappa keeps one layer after its last
 step, and none inside it. Use it, too, for a step that removes what an
 earlier one made, so the removed files are never kept in a layer
-([LAYER-HINT](../../wrapp/instructions.md#layer-hint)).
+([LAYER-HINT](../../wrapp/instructions/layer-hint.md)).
 
 ## Pin every download
 

@@ -88,7 +88,7 @@ extension LaunchSession {
     return ready
   }
 
-  /// docs/wrapp/instructions.md § "START" - `--ready-when`: the step ends at its
+  /// docs/wrapp/instructions/start.md § "START" - `--ready-when`: the step ends at its
   /// signal's first trigger; one whose process ends first fails.
   func waitUntilReady(
     _ node: LaunchNode, _ ready: (id: UUID, signal: String), step: Int,

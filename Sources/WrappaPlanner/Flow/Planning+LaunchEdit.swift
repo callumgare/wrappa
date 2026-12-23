@@ -4,7 +4,7 @@ import WrappaSyntax
 
 // A launch's `EDIT`s and the stores its `store://` paths name, planned (split from
 // Planning+LaunchSignals.swift):
-// - docs/wrapp/instructions.md § "EDIT"
+// - docs/wrapp/instructions/edit.md § "EDIT"
 // - docs/wrapp/paths.md § "`store://`"
 extension Planning {
   // MARK: EDIT
@@ -13,7 +13,7 @@ extension Planning {
   /// never written to once built. A target known when planned fails the plan unless it's
   /// a `store://` path: one in the app (`launch-writes-app`) or on the Mac
   /// (`launch-edit-outside-stores`); one known when reached is checked as it's reached
-  /// (docs/wrapp/instructions.md § "EDIT").
+  /// (docs/wrapp/instructions/edit.md § "EDIT").
   mutating func launchEdit(_ node: BoundStatement) async -> PlannedStatement? {
     let syntax = node.syntax
     if let edited = await launchEditorEdit(node) { return edited }

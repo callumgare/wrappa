@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: a path in the app (launch-writes-app)",
+    "docs/wrapp/instructions/edit.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: a path in the app (launch-writes-app)",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "An EDIT of a path in the app, known when planned, in a LAUNCH block fails the plan with launch-writes-app at its line, as the app is never written to once built.",

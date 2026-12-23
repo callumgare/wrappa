@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps: the RUN's --uses and --network are added to each RUN's own",
-    "docs/wrapp/instructions.md § \"RUN\" - --network=default allows the whole network"
+    "docs/wrapp/instructions/run.md § \"RUN\" - --network=default allows the whole network"
   ],
   "about": "A RUN's --network=default is added to the block runner's RUN, which fetches from the local test server itself.",
   "mac": {

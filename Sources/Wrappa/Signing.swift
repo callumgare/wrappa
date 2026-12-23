@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 import WrappaExtensionKit
 
-/// Writing the app's `Info.plist` (docs/wrapp/instructions.md § "APP" - it isn't a
+/// Writing the app's `Info.plist` (docs/wrapp/instructions/app.md § "APP" - it isn't a
 /// step: the build writes its values into the app's `Info.plist`).
 enum InfoPlist {
   /// The lowest macOS the launcher runs on.
@@ -25,7 +25,7 @@ enum InfoPlist {
     {
       plist = existing
     }
-    // docs/wrapp/instructions.md § "APP" - OpenStep can be read but not written.
+    // docs/wrapp/instructions/app.md § "APP" - OpenStep can be read but not written.
     if format == .openStep { format = .xml }
     for key in removing { plist[key] = nil }
     for (key, value) in keys { plist[key] = value }

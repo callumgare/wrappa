@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/states-and-signals.md § \"States\"",
     "docs/wrapp/states-and-signals.md § \"Known when planning\"",
-    "docs/wrapp/instructions.md § \"SET\""
+    "docs/wrapp/instructions/set.md § \"SET\""
   ],
   "about": "A state has one value along the run order: each read sees what the last SET above it left, and a SET may build text from states and inputs.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

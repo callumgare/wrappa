@@ -54,7 +54,7 @@ import WrappaTestSupport
     #expect(triggers(events, of: "found").isEmpty)
   }
 
-  /// @see docs/wrapp/instructions.md § "TRIGGER" - its data is checked against its
+  /// @see docs/wrapp/instructions/trigger.md § "TRIGGER" - its data is checked against its
   /// FIELDs' kinds
   @Test func anOnsTriggerIsCheckedAgainstItsFields() async throws {
     let (events, error) = try await buildWatching(

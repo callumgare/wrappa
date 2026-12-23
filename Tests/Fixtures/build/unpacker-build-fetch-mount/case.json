@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - used wherever wrappa unpacks: ADD --unpack and a fetch mount's unpack=true",
-    "docs/wrapp/instructions.md § \"RUN\" - a fetch mount's unpack=true unpacks all of it, as a lone ADD --unpack would"
+    "docs/wrapp/instructions/run.md § \"RUN\" - a fetch mount's unpack=true unpacks all of it, as a lone ADD --unpack would"
   ],
   "about": "A RUN's fetch mount with unpack=true of a .pak download is unpacked by the registered unpacker before the RUN reads it.",
   "mac": {

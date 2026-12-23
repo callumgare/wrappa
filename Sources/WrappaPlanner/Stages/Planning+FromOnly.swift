@@ -3,7 +3,7 @@ import WrappaSyntax
 // What a top-level statement that takes effect with a target may not use: a name only the
 // top level's `FROM` gave it, as `FROM` is skipped with a target. The scope check finds the
 // values read so; the planner finds the signals, stores, locks and handles named so, which
-// it resolves (docs/wrapp/instructions.md § "FROM" - whether or not a target is given).
+// it resolves (docs/wrapp/instructions/from.md § "FROM" - whether or not a target is given).
 extension Planning {
   /// The names a node may not use where it's planned: at the built file's own top level,
   /// what `FROM` passed on, but for a step; in a body all of whose steps run with a target

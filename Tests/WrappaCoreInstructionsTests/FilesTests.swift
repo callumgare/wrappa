@@ -21,7 +21,7 @@ import let WrappaTestSupport.testTemporaryDirectory
   }
 }
 
-/// @see docs/wrapp/instructions.md § "ADD"
+/// @see docs/wrapp/instructions/add.md § "ADD"
 @Suite struct FileCopyTests {
   let root: URL
   let contents: URL

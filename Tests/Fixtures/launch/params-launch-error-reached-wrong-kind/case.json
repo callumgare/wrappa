@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"Text with a meaning\" - checked, and resolved, where it's given: a custom instruction's PARAM given a value known only when reached is checked once the launch works it out",
-    "docs/wrapp/instructions.md § \"PARAM\" - what a use gives a param is checked against its kind"
+    "docs/wrapp/instructions/param.md § \"PARAM\" - what a use gives a param is checked against its kind"
   ],
   "about": "In a LAUNCH block, an instruction's PARAM --one-of=alpha,beta is given a state's value, gamma, known only when reached: the launch fails naming the param and the value, before the body's step runs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"MOUNT\" - without AS, the mount can't be unmounted, and lasts until its stage's end",
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - without AS, the mount can't be unmounted, and lasts until its stage's end",
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - what's still alive at the end of a stage is stopped or unmounted by wrappa"
   ],
   "about": "A MOUNT without AS lasts until its stage's end, where wrappa removes it: the stage's tree, added whole into the app, has what a step copied from the mount but not the mount itself.",

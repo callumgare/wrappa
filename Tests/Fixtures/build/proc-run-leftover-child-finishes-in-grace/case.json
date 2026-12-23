@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"A `RUN`'s processes\" - when its command exits, wrappa waits up to ten seconds for the rest of what it started to end",
-    "docs/wrapp/instructions.md § \"RUN\""
+    "docs/wrapp/instructions/run.md § \"RUN\""
   ],
   "about": "A child the command leaves in the background is waited for, not stopped at once: one that ends by itself a second after the command finishes its write.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

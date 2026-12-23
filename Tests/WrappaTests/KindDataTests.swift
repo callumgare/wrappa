@@ -59,7 +59,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(signal.triggers?.first?.data == ["s": ["prefix": "p", "drives": ["C:"]]])
   }
 
-  /// @see docs/wrapp/instructions.md § "TRIGGER" - its data is checked against its FIELDs' kinds
+  /// @see docs/wrapp/instructions/trigger.md § "TRIGGER" - its data is checked against its FIELDs' kinds
   @Test func anOnsTriggerAsTheBuildRunsFitsAndHasItsRecordsDefaults() async throws {
     let (events, error) = try await built(
       session + """

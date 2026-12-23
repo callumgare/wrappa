@@ -96,7 +96,7 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   ([Its params](#its-params)). Its declarations and
   `SET`s take effect, in its own order; its steps (`ADD`, `RUN`, `EDIT`),
   `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`, and its
-  [`FROM`](../wrapp/instructions.md#from), never run. Its `APP`s and
+  [`FROM`](../wrapp/instructions/from.md), never run. Its `APP`s and
   `LAUNCH`es are its own default build's, and never the importer's
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **A module that imports itself**, directly or through others, is an error.
@@ -170,7 +170,7 @@ USE ./modules/platform.wap --account=${input.account} AS platform
 - **A module declares its params with `PARAM`** at the start of its top
   level, as a custom instruction does at the start of its body, and its
   importer gives them on its `USE`, `--<name>=<value>`
-  ([PARAM](../wrapp/instructions.md#param)). They're always options, so
+  ([PARAM](../wrapp/instructions/param.md)). They're always options, so
   `--option` needn't be written, and values only, not handles, for now.
   None is named `checksum`, `USE`'s own option, nor `format`, `help` or
   `allow-path`, which `wrappa module` takes.

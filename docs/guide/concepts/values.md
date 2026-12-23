@@ -112,7 +112,7 @@ app.wap:6:3: error[undeclared-name]: state.flag isn't declared here
 
 `SET` changes only a state, so it looks for `state.flag` and finds none.
 Declare the flag with `STATE`, as the example above does
-([SET](../../wrapp/instructions.md#set)).
+([SET](../../wrapp/instructions/set.md)).
 
 ## Where to go next
 

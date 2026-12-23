@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - a ${platform.…} is the Mac the app is opened on, so IF platform.arch == \"arm64\" in a launch picks the program for the Mac it runs on",
-    "docs/wrapp/instructions.md § \"IF\" - it's decided when the app reaches it in a LAUNCH block",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a ${platform.…} is the Mac the app is opened on, so IF platform.arch == \"arm64\" in a launch picks the program for the Mac it runs on",
+    "docs/wrapp/instructions/if.md § \"IF\" - it's decided when the app reaches it in a LAUNCH block",
     "docs/wrapp/value-expressions.md § \"The Mac\" - platform.arch is the Mac's own architecture; platform.macos is \"<major>.<minor>\""
   ],
   "about": "An app built as for an x86_64 Mac on macOS 11.0 takes the IF branch for the architecture of the Mac that opens it, and reads platform.macos as that Mac has it.",

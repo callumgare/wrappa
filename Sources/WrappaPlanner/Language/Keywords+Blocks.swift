@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-// Blocks and control: each keyword's synopsis in docs/wrapp/instructions.md, and
+// Blocks and control: each keyword's synopsis in docs/wrapp/instructions/, and
 // where it's written, docs/wrapp/blocks-and-scope.md § "Contexts", as data.
 
 extension Keyword {
@@ -19,7 +19,7 @@ extension Keyword {
     body: .context(.stage))
 
   /// `FROM <stage or path>`: the top level's own base, once, above its first step
-  /// (docs/wrapp/instructions.md § "FROM").
+  /// (docs/wrapp/instructions/from.md § "FROM").
   static let from = Keyword(
     name: "FROM", contexts: [.topLevel], forms: [KeywordForm(slots: [.argument("from")])])
 

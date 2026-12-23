@@ -50,7 +50,7 @@ A `.wap` file declares its own stores, at the top level, in a stage or in a
 `REGISTER` block, or names one a custom instruction returns
 ([A returned store](#a-returned-store)). What's below the declaration can
 mount it, by its name, as any [handle](../glossary.md#handle) is named
-([STORE](instructions.md#store), [LOCK](instructions.md#lock),
+([STORE](instructions/store.md), [LOCK](instructions/lock.md),
 [Scope](blocks-and-scope.md#scope)).
 
 <details>
@@ -116,7 +116,7 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
   and its recorded declaration, which no step reaches
   ([Where each lives](#where-each-lives)).
 - **A step mounts a cache or session store with `--mount=type=store,source=<store>,target=<path>`**,
-  or a [`MOUNT`](instructions.md#mount) for as long as several steps need it:
+  or a [`MOUNT`](instructions/mount.md) for as long as several steps need it:
   the target is a link to the store's folder while the step runs, so what the
   step changes there it changes in the store, then the link goes. A target
   the tree has already is an error.
@@ -227,7 +227,7 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
 
 A launch changes nothing in the app, as it's signed: wrappa's own mounts,
 which place a store in the app, aren't taken there
-([LAUNCH](instructions.md#launch)). A module's mount type usable at
+([LAUNCH](instructions/launch.md)). A module's mount type usable at
 launch, whose target is outside the app, may take any store as its
 source (`source=store://saves`, a Wine prefix's link to the person's
 saves). Otherwise a launch reaches a store through its folder:
@@ -422,7 +422,7 @@ other way can corrupt a store another is using.
   every store and `LOCK` with the same key, shared the same way, uses the
   same lock, whatever their retention. `--exclusive` on its own is the lock
   with the store's own key, shared as the store is; `--exclusive=<lock>`
-  names a [`LOCK`](instructions.md#lock), which takes `--shared-by` and
+  names a [`LOCK`](instructions/lock.md), which takes `--shared-by` and
   `--key` as a store does. A kept store and a cache store with one key are
   locked together: giving them one key asks for it.
 - **A store shared by `key` has a lock shared by `key`**: every app's

@@ -15,7 +15,7 @@ extension Planning {
       for (name, _) in StageGraph.stageSources(in: [node.syntax]) where !name.contains("::") {
         pending.append((StageKey(file: 0, name: name.lowercased()), index))
       }
-      // docs/wrapp/instructions.md § "FROM" - the stage runs where FROM is reached.
+      // docs/wrapp/instructions/from.md § "FROM" - the stage runs where FROM is reached.
       if case .keyword(let keyword) = node.meaning, keyword.name == "FROM",
         let name = node.syntax.firstPlainWord?.literal, !name.contains("/"), !name.contains("::")
       {

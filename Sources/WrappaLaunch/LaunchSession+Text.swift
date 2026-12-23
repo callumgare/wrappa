@@ -54,7 +54,7 @@ extension LaunchSession {
   }
 
   /// An argument as text: a value written as text, or an expression worked out on this
-  /// Mac (docs/wrapp/instructions.md § "LAUNCH").
+  /// Mac (docs/wrapp/instructions/launch.md § "LAUNCH").
   func text(of argument: JSONValue, number: Int) throws(LaunchFailure) -> String {
     let at = PlanLocation(file: "launch.json", line: 0, column: 0)
     do throws(ValueProblem) {

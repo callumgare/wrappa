@@ -52,7 +52,7 @@ extension Binder {
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)
     }
-    // docs/wrapp/instructions.md § "MOUNT" - a word, or an object after `=`.
+    // docs/wrapp/instructions/mount.md § "MOUNT" - a word, or an object after `=`.
     let wordCount = node.items.count { if case .word = $0 { true } else { false } }
     if form.argumentOrAssignment && (wordCount == 0) == (node.assignment == nil) {
       report(
@@ -178,7 +178,7 @@ extension Binder {
     case .unchecked:
       return nil
     case .stage:
-      // docs/wrapp/instructions.md § "STAGE" - `STAGE <name> [FROM <stage or path>]`.
+      // docs/wrapp/instructions/stage.md § "STAGE" - `STAGE <name> [FROM <stage or path>]`.
       if upper.count == 1 || (upper.count == 3 && upper[1] == "FROM") {
         return words.enumerated().filter { $0.offset != 1 }.map(\.element)
       }
@@ -191,12 +191,12 @@ extension Binder {
       report("wrong-argument-count", "FOR takes a name, then IN and a list", at: node.location)
       return nil
     case .signalLine:
-      // docs/wrapp/instructions.md § "`ON BUILD END`" - BUILD END isn't a watcher.
+      // docs/wrapp/instructions/on.md § "`ON BUILD END`" - BUILD END isn't a watcher.
       if upper.count >= 4 && upper[1] == "ON" && upper[2] == "BUILD" && upper[3] == "END" {
         report("wrong-context", "BUILD END isn't a watcher, so no signal's", at: words[2].location)
         return nil
       }
-      // docs/wrapp/instructions.md § "RETURN" - `RETURN SIGNAL ON <watcher>`: a
+      // docs/wrapp/instructions/return.md § "RETURN" - `RETURN SIGNAL ON <watcher>`: a
       // returned signal's name is left out, as its form has no name to take.
       let named = form.slots.contains { $0.role == .argument && $0.name == "name" }
       let on = named ? 1 : 0
@@ -210,7 +210,7 @@ extension Binder {
       return nil
     case .use:
       guard upper.count >= 2 && upper.last == "DIRECTLY" else { return words }
-      // docs/wrapp/instructions.md § "USE" - AS <name> or DIRECTLY, never both.
+      // docs/wrapp/instructions/use.md § "USE" - AS <name> or DIRECTLY, never both.
       if node.asName != nil {
         report(
           "wrong-argument-count", "USE takes AS <name> or DIRECTLY, not both", at: node.location)

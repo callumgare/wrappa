@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"WAIT\" - fails as it does: a non-zero exit fails the build here",
+    "docs/wrapp/instructions/wait.md § \"WAIT\" - fails as it does: a non-zero exit fails the build here",
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - a process that ends by itself before a WAIT isn't an error when it happens; it's reported at its WAIT, which fails as the process did"
   ],
   "about": "A started process that exits 3 by itself fails nothing while the next step runs; its WAIT fails the build.",

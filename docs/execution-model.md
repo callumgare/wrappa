@@ -25,7 +25,7 @@ build wins.
   [state](glossary.md#state) has one value along the
   [run order](glossary.md#run-order), as a variable in a script does
   ([The phases](#the-phases)).
-- **Launch logic is second.** A [`LAUNCH`](wrapp/instructions.md#launch)
+- **Launch logic is second.** A [`LAUNCH`](wrapp/instructions/launch.md)
   covers the common cases, and some more complex ones, but past a point the
   right answer is a script the app launches, and the language doesn't
   stretch to avoid it. There's no embedded scripting language.
@@ -60,7 +60,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
   given. A stage's `FROM` stage comes before its body, and a stage it adds
   from comes at the step that adds from it, the stage needing it waiting
   there. A stage needed in two places comes at the first. Last come the
-  target's [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps,
+  target's [`ON BUILD END`](wrapp/instructions/on.md#on-build-end) steps,
   last-registered first. It never depends on the order stages are
   written in, or on how long anything takes.
 - **Stages are built side by side only where that can't change anything a
@@ -175,7 +175,7 @@ target is given.
 - **What runs a process or changes the tree needs a tree**: the steps
   (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
   `UNMOUNT`. Where there's no tree, they're skipped, and so is the top
-  level's [`FROM`](wrapp/instructions.md#from), which gives it one. So is a
+  level's [`FROM`](wrapp/instructions/from.md), which gives it one. So is a
   [code instruction](glossary.md#code-instruction)'s use with an execute
   step, which sets no state either: its `sets` say what its step did, and
   it doesn't run. One whose steps are all
@@ -217,7 +217,7 @@ ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: n
 ### Without one
 
 - **The top level is one stage, from an empty tree**, or from what its
-  [`FROM`](wrapp/instructions.md#from) names, built as the target.
+  [`FROM`](wrapp/instructions/from.md) names, built as the target.
 - **A stage it needs runs at the statement that needs it**, a step or its
   `FROM`, and sees the top level as it stands there: what's declared or set
   below that statement isn't there yet.

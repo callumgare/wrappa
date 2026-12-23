@@ -57,7 +57,7 @@ private func appFolder(_ text: String) throws -> URL {
   }
 
   /// @see docs/check-ids.md § "`no-app-id`"
-  /// @see docs/wrapp/instructions.md § "APP" - with neither, the build fails
+  /// @see docs/wrapp/instructions/app.md § "APP" - with neither, the build fails
   @Test func noAppIDIsReportedByBuildAloneWithItsID() async throws {
     let folder = try appFolder("RUN mkdir -p Resources\nLAUNCH MacOS/stay-awake\n")
     defer { removeFolder(folder) }
@@ -84,7 +84,7 @@ private func appFolder(_ text: String) throws -> URL {
   }
 
   /// @see docs/check-ids.md § "`reserved-app-id`"
-  /// @see docs/wrapp/instructions.md § "APP" - `wrappa` isn't an app's id, in any case,
+  /// @see docs/wrapp/instructions/app.md § "APP" - `wrappa` isn't an app's id, in any case,
   /// the caller's included: a build fails before its first step.
   @Test func theCallersIDWrappaIsRefusedBeforeTheFirstStep() async throws {
     let folder = try appFolder(

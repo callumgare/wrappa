@@ -96,7 +96,7 @@ package final class StartedProcess: Sendable {
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
   /// everything in its sandbox, then, ten seconds later, `SIGKILL` of what's left
-  /// (docs/wrapp/instructions.md § "STOP"). One that has already ended only has
+  /// (docs/wrapp/instructions/stop.md § "STOP"). One that has already ended only has
   /// what it left stopped. Returns how it ended.
   @discardableResult
   package func stop() async -> Int32 {
@@ -127,7 +127,7 @@ package final class StartedProcess: Sendable {
   }
 
   /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
-  /// (docs/wrapp/instructions.md § "WAIT"). Returns how it ended.
+  /// (docs/wrapp/instructions/wait.md § "WAIT"). Returns how it ended.
   package func wait() async -> Int32 {
     guard let process, let container else {
       let status = await runner?.wait() ?? 0

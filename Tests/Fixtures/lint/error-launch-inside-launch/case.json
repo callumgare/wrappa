@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
-    "docs/wrapp/instructions.md § \"The block form\""
+    "docs/wrapp/instructions/launch.md § \"The block form\""
   ],
   "about": "A launch never holds a LAUNCH: neither a LAUNCH block nor a LAUNCH program is taken inside a LAUNCH block.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

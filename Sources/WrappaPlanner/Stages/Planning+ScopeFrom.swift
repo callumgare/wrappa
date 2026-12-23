@@ -3,11 +3,11 @@ import WrappaSyntax
 
 // The scope check's part for the top level's `FROM`: where it's written, what it passes on
 // to the top level alone, and what a statement that takes effect with a target may not
-// read through it (docs/wrapp/instructions.md § "FROM").
+// read through it (docs/wrapp/instructions/from.md § "FROM").
 extension Planning {
   /// A top-level `FROM`: once, above the first step; the names its stage has at its end
   /// passed on to the top level, a module's aside, which never runs it
-  /// (docs/wrapp/instructions.md § "FROM").
+  /// (docs/wrapp/instructions/from.md § "FROM").
   mutating func checkTopLevelFrom(
     _ node: BoundStatement, file: Int, names: inout NameTable, from: inout TopLevelFrom
   ) {
@@ -57,7 +57,7 @@ extension Planning {
   }
 
   /// Whether a top-level node is a step a `FROM` must be above: what `wrappa fmt` counts as
-  /// one, and `ON BUILD END`, whose body holds steps (docs/wrapp/instructions.md § "FROM").
+  /// one, and `ON BUILD END`, whose body holds steps (docs/wrapp/instructions/from.md § "FROM").
   static func isTopLevelStep(_ node: Node) -> Bool {
     let words = node.keyword.split(separator: " ").map { $0.uppercased() }
     switch words.first {

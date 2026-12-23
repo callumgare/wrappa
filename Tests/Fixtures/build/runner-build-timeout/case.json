@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long",
+    "docs/wrapp/instructions/run.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long",
     "docs/extensions/extension-points.md § \"Its forms\" - a command a runner runs itself is run in the RUN's place, its options as the RUN's"
   ],
   "about": "A RUN the wine runner runs itself, given --timeout=5s (long enough for its handler to be asked under load), whose work hangs: it's ended once the 5 seconds have passed, and the step fails as a RUN's command past its --timeout does.",

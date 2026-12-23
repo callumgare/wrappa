@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - a mount in it is of a module's mount type usable at launch; wrappa's own types (store, bind, fetch) fail the plan there",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in it is of a module's mount type usable at launch; wrappa's own types (store, bind, fetch) fail the plan there",
     "docs/wrapp/stores.md § \"At launch\" - wrappa's own mounts, which place a store in the app, aren't taken there",
     "docs/cli.md § \"Check ids\""
   ],

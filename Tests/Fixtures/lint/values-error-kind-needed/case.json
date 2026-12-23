@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/wrapp/types.md § \"A state's or constant's kind\"",
-    "docs/wrapp/instructions.md § \"STATE\"",
-    "docs/wrapp/instructions.md § \"CONST\"",
+    "docs/wrapp/instructions/state.md § \"STATE\"",
+    "docs/wrapp/instructions/const.md § \"CONST\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A STATE with neither value nor --kind, and a null, an empty list or a list of mixed kinds with no --kind, are errors; with --kind each is fine.",

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a value may give a path, never a stage's name",
-    "docs/wrapp/instructions.md § \"STAGE\" - a path can come from a value: starts from the folder an input gives, which the input's path allows"
+    "docs/wrapp/instructions/from.md § \"FROM\" - a value may give a path, never a stage's name",
+    "docs/wrapp/instructions/stage.md § \"STAGE\" - a path can come from a value: starts from the folder an input gives, which the input's path allows"
   ],
   "about": "A top-level FROM may take its path from an input, allowed by the input's path.",
   "mac": {

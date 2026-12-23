@@ -58,7 +58,7 @@ package actor BuildStepContext: CoreStepContext {
   package private(set) var downloaded: [String: Checksum] = [:]
   /// Downloads no checksum pins, fetched while the build looked for a layer, by URL: the
   /// step adds that file, or fails as the fetch did, never downloading it twice
-  /// (docs/wrapp/instructions.md § "ADD").
+  /// (docs/wrapp/instructions/add.md § "ADD").
   package let prefetched: [String: Result<Prefetched, any Error>]
   /// What registered handlers do of the step: the downloads a path scheme's handler
   /// makes, and the levels an unpacker unpacks (docs/extensions/extension-points.md
@@ -272,7 +272,7 @@ package actor BuildStepContext: CoreStepContext {
     return resolver.stepSearchPath(programs: found)
   }
 
-  /// docs/wrapp/instructions.md § "START" - run as a RUN's command is, in a sandbox of
+  /// docs/wrapp/instructions/start.md § "START" - run as a RUN's command is, in a sandbox of
   /// its own, its profile fixed as it starts; ready once started.
   package func startProcess(
     _ executable: String, arguments: [String], environment: [String: String]
@@ -350,7 +350,7 @@ package actor BuildStepContext: CoreStepContext {
     }
   }
 
-  /// docs/wrapp/instructions.md § "STOP" - how it ended fails nothing.
+  /// docs/wrapp/instructions/stop.md § "STOP" - how it ended fails nothing.
   package func stopProcess(_ name: String) async throws {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")
@@ -358,7 +358,7 @@ package actor BuildStepContext: CoreStepContext {
     await process.stop()
   }
 
-  /// docs/wrapp/instructions.md § "WAIT" - fails as it does.
+  /// docs/wrapp/instructions/wait.md § "WAIT" - fails as it does.
   package func waitForProcess(_ name: String) async throws -> Int32 {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")

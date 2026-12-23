@@ -4,9 +4,9 @@ import WrappaSyntax
 // Handles a custom instruction's body names by names of its own: a `PARAM` of a handle's
 // kind, given a handle by its name where the instruction is used, and the handle it
 // returns, named by the use's `AS`.
-// - docs/wrapp/instructions.md § "PARAM" - a PARAM of a handle's kind is a handle in
+// - docs/wrapp/instructions/param.md § "PARAM" - a PARAM of a handle's kind is a handle in
 //   the body, under its name; it's given by a handle's name, and has no default
-// - docs/wrapp/instructions.md § "RETURN"
+// - docs/wrapp/instructions/return.md § "RETURN"
 // - docs/wrapp/blocks-and-scope.md § "Lexical scope"
 extension Planning {
   /// What a body calls the handle a `RETURN` makes, or a use another instruction returns
@@ -14,7 +14,7 @@ extension Planning {
   static let returnKey = "return#"
 
   /// A custom instruction's `PARAM`s of a handle's kind take no `--default`: each is given
-  /// by a handle's name where it's used (docs/wrapp/instructions.md § "PARAM").
+  /// by a handle's name where it's used (docs/wrapp/instructions/param.md § "PARAM").
   mutating func checkHandleDefaults(_ body: [BoundStatement]) {
     for param in body.prefix(while: { $0.syntax.keyword.uppercased() == "PARAM" }) {
       let line = ParamLine(param.syntax)

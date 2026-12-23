@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\"",
+    "docs/wrapp/instructions/run.md § \"RUN\"",
     "docs/isolation.md § \"RUN's sandbox\""
   ],
   "about": "Without --network=default, a RUN may not reach the network, even the local test server: the server gets no request, and curl's failure fails the step.",

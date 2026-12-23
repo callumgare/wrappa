@@ -3,7 +3,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A launch's processes, signals, `ON`s and `EDIT`s, planned as nodes the launcher runs:
-// - docs/wrapp/instructions.md § "The block form"
+// - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 // - docs/building/planning.md § "A launch's nodes"
@@ -311,7 +311,7 @@ extension Planning {
 
   /// `TRIGGER` in a launch: its signal by its name, and each field of its data as an
   /// option, tagged, defaults filled in, checked against the signal's fields as a build's
-  /// is (docs/wrapp/instructions.md § "TRIGGER").
+  /// is (docs/wrapp/instructions/trigger.md § "TRIGGER").
   mutating func launchTrigger(_ node: BoundStatement) -> PlannedStatement? {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,

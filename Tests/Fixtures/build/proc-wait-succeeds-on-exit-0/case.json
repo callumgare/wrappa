@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"WAIT\" - waits for a process started with AS to end by itself"
+    "docs/wrapp/instructions/wait.md § \"WAIT\" - waits for a process started with AS to end by itself"
   ],
   "about": "WAIT waits for the process to end by itself (it writes three lines over most of a second, then exits 0), and succeeds, so the app has all it wrote.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

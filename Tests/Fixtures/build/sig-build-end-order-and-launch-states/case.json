@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - they run last-registered first, as Swift's and Go's defer do",
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - when: after what's still alive at the target's end is stopped, and before the app is signed",
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - it may change states: a LAUNCH starts from after the last, so it sees the states they leave",
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - they run last-registered first, as Swift's and Go's defer do",
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - when: after what's still alive at the target's end is stopped, and before the app is signed",
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - it may change states: a LAUNCH starts from after the last, so it sees the states they leave",
     "docs/swift-api.md § \"The builder's events\" - number counts the build's steps in the run order, on through the ON BUILD END steps",
     "docs/building/planning.md § \"Its schema\" - launch's states hold each state the target has at the build's end"
   ],

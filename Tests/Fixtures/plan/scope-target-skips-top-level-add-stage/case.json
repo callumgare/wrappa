@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/execution-model.md § \"With a target\"",
-    "docs/wrapp/instructions.md § \"STAGE\" - a stage is built only when it's needed"
+    "docs/wrapp/instructions/stage.md § \"STAGE\" - a stage is built only when it's needed"
   ],
   "about": "With a target, the top level's ADD from a stage is skipped, having no tree, so that stage isn't built.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

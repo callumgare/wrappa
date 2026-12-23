@@ -19,7 +19,7 @@ enum LaunchArmOwner: Hashable, Sendable {
 }
 
 /// A `SIGNAL` as the launch reads it from its node: its parameters, its watcher (nil for
-/// `MANUAL TRIGGER`), and its data's fields (docs/wrapp/instructions.md § "SIGNAL").
+/// `MANUAL TRIGGER`), and its data's fields (docs/wrapp/instructions/signal.md § "SIGNAL").
 struct LaunchSignalDecl: Sendable {
   struct Param: Sendable {
     var name: String

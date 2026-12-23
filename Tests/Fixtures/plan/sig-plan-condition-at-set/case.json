@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - ON CONDITION runs its body at the SET that makes its condition true: one after which it's true when it was false before, not at its line nor at a SET that leaves it true",
-    "docs/wrapp/instructions.md § \"ON\" - in a build, an ON CONDITION triggers at the SET that makes its condition true"
+    "docs/wrapp/instructions/on.md § \"ON\" - in a build, an ON CONDITION triggers at the SET that makes its condition true"
   ],
   "about": "A condition already true at the ON's line doesn't trigger, nor does a SET that leaves it true; after a SET makes it false, the SET making it true again triggers once.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

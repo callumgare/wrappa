@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"What ends them\" - what's still alive at the end of a stage is stopped by wrappa, newest first",
-    "docs/wrapp/instructions.md § \"START\" - without AS, it lasts until its stage's end"
+    "docs/wrapp/instructions/start.md § \"START\" - without AS, it lasts until its stage's end"
   ],
   "about": "Two unnamed processes alive at the stage's end are stopped there, the newer first, each ending before the next is stopped (each records its SIGTERM in the tree), so the app is built from the tree after both.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

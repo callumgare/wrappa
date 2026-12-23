@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status, 128 + n for a signal",
-    "docs/wrapp/instructions.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY"
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY"
   ],
   "about": "A block whose RUN's shell is ended by SIGKILL fails the launch: the next step never runs, and the launcher exits 137 (128 + 9).",
   "mac": {"arch": "arm64", "macos": "15.4"},

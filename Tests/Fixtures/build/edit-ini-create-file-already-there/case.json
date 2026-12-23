@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "--create leaves a file that's already there as it is, and edits it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

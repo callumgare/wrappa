@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/states-and-signals.md § \"Arming a signal\" - --monitor-process takes only a signal with parameters; it fits a signal whose first positional parameter is of kind process and any after it have defaults; one that asks for more, or another kind, fails the plan, and lint reports it",
-    "docs/wrapp/instructions.md § \"RUN\" - --monitor-process: its parameters must take that, otherwise the plan, and lint, fail; a signal with no parameters is always armed, so giving it one is an error lint explains",
+    "docs/wrapp/instructions/run.md § \"RUN\" - --monitor-process: its parameters must take that, otherwise the plan, and lint, fail; a signal with no parameters is always armed, so giving it one is an error lint explains",
     "docs/cli.md § \"What it checks\" - every --monitor-process names a signal with parameters, and every --monitor-process, --ready-when, --fail-when and --done-when a signal whose parameters, if it has any, take a process"
   ],
   "about": "--monitor-process given a signal with no parameters, a signal whose first parameter is text, --fail-when given one asking for two processes, and --ready-when given the text one are errors; a process then a defaulted parameter fits, and --done-when given one with no parameters waits for its next trigger.",

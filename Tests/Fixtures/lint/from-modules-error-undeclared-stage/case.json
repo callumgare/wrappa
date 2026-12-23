@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md \u00a7 \"FROM\" - a module's top level may have one",
+    "docs/wrapp/instructions/from.md \u00a7 \"FROM\" - a module's top level may have one",
     "docs/check-ids.md \u00a7 \"`undeclared-name`\""
   ],
   "about": "A module's top-level FROM never runs where it's used, but the stage it names is still checked: one never declared is an error, besides the warning.",

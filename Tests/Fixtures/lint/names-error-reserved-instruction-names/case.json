@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\"",
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "No custom instruction may be named PARAM or RETURN, which a signature's PARAM and a body's RETURN always are, or a closing word (END, ELSE, UNTIL): each is reserved-name.",

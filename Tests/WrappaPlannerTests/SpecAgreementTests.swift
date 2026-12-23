@@ -18,7 +18,7 @@ import WrappaTestSupport
   /// instructions.md, or its first word's (`ON SIGNAL` is in `ON`'s).
   static func documented() throws -> [(keyword: Keyword, section: DocSections.Section)] {
     let points = try DocSections(file: "extensions/extension-points.md")
-    let instructions = try DocSections(file: "wrapp/instructions.md")
+    let instructions = try DocSections(folder: "wrapp/instructions")
     return try KeywordTable.all.map { keyword in
       let first = keyword.words[0]
       let section = try #require(
@@ -79,9 +79,9 @@ import WrappaTestSupport
   }
 
   @Test func everyInstructionHeadingIsAKeyword() throws {
-    let instructions = try DocSections(file: "wrapp/instructions.md")
+    let instructions = try DocSections(folder: "wrapp/instructions")
     let headings = instructions.sections.filter {
-      $0.level == 2 && $0.heading.allSatisfy { $0.isUppercase || $0 == "-" || $0 == " " }
+      $0.level == 1 && $0.heading.allSatisfy { $0.isUppercase || $0 == "-" || $0 == " " }
     }
     #expect(headings.count >= 30)
     for section in headings {
@@ -144,6 +144,15 @@ struct DocSections {
           file: file, heading: heading.title, level: heading.level,
           text: lines[heading.line..<end].joined(separator: "\n")))
     }
+  }
+
+  /// Every page of a folder of docs, a page to an instruction, read as one.
+  init(folder: String) throws {
+    let names = try FileManager.default.contentsOfDirectory(
+      atPath: Repo.docs.appending(path: folder).path(percentEncoded: false)
+    ).filter { $0.hasSuffix(".md") }.sorted()
+    #expect(!names.isEmpty, "docs/\(folder) has no pages")
+    sections = try names.flatMap { try DocSections(file: "\(folder)/\($0)").sections }
   }
 
   func section(named name: String) -> Section? {

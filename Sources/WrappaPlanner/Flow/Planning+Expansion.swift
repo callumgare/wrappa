@@ -21,7 +21,7 @@ struct ExpansionFrame {
 
 // Custom instructions: registered where they're written, and planned where they're used,
 // as if their bodies were written there.
-// - docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
+// - docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION"
 // - docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
 // - docs/execution-model.md § "What may be computed when" - custom instructions are macros
 extension Planning {
@@ -133,7 +133,7 @@ extension Planning {
       definition: definition, name: name.uppercased(), at: node.syntax.location,
       tryElses: scope.tryElses, asName: node.syntax.asName?.literal,
       fromOnly: (scope.fromOnly, topFrom.restrictAll))
-    // docs/wrapp/instructions.md § "FROM" - a body registered at the top level runs
+    // docs/wrapp/instructions/from.md § "FROM" - a body registered at the top level runs
     // wherever its handler is used, with a target too.
     if definition.topLevel { (scope.fromOnly, topFrom.restrictAll) = (topFrom.passedIDs, true) }
     flow.expansions += 1
@@ -155,8 +155,8 @@ extension Planning {
   }
 
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
-  /// `bool` option left out without one is `false` (docs/wrapp/instructions.md
-  /// § "PARAM"). One not given with no default was reported by binding. One given a value
+  /// `bool` option left out without one is `false`
+  /// (docs/wrapp/instructions/param.md § "PARAM"). One not given with no default was reported by binding. One given a value
   /// known only when reached is checked and resolved where it's worked out, against
   /// `folder`, the use's (the folder of the file planning is in, by default).
   mutating func params(
@@ -171,7 +171,7 @@ extension Planning {
       let line = ParamLine(param)
       guard let name = line.name else { continue }
       // One of a handle's kind is a handle in the body, not a value
-      // (docs/wrapp/instructions.md § "PARAM"): the expansion's handles have it.
+      // (docs/wrapp/instructions/param.md § "PARAM"): the expansion's handles have it.
       if let kind = line.options["kind"].flatMap({ $0 }),
         Schema.HandleKind(rawValue: kind.lowercased()) != nil
       {
@@ -231,7 +231,7 @@ extension Planning {
     let parts = frame.name.components(separatedBy: "::").dropLast()
     let prefix =
       frame.definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
-    // docs/wrapp/instructions.md § "RETURN" - a returned handle's name in the body is
+    // docs/wrapp/instructions/return.md § "RETURN" - a returned handle's name in the body is
     // the body's own, and so is a handle param's.
     let own = returnToCaller(frame, ended: ended, declared: declared).union(ended.aliasKeys)
     for (key, entry) in declared.sorted(by: { $0.key < $1.key })
@@ -281,7 +281,7 @@ extension Planning {
   /// `RETURN` in a build: one returning what another instruction returns expands it; one
   /// naming a handle plans nothing; one making a `STORE` plans it; one making another
   /// node plans it, as the caller names it.
-  /// See docs/wrapp/instructions.md § "RETURN".
+  /// See docs/wrapp/instructions/return.md § "RETURN".
   mutating func planReturn(_ node: BoundStatement) async {
     if let use = returnedUse(node) {
       await planUse(of: use, name: use.syntax.keyword.uppercased())

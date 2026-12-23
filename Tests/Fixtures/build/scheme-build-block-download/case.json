@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Downloading\" - a block handler downloads every path in its scheme, given ${handler.path}, the scheme's own path, and ${handler.destination}, a path in the step's temporary folder; what's downloaded is then wrappa's: checked against ADD's --checksum, kept in the download cache when it's pinned",
-    "docs/wrapp/instructions.md § \"ADD\" - a path in a registered scheme that downloads is downloaded by its handler",
+    "docs/wrapp/instructions/add.md § \"ADD\" - a path in a registered scheme that downloads is downloaded by its handler",
     "docs/swift-api.md § \"Handlers a step uses\" - a step a handler takes part in (a path scheme's download) has handled-by, in statement-reached those known before it runs"
   ],
   "about": "An ftp-style block scheme downloads mirror://drift/patch.txt from the local server with curl, writing it to ${handler.destination}; wrappa checks it against the ADD's checksum, keeps it in the download cache, and adds it under its own name.",

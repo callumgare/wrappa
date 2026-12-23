@@ -1,0 +1,230 @@
+# ON
+
+Runs its body each time what it names is
+[triggered](../../glossary.md#trigger)
+([states-and-signals.md § "Signals"](../states-and-signals.md#signals)): a
+signal, a state changing, a condition becoming true, or something a watcher
+watches for, such as a line in a log.
+
+```wrapp
+ON SIGNAL <signal> [--when=<condition>] [--latest]
+  …
+END
+
+ON STATE CHANGE <state> [--when=<condition>] [--latest]
+  …
+END
+
+ON CONDITION <expression>
+  …
+END
+
+ON <watcher> [--when=<condition>] [--latest]
+  …
+END
+
+ON BUILD END
+  …
+END
+```
+
+| `ON` … | Is triggered when |
+| --- | --- |
+| `SIGNAL <signal>` | the [signal](../../glossary.md#signal), declared with [`SIGNAL`](signal.md), is: `ON SIGNAL copying`, `ON SIGNAL wine::busy` |
+| `STATE CHANGE <state>` | the state's value changes |
+| `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION state.copied == state.total` |
+| a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](../states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
+
+```wrapp
+SIGNAL installed
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" CONTAINS "Installation complete"
+END
+
+SIGNAL phase
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+
+ON SIGNAL installed
+  TRIGGER phase --name=installed
+END
+
+RUN --monitor-process=installed wine setup.exe      # with the wine module
+```
+
+**Good to know**
+
+- **In a build, its body may only hold `TRIGGER`s**, and `IF`s around
+  them, so nothing a step reads depends on when a trigger comes.
+  `ON BUILD END` is the exception: its body holds steps.
+- In a `LAUNCH` block, its body may hold anything the launch may run,
+  except another `ON`.
+- It only listens: it never arms its signal.
+
+<details>
+<summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
+
+- **It only listens**: it hears its signal's triggers from its statement on,
+  whenever the signal is [armed](../../glossary.md#armed), and never arms it.
+  What arms a signal is in [`SIGNAL`](signal.md)
+  ([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)).
+- **An `ON` with its watcher written in place** is an unnamed signal with
+  no parameters, armed from its statement. Its data can't be read.
+- **Its signal, state or watcher is written by its name**, bare, as any
+  handle is; a value is read with `${…}` ([syntax.md](../syntax.md)). A
+  `PARAM` of a handle's kind is written by its name too:
+  `ON PROCESS installer --end` ([PARAM](param.md)).
+- **In a build, in a stage or at the top level, its body may only hold
+  [`TRIGGER`](trigger.md)s, and `IF`s around them**, except for
+  [`ON BUILD END`](#on-build-end)'s, as nothing a step reads
+  may depend on when a trigger comes
+  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
+  It listens from its statement to the end of its stage, in the
+  [run order](../../glossary.md#run-order), and hears whatever happens in that
+  time, in any stage. At the top level, with a target given, it listens from
+  its statement to the end of the whole build. This is how a build reports its progress, and how a
+  `.wap` file publishes a state it wants followed:
+
+  ```wrapp
+  SIGNAL progress
+    ON MANUAL TRIGGER
+    FIELD percent --kind=number
+  END
+
+  STAGE game
+    ON STATE CHANGE copied
+      TRIGGER progress --percent=${state.copied}
+    END
+    …
+  END
+  ```
+
+- **An `ON STATE CHANGE`'s body is handed no data**: it reads the state as
+  `${state.<name>}`, its value where the body is reached, not the one
+  before. In a build, its body runs at the `SET`, before the next statement, so it
+  reads the value that `SET` gave.
+- **In a build, an `ON CONDITION` triggers at the `SET` that makes its
+  condition true**, before the next statement, as an `ON STATE CHANGE` does at
+  its `SET`. Both follow the run order, so what their bodies trigger is
+  replayed from a restored layer
+  ([execution-model.md § "What a restored layer replays"](../../execution-model.md#what-a-restored-layer-replays)).
+- **Its body never holds an `ON`**, in a build or a launch
+  ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+- **In a `LAUNCH` block, its body may hold anything the launch may run** except an `ON`,
+  and it listens until the launch ends. Its body runs beside the launch's
+  steps, a `SET` in it taking effect at once, and a step that fails in it
+  fails the launch unless it's in a `TRY`
+  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
+  An `ON` whose body sets the state it
+  listens to is allowed, and loops if written to: an `ON` hears its own
+  body's changes.
+- **In a [`SIGNAL`](signal.md) block, `ON <watcher>` is one line**, with no body
+  and no `END`: it names the signal's watcher.
+- **A named signal's data** is read in it as `${signal.<name>.<field>}`, if
+  it listens to that signal; a watcher written in place, or a state
+  changing, gives none
+  ([states-and-signals.md § "A trigger's data"](../states-and-signals.md#a-triggers-data)).
+- **`--when=<condition>`** runs it only for the triggers for which the
+  condition holds, a condition as [`IF`](if.md) takes one. An option's value is
+  a word, so its condition is written in `${…}`:
+  `--when=${state.phase != "done"}`.
+  **`--latest`** keeps at most one trigger waiting for it, the newest.
+- **For one trigger, `ON`s run in the order they're written**, each finishing
+  before the next.
+- **`ON BUILD END` isn't a trigger**, but steps run at the end of the
+  build ([below](#on-build-end)).
+
+</details>
+
+## `ON BUILD END`
+
+Steps run once the [target](../../glossary.md#target)'s last step has run, on
+the finished tree, before the app is signed: clean-up that has to come
+last, and what packs up what earlier steps made, such as a Wine prefix
+packed into a disk image.
+
+```wrapp
+REGISTER INSTRUCTION make-prefix
+  RUN ./make-prefix.sh
+  ON BUILD END
+    RUN ./pack-prefix.sh          # packing, which has to come last
+  END
+END
+
+STAGE game
+  MAKE-PREFIX
+  RUN ./install.sh
+  ON BUILD END
+    RUN rm -rf prefix/drive_c/setup
+  END
+END
+# the build's end: the game's clean-up, then the prefix packed
+```
+
+**Good to know**
+
+- **They run last-registered first**, as Swift's and Go's `defer` do.
+- Only the target's chain of stages counts: a stage that's only copied from
+  runs none of its own.
+- A build that fails runs none.
+
+<details>
+<summary>Full rules: where it's written, order, what it holds, and its layer</summary>
+
+- **It's written wherever a step can be**, a `REGISTER INSTRUCTION` block
+  included, so an instruction registers what must come last for it, and
+  the `.wap` file using it never writes it.
+- **It belongs to the stage it's reached in, and is inherited through
+  `FROM`**, as a declaration is
+  ([blocks-and-scope.md § "Inherited scope"](../blocks-and-scope.md#inherited-scope)).
+  Only the target's chain counts: a stage that's only copied from
+  (`ADD stage://…`) runs none of its own, so a stage that installs with
+  Wine, copied from for its files, never packs its prefix. A top-level one
+  is every stage's.
+- **They run last-registered first**, as Swift's and Go's `defer` do: a
+  `.wap` file's clean-up, registered after an instruction's packing, runs
+  before it.
+- **When**: after what's still alive at the target's end is stopped or
+  unmounted
+  ([processes-and-mounts.md § "What ends them"](../processes-and-mounts.md#what-ends-them)),
+  and before `APP`'s values are written into `Info.plist` and the app is
+  signed. A process an end step starts is stopped, and a mount removed,
+  when its body ends. A build that fails runs none.
+- **Its body holds what a stage's does except a declaration**: steps, `SET`,
+  processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
+  `APP`, `LAUNCH`, an `ON`, or a declaration
+  ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+- **It may change states**, by `SET` or a code instruction's, as the
+  [run order](../../glossary.md#run-order) carries on through the end steps.
+  One end step's state is read by those after it, and a `LAUNCH` starts
+  from after the last, so it sees the states they leave
+  ([states-and-signals.md § "The run order"](../states-and-signals.md#the-run-order)).
+- **It's planned like any step**, and the plan lists the end steps after
+  the stages', in the order they'll run
+  ([building/planning.md](../../building/planning.md)).
+- **The end steps keep one layer**, of the finished tree, keyed on the
+  target's last step's key and their own, so a build restored entirely
+  from the cache runs none of them again
+  ([building/layers.md](../../building/layers.md)).
+- **It isn't a trigger.** `BUILD END` is a fixed point in the run order,
+  not something that comes at an unknown time, so, unlike any other `ON` in
+  a build, its body holds steps, and the build stays deterministic.
+  `BUILD` is reserved, as wrappa's own watchables are, so no
+  `REGISTER WATCHABLE BUILD` can make it ambiguous
+  ([extensions/extension-points.md § "REGISTER WATCHABLE"](../../extensions/extension-points.md#register-watchable)).
+  In a `LAUNCH` block, it fails the plan, and `lint`.
+
+</details>
+
+<details>
+<summary>Errors</summary>
+
+| Check id | When |
+| --- | --- |
+| `wrong-context` | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
+| `signal-data-outside-on` | A trigger's data is read outside an `ON` listening to that signal. |
+| `top-level-watcher-reads-tree` | A top-level `ON` with its watcher written in place reads the tree. |
+| `wrong-kind` | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
+
+</details>

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - the other keys a bundle needs are set only when missing: LSMinimumSystemVersion is raised to 15.0 when it's lower"
+    "docs/wrapp/instructions/app.md § \"APP\" - the other keys a bundle needs are set only when missing: LSMinimumSystemVersion is raised to 15.0 when it's lower"
   ],
   "about": "A minimum macOS the tree's Info.plist already gives that's above 15.0 is kept as it is.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -48,7 +48,7 @@ final class Scope: ValueEnvironment {
   var inLaunch = false
   /// Whether a one-program launch is being read, and when: its program and arguments take
   /// only values known when planned and `${platform.…}`, never a store
-  /// (docs/wrapp/instructions.md § "LAUNCH").
+  /// (docs/wrapp/instructions/launch.md § "LAUNCH").
   var oneProgramLaunch: OneProgramLaunch?
 
   /// When a one-program launch is read.
@@ -69,7 +69,7 @@ final class Scope: ValueEnvironment {
   /// so reading one is an error (docs/wrapp/blocks-and-scope.md § "In an `IF`").
   var notTaken: Set<DeclID> = []
   /// How many `TRY` `ELSE`s of a launch the values being read are in, where `${error.…}` is
-  /// read (docs/wrapp/instructions.md § "TRY").
+  /// read (docs/wrapp/instructions/try.md § "TRY").
   var tryElses = 0
   /// What a state read in a launch is written in front of: the module names the bodies
   /// being expanded are reached through (docs/building/planning.md § "Its schema").
@@ -80,7 +80,7 @@ final class Scope: ValueEnvironment {
   /// The name the plan and a launch know a state, store or signal by, by its declaration,
   /// for one a use returned, which the caller names otherwise (`PASS phase AS other` is
   /// `phase`; `MODE AS mode`'s body's state is `mode`)
-  /// (docs/wrapp/instructions.md § "RETURN").
+  /// (docs/wrapp/instructions/return.md § "RETURN").
   var launchNames: [DeclID: String] = [:]
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
@@ -105,7 +105,7 @@ final class Scope: ValueEnvironment {
   var handler: [String: Evaluated]?
   /// The names only the built `.wap` file's top-level `FROM` gave it, while a top-level
   /// statement that takes effect with a target is planned: it may not use one, as `FROM` is
-  /// skipped with a target (docs/wrapp/instructions.md § "FROM"). Empty elsewhere.
+  /// skipped with a target (docs/wrapp/instructions/from.md § "FROM"). Empty elsewhere.
   var fromOnly: [String: DeclID] = [:]
 
   init(mac: Mac, lint: Bool) {
@@ -163,7 +163,7 @@ final class Scope: ValueEnvironment {
   /// `${param.<name>…}` for a `PARAM` of a handle's kind: what the handle it was given
   /// has to read, a process's fields or a state's, signal's or store's value, as read
   /// through its own namespace; a lock, stage or mount has none
-  /// (docs/wrapp/instructions.md § "PARAM").
+  /// (docs/wrapp/instructions/param.md § "PARAM").
   private func readHandleParam(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
@@ -180,7 +180,7 @@ final class Scope: ValueEnvironment {
     return try self.read(read, at: location)
   }
 
-  /// docs/wrapp/instructions.md § "STATE" - reading it before a SET is an error; in a
+  /// docs/wrapp/instructions/state.md § "STATE" - reading it before a SET is an error; in a
   /// launch it's known when reached.
   private func readState(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
@@ -240,7 +240,7 @@ final class Scope: ValueEnvironment {
     let id = try declared(lookup, at: location)
     // docs/check-ids.md § "`known-when-reached`" - a one-program LAUNCH's program and
     // arguments read nothing known when reached but `${platform.…}`, and it takes no
-    // stores (docs/wrapp/instructions.md § "LAUNCH").
+    // stores (docs/wrapp/instructions/launch.md § "LAUNCH").
     guard oneProgramLaunch == nil else {
       throw Problem(
         check: "known-when-reached",
@@ -341,7 +341,7 @@ extension Scope {
 
 extension Scope {
   /// `${error.…}`, read only in a `TRY`'s `ELSE`, in a launch: its `step`, `exit-code` and
-  /// `message` (docs/wrapp/instructions.md § "TRY").
+  /// `message` (docs/wrapp/instructions/try.md § "TRY").
   func readFailure(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
     guard inLaunch && tryElses > 0 else {
       throw Problem(
@@ -361,7 +361,7 @@ extension Scope {
 extension Scope {
   /// The declaration a lookup reads, one that has a value here.
   /// A name that stands for what only the top level's `FROM` gave it, read by a top-level
-  /// statement that takes effect with a target (docs/wrapp/instructions.md § "FROM").
+  /// statement that takes effect with a target (docs/wrapp/instructions/from.md § "FROM").
   func checkThroughFrom(_ key: String, at location: SourceLocation) throws(Problem) {
     if let id = fromOnly[key], names[key]?.id == id {
       throw Planning.readOnlyThroughFrom(key, at: location)

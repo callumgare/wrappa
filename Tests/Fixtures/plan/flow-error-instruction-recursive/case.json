@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - one whose body uses itself, directly or through others, is an error",
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - one whose body uses itself, directly or through others, is an error",
     "docs/execution-model.md § \"What may be computed when\" - custom instructions are macros, never recursive"
   ],
   "about": "A custom instruction whose body uses itself fails the plan, as custom instructions are never recursive.",

@@ -15,7 +15,7 @@ struct StageResult {
 
 /// The built `.wap` file's top-level `FROM` as planned: what it names, the names it passed
 /// on, and where the top level's own `APP` values and `LAUNCH` above it were written
-/// (docs/wrapp/instructions.md § "FROM").
+/// (docs/wrapp/instructions/from.md § "FROM").
 struct TopFrom {
   var from: PlannedStage.From?
   /// Whether one was reached, planned or skipped.
@@ -127,7 +127,7 @@ extension Planning {
     defer { (scope.fromOnly, topFrom.restrictAll) = restricted }
     let outside = place
     if atTopLevel {
-      // docs/wrapp/instructions.md § "FROM" - what the top level's FROM passes on reaches
+      // docs/wrapp/instructions/from.md § "FROM" - what the top level's FROM passes on reaches
       // the top level alone: another stage starts from its own declarations.
       topNames = scope.names.filter { !topFrom.passedOn.contains($0.key) }
       topRecords = (app, launch)
@@ -171,7 +171,7 @@ extension Planning {
 
   /// What a stage is built `FROM`: another stage, planned first, whose names, records and
   /// tree it starts from; or a folder of the Mac's, cloned, passing on nothing
-  /// (docs/wrapp/instructions.md § "STAGE").
+  /// (docs/wrapp/instructions/stage.md § "STAGE").
   private mutating func planFrom(_ word: Word?) async -> PlannedStage.From? {
     guard let word else { return nil }
     let text: String
@@ -179,7 +179,7 @@ extension Planning {
       text = literal
     } else {
       guard case .value(.string(let value)) = value(of: word) else { return nil }
-      // docs/wrapp/instructions.md § "STAGE" - a value with a / in it is a path; a
+      // docs/wrapp/instructions/stage.md § "STAGE" - a value with a / in it is a path; a
       // value naming a stage is an error.
       guard value.contains("/") else {
         problems.append(
@@ -212,7 +212,7 @@ extension Planning {
     // The parent's records go over the ones the stage started from: the same for a stage
     // of this file, which started from them too; for a module's, which records only its
     // own, the top level's with a target are kept beneath them
-    // (docs/wrapp/instructions.md § "STAGE").
+    // (docs/wrapp/instructions/stage.md § "STAGE").
     merge(parent.app)
     launch = parent.launch ?? launch
     inheritSignals(parent)
@@ -221,7 +221,7 @@ extension Planning {
 
   /// The top level's own `FROM`: planned where it's reached in the default build, the
   /// stage it names run there; skipped, as a step is, where there's no tree: with a target,
-  /// and at a module's top level (docs/wrapp/instructions.md § "FROM").
+  /// and at a module's top level (docs/wrapp/instructions/from.md § "FROM").
   mutating func planTopLevelFrom(_ node: BoundStatement) async {
     guard atTopLevel && expansion.via.isEmpty else { return }
     // A second FROM, or one below a step, is planned nothing: lint reported it.
@@ -243,7 +243,7 @@ extension Planning {
   }
 
   /// A top-level `APP` value or `LAUNCH` above `FROM` that the stage's replaces, as records
-  /// combine in the run order (docs/wrapp/instructions.md § "FROM").
+  /// combine in the run order (docs/wrapp/instructions/from.md § "FROM").
   private mutating func warnOverriddenByFrom(_ parent: StageResult) {
     let given: [String: Bool] = [
       "default-id": parent.app.defaultID != nil, "name": parent.app.name != nil,
@@ -307,7 +307,7 @@ extension Planning {
       guard let written = await stageSource(path, at: planned.arguments[0]) else { return false }
       planned.use.arguments[0] = .string(written)
     }
-    // docs/wrapp/instructions.md § "APP" - --icon may be another stage's
+    // docs/wrapp/instructions/app.md § "APP" - --icon may be another stage's
     // (stage://…), which is planned, and built, as a stage an ADD adds from is.
     if keyword == "APP",
       let index = planned.use.options.firstIndex(where: { $0.name == "icon" }),
@@ -326,7 +326,7 @@ extension Planning {
   /// writes it: the stage as its `STAGE` declares it, the path in full.
   mutating func stageSource(_ source: String, at location: SourceLocation) async -> String? {
     guard let (name, path) = StagePath.split(source) else { return source }
-    // docs/wrapp/instructions.md § "PARAM" - the closest PARAM of a name is the one
+    // docs/wrapp/instructions/param.md § "PARAM" - the closest PARAM of a name is the one
     // read: a stage param hides a stage of its name.
     let param = scope.handles[name].flatMap { $0.kind == .stage ? $0.entry?.stage : nil }
     guard

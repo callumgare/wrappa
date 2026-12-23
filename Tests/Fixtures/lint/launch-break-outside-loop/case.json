@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"BREAK\" - outside a loop it's an error, as there's nothing for it to leave (wrong-context)",
-    "docs/wrapp/instructions.md § \"BREAK\" - in a TRY, it leaves the loop around the TRY",
+    "docs/wrapp/instructions/break.md § \"BREAK\" - outside a loop it's an error, as there's nothing for it to leave (wrong-context)",
+    "docs/wrapp/instructions/break.md § \"BREAK\" - in a TRY, it leaves the loop around the TRY",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "In a launch, a BREAK in no loop is wrong-context, whether bare, in a TRY or its ELSE, or in an IF; one in a TRY, its ELSE or an IF inside a loop is fine.",

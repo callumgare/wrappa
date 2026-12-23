@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - without --default-target, an EDIT of its options must name a target, or the plan fails (wrong-argument-count, as for --ini)",
-    "docs/wrapp/instructions.md § \"EDIT\" - its target may be left out when the editor has a default target; otherwise it's required"
+    "docs/wrapp/instructions/edit.md § \"EDIT\" - its target may be left out when the editor has a default target; otherwise it's required"
   ],
   "about": "An EDIT of an editor registered with no default target, naming no target, fails the plan with wrong-argument-count, and its editor is never asked.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

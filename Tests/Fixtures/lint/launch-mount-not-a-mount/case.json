@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"RUN\" - it's a word, or an object: `type=…,<setting>=<value>,…`",
-    "docs/wrapp/instructions.md § \"The block form\" - `MOUNT`, `UNMOUNT` and `RUN --mount` of a mount type usable at launch",
+    "docs/wrapp/instructions/run.md § \"RUN\" - it's a word, or an object: `type=…,<setting>=<value>,…`",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - `MOUNT`, `UNMOUNT` and `RUN --mount` of a mount type usable at launch",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A RUN --mount with no type= and a MOUNT of a type that's none in a LAUNCH block are each a lint error, wrong-kind, at their lines, rather than planned silently.",

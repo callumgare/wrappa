@@ -1,10 +1,10 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"Plain blocks\"",
-    "docs/wrapp/instructions.md § \"REPEAT\"",
-    "docs/wrapp/instructions.md § \"WHILE\"",
-    "docs/wrapp/instructions.md § \"TRY\"",
-    "docs/wrapp/instructions.md § \"BREAK\"",
+    "docs/wrapp/instructions/repeat.md § \"REPEAT\"",
+    "docs/wrapp/instructions/while.md § \"WHILE\"",
+    "docs/wrapp/instructions/try.md § \"TRY\"",
+    "docs/wrapp/instructions/break.md § \"BREAK\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "REPEAT, WHILE, TRY and BREAK are taken only in a launch: each in a stage is an error.",

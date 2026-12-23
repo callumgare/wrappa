@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "A glob uses * and ? in the last part of the path: every file it matches is edited, and the others are left alone.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

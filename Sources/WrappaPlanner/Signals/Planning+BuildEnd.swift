@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `ON BUILD END`: registered where it's reached, inherited through `FROM`, planned at the
-// build's end, last-registered first (docs/wrapp/instructions.md § "`ON BUILD END`").
+// build's end, last-registered first (docs/wrapp/instructions/on.md § "`ON BUILD END`").
 extension Planning {
   mutating func recordEndBlock(_ node: BoundStatement) {
     endBlocks.append(
@@ -45,7 +45,7 @@ extension Planning {
       // docs/building/planning.md § "Its schema" - build-end: an end step's run has the
       // stage whose ON BUILD END registered it.
       recorder.endStage = .some(block.stage)
-      // docs/wrapp/instructions.md § "FROM" - a top-level one's steps are a target's end
+      // docs/wrapp/instructions/from.md § "FROM" - a top-level one's steps are a target's end
       // steps too, so they use nothing only FROM gives.
       await restrictingThroughFrom(block.topLevel) { await $0.planNodes(block.node.body ?? []) }
       for var step in steps {

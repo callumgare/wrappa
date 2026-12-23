@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"START\" - --ready-when moves on when the signal is next triggered; given a signal with parameters, it arms it with the process until its first trigger",
+    "docs/wrapp/instructions/start.md § \"START\" - --ready-when moves on when the signal is next triggered; given a signal with parameters, it arms it with the process until its first trigger",
     "docs/wrapp/states-and-signals.md § \"Arming a signal\" - a signal can leave the process unused"
   ],
   "about": "A START given --ready-when waits until its signal triggers (the third line of the server's log) before the next step runs, which finds that line already written.",

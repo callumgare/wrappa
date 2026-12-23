@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped and its ELSE runs, in place of the launch failing",
-    "docs/wrapp/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}: step, exit-code and message",
+    "docs/wrapp/instructions/try.md § \"TRY\" - if a step in it fails, the rest of the body is skipped and its ELSE runs, in place of the launch failing",
+    "docs/wrapp/instructions/try.md § \"TRY\" - ELSE reads the failure as ${error.<field>}: step, exit-code and message",
     "docs/wrapp/value-expressions.md § \"The failure a `TRY` reads\"",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0"
   ],

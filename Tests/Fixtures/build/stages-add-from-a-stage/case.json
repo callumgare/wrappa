@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\" - stage://<stage>/<path> is a path in another stage's tree, from its Contents/",
+    "docs/wrapp/instructions/add.md § \"ADD\" - stage://<stage>/<path> is a path in another stage's tree, from its Contents/",
     "docs/wrapp/paths.md § \"`stage://`\" - a stage it names is built first",
     "docs/execution-model.md § \"Without one\" - a stage it needs runs at the step that needs it"
   ],

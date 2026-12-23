@@ -2,7 +2,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// The language's keywords: every keyword of docs/wrapp/instructions.md, and the
+/// The language's keywords: every keyword of docs/wrapp/instructions/, and the
 /// nodes of other contexts, declared as data (`Keyword`); the code instructions' come
 /// from their declarations (docs/internals/handlers.md § "Two transports, one protocol").
 package enum KeywordTable {
@@ -109,7 +109,7 @@ package struct Signatures: SignatureLookup {
 
   /// `RETURN [--kind=<kind>] <a node that makes one>` is read as the node it returns, its
   /// name left out (`RETURN SIGNAL` opens a signal's block); `RETURN [--kind=<kind>]
-  /// <handle>` is words (docs/wrapp/instructions.md § "RETURN").
+  /// <handle>` is words (docs/wrapp/instructions/return.md § "RETURN").
   func returnShape(_ words: [String], in context: [String]) -> LineShape {
     let options = words.dropFirst().prefix { $0.hasPrefix("--") }.count
     let node = Array(words.dropFirst(1 + options))

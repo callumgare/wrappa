@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"TRIGGER\" - the signal's watcher must be ON MANUAL TRIGGER: TRIGGER given any other signal is an error",
+    "docs/wrapp/instructions/trigger.md § \"TRIGGER\" - the signal's watcher must be ON MANUAL TRIGGER: TRIGGER given any other signal is an error",
     "docs/wrapp/states-and-signals.md § \"Declaring a signal\" - a TRIGGER naming any other signal is an error",
     "docs/cli.md § \"Check ids\""
   ],

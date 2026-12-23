@@ -30,7 +30,7 @@ func readPart(_ name: String, quoted: String = "none") -> String {
   #"{"read": {"expression": {"read": "\#(name)"}}, "quoted": "\#(quoted)"}"#
 }
 
-/// @see docs/wrapp/instructions.md § "The block form"
+/// @see docs/wrapp/instructions/launch.md § "The block form"
 @Suite struct LaunchStepsTests {
   /// @see docs/wrapp/value-expressions.md § "The failure a `TRY` reads"
   @Test(.timeLimit(.minutes(1)))

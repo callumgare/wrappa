@@ -3,7 +3,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// A disk image unpacked: attached read-only and out of sight, copied from, and detached,
-/// whatever happens (docs/wrapp/instructions.md § "ADD" - `--unpack`, a `.dmg`).
+/// whatever happens (docs/wrapp/instructions/add.md § "ADD" - `--unpack`, a `.dmg`).
 ///
 /// It's attached with `hdiutil`, which ships with macOS, through `DiskImages`, which
 /// `WineKit` shares (docs/internals/wine.md § "Disk images").
@@ -63,7 +63,7 @@ package enum DiskImage {
     }
   }
 
-  /// docs/wrapp/instructions.md § "ADD" - `--accept-license`: without it, an image
+  /// docs/wrapp/instructions/add.md § "ADD" - `--accept-license`: without it, an image
   /// that asks for a licence agreement fails the step, naming the option.
   static func licenseRefusal(_ image: URL, hdiutil: String? = nil) -> Refusal {
     Refusal(

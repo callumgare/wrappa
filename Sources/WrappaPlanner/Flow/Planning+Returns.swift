@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What a custom instruction's body returns, and its kind, as it's planned.
-// - docs/wrapp/instructions.md § "RETURN" - what the instruction returns is worked out
+// - docs/wrapp/instructions/return.md § "RETURN" - what the instruction returns is worked out
 //   from its `RETURN`, the instruction it uses worked out first, as nothing recurses
 extension Planning {
   /// The names a body's `RETURN`s give what they return, with its kind where it's known:

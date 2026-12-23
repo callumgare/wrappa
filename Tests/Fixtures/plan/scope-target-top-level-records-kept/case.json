@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/execution-model.md § \"With a target\" - everything it declares, sets and records is in place before the first stage runs",
-    "docs/wrapp/instructions.md § \"APP\"",
-    "docs/wrapp/instructions.md § \"LAUNCH\""
+    "docs/wrapp/instructions/app.md § \"APP\"",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\""
   ],
   "about": "With a target, the top level's APPs and LAUNCH are combined and kept, and the stage starts from them: last APP value wins, entitlements add up with the stage's, and the stage with no LAUNCH has the top level's.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

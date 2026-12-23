@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a use of an instruction only the stage registers is read with the stage's signature"
+    "docs/wrapp/instructions/from.md § \"FROM\" - a use of an instruction only the stage registers is read with the stage's signature"
   ],
   "about": "Without a target, a top-level use of an instruction only the FROM stage registers is expanded as the stage's.",
   "mac": {

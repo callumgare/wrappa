@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\""
+    "docs/wrapp/instructions/add.md § \"ADD\""
   ],
   "about": "Permissions other than executable, timestamps and extended attributes are left out: this matches folder-one-file.",
   "path": "."

@@ -4,7 +4,7 @@
     "docs/wrapp/states-and-signals.md § \"Arming a signal\"",
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\"",
     "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\"",
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\"",
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\"",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\""
   ],
   "about": "Signals declared and used as the spec allows give no errors: a process signal with a defaulted second parameter, QUIET and STALLED given to --fail-when, --ready-when and --monitor-process on one START, a signal armed again after its process ended, a no-parameter signal given to --done-when, ON SIGNAL with --latest and --when, ON STATE CHANGE and ON CONDITION, an IF on a trigger's data, and an ON BUILD END that sets a state.",

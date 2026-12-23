@@ -105,7 +105,7 @@ struct Builder {
 
   private func build() async throws -> StagedApp {
     // With neither the caller's id nor APP --default-id, the build fails rather than name
-    // an app by accident (docs/wrapp/instructions.md § "APP").
+    // an app by accident (docs/wrapp/instructions/app.md § "APP").
     guard let appID = plan.app.id else {
       throw WrappaError.problems([
         Problem(
@@ -193,7 +193,7 @@ struct Builder {
     let (executable, launcherKeys, removedKeys) = try placeExecutable(in: contents, tree: tree)
     try writeLaunch(in: contents, tree: tree)
     try placeHandlers(in: contents, tree: tree)
-    // docs/wrapp/instructions.md § "APP" - only APP's keys and wrappa's own are
+    // docs/wrapp/instructions/app.md § "APP" - only APP's keys and wrappa's own are
     // replaced; CFBundleIconName is removed whenever an icon is given.
     try InfoPlist.merge(
       into: try tree.placeable(contents.appending(path: "Info.plist")),
@@ -316,7 +316,7 @@ struct Builder {
   }
 
   /// A build fails when the program in the app its launch runs isn't there once it's
-  /// built (docs/wrapp/instructions.md § "LAUNCH").
+  /// built (docs/wrapp/instructions/launch.md § "LAUNCH").
   private func checkLaunchProgram(in contents: URL) throws {
     guard let path = plan.launch?.program, !path.hasPrefix("/") else { return }
     try checkProgram(path, in: contents, for: "the app's launch")
@@ -349,7 +349,7 @@ struct Builder {
   }
 
   /// The app's executable, its name in `MacOS/`, and the `Info.plist` keys of wrappa's
-  /// launcher to write and to remove (docs/wrapp/instructions.md § "APP"): with
+  /// launcher to write and to remove (docs/wrapp/instructions/app.md § "APP"): with
   /// `--executable`, its program, and nothing of wrappa's launcher, even in a tree cloned
   /// from a wrappa-built app (`FROM <path>`); without it, wrappa's launcher.
   private func placeExecutable(in contents: URL, tree: AppTree) throws -> (

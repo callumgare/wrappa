@@ -31,7 +31,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
 
 > **Familiar with Docker?** Docker keeps a layer for every instruction. wrappa
 > decides where to keep layers itself, so commands needn't be chained with `&&`
-> to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions.md#layer-hint)
+> to keep a file out of a layer. [`LAYER-HINT`](../wrapp/instructions/layer-hint.md)
 > says several steps are worth one layer. As Docker lists a cached step as
 > `CACHED`, `wrappa build` shows `cached` beside each step a layer saved it
 > running, those of a stage it didn't need to build at all included.
@@ -44,7 +44,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   it again. Its parent is the step before it, or for a
   [stage](../glossary.md#stage)'s first, the last of the stage it's built
   from, the default build's top level counting as built from what its
-  [`FROM`](../wrapp/instructions.md#from) names. For one built `FROM <path>`, the parent's is the folder's
+  [`FROM`](../wrapp/instructions/from.md) names. For one built `FROM <path>`, the parent's is the folder's
   fingerprint, as an input's path is fingerprinted; for one built from
   nothing, it's an empty tree. Its own inputs are:
   - its text as planned (its keyword, options and arguments, every value
@@ -149,7 +149,7 @@ ADD scummvm.ini Resources/scummvm.ini              # changes most often: editing
   are reported as restored all the same
   ([swift-api.md § "The builder's events"](../swift-api.md#the-builders-events)).
 - **The build's end steps keep one layer**
-  ([`ON BUILD END`](../wrapp/instructions.md#on-build-end)), of the
+  ([`ON BUILD END`](../wrapp/instructions/on.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end
   steps themselves, so a build restored entirely from the cache doesn't
   run them again. It's kept with no end steps too, and when the target's
@@ -220,7 +220,7 @@ looking for a layer to restore, below.
 
 | Source | Is in the key as |
 | --- | --- |
-| A file or folder of the `.wap` file's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrapp/instructions.md#add) |
+| A file or folder of the `.wap` file's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrapp/instructions/add.md) |
 | A file or folder an allowed path allows | Its hash, as above |
 | Every allowed path, for a `RUN` or `START`, whether or not its command names it | A hash of what it holds ([An allowed path's hash](#an-allowed-paths-hash)). Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
 | A file or folder an [input](../glossary.md#input)'s path gives, or in it | Its fingerprint (below) |
@@ -269,7 +269,7 @@ looking for a layer to restore, below.
 
 A `RUN` or `START` may read anything an allowed path allows, so its key holds
 a hash of what each one holds, whether or not its command names it. It's
-wrappa's own hash, not the [folder checksum](../wrapp/instructions.md#add).
+wrappa's own hash, not the [folder checksum](../wrapp/instructions/add.md).
 What wrappa builds, its caches and every input's path are left out of it.
 
 <details>

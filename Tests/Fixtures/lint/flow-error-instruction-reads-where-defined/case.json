@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - what the body reads comes from where the instruction is defined, not from where it's used",
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - it reads the names declared where it's defined, not where it's used"
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - it reads the names declared where it's defined, not where it's used"
   ],
   "about": "A custom instruction's body reads the names declared where it's defined: a CONST the top level declares below the REGISTER isn't one, even though the instruction is used below it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

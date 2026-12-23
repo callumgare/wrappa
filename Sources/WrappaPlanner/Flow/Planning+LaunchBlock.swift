@@ -5,7 +5,7 @@ import WrappaValues
 // A `LAUNCH` block, planned when the app is built into the nodes the app runs: what's
 // known when planned worked out, what's known only when reached kept as an expression,
 // every value tagged; its `IF`s, loops and `TRY`s kept; custom instructions expanded.
-// - docs/wrapp/instructions.md § "The block form"
+// - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/building/planning.md § "A launch's nodes"
 // - docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"
 extension Planning {
@@ -59,7 +59,7 @@ extension Planning {
     flow.launchOutside = []
     flow.heldLaunchOns = []
     flow.plannedLaunchOns = [:]
-    // docs/wrapp/instructions.md § "FROM" - a top-level LAUNCH, wherever it's written,
+    // docs/wrapp/instructions/from.md § "FROM" - a top-level LAUNCH, wherever it's written,
     // uses nothing only FROM gives.
     let nodes = await restrictingThroughFrom(pending.topLevel) {
       await $0.launchNodes(pending.node.body ?? [])
@@ -167,7 +167,7 @@ extension Planning {
       if let use = returnedUse(node) {
         return await launchUse(use, name: use.syntax.keyword.uppercased())
       }
-      // docs/wrapp/instructions.md § "RETURN" - the node it makes, as the caller names it.
+      // docs/wrapp/instructions/return.md § "RETURN" - the node it makes, as the caller names it.
       if let made = node.returned {
         guard takenInLaunch(made) else { return [] }
         let planned = madeNode(node, made)
@@ -188,7 +188,7 @@ extension Planning {
   /// A node a custom instruction's body brings into a launch is one a launch takes, or
   /// it fails the plan, naming the chain that reached it (`LAUNCH › SETUP › ADD`), at the
   /// use in the launch; one written in the block was checked where it's bound.
-  /// See docs/wrapp/instructions.md § "The block form".
+  /// See docs/wrapp/instructions/launch.md § "The block form".
   mutating func takenInLaunch(_ keyword: Keyword) -> Bool {
     guard expansion.via.count > flow.launchDepth,
       !["RETURN", "PARAM"].contains(keyword.name), !keyword.contexts.contains(.launch)
@@ -286,7 +286,7 @@ extension Planning {
   }
 
   /// An `IF`, kept with its branches, each condition tagged, an `ELSE`'s null, decided
-  /// when the app reaches it (docs/wrapp/instructions.md § "IF").
+  /// when the app reaches it (docs/wrapp/instructions/if.md § "IF").
   mutating func launchIf(_ node: BoundStatement) async -> PlannedStatement? {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
     let tags = conditions.map { $0.map { condition($0) } }
@@ -303,7 +303,7 @@ extension Planning {
   }
 
   /// A `TRY`, its body and its `ELSE` as two branches; the `ELSE` reads the failure as
-  /// `${error.…}` (docs/wrapp/instructions.md § "TRY").
+  /// `${error.…}` (docs/wrapp/instructions/try.md § "TRY").
   mutating func launchTry(_ node: BoundStatement) async -> PlannedStatement? {
     let hasElse = !node.branches.isEmpty
     let bodies = await launchBranches(
@@ -314,7 +314,7 @@ extension Planning {
   }
 
   /// `WHILE <condition>`, or `REPEAT` … `UNTIL <condition>`, kept with its condition
-  /// (docs/wrapp/instructions.md § "WHILE", § "REPEAT").
+  /// (docs/wrapp/instructions/while.md § "WHILE", § "REPEAT").
   mutating func launchLoop(_ node: BoundStatement, _ keyword: String) async -> PlannedStatement? {
     let expression =
       keyword == "WHILE" ? node.syntax.expression : node.syntax.branches.first?.expression
@@ -331,7 +331,7 @@ extension Planning {
   }
 
   /// A `FOR` in a launch, kept with its name and list, its item read as an expression
-  /// when reached (docs/wrapp/instructions.md § "FOR").
+  /// when reached (docs/wrapp/instructions/for.md § "FOR").
   mutating func launchFor(_ node: BoundStatement) async -> PlannedStatement? {
     guard let name = node.syntax.firstPlainWord?.literal, let expression = node.syntax.expression
     else { return nil }

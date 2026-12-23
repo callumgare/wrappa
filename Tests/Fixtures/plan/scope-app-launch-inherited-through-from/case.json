@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\" - for each other value, the last APP a stage reaches wins, inherited through FROM",
-    "docs/wrapp/instructions.md § \"LAUNCH\" - a stage with none has its parent's"
+    "docs/wrapp/instructions/app.md § \"APP\" - for each other value, the last APP a stage reaches wins, inherited through FROM",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - a stage with none has its parent's"
   ],
   "about": "A stage built FROM another keeps what it recorded: its APP values unless the stage's own APP gives them again, and its LAUNCH when the stage has none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

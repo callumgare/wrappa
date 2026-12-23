@@ -4,7 +4,7 @@ What an [app](glossary.md#app) wrappa built does when someone opens it: how its
 [launch](glossary.md#launch) runs, where the person's files are kept, and what they see
 when something fails. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
 `STORE`) are specified in
-[wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch), [§ "APP"](wrapp/instructions.md#app) and
+[wrapp/instructions.md § "LAUNCH"](wrapp/instructions/launch.md), [§ "APP"](wrapp/instructions/app.md) and
 [§ "Stores"](wrapp/stores.md).
 
 A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
@@ -34,7 +34,7 @@ as a Mac app does:
 - **The app's bundle is never written to** by its launch: a program that
   writes its files beside itself, or to the folder it starts in, is started
   by a `LAUNCH` block from a store's folder
-  ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch)).
+  ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions/launch.md)).
 - **`app-settings/` is made by the launcher at every launch**, empty if
   it isn't there, so an app whose launch reads no store still has it.
   Nothing goes in it yet. An app with
@@ -81,12 +81,12 @@ the app or an absolute path on this Mac, it:
 
 **A launch of steps.** A `LAUNCH` written as a block runs its steps in
 order, each when the one before it ends, in place of starting one program
-([wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form)).
+([wrapp/instructions.md § "The block form"](wrapp/instructions/launch.md#the-block-form)).
 The launch is all of them. The stores its steps read are made or checked
 once, before the first, and their [locks](glossary.md#lock) held until the
 last ends ([Before the first step](#before-the-first-step)). Quitting ends
 the one running. A step that fails is a program that fails, unless it's in
-a [`TRY`](wrapp/instructions.md#try), whose `ELSE` runs instead, reading
+a [`TRY`](wrapp/instructions/try.md), whose `ELSE` runs instead, reading
 the failure as `${error.…}`. The launch ends when the last one ends. A
 code instruction among them is run by the launcher
 ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)).
@@ -204,7 +204,7 @@ Before it starts the program, or a block's first step, the launcher:
 - **A quit sends the signal the launcher was given to every process of
   the launch**: SIGTERM for Quit in the Dock menu, ⌘Q or the quit Apple event macOS sends at log out, and SIGINT or
   SIGHUP as the launcher got it. Ten seconds later, whatever is left gets
-  SIGKILL, as a [`STOP`](wrapp/instructions.md#stop) does. The one
+  SIGKILL, as a [`STOP`](wrapp/instructions/stop.md) does. The one
   exception is a step an `ON`'s body is running, below: it gets nothing at
   the quit.
 - **In a block, no later step runs**, and the started processes still
@@ -278,7 +278,7 @@ Every launch keeps its log in
 
 ## Another executable
 
-An app built with [`APP --executable`](wrapp/instructions.md#app) has
+An app built with [`APP --executable`](wrapp/instructions/app.md) has
 that program as its executable, and no launcher: it runs when the app is
 opened, and the app is whatever it does. wrappa records no launch for it,
 but does record its stores, in the app's `launch.json`, whose `launch` is
@@ -303,7 +303,7 @@ is the program's to do the same way:
   use is recorded only if `APP --store` names it, so the `.wap` file says
   which of its stores the program reaches. A session store can't be named,
   as nothing makes or removes a session for the program
-  ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
+  ([wrapp/instructions.md § "APP"](wrapp/instructions/app.md)).
 - **A store's folder** is where
   [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)
   says, from the app's id and the store's key, made as

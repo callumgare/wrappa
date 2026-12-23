@@ -207,7 +207,7 @@ extension Planning {
 
   /// A `LAUNCH`'s argument as text: a word with no `${…}` is its text, a value read alone
   /// that's a number or a boolean is written as JSON writes it, a list is one argument
-  /// for each item, and an object is an error (docs/wrapp/instructions.md § "LAUNCH").
+  /// for each item, and an object is an error (docs/wrapp/instructions/launch.md § "LAUNCH").
   /// Each is tagged, as everything in a launch is: `{"value": …}`, or `{"expression": …}`
   /// for one known only when the app is opened (docs/building/planning.md § "Its schema").
   mutating func launchArguments(_ word: Word, prefix: String = "") -> [JSONValue]? {

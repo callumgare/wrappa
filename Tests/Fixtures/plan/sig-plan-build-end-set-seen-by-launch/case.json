@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - it may change states, as the run order carries on through the end steps: one end step's state is read by those after it, and a LAUNCH starts from after the last",
+    "docs/wrapp/instructions/on.md § \"`ON BUILD END`\" - it may change states, as the run order carries on through the end steps: one end step's state is read by those after it, and a LAUNCH starts from after the last",
     "docs/wrapp/states-and-signals.md § \"The run order\" - the end steps come last, last-registered first",
     "docs/building/planning.md § \"Its schema\" - launch's states hold each state the target has at the build's end; a SET among the end steps isn't a node"
   ],

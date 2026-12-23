@@ -221,7 +221,7 @@ private func makeApp(at app: URL, id: String) throws {
   }
 }
 
-/// @see docs/wrapp/instructions.md § "APP" - LSMinimumSystemVersion is raised to 15.0
+/// @see docs/wrapp/instructions/app.md § "APP" - LSMinimumSystemVersion is raised to 15.0
 /// when it's lower, compared as a version.
 @Suite struct InfoPlistTests {
   @Test(arguments: [

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"WHILE\" - runs its body while its condition holds, checked before each pass, so the body may not run at all",
-    "docs/wrapp/instructions.md § \"SET\" - at launch, it may be any expression, a new value for the rest of the launch",
-    "docs/wrapp/instructions.md § \"STATE\" - a state the launch declares is its own, read below it",
+    "docs/wrapp/instructions/while.md § \"WHILE\" - runs its body while its condition holds, checked before each pass, so the body may not run at all",
+    "docs/wrapp/instructions/set.md § \"SET\" - at launch, it may be any expression, a new value for the rest of the launch",
+    "docs/wrapp/instructions/state.md § \"STATE\" - a state the launch declares is its own, read below it",
     "docs/execution-model.md § \"When a value is known\" - in a LAUNCH block, a state is read as it stands when the line reading it is reached"
   ],
   "about": "A WHILE with a counter state the launch declares runs three passes, each RUN reading the state as the SET before it left it; a WHILE whose condition is false at first never runs its body.",

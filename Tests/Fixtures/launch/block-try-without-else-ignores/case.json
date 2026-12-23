@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"TRY\" - ELSE may be left out, ignoring a failure",
-    "docs/wrapp/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped"
+    "docs/wrapp/instructions/try.md § \"TRY\" - ELSE may be left out, ignoring a failure",
+    "docs/wrapp/instructions/try.md § \"TRY\" - if a step in it fails, the rest of the body is skipped"
   ],
   "about": "A TRY with no ELSE whose RUN exits 2: the rest of its body is skipped, the failure is ignored, and the launch goes on, exiting 0.",
   "mac": {"arch": "arm64", "macos": "15.4"},

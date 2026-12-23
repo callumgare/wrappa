@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - a declaration with inherited scope is made in the stage using the instruction; one in a body used at the top level is the top level's",
-    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - what its body records (its APP, its LAUNCH) is the using stage's"
+    "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\" - what its body records (its APP, its LAUNCH) is the using stage's"
   ],
   "about": "What a custom instruction's body declares is declared where it's used, so the top level reads it after the use; what it records (APP) is the build's.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

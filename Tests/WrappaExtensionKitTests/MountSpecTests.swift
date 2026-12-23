@@ -2,7 +2,7 @@ import Testing
 
 @testable import WrappaExtensionKit
 
-/// @see docs/wrapp/instructions.md § "RUN" - it's a word, or an object: split at commas,
+/// @see docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object: split at commas,
 /// a setting given more than once in the word is a list in the object, and one given bare
 /// is true
 @Suite struct MountSpecTests {

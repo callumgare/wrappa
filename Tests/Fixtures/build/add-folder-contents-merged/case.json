@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ADD\""
+    "docs/wrapp/instructions/add.md § \"ADD\""
   ],
   "about": "A folder's contents are added into the folder <dest>, and merged into a folder already there, file by file.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"Known when planning\"",
-    "docs/wrapp/instructions.md § \"STOP\" - it can be in an IF, so a process can end at different places in different builds"
+    "docs/wrapp/instructions/stop.md § \"STOP\" - it can be in an IF, so a process can end at different places in different builds"
   ],
   "about": "On Intel the IF that stops the process isn't taken, so the STOP after it is the process's one STOP, and the plan holds.",
   "mac": {"arch": "x86_64", "macos": "15.4", "home": "/Users/someone"},

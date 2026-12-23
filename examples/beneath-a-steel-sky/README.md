@@ -35,4 +35,4 @@ rendered with Icon Composer's `ictool` at 824/1024 of its width, then
 centred on a transparent image of the full width and packed with
 `iconutil`. That margin is macOS's icon grid: without it, macOS shows the
 icon shrunk, on a grey rounded square
-([APP](../../docs/wrapp/instructions.md#app)).
+([APP](../../docs/wrapp/instructions/app.md)).

@@ -54,7 +54,7 @@ extension Binder {
 
 extension Binder {
   /// The instructions no custom instruction may be named: a signature's `PARAM`, a body's
-  /// `RETURN`, and the closing words (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
+  /// `RETURN`, and the closing words (docs/wrapp/instructions/register.md § "REGISTER INSTRUCTION").
   static let reservedInstructionNames: Set<String> = ["PARAM", "RETURN", "END", "ELSE", "UNTIL"]
 
   /// A custom instruction's name that's reserved (`reserved-name`), or a keyword of

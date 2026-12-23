@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"START\" - it starts the process and moves on once it's ready, so the next line runs beside it",
-    "docs/wrapp/instructions.md § \"The block form\" - a process it STARTs runs beside the steps after it, until its STOP or the launch's end",
-    "docs/wrapp/instructions.md § \"STOP\" - stops a process STARTed with AS <name> with SIGTERM, and waits until it has ended"
+    "docs/wrapp/instructions/start.md § \"START\" - it starts the process and moves on once it's ready, so the next line runs beside it",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a process it STARTs runs beside the steps after it, until its STOP or the launch's end",
+    "docs/wrapp/instructions/stop.md § \"STOP\" - stops a process STARTed with AS <name> with SIGTERM, and waits until it has ended"
   ],
   "about": "A ticker STARTed in a launch runs beside the next RUN, which sees what it writes; STOP ends it with SIGTERM and returns only once it has ended, so the step after sees its record of the signal.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/cli.md § \"Check ids\"",
-    "docs/wrapp/instructions.md § \"APP\"",
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/app.md § \"APP\"",
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "An option that may be given once is an error given twice, a bool given bare included; --entitlement and --ini, which repeat, are not.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

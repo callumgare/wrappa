@@ -253,7 +253,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(error == nil)
   }
 
-  /// @see docs/wrapp/instructions.md § "START" - --ready-when moves on when the signal
+  /// @see docs/wrapp/instructions/start.md § "START" - --ready-when moves on when the signal
   /// is next triggered; given a signal with parameters, it arms it with the process
   @Test func aReadyLineWrittenAsItExitsIsHeard() async throws {
     let (events, error) = try await buildWatching(

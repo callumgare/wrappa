@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"The block form\" - its steps run in order, each when the one before it ends",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - its steps run in order, each when the one before it ends",
     "docs/app-runtime.md § \"Launching\" - a LAUNCH written as a block runs its steps in order, each when the one before it ends; the launch ends when the last one ends",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0",
     "docs/app-runtime.md § \"Logs\" - the launcher's own lines include each step starting and ending with its line"

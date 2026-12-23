@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives, whether or not a target is given",
+    "docs/wrapp/instructions/from.md § \"FROM\" - a statement there that takes effect with a target … may not read a name that only FROM gives, whether or not a target is given",
     "docs/check-ids.md § \"`read-only-through-from`\"",
     "docs/cli.md § \"What it checks\""
   ],

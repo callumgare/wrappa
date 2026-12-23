@@ -75,7 +75,7 @@ discs, a label and a serial, see [Discs](../../modules/wine.md#discs) and
 
 ## Clean up what the installer leaves
 
-Put clean-up in an [`ON BUILD END`](../../wrapp/instructions.md#on-build-end)
+Put clean-up in an [`ON BUILD END`](../../wrapp/instructions/on.md#on-build-end)
 block, such as removing the installer from `drive_c` in the whole file
 below. Its steps run after every other step, just before the prefix is
 packed.

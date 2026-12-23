@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 // `RETURN` in a custom instruction's body: where it's written, and what it returns.
-// docs/wrapp/instructions.md § "RETURN"
+// docs/wrapp/instructions/return.md § "RETURN"
 extension Binder {
   /// Checks a `REGISTER INSTRUCTION` body's `RETURN`s: each the last statement of the body, or
   /// of each branch of a final `IF`, never an early exit (`return-not-last`); a final `IF`
@@ -70,7 +70,7 @@ extension Binder {
         let declared = Self.returnedKinds(node, in: body) {
           CustomInstruction.returnedKind(of: $0, in: custom)
         }
-        // docs/wrapp/instructions.md § "RETURN" - a name the body declares as more than
+        // docs/wrapp/instructions/return.md § "RETURN" - a name the body declares as more than
         // one kind of node is ambiguous, unless its --kind says which.
         if declared.count > 1, stated == nil {
           let name = node.syntax.firstPlainWord?.text ?? ""
@@ -139,7 +139,7 @@ extension Binder {
   /// The kinds of the nodes making a handle that nodes declare under a name, at any depth
   /// but inside a `REGISTER`: a `PARAM` of a handle's kind, a `START`'s or `MOUNT`'s `AS`,
   /// a `SIGNAL`, `STORE`, `LOCK` or `STATE`, and a use's `AS`, of the kind its instruction
-  /// returns (docs/wrapp/instructions.md § "RETURN").
+  /// returns (docs/wrapp/instructions/return.md § "RETURN").
   static func declaredKinds(
     of name: String, in nodes: [Node], into kinds: inout [String],
     useKind: (String) -> String?, depth: Int

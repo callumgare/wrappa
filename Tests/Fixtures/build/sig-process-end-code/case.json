@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/states-and-signals.md § \"A trigger's data\" - each trigger carries what its watcher found: a PROCESS … --end's exit code, an integer",
     "docs/wrapp/states-and-signals.md § \"Watching a process\" - PROCESS <name> --end triggers as it ends",
-    "docs/wrapp/instructions.md § \"START\" - --monitor-process arms a signal with parameters with the process for as long as it runs"
+    "docs/wrapp/instructions/start.md § \"START\" - --monitor-process arms a signal with parameters with the process for as long as it runs"
   ],
   "about": "A signal armed with a started process by --monitor-process triggers once as the process ends, its data the exit code.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

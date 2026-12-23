@@ -15,7 +15,7 @@ work again and gets the same result.
 ## The download cache
 
 The download cache holds the downloads that are pinned by their SHA-256: an
-[`ADD --checksum`](../wrapp/instructions.md#add) of a URL, a `RUN`'s
+[`ADD --checksum`](../wrapp/instructions/add.md) of a URL, a `RUN`'s
 `fetch` [mount](../glossary.md#mount) (`sha256=`), or an [executable handler](../glossary.md#executable-handler)'s download, declared or
 asked for with a `checksum`
 ([extensions/extension-protocol.md § "`download`: getting a file"](../extensions/extension-protocol.md#download-getting-a-file)). As the hash says what the file holds, the hash is
@@ -35,7 +35,7 @@ time a step reads it ([extensions/extension-points.md § "Downloading"](../exten
 - **Whichever URL filled it, any later build finds it**: a download's main
   URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
   `fetch` mount's `mirror=`), tried in order when the one before fails
-  ([wrapp/instructions.md § "ADD"](../wrapp/instructions.md#add)).
+  ([wrapp/instructions.md § "ADD"](../wrapp/instructions/add.md)).
   A file a mirror gave is checked against the hash as any download is.
 - **The folder is shared by every account.** wrappa makes it, if it isn't
   there, writable by everyone with the sticky bit set (as `/tmp` is), so any

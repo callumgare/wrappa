@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"ON\" - --when=<condition> runs it only for the triggers for which the condition holds",
+    "docs/wrapp/instructions/on.md § \"ON\" - --when=<condition> runs it only for the triggers for which the condition holds",
     "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a named signal's data is read as ${signal.<name>.<field>}, in an ON listening to that signal",
     "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - a signal declared outside the launch is the launch's own when the launch names it: one with no parameters is armed afresh as the launch starts, and nothing the build triggered reaches it",
-    "docs/wrapp/instructions.md § \"TRIGGER\" - it may be written at launch",
+    "docs/wrapp/instructions/trigger.md § \"TRIGGER\" - it may be written at launch",
     "docs/wrapp/states-and-signals.md § \"Signals\" - triggers queue: each is handled by every ON listening to it before the next"
   ],
   "about": "A top-level MANUAL TRIGGER signal, triggered once by the build, is listened to in the launch with --when=n >= 2: of the launch's three TRIGGERs, only 2 and 3 run the body, in order, and the build's trigger (5) never reaches it.",

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"UNMOUNT\" - it can be in an IF, and one of a mount not in place fails the plan",
+    "docs/wrapp/instructions/unmount.md § \"UNMOUNT\" - it can be in an IF, and one of a mount not in place fails the plan",
     "docs/wrapp/processes-and-mounts.md § \"Known when planning\" - an UNMOUNT of one not alive there fails the plan"
   ],
   "about": "On Apple silicon the IF unmounts the mount, so the UNMOUNT after it finds nothing in place and fails the plan, naming its line.",

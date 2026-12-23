@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"FROM\" - builds the top level on a stage … in place of an empty tree",
+    "docs/wrapp/instructions/from.md § \"FROM\" - builds the top level on a stage … in place of an empty tree",
     "docs/execution-model.md § \"Without one\" - the top level is one stage, from an empty tree, or from what its FROM names"
   ],
   "about": "Without a target, the app holds the FROM stage's files and what the top level adds over them.",

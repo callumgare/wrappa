@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block's steps: the RUN's options apply to them; its mounts are in place for all of them",
-    "docs/wrapp/instructions.md § \"RUN\" - a command runner may run its command itself"
+    "docs/wrapp/instructions/run.md § \"RUN\" - a command runner may run its command itself"
   ],
   "about": "A RUN's bind mount is in place for each of the block runner's two steps, which both read it, and gone after the RUN.",
   "mac": {

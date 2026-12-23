@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions/edit.md § \"EDIT\""
   ],
   "about": "An --ini option is split at the first . and the first = after it, so the value keeps its own .s and =s; and a file is edited whatever its name.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

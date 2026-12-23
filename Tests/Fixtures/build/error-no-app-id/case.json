@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions.md § \"APP\""
+    "docs/wrapp/instructions/app.md § \"APP\""
   ],
   "about": "With neither the caller's id nor APP --default-id, the build fails rather than name an app by accident.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
