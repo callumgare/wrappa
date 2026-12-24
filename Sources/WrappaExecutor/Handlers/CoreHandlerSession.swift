@@ -59,12 +59,12 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     self.launch = launch
     self.implementation = implementation
     self.sandbox = sandbox
-    self.environment = environment
     self.log = log
     self.output = output
     server = set.server
     temporary = temporaryRoot.appending(
       path: "wrappa-handler-\(UUID().uuidString)", directoryHint: .isDirectory)
+    self.environment = Self.environment(environment, sandbox: sandbox, temporary: temporary)
     do {
       try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
     } catch {

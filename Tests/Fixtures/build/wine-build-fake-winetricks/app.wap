@@ -6,7 +6,7 @@ STAGE game
   WINE::PREFIX --create
   RUN echo "$SERVER" > SharedSupport/server-url
   RUN : > SharedSupport/wine-calls.log
-  WINE::WINETRICKS thing --script=$SERVER/winetricks --checksum=sha256:fdf6d0549c67ecc84bda4bf135f9f5a03524b29f7f385a73ccfabbc15e723b91
+  WINE::WINETRICKS thing --script=$SERVER/winetricks --checksum=sha256:460e40d12e4b70dcfe23111cfee91542e93b7cdf88968ae756084bae8155e95e
   RUN rm SharedSupport/server-url
   LAUNCH /usr/bin/true
 END

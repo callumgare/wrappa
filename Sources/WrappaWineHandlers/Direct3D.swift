@@ -16,11 +16,12 @@ struct WinePin: Sendable {
     url: "https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/"
       + "dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz",
     sha256: "acd1520ad105d8ef124a09c8e11a259a5dc8bdc565ad18e0e52693f9807b2477")
-  /// Sikarugir's macOS fork of winetricks, `20260125-next`, at a commit: its branch moves on.
+  /// The Winetricks project's own script, at a commit of its `master` of 2026-12-22. Its
+  /// release `20260125` leaves Wine's own `msvcp140.dll` in place in `vcrun2022`, with no error.
   static let winetricks = WinePin(
-    url: "https://raw.githubusercontent.com/Sikarugir-App/winetricks/"
-      + "bbdf2b7d227d4b0f30b01a1e4668f35612a4cd45/src/winetricks",
-    sha256: "24d4ce89419fa883c466bf34a6ffd6229cd0cc862fca6a98182bc6ca550611a5")
+    url: "https://raw.githubusercontent.com/Winetricks/winetricks/"
+      + "cee3f9a8dccb085f0a432dfa27fc5a20064f2700/src/winetricks",
+    sha256: "508fa60f5b6be2e93d7567920d10a2ac9cc3660d3f9950370f5ff15713c030a1")
   /// wine-mac-builds' standalone `cabextract`, from its package registry, which serves an
   /// anonymous pull only with the header.
   static let cabextract = WinePin(

@@ -54,3 +54,17 @@ package struct HandlerAnswer: Sendable {
     return error.stringValue ?? error.jsonText
   }
 }
+
+extension CoreHandlerSession {
+  /// A step's `HOME` and `TMPDIR` are its temporary folder, as a program handler's are: the
+  /// sandbox lets it write to no other. At launch the environment is as given.
+  ///
+  /// docs/isolation.md § "RUN's sandbox"
+  static func environment(
+    _ given: [String: String], sandbox: HandlerSandbox?, temporary: URL
+  ) -> [String: String] {
+    guard case .step? = sandbox else { return given }
+    let folder = HostPath.normalized(temporary.path(percentEncoded: false))
+    return ["HOME": folder, "TMPDIR": folder].merging(given) { $1 }
+  }
+}

@@ -104,9 +104,9 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
 (`cnc_ddraw`) on the prefix. It needs `WINE::INSTALL` and the prefix
 `created` before it, as a Wine `RUN` does.
 
-- **The script is pinned**: by default it's one version of Sikarugir's
-  macOS fork, by its URL and SHA-256. `--script` and `--checksum`, given
-  together, name another.
+- **The script is pinned**: by default it's the Winetricks project's
+  own, at a commit of 2026-12-22, by its URL and SHA-256. `--script` and `--checksum`,
+  given together, name another, such as a fork's.
 - **wrappa makes every download** winetricks asks for, and keeps it in the
   download cache; the process itself has no network. One is allowed when its
   line in the script gives its SHA-256, or by `--allow-net-req`. A download

@@ -118,6 +118,7 @@ struct WinetricksFolder {
     let cabextractBin = try unpack(cabextract, into: unpacked)
     try write(curlStandIn, to: standIns.appending(path: "curl"))
     try write(wineserverStandIn, to: standIns.appending(path: "wineserver"))
+    try write(lipoStandIn, to: standIns.appending(path: "lipo"))
     var environment = [
       "WINE": wine.wineProgram.path(percentEncoded: false),
       "WINESERVER": standIns.appending(path: "wineserver").path(percentEncoded: false),
@@ -244,6 +245,18 @@ struct WinetricksFolder {
       exec "$WRAPPA_WINESERVER" "$@"
 
       """#
+
+  /// The stand-in `lipo`: macOS's own needs the Command Line Tools, and without an answer
+  /// winetricks looks for a `wine64` that isn't there. Every Wine build is x86_64.
+  static let lipoStandIn =
+    #"""
+    #!/bin/sh
+    # wrappa's stand-in lipo, for winetricks (docs/modules/wine.md, "Winetricks").
+    if [ "$1" = "-archs" ]; then echo x86_64; exit 0; fi
+    echo "lipo: wrappa's stand-in only answers -archs" >&2
+    exit 1
+
+    """#
 }
 
 /// The handler's side of the stand-ins: each request found in the folder answered, until

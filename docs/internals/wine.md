@@ -123,8 +123,8 @@ modification time and size.
 ### Winetricks' stand-ins
 
 `WINE::WINETRICKS` ([modules/wine/prefix.md § "Winetricks"](../modules/wine/prefix.md#winetricks))
-runs `/bin/sh <script> -q <verb>` as a Wine program is run. Two stand-ins, first on its
-`PATH`, let it work in a sandbox with no network.
+runs `/bin/sh <script> -q <verb>` as a Wine program is run. Three stand-ins, first on its
+`PATH`, let it work in a sandbox with no network and without the Command Line Tools.
 
 - **What it's given** is laid in `SharedSupport/.wine-winetricks/`, removed when the step ends,
   so none of it reaches a layer: the script, `cabextract`, the stand-ins and winetricks' own
@@ -139,6 +139,9 @@ runs `/bin/sh <script> -q <verb>` as a Wine program is run. Two stand-ins, first
 - **The stand-in `wineserver`** makes `$WINESERVER -w`, which winetricks runs after each verb,
   wait by Wine's process list beside a started server, as the runner does. Every other call
   goes to Wine's own.
+- **The stand-in `lipo`** answers `lipo -archs <file>`, with which winetricks finds what Wine
+  is built for, with `x86_64`, as every Wine build is. macOS's own `lipo` needs the Command
+  Line Tools. With no answer winetricks would run a `wine64`, which the builds don't have.
 - **`cabextract`** is `wine-mac-builds`' standalone x86_64 build, from its package registry
   (`ghcr.io/callumgare/wine-mac-builds/cabextract`), which serves an anonymous download only
   with an `Authorization: Bearer QQ==` header.

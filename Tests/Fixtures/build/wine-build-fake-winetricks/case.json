@@ -2,9 +2,10 @@
   "cites": [
     "docs/modules/wine/prefix.md § \"Winetricks\"",
     "docs/internals/wine.md § \"Winetricks' stand-ins\"",
-    "docs/extensions/protocol/needs.md § \"A download's headers\""
+    "docs/extensions/protocol/needs.md § \"A download's headers\"",
+    "docs/isolation.md § \"RUN's sandbox\""
   ],
-  "about": "WINE::WINETRICKS runs the script with /bin/sh -q <verb> as the runner runs a program: its environment, cabextract on its PATH (downloaded with the registry's Authorization header), each curl handed to wrappa as a download, $WINESERVER -w passed to Wine's own with no server, and its folder gone after.",
+  "about": "WINE::WINETRICKS runs the script with /bin/sh -q <verb> as the runner runs a program: its environment, a HOME and TMPDIR of the step's own, cabextract on its PATH (downloaded with the registry's Authorization header), a lipo that says Wine is x86_64, each curl handed to wrappa as a download, $WINESERVER -w passed to Wine's own with no server, and its folder gone after.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"
