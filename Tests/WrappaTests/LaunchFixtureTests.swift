@@ -330,13 +330,16 @@ extension LaunchFixtureRun {
     // Only a backstop: a check is seconds, or a minute or two with many at once.
     let deadline = Date().addingTimeInterval(5 * 60)
     while true {
+      // Asked before the record is read: a launch that ends at once can record and exit
+      // between the two.
+      let running = process.isRunning
       let text = (try? String(contentsOf: record, encoding: .utf8)) ?? ""
       if let first = text.split(separator: "\n").first {
         let line = try WrappaTestSupport.JSONValue(text: String(first))
         #expect(line == .object(["kind": .string("started")]), "its first record is started")
         return
       }
-      guard process.isRunning else {
+      guard running else {
         Issue.record("the launcher exited without recording started")
         return
       }
