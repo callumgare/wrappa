@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/add.md § \"ADD\" - a source written ending in / or /. adds what's in the folder"
+  ],
+  "about": "A folder from a stage or the Mac goes at <dest>, then into it under its own name once it's there; written ending in / or /. its contents are added instead.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

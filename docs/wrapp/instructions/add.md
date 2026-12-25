@@ -11,6 +11,7 @@ ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]
 ADD stay-awake.sh MacOS/stay-awake.sh                 # a file beside the .wap file
 ADD ${input.installer} Resources/installer.exe        # a file given as an input
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine  # a folder from another stage
+ADD game/ Resources/                                  # what's in a folder, not the folder
 ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/  # a program, made runnable
 ADD --checksum=sha256:5614… --unpack=ScummVM.app \
     https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -34,7 +35,12 @@ ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zi
 
 **Good to know**
 
-- A `<dest>` ending in `/` is a folder, and the file keeps its name inside it.
+- **It copies as `cp -Rp` does**, except that a missing folder above `<dest>` is
+  made. A folder goes at `<dest>` when nothing is there, and into it, under its
+  own name, when `<dest>` is a folder already. Write the source ending in `/`
+  (`game/`) to add what's in the folder instead.
+- A file goes into `<dest>` under its own name when `<dest>` ends in `/` or is
+  a folder.
 - **A download is `644`**, so a downloaded program needs `--chmod=755` to run.
 - A download without `--checksum` is fetched again every time the step runs,
   and never kept in the download cache.
@@ -46,7 +52,8 @@ ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zi
 > **Familiar with Docker?** Docker's `ADD` unpacks a local tar archive whether
 > or not you meant it to, which is why Docker recommends `COPY` for plain
 > files. wrappa's unpacks only with `--unpack`, so it's safe for plain files
-> too, and there's no `COPY`. Where a Dockerfile writes
+> too, and there's no `COPY`. Docker's `COPY` of a folder adds what's in it;
+> wrappa's `ADD`, like `cp`, adds the folder itself unless the source ends in `/`. Where a Dockerfile writes
 > `COPY --from=<stage> <path>`, a `.wap` file names the stage's file as a
 > path: `ADD stage://<stage>/<path>`.
 
@@ -75,18 +82,45 @@ source, not more sources.
     module). An input's path (`${input.disc-1}`, or
     `${input.disc-1}/setup.exe` for a file in it) is allowed by the input.
     One that isn't there fails the plan (`file-missing`).
-  - **A folder's contents are added** into the folder `<dest>`, as `COPY`'s
-    are in a Dockerfile.
-- **Where it goes follows `<dest>`, as for Docker's `COPY`**: a file is put
-  at `<dest>`, or, when `<dest>` ends in `/`, into that folder under its own
-  name. A download's name is the last segment of its URL's path,
-  percent-decoded (`https://example.com/dl/bass%20cd%201.2.zip` is
-  `bass cd 1.2.zip`); one whose path ends in `/` has none, so its `<dest>` must
-  name the file, and one ending in `/` too fails the plan
-  (`download-needs-a-name`). It's always the main URL's, never a mirror's, so `<dest>`
-  means the same whichever URL gave the file. A missing folder is made.
-- **It replaces what's there**: a file of the same name is overwritten, and a
-  folder's contents are merged into a folder already there, file by file.
+- **Where it goes follows `cp -Rp`** (macOS's), except that any missing folder
+  above it is made:
+  - **A folder** goes at `<dest>` when nothing is there. When `<dest>` is a
+    folder already, it goes into it under its own name, so `ADD game Resources`
+    gives `Resources/game`. A `/` at the end of `<dest>` changes nothing for a
+    folder.
+  - **A source written ending in `/` or `/.`** (`game/`, `game/.`,
+    `stage://prefix/SharedSupport/`) adds what's in the folder: its contents go
+    into the folder `<dest>`, which is made when it's missing. That folder is
+    given the source folder's mode and modification time. A source written so
+    that isn't a folder isn't there, which fails the plan (`file-missing`).
+  - **A file** goes at `<dest>`. When `<dest>` ends in `/` or is a folder already,
+    it goes into that folder under its own name. A download's name is the last
+    segment of its URL's path, percent-decoded
+    (`https://example.com/dl/bass%20cd%201.2.zip` is `bass cd 1.2.zip`). A URL
+    whose path ends in `/` has none, so its `<dest>` must name the file, and one
+    ending in `/` too fails the plan (`download-needs-a-name`). It's always the
+    main URL's name, never a mirror's, so `<dest>` means the same whichever URL
+    gave the file.
+- **It merges into what's there.** A folder copied onto a folder is merged into
+  it file by file, and a file of the same name is replaced. That works into a
+  read-only folder too, such as one copied from a disc, which keeps its mode. A
+  file never replaces a folder, nor a folder a file: either fails the step.
+- **A link already at the destination is written through**, as `cp` writes: a
+  file copied onto a link to a file replaces the file the link leads to, and a
+  link to a folder is taken as that folder. A file copied onto a link that leads
+  nowhere is put where it leads, and a folder fails the step, as for `cp`. Where
+  the link leads must be in the app, or the step fails
+  ([isolation.md § "Paths outside the app"](../../isolation.md#paths-outside-the-app)).
+- **A link is copied as a link.** That holds for a source that is a link and for
+  each link inside a folder, and a link copied replaces a link or file of its
+  name. A source link written ending in `/` is followed instead, adding what's
+  in the folder it leads to. A source pinned with `--checksum` is always
+  followed, so what's added is what was pinned. A source link is still read
+  as a source is: what it leads to must be there and allowed.
+- **Modes and modification times are kept**, on each file and folder, as
+  `cp -p` keeps them. That includes a folder already at the destination that a
+  folder of the same name is merged into, except for an archive's unpacked
+  contents, which leave the folder `<dest>` as it was.
 - **`--checksum=sha256:<hash>`** pins the source, in hex. It's optional.
   What's hashed follows from the source, so a `.wap` file never says which:
   - **A file** (downloaded or read) is hashed as its bytes, as
@@ -96,7 +130,8 @@ source, not more sources.
   - **A source that doesn't match it fails the step**, naming the source as
     written, with the checksum expected and the one found. A folder is checked as
     it's added: what's hashed is what was added alone, before it's merged
-    into a folder already at `<dest>` and before `--chmod` changes it.
+    into a folder already at `<dest>` and before `--chmod` changes it. A
+    source that's a link is followed, as `wrappa hash` follows it.
   - **It allows what it pins**: a URL pinned by one may be requested, and a
     path pinned by one read, wherever it is.
   - **Without it, the source must be allowed some other way**: a URL by
@@ -146,9 +181,12 @@ source, not more sources.
 - **`--unpack[=<path in archive>]`** unpacks the archive. Without it, a file
   is put at `<dest>` as it is: nothing is unpacked unless the step asks.
   The source must be a file, not a folder.
-  - **On its own, it unpacks all of the archive** into the folder `<dest>`;
-    **given a path, just that file or folder**, put at `<dest>`, a folder
-    with everything beneath it.
+  - **On its own, it unpacks all of the archive** into the folder `<dest>`,
+    merged into one already there. **Given a path, it takes just that file or
+    folder**, a folder with everything beneath it. That file or folder is then
+    placed as a source is, so a folder named `ScummVM.app` goes at
+    `<dest>`, or into `<dest>` when that's a folder already. A path written
+    ending in `/` or `/.` (`--unpack=bass-cd-1.2/`) adds what's in that folder.
   - **Each `--unpack` unpacks one level**: an archive inside the archive stays
     packed unless another `--unpack` follows, so unpacking several levels
     takes an `--unpack` for each.

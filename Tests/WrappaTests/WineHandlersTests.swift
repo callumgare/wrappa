@@ -30,6 +30,24 @@ import WrappaTestSupport
     #expect(WineAtBuild.rules(for: []).contains("/tmp/.wine-\(getuid())/"))
   }
 
+  /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - a trailing \ or / is kept, as a / on the path it resolves to
+  @Test func aTrailingSeparatorIsKept() throws {
+    let states: [String: WrappaExtensionKit.JSONValue] = [
+      "drives": ["d": "SharedSupport/discs/disc-1"]
+    ]
+    #expect(
+      try WineScheme.inTree(#"C:\Tools\"#, states: states)
+        == "SharedSupport/wine-prefix/drive_c/Tools/")
+    #expect(
+      try WineScheme.inTree("C:/Tools/", states: states)
+        == "SharedSupport/wine-prefix/drive_c/Tools/")
+    #expect(try WineScheme.inTree(#"C:\"#, states: states) == "SharedSupport/wine-prefix/drive_c/")
+    #expect(try WineScheme.inTree(#"D:\"#, states: states) == "SharedSupport/discs/disc-1/")
+    #expect(
+      try WineScheme.inTree(#"C:\Tools\a.exe"#, states: states)
+        == "SharedSupport/wine-prefix/drive_c/Tools/a.exe")
+  }
+
   /// A Windows path once the prefix is packed: one into the prefix fails, naming where it
   /// was packed; another letter's folder elsewhere in the app resolves as ever.
   /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - with the prefix packed, a path into C:\ fails the plan, naming the line whose WINE::PREFIX --pack (or the build's end) packed it

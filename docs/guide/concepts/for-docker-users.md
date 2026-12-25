@@ -46,7 +46,7 @@ saves kept between launches.
 | --- | --- | --- |
 | `FROM base AS name` … | `STAGE name FROM base` … `END` | A stage is a block. Without `FROM`, it starts from nothing. |
 | The last `FROM base` | `FROM base` at the top level | The top level is the file's own build, one stage, so it has one `FROM`, above its first step. |
-| `COPY src dest` | `ADD src dest` | There's no `COPY`, as `ADD` only unpacks when asked. |
+| `COPY src dest` | `ADD src dest` | There's no `COPY`, as `ADD` only unpacks when asked. `ADD` copies as `cp -R` does: a folder goes into a folder that's there, unless you write it ending in `/` (`src/`) to copy what's in it, as `COPY` does. |
 | `ADD https://… dest` | `ADD --checksum=sha256:… https://… dest` | Pin downloads with `--checksum`. `wrappa hash` prints one. |
 | `ADD archive.tar dest` | `ADD --unpack archive.tar dest` | Unpacking is never automatic. |
 | `COPY --from=stage /path dest` | `ADD stage://stage/path dest` | A stage's files are a path. |

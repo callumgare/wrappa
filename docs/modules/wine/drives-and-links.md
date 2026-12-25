@@ -44,6 +44,9 @@ RUN wine 'D:\setup.exe'                            # C:\discs\setup.exe
   the plan, naming it and saying to add it with `WINE::DRIVE`.
 - **A letter whose drive is a folder of the Mac's** is read from as that
   folder.
+- **A trailing `\` or `/` is kept**, as a `/` on the path it resolves to, so a
+  path written as a folder is one where it's used: `ADD putty.exe "C:\Tools\"`
+  puts `putty.exe` in `C:\Tools`.
 - **`.` and `..` are worked out within the path.** One whose `..` climbs above
   its drive's root is refused. That fails the plan where the path is known when
   planned, and the step otherwise. It holds for every Windows path the module
@@ -234,13 +237,13 @@ asks for one.
   an installer that asks for disc 2 in the same drive finds it.
 - **For a game that reads its disc at launch**, each is `ADD`ed into the
   app and made a drive with `WINE::DRIVE`. It's a drive each, or one merged
-  drive, as `ADD` merges a folder into one that's there, the later
-  replacing the earlier (so the disc whose files should win is added
-  last):
+  drive. Each disc's folder written ending in `/` adds what's in it, merged
+  into the folder there, the later replacing the earlier (so the disc whose
+  files should win is added last):
 
   ```wrapp
-  ADD ${input.disc-2} "C:\discs"
-  ADD ${input.disc-1} "C:\discs"
+  ADD ${input.disc-2}/ "C:\discs"
+  ADD ${input.disc-1}/ "C:\discs"
   WINE::DRIVE d "C:\discs" --cdrom
   ```
 

@@ -75,13 +75,21 @@ package struct Access: Sendable, Hashable {
 /// Reading host-relative paths: relative in the `.wap` file's folder, absolute as they are
 /// (docs/wrapp/paths.md § "Paths without a scheme").
 package enum HostPath {
-  /// A host-relative path written in full: absolute, `.` and `..` taken out.
+  /// A host-relative path written in full: absolute, `.` and `..` taken out. One written
+  /// as a folder, ending in `/` or `/.` (or `.` alone), keeps a trailing `/`, as `ADD` reads
+  /// it (docs/wrapp/instructions/add.md § "ADD").
   package static func full(_ path: String, folder: URL) -> String {
     let full =
       path.hasPrefix("/")
       ? path : folder.absoluteURL.path(percentEncoded: false) + "/" + path
     let normalized = Self.normalized(full)
-    return path.hasSuffix("/") && normalized != "/" ? normalized + "/" : normalized
+    return writtenAsFolder(path) && normalized != "/" ? normalized + "/" : normalized
+  }
+
+  /// Whether a path is written as a folder's contents, as `cp` reads its source: ending in
+  /// `/` or `/.`, or `.` alone.
+  package static func writtenAsFolder(_ path: String) -> Bool {
+    path.hasSuffix("/") || path.hasSuffix("/.") || path == "."
   }
 
   /// An absolute path with `.` and `..` taken out by its text alone, no link followed and
