@@ -1,0 +1,12 @@
+APP --default-id=com.example.as-folder
+ADD stage://game/Resources/assets Resources/one
+ADD stage://game/Resources/assets Resources/one
+ADD stage://game/Resources/assets/ Resources/two
+ADD stage://game/Resources/assets/. Resources/three
+ADD local/. Resources/four
+ADD local Resources/four
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir -p Resources/assets/sub && echo a > Resources/assets/a.txt && echo b > Resources/assets/sub/b.txt
+END

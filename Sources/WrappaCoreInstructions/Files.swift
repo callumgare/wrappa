@@ -152,81 +152,134 @@ package struct AppTree: Sendable {
   /// `standardizedFileURL` would turn `/private/var` back into `/var`.
   private func contains(_ url: URL) -> Bool {
     let parts = url.pathComponents
+    // A `.` or `..` left in it may lead anywhere: only a path worked out is judged.
+    guard !parts.contains(where: { $0 == "." || $0 == ".." }) else { return false }
     let rootParts = root.pathComponents
     return parts.count > rootParts.count && Array(parts.prefix(rootParts.count)) == rootParts
       || parts == rootParts
   }
 }
 
-/// Copying into the tree as `ADD` does, which follows Docker's `COPY`
-/// (docs/wrapp/instructions/add.md § "ADD").
+/// Copying into the tree as `ADD` does, as macOS's `cp -Rp` copies, with any missing folder
+/// above the destination made (docs/wrapp/instructions/add.md § "ADD").
 package enum FileCopy {
-  /// Adds a file or folder of the Mac's at a path in the app.
+  /// How a source is added.
+  package enum Form: Sendable, Equatable {
+    /// As `cp -Rp <src> <dest>`: put at `destination`, or into it under its own name when
+    /// it's a folder; a link added as a link.
+    case item
+    /// As `cp -Rp <src>/ <dest>`: a folder's contents into the folder `destination`, which
+    /// is given the folder's mode and time; a link to a folder followed.
+    case contents
+    /// An archive unpacked whole: its contents into the folder `destination`, which keeps
+    /// its own mode and time.
+    case unpacked
+  }
+
+  /// Adds `source` to the tree at `destination`, a path from `contents`.
   ///
-  /// - A file goes at `destination`, or into it under its own name when it ends in `/` or
-  ///   is a folder already there.
-  /// - A folder's contents go into the folder `destination`, merged file by file.
-  /// - A missing folder is made; a file there is replaced, a folder never.
-  /// - `mode`, if given, is set on each file and folder added; otherwise each keeps its own.
+  /// - `.item`: a folder goes at `destination`, or into it under its own name when it's a
+  ///   folder there; a file or link goes at `destination`, or into it under its own name
+  ///   when it ends in `/` or is a folder there.
+  /// - `.contents` and `.unpacked`: the folder's contents go into the folder `destination`.
+  /// - A folder there is merged into file by file; a missing folder is made. A file never
+  ///   replaces a folder, nor a folder a file.
+  /// - A link there is written through, as `cp` does, to where it leads, which must be in
+  ///   the app; a link copied replaces what's there.
+  /// - Each file and folder keeps its mode and modification time, or is given `mode`.
   @discardableResult
-  package static func add(_ source: URL, to destination: String, in contents: URL, mode: Int?)
-    throws -> [URL]
-  {
-    let manager = FileManager.default
-    var isFolder: ObjCBool = false
-    guard manager.fileExists(atPath: source.path(percentEncoded: false), isDirectory: &isFolder)
-    else {
-      throw Refusal("\(source.path(percentEncoded: false)) isn't there")
+  package static func add(
+    _ source: URL, to destination: String, in contents: URL, mode: Int?, form: Form = .item
+  ) throws -> [URL] {
+    let path = source.path(percentEncoded: false)
+    guard (try? FileManager.default.attributesOfItem(atPath: path)) != nil else {
+      throw Refusal("\(path) isn't there")
     }
     let tree = AppTree(contents: contents)
     let target = try AppPath.resolve(destination, in: contents)
-    if isFolder.boolValue {
-      var added: [URL] = []
-      try merge(folder: source, into: target, mode: mode, tree: tree, added: &added)
-      return added
+    var added: [URL] = []
+    switch form {
+    case .contents, .unpacked:
+      let folder = Access.realPath(source)
+      guard isFolder(folder) else {
+        throw Refusal("\(path) is written ending in /, naming a folder, and it isn't one")
+      }
+      try merge(
+        folder: folder, into: target, mode: mode, keepOwn: form == .contents, tree: tree,
+        added: &added)
+    case .item:
+      let atFolder = isFolder(try writeTarget(target, tree: tree))
+      if !isLink(source) && isFolder(source) {
+        let place = atFolder ? target.appending(path: source.lastPathComponent) : target
+        try merge(folder: source, into: place, mode: mode, keepOwn: true, tree: tree, added: &added)
+      } else {
+        let intoFolder = atFolder || destination.hasSuffix("/")
+        let file = intoFolder ? target.appending(path: source.lastPathComponent) : target
+        try tree.makeFolder(file.deletingLastPathComponent())
+        added.append(try copy(source, to: file, mode: mode, tree: tree))
+      }
     }
-    var existingFolder: ObjCBool = false
-    let intoFolder =
-      destination.hasSuffix("/")
-      || (manager.fileExists(
-        atPath: target.path(percentEncoded: false), isDirectory: &existingFolder)
-        && existingFolder.boolValue)
-    let file = intoFolder ? target.appending(path: source.lastPathComponent) : target
-    try tree.makeFolder(file.deletingLastPathComponent())
-    return [try copy(source, to: file, mode: mode, tree: tree)]
+    return added
   }
 
+  /// Merges a folder's contents into the folder `target`, made if missing, then gives it
+  /// `mode`, or with `keepOwn` the source's mode, and with `keepOwn` the source's time.
   private static func merge(
-    folder source: URL, into target: URL, mode: Int?, tree: AppTree, added: inout [URL]
+    folder source: URL, into target: URL, mode: Int?, keepOwn: Bool, tree: AppTree,
+    added: inout [URL]
   ) throws {
     let manager = FileManager.default
-    try tree.makeFolder(target)
+    let place = try writeTarget(target, tree: tree)
+    let path = place.path(percentEncoded: false)
+    var before: Int?
+    if let attributes = try? manager.attributesOfItem(atPath: path) {
+      guard attributes[.type] as? FileAttributeType == .typeDirectory else {
+        throw Refusal(
+          "\(target.lastPathComponent) is a file in the app, which a folder can't replace")
+      }
+      // A folder copied from a read-only source (a disc) is read-only: one merged into
+      // later is writable only while it is, then given its mode.
+      if let mode = attributes[.posixPermissions] as? Int, mode & 0o200 == 0 {
+        before = mode
+        try manager.setAttributes([.posixPermissions: mode | 0o700], ofItemAtPath: path)
+      }
+    } else if place != (try tree.placeable(target)) {
+      // As `cp`: a folder isn't made where a link leads nowhere.
+      throw Refusal("\(target.lastPathComponent) is a link in the app leading to nothing")
+    } else {
+      try tree.makeFolder(place)
+    }
     for name in try manager.contentsOfDirectory(atPath: source.path(percentEncoded: false)) {
       let from = source.appending(path: name)
-      let to = target.appending(path: name)
-      let values = try from.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-      if values.isDirectory == true && values.isSymbolicLink != true {
-        try merge(folder: from, into: to, mode: mode, tree: tree, added: &added)
+      let to = place.appending(path: name)
+      if !isLink(from) && isFolder(from) {
+        try merge(folder: from, into: to, mode: mode, keepOwn: true, tree: tree, added: &added)
       } else {
         added.append(try copy(from, to: to, mode: mode, tree: tree))
       }
     }
-    // The folder's mode last, so a mode without the owner's write bit doesn't stop its
-    // contents being copied in.
-    if let mode {
-      try manager.setAttributes(
-        [.posixPermissions: mode],
-        ofItemAtPath: Access.realPath(target).path(percentEncoded: false))
+    // The folder's own last: a mode without the owner's write bit doesn't stop its
+    // contents being copied in, and copying them in doesn't change the time it's given.
+    var attributes: [FileAttributeKey: Any] = [:]
+    if keepOwn, let own = try? manager.attributesOfItem(atPath: source.path(percentEncoded: false))
+    {
+      attributes[.posixPermissions] = own[.posixPermissions]
+      attributes[.modificationDate] = own[.modificationDate]
     }
+    if let mode { attributes[.posixPermissions] = mode }
+    if attributes[.posixPermissions] == nil, let before { attributes[.posixPermissions] = before }
+    if !attributes.isEmpty { try manager.setAttributes(attributes, ofItemAtPath: path) }
   }
 
-  /// Copies one file (or link), replacing a file or link there; a folder there is never
-  /// replaced. On APFS, a copy is a clone.
+  /// Copies one file or link, keeping its mode and time. A link copied replaces what's
+  /// there; a file is written through a link there, as `cp` writes. Neither replaces a
+  /// folder. On APFS, a copy is a clone.
   private static func copy(_ source: URL, to target: URL, mode: Int?, tree: AppTree) throws
     -> URL
   {
     let manager = FileManager.default
-    let place = try tree.placeable(target)
+    let link = isLink(source)
+    let place = link ? try tree.placeable(target) : try writeTarget(target, tree: tree)
     let path = place.path(percentEncoded: false)
     if let attributes = try? manager.attributesOfItem(atPath: path) {
       if attributes[.type] as? FileAttributeType == .typeDirectory {
@@ -236,10 +289,46 @@ package enum FileCopy {
       try manager.removeItem(at: place)
     }
     try manager.copyItem(at: source, to: place)
-    if let mode {
+    // A link's mode is its target's, which may be anywhere: it's left as it is.
+    if let mode, !link {
       try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
     }
     return place
+  }
+
+  /// Where a write at `url` lands: each link at it followed, as `cp` follows it, even one
+  /// leading nowhere yet. Fails when that's outside the app.
+  static func writeTarget(_ url: URL, tree: AppTree) throws -> URL {
+    // A path ending in `.` or `..` names a folder that's there: its real path, whole.
+    var current =
+      [".", ".."].contains(url.lastPathComponent)
+      ? try tree.file(url) : try tree.placeable(url)
+    for _ in 0..<32 {
+      guard
+        let link = try? FileManager.default.destinationOfSymbolicLink(
+          atPath: current.path(percentEncoded: false))
+      else { return current }
+      let next =
+        link.hasPrefix("/")
+        ? URL(fileURLWithPath: link) : current.deletingLastPathComponent().appending(path: link)
+      // A link ending in `.` or `..` names a folder that's there: its real path, whole.
+      current =
+        [".", ".."].contains(next.lastPathComponent)
+        ? try tree.file(next, shown: url.lastPathComponent) : try tree.placeable(next)
+    }
+    throw Refusal("\(url.lastPathComponent) is a chain of too many links")
+  }
+
+  private static func isLink(_ url: URL) -> Bool {
+    (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path(percentEncoded: false)))
+      != nil
+  }
+
+  /// Whether a folder is there, a link to one followed.
+  private static func isFolder(_ url: URL) -> Bool {
+    var folder: ObjCBool = false
+    return FileManager.default.fileExists(
+      atPath: url.path(percentEncoded: false), isDirectory: &folder) && folder.boolValue
   }
 }
 

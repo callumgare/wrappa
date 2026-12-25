@@ -1,0 +1,6 @@
+{"files": {
+  "Resources/one/a.txt": {}, "Resources/one/sub/b.txt": {}, "Resources/one/assets/a.txt": {},
+  "Resources/two/a.txt": {}, "Resources/two/assets": {"$absent": true},
+  "Resources/three/sub/b.txt": {}, "Resources/three/assets": {"$absent": true},
+  "Resources/four/l.txt": {}, "Resources/four/sub/s.txt": {}, "Resources/four/local/l.txt": {}
+}}

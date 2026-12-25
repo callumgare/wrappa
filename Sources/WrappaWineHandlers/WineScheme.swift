@@ -39,7 +39,7 @@ struct WineScheme: WrappaPathScheme {
     }
     let letter = read.letter
     let rest = read.relative
-    let resolved: String
+    var resolved: String
     if letter == "c" {
       resolved = Self.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest)
     } else if let folder = states[WineState.drives]?[letter]?.stringValue
@@ -51,6 +51,11 @@ struct WineScheme: WrappaPathScheme {
       throw Refusal(
         "\(written) is on \(letter.uppercased()):, which the prefix has no drive for: add it "
           + "with WINE::DRIVE before this line")
+    }
+    // docs/modules/wine/drives-and-links.md § "Windows paths" - a trailing separator is
+    // kept, so a path written as a folder (`C:\Tools\`) is one where it's used.
+    if written.hasSuffix("\\") || written.hasSuffix("/"), !resolved.hasSuffix("/") {
+      resolved += "/"
     }
     // docs/modules/wine/drives-and-links.md § "Windows paths" - once it's packed, a path into the prefix
     // fails; another letter's folder elsewhere in the app is reached as ever.

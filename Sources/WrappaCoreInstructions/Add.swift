@@ -67,6 +67,7 @@ public struct Add: WrappaInstruction {
         "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
     }
     let name = downloadName
+    let addedAs = Self.form(source: source, levels: levels, download: download)
     try await step.work("add") {
       let contents = try step.tree()
       let temporary = try core.temporaryFolder()
@@ -108,7 +109,18 @@ public struct Add: WrappaInstruction {
         guard let unpacked else { return }
         from = unpacked
       }
-      try FileCopy.add(from, to: destination, in: contents, mode: mode)
+      try FileCopy.add(from, to: destination, in: contents, mode: mode, form: addedAs)
+    }
+  }
+
+  /// How the source is added (docs/wrapp/instructions/add.md § "ADD"): an archive unpacked
+  /// whole into `<dest>`; a source, or the path `--unpack` takes out, written ending in `/`
+  /// or `/.` as its contents, as `cp -Rp <src>/` copies; anything else as itself.
+  static func form(source: String, levels: [String?], download: Bool) -> FileCopy.Form {
+    switch levels.last {
+    case nil: return !download && HostPath.writtenAsFolder(source) ? .contents : .item
+    case nil?: return .unpacked
+    case let path??: return HostPath.writtenAsFolder(path) ? .contents : .item
     }
   }
 

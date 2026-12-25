@@ -342,7 +342,12 @@ extension Planning {
       return nil
     }
     guard await planStage(key) != nil else { return nil }
-    return "stage://\(graph.stages[key]!.display)/\(normalized)"
+    // docs/wrapp/instructions/add.md § "ADD" - a path written as a folder (`…/`, `…/.`)
+    // keeps its `/`, so ADD adds what's in it; one without stays without.
+    let bare = normalized.hasSuffix("/") ? String(normalized.dropLast()) : normalized
+    let folder = HostPath.writtenAsFolder(path)
+    let tail = bare.isEmpty ? (folder ? "/" : "") : "/" + bare + (folder ? "/" : "")
+    return "stage://\(graph.stages[key]!.display)\(tail)"
   }
 
   /// The built `.wap` file's own `PARAM`s, built rather than imported: each its default

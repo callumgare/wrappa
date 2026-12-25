@@ -1,1 +1,1 @@
-{"files": {"Resources/game/a.txt": {}, "Resources/game/sub/b.txt": {}, "Resources/game/c.txt": {}, "Resources/game/assets": {"$absent": true}, "Resources/game/more": {"$absent": true}}}
+{"files": {"Resources/game/a.txt": {}, "Resources/game/sub/b.txt": {}, "Resources/game/more/c.txt": {}, "Resources/game/c.txt": {}, "Resources/game/assets": {"$absent": true}}}

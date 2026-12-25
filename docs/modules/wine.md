@@ -16,8 +16,8 @@ STORE settings --key=com.example.windows-game.settings
 
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
-  ADD ${input.disc-2} "C:\game-disc"
-  ADD ${input.disc-1} "C:\game-disc"
+  ADD ${input.disc-2}/ "C:\game-disc"
+  ADD ${input.disc-1}/ "C:\game-disc"
   WINE::DRIVE d "C:\game-disc" --cdrom
   RUN --mount=type=bind,source=assets/disc.iss,target="C:\setup.iss" \
       wine 'D:\setup.exe' /s /f1'C:\setup.iss'
