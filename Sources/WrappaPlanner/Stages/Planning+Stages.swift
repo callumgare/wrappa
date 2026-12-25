@@ -191,7 +191,7 @@ extension Planning {
       }
       text = value
     }
-    if text.contains("/") { return fromPath(text, at: word.location) }
+    if text.contains("/") { return fromPath(text, in: folder, at: word.location) }
     guard let (target, prefix) = resolveStage(text, file: scope.file, names: scope.names) else {
       problems.append(undeclaredStage(text, at: word.location))
       return nil
@@ -271,7 +271,9 @@ extension Planning {
 
   /// `FROM <path>`: a folder of the Mac's, in the `.wap` file's folder when relative, read
   /// only when it's allowed (docs/isolation.md § "Paths outside the app").
-  private mutating func fromPath(_ path: String, at location: SourceLocation) -> PlannedStage.From?
+  @discardableResult
+  mutating func fromPath(_ path: String, in folder: URL, at location: SourceLocation)
+    -> PlannedStage.From?
   {
     let full = HostPath.full(path, folder: folder)
     let url = URL(fileURLWithPath: full)

@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/cli/lint.md § \"What it checks\""],
+  "about": "A stage the target doesn't need, and the body of an instruction nothing uses, are checked too.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

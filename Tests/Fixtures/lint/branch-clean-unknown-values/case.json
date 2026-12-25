@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/cli/lint.md § \"What it checks\""],
+  "about": "In a branch not taken, what only a plan knows (an input), and a constant the branch is decided by, are unknown, so nothing is said of a path made of them; and an unknown checksum still pins its download.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

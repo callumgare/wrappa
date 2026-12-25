@@ -21,7 +21,7 @@ extension Planning {
 
   /// The instruction made from its use; nil when it can't be, with its problems reported
   /// where they were written.
-  private mutating func made(
+  mutating func made(
     _ instruction: any WrappaInstruction.Type, _ planned: PlannedUse, at location: SourceLocation
   ) -> (any WrappaInstruction)? {
     do {

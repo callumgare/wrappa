@@ -1,0 +1,11 @@
+{"errors": [
+  {"check": "file-missing", "at": {"line": 5}},
+  {"check": "path-not-allowed", "at": {"line": 6}},
+  {"check": "request-not-allowed", "at": {"line": 7}},
+  {"check": "wrong-kind", "at": {"line": 8}},
+  {"check": "undeclared-name", "at": {"line": 9}},
+  {"check": "wrong-kind", "at": {"line": 10}},
+  {"check": "file-missing", "at": {"line": 11}},
+  {"check": "file-missing", "at": {"line": 12}},
+  {"check": "wrong-operand", "at": {"line": 13}}
+]}

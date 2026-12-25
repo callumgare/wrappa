@@ -1,0 +1,15 @@
+CONST count = 1
+IF platform.arch == "arm64"
+  ADD here.txt Resources/a
+ELSE
+  ADD missing.txt Resources/a
+  ADD /Library/elsewhere.txt Resources/b
+  ADD https://example.com/notes.txt Resources/c
+  ADD here.txt /etc/d
+  ADD here.txt Resources/${platform.chip}
+  ADD ${const.count} Resources/e
+  ADD missing.txt Resources/${platform.macos}
+  RUN --mount=type=bind,source=missing,target=Resources/f true
+  RUN echo ${1 + "a"}
+END
+LAUNCH /usr/bin/true

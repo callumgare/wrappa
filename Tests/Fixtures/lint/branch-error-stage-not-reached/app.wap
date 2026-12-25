@@ -1,0 +1,12 @@
+STAGE spare
+  ADD missing.txt Resources/a
+END
+REGISTER INSTRUCTION add-notes
+  PARAM name
+  ADD notes/missing.txt Resources/${param.name}
+END
+STAGE copied FROM ./nofolder
+  ADD here.txt Resources/a
+END
+ADD here.txt Resources/a
+LAUNCH /usr/bin/true

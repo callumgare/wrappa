@@ -1,0 +1,3 @@
+USE ./notes.wap AS notes
+ADD here.txt Resources/a
+LAUNCH /usr/bin/true

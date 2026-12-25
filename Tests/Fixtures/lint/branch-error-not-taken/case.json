@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/cli/lint.md § \"What it checks\""],
+  "about": "Each file, permission, path and value in the branch for the other kind of Mac is checked as in the one taken, the rest of a statement being unknown or not.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

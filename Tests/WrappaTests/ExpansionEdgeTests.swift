@@ -146,7 +146,7 @@ import WrappaExtensionKit
         END
       END
       REGISTER INSTRUCTION mixed
-        ADD x Resources/x
+        ADD --checksum=sha256:\(String(repeating: "0", count: 64)) https://a.example/x Resources/x
         WHILE true
           RUN true
         END

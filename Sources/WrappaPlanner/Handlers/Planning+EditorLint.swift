@@ -227,11 +227,14 @@ extension Planning {
 final class LintConsts: ValueEnvironment {
   private let nodes: [Node]
   private var reading: Set<String> = []
+  /// Those to take as unknown all the same.
+  var unknown: Set<String> = []
 
   init(_ nodes: [Node]) { self.nodes = nodes }
 
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
     guard lookup.modules.isEmpty, lookup.namespace == "const", !reading.contains(lookup.name),
+      !unknown.contains(lookup.name),
       let node = nodes.first(where: {
         $0.keyword.uppercased() == "CONST" && Planning.name(of: $0) == lookup.name
       }), let assignment = node.assignment

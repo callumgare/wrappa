@@ -24,7 +24,7 @@ public struct LintReport: Sendable {
 extension Planner {
   /// Checks a `.wap` file: parses and binds all of it, every stage and branch, and then,
   /// when that found no error, plans its target, so a problem only a plan shows fails
-  /// the check (docs/cli/lint.md § "What it checks"). A file whose top level builds nothing,
+  /// the check; and the values and files of every branch, planned or not (docs/cli/lint.md § "What it checks"). A file whose top level builds nothing,
   /// given no target, isn't planned: it may be a module, which only a `USE` builds.
   package static func lint(_ request: PlanningRequest) async -> LintReport {
     let text: String
@@ -57,6 +57,10 @@ extension Planner {
         report.warnings = error.warnings
       }
     }
+    // After planning, which finds what the inputs allow too; what both find is said once.
+    planning.problems = []
+    await planning.lintWholeFile()
+    report.problems += planning.problems
     report.unchecked += planning.unchecked
     // docs/cli/lint.md § "What it checks" - lint alone warns about a file not named `.wap`.
     let name = request.file.lastPathComponent

@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "file-missing", "at": {"line": 2}},
+  {"check": "file-missing", "at": {"line": 6}},
+  {"check": "file-missing", "at": {"line": 8}}
+]}

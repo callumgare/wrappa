@@ -1,0 +1,3 @@
+REGISTER INSTRUCTION add-notes
+  ADD https://example.com/notes.txt Resources/notes.txt
+END

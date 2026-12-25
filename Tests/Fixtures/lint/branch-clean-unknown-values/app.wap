@@ -1,0 +1,14 @@
+INPUT edition --default=cd
+CONST extra = ""
+CONST sum = ""
+IF const.extra != ""
+  ADD ${const.extra}/notes.txt Resources/notes.txt
+END
+IF input.edition == "gold"
+  ADD ${input.edition}.txt Resources/edition.txt
+END
+IF const.sum != ""
+  ADD --checksum=${const.sum} https://example.com/notes.txt Resources/pinned.txt
+END
+RUN echo ${const.sum}
+LAUNCH /usr/bin/true

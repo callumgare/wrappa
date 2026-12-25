@@ -38,6 +38,21 @@ the instruction or topic it belongs to, and each problem's
 | Signals, their watchers and their data | [wrapp/states-and-signals.md](../wrapp/states-and-signals.md) | [Signals](../check-ids.md#signals) |
 | The app and its launch | [APP](../wrapp/instructions/app.md), [LAUNCH](../wrapp/instructions/launch.md) | [The app](../check-ids.md#the-app), [Launch](../check-ids.md#launch) |
 
+Checking the whole file leaves out what only a plan can know:
+
+- **What isn't known without planning isn't checked.** That's the value of an
+  input, a state or a param, and `${platform.arch}` and `${platform.macos}`. A
+  statement that reads one has the rest of it checked: in
+  `ADD notes.txt Resources/${platform.arch}/`, `notes.txt` must be there.
+- **A constant an `IF`'s condition reads isn't known in its branches**, as the
+  branch may be there because of its value.
+- **A file or URL is checked where a build's step reads it**: an `ADD`'s source,
+  an `APP`'s icon, the source of a `RUN`'s or `MOUNT`'s bind mount, and the
+  folder a `STAGE` is built `FROM`. In the body of a custom instruction, only
+  an `ADD`'s is.
+- **What an imported module's own steps read** must be there and allowed only
+  where the target uses them, so a file needn't allow what it never uses.
+
 ### Planning the target
 
 When the whole file has no error, `lint` plans the target too, as

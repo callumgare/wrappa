@@ -98,10 +98,11 @@ something else allows it.
 
 ### When it's checked
 
-- **Planning checks every path a step names**, and `APP --icon`'s, and so
-  does `wrappa lint` for what it can plan. A path that isn't allowed fails the [plan](glossary.md#plan), naming it, and
-  says how it could be: allow it, pin it with `--checksum`, or give it as an
-  input.
+- **Planning checks every path a step names**, and `APP --icon`'s. `wrappa lint`
+  does too, in every stage and branch
+  ([cli/lint.md § "What it checks"](cli/lint.md#what-it-checks)). A path that
+  isn't allowed fails the [plan](glossary.md#plan), naming it, and says how it
+  could be: allow it, pin it with `--checksum`, or give it as an input.
 - **A step checks again as it reads**, as a link can change between planning
   and the step.
 - **A `RUN`'s command is held to it by a sandbox**, as what a program opens
@@ -384,10 +385,11 @@ it, as a host allowed alone allows only `https` and `http`.
 
 ### When it's checked
 
-- **Planning checks every URL a step names**, and so does `wrappa lint` for
-  what it can plan. A request that isn't allowed fails the plan, naming it,
-  and says how it could be: allow it, pin it with a checksum, or give it as an
-  input.
+- **Planning checks every URL a step names**, and so does `wrappa lint`, in
+  every stage and branch
+  ([cli/lint.md § "What it checks"](cli/lint.md#what-it-checks)). A request that
+  isn't allowed fails the plan, naming it, and says how it could be: allow it,
+  pin it with a checksum, or give it as an input.
 - **A redirect is checked as a request of its own**: each URL it leads to must
   be allowed too, unless the request is pinned, when the checksum alone
   decides.

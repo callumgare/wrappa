@@ -263,18 +263,24 @@ final class Scope: ValueEnvironment {
   private func readPlatform(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
-    if inLaunch && ["arch", "macos"].contains(lookup.name) {
+    if inLaunch && Self.platformValues.contains(lookup.name) {
       return .reached(["read": .string(lookup.base)])
     }
     switch lookup.name {
     case "arch": return .value(.string(mac.arch))
     case "macos": return .value(.string(mac.macos))
     default:
-      throw Problem(
-        check: "undeclared-name",
-        message: "\(lookup.base) isn't a platform value: there are platform.arch and "
-          + "platform.macos", location: location)
+      throw Self.notAPlatformValue(lookup, at: location)
     }
+  }
+
+  static let platformValues = ["arch", "macos"]
+
+  static func notAPlatformValue(_ lookup: Lookup, at location: SourceLocation) -> Problem {
+    Problem(
+      check: "undeclared-name",
+      message: "\(lookup.base) isn't a platform value: there are platform.arch and "
+        + "platform.macos", location: location)
   }
 
   /// An input's value; one nothing gives a value fails the plan at the first line that

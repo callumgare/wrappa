@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/cli/lint.md § \"What it checks\""],
+  "about": "What a module's own steps read is checked only where the file uses them, so a file needn't allow what it never uses.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}
