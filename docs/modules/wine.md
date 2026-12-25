@@ -129,6 +129,23 @@ An ad hoc build signs Wine's programs again, with those entitlements. It leaves
 Wine's libraries as they are, so apps go on sharing their blocks on disk. A
 `--sign` build signs them all again ([cli/build.md § "Signing"](../cli/build.md#signing)).
 
+### Recording sound
+
+**A Windows program can't record sound unless the `.wap` file allows it.** It's
+given silence, and no error, as macOS never asks whether the app may use the
+microphone. To have macOS ask, give the app an entitlement and the text macOS
+shows when it asks:
+
+```wrapp
+APP --entitlement=com.apple.security.device.audio-input
+EDIT Info.plist --create --plist=NSMicrophoneUsageDescription="Records your voice in the game"
+```
+
+- **macOS asks the first time a program records**, naming the app rather than
+  Wine.
+- **Every build needs the text.** The entitlement matters only in a `--sign`
+  build, which has the hardened runtime.
+
 ### Versions and their features
 
 A version is named by its `wine-mac-builds` build id: the release
