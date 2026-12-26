@@ -1,0 +1,57 @@
+{
+  "run-order": [
+    {
+      "run": 1
+    },
+    {
+      "run": 2
+    },
+    {
+      "run": 3
+    },
+    {
+      "run": 4,
+      "alive": [
+        {
+          "mount": "answers",
+          "run": 3
+        }
+      ]
+    },
+    {
+      "run": 5
+    },
+    {
+      "run": 6
+    }
+  ],
+  "statements": [
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    },
+    {
+      "id": 3,
+      "instruction": "MOUNT",
+      "content": [
+        {
+          "display": "MOUNT ${const.files.kind} --source=${const.files.source} --target=setup.iss AS answers"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "instruction": "RUN"
+    },
+    {
+      "id": 5,
+      "instruction": "UNMOUNT"
+    },
+    {
+      "id": 6,
+      "instruction": "LAUNCH"
+    }
+  ]
+}

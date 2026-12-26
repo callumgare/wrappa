@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\""
+  ],
+  "about": "A bind mount whose source is a path its scheme downloads fails the plan at the MOUNT: a download is mounted with a fetch mount.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

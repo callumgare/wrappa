@@ -229,17 +229,11 @@ extension Planning {
   ) async {
     let node = bound.syntax
     guard checkMountsCollide([mount.writes], at: node.location) else { return }
-    var use = planned.use
-    if use.arguments.isEmpty, let assignment = node.assignment,
-      let value = known(evaluate(assignment), schema: .any, slot: "MOUNT", at: assignment.location)
-    {
-      use.arguments = [value]
-    }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location,
       handledDownloads: [], commandHandled: false, lookups: lookups)
     flow.handlings.append(mount)
-    await recordStep("MOUNT", use: use, node: node, context: context)
+    await recordStep("MOUNT", use: planned.use, node: node, context: context)
   }
 
   /// A step's mounts: those of registered types planned and taken out of its use, then

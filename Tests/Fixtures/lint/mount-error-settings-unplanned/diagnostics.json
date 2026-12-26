@@ -1,0 +1,28 @@
+{
+  "errors": [
+    {
+      "check": "missing-option",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "unknown-option",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "missing-option",
+      "at": {
+        "line": 9
+      }
+    },
+    {
+      "check": "unknown-option",
+      "at": {
+        "line": 11
+      }
+    }
+  ]
+}

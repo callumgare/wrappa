@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/copy.txt": {
+      "contents": "made\n"
+    },
+    "made.txt": {
+      "$absent": true
+    }
+  }
+}

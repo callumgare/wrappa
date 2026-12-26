@@ -144,7 +144,7 @@
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mConverting 17 tracks into scratch/\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m
           \e[2m│\e[0m    \e[2m├\e[0m \e[1;2;3mstalled\e[0m\e[3;2m signal triggered\e[0m
-     7.1s \e[2m│\e[0m    \e[1;34mMOUNT\e[0m type=store,source=font-cache,target=Resources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
+     7.1s \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m        \e[3;2;36m(Waited 7.1s for store font-cache)\e[0m
      1.1s \e[2m│\e[0m    \e[1;34mRUN\e[0m fc-cache --cache-dir=Resources/font-cache Resources/fonts
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mResources/fonts: caching, new cache contents: 3 fonts, 0 dirs\e[0m

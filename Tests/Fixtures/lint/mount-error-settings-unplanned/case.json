@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option"
+  ],
+  "about": "wrappa's own mount types' settings are checked where lint doesn't plan: in a stage nothing uses, in the body of an instruction nothing uses (a RETURN MOUNT's too), and beside an input that isn't given. A setting that reads the input is taken to fit.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

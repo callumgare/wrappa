@@ -3,6 +3,15 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
+extension BoundStatement {
+  /// Whether its options are settings its signature doesn't declare, each its own: a
+  /// `MOUNT`'s are its type's (docs/wrapp/instructions/mount.md § "MOUNT").
+  var takesSettings: Bool {
+    if case .keyword(let keyword) = meaning { return keyword.name == "MOUNT" }
+    return false
+  }
+}
+
 extension Planning {
   /// A bound node's use of its instruction: its options and arguments as binding read
   /// them by their slots' kinds (docs/wrapp/types.md § "A value in a word"), and paths
@@ -14,13 +23,9 @@ extension Planning {
     var optionLocations: [SourceLocation] = []
     var arguments: [JSONValue] = []
     var argumentLocations: [SourceLocation] = []
-    var foreign: [BoundOption] = []
+    let foreign = bound.takesSettings ? [] : bound.options.filter { !$0.declared }
     var failed = false
-    for option in bound.options {
-      guard option.declared else {
-        foreign.append(option)
-        continue
-      }
+    for option in bound.options where option.declared || bound.takesSettings {
       var value: JSONValue?
       if let given = option.value {
         let slot = bound.form?.slots.first { $0.role == .option && $0.name == option.name }

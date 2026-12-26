@@ -55,9 +55,9 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `unknown-option`
 
-An option the instruction doesn't take. For a `RUN` or `START`, it's an option neither the instruction nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount's setting its mount type's signature doesn't have, or an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
+An option the instruction doesn't take. For a `RUN` or `START`, it's an option neither the instruction nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a setting a mount's type doesn't have, or an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
 
-Raised by: [`EDIT`](wrapp/instructions/edit.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`START`](wrapp/instructions/start.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
+Raised by: [`EDIT`](wrapp/instructions/edit.md), [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`START`](wrapp/instructions/start.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
 
 <!-- expect: unknown-option -->
 ```wrapp
@@ -75,9 +75,9 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `missing-option`
 
-An option the instruction needs, not given; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
+An option the instruction needs, not given, or a setting a mount's type needs; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
 
-Raised by: [`PARAM`](wrapp/instructions/param.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
+Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
 
 <!-- expect: missing-option -->
 ```wrapp
@@ -623,9 +623,9 @@ Expressions, kinds, and values read into text or a raw command.
 
 ### `wrong-kind`
 
-A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount in a launch that isn't one (no `type=`, or a type that's no mount type), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount of a type that's no mount type (or, for `RUN --mount`, with no `type=`), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
-Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`MOUNT`](wrapp/instructions/mount.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`RUN`](wrapp/instructions/run.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
 
 <!-- expect: wrong-kind -->
 ```wrapp
@@ -2531,7 +2531,7 @@ Raised by: [`MOUNT`](wrapp/instructions/mount.md) and [`RUN`](wrapp/instructions
 ```wrapp
 STORE games --retention=cache --key=com.example.scummvm.games
 STORE extras --retention=cache --key=com.example.scummvm.extras
-MOUNT type=store,source=games,target=Resources/games/ AS games
+MOUNT store --source=games --target=Resources/games/ AS games
 RUN --mount=type=store,source=extras,target=Resources/games/extras/ /usr/bin/true   # inside games
 UNMOUNT games
 LAUNCH /usr/bin/true
@@ -2543,7 +2543,7 @@ The fix: mount the second store where the first doesn't write.
 ```wrapp
 STORE games --retention=cache --key=com.example.scummvm.games
 STORE extras --retention=cache --key=com.example.scummvm.extras
-MOUNT type=store,source=games,target=Resources/games/ AS games
+MOUNT store --source=games --target=Resources/games/ AS games
 RUN --mount=type=store,source=extras,target=Resources/extras/ /usr/bin/true
 UNMOUNT games
 LAUNCH /usr/bin/true

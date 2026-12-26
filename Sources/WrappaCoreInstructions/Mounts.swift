@@ -1,13 +1,14 @@
 import WrappaExtensionKit
 
 /// `MOUNT`: places a mount in the tree until its `UNMOUNT`, or its stage's end
-/// (docs/wrapp/instructions/mount.md § "MOUNT"), written as a word or, after `=`, as an
-/// object.
-public struct Mount: WrappaInstruction {
+/// (docs/wrapp/instructions/mount.md § "MOUNT"), its type its argument and its settings
+/// its options.
+public struct Mount: TakesSettings {
   public static let keyword = "MOUNT"
   public static let returns: Schema? = .handle(.mount)
 
-  @Argument(name: "mount", kind: .any) var mount: JSONValue?
+  @Argument(name: "type") var type: String
+  package let settings = SettingsBox()
 
   public init() {}
 
@@ -15,7 +16,7 @@ public struct Mount: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("MOUNT is wrappa's own")
     }
-    let spec = try Self.spec(mount ?? .null, core)
+    let spec = try Self.spec(settings.use.mount, core)
     try await core.checkMount(spec)
     try await step.work("mount") {
       try await core.keepMount(spec)
@@ -27,7 +28,7 @@ public struct Mount: WrappaInstruction {
     do {
       return try MountSpec.parse(value)
     } catch {
-      throw core.problem("wrong-kind", error.message)
+      throw core.problem(error.check, error.message)
     }
   }
 }

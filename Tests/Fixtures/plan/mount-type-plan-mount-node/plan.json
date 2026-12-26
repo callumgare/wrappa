@@ -38,14 +38,14 @@
     {
       "id": 4,
       "instruction": "MOUNT",
-      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS d"}]
+      "content": [{"display": "MOUNT drives::drive --letter=d --source=discs/disc-1 AS d"}]
     },
     {"id": 5, "instruction": "RUN"},
     {"id": 6, "instruction": "UNMOUNT"},
     {
       "id": 7,
       "instruction": "MOUNT",
-      "content": [{"display": "MOUNT type=drives::drive,letter=d,source=discs/disc-2 AS d2"}]
+      "content": [{"display": "MOUNT drives::drive --letter=d --source=[\"discs/disc-1\", \"discs/disc-2\"] AS d2"}]
     },
     {"id": 8, "instruction": "UNMOUNT"},
     {"id": 9, "instruction": "LAUNCH"}

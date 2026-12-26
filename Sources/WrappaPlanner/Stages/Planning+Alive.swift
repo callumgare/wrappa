@@ -76,7 +76,7 @@ extension Planning {
         entry.writes = typed.writes
         entry.target = typed.mountTarget
         entry.removal = takePendingRemoval()
-      } else if let value = step.arguments.first, let spec = try? MountSpec.parse(value) {
+      } else if let spec = try? MountSpec.parse(step.use.mount) {
         entry.writes = Self.ownWrites(spec)
         entry.target = spec.target
       }

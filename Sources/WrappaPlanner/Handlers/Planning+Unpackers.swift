@@ -146,21 +146,17 @@ extension Planning {
     step.candidates = candidates
   }
 
-  /// A `RUN`'s `fetch` mounts with `unpack`: each archive's registered unpacker, chosen
+  /// A step's `fetch` mounts with `unpack`: each archive's registered unpacker, chosen
   /// by its name, or by its first bytes when the download cache holds it, and planned
   /// where the step is, unpacking into the step's temporary folder; the mount is placed
   /// from there. One that would be read only when built is left to wrappa's own.
   /// docs/extensions/extension-points.md § "REGISTER UNPACKER" - used for a `fetch` mount.
   mutating func planFetchUnpacking(
-    _ step: inout PlannedStatement, use: InstructionUse, at location: SourceLocation
+    _ step: inout PlannedStatement, _ mounts: [MountSpec], at location: SourceLocation
   ) async {
     let registered = visibleRegistrations(.unpacker)
     guard !registered.isEmpty, !scope.lint else { return }
-    var fetches: [MountSpec] = []
-    for option in use.options where option.name == "mount" {
-      guard let value = option.value, let spec = try? MountSpec.parse(value) else { continue }
-      if spec.kind == .fetch && spec.unpack != nil && spec.url != nil { fetches.append(spec) }
-    }
+    let fetches = mounts.filter { $0.kind == .fetch && $0.unpack != nil && $0.url != nil }
     for (index, spec) in fetches.enumerated() {
       let url = spec.url!
       let name = RequestURL.name(of: url) ?? "download"

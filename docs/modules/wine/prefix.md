@@ -161,7 +161,7 @@ first needs the prefix, and closes it once nothing does.
 
 ```wrapp
 LAUNCH
-  MOUNT type=wine::link,source=store://saves,target="C:\users\wrappa\Documents"
+  MOUNT wine::link --source=store://saves --target="C:\users\wrappa\Documents"
   START wineserver --foreground --persistent AS wine
   RUN --graphics=direct-draw wine 'C:\Program Files (x86)\Game\Game.exe'
 END

@@ -115,7 +115,7 @@
           │      │ Converting 17 tracks into scratch/
           │      │ (Kept a layer of 49.3 MB in 0.9s)
      0.8s │      ╰─
-          │    MOUNT type=store,source=font-cache,target=Resources/font-cache AS font-cache
+          │    MOUNT store --source=font-cache --target=Resources/font-cache AS font-cache
           │      │ Waiting for Beneath a Steel Sky (pid 3870) to close store font-cache
    failed │      ╰─ Store font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it
           │

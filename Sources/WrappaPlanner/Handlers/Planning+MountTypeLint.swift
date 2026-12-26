@@ -19,7 +19,6 @@ struct LintMountType {
 extension Planning {
   /// Checks and asks about each well-formed mount of a registered type, in every file.
   mutating func lintMountTypes() async {
-    guard !program.code.handlers.isEmpty else { return }
     for index in program.files.indices {
       var types: [LintMountType] = []
       await lintMountTypes(
@@ -32,7 +31,8 @@ extension Planning {
     depth: Int
   ) async {
     guard depth <= Binder.deepest else { return }
-    for node in nodes {
+    for written in nodes {
+      let node = written.returned.map { madeNode(written, $0) } ?? written
       var inner = place
       guard case .keyword(let keyword) = node.meaning else { continue }
       switch keyword.name {
@@ -47,12 +47,15 @@ extension Planning {
         continue
       case "RUN", "MOUNT":
         if node.isWellFormed {
-          for value in Self.mountValues(node, keyword.name) {
-            await lintMount(value, node: node, file: file, place, types: types)
+          for mount in writtenMounts(node, keyword.name, .lint) {
+            await lintMount(mount.written, node: node, file: file, place, types: types)
           }
         }
         continue
       case _ where keyword.words[0] == "REGISTER":
+        // Where its body is used, a build or a launch, isn't known: a module's mount type is
+        // asked where the body is planned.
+        lintOwnMounts(node.body ?? [], depth: depth + 1)
         continue
       default:
         inner = innerPlace(node, keyword.name, file: file, place)
@@ -62,6 +65,34 @@ extension Planning {
         await lintMountTypes(body, file: file, inner, types: &scoped, depth: depth + 1)
       }
     }
+  }
+
+  /// Checks the mounts of wrappa's own types in a `REGISTER`'s body.
+  private mutating func lintOwnMounts(_ nodes: [BoundStatement], depth: Int) {
+    guard depth <= Binder.deepest else { return }
+    for written in nodes {
+      let node = written.returned.map { madeNode(written, $0) } ?? written
+      if case .keyword(let keyword) = node.meaning, node.isWellFormed {
+        for mount in writtenMounts(node, keyword.name, .lint) {
+          if let written = mount.written { lintOwnMount(written, at: node.syntax.location) }
+        }
+      }
+      for body in [node.body ?? []] + node.branches { lintOwnMounts(body, depth: depth + 1) }
+    }
+  }
+
+  /// Checks one mount, when it's of one of wrappa's own types; whether it is.
+  @discardableResult
+  private mutating func lintOwnMount(_ written: WrittenMount, at location: SourceLocation) -> Bool {
+    // One with no type at all is wrong as one of wrappa's own is.
+    let hasNone = !written.settings.contains { $0.name == "type" }
+    guard hasNone || written.type.map(Self.ownMountTypeNames.contains) == true else {
+      return false
+    }
+    if let problem = ownMountProblem(written) {
+      problems.append(Problem(check: problem.check, message: problem.message, location: location))
+    }
+    return true
   }
 
   /// Where a block's body is: a STAGE's stage, or a LAUNCH's launch.
@@ -94,23 +125,55 @@ extension Planning {
       name: name, signed: program.code.handler(in: program.files[file].url, at: syntax.location))
   }
 
+  /// What's wrong with a mount of one of wrappa's own types, as written: a setting its type
+  /// doesn't have, one it needs left out, or one written out of another kind. A setting
+  /// not known here is read as one that fits.
+  private func ownMountProblem(_ written: WrittenMount) -> MountProblem? {
+    let fits: [String: JSONValue] = [
+      "sha256": .string(String(repeating: "0", count: 64)), "snapshot": false,
+      "rebuild-on-contents-change": true, "unpack": true,
+    ]
+    var use = InstructionUse(options: [], arguments: [])
+    for (name, value) in written.settings {
+      let known: JSONValue
+      switch value {
+      case .bare: known = true
+      case .value(let value), .written(.literal(let value)): known = value
+      case .written(.word(let word)):
+        known = word.literal.map(JSONValue.string) ?? fits[name] ?? "unknown"
+      case .written(.expression(let expression)):
+        let read = Self.lintValue(.expression(expression))
+        known = Self.firstUnknown(in: read) != nil ? fits[name] ?? "unknown" : read
+      }
+      if name == "type" {
+        use.arguments.append(known)
+      } else {
+        use.options.append(.init(name: name, value: known))
+      }
+    }
+    do {
+      _ = try MountSpec.parse(use.mount)
+      return nil
+    } catch {
+      return error
+    }
+  }
+
   /// One mount checked, and its type asked: its error fails lint, its warnings are shown,
   /// and `unchecked: true` lists the use.
   private mutating func lintMount(
-    _ value: BoundValue, node: BoundStatement, file: Int, _ place: LintPlace,
+    _ written: WrittenMount?, node: BoundStatement, file: Int, _ place: LintPlace,
     types: [LintMountType]
   ) async {
     let at = node.syntax.location
-    guard let written = writtenMount(value, .lint), let type = written.type,
-      !Self.ownMountTypeNames.contains(type)
-    else { return }
+    guard let written, !lintOwnMount(written, at: at), let type = written.type else { return }
     guard let found = types.last(where: { $0.written == type }) else {
       problems.append(
         Problem(
           check: "wrong-kind",
-          message: "type=\(type) isn't a mount type registered where the mount is: wrappa's "
+          message: "\(type) isn't a mount type registered where the mount is: wrappa's "
             + "own are store, bind and fetch, and a module's is written through its name "
-            + "(type=<module>::<type>)", location: at))
+            + "(<module>::<type>)", location: at))
       return
     }
     let implementation: HandlerImplementation
@@ -127,7 +190,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "wrong-context",
-          message: "type=\(type) is used in "
+          message: "the mount type \(type) is used in "
             + signature.usedIn.map(\.rawValue).sorted().joined(separator: " and ")
             + ", not in a \(here.rawValue): its handler (\(found.by)) says so", location: at))
       return
@@ -137,7 +200,7 @@ extension Planning {
       let checked = checkMountSettings(
         written, type: type, signature: signature, folder: folder, at: at, reading: .lint)
     else { return }
-    let useName = "type=\(type) (mounted by \(found.by))"
+    let useName = "mount type \(type) (mounted by \(found.by))"
     guard
       let answer = await ask(
         implementation, provider: .mountType, action: "describe", phase: .lint, name: found.name,

@@ -1,5 +1,5 @@
 APP --default-id=com.example.mount
-MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
-MOUNT type=bind,source=assets/setup.iss,target=other.iss
+MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers
+MOUNT bind --source=assets/setup.iss --target=other.iss
 RUN /usr/bin/true
 LAUNCH /usr/bin/true

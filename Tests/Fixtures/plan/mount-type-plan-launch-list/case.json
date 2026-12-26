@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"Mount types\""
+  ],
+  "about": "A list setting of a launch's MOUNT, one of whose items only the launch knows, is sent as its items, the known one as itself and the other unknown.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "rules-script": {
+    "bin/swap": "rules.json"
+  }
+}

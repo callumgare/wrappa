@@ -1,0 +1,10 @@
+[
+  {
+    "method": "GET",
+    "path": "/drift-data.txt"
+  },
+  {
+    "method": "GET",
+    "path": "/mirror/drift-data.txt"
+  }
+]

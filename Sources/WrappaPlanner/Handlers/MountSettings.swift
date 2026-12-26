@@ -3,16 +3,17 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A setting of a mount as written: bare, the word after its `=`, or an object's field.
+/// A setting of a mount as written: bare, what's after its `=`, or an object's field.
 enum MountSettingValue {
   case bare
-  case word(Word)
+  case written(BoundValue)
   case value(JSONValue)
 }
 
 /// A mount's settings as written, read before anything is worked out, so each setting's
 /// value is worked out, or marked unknown, on its own
-/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object;
+/// docs/wrapp/instructions/mount.md § "MOUNT").
 struct WrittenMount {
   var settings: [(name: String, value: MountSettingValue)]
 
@@ -20,7 +21,9 @@ struct WrittenMount {
   var type: String? {
     guard let first = settings.first(where: { $0.name == "type" }) else { return nil }
     switch first.value {
-    case .word(let word): return word.literal
+    case .written(.word(let word)): return word.literal
+    case .written(.literal(let value)): return value.stringValue
+    case .written(.expression): return nil
     case .value(let value): return value.stringValue
     case .bare: return nil
     }
@@ -56,7 +59,7 @@ struct WrittenMount {
       settings.append(
         (
           name,
-          .word(Word(pieces: pieces, text: Self.source(pieces), location: word.location))
+          .written(.word(Word(pieces: pieces, text: Self.source(pieces), location: word.location)))
         ))
     }
     return WrittenMount(settings: settings)
@@ -113,21 +116,29 @@ extension Planning {
   /// what's written out known, the rest unknown.
   enum MountReading { case plan, launch, lint }
 
-  /// One setting's word worked out: its value, or `{"unknown": …}` with its expression
+  /// One setting's value worked out: its value, or `{"unknown": …}` with its expression
   /// when the launch will know it; nil when it failed, which is reported.
-  private mutating func settingValue(_ word: Word, _ reading: MountReading) -> (
+  private mutating func settingValue(_ value: BoundValue, _ reading: MountReading) -> (
     JSONValue, JSONValue?
   )? {
-    if reading == .lint {
-      return (word.literal.map(JSONValue.string) ?? Self.lintValue(.word(word)), nil)
+    let source: String
+    let location: SourceLocation
+    switch value {
+    case .literal(let known): return (known, nil)
+    case .word(let word):
+      if reading == .lint, let text = word.literal { return (.string(text), nil) }
+      (source, location) = (word.text, word.location)
+    case .expression(let expression):
+      (source, location) = (expression.text, expression.location)
     }
-    let unknown: JSONValue = ["unknown": .string(word.text)]
-    switch value(of: word) {
+    if reading == .lint { return (Self.lintValue(value), nil) }
+    let unknown: JSONValue = ["unknown": .string(source)]
+    switch evaluated(value) {
     case .value(let known): return (known, nil)
     case .unknown: return (unknown, nil)
     case .reached(let expression):
       guard reading == .launch else {
-        _ = known(.reached(expression), schema: .any, slot: "a mount's setting", at: word.location)
+        _ = known(.reached(expression), schema: .any, slot: "a mount's setting", at: location)
         return nil
       }
       return (unknown, expression)
@@ -140,13 +151,14 @@ extension Planning {
     folder: URL, at location: SourceLocation, reading: MountReading
   ) -> CheckedMountSettings? {
     var checked = CheckedMountSettings()
-    guard let (given0, order) = readSettings(written, signature, reading, &checked) else {
+    guard let (given0, order) = readSettings(written, signature, reading, &checked, at: location)
+    else {
       return nil
     }
     var given = given0
     func wrong(_ check: String, _ message: String) -> CheckedMountSettings? {
       problems.append(
-        Problem(check: check, message: "type=\(type): \(message)", location: location))
+        Problem(check: check, message: "mount type \(type): \(message)", location: location))
       return nil
     }
     if let rebuild = given.removeValue(forKey: "rebuild-on-contents-change") {
@@ -195,7 +207,7 @@ extension Planning {
   /// nil when one can't be read, which is reported.
   private mutating func readSettings(
     _ written: WrittenMount, _ signature: MountTypeSignature, _ reading: MountReading,
-    _ checked: inout CheckedMountSettings
+    _ checked: inout CheckedMountSettings, at location: SourceLocation
   ) -> ([String: [JSONValue]], [String])? {
     var given: [String: [JSONValue]] = [:]
     var order: [String] = []
@@ -205,18 +217,62 @@ extension Planning {
       switch written {
       case .bare: read = true
       case .value(let known): read = known
-      case .word(let word):
-        guard let (known, expression) = settingValue(word, reading) else { return nil }
+      case .written(let value):
+        guard let (known, expression) = settingValue(value, reading) else { return nil }
+        if signature.settings[name]?.items != nil, let source = known["unknown"]?.stringValue,
+          let expression
+        {
+          if let items = expression["list"]?.arrayValue {
+            if given[name] == nil { order.append(name) }
+            given[name, default: []] += Self.items(items, of: source, &checked)
+            continue
+          }
+          if readsAList(expression) {
+            problems.append(
+              Problem(
+                check: "wrong-kind",
+                message: "\(name): \(source) is a list only a launch knows, so how many it holds "
+                  + "isn't known: give each item by itself", location: location))
+            return nil
+          }
+        }
         read = known
         if let expression, let source = known["unknown"]?.stringValue {
           checked.unknowns[source] = expression
         }
         if let text = read.stringValue { read = Kinds.read(text, as: schema) }
+        // A list given to a setting that takes one is its items, as if each were given.
+        if signature.settings[name]?.items != nil, let items = read.arrayValue {
+          if given[name] == nil { order.append(name) }
+          given[name, default: []] += items
+          continue
+        }
       }
       if given[name] == nil { order.append(name) }
       given[name, default: []].append(read)
     }
     return (given, order)
+  }
+
+  /// The items of a list some of which only a launch knows: each known, or unknown, by
+  /// itself, as if each were given.
+  private static func items(
+    _ items: [JSONValue], of source: String, _ checked: inout CheckedMountSettings
+  ) -> [JSONValue] {
+    items.enumerated().map { index, item in
+      if let known = item["value"] { return known }
+      let text = "\(source)[\(index)]"
+      checked.unknowns[text] = item
+      return ["unknown": .string(text)]
+    }
+  }
+
+  /// Whether an expression reads a state that's a list, whole.
+  private func readsAList(_ expression: JSONValue) -> Bool {
+    guard let read = expression["read"]?.stringValue, read.hasPrefix("state."),
+      let id = scope.declaration([], "state", String(read.dropFirst("state.".count)))
+    else { return false }
+    return scope.states[id]?.schema?.json["type"] == "array"
   }
 
   /// `rebuild-on-contents-change`, wrappa's: given once, true or false, on a mount with a
@@ -229,7 +285,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "wrong-kind",
-          message: "type=\(type): rebuild-on-contents-change is given once, true or false",
+          message: "mount type \(type): rebuild-on-contents-change is given once, true or false",
           location: location))
       return nil
     }
@@ -240,7 +296,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "rebuild-without-store",
-          message: "type=\(type): rebuild-on-contents-change says whether a store's contents "
+          message: "mount type \(type): rebuild-on-contents-change says whether a store's contents "
             + "are in the step's key, and no setting of this mount is a store:// path",
           location: location))
       return nil

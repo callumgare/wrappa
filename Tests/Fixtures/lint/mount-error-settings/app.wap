@@ -1,0 +1,9 @@
+APP --default-id=com.example.mount
+STORE games --key=com.example.mount.games
+MOUNT bogus --target=a
+MOUNT store --source=games
+MOUNT bind --target=a
+MOUNT store --source=games --target=a/ --sha256=0
+MOUNT store --source=games --target=a/ --snapshot=often
+MOUNT store,source=games,target=a/
+LAUNCH /usr/bin/true

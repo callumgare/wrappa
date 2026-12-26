@@ -1,0 +1,16 @@
+{
+  "launch": {
+    "statements": [
+      {
+        "keyword": "MOUNT",
+        "as": "config"
+      },
+      {
+        "keyword": "RUN"
+      },
+      {
+        "keyword": "UNMOUNT"
+      }
+    ]
+  }
+}

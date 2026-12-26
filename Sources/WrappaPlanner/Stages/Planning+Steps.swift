@@ -221,8 +221,9 @@ extension Planning {
     flow.resolvedBy = []
     step.rewrittenBy = flow.rewrittenBy
     flow.rewrittenBy = []
-    if keyword == "RUN" { await planFetchUnpacking(&step, use: use, at: node.location) }
-    if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
+    if ["RUN", "MOUNT"].contains(keyword) {
+      await planFetchUnpacking(&step, mountSpecs(keyword, use), at: node.location)
+    }
     step.stores = mounts.stores
     step.stageSources = mounts.stages
     // What a scheme's download needs, its step's too.

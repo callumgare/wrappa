@@ -6,21 +6,12 @@ import WrappaSyntax
 // The parts of planning an instruction's use that are about what it reaches beside its
 // arguments: its mounts, the options it doesn't declare, and what an `APP` records.
 extension Planning {
-  /// A `MOUNT` written as an object after `=` is worked out, and its step's argument;
-  /// each `stage://` source a mount clones from has its stage planned first, as an `ADD`'s
-  /// is. Returns those sources, each as the plan names it; nil when one was reported.
+  /// A step's mounts, their paths resolved, and each `stage://` source one clones from
+  /// having its stage planned first, as an `ADD`'s is. Returns those sources, each as the plan names it; nil when one was reported.
   /// See docs/wrapp/instructions/mount.md § "MOUNT", docs/wrapp/paths.md § "`stage://`".
   mutating func planMounts(_ keyword: String, _ planned: inout PlannedUse, node: Node) async
     -> [String: String]?
   {
-    if keyword == "MOUNT", let assignment = node.assignment {
-      guard
-        let value = known(
-          evaluate(assignment), schema: .any, slot: "MOUNT", at: assignment.location)
-      else { return nil }
-      planned.use.arguments = [value]
-      planned.arguments = [assignment.location]
-    }
     if keyword == "RUN" { warnRunMount(planned.use, at: node.location) }
     guard await resolveMountPaths(keyword, &planned, at: node.location) else { return nil }
     var stageSources: [String: String] = [:]
@@ -91,35 +82,57 @@ extension Planning {
 }
 
 extension Planning {
-  /// A `RUN`'s mounts with their paths resolved through registered schemes: a bind's
+  /// A step's mounts with their paths resolved through registered schemes: a bind's
   /// source and a fetch's URL as read from, a target as a path in the app
   /// (docs/wrapp/paths.md § "Where a path can have a scheme"). False when one fails,
   /// which is reported.
   mutating func resolveMountPaths(
     _ keyword: String, _ planned: inout PlannedUse, at location: SourceLocation
   ) async -> Bool {
+    if keyword == "MOUNT", let spec = try? MountSpec.parse(planned.use.mount) {
+      guard let changes = await resolvedPaths(of: spec, at: location) else { return false }
+      for (index, option) in planned.use.options.enumerated() {
+        if let changed = changes[option.name] {
+          planned.use.options[index].value = .string(changed)
+        }
+      }
+    }
     guard keyword == "RUN" else { return true }
     for (index, option) in planned.use.options.enumerated() where option.name == "mount" {
       guard let value = option.value, let spec = try? MountSpec.parse(value) else { continue }
-      var changes: [String: String] = [:]
-      if spec.kind == .bind, let source = spec.source {
-        guard let resolved = await schemePath(source, use: .source, at: location) else {
-          return false
-        }
-        if resolved != source { changes["source"] = resolved }
-      }
-      if spec.kind == .fetch, let url = spec.url {
-        guard let resolved = await schemePath(url, use: .source, at: location) else { return false }
-        if resolved != url { changes["url"] = resolved }
-      }
-      guard let target = await schemePath(spec.target, use: .app, at: location) else {
-        return false
-      }
-      if target != spec.target { changes["target"] = target }
+      guard let changes = await resolvedPaths(of: spec, at: location) else { return false }
       guard !changes.isEmpty else { continue }
       planned.use.options[index].value = Self.mount(value, changing: changes)
     }
     return true
+  }
+
+  /// The settings a mount's paths resolve to something else in, by name; nil when one
+  /// fails, which is reported.
+  private mutating func resolvedPaths(of spec: MountSpec, at location: SourceLocation) async
+    -> [String: String]?
+  {
+    var changes: [String: String] = [:]
+    if spec.kind == .bind, let source = spec.source {
+      let downloads = flow.handlings.count
+      guard let resolved = await schemePath(source, use: .source, at: location) else { return nil }
+      guard flow.handlings.count == downloads else {
+        problems.append(
+          Problem(
+            check: "wrong-kind",
+            message: "a bind mount of \(source), which its scheme downloads: a download is "
+              + "mounted with a fetch mount", location: location))
+        return nil
+      }
+      if resolved != source { changes["source"] = resolved }
+    }
+    if spec.kind == .fetch, let url = spec.url {
+      guard let resolved = await schemePath(url, use: .source, at: location) else { return nil }
+      if resolved != url { changes["url"] = resolved }
+    }
+    guard let target = await schemePath(spec.target, use: .app, at: location) else { return nil }
+    if target != spec.target { changes["target"] = target }
+    return changes
   }
 
   /// A mount as written, some of its settings given new values, in the form it was written.

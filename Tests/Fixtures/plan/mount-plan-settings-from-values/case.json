@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option"
+  ],
+  "about": "A MOUNT's type and a setting read from a const are worked out as any argument and option are, so the mount is in place beside the RUN with its target.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

@@ -182,7 +182,7 @@ long as the mount lasts, by a `RUN --mount` or a `MOUNT … AS <name>`:
 RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1},source=${input.disc-2} \
     wine 'D:\setup.exe' /s
 
-MOUNT type=wine::drive,letter=y,path=SharedSupport/installer AS lent-y
+MOUNT wine::drive --letter=y --path=SharedSupport/installer AS lent-y
 RUN wine 'Y:\setup.exe'
 UNMOUNT lent-y
 ```

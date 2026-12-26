@@ -3,7 +3,7 @@ REGISTER MOUNT-TYPE swap bin/swap
 APP --default-id=com.example.mount-type-plan-launch
 RUN /usr/bin/true
 LAUNCH
-  MOUNT type=swap,folder=${store.saves}/config AS config
+  MOUNT swap --folder=${store.saves}/config AS config
   RUN /usr/bin/true
   UNMOUNT config
 END

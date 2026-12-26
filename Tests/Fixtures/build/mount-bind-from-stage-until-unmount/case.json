@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/paths.md § \"`stage://`\""
+  ],
+  "about": "A MOUNT of a bind whose source is a stage:// path mounts that stage's file for the RUN after it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

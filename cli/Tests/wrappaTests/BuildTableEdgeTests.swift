@@ -95,7 +95,7 @@ import WrappaExtensionKit
     var stream = TableStream()
     stream.statement(1, "START", ["START ./server.sh AS server"])
     stream.statement(2, "STOP", ["STOP server"])
-    stream.statement(3, "MOUNT", ["MOUNT type=store,source=saves,target=saves/ AS saves"])
+    stream.statement(3, "MOUNT", ["MOUNT store --source=saves --target=saves/ AS saves"])
     stream.statement(4, "UNMOUNT", ["UNMOUNT saves"])
     for id in 1...4 { stream.run(id, id) }
     stream.target = nil

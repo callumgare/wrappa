@@ -104,8 +104,16 @@ extension Binder {
     for word in words where word.lowercased().hasPrefix("--kind=") {
       return String(word.dropFirst("--kind=".count)).lowercased()
     }
-    for case .option(let option) in node.items where option.name == "kind" {
-      if case .word(let word)? = option.value { return word.literal?.lowercased() }
+    // An option after what it returns is that's own: a `MOUNT`'s setting.
+    guard node.keyword.split(separator: " ").dropFirst().allSatisfy({ $0.hasPrefix("--") }) else {
+      return nil
+    }
+    for item in node.items {
+      if case .option(let option) = item, option.name == "kind",
+        case .word(let word)? = option.value
+      {
+        return word.literal?.lowercased()
+      }
     }
     return nil
   }

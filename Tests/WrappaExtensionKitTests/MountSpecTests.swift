@@ -37,6 +37,28 @@ import Testing
     #expect(spec.source == "assets/setup, v2.iss")
   }
 
+  /// @see docs/wrapp/instructions/mount.md § "MOUNT" - a setting given bare is true, and one
+  /// given more than once is a list; a value may be a list too
+  @Test func readsAMountStatementsOptions() throws {
+    let hash = String(repeating: "a", count: 64)
+    let use = InstructionUse(
+      options: [
+        .init(name: "url", value: "https://a.example/x.zip"),
+        .init(name: "sha256", value: .string(hash)), .init(name: "unpack", value: nil),
+        .init(name: "mirror", value: "https://b.example/x.zip"),
+        .init(name: "mirror", value: ["https://c.example/x.zip", "https://d.example/x.zip"]),
+        .init(name: "target", value: "a, b/"),
+      ], arguments: ["fetch"])
+    let spec = try MountSpec.parse(use.mount)
+    #expect(spec.kind == .fetch)
+    #expect(spec.unpack == .all)
+    #expect(spec.target == "a, b/")
+    #expect(
+      spec.mirrors == [
+        "https://b.example/x.zip", "https://c.example/x.zip", "https://d.example/x.zip",
+      ])
+  }
+
   @Test func readsUnpackAsAllOrAPath() throws {
     let hash = String(repeating: "0", count: 64)
     let all = try MountSpec.parse(

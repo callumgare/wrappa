@@ -21,9 +21,11 @@ extension PlannedStatement {
     if let codeSteps {
       return ["keyword": .string(keyword), "steps": .array(codeSteps.map(\.keyNode))]
     }
+    // A module's mount type may have a setting of that name, which means what it likes.
+    let hasMirrors = keyword != "MOUNT" || arguments.first == "fetch"
     return [
       "keyword": .string(keyword),
-      "options": Self.optionsJSON(options.filter { $0.name != "mirror" }),
+      "options": Self.optionsJSON(options.filter { !hasMirrors || $0.name != "mirror" }),
       "arguments": .array(arguments),
     ]
   }

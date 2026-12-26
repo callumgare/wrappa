@@ -117,7 +117,7 @@
      0.2s \e[2m│\e[0m    \e[1;34mSTOP\e[0m server
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m stalled ON STALLED Resources \e[36m--for=\e[0m5s
      0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
-     7.1s \e[2m│\e[0m    \e[1;34mMOUNT\e[0m type=store,source=font-cache,target=Resources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
+     7.1s \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m        \e[3;2;36m(Waited 7.1s for store font-cache)\e[0m
      1.1s \e[2m│\e[0m    \e[1;34mRUN\e[0m fc-cache --cache-dir=Resources/font-cache Resources/fonts
      0.0s \e[2m│\e[0m    \e[1;34mUNMOUNT\e[0m font-cache

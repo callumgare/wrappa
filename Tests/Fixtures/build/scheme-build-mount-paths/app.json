@@ -1,0 +1,4 @@
+{"files": {
+  "Resources/extra-copy.txt": {"contents": "an extra file\n"},
+  "SharedSupport/drive_c/extra.txt": {"$absent": true}
+}}

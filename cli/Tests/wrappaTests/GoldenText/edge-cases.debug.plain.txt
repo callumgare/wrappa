@@ -142,7 +142,7 @@
           │    RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
           │      │ Converting 17 tracks into scratch/
      0.8s │      ╰─
-          │    MOUNT type=store,source=font-cache,target=Resources/font-cache AS font-cache
+          │    MOUNT store --source=font-cache --target=Resources/font-cache AS font-cache
           │      │ Waiting for Beneath a Steel Sky (pid 3870) to close store font-cache
           │    ├ stalled signal triggered
           │      │ (Waited 7.1s for store font-cache)

@@ -232,7 +232,9 @@ no further into it ([syntax.md](../syntax.md)).
 
 | Check id | When |
 | --- | --- |
-| [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `RUN` nor the command runner that runs its command takes. |
+| [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `RUN` nor the command runner that runs its command takes, or a setting a mount's type doesn't have. |
+| [`missing-option`](../../check-ids.md#missing-option) | A mount is given without a setting its type needs. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A mount's type isn't one registered where it is, or a setting's value isn't of its kind. |
 | [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A `--monitor-process`, `--fail-when` or `--done-when` signal's parameters don't take the step's process. |
 | [`rebuild-without-store`](../../check-ids.md#rebuild-without-store) | `rebuild-on-contents-change=false` is on a mount whose source isn't a store. |
 | [`kept-store-in-build`](../../check-ids.md#kept-store-in-build) | A build's step mounts a kept store. |

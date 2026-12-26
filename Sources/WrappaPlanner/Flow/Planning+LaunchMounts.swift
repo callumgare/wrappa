@@ -16,12 +16,14 @@ extension Planning {
   /// a type written where it's planned (`wrong-kind`). One of a registered type is checked
   /// against its type as it's planned.
   mutating func launchMountsAllowed(_ node: BoundStatement, _ keyword: String) -> Bool {
-    for value in Self.mountValues(node, keyword) {
+    for (value, written) in writtenMounts(node, keyword, .launch) {
       let problem: (check: String, message: String)?
-      if let type = writtenMount(value, .launch)?.type {
+      if let type = written?.type {
         problem = Self.ownMountTypes.contains(type) ? Self.ownTypeAtLaunch(type, keyword) : nil
       } else {
-        problem = Self.launchMountProblem(evaluated(value), keyword)
+        var type = evaluated(value)
+        if keyword == "MOUNT", case .value(let known) = type { type = .value(["type": known]) }
+        problem = Self.launchMountProblem(type, keyword)
       }
       guard let problem else { continue }
       problems.append(
@@ -40,10 +42,16 @@ extension Planning {
         Problem(
           check: "wrong-kind",
           message: "MOUNT in a launch is of a registered mount type usable at launch, "
-            + "type=<type>", location: node.syntax.location))
+            + "MOUNT <module>::<type>", location: node.syntax.location))
       return nil
     }
     var step = launchNodeShell(node, "MOUNT")
+    // docs/formats/plan.md § "A launch's nodes" - its type its argument, its settings its
+    // options, as written.
+    step.arguments = node.arguments.compactMap { launchValue($0.value, slot: $0.slot) }
+    step.options = node.options.map { option in
+      .init(name: option.name, value: option.value.flatMap { launchValue($0) })
+    }
     step.asName = node.syntax.asName?.literal.flatMap(planName)
     step.handledBy = [mount.handling]
     return step
@@ -55,7 +63,7 @@ extension Planning {
   ) {
     (
       "mount-type-not-at-launch",
-      "\(keyword) of a type=\(type) mount in a launch: wrappa's own mounts place "
+      "\(keyword) of a \(type) mount in a launch: wrappa's own mounts place "
         + "something in the app, which is signed and never written to once built; a "
         + "launch reaches a store through its folder, ${store.<name>}"
     )
@@ -75,7 +83,7 @@ extension Planning {
     case .reached:
       return (
         "wrong-kind",
-        "a mount in a launch is written with its type, type=<type>, known when the app is "
+        "a mount in a launch is written with its type, known when the app is "
           + "built: one known only when it's reached can't be checked against its type"
       )
     case .value(let value):
@@ -90,7 +98,7 @@ extension Planning {
       _ = try MountSpec.parse(written)
       return nil
     } catch {
-      return ("wrong-kind", error.message)
+      return (error.check, error.message)
     }
   }
 

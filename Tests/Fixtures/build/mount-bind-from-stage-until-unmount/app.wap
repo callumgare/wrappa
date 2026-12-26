@@ -1,0 +1,8 @@
+STAGE made
+  RUN mkdir -p out && echo made > out/made.txt
+END
+APP --default-id=com.example.mount
+MOUNT bind --source=stage://made/out/made.txt --target=made.txt AS made
+RUN mkdir Resources && cp made.txt Resources/copy.txt
+UNMOUNT made
+LAUNCH /usr/bin/true

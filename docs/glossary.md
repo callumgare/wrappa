@@ -544,7 +544,7 @@ statements, or a program, an [executable handler](#executable-handler)
 ### Mount type
 
 A kind of [mount](#mount) a module adds, registered with
-`REGISTER MOUNT-TYPE` and written after `type=` (`type=wine::drive`)
+`REGISTER MOUNT-TYPE` and written as a mount's type (`MOUNT wine::drive`)
 ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
 
 ### Path scheme

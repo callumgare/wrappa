@@ -1,0 +1,33 @@
+[
+  {
+    "when": {
+      "provider": "mount-type",
+      "action": "signature",
+      "phase": "lint",
+      "name": "swap"
+    },
+    "answer": {
+      "signature": {
+        "settings": {
+          "type": "object",
+          "properties": {
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "folders"
+          ],
+          "additionalProperties": false
+        },
+        "used-in": [
+          "launch"
+        ],
+        "replaces-target": true
+      }
+    }
+  }
+]

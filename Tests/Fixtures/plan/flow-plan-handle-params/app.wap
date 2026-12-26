@@ -27,7 +27,7 @@ SIGNAL progress
   FIELD step
 END
 START /bin/sleep 30 AS server
-MOUNT type=bind,source=assets,target=assets AS files
+MOUNT bind --source=assets --target=assets AS files
 STOP-LATER server
 TELL progress
 MARK phase

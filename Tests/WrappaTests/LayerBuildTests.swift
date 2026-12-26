@@ -42,7 +42,7 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
       """
       APP --default-id=com.example.alive
       RUN mkdir Resources
-      MOUNT type=bind,source=\(source),target=assets AS assets
+      MOUNT bind --source=\(source) --target=assets AS assets
       RUN ls Resources
       UNMOUNT assets
       LAUNCH /usr/bin/true

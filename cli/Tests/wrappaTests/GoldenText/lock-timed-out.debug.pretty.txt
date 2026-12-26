@@ -115,7 +115,7 @@
           \e[2m│\e[0m      \e[2m│\e[0m \e[2mConverting 17 tracks into scratch/\e[0m
           \e[2m│\e[0m      \e[2m│\e[0m \e[3;2;36m(Kept a layer of 49.3 MB in 0.9s)\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m
-   \e[1;31mfailed\e[0m \e[2m│\e[0m    \e[1;34mMOUNT\e[0m type=store,source=font-cache,target=Resources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
+   \e[1;31mfailed\e[0m \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m \e[31mStore font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it\e[0m
           \e[2m│\e[0m
           \e[2m│\e[0m  Slowest steps

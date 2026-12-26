@@ -71,7 +71,7 @@ extension Planning {
     var values: [JSONValue] = []
     switch keyword {
     case "RUN": values = use.options.filter { $0.name == "mount" }.compactMap(\.value)
-    case "MOUNT": values = Array(use.arguments.prefix(1))
+    case "MOUNT": values = [use.mount]
     default: break
     }
     return values.compactMap { try? MountSpec.parse($0) }

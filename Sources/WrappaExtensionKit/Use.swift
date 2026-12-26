@@ -1,3 +1,5 @@
+import Foundation
+
 /// One use of an instruction, as planned: its options in the order written, each a name
 /// and, when given one, a value, and its arguments (docs/extensions/protocol/actions.md
 /// § "The actions").
@@ -44,12 +46,39 @@ extension WrappaInstruction {
     -> Self
   {
     let instruction = Self()
+    if let mount = instruction as? any TakesSettings {
+      mount.settings.use = use
+      try SlotFilling.fill(
+        instruction, from: InstructionUse(options: [], arguments: use.arguments),
+        unknowns: unknowns, subject: keyword)
+      return instruction
+    }
     try SlotFilling.fill(instruction, from: use, unknowns: unknowns, subject: keyword)
     return instruction
   }
 
   /// Whether a value is `{"unknown": "<source text>"}`.
   package static func isUnknown(_ value: JSONValue) -> Bool { SlotFilling.isUnknown(value) }
+}
+
+/// An instruction whose options its signature doesn't declare, as something else's
+/// signature has them: a `MOUNT`'s are its type's settings
+/// (docs/wrapp/instructions/mount.md § "MOUNT").
+package protocol TakesSettings: WrappaInstruction {
+  var settings: SettingsBox { get }
+}
+
+/// The use an instruction that takes settings was made from.
+package final class SettingsBox: @unchecked Sendable {
+  private let lock = NSLock()
+  private var stored = InstructionUse(options: [], arguments: [])
+
+  package init() {}
+
+  package var use: InstructionUse {
+    get { lock.withLock { stored } }
+    set { lock.withLock { stored = newValue } }
+  }
 }
 
 /// Sets a kit type's declared options and arguments from a use, checked against its

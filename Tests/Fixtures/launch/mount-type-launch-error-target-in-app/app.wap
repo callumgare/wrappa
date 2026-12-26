@@ -2,6 +2,6 @@ REGISTER MOUNT-TYPE marker bin/marker
 APP --default-id=com.example.mount-type-launch-in-app
 RUN /usr/bin/true
 LAUNCH
-  MOUNT type=marker,target=$WORK/Out/Built.app/Contents/Resources/marker.txt AS marker
+  MOUNT marker --target=$WORK/Out/Built.app/Contents/Resources/marker.txt AS marker
   RUN touch "$HOME/after.txt"
 END

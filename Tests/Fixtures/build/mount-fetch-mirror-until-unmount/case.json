@@ -1,0 +1,34 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option"
+  ],
+  "about": "A MOUNT of a fetch, its URL a 404 and its --mirror giving the file, is in place for the RUN after it, and gone once unmounted.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "server": {
+    "routes": {
+      "/drift-data.txt": [
+        {
+          "status": 404,
+          "body": "not found"
+        }
+      ]
+    }
+  }
+}

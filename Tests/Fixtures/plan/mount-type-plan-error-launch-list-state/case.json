@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"Mount types\""
+  ],
+  "about": "A list setting given a whole state that's a list fails the plan: how many items it holds isn't known, so each is given by itself.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "rules-script": {
+    "bin/swap": "rules.json"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - a mount's target, its short form where a path in the app is taken"
+  ],
+  "about": "A MOUNT's target in the wine scheme's short form is the path in the app it resolves to, where the RUN after it finds the file; unmounted, it isn't in the app.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

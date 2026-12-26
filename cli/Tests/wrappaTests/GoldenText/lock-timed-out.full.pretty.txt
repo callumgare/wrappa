@@ -102,7 +102,7 @@
           \e[2m│\e[0m    \e[2mSIGNAL stalled ON STALLED Resources --for=5s\e[0m
      0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
           \e[2m│\e[0m        \e[3;2;36m(Runs on every build: it writes a session store)\e[0m
-   \e[1;31mfailed\e[0m \e[2m│\e[0m    \e[1;34mMOUNT\e[0m type=store,source=font-cache,target=Resources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
+   \e[1;31mfailed\e[0m \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m \e[31mStore font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it\e[0m
           \e[2m│\e[0m
 \e[2m──────────┴─\e[0m \e[1;31mFailed after 32.3s\e[0m\e[2m (1 step ran, 13 restored from cache)\e[0m

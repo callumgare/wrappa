@@ -133,10 +133,9 @@ extension Keyword {
     // are declared on it, and the planner checks the rest against the editors registered.
     case "EDIT":
       form.openOptions = true
-    // docs/wrapp/instructions/mount.md § "MOUNT" - written as a word, or an object after `=`.
+    // docs/wrapp/instructions/mount.md § "MOUNT" - its options are its type's settings.
     case "MOUNT":
-      form.assignment = .optional
-      form.argumentOrAssignment = true
+      form.openOptions = true
     // docs/wrapp/instructions/trigger.md § "TRIGGER" - its options are its signal's fields,
     // and it's what a build's ON body holds.
     case "TRIGGER":

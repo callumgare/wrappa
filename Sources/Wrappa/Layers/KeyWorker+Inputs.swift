@@ -37,8 +37,9 @@ extension KeyWorker {
         "node": node.keyNode, "sources": .array(sources), "stores": .array(stores),
       ]
       if ownSession != .null { description["session"] = ownSession }
-      mounts[Self.place(node.at, node.via)] = .object(description)
-      return (.object(description), nil)
+      let described = withHandlers(.object(description), of: node)
+      mounts[Self.place(node.at, node.via)] = described
+      return (described, nil)
     }
     guard let alive = aliveInputs(node),
       let (programs, resolved) = programInputs(
@@ -56,9 +57,22 @@ extension KeyWorker {
       "unpacker": node.unpackKey == nil ? node.unpacker.map(JSONValue.string) ?? .null : .null,
       "session": ownSession,
     ]
-    // docs/building/what-builds-keep.md § "Layers" - the registered handlers that take part
-    // in it, or resolve what it reads, each by its program's SHA-256 or its block's steps.
-    // An ADD's unpackers by those that could, whichever was chosen, and when.
+    inputs = withHandlers(inputs, of: node)
+    guard
+      let calls = await everyCallInputs(
+        node, before: parent, index: index, position: position, written: written,
+        contents: contents)
+    else { return (nil, nil) }
+    for (key, value) in calls { inputs = inputs.setting(key, value) }
+    return (inputs, resolved)
+  }
+
+  /// A node's inputs with the registered handlers that take part in it, or resolve what it
+  /// reads, each by its program's SHA-256 or its block's steps. Its unpackers are there by
+  /// those that could unpack it, whichever was chosen, and when.
+  /// docs/building/what-builds-keep.md § "Layers"
+  private func withHandlers(_ inputs: JSONValue, of node: PlannedStatement) -> JSONValue {
+    var inputs = inputs
     let handledBy = node.handledBy.filter { node.unpackKey == nil || $0.point != .unpacker }
     if !handledBy.isEmpty {
       inputs = inputs.setting("handled-by", .array(handledBy.map(\.keyJSON)))
@@ -71,13 +85,7 @@ extension KeyWorker {
     if !node.resolvedBy.isEmpty {
       inputs = inputs.setting("resolved-by", .array(node.resolvedBy.map(JSONValue.string)))
     }
-    guard
-      let calls = await everyCallInputs(
-        node, before: parent, index: index, position: position, written: written,
-        contents: contents)
-    else { return (nil, nil) }
-    for (key, value) in calls { inputs = inputs.setting(key, value) }
-    return (inputs, resolved)
+    return inputs
   }
 
   /// What's alive beside a node, as its key holds it: each process's node, and each

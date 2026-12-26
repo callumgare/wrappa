@@ -1,0 +1,15 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "wrong-kind",
+      "at": {
+        "file": "app.wap",
+        "line": 5
+      }
+    }
+  ],
+  "message-contains": [
+    "each item by itself"
+  ]
+}

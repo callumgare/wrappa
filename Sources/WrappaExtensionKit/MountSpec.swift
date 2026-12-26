@@ -2,7 +2,8 @@ import Foundation
 
 /// A mount as a `RUN --mount` or a `MOUNT` writes it: its type and settings, read from a
 /// word (`type=bind,source=a.iss,target=a.iss`) or an object
-/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object). A `MOUNT`'s
+/// options are read into the object (`InstructionUse.mount`).
 package struct MountSpec: Sendable, Hashable {
   /// wrappa's own types (docs/wrapp/instructions/run.md § "RUN").
   package enum Kind: String, Sendable, Hashable {
@@ -79,12 +80,13 @@ package struct MountSpec: Sendable, Hashable {
     }
     guard let kind = Kind(rawValue: type) else {
       if type.contains("::") {
-        throw MountProblem("type=\(type): a module's mount types come with REGISTER MOUNT-TYPE")
+        throw MountProblem("\(type): a module's mount types come with REGISTER MOUNT-TYPE")
       }
-      throw MountProblem("type=\(type) isn't a mount type: store, bind or fetch")
+      throw MountProblem("\(type) isn't a mount type: store, bind or fetch")
     }
     guard let target = try settings.one("target"), !target.isEmpty else {
-      throw MountProblem("a mount says where it's placed: target=<path in the app>")
+      throw MountProblem(
+        "a mount says where it's placed: target=<path in the app>", check: "missing-option")
     }
     var spec = MountSpec(kind: kind, target: target)
     // Read on every kind, so one whose source isn't a store is reported as such
@@ -96,18 +98,20 @@ package struct MountSpec: Sendable, Hashable {
       spec.source = try settings.one("source")
       spec.snapshot = try settings.flag("snapshot", default: false)
       guard spec.source != nil else {
-        throw MountProblem("a store mount names its store: source=<store>")
+        throw MountProblem(
+          "a store mount names its store: source=<store>", check: "missing-option")
       }
     case .bind:
       spec.source = try settings.one("source")
       guard spec.source != nil else {
-        throw MountProblem("a bind mount names what it clones in: source=<path>")
+        throw MountProblem(
+          "a bind mount names what it clones in: source=<path>", check: "missing-option")
       }
     case .fetch:
       try readFetch(&settings, into: &spec)
     }
     if let unknown = settings.values.keys.sorted().first {
-      throw MountProblem("a \(type) mount has no setting \(unknown)")
+      throw MountProblem("a \(type) mount has no setting \(unknown)", check: "unknown-option")
     }
     return spec
   }
@@ -134,7 +138,8 @@ package struct MountSpec: Sendable, Hashable {
       }
     }
     guard spec.url != nil, let hash = spec.sha256 else {
-      throw MountProblem("a fetch mount gives its url= and its sha256=")
+      throw MountProblem(
+        "a fetch mount gives its url= and its sha256=", check: "missing-option")
     }
     guard hash.count == 64, hash.allSatisfy(\.isHexDigit) else {
       throw MountProblem("the mount's sha256=\(hash) isn't a SHA-256 in hex")
@@ -167,11 +172,30 @@ package struct MountSpec: Sendable, Hashable {
   }
 }
 
+extension InstructionUse {
+  /// A `MOUNT`'s mount as an object: its argument its `type`, each option a setting, one
+  /// given more than once a list and one given bare `true`
+  /// (docs/wrapp/instructions/mount.md § "MOUNT").
+  package var mount: JSONValue {
+    var fields: [String: [JSONValue]] = ["type": Array(arguments.prefix(1))]
+    for option in options {
+      let value = option.value ?? .bool(true)
+      fields[option.name, default: []] += value.arrayValue ?? [value]
+    }
+    return .object(fields.mapValues { $0.count == 1 ? $0[0] : .array($0) })
+  }
+}
+
 /// What's wrong with a mount as written.
 package struct MountProblem: Error, Sendable, CustomStringConvertible {
+  /// The check that found it (docs/check-ids.md).
+  package var check: String
   package var message: String
 
-  package init(_ message: String) { self.message = message }
+  package init(_ message: String, check: String = "wrong-kind") {
+    self.check = check
+    self.message = message
+  }
 
   package var description: String { message }
 }

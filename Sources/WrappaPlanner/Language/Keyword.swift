@@ -91,9 +91,6 @@ package struct KeywordForm: Sendable {
   /// For open options someone else declares that isn't known yet, why they're not
   /// checked: such a use is listed as unchecked.
   package var openOptionsUnchecked: String?
-  /// Whether it takes one argument or ` = <expression>`, exactly one of the two
-  /// (`MOUNT type=…` or `MOUNT = {…}`).
-  package var argumentOrAssignment = false
   /// Whether a line is this form, from its words after the keyword's.
   package var matches: @Sendable ([String]) -> Bool = { _ in true }
 

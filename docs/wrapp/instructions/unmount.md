@@ -7,7 +7,7 @@ UNMOUNT <name>
 ```
 
 ```wrapp
-MOUNT type=bind,source=installer,target=installer AS installer   # a folder beside the .wap file
+MOUNT bind --source=installer --target=installer AS installer   # a folder beside the .wap file
 RUN installer/install.sh
 UNMOUNT installer                   # the installer is gone from the tree
 ```

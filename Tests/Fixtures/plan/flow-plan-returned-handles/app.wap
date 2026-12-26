@@ -6,7 +6,7 @@ REGISTER INSTRUCTION worker
   RETURN START /bin/sleep 20
 END
 REGISTER INSTRUCTION files
-  RETURN MOUNT type=bind,source=assets,target=assets
+  RETURN MOUNT bind --source=assets --target=assets
 END
 REGISTER INSTRUCTION ended
   RETURN SIGNAL

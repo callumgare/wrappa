@@ -12,7 +12,7 @@ with
 
 ```wrapp
 USE wine      # its command runner runs `wine C:\…` (unquoted, the shell would take the `\`)
-MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers
 START wineserver --foreground --persistent AS wineserver
 RUN wine C:\setup\setup.exe /s      # reads the answers mounted at setup.iss
 UNMOUNT answers

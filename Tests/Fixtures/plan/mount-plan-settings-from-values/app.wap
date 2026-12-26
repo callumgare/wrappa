@@ -1,0 +1,6 @@
+APP --default-id=com.example.mount
+CONST files = {source: "assets/setup.iss", kind: "bind"}
+MOUNT ${const.files.kind} --source=${const.files.source} --target=setup.iss AS answers
+RUN /usr/bin/true
+UNMOUNT answers
+LAUNCH /usr/bin/true

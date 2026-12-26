@@ -53,15 +53,6 @@ extension Binder {
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)
     }
-    // docs/wrapp/instructions/mount.md § "MOUNT" - a word, or an object after `=`.
-    let wordCount = node.items.count { if case .word = $0 { true } else { false } }
-    if form.argumentOrAssignment && (wordCount == 0) == (node.assignment == nil) {
-      report(
-        "wrong-argument-count",
-        "\(name) takes its mount as one word, or as an object after ` = `: one of the two",
-        at: node.location)
-      return false
-    }
     if form.rest == .raw && node.raw == nil {
       report("wrong-argument-count", "\(name) needs a command", at: node.location)
     }
@@ -75,7 +66,13 @@ extension Binder {
     for case .option(let option) in node.items {
       guard let slot = form.slots.first(where: { $0.role == .option && $0.name == option.name })
       else {
-        if !form.openOptions {
+        // docs/wrapp/instructions/mount.md § "MOUNT" - its type is its argument.
+        if option.name == "type" && name.split(separator: " ").last == "MOUNT" {
+          report(
+            "unknown-option",
+            "MOUNT has no option --type: its type is its argument, as in `MOUNT bind`",
+            at: option.location)
+        } else if !form.openOptions {
           report("unknown-option", "\(name) has no option --\(option.name)", at: option.location)
         } else if let reason = form.openOptionsUnchecked {
           unchecked.append(

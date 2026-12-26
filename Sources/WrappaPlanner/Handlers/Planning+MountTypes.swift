@@ -19,22 +19,38 @@ extension Planning {
   /// wrappa's own mount types' names.
   static let ownMountTypeNames: Set<String> = ["store", "bind", "fetch"]
 
-  /// The mounts a `RUN`'s `--mount`s or a `MOUNT` writes, each as bound.
-  static func mountValues(_ node: BoundStatement, _ keyword: String) -> [BoundValue] {
+  /// Each mount a `RUN`'s `--mount`s or a `MOUNT` writes, its settings as written, with
+  /// what says its type (a `--mount`'s whole value, a `MOUNT`'s argument); nil settings
+  /// for one that can't be read so, left to wrappa's own types' reading.
+  mutating func writtenMounts(
+    _ node: BoundStatement, _ keyword: String, _ reading: MountReading
+  ) -> [(value: BoundValue, written: WrittenMount?)] {
     switch keyword {
     case "RUN":
       return node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
+        .map { ($0, writtenMount($0, reading)) }
     case "MOUNT":
-      if let first = node.arguments.first { return [first.value] }
-      return node.syntax.assignment.map { [.expression($0)] } ?? []
+      guard let type = node.arguments.first?.value else { return [] }
+      var known: JSONValue?
+      if case .literal(let literal) = type {
+        known = literal
+      } else if reading != .lint, case .value(let value) = evaluated(type) {
+        known = value
+      }
+      guard let known else { return [(type, nil)] }
+      let settings = node.options.map { option in
+        (name: option.name, value: option.value.map(MountSettingValue.written) ?? .bare)
+      }
+      return [(type, WrittenMount(settings: [("type", .value(known))] + settings))]
     default:
       return []
     }
   }
 
-  /// A mount's settings as written; nil for one that can't be read so, left to wrappa's
+  /// A `--mount`'s settings as written; nil for one that can't be read so, left to wrappa's
   /// own types' reading.
-  mutating func writtenMount(_ value: BoundValue, _ reading: MountReading) -> WrittenMount? {
+  private mutating func writtenMount(_ value: BoundValue, _ reading: MountReading) -> WrittenMount?
+  {
     let worked: JSONValue?
     switch value {
     case .word(let word): return WrittenMount.split(word)
@@ -62,8 +78,8 @@ extension Planning {
   mutating func planTypeMounts(_ keyword: String, _ node: BoundStatement) async -> [TypeMount]? {
     var found: [TypeMount] = []
     let reading: MountReading = flow.inLaunch ? .launch : .plan
-    for (index, value) in Self.mountValues(node, keyword).enumerated() {
-      guard let written = writtenMount(value, reading), let type = written.type,
+    for (index, mount) in writtenMounts(node, keyword, reading).enumerated() {
+      guard let written = mount.written, let type = written.type,
         !Self.ownMountTypeNames.contains(type)
       else { continue }
       guard
@@ -85,9 +101,9 @@ extension Planning {
       problems.append(
         Problem(
           check: "wrong-kind",
-          message: "type=\(type) isn't a mount type registered where the mount is: wrappa's "
+          message: "\(type) isn't a mount type registered where the mount is: wrappa's "
             + "own are store, bind and fetch, and a module's is written through its name "
-            + "(type=<module>::<type>)", location: location))
+            + "(<module>::<type>)", location: location))
       return nil
     }
     switch registration.signed {
@@ -97,7 +113,7 @@ extension Planning {
         problems.append(
           Problem(
             check: "wrong-context",
-            message: "type=\(type) is used in "
+            message: "the mount type \(type) is used in "
               + signature.usedIn.map(\.rawValue).sorted().joined(separator: " and ")
               + ", not in a \(here.rawValue): its handler (\(registration.by)) says so",
             location: location))
@@ -141,7 +157,7 @@ extension Planning {
         problems.append(
           Problem(
             check: "launch-writes-app",
-            message: "type=\(type): its target is a path in the app, which a launch never "
+            message: "mount type \(type): its target is a path in the app, which a launch never "
               + "changes: a mount in a launch has its target outside the app",
             location: location))
         return nil
@@ -168,7 +184,7 @@ extension Planning {
     // phase too, with the module's states, for what only they show
     // (docs/cli/lint.md § "What it checks").
     guard !scope.lint || flow.inLaunch else { return handling }
-    let useName = "type=\(type) (mounted by \(registration.by))"
+    let useName = "mount type \(type) (mounted by \(registration.by))"
     guard
       let answer = await ask(
         implementation, provider: .mountType, action: "describe", phase: .plan, name: name,

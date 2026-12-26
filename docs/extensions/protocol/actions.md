@@ -729,6 +729,10 @@ mount of it is described, when it's linted and planned:
   `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
   its `place` and `remove` statements can't depend on it, but their input may
   carry it, filled in when the step runs ([At launch](messages.md#at-launch)).
+  In a list, each item is known or unknown by itself: `["first", store.saves]`
+  is `["first", { "unknown": "[\"first\", store.saves][1]" }]`. A
+  [state](../../glossary.md#state) that is a whole list is refused
+  (`wrong-kind`), as how many items it will hold isn't known.
 - **wrappa checks each mount against the signature first**, as it does a
   code instruction's use: a setting the schema doesn't have, one of
   another kind, a required one left out. A mount that fails that check

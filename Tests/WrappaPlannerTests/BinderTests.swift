@@ -123,7 +123,7 @@ private func bound(_ text: String) -> [String] {
   /// @see docs/wrapp/syntax.md § "After `=`"
   @Test func anEqualsNeedsSpaces() {
     #expect(bound("SET mode=\"b\"") == ["equals-without-spaces@1"])
-    #expect(bound("MOUNT type=bind,source=a,target=b AS m") == [])
+    #expect(bound("MOUNT bind --source=a --target=b AS m") == [])
     #expect(bound("CONST c") == ["missing-assignment@1"])
     #expect(bound("APP --name=x = 1") == ["unexpected-assignment@1"])
   }
@@ -184,10 +184,13 @@ private func bound(_ text: String) -> [String] {
   }
 
   /// @see docs/wrapp/instructions/mount.md § "MOUNT"
-  @Test func aMountIsAWordOrAnObjectNotBothNorNeither() {
-    #expect(bound("MOUNT = {type: \"store\"} AS d") == [])
+  @Test func aMountsTypeIsItsArgumentAndItsSettingsOptions() {
+    #expect(bound("MOUNT wine::drive --letter=d --cdrom --source=a --source=b AS d") == [])
     #expect(bound("MOUNT") == ["wrong-argument-count@1"])
-    #expect(bound("MOUNT type=bind = {type: \"bind\"}") == ["wrong-argument-count@1"])
+    #expect(bound("MOUNT bind extra --source=a") == ["wrong-argument-count@1"])
+    #expect(bound("MOUNT bind --type=store") == ["unknown-option@1"])
+    #expect(
+      bound("MOUNT = {type: \"bind\"}") == ["unexpected-assignment@1", "wrong-argument-count@1"])
   }
 
   /// @see docs/wrapp/instructions/signal.md § "SIGNAL"

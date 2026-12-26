@@ -1,0 +1,15 @@
+INPUT disc --kind=text
+REGISTER INSTRUCTION files
+  MOUNT bind --target=a AS inner
+  UNMOUNT inner
+  RETURN MOUNT bind --source=assets --target=a --speed=fast
+END
+APP --default-id=com.example.mount
+STAGE spare
+  MOUNT bind --source=assets
+END
+MOUNT bind --source=${input.disc} --target=${input.disc} --bogus AS wrong
+MOUNT bind --source=${input.disc} --target=${input.disc} AS right
+UNMOUNT wrong
+UNMOUNT right
+LAUNCH /usr/bin/true

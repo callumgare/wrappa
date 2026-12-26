@@ -1,0 +1,8 @@
+REGISTER PATH-SCHEME ftp
+  RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "${handler.url}"
+END
+APP --default-id=com.example.scheme
+MOUNT bind --source=ftp://files.example.com/drift/patch.zip --target=patch.zip AS patch
+RUN /usr/bin/true
+UNMOUNT patch
+LAUNCH /usr/bin/true

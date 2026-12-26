@@ -56,7 +56,7 @@ extension KeyWorker {
     var values: [JSONValue] = []
     switch node.keyword {
     case "RUN", "START": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
-    case "MOUNT": values = Array(node.arguments.prefix(1))
+    case "MOUNT": values = [node.use.mount]
     // An execute step's `mounts` need, placed as a `RUN`'s mounts are.
     default: values = node.execute?.needs["mounts"]?.arrayValue ?? []
     }

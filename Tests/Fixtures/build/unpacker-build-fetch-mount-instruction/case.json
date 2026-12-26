@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\""
+  ],
+  "about": "A MOUNT of a fetch with --unpack of a .pak download is unpacked by the registered unpacker, which the MOUNT is handled by, before the RUN after it reads it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "server": {
+    "routes": {}
+  }
+}

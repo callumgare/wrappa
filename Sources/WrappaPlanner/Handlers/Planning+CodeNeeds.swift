@@ -226,7 +226,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "mount-type-not-at-launch",
-          message: "\(useName)'s work needs a type=\(type) mount in a launch: wrappa's own "
+          message: "\(useName)'s work needs a \(type) mount in a launch: wrappa's own "
             + "mounts place something in the app, which is signed and never written to once "
             + "built; a launch's work reaches a store through its folder, a stores need",
           location: location))
@@ -283,7 +283,7 @@ extension Planning {
           Problem(
             check: "wrong-kind",
             message: "\(useName)'s mounts need a bind of \(source), which its scheme downloads: "
-              + "a download is mounted with type=fetch", location: location))
+              + "a download is mounted with a fetch mount", location: location))
         return nil
       }
       source = resolved.path

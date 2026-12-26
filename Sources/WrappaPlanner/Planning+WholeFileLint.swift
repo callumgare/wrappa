@@ -300,11 +300,30 @@ extension Planning {
   private mutating func wholeFileMounts(_ node: BoundStatement, _ values: WholeFileValues)
     -> [JSONValue]
   {
-    var mounts = node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
     if case .keyword(let keyword) = node.meaning, keyword.name == "MOUNT" {
-      mounts += node.arguments.map(\.value)
-      if let assignment = node.syntax.assignment { mounts.append(.expression(assignment)) }
+      var use = InstructionUse(options: [], arguments: [])
+      for argument in node.arguments {
+        guard let type = wholeFileValue(argument.value, schema: .text, slot: "type", values)
+        else { return [] }
+        use.arguments.append(type)
+      }
+      for option in node.options {
+        guard let value = option.value else {
+          use.options.append(.init(name: option.name, value: nil))
+          continue
+        }
+        // Only its source is checked here, so what else isn't known doesn't matter.
+        if let known = wholeFileValue(value, schema: .any, slot: "--\(option.name)", values) {
+          use.options.append(.init(name: option.name, value: known))
+        } else if option.name == "source" {
+          return []
+        } else if option.name == "target" {
+          use.options.append(.init(name: option.name, value: "unknown"))
+        }
+      }
+      return [use.mount]
     }
+    let mounts = node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
     return mounts.compactMap { wholeFileValue($0, schema: .any, slot: "--mount", values) }
   }
 }

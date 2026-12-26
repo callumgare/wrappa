@@ -1362,8 +1362,9 @@ calls and a handler's statements in `handled-by`:
   instructions it was expanded from, outermost first, `[]` for a node
   written where it is (one an `IF` or `FOR` came to included). **`value`**
   is what follows `=`, for a node that has one (a launch's `CONST`,
-  `STATE` and `SET`, a `MOUNT = {…}`), or absent. A `MOUNT`'s value and
-  settings have their paths in full, as every path in a plan does.
+  `STATE` and `SET`), or absent. A `MOUNT`'s argument is its type, and its
+  options are its settings as written, as only its type gives them kinds. What
+  they came to is in its `handled-by`.
 - **`body`** is a block's nodes, or `null`. A node whose block has
   branches (`IF`, `ELSE IF`, `ELSE`; `TRY` and its `ELSE`) has
   `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its

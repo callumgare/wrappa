@@ -12,7 +12,7 @@ eight extension points:
 | [`EDITOR`](#register-editor) | A kind of change `EDIT` makes, by the options it takes | The options an `EDIT` is given | Its target, and its options (an executable handler only) |
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
 | [`TOOL`](#register-tool) | A command a module offers outside any build, run as `wrappa module <module> <tool>` | Its name, where a module's tool is run | Its arguments and options (an executable handler only) |
-| [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, after `type=`, where a mount is given | Its settings, and what's alive (an executable handler only) |
+| [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, where a mount's type is given | Its settings, and what's alive (an executable handler only) |
 | [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | The arguments it's written with (an executable handler only) |
 
 wrappa's own support is registered the same way, before anything in a
@@ -117,7 +117,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 
 - **An `INSTRUCTION`, `PATH-SCHEME`, `MOUNT-TYPE`, `TOOL` or `WATCHABLE`
   registers a name**, which lines use: `PATCH`, `wine://`,
-  `type=wine::drive`, `wrappa module wine audit`, `NET::PORT-OPEN`, and an `EDITOR`
+  `MOUNT wine::drive`, `wrappa module wine audit`, `NET::PORT-OPEN`, and an `EDITOR`
   the names of its options (`--registry`). So it's declared once in what a stage has. Registering
   a name the stage already has is an error, as declaring a `CONST` twice is.
   The exception is `http` and `https`, wrappa's own: registrations of them
@@ -664,19 +664,20 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
 ```
 
 - **`<name>` registers a name**, as an `INSTRUCTION` does
-  ([Which one is used](#which-one-is-used)), written after `type=`
-  through the module's namespace (`type=wine::drive`). wrappa's own types
+  ([Which one is used](#which-one-is-used)), written through the module's
+  namespace: `MOUNT wine::drive`, or `type=wine::drive` in a `--mount`. wrappa's own types
   are registered before anything, and can't be replaced.
   A file's own type, and a module's within the module, is written bare
-  (`type=drive`). Registering `store`, `bind` or `fetch`, or a name the
-  stage has already, is `declared-twice`; a `type=` naming no type
+  (`MOUNT drive`). Registering `store`, `bind` or `fetch`, or a name the
+  stage has already, is `declared-twice`; a mount of no type
   registered where the mount is written is `wrong-kind`, as a type that's
   no mount type is.
 - **Its settings are its own**, given by its handler's signature, a schema
   for each, as a code instruction's options are, so `lint` checks a
-  mount's settings before anything runs. `type=` is wrappa's. Written as a
-  word, a setting given more than once is a list, and one given bare is
-  `true`; written as an object, each is a field
+  mount's settings before anything runs. A setting given more than once is a
+  list, and one given bare is `true`. On a `MOUNT` each is an option
+  ([MOUNT](../wrapp/instructions/mount.md)). In a `--mount` each is part of its
+  word, beside `type=`, which is wrappa's, or a field of its object
   ([RUN](../wrapp/instructions/run.md)).
   `rebuild-on-contents-change` is wrappa's too, and can't be one of a
   type's settings: given on a mount of a type whose source is a store, it

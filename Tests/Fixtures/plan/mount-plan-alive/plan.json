@@ -20,7 +20,7 @@
       "instruction": "MOUNT",
       "content": [
         {
-          "display": "MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers",
+          "display": "MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers",
           "at": {"file": "app.wap", "line": 2, "column": 1}
         }
       ]

@@ -1,0 +1,8 @@
+{"errors": [
+  {"check": "wrong-kind", "at": {"line": 3}},
+  {"check": "missing-option", "at": {"line": 4}},
+  {"check": "missing-option", "at": {"line": 5}},
+  {"check": "unknown-option", "at": {"line": 6}},
+  {"check": "wrong-kind", "at": {"line": 7}},
+  {"check": "wrong-kind", "at": {"line": 8}}
+]}
