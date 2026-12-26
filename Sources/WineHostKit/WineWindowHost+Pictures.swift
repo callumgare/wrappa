@@ -94,7 +94,7 @@ extension WineWindowHost {
     view.frame = CGRect(
       x: placed.frame.x, y: placed.frame.y, width: placed.frame.width, height: placed.frame.height)
     view.container.frame = view.frame
-    view.contents.frame = view.container.bounds
+    view.fill(flipped: view.flipped)
     view.layerTree?.bounds = view.container.bounds
     view.container.isHidden = view.hidden || placed.window == 0
     CATransaction.commit()
@@ -130,9 +130,8 @@ extension WineWindowHost {
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     view.contents.contents = picture
-    let flipped = ready.flags & WMH_SURFACE_BOTTOM_UP != 0
-    view.contents.setAffineTransform(flipped ? CGAffineTransform(scaleX: 1, y: -1) : .identity)
-    view.contents.frame = view.container.bounds
+    view.flipped = ready.flags & WMH_SURFACE_BOTTOM_UP != 0
+    view.fill(flipped: view.flipped)
     view.shownSurface = ready.surface
     if old != 0, old != ready.surface { releaseOnceShown(old, state) }
     CATransaction.commit()

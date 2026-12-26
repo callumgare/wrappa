@@ -644,6 +644,11 @@ protocol's header, `app_embedded_protocol.h`.
 
 ### The windows
 
+- **A view's bottom-up picture (OpenGL's) is flipped about its centre**, its contents layer
+  anchored there, its bounds and position set rather than its frame. Flipped about its
+  origin, Core Animation doesn't move it back, so it lands wholly above the container, which
+  clips it, and the window stays black.
+
 - **AppKit never places a program's window**, as a window it pushed below the menu bar, reported
   to Wine, put a game's every click 66 points off.
 - **A key change the program asked for isn't told back to it**: told, one game's runner focused

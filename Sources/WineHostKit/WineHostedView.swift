@@ -210,15 +210,27 @@ final class HostedLayer {
   var hidden = true
   var hiddenAt: Date?
   var shownSurface: wmh_surface_id = 0
+  /// Its last picture was drawn bottom-up.
+  var flipped = false
   var layerTree: CALayer?
 
   init() {
     container.anchorPoint = .zero
     container.masksToBounds = true
     container.isHidden = true
-    contents.anchorPoint = .zero
     contents.contentsGravity = .resize
     container.addSublayer(contents)
+  }
+
+  /// The picture filling the container, flipped when it's drawn bottom-up, as OpenGL draws.
+  /// Flipped about its centre: about its origin, the flip would move it out of the
+  /// container, which clips it (docs/internals/wine.md § "The windows").
+  func fill(flipped: Bool) {
+    let size = container.bounds.size
+    contents.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+    contents.setAffineTransform(flipped ? CGAffineTransform(scaleX: 1, y: -1) : .identity)
+    contents.bounds = CGRect(origin: .zero, size: size)
+    contents.position = CGPoint(x: size.width / 2, y: size.height / 2)
   }
 
   /// Whether it counts as covering what's beneath it.
