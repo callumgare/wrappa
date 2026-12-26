@@ -314,8 +314,8 @@ extension Planning {
     switch option.value {
     case nil: .value(true)
     case .word(let word):
-      word.literal.map { .value(Kinds.read($0, as: schema)) } ?? value(of: word)
-    case .expression(let expression): evaluate(expression)
+      word.literal.map { .value(Kinds.read($0, as: schema)) } ?? slotted(value(of: word), schema)
+    case .expression(let expression): slotted(evaluate(expression), schema)
     }
   }
 

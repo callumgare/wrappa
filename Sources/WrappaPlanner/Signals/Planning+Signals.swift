@@ -103,9 +103,6 @@ extension Planning {
     }
     (decl.schema, decl.fieldKinds, decl.fieldDefaults) = Self.dataSchema(own: own, fields: fields)
     scope.names[NameKey.value([], "signal", name)] = NameEntry(id: id)
-    scope.signalFields[id] = (own.map(\.0) + fields.map(\.name)).reduce(into: []) {
-      if !$0.contains($1) { $0.append($1) }
-    }
     signals.decls[key] = decl
     // docs/wrapp/states-and-signals.md § "Where `ON` can be written" - a launch's own
     // signals are armed as the launch runs, never by the build.

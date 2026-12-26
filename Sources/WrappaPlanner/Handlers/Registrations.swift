@@ -340,19 +340,22 @@ extension Planning {
     _ registration: Registration, given values: [String: Evaluated],
     params: [String: Evaluated]
   ) async -> (steps: [PlannedStatement], problems: [Problem]) {
-    let saved = (steps, signals, processes, scope.handler, scope.file, scope.params)
+    let saved = (
+      steps, signals, processes, scope.handler, scope.file, scope.params, scope.event
+    )
     let problemsBefore = problems.count
     steps = []
     scope.handler = values
     scope.file = registration.file
     scope.params = params
+    scope.event = nil
     // docs/formats/plan.md § "The run order" - a handler block's statements are part
     // of the step they take part in, with no runs.
     recorder.suspended += 1
     await planNodes(registration.node.body ?? [])
     recorder.suspended -= 1
     let made = steps
-    (steps, signals, processes, scope.handler, scope.file, scope.params) = saved
+    (steps, signals, processes, scope.handler, scope.file, scope.params, scope.event) = saved
     let found = Array(problems[problemsBefore...])
     problems.removeSubrange(problemsBefore...)
     return (made, found)

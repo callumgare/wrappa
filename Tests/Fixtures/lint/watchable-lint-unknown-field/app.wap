@@ -6,10 +6,10 @@ SIGNAL heard
   FIELD port --kind=number
 END
 ON SIGNAL up
-  TRIGGER heard --port=${signal.up.port}
+  TRIGGER heard --port=${event.port}
 END
 ON SIGNAL up
-  TRIGGER heard --port=${signal.up.prt}
+  TRIGGER heard --port=${event.prt}
 END
 RUN /usr/bin/true
 LAUNCH /usr/bin/true

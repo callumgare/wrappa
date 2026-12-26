@@ -69,7 +69,7 @@ import WrappaTestSupport
         FIELD percent --kind=number
       END
       ON SIGNAL found
-        TRIGGER progress --percent=${signal.found.word}
+        TRIGGER progress --percent=${event.word}
       END
       RUN --monitor-process=found echo abc
       LAUNCH /usr/bin/true

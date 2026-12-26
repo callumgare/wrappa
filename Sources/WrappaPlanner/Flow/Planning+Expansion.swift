@@ -13,6 +13,7 @@ struct ExpansionFrame {
   var name: String
   var at: SourceLocation
   var tryElses: Int
+  var event: HeardEvent?
   /// The name the use's `AS` gives the handle its body returns.
   var asName: String?
   /// What the use may not name through the top level's `FROM` (`Planning.fromOnly(for:)`).
@@ -131,7 +132,7 @@ extension Planning {
     let frame = ExpansionFrame(
       names: scope.names, params: scope.params, file: scope.file, expansion: expansion,
       definition: definition, name: name.uppercased(), at: node.syntax.location,
-      tryElses: scope.tryElses, asName: node.syntax.asName?.literal,
+      tryElses: scope.tryElses, event: scope.event, asName: node.syntax.asName?.literal,
       fromOnly: (scope.fromOnly, topFrom.restrictAll))
     // docs/wrapp/instructions/from.md § "FROM" - a body registered at the top level runs
     // wherever its handler is used, with a target too.
@@ -144,6 +145,8 @@ extension Planning {
     // docs/wrapp/blocks-and-scope.md § "Lexical scope" - a failure is read only in its
     // TRY's ELSE, never in a body that ELSE uses.
     scope.tryElses = 0
+    // Nor is the event of an ON that uses it: the body is given what it needs of it.
+    scope.event = nil
     expansion = Expansion(
       id: flow.expansions, via: frame.expansion.via + [frame.name],
       useSites: frame.expansion.useSites + [frame.names],
@@ -226,6 +229,7 @@ extension Planning {
     scope.params = frame.params
     scope.file = frame.file
     scope.tryElses = frame.tryElses
+    scope.event = frame.event
     (scope.fromOnly, topFrom.restrictAll) = frame.fromOnly
     expansion = frame.expansion
     let parts = frame.name.components(separatedBy: "::").dropLast()

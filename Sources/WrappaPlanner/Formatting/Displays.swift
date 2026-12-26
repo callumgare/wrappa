@@ -138,8 +138,8 @@ extension Formatter {
   }
 
   /// The literal text of a node's chunks, each from its first character, comments and
-  /// continuation lines kept, and where each is written: its first line, each further
-  /// branch's line, and its `END`.
+  /// continuation lines kept, and where each is written: its first line, as far as its
+  /// `THEN` when it has one, each further branch's line, and its `END`.
   static func chunkTexts(of node: Node, lines: [String]) -> [(text: String, at: SourceLocation)] {
     func text(_ rows: ClosedRange<Int>, from location: SourceLocation) -> String {
       rows.map { row -> String in
@@ -152,9 +152,16 @@ extension Formatter {
         return String(scalars: scalars[start...])
       }.joined(separator: "\n")
     }
-    var chunks = [
-      (text(node.location.line...node.lineRange.upperBound, from: node.location), node.location)
-    ]
+    var first = text(node.location.line...node.lineRange.upperBound, from: node.location)
+    if let then = node.thenKeyword {
+      first = text(node.location.line...then.line, from: node.location)
+      let start = then.line == node.location.line ? node.location.column : 1
+      let rows = first.split(separator: "\n", omittingEmptySubsequences: false)
+      let last = String(
+        scalars: (rows.last ?? "").unicodeScalars.prefix(then.column - start + 4))
+      first = (rows.dropLast().map(String.init) + [last]).joined(separator: "\n")
+    }
+    var chunks = [(first, node.location)]
     for branch in node.branches {
       chunks.append(
         (

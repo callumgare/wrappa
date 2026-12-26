@@ -1,6 +1,7 @@
 import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 /// An input's value as whoever runs the build gave it: text, read by the input's kind as
 /// `--input` reads it; a JSON value; an absolute path; or a URL.
@@ -201,38 +202,6 @@ extension Planning {
           message: "--input \(name) is given, but the target never reads input.\(name)",
           location: location))
     }
-  }
-}
-
-/// JSON text, scanned without reading it.
-enum JSONText {
-  /// How deep the lists and objects in JSON text nest, at most, outside its strings.
-  static func depth(of text: String) -> Int {
-    var depth = 0
-    var deepest = 0
-    var inString = false
-    var escaped = false
-    for character in text.unicodeScalars {
-      if inString {
-        if escaped {
-          escaped = false
-        } else if character == "\\" {
-          escaped = true
-        } else if character == "\"" {
-          inString = false
-        }
-        continue
-      }
-      switch character {
-      case "\"": inString = true
-      case "[", "{":
-        depth += 1
-        deepest = max(deepest, depth)
-      case "]", "}": depth -= 1
-      default: break
-      }
-    }
-    return deepest
   }
 }
 

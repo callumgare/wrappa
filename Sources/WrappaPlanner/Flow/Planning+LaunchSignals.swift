@@ -202,21 +202,21 @@ extension Planning {
 
   // MARK: ON
 
-  /// What a launch's `ON` listens to, and the signal it hears, if it's one; nil when it's
-  /// wrong, which is reported.
+  /// What a launch's `ON` listens to, and the event its body reads; nil when it's wrong,
+  /// which is reported.
   mutating func launchListens(_ node: BoundStatement, _ keyword: Keyword) async
-    -> (JSONValue, DeclID?)?
+    -> (JSONValue, HeardEvent)?
   {
     let syntax = node.syntax
     var listens: JSONValue
-    var heard: DeclID?
+    let heard: HeardEvent
     switch keyword.name {
     case "ON SIGNAL":
       guard let word = syntax.firstPlainWord, let name = word.literal,
         let decl = signalDecl(named: name, at: word.location)
       else { return nil }
       listens = ["signal": .string(decl.name)]
-      heard = decl.id
+      heard = event(of: decl)
     case "ON STATE CHANGE":
       guard let word = syntax.firstPlainWord, let name = word.literal else { return nil }
       let parts = name.components(separatedBy: "::")
@@ -229,11 +229,13 @@ extension Planning {
         return nil
       }
       listens = ["state": .string(stateLaunchName(name))]
+      heard = .stateChange
     case "ON CONDITION":
       guard let expression = syntax.expression, let condition = condition(expression) else {
         return nil
       }
       listens = ["condition": condition]
+      heard = .condition
     case "ON MANUAL TRIGGER":
       problems.append(
         Problem(
@@ -251,17 +253,7 @@ extension Planning {
       let planned = await watcher(written, WatcherScope())
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
-      // docs/wrapp/states-and-signals.md § "A trigger's data" - an inline watcher's
-      // data can't be read.
-      if case .log(_, let pattern, true) = planned.kind, !Self.namedGroups(pattern).isEmpty {
-        problems.append(
-          Problem(
-            check: "unreadable-watcher-data",
-            message: "this regex's named groups are data no ON can read, as a watcher written "
-              + "in place is unnamed: declare it with SIGNAL, and listen with ON SIGNAL",
-            location: syntax.location))
-        return nil
-      }
+      heard = Self.event(of: planned, named: written.watchable)
       listens = ["watcher": launchWatcherJSON(planned)]
       if case .registered(let registered) = planned.kind {
         flow.launchListenHandler = registered.handler
@@ -280,13 +272,13 @@ extension Planning {
     flow.launchListenHandler = nil
     guard let (listens, heard) = await launchListens(node, keyword) else { return nil }
     let handler = flow.launchListenHandler
-    let saved = scope.heard
-    scope.heard = heard.map { ($0, .reached([:])) }
-    defer { scope.heard = saved }
+    let saved = scope.event
+    scope.event = heard
+    defer { scope.event = saved }
     var options: [PlannedStatement.Option] = []
     var good = true
     if let option = Self.option("when", of: syntax), case .word(let word)? = option.value {
-      if let when = tagged(value(of: word)) {
+      if let when = condition(word).flatMap({ tagged($0) }) {
         options.append(.init(name: "when", value: when))
       } else {
         good = false

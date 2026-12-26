@@ -10,7 +10,7 @@ LAUNCH
     FIELD s --kind=session
   END
   ON SIGNAL got
-    RUN echo "${signal.got.s.prefix} ${signal.got.s.drives[0]}" > "$HOME/got.txt"
+    RUN echo "${event.s.prefix} ${event.s.drives[0]}" > "$HOME/got.txt"
   END
   STATE pre = "p"
   TRIGGER got --s={prefix: state.pre}

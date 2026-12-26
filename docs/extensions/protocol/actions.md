@@ -826,7 +826,7 @@ then, each time a signal it's the watcher of is
 
 - **`signature` gives its `arguments` and `fields`** in the schema
   language's JSON form, so `lint` checks a watcher's arguments, and each
-  `${signal.<name>.<field>}` read of its data, before anything runs; and the
+  `${event.<field>}` read of its data, before anything runs; and the
   `needs` its watching has ([What it needs](needs.md#what-it-needs)), checked when
   the build is planned, as an execute step's are.
 - **`watch` runs for as long as the signal is armed**, in a build in the

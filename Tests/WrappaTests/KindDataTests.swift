@@ -73,7 +73,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
           FIELD s --kind=session
         END
         ON SIGNAL found
-          TRIGGER got --s={prefix: signal.found.word}
+          TRIGGER got --s={prefix: event.word}
         END
         RUN --monitor-process=found echo abc
         LAUNCH /usr/bin/true

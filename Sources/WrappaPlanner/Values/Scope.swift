@@ -1,6 +1,20 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
+/// The event an `ON` hears, as its body reads it
+/// (docs/wrapp/states-and-signals.md § "A trigger's data").
+struct HeardEvent {
+  /// What it is, for a message: `the signal copying`, `STATE CHANGE`, `LOG`.
+  var what: String
+  /// Its data's fields.
+  var fields: [String] = []
+  /// Those of them that are text a regex found, with no kind of their own: each is read by
+  /// the slot it's given to, as a written word is.
+  var found: Set<String> = []
+  /// Its data, for a trigger known when planned; nil for one known only when reached.
+  var data: JSONValue?
+}
+
 /// The values declared so far along the run order, and what's read of them
 /// (docs/wrapp/blocks-and-scope.md § "Inherited scope": a declaration is used below
 /// it). Each value is kept by its declaration, and found through the names the stage being
@@ -85,12 +99,9 @@ final class Scope: ValueEnvironment {
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
   var storesRead: [(DeclID, String)] = []
-  /// Each signal's data fields, by its declaration, for checking a field read
+  /// The event the `ON` whose body is being planned hears; nil outside one
   /// (docs/wrapp/states-and-signals.md § "A trigger's data").
-  var signalFields: [DeclID: [String]] = [:]
-  /// The signal whose trigger an `ON` body hears: its declaration, the name its data is
-  /// read under, and its data; nil outside such a body.
-  var heard: (id: DeclID, data: Evaluated)?
+  var event: HeardEvent?
   /// Whether values known only when reached may be read: a watcher's, and a build's `ON`
   /// body's (docs/execution-model.md § "When a value is known").
   var reachedAllowed = false
@@ -140,7 +151,7 @@ final class Scope: ValueEnvironment {
       return value
     case "store":
       return try readStore(lookup, at: location)
-    case _ where !lookup.modules.isEmpty && lookup.namespace != "signal":
+    case _ where !lookup.modules.isEmpty:
       // docs/modules/overview.md § "Its namespace" - a module's declared values are
       // read through its name; a param, a handler's value, a failure and the Mac are no
       // module's, so through one they're undeclared.
@@ -152,8 +163,8 @@ final class Scope: ValueEnvironment {
       return try readPlatform(lookup, at: location)
     case "error":
       return try readFailure(lookup, at: location)
-    case "signal":
-      return try readSignal(lookup, at: location)
+    case "event":
+      return try readEvent(lookup, at: location)
     case "process": return try readProcess(lookup, at: location)
     default:
       throw undeclared(lookup, at: location)
@@ -161,15 +172,15 @@ final class Scope: ValueEnvironment {
   }
 
   /// `${param.<name>…}` for a `PARAM` of a handle's kind: what the handle it was given
-  /// has to read, a process's fields or a state's, signal's or store's value, as read
-  /// through its own namespace; a lock, stage or mount has none
+  /// has to read, a process's fields or a state's or store's value, as read through its
+  /// own namespace; a signal, lock, stage or mount has none
   /// (docs/wrapp/instructions/param.md § "PARAM").
   private func readHandleParam(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
     let alias = handles[lookup.name]!
     let kind = alias.kind ?? .process
-    guard [.process, .state, .signal, .store].contains(kind) else {
+    guard [.process, .state, .store].contains(kind) else {
       throw Problem(
         check: "wrong-kind",
         message: "\(lookup.base) is a \(kind.rawValue), a handle with no value to read: it's "
@@ -205,30 +216,32 @@ final class Scope: ValueEnvironment {
     return value
   }
 
-  /// `${signal.<name>.<field>}`: the data of the trigger an `ON` listening to the signal
-  /// hears, only there, and only a field its data has
-  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
-  private func readSignal(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+  /// `${event.<field>}`: the data of the trigger being handled, only in an `ON`, and only a
+  /// field that `ON`'s event has (docs/wrapp/states-and-signals.md § "A trigger's data").
+  private func readEvent(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
-    let id = try declared(lookup, at: location)
-    guard let heard, heard.id == id else {
+    guard let event else {
       throw Problem(
-        check: "signal-data-outside-on",
-        message: "\(lookup.base)'s data is read only in an ON listening to it, so it's never "
+        check: "event-outside-on",
+        message: "\(lookup.base) is read only in an ON, whose trigger's data it is, so it's never "
           + "stale or missing", location: location)
     }
-    if case .field(let field)? = lookup.path.first, let fields = signalFields[id],
-      !fields.contains(field)
-    {
+    guard event.fields.contains(lookup.name) else {
       throw Problem(
         check: "unknown-field",
-        message: "\(lookup.base) has no field \(field)"
-          + (fields.isEmpty ? ": its data has none" : ": it has \(fields.joined(separator: ", "))"),
+        message: "\(event.what) gives no \(lookup.name)"
+          + (event.fields.isEmpty
+            ? ": it has no data" : ": it gives \(event.fields.joined(separator: ", "))"),
         location: location)
     }
-    if case .reached = heard.data { return .reached(["read": .string(lookup.base)]) }
-    return heard.data
+    guard let data = event.data else { return .reached(["read": .string(lookup.base)]) }
+    return .value(data[lookup.name] ?? .null)
+  }
+
+  func isFoundText(_ read: String) -> Bool {
+    guard let event, read.hasPrefix("event.") else { return false }
+    return event.found.contains(String(read.dropFirst("event.".count)))
   }
 
   /// `${store.<name>}`: the store's folder, read only in a `LAUNCH` block, when the app
@@ -313,7 +326,7 @@ final class Scope: ValueEnvironment {
 
   /// A name read that isn't declared above it: one declared below says so.
   func undeclared(_ lookup: Lookup, at location: SourceLocation) -> Problem {
-    let known = ["input", "const", "state", "param", "handler", "error", "signal"]
+    let known = ["input", "const", "state", "param", "handler", "error"]
     guard known.contains(lookup.namespace) else {
       return Problem(
         check: "undeclared-name",

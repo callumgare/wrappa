@@ -19,12 +19,12 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
     let percent: JSONValue = [
       "op": "/",
       "args": [
-        ["op": "*", "args": [["read": "signal.copying.done"], ["value": 100]]],
-        ["read": "signal.copying.total"],
+        ["op": "*", "args": [["read": "event.done"], ["value": 100]]],
+        ["read": "event.total"],
       ],
     ]
     #expect(
-      try evaluate(percent, ["signal.copying.done": 1, "signal.copying.total": 4]) == 25)
+      try evaluate(percent, ["event.done": 1, "event.total": 4]) == 25)
     #expect(try evaluate(["op": "NOT", "args": [["value": false]]]) == true)
     #expect(try evaluate(["op": "-", "args": [["value": 3]]]) == -3)
     #expect(try evaluate(["op": ">", "args": [["read": "x"], ["value": 1]]], ["x": 2]) == true)
@@ -32,8 +32,8 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
 
   /// @see docs/formats/plan.md § "A launch's nodes" - the expression table
   @Test func textIndexesListsAndObjectsAreWorkedOut() throws {
-    let text: JSONValue = ["text": ["exited ", ["read": "signal.ended.code"]]]
-    #expect(try evaluate(text, ["signal.ended.code": 3]) == "exited 3")
+    let text: JSONValue = ["text": ["exited ", ["read": "event.code"]]]
+    #expect(try evaluate(text, ["event.code": 3]) == "exited 3")
     let index: JSONValue = ["index": ["read": "state.list"], "key": ["value": 1]]
     #expect(try evaluate(index, ["state.list": ["a", "b"]]) == "b")
     let list: JSONValue = ["list": [["read": "platform.arch"], ["value": 1]]]

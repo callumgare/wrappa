@@ -20,7 +20,7 @@ extension Planning {
     guard let options = launchOptions(node) else { return nil }
     var arguments: [JSONValue] = []
     for argument in node.arguments {
-      guard let value = launchValue(argument.value) else { return nil }
+      guard let value = launchValue(argument.value, slot: argument.slot) else { return nil }
       arguments.append(value)
     }
     let names = Set(options.map(\.name))

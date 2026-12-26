@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^dosbox\b
+  PARAM machine --option --kind=integer --default=3
+  RUN echo ${param.machine + 1} >> "$HOME/got.txt"
+END
+APP --default-id=com.example.launch-runner-option-kind
+RUN /usr/bin/true
+LAUNCH
+  START sh -c 'echo "machine 7"; sleep 600' AS teller
+  ON LOG "${process.teller.output}" MATCHES "machine (?<n>\d+)" THEN RUN --machine=${event.n} dosbox foo
+  RUN for i in $(seq 12000); do [ -e "$HOME/got.txt" ] && break; sleep 0.05; done
+  RUN --machine=4 dosbox foo
+  STOP teller
+END

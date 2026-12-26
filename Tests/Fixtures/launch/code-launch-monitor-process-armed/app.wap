@@ -12,10 +12,10 @@ LAUNCH
     ON PROCESS installer --end
   END
   ON SIGNAL copying
-    RUN echo "copying ${signal.copying.done}" >> "$HOME/copying.txt"
+    RUN echo "copying ${event.done}" >> "$HOME/copying.txt"
   END
   ON SIGNAL ended
-    RUN echo "ended ${signal.ended.code}" >> "$HOME/ended.txt"
+    RUN echo "ended ${event.code}" >> "$HOME/ended.txt"
   END
   RUN-INSTALLER --monitor-process=copying --monitor-process=ended
   RUN cat "$HOME/copying.txt" "$HOME/ended.txt" > "$HOME/seen.txt"

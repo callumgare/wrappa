@@ -32,7 +32,7 @@ shape, whatever their keyword:
 ```text
 statement := keyword item* [ "=" expression ] [ "AS" name ] [ body ]
 item      := option | word
-body      := NEWLINE statement* closing
+body      := NEWLINE statement* closing | "THEN" statement
 closing   := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 ```
 
@@ -43,14 +43,15 @@ closing   := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
   [body context](../glossary.md#body-context) takes it, isn't the syntax's to say: one
   that names no instruction is `unknown-instruction`, and one out of place
   `wrong-context` ([blocks-and-scope.md](blocks-and-scope.md)).
-- **`=` and `AS` are the only infix words the grammar reserves.** Every
-  other connecting word stays where it reads naturally (`FROM`, `MATCHES`,
+- **`=`, `AS` and an `ON`'s `THEN` are the only infix words the grammar
+  reserves.** Every other connecting word stays where it reads naturally (`FROM`, `MATCHES`,
   `DIRECTLY`, `STATE CHANGE`, `MANUAL TRIGGER`), as a word the signature
   expects, as Docker's `HEALTHCHECK CMD` is: `STAGE game FROM base`,
   `ON LOG "setup.log" MATCHES "(\d+)%"`.
 - **One statement a line**, with its continuations
   ([Words and quoting](#words-and-quoting)). A body's statements follow on the
-  lines after it, up to its closing line.
+  lines after it, up to its closing line, except an `ON`'s one statement after
+  [`THEN`](#then-a-body-of-one-statement).
 - **`END` closes the innermost open body**, unless its signature names
   another closing word: `UNTIL <condition>` closes a `REPEAT`. `ELSE IF` and
   `ELSE` close the branch before them and open the next, in the same `IF`. A
@@ -84,7 +85,7 @@ ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar h
 
 ### What a signature tells the parser
 
-A keyword's signature decides four things about how a line is read:
+A keyword's signature decides five things about how a line is read:
 
 - **Whether the line opens a body, in each body context it's used in.** `ON` has
   one in a stage or a launch, and none as a `SIGNAL`'s watcher.
@@ -100,10 +101,44 @@ A keyword's signature decides four things about how a line is read:
     ([A raw command](#a-raw-command)).
 - **Its closing lines other than `END`**: `ELSE` and `ELSE IF` for `IF`,
   `UNTIL` for `REPEAT`.
+- **Whether a `THEN` on the line gives it a body of one statement**: an
+  `ON`'s does, wherever it has a body
+  ([below](#then-a-body-of-one-statement)).
 
 > **Not yet supported:** a code instruction with a body or a raw command. Its
 > use is one line of words
 > ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)).
+
+### `THEN`: a body of one statement
+
+An [`ON`](instructions/on.md) whose body is one statement can be written on
+one line, with `THEN` before the statement and no `END`:
+
+```wrapp
+SIGNAL mounted ON MANUAL TRIGGER
+ON STATE CHANGE phase THEN TRIGGER mounted
+```
+
+It means the same as the block:
+
+```wrapp
+ON STATE CHANGE phase
+  TRIGGER mounted
+END
+```
+
+- **`THEN` is a word of its own, in any case, outside quotes and brackets.**
+  Quoted, it's an ordinary word: `ON LOG setup.log CONTAINS "then"`.
+- **What follows it, to the end of the line, is one statement**, read as it
+  is on a line of its own: its options, a raw command, an `AS`, a comment
+  and a `\` continuing it included. A `\` before or after the `THEN`
+  continues the line too.
+- **The statement can't open a block**, as the `END` below would be read as
+  the `ON`'s: an `IF` or a `FOR` needs the `ON`'s block form. An `ON` that
+  has a `THEN` of its own opens none, so the syntax takes one there, and it's
+  `wrong-context` as an `ON` in any `ON`'s body is.
+- **`THEN` is only an `ON`'s.** Anywhere else it's an ordinary word, a
+  `SIGNAL`'s `ON` included, which has no body.
 
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and

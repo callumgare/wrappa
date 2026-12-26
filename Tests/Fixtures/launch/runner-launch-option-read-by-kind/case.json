@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/types.md § \"A value in a word\" - one given to a slot whose kind isn't text is read as that kind",
+    "docs/extensions/extension-points.md § \"Its options\" - a block declares them with PARAM … --option",
+    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - given to a slot that takes another kind, it's read as that kind"
+  ],
+  "about": "A command runner's option of kind integer is a number in its block, given as a word (4) or as text an ON's watcher found (7).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

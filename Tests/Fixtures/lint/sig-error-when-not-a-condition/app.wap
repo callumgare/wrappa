@@ -1,0 +1,11 @@
+APP --default-id=com.example.sig
+CONST word = "yes"
+SIGNAL other ON MANUAL TRIGGER
+SIGNAL done ON MANUAL TRIGGER
+ON SIGNAL done --when=${const.word} THEN TRIGGER other
+ON SIGNAL done --when=true THEN TRIGGER other
+RUN /usr/bin/true
+LAUNCH
+  ON SIGNAL done --when=${const.word} THEN RUN echo hi
+  RUN /usr/bin/true
+END

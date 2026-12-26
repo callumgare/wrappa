@@ -259,14 +259,13 @@ struct FormatWriter {
   }
 
   mutating func render(_ node: Node, indent: Int, context: [String]) {
+    if node.thenKeyword != nil { return renderThen(node, indent: indent, context: context) }
     guard isPlaced(node) else {
       keepAsWritten(node)
       if recordsDisplays { displays[node.location] = [keptDisplay(node)] }
       return
     }
-    let shape = self.shape(of: node, in: context)
-    let plan = LinePlan(
-      keyword: node.keywordWords, rest: shape.rest, wordsBeforeRest: shape.wordsBeforeRest)
+    let plan = linePlan(of: node, in: context)
     writeLine(rows: node.lineRange, indent: indent, plan: plan, node: node, paths: true)
     guard let body = node.body else { return }
     let inner = context + [node.keyword.uppercased()]
@@ -330,13 +329,14 @@ struct FormatWriter {
   ///
   /// docs/cli/fmt.md § "The style" - where a code instruction's program gave none, fmt keeps
   /// the file's indentation for it, and says so.
-  mutating func keepAsWritten(_ node: Node) {
+  mutating func keepAsWritten(_ node: Node, unknown: Node? = nil) {
+    let unknown = unknown ?? node
     notes.append(
       Problem(
         check: "signature-unknown",
         message:
-          "\(node.keyword.uppercased())'s signature isn't known, so its line keeps the "
-          + "indentation and spacing it's written with", location: node.location))
+          "\(unknown.keyword.uppercased())'s signature isn't known, so its line keeps the "
+          + "indentation and spacing it's written with", location: unknown.location))
     for row in node.lineRange {
       let line = lines[row - 1]
       guard row == node.location.line else {

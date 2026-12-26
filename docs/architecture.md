@@ -154,8 +154,8 @@ flowchart TB
   WrappaCoreModules --> WrappaWineHandlers
   WrappaExecutor --> WrappaCoreInstructions
   WrappaExecutor --> WrappaRuntime
+  WrappaExecutor --> WrappaValues
   WrappaLaunch --> WrappaExecutor
-  WrappaLaunch --> WrappaValues
   WrappaPlanner --> WrappaCoreInstructions
   WrappaPlanner --> WrappaRuntime
   WrappaPlanner --> WrappaSyntax

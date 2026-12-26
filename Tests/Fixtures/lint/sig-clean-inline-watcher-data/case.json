@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - it's read as ${event.<field>}, whether the ON listens to a named signal or has its watcher written in place",
+    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - given to a slot that takes another kind, it's read as that kind"
+  ],
+  "about": "An ON with its watcher written in place reads what it found: a LOG's named group, given to a number field, and a GROWS's size, an integer an expression may use.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "target": "game"
+  }
+}

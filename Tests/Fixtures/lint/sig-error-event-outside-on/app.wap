@@ -1,0 +1,19 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL other ON MANUAL TRIGGER
+REGISTER INSTRUCTION report
+  TRIGGER progress --done=${event.done}
+END
+RUN echo ${event.done}
+ON SIGNAL progress
+  IF event.done > 1
+    TRIGGER other
+  END
+END
+ON SIGNAL progress --when=${event.done > 2} THEN TRIGGER other
+TRIGGER progress --done=${event.done}
+REPORT
+LAUNCH /usr/bin/true

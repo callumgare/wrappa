@@ -1,5 +1,6 @@
 import Foundation
 import WrappaExtensionKit
+import WrappaValues
 
 /// A watcher armed: the signal it triggers, by its key, what armed it (`Owner`, which
 /// says what disarms it), what it reads, and where it's written (`Place`), as a build or a
@@ -230,8 +231,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
         let kind = kinds[field]?["type"]?.stringValue
         switch kind {
         case "number", "integer":
-          guard let number = Double(text.trimmingCharacters(in: .whitespaces)), number.isFinite
-          else {
+          guard let number = WordText.number(text) else {
             return .failure(
               DataMismatch(
                 "\(field) is \(kind == "integer" ? "an integer" : "a number"), and the line "

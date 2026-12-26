@@ -1,0 +1,20 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL other ON MANUAL TRIGGER
+STATE phase = "copying"
+ON SIGNAL other then trigger progress --done=1   # a comment
+ON STATE CHANGE phase --when=${state.phase == "THEN"} \
+    THEN TRIGGER other
+ON CONDITION state.phase == "done" THEN \
+    TRIGGER other
+ON BUILD END THEN RUN echo "a THEN b"
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH
+  START /usr/bin/true AS worker
+  ON PROCESS worker --end THEN RUN echo ${event.code}
+  WAIT worker
+END

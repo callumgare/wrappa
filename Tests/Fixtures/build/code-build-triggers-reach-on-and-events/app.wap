@@ -5,7 +5,7 @@ SIGNAL percent
   FIELD value --kind=number
 END
 ON SIGNAL installed
-  TRIGGER percent --value=${signal.installed.count * 50}
+  TRIGGER percent --value=${event.count * 50}
 END
 INSTALL-FONTS
 LAUNCH /usr/bin/true

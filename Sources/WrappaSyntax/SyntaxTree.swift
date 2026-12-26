@@ -83,6 +83,9 @@ public struct Node: Sendable, Equatable {
   /// Where the `AS` before `asName` is, as written in any case, so `wrappa fmt` can write
   /// it `AS` (docs/cli/fmt.md § "The style").
   public var asKeyword: SourceLocation?
+  /// Where the `THEN` that gives the line a body of one statement is, its body being that
+  /// statement, on the same line, with no `END`; nil for any other line.
+  public var thenKeyword: SourceLocation?
   /// The body's nodes, or nil when the line opens none.
   public var body: [Node]?
   /// The branches after the first, for a body with closing lines other than `END`: an
@@ -91,7 +94,7 @@ public struct Node: Sendable, Equatable {
   /// Where the keyword is.
   public var location: SourceLocation
   /// The physical lines (from 1) the node's own line spans, with its continuations; its
-  /// body's lines aren't included.
+  /// body's lines aren't included, but for a statement after a `THEN`, which is on them.
   public var lineRange: ClosedRange<Int>
   /// Where the `END` (or a closing line that ends the body, such as `UNTIL`) is; nil
   /// when the line opens no body, or its body is never closed.

@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "unknown-field", "at": {"line": 4}},
+  {"check": "unknown-field", "at": {"line": 6}}
+]}

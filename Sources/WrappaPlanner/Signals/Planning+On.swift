@@ -17,7 +17,7 @@ extension Planning {
       guard let decl = signalDecl(named: name, at: word.location)
       else { return }
       listener.hears = .signal(key: decl.key, id: decl.id)
-      record(&listener, key: decl.key, heard: decl.id)
+      record(&listener, key: decl.key, event: event(of: decl))
     case "ON STATE CHANGE":
       guard let word = syntax.firstPlainWord, let name = word.literal else { return }
       let parts = name.components(separatedBy: "::")
@@ -30,13 +30,13 @@ extension Planning {
         return
       }
       listener.hears = .stateChange(id)
-      check(listener)
+      _ = compile(listener, event: .stateChange)
     case "ON CONDITION":
       guard let condition = syntax.expression else { return }
       // One already true at its line doesn't trigger there.
       listener.hears = .condition(condition, holds: conditionHolds(condition))
       _ = evaluate(condition)
-      check(listener)
+      _ = compile(listener, event: .condition)
     case "ON MANUAL TRIGGER":
       problems.append(
         Problem(
@@ -51,7 +51,7 @@ extension Planning {
   }
 
   /// An `ON` with its watcher written in place: an unnamed signal with no parameters,
-  /// armed from its line, whose data can't be read
+  /// armed from its line
   /// (docs/wrapp/states-and-signals.md § "Arming a signal").
   mutating func planInlineWatcher(_ listener: inout ActiveListener) async -> Bool {
     let syntax = listener.node.syntax
@@ -63,32 +63,21 @@ extension Planning {
     let planned = await watcher(written, WatcherScope())
     scope.reachedAllowed = allowed
     guard let planned else { return false }
-    // docs/wrapp/states-and-signals.md § "A trigger's data" - an inline watcher's data
-    // can't be read, so one that finds some is an error, suggesting a SIGNAL.
-    if case .log(_, let pattern, true) = planned.kind, !Self.namedGroups(pattern).isEmpty {
-      problems.append(
-        Problem(
-          check: "unreadable-watcher-data",
-          message: "this regex's named groups are data no ON can read, as a watcher written in "
-            + "place is unnamed: declare it with SIGNAL, and listen with ON SIGNAL",
-          location: syntax.location))
-      return false
-    }
     if stage == nil && planned.readsTree {
       problems.append(topLevelReadsTree(at: syntax.location))
       return false
     }
     let key = "inline:" + Self.signalKey(declID(syntax.location))
     arm(PlannedArming(key: key, name: nil, watcher: planned, wholeBuild: stage == nil))
-    record(&listener, key: key, heard: nil)
+    record(&listener, key: key, event: Self.event(of: planned, named: written.watchable))
     return true
   }
 
   /// The record of an `ON` that hears moments as the build runs: its body with what's
   /// known when planned worked out, the trigger's data and the states it reads read
   /// when it's heard.
-  mutating func record(_ listener: inout ActiveListener, key: String, heard: DeclID?) {
-    let (when, body, reads) = compile(listener, heard: heard)
+  mutating func record(_ listener: inout ActiveListener, key: String, event: HeardEvent) {
+    let (when, body, reads) = compile(listener, event: event)
     listener.stateReads = reads
     listener.runtime = signals.listeners.count
     signals.listeners.append(
@@ -98,27 +87,24 @@ extension Planning {
         states: [signals.counter: stateValues(reads)], at: listener.node.syntax.location))
   }
 
-  /// Checks an `ON`'s body where it's written, as one heard as the build runs is.
-  mutating func check(_ listener: ActiveListener) {
-    _ = compile(listener, heard: nil)
-  }
-
-  mutating func compile(_ listener: ActiveListener, heard: DeclID?) -> (
+  /// An `ON`'s body as one heard as the build runs: checked where it's written, whatever it
+  /// listens to.
+  mutating func compile(_ listener: ActiveListener, event: HeardEvent) -> (
     JSONValue?, [ListenerNode], [String: DeclID]
   ) {
     within(listener.context) { planning in
-      let saved = (planning.scope.heard, planning.scope.reachedAllowed, planning.scope.stateReads)
+      let saved = (planning.scope.event, planning.scope.reachedAllowed, planning.scope.stateReads)
       defer {
-        (planning.scope.heard, planning.scope.reachedAllowed, planning.scope.stateReads) = saved
+        (planning.scope.event, planning.scope.reachedAllowed, planning.scope.stateReads) = saved
       }
-      planning.scope.heard = heard.map { ($0, .reached([:])) }
+      planning.scope.event = event
       planning.scope.reachedAllowed = true
       planning.scope.stateReads = [:]
       var when: JSONValue?
       if let option = Self.option("when", of: listener.node.syntax),
         case .word(let word)? = option.value
       {
-        when = planning.value(of: word).tagged
+        when = planning.condition(word)?.tagged
       }
       let body = planning.compiledNodes(listener.node.body ?? [])
       return (when, body, planning.scope.stateReads ?? [:])
@@ -141,7 +127,7 @@ extension Planning {
               ListenerBranch(condition: nil, body: compiledNodes(body), index: index))
             break
           }
-          let value = evaluate(condition)
+          let value = slotted(evaluate(condition), .bool)
           if case .value(.bool(let holds)) = value {
             if holds {
               branches.append(
@@ -230,5 +216,80 @@ extension Planning {
       guard let index = listener.runtime else { continue }
       signals.listeners[index].states[signals.counter] = stateValues(listener.stateReads)
     }
+  }
+}
+
+extension HeardEvent {
+  /// docs/wrapp/instructions/on.md § "ON" - an `ON STATE CHANGE`'s body is handed no data.
+  static let stateChange = HeardEvent(what: "STATE CHANGE")
+  static let condition = HeardEvent(what: "CONDITION")
+}
+
+// What an `ON`'s body reads as `${event.…}`.
+extension Planning {
+  /// A named signal's trigger: its fields, those its watcher's regex finds that no `FIELD`
+  /// gives a kind being text (docs/wrapp/states-and-signals.md § "A trigger's data").
+  func event(of decl: SignalDecl, data: JSONValue? = nil) -> HeardEvent {
+    let given = Set(decl.fields.map(\.name))
+    let own = decl.planned.map { Self.event(of: $0, named: "") }
+    var fields =
+      (own?.fields ?? []) + decl.fields.map(\.name).filter { own?.fields.contains($0) != true }
+    if decl.byCode { fields = decl.fieldKinds.keys.sorted() }
+    return HeardEvent(
+      what: "the signal \(decl.name)", fields: fields,
+      found: (own?.found ?? []).subtracting(given), data: data)
+  }
+
+  /// A watcher's trigger, written in place.
+  static func event(of watcher: PlannedWatcher, named watchable: String) -> HeardEvent {
+    var event = HeardEvent(what: watchable, fields: ownFields(watcher).map(\.0))
+    if case .log = watcher.kind { event.found = Set(event.fields) }
+    return event
+  }
+
+  /// A `--when`'s condition: true or false, a word with no `${…}` read as one.
+  mutating func condition(_ word: Word) -> Evaluated? {
+    let value =
+      word.literal.map { .value(Kinds.read($0, as: .bool)) } ?? slotted(value(of: word), .bool)
+    guard case .value(let known) = value, known.boolValue == nil else { return value }
+    problems.append(
+      Problem(
+        check: "wrong-kind",
+        message: "a condition is true or false, not \(known.kindName.withArticle) \(known)",
+        location: word.location))
+    return nil
+  }
+
+  /// A value known only when reached, given to a slot of a kind: any text a regex found in
+  /// it, alone or as an object's field or a list's item, is read by the kind of its place,
+  /// as a word written there is (docs/wrapp/states-and-signals.md § "A trigger's data";
+  /// docs/formats/plan.md § "A launch's nodes" - `word`).
+  func slotted(_ value: Evaluated, _ schema: Schema?) -> Evaluated {
+    guard scope.event?.found.isEmpty == false, let schema, case .reached(let expression) = value
+    else { return value }
+    return .reached(slotted(expression, schema))
+  }
+
+  private func slotted(_ expression: JSONValue, _ schema: Schema) -> JSONValue {
+    let whole = schema.dereferenced
+    if let read = expression["read"]?.stringValue {
+      guard scope.isFoundText(read), !whole.takesText, whole.handleKind == nil else {
+        return expression
+      }
+      return ["word": expression, "schema": schema.json]
+    }
+    if let entries = expression["object"]?.objectValue {
+      var read = entries
+      for (key, entry) in entries {
+        let kind = whole.json["properties"]?[key] ?? whole.json["additionalProperties"]
+        guard let kind, kind.objectValue != nil else { continue }
+        read[key] = slotted(entry, whole.part(kind))
+      }
+      return ["object": .object(read)]
+    }
+    if let items = expression["list"]?.arrayValue, let kind = whole.items {
+      return ["list": .array(items.map { slotted($0, kind) })]
+    }
+    return expression
   }
 }

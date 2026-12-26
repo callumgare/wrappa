@@ -8,8 +8,12 @@ struct TestSignatures: SignatureLookup {
     switch upper.first {
     case "LAUNCH":
       return LineShape(opensBody: words.count == 1, rest: words.count == 1 ? .words : .arguments)
-    // `ON` opens a body in a stage, and none as a `SIGNAL`'s watcher.
-    case "ON": return LineShape(opensBody: context.last != "SIGNAL")
+    // `ON` opens a body in a stage, and none as a `SIGNAL`'s watcher, which has no `THEN`.
+    case "ON" where upper.dropFirst().first == "CONDITION":
+      return LineShape(keywordWords: 2, opensBody: true, rest: .expression, takesThen: true)
+    case "ON":
+      let watches = context.last == "SIGNAL"
+      return LineShape(opensBody: !watches, takesThen: !watches)
     case let keyword?: return Self.shapes[keyword]
     case nil: return nil
     }

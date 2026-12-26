@@ -71,7 +71,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   for a process) `wrong-kind`, both at the use, and a `--default` is
   `wrong-kind` at the `PARAM`. `${param.<name>…}` reads what the handle
   it was given has to read, as its own namespace would: a process's fields
-  (`process.<name>…`), a state's, signal's or store's value; a lock, a
+  (`process.<name>…`), a state's or store's value; a signal, a lock, a
   stage and a mount have none, so reading one is `wrong-kind`. A stage
   given is named in the body's `stage://<name>/…` paths, where it hides a
   stage of the same name, as the closest `PARAM` is the one read, and the

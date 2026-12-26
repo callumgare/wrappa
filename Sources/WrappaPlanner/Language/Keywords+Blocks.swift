@@ -92,7 +92,7 @@ extension Keyword {
   /// `ON CONDITION <expression>`.
   static let onCondition = Keyword(
     name: "ON CONDITION", contexts: onContexts,
-    forms: [KeywordForm(opensBody: true, rest: .expression)], body: .on)
+    forms: [KeywordForm(opensBody: true, rest: .expression, takesThen: true)], body: .on)
 
   /// `ON MANUAL TRIGGER`: the watcher of a signal only `TRIGGER` triggers.
   static let onManualTrigger = Keyword(
@@ -100,17 +100,18 @@ extension Keyword {
 
   /// `ON BUILD END`: steps at the build's end, in a build only.
   static let onBuildEnd = Keyword(
-    name: "ON BUILD END", contexts: BodyContext.build, forms: [KeywordForm(opensBody: true)],
-    body: .context(.buildEnd))
+    name: "ON BUILD END", contexts: BodyContext.build,
+    forms: [KeywordForm(opensBody: true, takesThen: true)], body: .context(.buildEnd))
 
   /// `ON <watcher> [--when=<condition>] [--latest]`: a watcher written in place, its words
   /// its watchable's to check.
   static let onWatcher = Keyword(
     name: "ON", contexts: onContexts,
-    forms: [KeywordForm(opensBody: true, words: .unchecked, openOptions: true)], body: .on)
+    forms: [KeywordForm(opensBody: true, takesThen: true, words: .unchecked, openOptions: true)],
+    body: .on)
 
   private static func onForm(_ slots: [SlotDeclaration]) -> KeywordForm {
     KeywordForm(
-      opensBody: true, slots: slots + [.option("when"), .option("latest", .bool)])
+      opensBody: true, takesThen: true, slots: slots + [.option("when"), .option("latest", .bool)])
   }
 }

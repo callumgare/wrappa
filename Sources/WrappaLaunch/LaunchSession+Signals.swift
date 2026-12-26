@@ -189,8 +189,8 @@ extension LaunchSession {
   /// (docs/wrapp/instructions/signal.md § "SIGNAL").
   private func moment(_ key: String, _ found: Found, at: PlanLocation) {
     guard let decl = signals.decls[key] else {
-      // An `ON`'s watcher written in place: its data can't be read.
-      deliver(key, [:])
+      // An `ON`'s watcher written in place: its data as found, a regex group text.
+      deliver(key, found.data)
       return
     }
     switch SignalWatchers<LaunchArmOwner, PlanLocation>.data(

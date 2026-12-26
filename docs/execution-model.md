@@ -116,7 +116,7 @@ out.
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
 | **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a state in a build: every argument of a build's step, an `IF` in a stage |
-| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state in a `LAUNCH` block, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
+| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${event.…}`), a started process's fields, a store's folder at launch, a state in a `LAUNCH` block, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
 
 - **An expression is known when the last of what it reads is known**: one
   reading an input and a trigger's data is known when reached.

@@ -111,7 +111,7 @@ What a module defines is named `<module>::<name>`:
 | --- | --- |
 | a stage `engine` | `STAGE game FROM scummvm::engine`, `ADD stage://scummvm::engine/<path> …`, `--target scummvm::engine` |
 | an instruction `add-game` | `SCUMMVM::ADD-GAME --url=… --checksum=…` |
-| a signal `busy` | `ON SIGNAL scummvm::busy`, `${scummvm::signal.busy.<field>}` in it |
+| a signal `busy` | `ON SIGNAL scummvm::busy`, its data `${event.<field>}` in it |
 | a store `saves` | `--mount=type=store,source=scummvm::saves,…` |
 | a lock `client` | `STORE … --exclusive=scummvm::client` |
 | a `CONST` or `STATE` `games` | `${scummvm::const.games}`, `${scummvm::state.games}`, or `scummvm::const.games` where a statement expects a whole expression (the importer's `SET` can't change one) |

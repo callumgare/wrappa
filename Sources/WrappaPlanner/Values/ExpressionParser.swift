@@ -31,7 +31,7 @@ package struct ExpressionParser {
 
   /// The namespaces a value is read through (docs/wrapp/value-expressions.md).
   package static let namespaces: Set<String> = [
-    "input", "param", "handler", "const", "state", "signal", "process", "store", "error",
+    "input", "param", "handler", "const", "state", "event", "process", "store", "error",
     "platform",
   ]
 
@@ -77,7 +77,7 @@ package struct ExpressionParser {
 
   /// How deep an expression may nest, as blocks may (`too-deep`): deeper, it's refused
   /// rather than read, so nothing recurses past it on a task's small stack.
-  static let deepest = 64
+  static let deepest = WordText.deepest
   /// How many operators one expression may join.
   static let longest = 1000
 

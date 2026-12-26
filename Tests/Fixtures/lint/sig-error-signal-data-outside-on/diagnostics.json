@@ -1,5 +1,0 @@
-{"errors": [
-  {"check": "signal-data-outside-on", "at": {"line": 7}},
-  {"check": "signal-data-outside-on", "at": {"line": 9}},
-  {"check": "signal-data-outside-on", "at": {"line": 16}}
-]}

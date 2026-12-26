@@ -1,0 +1,15 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+on signal progress   then   trigger progress   --done=1   # again
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL got
+    ON MANUAL TRIGGER
+    FIELD s --kind=object
+  END
+  STATE count = 0
+  ON LOG "x.log" MATCHES "(?<done>\d+)" THEN SET count = event.done
+END

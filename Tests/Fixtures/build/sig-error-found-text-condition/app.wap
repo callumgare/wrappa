@@ -1,0 +1,9 @@
+APP --default-id=com.example.sig
+SIGNAL heard ON MANUAL TRIGGER
+STAGE game
+  RUN mkdir Resources && touch Resources/setup.log
+  ON LOG "Resources/setup.log" MATCHES "ok=(?<ok>\w+)" --when=${event.ok} THEN TRIGGER heard
+  RUN echo "ok=maybe" >> Resources/setup.log && sleep 0.1
+END
+FROM game
+LAUNCH /usr/bin/true

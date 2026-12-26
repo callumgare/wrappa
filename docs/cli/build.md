@@ -122,7 +122,7 @@ $ wrappa build app.wap --target game --input edition=cd --out ~/Games/"Beneath a
           │      (Not taken)
      0.1s │    END
           │    ON SIGNAL patched
-          │      TRIGGER announced --patch=${signal.patched.patch}
+          │      TRIGGER announced --patch=${event.patch}
           │    END
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen"]

@@ -85,8 +85,8 @@ extension SignalBus {
   func moment(_ key: String, _ found: Found, at place: WatcherPlace) {
     let cause = watcherCause(place)
     guard let signal = signals[key] else {
-      // An `ON`'s watcher written in place: its data can't be read.
-      enqueueMoment(key, [:], cause: cause)
+      // An `ON`'s watcher written in place: its data as found, a regex group text.
+      enqueueMoment(key, found.data, cause: cause)
       return
     }
     switch SignalWatchers<ArmOwner, WatcherPlace>.data(
@@ -123,8 +123,7 @@ extension SignalBus {
     let resolve = { (name: String) in self.resolve(name, params: [:], states: states, data: data) }
     do {
       if let when = listener.when {
-        guard try ReachedValues.evaluate(when, at: listener.at, resolve: resolve) == .bool(true)
-        else { return }
+        guard try holds(when, at: listener.at, resolve: resolve) else { return }
       }
       try run(listener.body, at: listener.at, heard: cause?.run, resolve: resolve)
     } catch {
@@ -134,6 +133,21 @@ extension SignalBus {
           message: "the ON at \(listener.at.file):\(listener.at.line) couldn't run: "
             + "\(at.file):\(at.line): \(error.message)"))
     }
+  }
+
+  /// A condition worked out: true or false, or the build fails, as a launch would.
+  private func holds(
+    _ condition: JSONValue, at location: SourceLocation, resolve: (String) -> JSONValue?
+  ) throws(Problem) -> Bool {
+    let value = try ReachedValues.evaluate(condition, at: location, resolve: resolve)
+    guard let holds = value.boolValue else {
+      throw Problem(
+        check: "wrong-kind",
+        message:
+          "a condition is true or false, not \(value.kindName.withArticle) \(value.jsonText)",
+        location: location)
+    }
+    return holds
   }
 
   func run(
@@ -169,7 +183,7 @@ extension SignalBus {
             taken = branch
             break
           }
-          if try ReachedValues.evaluate(condition, at: location, resolve: resolve) == .bool(true) {
+          if try holds(condition, at: location, resolve: resolve) {
             taken = branch
             break
           }
@@ -189,10 +203,11 @@ extension SignalBus {
     let parts = name.components(separatedBy: ".")
     let namespace = parts[0].components(separatedBy: "::").last ?? parts[0]
     switch namespace {
-    case "signal":
+    case "event":
       guard let data else { return nil }
       // A field of a record a field holds is read through it (`s.drives`).
-      return parts.dropFirst(2).reduce(Optional(data)) { $0?[$1] }
+      // One an optional group left out is `null`, as in a launch.
+      return parts.dropFirst().reduce(data) { $0[$1] ?? .null }
     case "param", "process":
       guard parts.count >= 2 else { return nil }
       let process =

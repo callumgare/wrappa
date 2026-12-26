@@ -49,6 +49,20 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
       ])
   }
 
+  @Test func aThenIsControlAndItsStatementItsOwn() {
+    #expect(
+      parts("ON SIGNAL x THEN TRIGGER y --z=${event.a}") == [
+        "instruction ON", "instruction SIGNAL", "control THEN", "instruction TRIGGER",
+        "option --z=", "interpolationBegin ${", "valueNamespace event", "name a",
+        "interpolationEnd }",
+      ])
+    #expect(
+      parts("ON CONDITION state.a THEN RUN x") == [
+        "instruction ON", "instruction CONDITION", "valueNamespace state", "name a",
+        "control THEN", "instruction RUN", "shellCommand x",
+      ])
+  }
+
   @Test func aHashInAWordsValueIsText() {
     #expect(
       parts("ADD ${a #b} /c") == [

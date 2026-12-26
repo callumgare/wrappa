@@ -11,6 +11,8 @@ struct ExpressionScan {
   /// Where each word outside brackets and quotes starts, as an index into `text`, and
   /// its location: for finding an `AS <name>` ending the line.
   var wordStarts: [(index: Int, location: SourceLocation)] = []
+  /// Where the `THEN` that ended it is, when one did.
+  var thenKeyword: SourceLocation?
 
   var atWordBoundary: Bool { text.last.map { $0.isBlank || $0 == "\n" } ?? true }
 
@@ -35,8 +37,9 @@ extension ParseState {
   /// Scans an expression from the cursor: to the line's end (or a comment), continuing
   /// onto the next line while a bracket is open or after a lone `\`; or, when
   /// `toMatchingBracket`, from an opening bracket to its match. Its comments are left
-  /// out, and one outside brackets becomes the line's.
-  mutating func scanExpression(toMatchingBracket: Bool) -> (
+  /// out, and one outside brackets becomes the line's. With `takesThen`, a `THEN` outside
+  /// brackets and quotes ends it, the cursor left just past the `THEN`.
+  mutating func scanExpression(toMatchingBracket: Bool, takesThen: Bool = false) -> (
     expression: Expression, scan: ExpressionScan
   ) {
     let location = cursor.location
@@ -58,10 +61,21 @@ extension ParseState {
         cursor.skipBlanks()
         continue
       }
+      if takesThen && scan.quote == nil && scan.brackets.isEmpty && scan.atWordBoundary && atThen {
+        scan.thenKeyword = cursor.location
+        cursor.advance(by: 4)
+        break
+      }
       scanCharacter(character, into: &scan)
       if toMatchingBracket && scan.brackets.isEmpty { break }
     }
     return (Expression(text: scan.trimmed(), location: location), scan)
+  }
+
+  /// Whether the cursor is on the word `THEN`, in any case.
+  private var atThen: Bool {
+    let word = (0..<4).compactMap { cursor.peek($0) }
+    return String(scalars: word).uppercased() == "THEN" && (cursor.peek(4)?.isBlank ?? true)
   }
 
   /// Adds one scalar to an expression, following its quotes and brackets.
@@ -132,22 +146,28 @@ extension ParseState {
     cursor.lines[location.line - 1][location.column - 1]
   }
 
-  /// Scans an expression to the line's end and splits off an `AS <name>` ending it.
-  mutating func scanExpressionWithName() -> (expression: Expression, asName: Word?) {
-    let (expression, scan) = scanExpression(toMatchingBracket: false)
+  /// Scans an expression to the line's end, or its `THEN` when the line takes one, and
+  /// splits off an `AS <name>` ending it.
+  mutating func scanExpressionWithName(takesThen: Bool = false) -> (
+    expression: Expression, asName: Word?, thenKeyword: SourceLocation?
+  ) {
+    let (expression, scan) = scanExpression(toMatchingBracket: false, takesThen: takesThen)
+    let then = scan.thenKeyword
     let starts = scan.wordStarts
-    guard starts.count >= 3 else { return (expression, nil) }
+    guard starts.count >= 3 else { return (expression, nil, then) }
     let asStart = starts[starts.count - 2]
     let nameStart = starts[starts.count - 1]
     let asWord = String(scalars: scan.text[asStart.index..<nameStart.index])
       .trimmingBlanks()
     let name = String(scalars: scan.trimmedScalars().dropFirst(nameStart.index))
-    guard asWord.lowercased() == "as", isName(String(name)) else { return (expression, nil) }
+    guard asWord.lowercased() == "as", isName(String(name)) else {
+      return (expression, nil, then)
+    }
     let shortened = Expression(
       text: scan.trimmed(upTo: asStart.index), location: expression.location)
     let word = Word(pieces: [.text(String(name))], text: String(name), location: nameStart.location)
     asKeyword = asStart.location
-    return (shortened, word)
+    return (shortened, word, then)
   }
 }
 

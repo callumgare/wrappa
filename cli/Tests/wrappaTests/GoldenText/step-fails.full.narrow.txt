@@ -51,7 +51,7 @@
           │      (Not taken)
      0.1s │    END
           │    ON SIGNAL patched
-          │      TRIGGER announced --patch=${signal.patched…
+          │      TRIGGER announced --patch=${event.patch}
           │    END
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "w…

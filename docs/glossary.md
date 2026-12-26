@@ -300,7 +300,7 @@ it's the [default build](#default-build)
 
 Each time a [signal](#signal) happens: an armed signal's watcher finds
 something, an `ON`'s own watcher does, or `TRIGGER` names it. It carries
-data, read as `${signal.<name>.<field>}`. The verb is *trigger* too
+data, read in an `ON` as `${event.<field>}`. The verb is *trigger* too
 ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
 
 ### Unarmed

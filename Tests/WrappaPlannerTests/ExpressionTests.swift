@@ -231,7 +231,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
 /// tagged
 @Suite struct ReachedValueTests {
   private func tagged(_ text: String, _ values: [String: JSONValue] = [:]) throws -> JSONValue? {
-    let environment = Values(values, reached: ["state.mode", "signal.progress"])
+    let environment = Values(values, reached: ["state.mode", "event.done"])
     guard case .reached(let json) = try Evaluator(environment).evaluate(try parse(text)) else {
       return nil
     }
@@ -240,7 +240,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
 
   @Test func aReadKnownWhenReachedStaysAnExpression() throws {
     #expect(try tagged("state.mode") == ["read": "state.mode"])
-    #expect(try tagged("signal.progress.done") == ["read": "signal.progress.done"])
+    #expect(try tagged("event.done") == ["read": "event.done"])
     #expect(
       try tagged("state.mode == \"a\"")
         == ["op": "==", "args": [["read": "state.mode"], ["value": "a"]]])

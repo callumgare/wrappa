@@ -1,0 +1,13 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+  FIELD of --kind=text
+END
+STAGE game
+  RUN mkdir Resources && touch Resources/setup.log
+  ON LOG "Resources/setup.log" MATCHES "Copied (?<done>\d+) of (?<total>\d+)" THEN TRIGGER progress --done=${event.done} --of=${event.total}
+  RUN echo "Copied 3 of 12" >> Resources/setup.log && sleep 0.1
+END
+FROM game
+LAUNCH /usr/bin/true

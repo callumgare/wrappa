@@ -310,19 +310,21 @@ as its work sends them. A `QUIET` has none. Each is a value
   text, the path it watches as a plan writes a path (in the app, from its
   `Contents/`, as `Resources/done.flag`; outside it, in full). A `GROWS`'s
   `size` is an integer, the folder's size in bytes; a `PROCESS … --end`'s
-  `code` an integer, its exit status. A `MATCHES`'s named group is text, or
-  its `FIELD`'s kind.
+  `code` an integer, its exit status. A `MATCHES`'s named group is its
+  `FIELD`'s kind, or [text it found](#text-a-watcher-found).
 - **A `TRIGGER`'s data holds every field**: one it doesn't give has its
   `FIELD`'s `--default`.
-
-- **Only a named signal's data can be read**, as
-  `${signal.<name>.<field>}` (`${wine::signal.<name>.<field>}` for a module's),
-  and **only in an `ON` listening to that signal**. Read anywhere else, it
-  fails the plan, so a trigger's data is never stale or missing.
-- **An inline watcher's data can't be read**: an `ON LOG … MATCHES` with
-  named groups is a lint error, suggesting a `SIGNAL`.
-- **A field is checked when planning**: a regex is known by then, so
-  `${signal.copying.flie}` fails the plan.
+- **It's read as `${event.<field>}`, and only in an `ON`**: in its body, and
+  in its `--when`. `event` is the trigger the `ON` is running for, whether
+  the `ON` listens to a named signal or has its watcher written in place.
+  Read anywhere else, it fails the plan, so a trigger's data is never stale
+  or missing.
+- **A custom instruction's block doesn't see it.** One used in an `ON`'s body
+  is given what it needs as an argument or an option.
+- **A field is checked when planning**: a regex is known by then, so an
+  `${event.flie}` where the group is `file` fails the plan.
+- **A field an optional group left out is `null`**, for a group with no
+  `FIELD`.
 - **An `ON`'s `TRIGGER` is checked as the build runs**, as it would be
   when planned: data that doesn't fit the signal's `FIELD`s, or a value
   that can't be worked out, fails the build, naming the line.
@@ -330,9 +332,31 @@ as its work sends them. A `QUIET` has none. Each is a value
   an `ON` for each sets a state, and another reads them.
 
 ```wrapp
-ON SIGNAL copying
-  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
-END
+ON SIGNAL copying THEN TRIGGER progress --done=${event.done} --total=${event.total}
+```
+
+#### Text a watcher found
+
+A `MATCHES`'s named group with no `FIELD` is text, as nothing says what else
+it is. That's every group of an `ON` with its watcher written in place.
+
+- **Given to a slot that takes another kind, it's read as that kind**, as a
+  word written there is ([types.md § "A value in a word"](types.md#a-value-in-a-word)),
+  except that a number may have zeros or a `+` before it (`05` is 5), as a
+  `FIELD` reads one.
+  So `--done=${event.done}` is a number where the signal's `done` is one. A
+  field of an object and an item of a list are read by their own kinds. Text
+  that can't be read as the kind is an error when it's reached, naming the
+  line.
+- **On its own as a condition, it's read as `true` or `false`**, as in
+  `--when=${event.ok}` or `IF event.ok`.
+- **In an expression it's only text.** Arithmetic, `<` and its like, `AND`,
+  `OR` and `NOT` on it fail the plan, as do `==`, `!=` and `+` with a value
+  that isn't text, except `==` and `!=` with `null`. A signal whose `FIELD` gives the group a kind can be used
+  in any of them.
+
+```wrapp
+ON LOG setup.log MATCHES "Copied (?<done>\d+)" THEN TRIGGER progress --done=${event.done}
 ```
 
 ### `QUIET`: nothing for a while
@@ -376,7 +400,7 @@ planned and triggers while its step runs.
 ```wrapp
 USE ./modules/steam.wap
 ON SIGNAL steam::download
-  TRIGGER progress --done=${steam::signal.download.received} --total=${steam::signal.download.total}
+  TRIGGER progress --done=${event.received} --total=${event.total}
 END
 STEAM::INSTALL --app=12345
 ```
@@ -385,7 +409,7 @@ STEAM::INSTALL --app=12345
   trigger**, each with its data's schema, as a `FIELD` gives one
   ([extensions/protocol/actions.md § "The actions"](../extensions/protocol/actions.md#the-actions)).
   So they're in the build's plan, a caller can follow them, and each
-  `${signal.<name>.<field>}` read is checked when planning, as any signal's
+  `${event.<field>}` read is checked when planning, as any signal's
   is.
 - **They're named as a module's own signals are**: a module's handler's
   through its module's namespace (`steam::download`), one the `.wap` file
@@ -432,7 +456,7 @@ SIGNAL copying
   FIELD total --kind=number
 END
 ON SIGNAL copying
-  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+  TRIGGER progress --done=${event.done} --total=${event.total}
 END
 RUN --monitor-process=copying wine setup.exe
 ```
@@ -514,9 +538,7 @@ an unnamed signal with no parameters, armed from its line
     it wants followed:
 
     ```wrapp
-    ON STATE CHANGE phase
-      TRIGGER phase-changed --name=${state.phase}
-    END
+    ON STATE CHANGE phase THEN TRIGGER phase-changed --name=${state.phase}
     ```
 
   - **`ON CONDITION <expression>` runs its body at the `SET` that makes its

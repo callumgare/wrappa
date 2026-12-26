@@ -62,3 +62,16 @@ END "a" # done
 APP --name=${const.name
 LAUNCH /usr/bin/true
 # <------ keyword.other.instruction.wrapp
+
+ON SIGNAL s THEN TRIGGER t --n=${event.n}
+# <-- keyword.other.instruction.wrapp
+#           ^^^^ keyword.control.wrapp
+#                ^^^^^^^ keyword.other.instruction.wrapp
+#                          ^^^^ variable.parameter.option.wrapp
+#                                ^^^^^ variable.language.wrapp
+
+ON CONDITION state.a AND state.b then RUN echo hi
+#                    ^^^ keyword.operator.wrapp
+#                                ^^^^ keyword.control.wrapp
+#                                     ^^^ keyword.other.instruction.wrapp
+#                                         ^^^^ meta.embedded.shell.wrapp

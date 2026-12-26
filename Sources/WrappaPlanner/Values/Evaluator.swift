@@ -32,6 +32,14 @@ package protocol ValueEnvironment: AnyObject {
   /// A lookup's base, `namespace.name`, without its path: its value, or a problem
   /// (`undeclared-name`, `missing-input`, `state-not-set`, …).
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated
+
+  /// Whether a read known only when reached (`event.done`) is text a regex found, with no
+  /// kind of its own.
+  func isFoundText(_ read: String) -> Bool
+}
+
+extension ValueEnvironment {
+  package func isFoundText(_ read: String) -> Bool { false }
 }
 
 /// Works expressions out (docs/wrapp/value-expressions.md § "Expressions"). Every
@@ -72,11 +80,13 @@ package struct Evaluator {
       ])
     case .not(let operand):
       let value = try evaluate(operand)
+      try checkFoundText([value], of: "NOT", takesText: false, at: location)
       return try Self.apply("NOT", [value], at: location) { values throws(Problem) in
         try lifting { () throws(ValueProblem) in try Operators.not(values[0], at: location.plan) }
       }
     case .negate(let operand):
       let value = try evaluate(operand)
+      try checkFoundText([value], of: "-", takesText: false, at: location)
       return try Self.apply("-", [value], at: location) { values throws(Problem) in
         try lifting { () throws(ValueProblem) in
           try Operators.negate(values[0], at: location.plan)
@@ -94,6 +104,8 @@ package struct Evaluator {
       var value = try evaluate(leftmost)
       for (binary, right, at) in spine.reversed() {
         let values = [value, try evaluate(right)]
+        try checkFoundText(
+          values, of: binary.rawValue, takesText: Self.takesText(binary, values), at: at)
         value = try Self.apply(binary.rawValue, values, at: at) { known throws(Problem) in
           try lifting { () throws(ValueProblem) in
             try Operators.apply(binary, known[0], known[1], at: at.plan)
@@ -101,6 +113,43 @@ package struct Evaluator {
         }
       }
       return value
+    }
+  }
+
+  /// Text a regex found is text in an operator, so one that takes numbers, or compares it to
+  /// something that isn't text, can never work: it's an error when planned, not left for
+  /// when the line is found (docs/wrapp/states-and-signals.md § "A trigger's data").
+  private func checkFoundText(
+    _ values: [Evaluated], of name: String, takesText: Bool, at location: SourceLocation
+  ) throws(Problem) {
+    guard !takesText else { return }
+    let found = values.compactMap { value -> String? in
+      guard case .reached(let expression) = value, let read = expression["read"]?.stringValue,
+        environment.isFoundText(read)
+      else { return nil }
+      return read
+    }
+    guard let read = found.first else { return }
+    throw Problem(
+      check: "wrong-operand",
+      message: "\(read) is text its regex found, so \(name) can't take it as anything "
+        + "else: give it a kind first, with a SIGNAL's FIELD, a TRIGGER's option or a SET",
+      location: location)
+  }
+
+  /// Whether an operator can take text among these operands, as far as they're known.
+  private static func takesText(_ binary: BinaryOperator, _ values: [Evaluated]) -> Bool {
+    switch binary {
+    case .less, .lessOrEqual, .greater, .greaterOrEqual, .subtract, .multiply, .divide,
+      .remainder, .and, .or:
+      false
+    case .equal, .notEqual, .add:
+      // An optional group left out is `null`, which `==` may look for.
+      values.allSatisfy {
+        guard case .value(let known) = $0 else { return true }
+        return known.stringValue != nil || (known == .null && binary != .add)
+      }
+    case .isIn, .has: true
     }
   }
 

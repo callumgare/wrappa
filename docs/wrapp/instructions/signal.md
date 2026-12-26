@@ -2,7 +2,7 @@
 
 Names a signal: a [watchable](../../glossary.md#watchable) written with its
 arguments, which is its watcher. [`ON SIGNAL`](on.md)s listen to it by its
-name and read its data as `${signal.<name>.<field>}`. Its parameters are what
+name and read its data as `${event.<field>}`. Its parameters are what
 it's given when it's armed. Naming a watcher lets several `ON`s listen to it, a
 step arm it, or a module export it.
 
@@ -26,7 +26,7 @@ END
 SIGNAL copying
   PARAM installer --kind=process
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
-  FIELD done --kind=number                 # each trigger's data: ${signal.copying.done}
+  FIELD done --kind=number                 # each trigger's data, read as ${event.done}
   FIELD total --kind=number
 END
 

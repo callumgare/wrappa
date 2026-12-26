@@ -66,6 +66,8 @@ extension Planning {
     var sent: JSONValue?
     /// As planning knows it, for a block's `PARAM`.
     var value: Evaluated
+    /// Its text, for one of the runner's own written with no `${…}`.
+    var literal: String?
     var location: SourceLocation
     /// Whether it's one of `RUN`'s or `START`'s own.
     var wrappas: Bool
@@ -97,12 +99,14 @@ extension Planning {
         continue
       }
       let worked = evaluated(given)
+      let literal: String? =
+        if !option.declared, case .literal(let text) = given { text.stringValue } else { nil }
       switch worked {
       case .value(let known):
         options.append(
           RunnerOption(
-            name: option.name, sent: known, value: worked, location: option.location,
-            wrappas: option.declared))
+            name: option.name, sent: known, value: worked, literal: literal,
+            location: option.location, wrappas: option.declared))
       case .reached where flow.inLaunch:
         options.append(
           RunnerOption(
@@ -126,11 +130,11 @@ extension Planning {
     let definition = Definition(
       name: "the command runner \(registration.by)", node: registration.node,
       file: registration.file, names: scope.names, params: registration.params)
-    let own = Set(paramKinds(of: definition).keys)
+    let kinds = paramKinds(of: definition)
     var failed = false
     var givenParams: [String: (Evaluated, SourceLocation)] = [:]
     for option in given where !option.wrappas {
-      guard own.contains(option.name) else {
+      guard let kind = kinds[option.name] else {
         problems.append(
           Problem(
             check: "unknown-option",
@@ -140,7 +144,11 @@ extension Planning {
         failed = true
         continue
       }
-      givenParams[option.name] = (option.value, option.location)
+      // docs/wrapp/types.md § "A value in a word" - read by its `PARAM`'s kind.
+      let value = option.literal.map { .value(Kinds.read($0, as: kind)) } ?? option.value
+      givenParams[option.name] = (
+        resolved(value, kind, at: option.location), option.location
+      )
     }
     if failed { return nil }
     // docs/extensions/executable-handlers.md § "As a process" - a process is its handler's
@@ -213,13 +221,14 @@ extension Planning {
     _ registration: Registration, given values: [String: Evaluated],
     params: [String: Evaluated]
   ) async -> (steps: [PlannedStatement], problems: [Problem]) {
-    let saved = (scope.handler, scope.file, scope.params)
+    let saved = (scope.handler, scope.file, scope.params, scope.event)
+    scope.event = nil
     let problemsBefore = problems.count
     scope.handler = values
     scope.file = registration.file
     scope.params = params
     let made = await launchNodes(registration.node.body ?? [])
-    (scope.handler, scope.file, scope.params) = saved
+    (scope.handler, scope.file, scope.params, scope.event) = saved
     let found = Array(problems[problemsBefore...])
     problems.removeSubrange(problemsBefore...)
     return (made, found)

@@ -152,6 +152,90 @@ import WrappaSyntax
   }
 }
 
+/// @see docs/wrapp/syntax.md § "`THEN`: a body of one statement"
+@Suite struct ThenTests {
+  @Test func theStatementAfterItIsTheBody() throws {
+    let tree = parse("ON a b THEN ADD c --d\nADD e")
+    #expect(tree.problems == [])
+    #expect(tree.nodes.map(\.keyword) == ["ON", "ADD"])
+    let on = try #require(tree.nodes[safe: 0])
+    #expect(words(on) == ["a", "b"])
+    #expect(on.thenKeyword == location(1, 8))
+    #expect(on.endLocation == nil)
+    let inner = try #require(on.body?[safe: 0])
+    #expect(on.body?.count == 1)
+    #expect(inner.location == location(1, 13))
+    #expect(words(inner) == ["c"])
+    #expect(options(inner).map(\.name) == ["d"])
+  }
+
+  @Test func itsStatementKeepsItsAsItsCommandAndItsComment() throws {
+    let named = try node("ON a THEN START sleep 5 AS s")
+    #expect(named.asName == nil)
+    #expect(named.body?.first?.asName?.literal == "s")
+    let raw = try node("ON a then RUN echo THEN \"x y\"")
+    #expect(raw.body?.first.flatMap(rawText) == "echo THEN \"x y\"")
+    let commented = try node("ON a THEN ADD b  # why")
+    #expect(commented.comment == nil)
+    #expect(commented.body?.first?.comment == "# why")
+  }
+
+  @Test func aLineContinuesOnEitherSideOfIt() throws {
+    let before = try node("ON a \\\n    THEN ADD b")
+    #expect(before.thenKeyword == location(2, 5))
+    #expect(before.lineRange == 1...2)
+    let after = try node("ON a THEN \\\n    ADD b \\\n    c")
+    #expect(after.body?.first?.location == location(2, 5))
+    #expect(after.lineRange == 1...3)
+    #expect(after.body?.first.map(words) == ["b", "c"])
+  }
+
+  @Test func anExpressionEndsAtIt() throws {
+    let on = try node("ON CONDITION [a, THEN] == \"THEN\" THEN ADD b")
+    #expect(on.expression?.text == "[a, THEN] == \"THEN\"")
+    #expect(on.body?.map(\.keyword) == ["ADD"])
+  }
+
+  /// § "`THEN`: a body of one statement" - quoted, or on another keyword, it's an
+  /// ordinary word.
+  @Test func anywhereElseItsAWord() throws {
+    #expect(words(try node("ADD a THEN b")) == ["a", "THEN", "b"])
+    let quoted = parse("ON a \"THEN\"\n  ADD b\nEND")
+    #expect(quoted.problems == [])
+    #expect(quoted.nodes.first.map(words) == ["a", "THEN"])
+    let signal = parse("SIGNAL s\n  ON a THEN b\nEND")
+    #expect(signal.problems == [])
+    #expect(signal.nodes.first?.body?.first.map(words) == ["a", "THEN", "b"])
+  }
+
+  @Test func nothingAfterItIsAnError() {
+    #expect(checks("ON a THEN\nADD b") == ["then-without-statement"])
+    #expect(checks("ON a THEN  # why\nADD b") == ["then-without-statement"])
+    #expect(checks("ON a THEN END") == ["then-without-statement"])
+  }
+
+  /// A block after it is still read to its own `END`, so what follows isn't misread.
+  @Test func aBlockAfterItIsAnErrorAndItsEndClosesIt() throws {
+    let tree = parse("STAGE s\n  ON a THEN IF b\n    ADD c\n  ELSE\n    ADD d\n  END\n  ADD e\nEND")
+    #expect(tree.problems.map(\.check) == ["then-opens-block"])
+    let stage = try #require(tree.nodes[safe: 0])
+    #expect(stage.body?.map(\.keyword) == ["ON", "ADD"])
+    #expect(stage.body?[safe: 0]?.body?.map(\.keyword) == ["IF"])
+  }
+
+  @Test func aBlockAfterSeveralIsReportedOnce() throws {
+    let tree = parse("ON a THEN ON b THEN IF c\n  ADD d\nEND\nADD e")
+    #expect(tree.problems.map(\.check) == ["then-opens-block"])
+    #expect(tree.nodes.map(\.keyword) == ["ON", "ADD"])
+  }
+
+  @Test func anOnAfterItMayHaveOneToo() throws {
+    let on = try node("ON a THEN ON b THEN ADD c")
+    #expect(on.body?.first?.thenKeyword == location(1, 16))
+    #expect(on.body?.first?.body?.map(\.keyword) == ["ADD"])
+  }
+}
+
 /// @see docs/wrapp/syntax.md § "What a signature tells the parser" - whether the line opens a body, in each context
 @Suite struct ContextTests {
   @Test func theLookupIsGivenTheEnclosingKeywords() throws {

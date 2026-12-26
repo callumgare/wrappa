@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - what follows it, to the end of the line, is one statement, read as it is on a line of its own",
+    "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - THEN is a word of its own, in any case, outside quotes and brackets"
+  ],
+  "about": "THEN on every form of ON, in any case, with a comment, before and after a continued line, and before a raw command, in a build and a launch: no errors.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

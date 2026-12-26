@@ -241,10 +241,12 @@ statements, in order. Each statement is:
 - **`content`** is its text, in [chunks](#content-and-spans): one for a
   statement that isn't a [block](../glossary.md#block). A block has one for
   its first line, then one for each `ELSE IF` and `ELSE`, and one for its
-  `END`, or a `REPEAT`'s `UNTIL`.
+  `END`, or a `REPEAT`'s `UNTIL`. An `ON … THEN` has one, ending at its
+  `THEN`: the statement after it has content of its own.
 - **`bodies`** lines up with `content`. For each chunk, it's the ids of the
   statements in the body after that chunk, in order, or `null` where no
-  body follows (an `END`'s or an `UNTIL`'s). It's absent for a statement that isn't a
+  body follows (an `END`'s or an `UNTIL`'s). An `ON … THEN`'s is one body of
+  one statement. It's absent for a statement that isn't a
   block. **Every body is there, run or not**: a branch not taken, a
   `LAUNCH`'s, an `ON`'s, a `SIGNAL`'s and a `REGISTER`'s. A `STAGE` is a
   block statement, its steps its body.
@@ -548,7 +550,7 @@ STAGE game FROM scummvm
     ADD icon-other.icns Resources/icon.icns
   END
   ON SIGNAL patched
-    TRIGGER announced --patch=${signal.patched.patch}
+    TRIGGER announced --patch=${event.patch}
   END
   FOR patch IN ${input.patches}
     ADD patches/${const.patch}.diff Resources/patches/
@@ -1029,10 +1031,10 @@ fields ([A step's run](#a-steps-run)):
       "instruction": "TRIGGER",
       "content": [
         {
-          "text": "TRIGGER announced --patch=${signal.patched.patch}",
+          "text": "TRIGGER announced --patch=${event.patch}",
           "at": {"file": "app.wap", "line": 42, "column": 5},
-          "display": "TRIGGER announced --patch=${signal.patched.patch}",
-          "spans": [{"start": 26, "end": 49, "kind": "expression"}]
+          "display": "TRIGGER announced --patch=${event.patch}",
+          "spans": [{"start": 26, "end": 40, "kind": "expression"}]
         }
       ]
     },
@@ -1340,7 +1342,8 @@ calls and a handler's statements in `handled-by`:
   "at": { "file": "app.wap", "line": 12, "column": 3, "via": [ "SETUP" ] } }
 ```
 
-- **`written`** is the statement as written, continuation lines joined (a
+- **`written`** is the statement as written, continuation lines joined, an
+  `ON … THEN` as far as its `THEN` (a
   block's, its first line); for one a handler's answer made, the text the
   handler gave. Nothing is built at launch, so a launch's nodes have no
   key (an execute step's is `null`), and what they read is worked out when reached.
@@ -1490,12 +1493,13 @@ reached, worked out as the launcher reaches it:
 
 | Expression | Is |
 | --- | --- |
-| `{"read": "state.mode"}` | a value read by its name, as in `${…}` (`signal.progress.done`, `store.saves`, `platform.arch`) |
+| `{"read": "state.mode"}` | a value read by its name, as in `${…}` (`event.done`, `store.saves`, `platform.arch`) |
 | `{"text": [ "Resources/", {"read": "state.dir"}, "/x" ]}` | a word with `${…}` and anything else in it, joined as text |
 | `{"op": "==", "args": [ <expression>, <expression> ]}` | an operator, as [wrapp/value-expressions.md](../wrapp/value-expressions.md) defines it, with its operands |
 | `{"index": <expression>, "key": <expression>}` | brackets: a key worked out from another value |
 | `{"value": <JSON value>}` | a value written in it |
 | `{"list": [ … ]}`, `{"object": { "<key>": … }}` | a list or object with expressions in it |
+| `{"word": <expression>, "schema": <schema>}` | [text a watcher found](../wrapp/states-and-signals.md#text-a-watcher-found), read by the kind of the slot it's given to, as a word written there is |
 | `{"given": <expression>, "schema": <schema>, "param": "<INSTRUCTION> <name>", "folder": "<folder>"}` | a value given a custom instruction's `PARAM`, below |
 
 So a launch is complete as recorded: the launcher reads no `.wap` file, and

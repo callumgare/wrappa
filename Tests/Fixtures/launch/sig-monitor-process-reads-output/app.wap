@@ -7,7 +7,7 @@ LAUNCH
     FIELD who --kind=text
   END
   ON SIGNAL said
-    RUN echo ${signal.said.who} >> "$HOME/said.txt"
+    RUN echo ${event.who} >> "$HOME/said.txt"
   END
   RUN --monitor-process=said echo "hello world"
   RUN cp "$HOME/said.txt" "$HOME/seen.txt"

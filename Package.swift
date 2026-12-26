@@ -59,8 +59,8 @@ let package = Package(
     .target(
       name: "WrappaExecutor",
       dependencies: [
-        "WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions", "CWrappaSystem",
-        "DiskImages",
+        "WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaValues",
+        "CWrappaSystem", "DiskImages",
       ]),
     // Every core module's handlers, written by Scripts/rebuild-core-modules: what the
     // launcher serves a plan's core handlers from

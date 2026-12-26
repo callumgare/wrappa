@@ -95,6 +95,7 @@ package struct Signatures: SignatureLookup {
     // in a stage or a launch, and none as a `SIGNAL`'s watcher.
     if keyword.words[0] == "ON" && KeywordTable.context(context) == .signal {
       shape.opensBody = false
+      shape.takesThen = false
     }
     return shape
   }

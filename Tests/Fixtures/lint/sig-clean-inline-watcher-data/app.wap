@@ -3,15 +3,20 @@ SIGNAL progress
   ON MANUAL TRIGGER
   FIELD percent --kind=number
 END
+SIGNAL size
+  ON MANUAL TRIGGER
+  FIELD bytes --kind=integer
+END
 LAUNCH /usr/bin/true
 
 STAGE game
   RUN mkdir Resources && touch Resources/setup.log
   ON LOG "Resources/setup.log" MATCHES "(?<percent>\d+)%"
-    TRIGGER progress --percent=50
+    TRIGGER progress --percent=${event.percent}
   END
   ON LOG "Resources/setup.log" MATCHES "(\d+)%"
     TRIGGER progress --percent=50
   END
+  ON GROWS Resources --when=${event.size > 1000} THEN TRIGGER size --bytes=${event.size}
   RUN /usr/bin/true
 END

@@ -116,7 +116,6 @@ extension Planning {
       // it's declared before the launch's first step, so an ON above the use hears it.
       if flow.inLaunch, !flow.launchOutside.contains(key) { flow.launchOutside.append(key) }
       scope.names[NameKey.value(modules, "signal", own)] = NameEntry(id: id)
-      scope.signalFields[id] = fields.keys.sorted()
       signals.byCode[name] = (key, schema)
       for held in signals.held where held.name.lowercased() == name {
         var listener = held.listener
@@ -136,7 +135,7 @@ extension Planning {
     listener.context.names[NameKey.value(Array(parts.dropLast()), "signal", parts.last!)] =
       NameEntry(id: decl.id)
     listener.hears = .signal(key: key, id: decl.id)
-    record(&listener, key: key, heard: decl.id)
+    record(&listener, key: key, event: event(of: decl))
     signals.active.append(listener)
   }
 

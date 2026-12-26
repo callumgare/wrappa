@@ -10,16 +10,16 @@ SIGNAL note
   FIELD text --kind=text
 END
 ON SIGNAL copying
-  TRIGGER note --text=${signal.copying.flie}
+  TRIGGER note --text=${event.flie}
 END
 ON SIGNAL copying
-  TRIGGER note --text=${signal.copying.total}
+  TRIGGER note --text=${event.total}
 END
 ON SIGNAL stuck
-  TRIGGER note --text=${signal.stuck.done}
+  TRIGGER note --text=${event.done}
 END
 ON SIGNAL note
-  TRIGGER note --text=${signal.note.txt}
+  TRIGGER note --text=${event.txt}
 END
 RUN --monitor-process=copying /usr/bin/true
 LAUNCH /usr/bin/true

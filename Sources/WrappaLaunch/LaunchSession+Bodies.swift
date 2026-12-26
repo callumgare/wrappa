@@ -38,9 +38,7 @@ extension LaunchSession {
 
   func runBody(_ trigger: QueuedTrigger) async {
     let listener = signals.listeners[trigger.listener]
-    var heard: (name: String, data: JSONValue)?
-    if case .signal(let name) = listener.listens { heard = (name, trigger.data) }
-    bodyFrame = LaunchFrame(heard: heard)
+    bodyFrame = LaunchFrame(heard: trigger.data)
     do throws(LaunchFailure) {
       if let when = listener.when, try !holds(when, at: listener.node) { return }
       log?.line("\(listener.node.named) heard its trigger: running its body")

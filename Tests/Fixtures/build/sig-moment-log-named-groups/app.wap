@@ -10,7 +10,7 @@ SIGNAL progress
   FIELD percent --kind=number
 END
 ON SIGNAL copying
-  TRIGGER progress --percent=${signal.copying.done * 100 / signal.copying.total}
+  TRIGGER progress --percent=${event.done * 100 / event.total}
 END
 RUN --monitor-process=copying echo "Copying 1 of 4" && sleep 0.3 && echo "something else" && echo "Copying 2 of 4" && sleep 1.2 && echo "Copying 4 of 4"
 RUN /usr/bin/true

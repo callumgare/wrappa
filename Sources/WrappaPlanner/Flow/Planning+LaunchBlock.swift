@@ -237,7 +237,7 @@ extension Planning {
 
   /// A condition, tagged: one known when planned is true or false.
   mutating func condition(_ expression: Expression) -> JSONValue? {
-    let value = evaluate(expression)
+    let value = slotted(evaluate(expression), .bool)
     if case .value(let known) = value, known.boolValue == nil {
       problems.append(
         Problem(

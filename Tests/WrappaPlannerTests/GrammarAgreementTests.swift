@@ -7,7 +7,7 @@ import WrappaTestSupport
 
 /// The TextMate grammar's lists of keywords, which its patterns are built from, are the
 /// language's own, so it reads each statement's rest as the parser does: a command, an
-/// expression, or a program's arguments.
+/// expression, or a program's arguments; and as far as its `THEN`, where it takes one.
 ///
 /// @see docs/language-support.md § "The grammar"
 @Suite struct GrammarAgreementTests {
@@ -36,6 +36,10 @@ import WrappaTestSupport
           lists["expressionAfterWords", default: []].insert(keyword.name)
         case .arguments: lists["arguments", default: []].insert(keyword.name)
         case .words: break
+        }
+        if form.takesThen {
+          lists[shape.rest == .expression ? "thenAfterExpression" : "thenAfterWords", default: []]
+            .insert(keyword.name)
         }
         for closing in shape.closings {
           let name = closing.words.joined(separator: " ")

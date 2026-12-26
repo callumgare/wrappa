@@ -8,7 +8,7 @@ LAUNCH
     FIELD done --kind=number
   END
   ON SIGNAL copying
-    RUN echo "copying ${signal.copying.done}" > "$HOME/copying.txt"
+    RUN echo "copying ${event.done}" > "$HOME/copying.txt"
   END
   START --monitor-process=copying wine server AS wineserver
   RUN for i in $(seq 12000); do [ -e "$HOME/copying.txt" ] && break; sleep 0.05; done

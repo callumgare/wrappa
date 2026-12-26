@@ -184,5 +184,5 @@ struct AliveProcess: Sendable {
 struct LaunchFrame: Sendable {
   var consts: [String: JSONValue] = [:]
   var failures: [LaunchFailure] = []
-  var heard: (name: String, data: JSONValue)?
+  var heard: JSONValue?
 }

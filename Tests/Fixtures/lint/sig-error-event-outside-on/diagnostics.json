@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "event-outside-on", "at": {"line": 8}},
+  {"check": "event-outside-on", "at": {"line": 10}},
+  {"check": "event-outside-on", "at": {"line": 17}}
+]}

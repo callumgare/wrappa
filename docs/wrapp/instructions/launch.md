@@ -170,7 +170,7 @@ in the app, the first time only.
   build records it, planned, so the app runs it without reading the
   `.wap` file
   ([formats/plan.md § "The plan as JSON"](../../formats/plan.md)).
-  What's known only when reached (a `${state.…}`, `${signal.…}`,
+  What's known only when reached (a `${state.…}`, `${event.…}`,
   `${process.…}`, `${store.…}`, `${platform.…}` or `${error.…}`, an `IF`, a
   loop) is left for the app
   ([execution-model.md § "When a value is known"](../../execution-model.md#when-a-value-is-known)).

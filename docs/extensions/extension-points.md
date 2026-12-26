@@ -840,8 +840,8 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   a watcher.
 - **A watcher's arguments and fields** are its watchable's to give, in the
   [schema language](../wrapp/types.md), so `lint` checks a watcher's
-  arguments and every `${signal.<name>.<field>}` read of its data before
-  anything runs. A registered watcher takes arguments only, as its
+  arguments and every `${event.<field>}` read of its data before anything
+  runs. A registered watcher takes arguments only, as its
   signature gives no options: an option on it other than `ON`'s own
   (`--when`, `--latest`) is `unknown-option`, too few or too many arguments
   `wrong-argument-count`, and one of another kind `wrong-kind`. Its data's

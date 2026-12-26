@@ -5,7 +5,7 @@ SIGNAL progress
   FIELD done --kind=number
 END
 ON SIGNAL installed
-  TRIGGER progress --done=${signal.installed.count}
+  TRIGGER progress --done=${event.count}
 END
 INSTALL-FONTS
 LAUNCH /usr/bin/true

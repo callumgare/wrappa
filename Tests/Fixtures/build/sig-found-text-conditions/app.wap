@@ -1,0 +1,18 @@
+APP --default-id=com.example.sig
+SIGNAL heard
+  ON MANUAL TRIGGER
+  FIELD n --kind=integer
+  FIELD note --kind=any --default="none given"
+END
+STAGE game
+  RUN mkdir Resources && touch Resources/setup.log
+  ON LOG "Resources/setup.log" MATCHES "step (?<n>\d+) ok=(?<ok>true|false)" --when=${event.ok} THEN TRIGGER heard --n=${event.n}
+  ON LOG "Resources/setup.log" MATCHES "note (?<n>\d+)(?<note> [a-z]+)?"
+    IF event.note == null
+      TRIGGER heard --n=${event.n}
+    END
+  END
+  RUN printf 'step 05 ok=true\nstep 06 ok=false\nnote 7\nnote 8 x\n' >> Resources/setup.log && sleep 0.1
+END
+FROM game
+LAUNCH /usr/bin/true

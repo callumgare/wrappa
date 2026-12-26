@@ -36,6 +36,19 @@ public enum Parser {
 struct OpenBody {
   var node: Node
   var shape: LineShape
+  /// The nodes whose `THEN` the body's own node wrongly follows, outermost first: each
+  /// holds the next, and the last holds the node.
+  var thens: [Node] = []
+
+  /// The node as it's added to the tree: in the `THEN`s it follows.
+  var whole: Node {
+    thens.reversed().reduce(node) { inner, on in
+      var on = on
+      on.body = [inner]
+      on.lineRange = on.lineRange.lowerBound...inner.lineRange.upperBound
+      return on
+    }
+  }
 
   /// Adds a node to the body, or to its last branch's.
   mutating func append(_ child: Node) {
@@ -86,7 +99,9 @@ struct ParseState {
   var strayClosingLines: [Branch] = []
 
   /// The keywords of the open bodies' nodes, outermost first, as the lookup is given them.
-  var context: [String] { open.map { $0.node.keyword.uppercased() } }
+  var context: [String] {
+    open.flatMap { ($0.thens + [$0.node]).map { $0.keyword.uppercased() } }
+  }
 
   mutating func report(_ check: String, _ message: String, at location: SourceLocation) {
     problems.append(SyntaxProblem(check: check, message: message, location: location))
@@ -113,7 +128,7 @@ struct ParseState {
         "unclosed-body",
         "`\(node.keyword)` on line \(node.location.line) opens a body that's "
           + "never closed: end it with \(body.closedBy).", at: node.location)
-      attach(node)
+      attach(body.whole)
     }
   }
 
@@ -138,15 +153,64 @@ struct ParseState {
         at: header.location)
       strayClosingLines.append(Branch(header: header))
     } else {
-      let shape = signatures.shape(of: words, in: context) ?? LineShape()
-      let header = readLine(shape: shape)
-      let node = Node(header: header, opensBody: shape.opensBody)
-      if shape.opensBody {
-        open.append(OpenBody(node: node, shape: shape))
+      let statement = readStatement(words)
+      if statement.shape.opensBody && statement.node.thenKeyword == nil {
+        open.append(statement)
       } else {
-        attach(node)
+        attach(statement.node)
       }
     }
+  }
+
+  /// Reads a statement's own line, from its words, and the one after its `THEN`.
+  private mutating func readStatement(_ words: [String], afterThen: Bool = false) -> OpenBody {
+    let shape = signatures.shape(of: words, in: context) ?? LineShape()
+    let header = readLine(shape: shape, afterThen: afterThen)
+    let node = Node(header: header, opensBody: shape.opensBody)
+    guard let then = header.thenKeyword else { return OpenBody(node: node, shape: shape) }
+    return readThen(OpenBody(node: node, shape: shape), at: then)
+  }
+
+  /// Reads the one statement after a `THEN`, from just past it: the body of the line it's
+  /// on. One that opens a block is reported, and its block read, so its `END` closes it.
+  ///
+  /// See docs/wrapp/syntax.md § "`THEN`: a body of one statement".
+  private mutating func readThen(_ outer: OpenBody, at then: SourceLocation) -> OpenBody {
+    var outer = outer
+    comment = nil
+    let words = skipToNextWord() ? roughWords() : []
+    guard let first = words.first, first.uppercased() != "END", !signatures.isClosingLine(words)
+    else {
+      report(
+        "then-without-statement",
+        "THEN is followed by the one statement `\(outer.node.keyword)` runs, on the same line. "
+          + "For more than one, leave THEN out, write them on the lines below, and close them "
+          + "with END.", at: then)
+      cursor.skipContinuedLines()
+      outer.node.comment = comment
+      outer.node.lineRange = outer.node.lineRange.lowerBound...cursor.row + 1
+      return outer
+    }
+    open.append(outer)
+    var inner = readStatement(words, afterThen: true)
+    open.removeLast()
+    if inner.shape.opensBody && inner.node.thenKeyword == nil {
+      // Reported once, by the `THEN` it follows.
+      if !inner.thens.isEmpty {
+        inner.thens.insert(outer.node, at: 0)
+        return inner
+      }
+      report(
+        "then-opens-block",
+        "`\(inner.node.keyword)` opens a block, which can't follow THEN: leave THEN out, write "
+          + "it on the next line, and close `\(outer.node.keyword)` with an END of its own.",
+        at: inner.node.location)
+      inner.thens.insert(outer.node, at: 0)
+      return inner
+    }
+    outer.node.body = [inner.node]
+    outer.node.lineRange = outer.node.lineRange.lowerBound...inner.node.lineRange.upperBound
+    return outer
   }
 
   /// `END`: closes the innermost open body.
@@ -168,7 +232,7 @@ struct ParseState {
     }
     body.node.endLocation = header.location
     body.node.endLine = Branch(header: header)
-    attach(body.node)
+    attach(body.whole)
   }
 
   /// A closing line other than `END`, of the open body at `index`: the bodies inside it
@@ -183,7 +247,7 @@ struct ParseState {
         "`\(inner.node.keyword)` on line \(inner.node.location.line) isn't closed before "
           + "`\(header.keyword)` on line \(header.location.line): end it with "
           + "\(inner.closedBy).", at: inner.node.location)
-      attach(inner.node)
+      attach(inner.whole)
     }
     // docs/check-ids.md § "`words-after-closing`".
     let extra = header.assignment != nil || header.asName != nil || header.raw != nil
@@ -198,7 +262,7 @@ struct ParseState {
     open[index].node.branches.append(Branch(header: header))
     if !closing.opensBranch, var body = open.popLast() {
       body.node.endLocation = header.location
-      attach(body.node)
+      attach(body.whole)
     }
   }
 
@@ -217,7 +281,8 @@ extension Node {
     self.init(
       keyword: header.keyword, items: header.items, assignment: header.assignment,
       expression: header.expression, raw: header.raw, asName: header.asName,
-      asKeyword: header.asKeyword, body: opensBody ? [] : nil, branches: [],
+      asKeyword: header.asKeyword, thenKeyword: header.thenKeyword, body: opensBody ? [] : nil,
+      branches: [],
       location: header.location,
       lineRange: header.lineRange, endLocation: nil, endLine: nil, comment: header.comment)
   }

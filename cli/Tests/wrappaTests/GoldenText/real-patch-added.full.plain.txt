@@ -41,7 +41,7 @@
           │      (Not taken)
    cached │    END
           │    ON SIGNAL patched
-          │      TRIGGER announced --patch=${signal.patched.patch}
+          │      TRIGGER announced --patch=${event.patch}
           │    END
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen"]

@@ -171,12 +171,15 @@ extension Planning {
     signals.hearing.append(listener.node.syntax.location)
     defer { signals.hearing.removeLast() }
     within(listener.context) { planning in
-      let saved = planning.scope.heard
-      defer { planning.scope.heard = saved }
-      if case .signal(_, let id) = listener.hears, let heard {
-        planning.scope.heard = (id, .value(heard))
-      } else {
-        planning.scope.heard = nil
+      let saved = planning.scope.event
+      defer { planning.scope.event = saved }
+      switch listener.hears {
+      case .signal(let key, _):
+        planning.scope.event = planning.signals.decls[key].map {
+          planning.event(of: $0, data: heard ?? [:])
+        }
+      case .stateChange: planning.scope.event = .stateChange
+      case .condition, .inline: planning.scope.event = .condition
       }
       if let when = Self.option("when", of: listener.node.syntax) {
         guard case .word(let word)? = when.value, planning.value(of: word) == .value(.bool(true))

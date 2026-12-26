@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - in an expression it's only text: arithmetic, < and its like fail the plan, as do ==, != and + with a value that isn't text"
+  ],
+  "about": "A named group no FIELD gives a kind, given to +, -, NOT or <, or compared with a number, is an error; compared with a text, or on its own as a condition, it isn't.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "target": "game"
+  }
+}

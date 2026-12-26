@@ -17,7 +17,7 @@ language ([types.md](../types.md)).
 - **In a `REGISTER KIND`, it's one field of the record**, of a value's
   kind, never a handle's; one with no `--default` must be given.
 - **In a `SIGNAL` block, it's one field of the signal's data**, read as
-  `${signal.<name>.<field>}`: a `MANUAL TRIGGER` signal's, given by each
+  `${event.<field>}` in an [`ON`](on.md): a `MANUAL TRIGGER` signal's, given by each
   [`TRIGGER`](trigger.md) as an option, or the kind of what a watcher finds
   (a regex group, text unless its `FIELD` says otherwise).
 
@@ -29,6 +29,6 @@ language ([types.md](../types.md)).
 | [`wrong-context`](../../check-ids.md#wrong-context) | A `FIELD` outside a `REGISTER KIND` or `SIGNAL` block. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A `FIELD` of a handle's kind in a `REGISTER KIND`, or a `--default` not of its kind. |
 | [`unknown-kind`](../../check-ids.md#unknown-kind) | A `--kind` naming no kind. |
-| [`unknown-field`](../../check-ids.md#unknown-field) | A `${signal.<name>.<field>}` of a field the signal doesn't have. |
+| [`unknown-field`](../../check-ids.md#unknown-field) | An `${event.<field>}` of a field the signal doesn't have. |
 
 </details>

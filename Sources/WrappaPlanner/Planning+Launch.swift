@@ -108,6 +108,7 @@ extension Planning {
     if case .string(let name)? = object["read"] { return [name] }
     // A param's `given` value reads only through `given`: its schema is a kind's.
     if let given = object["given"] { return reads(in: given) }
+    if let word = object["word"] { return reads(in: word) }
     return object.filter { $0.key != "value" }.sorted { $0.key < $1.key }
       .flatMap { reads(in: $0.value) }
   }

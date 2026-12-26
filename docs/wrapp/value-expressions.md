@@ -12,7 +12,7 @@ where it comes from: `${const.install-dir}` in a word, or
 | `handler.<name>` | in an unpacker's, path scheme's or command runner's `REGISTER` block, what the handler is given ([Extension points](../extensions/extension-points.md)) | the extension point |
 | `const.<name>` | a fixed value; in a `FOR`, the item of the pass being run, until its `END` ([blocks-and-scope.md § "In a `FOR`"](blocks-and-scope.md#in-a-for)) | [`CONST`](instructions/const.md), `FOR` |
 | `state.<name>` | a value that can change, read as it stands where it's read ([States](states-and-signals.md#states)) | [`STATE`](instructions/state.md), changed by [`SET`](instructions/set.md) |
-| `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](states-and-signals.md#a-triggers-data)) | [`SIGNAL`](instructions/signal.md) |
+| `event.<field>` | in an `ON`, the data of the [trigger](../glossary.md#trigger) it's running for ([A trigger's data](states-and-signals.md#a-triggers-data)) | the [`ON`](instructions/on.md)'s signal or watcher |
 | `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions/start.md) |
 | `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions/store.md) |
 | `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | [`TRY`](instructions/try.md) |
@@ -23,7 +23,7 @@ A module's are read through its name: `${wine::const.bin}`
 
 - **When each is known** (when planned or when reached) is
   [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).
-  A build's steps read only what's known when planned; a `${signal.…}`, a
+  A build's steps read only what's known when planned; an `${event.…}`, a
   `${process.…}`, a signal's `${param.…}`, a `${store.…}`, an `${error.…}`,
   and a `${state.…}` or `${platform.…}` in a launch are known when reached.
 - **An input, `CONST` or `STATE` has inherited scope**: it's read below its

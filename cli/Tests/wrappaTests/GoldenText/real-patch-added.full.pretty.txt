@@ -41,7 +41,7 @@
           \e[2m│\e[0m      \e[3;2m(Not taken)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mEND\e[0m
           \e[2m│\e[0m    \e[2mON SIGNAL patched\e[0m
-          \e[2m│\e[0m      \e[2mTRIGGER announced --patch=${signal.patched.patch}\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER announced --patch=${event.patch}\e[0m
           \e[2m│\e[0m    \e[2mEND\e[0m
           \e[2m│\e[0m    \e[1;34mFOR\e[0m patch IN \e[35m${\e[0m\e[36minput\e[0m.patches\e[35m}\e[0m
           \e[2m│\e[0m                 \e[3;2;36m└ ["subtitles", "music-fix", "widescreen"]\e[0m

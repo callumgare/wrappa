@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// Works out a value known only when reached: the tagged JSON a plan keeps for it
 /// (`{"read": …}`, `{"op": …}`, `{"text": …}`, `{"index": …}`, `{"list": …}`,
-/// `{"object": …}`, `{"value": …}`, `{"given": …}`), with the operators planning uses on
+/// `{"object": …}`, `{"value": …}`, `{"given": …}`, `{"word": …}`), with the operators planning uses on
 /// known values. A build works out its signals' values with it as it runs, and the
 /// launcher a launch's (docs/execution-model.md § "When a value is known";
 /// docs/formats/plan.md § "A launch's nodes" - the expression table).
@@ -32,6 +32,12 @@ package enum TaggedValues {
     if let expression = tagged["given"], let schema = tagged["schema"] {
       return try given(
         try inner(expression), Schema(json: schema), tagged, at: location, paths: paths)
+    }
+    if let expression = tagged["word"], let schema = tagged["schema"] {
+      // docs/wrapp/states-and-signals.md § "Text a watcher found" - it's read by the kind of
+      // the slot it's given to.
+      let found = try inner(expression)
+      return found.stringValue.map { WordText.found($0, as: Schema(json: schema)) } ?? found
     }
     if let name = tagged["op"]?.stringValue, let args = tagged["args"]?.arrayValue {
       var values: [JSONValue] = []

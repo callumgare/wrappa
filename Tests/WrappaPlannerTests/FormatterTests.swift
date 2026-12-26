@@ -42,6 +42,20 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
     #expect(try formatted("SIGNAL s on manual trigger\n") == "SIGNAL s ON MANUAL TRIGGER\n")
   }
 
+  /// docs/cli/fmt.md § "The style" - an `ON … THEN` kept on one line, each statement on it
+  /// written as it is on a line of its own.
+  @Test func aThenStaysOnItsLine() throws {
+    #expect(
+      try formatted("STAGE a\non signal  x   then   trigger  y  --b=1 # why\nend\n")
+        == "STAGE a\n  ON SIGNAL x THEN TRIGGER y --b=1 # why\nEND\n")
+    #expect(
+      try formatted("on condition state.a  and state.b then set c = not state.d\n")
+        == "ON CONDITION state.a AND state.b THEN SET c = NOT state.d\n")
+    #expect(
+      try formatted("ON SIGNAL x \\\nthen \\\n  RUN echo   then  as y\n")
+        == "ON SIGNAL x \\\n    THEN \\\n    RUN echo   then  as y\n")
+  }
+
   @Test func aRegisteredInstructionsNameIsLowerCaseWhereDefined() throws {
     #expect(
       try formatted("register instruction Do-It tools/do-it\n")

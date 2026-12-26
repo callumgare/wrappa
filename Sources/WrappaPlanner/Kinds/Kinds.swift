@@ -1,4 +1,5 @@
 import WrappaExtensionKit
+import WrappaValues
 
 /// Kinds as a `.wap` file writes them, read into the schema language's JSON form
 /// (docs/wrapp/types.md § "Kinds", § "The JSON form").
@@ -35,15 +36,10 @@ package enum Kinds {
     ["text", "number", "integer", "bool", "list", "object", "any"]
     + Schema.Meaning.allCases.map(\.rawValue) + Schema.HandleKind.allCases.map(\.rawValue)
 
-  /// A word written out, read by its slot's kind: text for a slot of text or of text with
-  /// a meaning; JSON otherwise, and text for a slot of kind `any` when it isn't JSON
-  /// (docs/wrapp/types.md § "A value in a word"). A word that isn't JSON, for a slot
-  /// of another kind, is text, which the slot's kind then refuses.
+  /// A word written out, read by its slot's kind, as `WordText` reads one
+  /// (docs/wrapp/types.md § "A value in a word").
   package static func read(_ text: String, as schema: Schema) -> JSONValue {
-    if schema.takesText { return .string(text) }
-    // Deeper than an expression may nest, it isn't read: whoever gave it is told so.
-    guard JSONText.depth(of: text) <= ExpressionParser.deepest else { return .string(text) }
-    return (try? JSONValue(json: text)) ?? .string(text)
+    WordText.read(text, as: schema)
   }
 
   /// The kind a `STATE` or `CONST` without `--kind` takes from its value, or nil when the

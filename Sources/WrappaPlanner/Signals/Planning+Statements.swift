@@ -105,7 +105,7 @@ extension Planning {
     node.written ?? writtenLine(node.syntax)
   }
 
-  /// A node's line as written, from its file's text.
+  /// A node's line as written, from its file's text, as far as its `THEN` when it has one.
   func writtenLine(_ syntax: Node) -> String {
     guard let file = program.files.first(where: { $0.name == syntax.location.file }) else {
       return syntax.keyword.uppercased()
@@ -114,7 +114,13 @@ extension Planning {
     var parts: [String] = []
     var index = syntax.location.line - 1
     while lines.indices.contains(index), index < syntax.lineRange.upperBound {
-      var line = lines[index].trimmingCharacters(in: .whitespacesAndNewlines)
+      // One after a `THEN` starts partway along its line.
+      let skipped = index == syntax.location.line - 1 ? syntax.location.column - 1 : 0
+      let then = syntax.thenKeyword.flatMap { $0.line - 1 == index ? $0.column + 3 : nil }
+      var line = String(
+        scalars: lines[index].unicodeScalars.prefix(then ?? .max).dropFirst(skipped)
+      )
+      .trimmingCharacters(in: .whitespacesAndNewlines)
       guard line.hasSuffix("\\") else {
         parts.append(line)
         break

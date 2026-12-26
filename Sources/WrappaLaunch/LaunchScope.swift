@@ -19,8 +19,8 @@ struct LaunchScope: Sendable {
   var failures: [LaunchFailure] = []
   /// The launch's stores, for `${store.…}`.
   var stores: LaunchStores?
-  /// The trigger an `ON`'s body is running for, by its signal's name, for `${signal.…}`.
-  var heard: (name: String, data: JSONValue)?
+  /// The trigger an `ON`'s body is running for, for `${event.…}`: its data.
+  var heard: JSONValue?
   /// The processes `START … AS` named, for `${process.…}`; and a signal's parameters of
   /// kind process as its watcher is armed, for `${param.…}`
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
@@ -44,7 +44,7 @@ struct LaunchScope: Sendable {
     case "state": return states[key]
     case "const": return consts[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
-    case "signal": return heardData(key)
+    case "event": return heardData(key)
     case "process", "param":
       let (name, field) = Self.nameAndField(key)
       guard let process = namespace == "param" ? params[name] : processes[name] else {
@@ -63,15 +63,12 @@ struct LaunchScope: Sendable {
     }
   }
 
-  /// `${signal.<name>…}`: the data of the trigger an `ON`'s body is running for, read only
+  /// `${event.<field>}`: the data of the trigger an `ON`'s body is running for, read only
   /// there (docs/wrapp/states-and-signals.md § "A trigger's data"); a field of a record
-  /// a field holds is read through it (`s.drives`).
+  /// a field holds is read through it (`event.s.drives`).
   private func heardData(_ key: String) -> JSONValue? {
     guard let heard else { return nil }
-    let (name, field) = Self.nameAndField(key)
-    guard name == heard.name else { return nil }
-    guard let field else { return heard.data }
-    return field.split(separator: ".").reduce(heard.data) { $0[String($1)] ?? .null }
+    return key.split(separator: ".").reduce(heard) { $0[String($1)] ?? .null }
   }
 
   /// A read's name, with the module names it's read through, and the field after it:

@@ -56,11 +56,16 @@ public struct LineShape: Sendable, Equatable {
   /// For a rest that's an expression, how many words come before it, after the leading
   /// options: a `FOR`'s name and its `IN` (`FOR patch IN input.patches`).
   public var wordsBeforeRest: Int
+  /// Whether an unquoted `THEN` ends the line's own words, the rest of the line being the
+  /// one statement its body holds, with no `END`: an `ON`'s.
+  ///
+  /// See docs/wrapp/syntax.md § "`THEN`: a body of one statement".
+  public var takesThen: Bool
 
   public init(
     keywordWords: Int = 1, opensBody: Bool = false, rest: RestKind = .words,
     closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false,
-    wordsBeforeRest: Int = 0
+    wordsBeforeRest: Int = 0, takesThen: Bool = false
   ) {
     self.keywordWords = keywordWords
     self.opensBody = opensBody
@@ -69,6 +74,7 @@ public struct LineShape: Sendable, Equatable {
     self.closedByEnd = closedByEnd
     self.rawEndsAtAS = rawEndsAtAS
     self.wordsBeforeRest = wordsBeforeRest
+    self.takesThen = takesThen
   }
 }
 

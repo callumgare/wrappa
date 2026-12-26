@@ -1,5 +1,6 @@
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 // Reading a node's words into its slots: one checker for the language's keywords, code
 // instructions and the `.wap` file's own (docs/cli/lint.md § "What it checks" - every

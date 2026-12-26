@@ -14,7 +14,7 @@ LAUNCH
     FIELD p --kind=list --of=host-relative-path
   END
   ON SIGNAL got
-    RUN echo "${signal.got.p[0]}" > "$HOME/got.txt"
+    RUN echo "${event.p[0]}" > "$HOME/got.txt"
   END
   RUN echo "${const.q} ${state.m.disc} ${const.w} ${const.s}" > "$HOME/out.txt"
   SET m = {disc: "${state.dir}/set"}

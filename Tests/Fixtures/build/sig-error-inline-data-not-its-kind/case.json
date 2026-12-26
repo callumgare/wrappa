@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - text that can't be read as the kind is an error when it's reached, naming the line"
+  ],
+  "about": "A named group that isn't a number, given to a number field, fails the build at the TRIGGER's line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

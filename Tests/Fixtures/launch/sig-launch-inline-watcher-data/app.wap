@@ -1,0 +1,14 @@
+REGISTER KIND copied
+  FIELD done --kind=number
+  FIELD names --kind=list --of=text
+END
+APP --default-id=com.example.launch-inline-data
+RUN /usr/bin/true
+LAUNCH
+  STATE last --kind=copied = {done: 0, names: []}
+  START sh -c 'echo "Copied 3 by ann"; sleep 600' AS copier
+  ON LOG "${process.copier.output}" MATCHES "Copied (?<done>\d+) by (?<who>\w+)" THEN SET last = {done: event.done, names: [event.who]}
+  ON STATE CHANGE last THEN RUN echo "${state.last.done + 1} ${state.last.names[0]}" > "$HOME/got.txt"
+  RUN for i in $(seq 12000); do [ -e "$HOME/got.txt" ] && break; sleep 0.05; done
+  STOP copier
+END

@@ -11,7 +11,7 @@ STAGE game
   END
   SIGNAL finished ON MANUAL TRIGGER
   ON SIGNAL copying
-    TRIGGER progress --percent=${signal.copying.done}
+    TRIGGER progress --percent=${event.done}
   END
   ON SIGNAL finished
     IF platform.arch == "arm64"

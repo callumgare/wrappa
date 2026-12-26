@@ -293,7 +293,7 @@ extension PlannedStatement {
   static func expressionText(_ expression: JSONValue) -> String {
     if let name = expression["read"]?.stringValue { return name }
     if let value = expression["value"] { return value.jsonText }
-    if let given = expression["given"] { return expressionText(given) }
+    if let given = expression["given"] ?? expression["word"] { return expressionText(given) }
     if let name = expression["op"]?.stringValue, let args = expression["args"]?.arrayValue {
       let operands = args.map(expressionText)
       return operands.count == 1

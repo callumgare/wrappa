@@ -14,7 +14,7 @@ statement, value or handler can raise it.
 
 | Area | Check ids |
 | --- | --- |
-| [Statements and syntax](#statements-and-syntax) | [`unknown-instruction`](#unknown-instruction), [`unknown-option`](#unknown-option), [`missing-option`](#missing-option), [`repeated-option`](#repeated-option), [`wrong-argument-count`](#wrong-argument-count), [`unexpected-as`](#unexpected-as), [`unexpected-assignment`](#unexpected-assignment), [`missing-assignment`](#missing-assignment), [`wrong-context`](#wrong-context), [`unclosed-body`](#unclosed-body), [`unexpected-end`](#unexpected-end), [`words-after-end`](#words-after-end), [`words-after-closing`](#words-after-closing), [`missing-until`](#missing-until), [`unclosed-quote`](#unclosed-quote), [`unclosed-bracket`](#unclosed-bracket), [`bad-dollar`](#bad-dollar), [`too-deep`](#too-deep), [`bad-name`](#bad-name), [`uppercase-name`](#uppercase-name), [`equals-without-spaces`](#equals-without-spaces), [`backslash-ends-word`](#backslash-ends-word), [`lowercase-as`](#lowercase-as), [`dash-between-names`](#dash-between-names) |
+| [Statements and syntax](#statements-and-syntax) | [`unknown-instruction`](#unknown-instruction), [`unknown-option`](#unknown-option), [`missing-option`](#missing-option), [`repeated-option`](#repeated-option), [`wrong-argument-count`](#wrong-argument-count), [`unexpected-as`](#unexpected-as), [`unexpected-assignment`](#unexpected-assignment), [`missing-assignment`](#missing-assignment), [`wrong-context`](#wrong-context), [`unclosed-body`](#unclosed-body), [`unexpected-end`](#unexpected-end), [`words-after-end`](#words-after-end), [`words-after-closing`](#words-after-closing), [`missing-until`](#missing-until), [`unclosed-quote`](#unclosed-quote), [`unclosed-bracket`](#unclosed-bracket), [`bad-dollar`](#bad-dollar), [`too-deep`](#too-deep), [`bad-name`](#bad-name), [`uppercase-name`](#uppercase-name), [`equals-without-spaces`](#equals-without-spaces), [`backslash-ends-word`](#backslash-ends-word), [`lowercase-as`](#lowercase-as), [`dash-between-names`](#dash-between-names), [`then-without-statement`](#then-without-statement), [`then-opens-block`](#then-opens-block) |
 | [Values and expressions](#values-and-expressions) | [`wrong-kind`](#wrong-kind), [`bad-expression`](#bad-expression), [`escaped-quote`](#escaped-quote), [`number-too-large`](#number-too-large), [`wrong-operand`](#wrong-operand), [`divide-by-zero`](#divide-by-zero), [`missing-key`](#missing-key), [`value-not-text`](#value-not-text), [`value-not-quotable`](#value-not-quotable), [`escaped-value`](#escaped-value), [`value-in-unsupported-quoting`](#value-in-unsupported-quoting), [`value-in-comment`](#value-in-comment), [`bad-pattern`](#bad-pattern), [`known-when-reached`](#known-when-reached) |
 | [Declarations, states and inputs](#declarations-states-and-inputs) | [`undeclared-name`](#undeclared-name), [`declared-twice`](#declared-twice), [`declared-in-branch-not-taken`](#declared-in-branch-not-taken), [`kind-needed`](#kind-needed), [`unknown-kind`](#unknown-kind), [`state-not-set`](#state-not-set), [`unused-declaration`](#unused-declaration), [`missing-input`](#missing-input), [`undeclared-input`](#undeclared-input), [`unread-input`](#unread-input) |
 | [Files and paths](#files-and-paths) | [`file-missing`](#file-missing), [`not-a-file`](#not-a-file), [`not-a-wap-file`](#not-a-wap-file), [`path-not-allowed`](#path-not-allowed), [`any-path-allowed`](#any-path-allowed), [`two-editors`](#two-editors), [`create-with-glob`](#create-with-glob) |
@@ -26,7 +26,7 @@ statement, value or handler can raise it.
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
 | [Stores and locks](#stores-and-locks) | [`kept-store-in-build`](#kept-store-in-build), [`rebuild-without-store`](#rebuild-without-store), [`store-key-needed`](#store-key-needed), [`bad-store-key`](#bad-store-key), [`store-key-no-dot`](#store-key-no-dot), [`store-no-key`](#store-no-key), [`session-shared-by-key`](#session-shared-by-key), [`lock-shared-differently`](#lock-shared-differently), [`store-declared-differently`](#store-declared-differently), [`store-in-two-files`](#store-in-two-files) |
-| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-with-params`](#manual-trigger-with-params), [`manual-trigger-only`](#manual-trigger-only), [`not-a-process-signal`](#not-a-process-signal), [`armed-twice`](#armed-twice), [`signal-data-outside-on`](#signal-data-outside-on), [`unknown-field`](#unknown-field), [`unreadable-watcher-data`](#unreadable-watcher-data), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
+| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-with-params`](#manual-trigger-with-params), [`manual-trigger-only`](#manual-trigger-only), [`not-a-process-signal`](#not-a-process-signal), [`armed-twice`](#armed-twice), [`event-outside-on`](#event-outside-on), [`unknown-field`](#unknown-field), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
 | [Launch](#launch) | [`no-launch`](#no-launch), [`launch-and-executable`](#launch-and-executable), [`launch-writes-app`](#launch-writes-app), [`launch-edit-outside-stores`](#launch-edit-outside-stores), [`mount-type-not-at-launch`](#mount-type-not-at-launch) |
 | [Wine and Rosetta](#wine-and-rosetta) | [`wine-not-installed`](#wine-not-installed), [`feature-missing`](#feature-missing), [`prefix-not-created`](#prefix-not-created), [`wine-alive`](#wine-alive), [`registry-edit-owned-at-launch`](#registry-edit-owned-at-launch), [`rosetta-helper-missing`](#rosetta-helper-missing) |
 | [Formatting and unfinished features](#formatting-and-unfinished-features) | [`signature-unknown`](#signature-unknown), [`not-yet-supported`](#not-yet-supported) |
@@ -558,6 +558,65 @@ RUN echo ${const.left}
 LAUNCH MacOS/openttd
 ```
 
+### `then-without-statement`
+
+A `THEN` with no statement after it on its line ([wrapp/syntax.md § "`THEN`: a body of one statement"](wrapp/syntax.md#then-a-body-of-one-statement)).
+
+Raised by: [`ON`](wrapp/instructions/on.md).
+
+<!-- expect: then-without-statement -->
+```wrapp
+SIGNAL changed ON MANUAL TRIGGER
+STATE phase = "copying"
+ON STATE CHANGE phase THEN   # the statement is on the next line
+  TRIGGER changed
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: write the statement after the `THEN`, or leave `THEN` out and close the body with `END`.
+
+<!-- lint-clean -->
+```wrapp
+SIGNAL changed ON MANUAL TRIGGER
+STATE phase = "copying"
+ON STATE CHANGE phase THEN TRIGGER changed
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+### `then-opens-block`
+
+A statement after a `THEN` that opens a block, which has no line of its own to close.
+
+Raised by: [`ON`](wrapp/instructions/on.md).
+
+<!-- expect: then-opens-block -->
+```wrapp
+SIGNAL finished ON MANUAL TRIGGER
+STATE phase = "copying"
+ON STATE CHANGE phase THEN IF state.phase == "done"   # an IF is a block
+  TRIGGER finished
+END
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: write the `ON` as a block, or its condition as `--when`.
+
+<!-- lint-clean -->
+```wrapp
+SIGNAL finished ON MANUAL TRIGGER
+STATE phase = "copying"
+ON STATE CHANGE phase --when=${state.phase == "done"} THEN TRIGGER finished
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
 ## Values and expressions
 
 Expressions, kinds, and values read into text or a raw command.
@@ -658,7 +717,7 @@ LAUNCH /usr/bin/true
 
 ### `wrong-operand`
 
-An operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted.
+An operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted. [Text a watcher found](wrapp/states-and-signals.md#text-a-watcher-found) is text here too, until a signal's `FIELD` gives it a kind.
 
 <!-- expect: wrong-operand -->
 ```wrapp
@@ -2863,13 +2922,13 @@ RUN --monitor-process=copying /usr/bin/true
 LAUNCH /usr/bin/true
 ```
 
-### `signal-data-outside-on`
+### `event-outside-on`
 
-A trigger's data (`${signal.<name>.<field>}`) read anywhere except an `ON` listening to that signal ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
+A trigger's data (`${event.<field>}`) read anywhere except in an `ON`'s body or its `--when` ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
 
 Raised by: [`ON`](wrapp/instructions/on.md).
 
-<!-- expect: signal-data-outside-on -->
+<!-- expect: event-outside-on -->
 ```wrapp
 SIGNAL progress
   ON MANUAL TRIGGER
@@ -2877,7 +2936,7 @@ SIGNAL progress
 END
 SIGNAL halfway ON MANUAL TRIGGER
 TRIGGER progress --done=50
-IF signal.progress.done >= 50   # outside an ON
+IF event.done >= 50   # outside an ON
   TRIGGER halfway
 END
 RUN /usr/bin/true
@@ -2894,7 +2953,7 @@ SIGNAL progress
 END
 SIGNAL halfway ON MANUAL TRIGGER
 ON SIGNAL progress
-  IF signal.progress.done >= 50
+  IF event.done >= 50
     TRIGGER halfway
   END
 END
@@ -2905,9 +2964,9 @@ LAUNCH /usr/bin/true
 
 ### `unknown-field`
 
-A `${signal.<name>.<field>}` of a field the signal's data doesn't have.
+An `${event.<field>}` of a field the trigger's data doesn't have.
 
-Raised by: [`FIELD`](wrapp/instructions/field.md).
+Raised by: [`FIELD`](wrapp/instructions/field.md) and [`ON`](wrapp/instructions/on.md).
 
 <!-- expect: unknown-field -->
 ```wrapp
@@ -2917,7 +2976,7 @@ SIGNAL progress
 END
 SIGNAL halfway ON MANUAL TRIGGER
 ON SIGNAL progress
-  IF signal.progress.total >= 50   # progress has no total
+  IF event.total >= 50   # progress has no total
     TRIGGER halfway
   END
 END
@@ -2936,54 +2995,13 @@ SIGNAL progress
 END
 SIGNAL halfway ON MANUAL TRIGGER
 ON SIGNAL progress
-  IF signal.progress.done >= 50
+  IF event.done >= 50
     TRIGGER halfway
   END
 END
 TRIGGER progress --done=50
 RUN /usr/bin/true
 LAUNCH /usr/bin/true
-```
-
-### `unreadable-watcher-data`
-
-An `ON` with its watcher written in place whose watcher finds data (`LOG … MATCHES` with named groups), which can't be read: a `SIGNAL` can.
-
-<!-- expect: unreadable-watcher-data -->
-```wrapp
-STORE logs --key=com.example.scummvm.logs
-ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
-    --unpack=ScummVM.app \
-    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
-    Resources/ScummVM.app
-LAUNCH
-  # message is data nothing can read
-  ON LOG "${store.logs}/scummvm.log" MATCHES "ERROR: (?<message>.+)"
-    RUN /usr/bin/logger "ScummVM failed"
-  END
-  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --logfile=${store.logs}/scummvm.log
-END
-```
-
-The fix: declare the watcher with `SIGNAL`, and listen with `ON SIGNAL`, which reads its data.
-
-<!-- lint-clean -->
-```wrapp
-STORE logs --key=com.example.scummvm.logs
-ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
-    --unpack=ScummVM.app \
-    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
-    Resources/ScummVM.app
-LAUNCH
-  SIGNAL failed
-    ON LOG "${store.logs}/scummvm.log" MATCHES "ERROR: (?<message>.+)"
-    FIELD message --kind=text
-  END
-  ON SIGNAL failed
-    RUN /usr/bin/logger "ScummVM failed: ${signal.failed.message}"
-  END
-  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --logfile=${store.logs}/scummvm.log
-END
 ```
 
 ### `top-level-watcher-reads-tree`

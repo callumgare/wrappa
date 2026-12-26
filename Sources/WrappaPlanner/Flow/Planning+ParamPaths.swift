@@ -47,7 +47,7 @@ extension Planning {
   mutating func resolved(_ value: Evaluated, _ schema: Schema?, at location: SourceLocation)
     -> Evaluated
   {
-    guard let schema, case .value(let known) = value else { return value }
+    guard let schema, case .value(let known) = value else { return slotted(value, schema) }
     return .value(fullPaths(known, schema: schema, at: location))
   }
 

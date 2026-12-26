@@ -10,6 +10,8 @@ struct LineHeader {
   var raw: RawCommand?
   var asName: Word?
   var asKeyword: SourceLocation?
+  /// Where the `THEN` ending the line's own words is, the cursor left just past it.
+  var thenKeyword: SourceLocation?
   var comment: String?
   var lineRange: ClosedRange<Int>
 }
@@ -35,13 +37,15 @@ extension ParseState {
     return words
   }
 
-  /// Reads the line at the cursor, by its shape, leaving the cursor on its last line.
-  mutating func readLine(shape: LineShape) -> LineHeader {
+  /// Reads the line at the cursor, by its shape, leaving the cursor on its last line, or
+  /// just past its `THEN`. `afterThen`: it's a statement after another's `THEN`, which is
+  /// indented as the line it's on is.
+  mutating func readLine(shape: LineShape, afterThen: Bool = false) -> LineHeader {
     let firstRow = cursor.row
     comment = nil
     asKeyword = nil
     cursor.skipBlanks()
-    lineIndent = cursor.column
+    if !afterThen { lineIndent = cursor.column }
     var header = LineHeader(location: cursor.location, lineRange: firstRow + 1...firstRow + 1)
     var keyword: [String] = []
     while keyword.count < max(1, shape.keywordWords), skipToNextWord() {
@@ -50,7 +54,7 @@ extension ParseState {
     header.keyword = keyword.joined(separator: " ")
     switch shape.rest {
     case .words:
-      readWords(into: &header)
+      readWords(into: &header, takesThen: shape.takesThen)
     case .expression:
       readLeadingOptions(into: &header, comments: true)
       var before = 0
@@ -59,7 +63,12 @@ extension ParseState {
         before += 1
       }
       if skipToNextWord() {
-        (header.expression, header.asName) = scanExpressionWithName()
+        let scanned = scanExpressionWithName(takesThen: shape.takesThen)
+        header.asName = scanned.asName
+        header.thenKeyword = scanned.thenKeyword
+        if scanned.thenKeyword == nil || !scanned.expression.text.isEmpty {
+          header.expression = scanned.expression
+        }
       }
     case .arguments:
       readLeadingOptions(into: &header, comments: true)
@@ -79,17 +88,24 @@ extension ParseState {
   }
 
   /// Reads options and words, then an expression after a lone `=`, and an `AS <name>`
-  /// ending the line.
-  private mutating func readWords(into header: inout LineHeader) {
+  /// ending the line; or, when the line takes one, as far as its `THEN`.
+  private mutating func readWords(into header: inout LineHeader, takesThen: Bool) {
     while skipToNextWord() {
       if atOption {
         header.items.append(.option(lexOption()))
         continue
       }
       let word = lexWord()
+      if takesThen && word.text.uppercased() == "THEN" {
+        header.thenKeyword = word.location
+        break
+      }
       if word.text == "=" {
         cursor.skipBlanks()
-        (header.assignment, header.asName) = scanExpressionWithName()
+        let scanned = scanExpressionWithName(takesThen: takesThen)
+        header.assignment = scanned.expression
+        header.asName = scanned.asName
+        header.thenKeyword = scanned.thenKeyword
         return
       }
       header.items.append(.word(word))

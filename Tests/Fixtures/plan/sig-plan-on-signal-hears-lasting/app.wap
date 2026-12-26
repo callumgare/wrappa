@@ -8,11 +8,11 @@ SIGNAL milestone
   FIELD n --kind=number
   FIELD big --kind=bool
 END
-ON SIGNAL stepped --when=${signal.stepped.n > 1}
-  IF signal.stepped.n >= 3
-    TRIGGER milestone --n=${signal.stepped.n} --big=true
+ON SIGNAL stepped --when=${event.n > 1}
+  IF event.n >= 3
+    TRIGGER milestone --n=${event.n} --big=true
   ELSE
-    TRIGGER milestone --n=${signal.stepped.n} --big=false
+    TRIGGER milestone --n=${event.n} --big=false
   END
 END
 RUN /usr/bin/true

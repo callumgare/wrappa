@@ -1,0 +1,24 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "signal-triggered",
+        "signal": "heard",
+        "data": {
+          "n": 5
+        }
+      },
+      {
+        "kind": "signal-triggered",
+        "signal": "heard",
+        "data": {
+          "n": 7
+        }
+      }
+    ],
+    "$only": {
+      "kind": "signal-triggered",
+      "signal": "heard"
+    }
+  }
+]

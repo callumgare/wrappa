@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - what follows it, to the end of the line, is one statement",
+    "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - the statement can't open a block",
+    "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - an ON that has a THEN of its own is wrong-context, as an ON in any ON's body is",
+    "docs/wrapp/instructions/on.md § \"ON\" - an ON … THEN's body follows the same rules as a block's"
+  ],
+  "about": "A THEN with nothing after it, and one before an IF, are errors, the IF's END closing it; an ON after a THEN is out of place, as is a RUN after a build's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

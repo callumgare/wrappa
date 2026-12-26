@@ -1,0 +1,19 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "signal-triggered",
+        "signal": "progress",
+        "data": {
+          "done": 3,
+          "of": "12"
+        },
+        "replayed": false
+      }
+    ],
+    "$only": {
+      "kind": "signal-triggered",
+      "signal": "progress"
+    }
+  }
+]

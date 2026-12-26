@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/on.md § \"ON\" - --when=<condition> runs it only for the triggers for which the condition holds, a condition as IF takes one"
+  ],
+  "about": "A --when whose value is known to be text is an error, in a build and in a launch; true written as a word is a condition.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

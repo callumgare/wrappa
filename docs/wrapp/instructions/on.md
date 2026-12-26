@@ -26,6 +26,8 @@ END
 ON BUILD END
   …
 END
+
+ON … THEN <statement>          # any of them, with a body of one statement
 ```
 
 | `ON` … | Is triggered when |
@@ -46,9 +48,7 @@ SIGNAL phase
   FIELD name --kind=text
 END
 
-ON SIGNAL installed
-  TRIGGER phase --name=installed
-END
+ON SIGNAL installed THEN TRIGGER phase --name=installed
 
 RUN --monitor-process=installed wine setup.exe      # with the wine module
 ```
@@ -61,6 +61,10 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 - In a `LAUNCH` block, its body may hold anything the launch may run,
   except another `ON`.
 - It only listens: it never arms its signal.
+- What triggered it is read in its body as `${event.<field>}`:
+  `ON LOG setup.log MATCHES "(?<done>\d+)%" THEN TRIGGER progress --done=${event.done}`.
+- To run the same thing for several watchers, give each its own `ON … THEN
+  TRIGGER <signal>`, and write the body once, in an `ON SIGNAL <signal>`.
 
 > **Not yet supported:** a process named by a pattern (a glob or regex), as
 > well as by `--named`'s exact name; and a guard that stops a launch whose
@@ -75,7 +79,11 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   What arms a signal is in
   [states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal).
 - **An `ON` with its watcher written in place** is an unnamed signal with
-  no parameters, armed from its statement. Its data can't be read.
+  no parameters, armed from its statement.
+- **`ON … THEN <statement>`** is an `ON` whose body is that one statement,
+  with no `END`
+  ([syntax.md § "`THEN`: a body of one statement"](../syntax.md#then-a-body-of-one-statement)).
+  The body follows the same rules as a block's.
 - **`ON` is always followed by a keyword naming its watchable**, so the
   forms never overlap. Its signal, state or watcher is written by its name,
   bare, as any handle is; a value is read with `${…}` ([syntax.md](../syntax.md)).
@@ -102,9 +110,10 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 - **In a [`SIGNAL`](signal.md) block, `ON <watcher>` is one line**, with no body
   and no `END`: it names the signal's watcher.
-- **A named signal's data** is read in it as `${signal.<name>.<field>}`, if
-  it listens to that signal; a watcher written in place, or a state
-  changing, gives none
+- **The trigger's data** is read in its body, and in its `--when`, as
+  `${event.<field>}`, whether it listens to a named signal or has its watcher
+  written in place. A state changing, a condition becoming true and a `QUIET`
+  have no fields
   ([states-and-signals.md § "A trigger's data"](../states-and-signals.md#a-triggers-data)).
 - **`--when=<condition>`** runs it only for the triggers for which the
   condition holds, a condition as [`IF`](if.md) takes one. An option's value is
@@ -209,7 +218,10 @@ END
 | Check id | When |
 | --- | --- |
 | [`wrong-context`](../../check-ids.md#wrong-context) | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
-| [`signal-data-outside-on`](../../check-ids.md#signal-data-outside-on) | A trigger's data is read outside an `ON` listening to that signal. |
+| [`event-outside-on`](../../check-ids.md#event-outside-on) | A trigger's data is read outside an `ON`. |
+| [`unknown-field`](../../check-ids.md#unknown-field) | An `${event.<field>}` its trigger doesn't have. |
+| [`then-without-statement`](../../check-ids.md#then-without-statement) | A `THEN` with no statement after it on its line. |
+| [`then-opens-block`](../../check-ids.md#then-opens-block) | The statement after a `THEN` opens a block. |
 | [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level `ON` with its watcher written in place reads the tree. |
 | [`on-reads-state-set-below`](../../check-ids.md#on-reads-state-set-below) | A warning: in a `LAUNCH` block, an `ON` reads a state that one below it, listening to the same signal or state, sets. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |

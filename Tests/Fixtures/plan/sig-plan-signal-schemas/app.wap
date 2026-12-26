@@ -13,7 +13,7 @@ SIGNAL copying
 END
 SIGNAL stuck ON QUIET copying --for=10m
 ON SIGNAL copying
-  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+  TRIGGER progress --done=${event.done} --total=${event.total}
 END
 RUN --monitor-process=copying /usr/bin/true
 TRIGGER progress --done=3 --total=12

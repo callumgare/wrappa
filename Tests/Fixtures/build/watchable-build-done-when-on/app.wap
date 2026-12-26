@@ -10,7 +10,7 @@ SIGNAL heard
   FIELD port --kind=number
 END
 ON SIGNAL port-up
-  TRIGGER heard --port=${signal.port-up.port}
+  TRIGGER heard --port=${event.port}
 END
 RUN --done-when=port-up MacOS/helper --tag=watchable-build-done-when-on-$RUN sleep 300
 LAUNCH /usr/bin/true

@@ -6,8 +6,9 @@ import WrappaSyntax
 // § "Its schema", docs/wrapp/instructions/launch.md § "The block form".
 extension Planning {
   /// A bound value, tagged.
-  mutating func launchValue(_ value: BoundValue) -> JSONValue? {
-    tagged(evaluated(value))
+  mutating func launchValue(_ value: BoundValue, slot: SlotDeclaration? = nil) -> JSONValue? {
+    let schema = slot.map { $0.repeats || $0.variadic ? ($0.schema.items ?? .any) : $0.schema }
+    return tagged(slotted(evaluated(value), schema))
   }
 
   /// Its options, each value tagged; nil when one fails.
@@ -37,7 +38,8 @@ extension Planning {
         options.append(.init(name: option.name, value: nil))
         continue
       }
-      guard let value = launchValue(given) else {
+      let slot = node.form?.slots.first { $0.role == .option && $0.name == option.name }
+      guard let value = launchValue(given, slot: slot) else {
         failed = true
         continue
       }
@@ -117,7 +119,7 @@ extension Planning {
     guard let options = launchOptions(node, runners: isCommand) else { return nil }
     var arguments: [JSONValue] = []
     for argument in node.arguments {
-      guard let value = launchValue(argument.value) else { return nil }
+      guard let value = launchValue(argument.value, slot: argument.slot) else { return nil }
       arguments.append(value)
     }
     var parts: [WrappaExtensionKit.RawCommand.Part]?

@@ -6,7 +6,7 @@ LAUNCH
     ON PROCESS p --end
   END
   ON SIGNAL ended
-    RUN echo ${signal.ended.code} >> "$HOME/code.txt"
+    RUN echo ${event.code} >> "$HOME/code.txt"
   END
   START --monitor-process=ended $HELPER exit 3 AS quitter
   TRY

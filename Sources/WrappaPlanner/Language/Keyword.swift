@@ -76,6 +76,8 @@ package struct KeywordForm: Sendable {
   package var closedByEnd = true
   package var rawEndsAtAS = false
   package var wordsBeforeRest = 0
+  /// Whether `THEN` and one statement may stand for its body (an `ON`'s).
+  package var takesThen = false
   /// Its options and arguments.
   package var slots: [SlotDeclaration] = []
   package var words: WordsRule = .slots
@@ -99,7 +101,8 @@ package struct KeywordForm: Sendable {
   package func shape(keywordWords: Int) -> LineShape {
     LineShape(
       keywordWords: keywordWords, opensBody: opensBody, rest: rest, closings: closings,
-      closedByEnd: closedByEnd, rawEndsAtAS: rawEndsAtAS, wordsBeforeRest: wordsBeforeRest)
+      closedByEnd: closedByEnd, rawEndsAtAS: rawEndsAtAS, wordsBeforeRest: wordsBeforeRest,
+      takesThen: takesThen)
   }
 }
 

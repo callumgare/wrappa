@@ -1,0 +1,18 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+STAGE game
+  ON LOG "setup.log" MATCHES "(?<done>\d+)%"
+    TRIGGER progress --done=${event.done + 1}
+  END
+  ON LOG "setup.log" MATCHES "(?<done>\d+)%" --when=${event.done > 5} THEN TRIGGER progress --done=1
+  ON LOG "setup.log" MATCHES "(?<done>\d+)%" --when=${event.done == 5} THEN TRIGGER progress --done=2
+  ON LOG "setup.log" MATCHES "(?<done>\d+)%" --when=${event.done == "5"} THEN TRIGGER progress --done=3
+  ON LOG "setup.log" MATCHES "(?<ok>true|false)" --when=${NOT event.ok} THEN TRIGGER progress --done=4
+  ON LOG "setup.log" MATCHES "(?<done>\d+)%" THEN TRIGGER progress --done=${-event.done}
+  ON LOG "setup.log" MATCHES "(?<ok>true|false)" --when=${event.ok} THEN TRIGGER progress --done=5
+  RUN /usr/bin/true
+END
+LAUNCH /usr/bin/true

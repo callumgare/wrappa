@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/got.txt": {
+      "type": "file",
+      "contents": "4 ann\n"
+    }
+  }
+}

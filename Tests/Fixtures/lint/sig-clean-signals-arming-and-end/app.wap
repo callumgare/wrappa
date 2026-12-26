@@ -26,8 +26,8 @@ SIGNAL ended
 END
 SIGNAL steam-running ON PROCESS --named="Steam" --start
 SIGNAL stuck ON QUIET copying --for=10m
-ON SIGNAL copying --latest --when=${signal.copying.total > 0}
-  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+ON SIGNAL copying --latest --when=${event.total > 0}
+  TRIGGER progress --done=${event.done} --total=${event.total}
 END
 ON STATE CHANGE phase
   TRIGGER phase-changed --name=${state.phase}
@@ -36,8 +36,8 @@ ON CONDITION state.phase == "installing"
   TRIGGER phase-changed --name=install-began
 END
 ON SIGNAL ended
-  IF signal.ended.code != 0
-    TRIGGER phase-changed --name="exited ${signal.ended.code}"
+  IF event.code != 0
+    TRIGGER phase-changed --name="exited ${event.code}"
   END
 END
 LAUNCH /usr/bin/true

@@ -31,7 +31,7 @@ STAGE game FROM scummvm
     ADD icon-other.icns Resources/icon.icns
   END
   ON SIGNAL patched
-    TRIGGER announced --patch=${signal.patched.patch}
+    TRIGGER announced --patch=${event.patch}
   END
   FOR patch IN ${input.patches}
     ADD patches/${const.patch}.diff Resources/patches/

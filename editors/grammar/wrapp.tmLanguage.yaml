@@ -34,6 +34,8 @@ x-wrapp-keywords:
   expression: [IF, ON CONDITION, WHILE]
   expressionAfterWords: [FOR]
   arguments: [LAUNCH]
+  thenAfterWords: [ON, ON BUILD END, ON MANUAL TRIGGER, ON SIGNAL, ON STATE CHANGE]
+  thenAfterExpression: [ON CONDITION]
   closing: [ELSE]
   closingExpression: [ELSE IF, UNTIL]
 
@@ -87,26 +89,44 @@ repository:
 
   statement:
     patterns:
+      # docs/wrapp/syntax.md § "`THEN`: a body of one statement": an `ON`'s own words, or
+      # its condition, then the statement after its `THEN`. (A `SIGNAL`'s `ON` takes none,
+      # which only its place says.)
+      - begin: '(?:^|\G)\s*((?i:{{thenAfterExpression}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+        end: '{{end}}'
+        patterns:
+          - include: '#then'
+          - include: '#expression'
+      - begin: '(?:^|\G)\s*((?i:{{thenAfterWords}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        patterns:
+          - include: '#then'
+          - include: '#words'
       # docs/wrapp/syntax.md § "Lines".
-      - begin: '^\s*((?i:ELSE))[ \t]+((?i:IF))(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:ELSE))[ \t]+((?i:IF))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.control.wrapp }
           '2': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#expression' }]
-      - begin: '^\s*((?i:UNTIL))(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:UNTIL))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#expression' }]
-      - begin: '^\s*((?i:END|{{closing}}))(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:END|{{closing}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
       # docs/wrapp/syntax.md § "A raw command"; after RETURN too, which reads the rest as
       # the statement it makes (docs/wrapp/instructions/return.md § "RETURN").
-      - begin: '^\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
+      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
@@ -116,7 +136,7 @@ repository:
         patterns:
           - include: '#raw-options'
           - include: '#raw-command'
-      - begin: '^\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{rawEndingAtAS}}))(?=\s|$)'
+      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{rawEndingAtAS}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
@@ -131,21 +151,21 @@ repository:
               '2': { name: entity.name.variable.wrapp }
           - include: '#raw-command'
       # `FOR <name> IN <list>`.
-      - begin: '^\s*((?i:{{expressionAfterWords}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+(\S+)[ \t]+(\S+)(?=\s|$))?'
+      - begin: '(?:^|\G)\s*((?i:{{expressionAfterWords}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+(\S+)[ \t]+(\S+)(?=\s|$))?'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
           '3': { patterns: [{ include: '#word-parts' }] }
         end: '{{end}}'
         patterns: [{ include: '#expression' }]
-      - begin: '^\s*((?i:{{expression}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:{{expression}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
         end: '{{end}}'
         patterns: [{ include: '#expression' }]
       # A program and its arguments: plain words, with no option, ` = ` or `AS`.
-      - begin: '^\s*((?i:{{arguments}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:{{arguments}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
@@ -156,26 +176,43 @@ repository:
           - include: '#word-parts'
       # docs/wrapp/instructions/return.md § "RETURN": what makes one, read as it's written
       # elsewhere.
-      - begin: '^\s*((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+((?i:{{multiWord}}|{{keywords}}))(?=\s|$))?'
+      - begin: '(?:^|\G)\s*((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+((?i:{{multiWord}}|{{keywords}}))(?=\s|$))?'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
           '3': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
-      - begin: '^\s*((?i:{{multiWord}}))(?=\s|$)'
+      - begin: '(?:^|\G)\s*((?i:{{multiWord}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
       # Any other statement: its first word its keyword, a module's namespace apart
       # (docs/modules/overview.md § "Its namespace").
-      - begin: '^\s*(?:(\S+)(::)(?=\S))?(\S+)'
+      - begin: '(?:^|\G)\s*(?:(\S+)(::)(?=\S))?(\S+)'
         beginCaptures:
           '1': { name: entity.name.namespace.wrapp }
           '3': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
+
+  # `THEN` and the statement after it, on its line or one it continues onto.
+  then:
+    begin: '(?<=[ \t])((?i:THEN))(?=\s|$)|^\s*((?i:THEN))(?=\s|$)'
+    beginCaptures:
+      '1': { name: keyword.control.wrapp }
+      '2': { name: keyword.control.wrapp }
+    end: '{{end}}'
+    patterns:
+      # Nothing after it on its line: a comment, or a ` \` continuing it.
+      - match: '\G[ \t]+(#.*)$'
+        captures:
+          '1': { name: comment.line.number-sign.wrapp }
+      - match: '\G[ \t]+(\\)[ \t]*$'
+        captures:
+          '1': { name: constant.character.escape.line-continuation.wrapp }
+      - include: '#statement'
 
   # Options and words, an expression after a lone ` = `, and `AS <name>` ending it.
   words:
@@ -275,7 +312,7 @@ repository:
         name: entity.name.namespace.wrapp
       - match: '(?<=\.)[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*'
         name: variable.other.wrapp
-      - match: '(?i:input|param|handler|const|state|signal|process|store|error|platform)(?=\.)'
+      - match: '(?i:input|param|handler|const|state|event|process|store|error|platform)(?=\.)'
         name: variable.language.wrapp
       - match: '(?i:AND|OR|NOT|IN|HAS)(?![A-Za-z0-9_.:-])'
         name: keyword.operator.wrapp

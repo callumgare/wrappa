@@ -15,6 +15,21 @@ package enum JSONFound: Sendable, Hashable {
   case json(JSONValue)
 }
 
+extension Found {
+  /// The data as found, for an `ON` with its watcher written in place, which no `FIELD`
+  /// converts: a regex group is text.
+  package var data: JSONValue {
+    .object(
+      mapValues { found in
+        switch found {
+        case .text(let text): .string(text)
+        case .integer(let number): .number(Double(number))
+        case .json(let value): value
+        }
+      })
+  }
+}
+
 /// One of wrappa's own watchables, read each time it's polled: what it found since the
 /// last read (docs/wrapp/states-and-signals.md § "Signals"). Each read is quick and
 /// bounded: a file's new lines, a folder's size, a process list.

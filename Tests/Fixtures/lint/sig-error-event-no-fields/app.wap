@@ -1,0 +1,12 @@
+APP --default-id=com.example.sig
+SIGNAL other ON MANUAL TRIGGER
+STATE phase = "copying"
+ON STATE CHANGE phase --when=${event.phase == "a"} THEN TRIGGER other
+ON CONDITION state.phase == "done"
+  IF event.phase == "a"
+    TRIGGER other
+  END
+END
+SET phase = "done"
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

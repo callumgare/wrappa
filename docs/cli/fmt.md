@@ -25,7 +25,7 @@ fails on one that isn't:
   and a signature's connecting words with them (`FROM`, `IN`, `MATCHES`,
   `STATE CHANGE`),
   a custom one's included where it's used. Its name is in lower case where
-  `REGISTER INSTRUCTION` defines it. `AS` and the operators
+  `REGISTER INSTRUCTION` defines it. `AS`, an `ON`'s `THEN` and the operators
   (`AND`, `OR`, `NOT`, `IN`, `HAS`) are in upper case too, inside a `${…}`
   as anywhere, and `true`, `false` and `null` are as JSON writes them
   ([wrapp/syntax.md § "Case"](../wrapp/syntax.md#case)). So an `as`
@@ -46,6 +46,8 @@ fails on one that isn't:
   indentation for it, and says so. Such a line (a module's instruction too,
   until modules are read) keeps its spacing as well, as its words may be a
   raw command, and only its keyword is written in upper case;
+- an `ON … THEN` kept on one line, and an `ON` with a block kept as a block:
+  `fmt` doesn't turn either into the other;
 - every stage above the top level's `FROM`, or, with none, above the first
   top-level step, in the order they were written, so the top-level steps
   come last. Everything else at the top level

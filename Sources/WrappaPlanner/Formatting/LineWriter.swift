@@ -12,6 +12,9 @@ struct LinePlan {
   var rest: RestKind = .words
   /// Words before an expression rest: a `FOR`'s name and `IN`.
   var wordsBeforeRest = 0
+  /// Where the line's `THEN` is, and the statement after it, for one that has one.
+  var then: SourceLocation?
+  var statement: [LinePlan] = []
 
   /// The keyword's words joined by a space.
   var name: String { keyword.joined(separator: " ") }
@@ -45,7 +48,8 @@ struct LineWriter {
   }
 
   let lines: [[Unicode.Scalar]]
-  let plan: LinePlan
+  /// What's being written: the line, then, from its `THEN` on, the statement after it.
+  var plan: LinePlan
   let indent: Int
   let firstRow: Int
   var output: [String] = []
@@ -65,6 +69,8 @@ struct LineWriter {
   /// How deep in brackets an option's value is, while it's open across rows.
   var optionDepth = 0
   var reach = Reach.first
+  /// The row being written, from 0.
+  var row = 0
 
   init(lines: [[Unicode.Scalar]], plan: LinePlan, indent: Int, firstRow: Int) {
     self.lines = lines
@@ -125,6 +131,7 @@ struct LineWriter {
 
   mutating func write(row: Int) {
     let rowIndex = row
+    self.row = row
     let line = lines[row]
     guard let start = line.firstIndex(where: { !$0.isBlank }) else {
       rowSources.append(RowSource(row: row, pad: 0))
@@ -160,12 +167,24 @@ struct LineWriter {
     reach = row.bracketOpen ? .bracket : .backslash
   }
 
+  /// The column of the line's `THEN`, when it's on the row being written.
+  var thenColumn: Int? {
+    plan.then.flatMap { $0.line - 1 == row ? $0.column - 1 : nil }
+  }
+
   /// Reads the next token of a row.
   mutating func step(_ row: inout RowState) {
     let line = row.line
     while row.index < line.count, line[row.index].isBlank { row.index += 1 }
     guard row.index < line.count else {
       row.done = true
+      return
+    }
+    if row.index == thenColumn, let statement = plan.statement.first {
+      row.add("THEN", end: row.index + 4)
+      plan = statement
+      (mode, keywordLeft, beforeRestLeft) = (.keyword, plan.keyword.count, plan.wordsBeforeRest)
+      (plainWords, depth) = ([], 0)
       return
     }
     switch mode {
@@ -237,13 +256,17 @@ struct LineWriter {
   /// its operators' and literals' case written in the style.
   mutating func expression(_ row: inout RowState) {
     let start = row.index
+    let then = thenColumn.flatMap { $0 > start ? $0 : nil }
     let (stopIndex, stop) = scanExpression(
-      row.line, from: start, depth: &depth, stopAtZero: false)
+      then.map { Array(row.line[..<$0]) } ?? row.line, from: start, depth: &depth,
+      stopAtZero: false)
     let end = trimmedEndIndex(row.line, from: start, to: stopIndex)
     row.add(normalizedExpression(row.line[start..<end], collapsingBlanks: true), end: end)
     switch stop {
     case .comment(let at): row.takeComment(at: at)
     case .continuation: row.continues = true
+    // The statement after the expression's `THEN` is still to be written.
+    case .end where then != nil: return
     case .end, .closed: break
     }
     row.bracketOpen = depth > 0
