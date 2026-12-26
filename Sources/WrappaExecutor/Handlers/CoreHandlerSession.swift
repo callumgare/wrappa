@@ -184,7 +184,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
 
   // MARK: Its handlers' own requests
 
-  fileprivate func asking(_ action: String) -> Int {
+  func asking(_ action: String) -> Int {
     lock.withLock {
       defer { nextID += 1 }
       asked[nextID] = action
@@ -192,7 +192,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     }
   }
 
-  fileprivate func answered(_ key: Int) {
+  func answered(_ key: Int) {
     _ = lock.withLock { asked.removeValue(forKey: key) }
   }
 
@@ -368,34 +368,6 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
         if path != "/usr/bin/sandbox-exec" { return }
       }
       try? await Task.sleep(for: .milliseconds(5))
-    }
-  }
-}
-
-/// A core module's handlers' own requests, answered as a program's are: by the
-/// responder, a refusal thrown, but a `call`'s, which its work looks at.
-private struct CorePeer: HostingPeer {
-  let session: CoreHandlerSession
-  let responder: (any HandlerResponder)?
-
-  var host: any CoreWorkHost { session }
-
-  func request(_ action: String, _ properties: [String: JSONValue]) async throws
-    -> [String: JSONValue]
-  {
-    guard let responder else {
-      throw Refusal("wrappa refused \(action): it answers none while the handler is only asked")
-    }
-    let key = session.asking(action)
-    defer { session.answered(key) }
-    do {
-      return try await responder.answer(
-        HandlerRequest(
-          id: "h\(key)", provider: nil, action: action, phase: nil, name: nil,
-          properties: properties))
-    } catch {
-      if action == "call" { return ["error": .string("\(error)")] }
-      throw Refusal("wrappa refused \(action): \(error)")
     }
   }
 }

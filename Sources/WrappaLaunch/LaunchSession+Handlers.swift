@@ -126,17 +126,10 @@ extension LaunchSession {
     let offsets = declared.reduce(into: [0]) {
       $0.append($0.last! + Int($1["nodes"]?.numberValue ?? 1))
     }
-    let rules = ExecuteRules(
-      calls: declared.map { call in
-        .object((call.objectValue ?? [:]).filter { $0.key != "nodes" })
-      },
-      downloads: needs["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
-      signals: (json["signals"]?.objectValue ?? [:]).mapValues { $0["schema"] ?? [:] },
-      process: json["process"]?.boolValue ?? false, ready: json["ready"]?.boolValue ?? false)
     let named = node.named
     let downloader = schemeDownloader(json, temp: temp, environment: environment(step: number))
     let responder = ExecuteResponder(
-      rules: rules, named: named,
+      rules: Self.executeRules(json), named: named,
       runCall: { index in
         let nodes =
           offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
@@ -201,6 +194,17 @@ extension LaunchSession {
           launchEnd: launchEnd,
           programs: programs, windowHost: windowHost))
     }
+  }
+
+  /// What an execute step's work may ask for: only what its node, as planned, declares.
+  private static func executeRules(_ json: JSONValue) -> ExecuteRules {
+    ExecuteRules(
+      calls: (json["declared"]?.arrayValue ?? []).map { call in
+        .object((call.objectValue ?? [:]).filter { $0.key != "nodes" })
+      },
+      downloads: json["needs"]?["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
+      signals: (json["signals"]?.objectValue ?? [:]).mapValues { $0["schema"] ?? [:] },
+      process: json["process"]?.boolValue ?? false, ready: json["ready"]?.boolValue ?? false)
   }
 
   /// The downloader a launch's work's declared downloads are fetched with: into the Mac's
