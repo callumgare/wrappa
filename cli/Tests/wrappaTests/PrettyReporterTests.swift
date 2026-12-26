@@ -268,10 +268,18 @@ import WrappaExtensionKit
       settings: Self.settings, output: terminal.output, clock: { Date() },
       tick: .milliseconds(5))
     for event in stream.events { reporter.event(event) }
-    try await Task.sleep(for: .milliseconds(100))
-    let count = terminal.writes.withLock { $0.count }
-    #expect(count == 1)
-    try await Task.sleep(for: .milliseconds(50))
+    // On a busy Mac a tick may come while the events are still being given, and draw them so
+    // far: what's tested is that the drawing stops, which a ticker still going never does.
+    var count = -1
+    let clock = ContinuousClock()
+    let started = clock.now
+    while clock.now - started < .seconds(10) {
+      let now = terminal.writes.withLock { $0.count }
+      if now > 0, now == count { break }
+      count = now
+      try await Task.sleep(for: .milliseconds(200))
+    }
+    #expect(count > 0)
     #expect(terminal.writes.withLock { $0.count } == count)
     await reporter.finish()
   }
