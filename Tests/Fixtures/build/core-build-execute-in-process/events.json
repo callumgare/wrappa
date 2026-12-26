@@ -3,6 +3,6 @@
     {"kind": "statement-reached", "run": 2, "ends": false},
     {"kind": "signal-triggered", "data": {"file": "Resources/a.txt"}},
     {"kind": "output", "line": "stamped Resources/a.txt"},
-    {"kind": "statement-ended", "run": 14, "outcome": "ran"}
+    {"kind": "statement-ended", "run": 15, "outcome": "ran"}
   ]}
 ]

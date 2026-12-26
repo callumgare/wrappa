@@ -1,0 +1,19 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/heard.txt": {
+      "type": "file",
+      "contents": {
+        "$matches": "^copied 1\n(never [0-9]+\n)?.*that's enough\n$"
+      }
+    }
+  }
+}

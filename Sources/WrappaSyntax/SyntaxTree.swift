@@ -86,6 +86,10 @@ public struct Node: Sendable, Equatable {
   /// Where the `THEN` that gives the line a body of one statement is, its body being that
   /// statement, on the same line, with no `END`; nil for any other line.
   public var thenKeyword: SourceLocation?
+  /// Where the `WITH` ending the line is, its body being what's attached to this use of an
+  /// instruction; nil for any other line. (A `RUN`'s or `START`'s `WITH` is on a line of
+  /// its own, a branch.)
+  public var withKeyword: SourceLocation?
   /// The body's nodes, or nil when the line opens none.
   public var body: [Node]?
   /// The branches after the first, for a body with closing lines other than `END`: an

@@ -190,7 +190,7 @@ extension PlannedStatement {
         "process": .bool(execute.process), "ready": .bool(execute.ready),
         "stop": execute.stop ?? .null, "name": .string(execute.name),
         "declared": .array(execute.declared.map(\.json)),
-        "signals": .object(execute.signals.mapValues(\.json)),
+        "events": .object(execute.events),
       ]
     }
     return json

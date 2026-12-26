@@ -4,6 +4,6 @@
     "docs/extensions/protocol/actions.md § \"Statements\"",
     "docs/extensions/protocol/actions.md § \"The actions\""
   ],
-  "about": "Planned, the body's instructions before its first step.work are instruction steps, and from it on one execute step with its label, needs and calls; its signals are declared with their schemas.",
+  "about": "Planned, the body's instructions before its first step.work are instruction steps, and from it on one execute step with its label, needs and calls.",
   "do": "kit"
 }

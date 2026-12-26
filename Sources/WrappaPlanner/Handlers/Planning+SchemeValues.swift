@@ -100,9 +100,8 @@ extension Planning {
     return resolved?.path
   }
 
-  /// Whether a download's calls or steps may trigger a signal, which is reported: a
-  /// `TRIGGER`, or a code instruction whose execute step declares signals (its work may
-  /// send `trigger`), wherever steps are kept (a body, a branch, a code instruction's steps
+  /// Whether a download's calls or steps trigger a signal, which is reported: a `TRIGGER`
+  /// wherever steps are kept (a body, a branch, a code instruction's steps
   /// and calls, a handler's steps and calls, a step's trigger points). They're made only
   /// when the file isn't taken from the download cache, so the signal would be triggered
   /// by some builds and not others (docs/extensions/protocol/actions.md § "Resolving").
@@ -112,10 +111,6 @@ extension Planning {
     func triggers(_ step: PlannedStatement) -> String? {
       if step.keyword == "TRIGGER" {
         return (step.arguments.first?.stringValue.map { " \($0)" } ?? "") + " (TRIGGER)"
-      }
-      if let signals = step.execute?.signals, !signals.isEmpty {
-        let names = signals.values.map(\.name).sorted().joined(separator: ", ")
-        return " \(names) (its code instruction's work may send trigger)"
       }
       for case .trigger(let point) in step.before {
         return " \(point.signal) (TRIGGER)"

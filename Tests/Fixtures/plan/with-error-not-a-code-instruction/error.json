@@ -1,0 +1,24 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "unexpected-with",
+      "at": {
+        "file": "app.wap",
+        "line": 5,
+        "column": 6
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "file": "app.wap",
+        "line": 8
+      }
+    }
+  ],
+  "message-contains": [
+    "SEED",
+    "written as a block"
+  ]
+}

@@ -36,10 +36,9 @@ extension Builder {
       calls: execute.declared.map(\.call),
       downloads: execute.needs["downloads"]?.arrayValue ?? [],
       unlistedDownloads: execute.needs["unlisted-downloads"]?.boolValue ?? false,
-      signals: execute.signals.mapValues(\.schema), process: execute.process,
+      events: execute.events, process: execute.process,
       ready: execute.ready)
     rules.folder = planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) }
-    let keys = execute.signals.mapValues(\.key)
     let offsets = execute.declared.reduce(into: [0]) { $0.append($0.last! + $1.nodes) }
     let responder = ExecuteResponder(
       rules: rules, named: step.label,
@@ -48,9 +47,10 @@ extension Builder {
           Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, at: place)
       },
       fetch: Self.fetcher(access: access, context: context),
-      trigger: { [useRun = step.run.flatMap { plan.run($0)?.parent } ?? step.run] signal, data in
-        guard let key = keys[signal] else { return }
-        await bus?.codeTriggered(key, data, use: useRun, run: step.run)
+      trigger: { event, data in
+        // A call's own execute step has no WITH, though it's part of a step that may.
+        guard planned.with?.hears == true else { return }
+        await bus?.eventTriggered(event, data, in: step)
       })
     if let hooks = runner?.hooks { await responder.hook(hooks) }
     if let setAside = typeMount?.setAside { await responder.allowSetAside(setAside) }

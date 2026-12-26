@@ -12,6 +12,10 @@
     "$HOME/heard.txt": {
       "type": "file",
       "contents": "fitted 1280\n"
+    },
+    "$HOME/seen.txt": {
+      "type": "file",
+      "contents": "fitted 1280\n"
     }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - only a code instruction's use takes one; quoted, the word is an argument"
+  ],
+  "about": "A WITH ending the line of a custom instruction written as a block is an error; a quoted one is only a word, one more argument than it takes.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

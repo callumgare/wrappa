@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine/running-programs.md § \"Signals\" - exactly: a watch with none fails what armed it"
+    "docs/modules/wine/running-programs.md § \"Signals\" - a statement whose program Wine doesn't run fails"
   ],
-  "about": "WINE::BUSY-SIGNAL given to a RUN whose process isn't run by Wine fails the step, naming WINE::CPU-IDLE, as it watches the Wine its process was run from.",
+  "about": "An ON WINE::CPU-IDLE in the WITH of a RUN whose process isn't run by Wine fails the step, naming WINE::CPU-IDLE, as it watches the Wine its process was run from.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one",
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - its reason is the failure's message"
+  ],
+  "about": "A line a code instruction's process writes leads to a FAIL in its WITH: the process is ended and the step fails with its reason.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/installer": "rules.json"
+  },
+  "after": {
+    "not-running": [
+      "code-with-$RUN"
+    ]
+  }
+}

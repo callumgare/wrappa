@@ -1,0 +1,1 @@
+{"errors": [{"check": "unknown-instruction", "at": {"file": "app.wap", "line": 6, "column": 6}, "message": {"$matches": "events .* are INSTALLED$"}}]}

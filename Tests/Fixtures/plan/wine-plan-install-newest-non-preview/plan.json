@@ -44,21 +44,20 @@
     {"run": 35, "statement": 35},
     {"run": 36, "statement": 36},
     {"run": 37, "statement": 42},
-    {"run": 38, "statement": 47},
-    {"run": 39, "statement": 64},
-    {"run": 40, "statement": 79},
-    {"run": 41, "statement": 80},
-    {"run": 42, "statement": 82, "values": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "in": 41},
-    {"run": 43, "statement": 83, "in": 41},
-    {"run": 44, "statement": 84},
-    {"run": 45, "statement": 85, "in": 41},
+    {"run": 38, "statement": 59},
+    {"run": 39, "statement": 74},
+    {"run": 40, "statement": 75},
+    {"run": 41, "statement": 77, "values": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "in": 40},
+    {"run": 42, "statement": 78, "in": 40},
+    {"run": 43, "statement": 79},
+    {"run": 44, "statement": 80, "in": 40},
     {
-      "run": 46,
-      "statement": 86,
+      "run": 45,
+      "statement": 81,
       "work": {"label": "lay in Wine macfixes-11.23-build4"},
-      "in": 41
+      "in": 40
     },
-    {"run": 47, "statement": 81}
+    {"run": 46, "statement": 76}
   ],
   "statements": {
     "$includes": [
@@ -99,17 +98,16 @@
       {"id": 35, "instruction": "REGISTER"},
       {"id": 36, "instruction": "REGISTER"},
       {"id": 42, "instruction": "REGISTER"},
-      {"id": 47, "instruction": "REGISTER"},
-      {"id": 64, "instruction": "REGISTER"},
-      {"id": 79, "instruction": "APP"},
+      {"id": 59, "instruction": "REGISTER"},
+      {"id": 74, "instruction": "APP"},
       {
-        "id": 80,
+        "id": 75,
         "instruction": {"keyword": "WINE::INSTALL", "registered-by": 18},
         "content": [{"at": {"file": "app.wap", "line": 3}}]
       },
-      {"id": 81, "instruction": "LAUNCH"},
+      {"id": 76, "instruction": "LAUNCH"},
       {
-        "id": 82,
+        "id": 77,
         "instruction": "ADD",
         "content": [
           {
@@ -117,8 +115,8 @@
           }
         ]
       },
-      {"id": 83, "instruction": {"keyword": "WINE::ROSETTA::REQUIRE", "registered-by": 4}},
-      {"id": 85, "instruction": "APP"}
+      {"id": 78, "instruction": {"keyword": "WINE::ROSETTA::REQUIRE", "registered-by": 4}},
+      {"id": 80, "instruction": "APP"}
     ]
   }
 }

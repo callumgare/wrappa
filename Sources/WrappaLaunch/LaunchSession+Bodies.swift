@@ -132,6 +132,18 @@ extension LaunchSession {
     dropWaitingTriggers()
     signals.watchers.cancelWaits()
     for (step, process) in running { endWhole(process, step: step) }
+    for step in waitedWork {
+      let work = handlerWork[step]
+      guard let runner = runnerSteps[step] else {
+        work?.cancel()
+        continue
+      }
+      // Its program first, so the handler can say how it ended.
+      Task {
+        await runner.end(gracefully: true)
+        work?.cancel()
+      }
+    }
   }
 
   /// The launch's end, however it ends: triggers waiting are dropped, an `ON` body running

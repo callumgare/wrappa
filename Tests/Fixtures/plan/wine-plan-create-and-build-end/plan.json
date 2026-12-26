@@ -1,49 +1,49 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 48, "statement": 82, "stage": "game"},
-      {"run": 50, "statement": 48, "result": true},
-      {"run": 51, "statement": 49, "result": false},
-      {"run": 52, "statement": 50, "result": false},
-      {"run": 53, "statement": 51, "result": false},
-      {"run": 56, "statement": 53, "handler": {"core": "wine"}},
-      {"run": 57, "statement": 88, "work": {"label": "make the prefix"}, "in": 56}
+      {"run": 47, "statement": 77, "stage": "game"},
+      {"run": 49, "statement": 43, "result": true},
+      {"run": 50, "statement": 44, "result": false},
+      {"run": 51, "statement": 45, "result": false},
+      {"run": 52, "statement": 46, "result": false},
+      {"run": 55, "statement": 48, "handler": {"core": "wine"}},
+      {"run": 56, "statement": 83, "work": {"label": "make the prefix"}, "in": 55}
     ]
   },
   "build-end": [
-    {"run": 60, "statement": 55},
-    {"run": 61, "statement": 54},
-    {"run": 62, "statement": 89, "work": {"label": "pack the prefix"}}
+    {"run": 59, "statement": 50},
+    {"run": 60, "statement": 49},
+    {"run": 61, "statement": 84, "work": {"label": "pack the prefix"}}
   ],
   "statements": {
     "$includes": [
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 54, "instruction": {"keyword": "PREFIX-PACK", "registered-by": 21}},
-      {"id": 55, "instruction": "IF"},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
-      {"id": 81, "instruction": "LAUNCH"}
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 49, "instruction": {"keyword": "PREFIX-PACK", "registered-by": 21}},
+      {"id": 50, "instruction": "IF"},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
+      {"id": 76, "instruction": "LAUNCH"}
     ]
   }
 }

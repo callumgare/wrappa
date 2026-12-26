@@ -3,6 +3,6 @@
     "docs/internals/handlers.md § \"Two transports, one protocol\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
     "docs/extensions/protocol/actions.md § \"The actions\""
   ],
-  "about": "STAMP's work done either way: it triggers its signal, then answers, having written the tree.",
+  "about": "STAMP's work done either way: it triggers its event, then answers, having written the tree.",
   "do": "core"
 }

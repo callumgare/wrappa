@@ -1,4 +1,10 @@
 USE testcore
 APP --default-id=com.example.core-build-execute
-TESTCORE::STAMP --text=hello Resources/a.txt
+SIGNAL stamped
+  ON MANUAL TRIGGER
+  FIELD file
+END
+TESTCORE::STAMP --text=hello Resources/a.txt WITH
+  ON STAMPED THEN TRIGGER stamped --file=${event.file}
+END
 LAUNCH /usr/bin/true

@@ -1,14 +1,14 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 48, "statement": 85, "stage": "game"},
-      {"run": 50, "statement": 48, "result": true},
-      {"run": 51, "statement": 49, "result": false},
-      {"run": 52, "statement": 50, "result": false},
-      {"run": 53, "statement": 51, "result": false},
+      {"run": 47, "statement": 80, "stage": "game"},
+      {"run": 49, "statement": 43, "result": true},
+      {"run": 50, "statement": 44, "result": false},
+      {"run": 51, "statement": 45, "result": false},
+      {"run": 52, "statement": 46, "result": false},
       {
-        "run": 60,
-        "statement": 82,
+        "run": 59,
+        "statement": 77,
         "handled-by": [
           {
             "point": "editor",
@@ -45,33 +45,33 @@
   "statements": {
     "$includes": [
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
-      {"id": 81, "instruction": "START"},
-      {"id": 82, "instruction": "EDIT"},
-      {"id": 83, "instruction": "STOP"},
-      {"id": 84, "instruction": "LAUNCH"}
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
+      {"id": 76, "instruction": "START"},
+      {"id": 77, "instruction": "EDIT"},
+      {"id": 78, "instruction": "STOP"},
+      {"id": 79, "instruction": "LAUNCH"}
     ]
   }
 }

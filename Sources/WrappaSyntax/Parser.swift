@@ -166,8 +166,9 @@ struct ParseState {
 
   /// Reads a statement's own line, from its words, and the one after its `THEN`.
   private mutating func readStatement(_ words: [String], afterThen: Bool = false) -> OpenBody {
-    let shape = signatures.shape(of: words, in: context) ?? LineShape()
+    var shape = signatures.shape(of: words, in: context) ?? LineShape(takesWith: true)
     let header = readLine(shape: shape, afterThen: afterThen)
+    if header.withKeyword != nil { shape.opensBody = true }
     let node = Node(header: header, opensBody: shape.opensBody)
     guard let then = header.thenKeyword else { return OpenBody(node: node, shape: shape) }
     return readThen(OpenBody(node: node, shape: shape), at: then)
@@ -329,7 +330,8 @@ extension Node {
     self.init(
       keyword: header.keyword, items: header.items, assignment: header.assignment,
       expression: header.expression, raw: header.raw, asName: header.asName,
-      asKeyword: header.asKeyword, thenKeyword: header.thenKeyword, body: opensBody ? [] : nil,
+      asKeyword: header.asKeyword, thenKeyword: header.thenKeyword,
+      withKeyword: header.withKeyword, body: opensBody ? [] : nil,
       branches: [],
       location: header.location,
       lineRange: header.lineRange, endLocation: nil, endLine: nil, comment: header.comment)

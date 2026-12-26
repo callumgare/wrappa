@@ -81,9 +81,6 @@ import Testing
       URL(fileURLWithPath: "/old")
     }
     func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws {}
-    func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
-      SignalHandle(name: name) { _ in }
-    }
     func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws {}
     func runProgram(_ executable: String, arguments: [String], environment: [String: String])
       async throws -> Int32

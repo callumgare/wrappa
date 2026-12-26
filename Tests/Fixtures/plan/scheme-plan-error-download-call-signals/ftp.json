@@ -1,1 +1,0 @@
-[{"when": {"provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "ftp", "path": "ftp://files.example.com/drift/patch.zip", "use": "source"}, "answer": {"path": "ftp://files.example.com/drift/patch.zip", "calls": [{"instruction": "INSTALL-FONTS", "options": [], "arguments": []}]}}]

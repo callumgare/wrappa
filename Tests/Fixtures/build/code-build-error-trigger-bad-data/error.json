@@ -4,9 +4,9 @@
     "$not": null
   },
   "at": {
-    "line": 3
+    "line": 4
   },
   "message-contains": [
-    "installed"
+    "INSTALLED"
   ]
 }

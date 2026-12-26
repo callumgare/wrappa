@@ -2,16 +2,18 @@ import Foundation
 import WrappaExecutor
 import WrappaPlanner
 
-// A code instruction's use run as a process, built.
+// A handler's work run as its step's process, built.
 // - docs/extensions/executable-handlers.md § "As a process"
 extension Builder {
-  /// A code instruction's execute step run as a process, given `--monitor-process`: its
-  /// work contained, as a runner's, so the program it says it started is one of its own,
-  /// and that program armed with the signals the use names until the work ends.
+  /// A handler's work run as its step's process, contained: a code instruction's use's, or a
+  /// command runner's for a `RUN`. The program it says it started is the process the
+  /// step's signals and its `WITH` watch, and which a `--done-when`, a `--fail-when`, a
+  /// `STOP` or a `FAIL` ends.
   /// - docs/extensions/executable-handlers.md § "As a process"
-  /// - docs/wrapp/states-and-signals.md § "Arming a signal" - a code instruction run as a process arms with the process while it runs
-  func runCodeProcess(
-    _ planned: PlannedStatement, _ execute: PlannedExecute, at place: HandlingPlace
+  /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
+  func runWorkProcess(
+    _ planned: PlannedStatement, _ execute: PlannedExecute,
+    runner: (statement: PlannedStatement, handling: PlannedHandling)?, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
     defer { container.release() }
@@ -22,7 +24,9 @@ extension Builder {
     let (folder, outputFiles) = try processOutput(place)
     defer { try? FileManager.default.removeItem(at: folder) }
     let signals = await place.context.signals
-    let watching = Locked<MonitoredProcess?>(nil)
+    let endedBy = Locked<StepEnding?>(nil)
+    let watching = Locked<(MonitoredProcess, Task<Void, Never>)?>(nil)
+    let cancelled = Flag()
     let hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: process, container: container) {
@@ -31,10 +35,19 @@ extension Builder {
         guard let signals else { return nil }
         let monitored = MonitoredProcess(
           name: nil, pid: pid, path: path, folder: folder,
-          exitStatus: { process.exitStatus })
+          exitStatus: { process.exitStatus }, isBeingEnded: { cancelled.isSet })
         await signals.started(monitored)
-        watching.set(monitored)
+        let ending = Task {
+          guard let reason = await signals.ending() else { return }
+          endedBy.set(reason)
+          await process.end(gracefully: true)
+        }
+        watching.set((monitored, ending))
         return nil
+      },
+      belongsTo: runner.map {
+        belongsTo(
+          $0.statement, $0.handling, container: container, session: place.execute.session)
       })
     var failure: (any Error)?
     do {
@@ -45,14 +58,29 @@ extension Builder {
       failure = error
     }
     process.workEnded(failure: failure.map { "\($0)" })
-    if let monitored = watching.get() { await signals?.ended(monitored) }
-    let left = failure != nil ? await container.stop() : await container.settle()
+    if Task.isCancelled { cancelled.set() }
+    // What it left is waited for, as a RUN's is, or stopped at once once it failed or a
+    // signal ended it; what it handed to a started process is left to that process.
+    let left =
+      failure != nil || endedBy.get() != nil
+      ? await container.stop() : await container.settle()
     container.seal()
     if !left.isEmpty {
       warning(at: place.execute.step.at, run: place.execute.step.run)(
         Container.leftMessage(left, of: "the step"))
     }
-    if let failure { throw failure }
+    // Read a last time once the program has ended too, which its work may answer before.
+    if let (monitored, ending) = watching.get() {
+      await signals?.ended(monitored)
+      ending.cancel()
+      await ending.value
+    }
+    switch endedBy.get() {
+    case .done?, .stoppedByOwn?: break
+    case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case .failedByOwn(let reason)?: throw FailedByOwn(reason)
+    case nil: if let failure { throw failure }
+    }
   }
 
   /// A folder of its own for a process a handler's work runs, outside every sandbox's

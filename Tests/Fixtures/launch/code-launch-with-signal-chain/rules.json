@@ -1,0 +1,69 @@
+[
+  {
+    "when": {
+      "action": "signature",
+      "name": "FIT-RESOLUTION"
+    },
+    "answer": {
+      "signature": {
+        "options": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "arguments": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "used-in": [
+          "launch"
+        ],
+        "events": {
+          "FITTED": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      }
+    }
+  },
+  {
+    "when": {
+      "action": "describe",
+      "phase": "plan",
+      "name": "FIT-RESOLUTION"
+    },
+    "answer": {
+      "statements": [
+        {
+          "execute": {
+            "fit": true
+          },
+          "label": "fit resolution",
+          "needs": {},
+          "calls": []
+        }
+      ]
+    }
+  },
+  {
+    "when": {
+      "action": "execute",
+      "phase": "launch",
+      "name": "FIT-RESOLUTION"
+    },
+    "do": [
+      {
+        "request": {
+          "action": "trigger",
+          "event": "FITTED",
+          "data": {}
+        },
+        "expect": {
+          "ok": true
+        }
+      }
+    ],
+    "answer": {}
+  }
+]

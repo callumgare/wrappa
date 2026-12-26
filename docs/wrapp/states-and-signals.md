@@ -108,7 +108,7 @@ build's triggers: what `wrappa build --reporter json` prints and a caller
 of the Swift API reads. Each trigger is a `signal-triggered` event, with
 its data, the run it happened in, and what caused it (`by`): a `TRIGGER`,
 an `ON` that heard another trigger or a state's change and the `TRIGGER`
-in its body, a watcher, or a code instruction's handler. The events and their JSON are in
+in its body, or a watcher. The events and their JSON are in
 [formats/events.md § "The builder's events"](../formats/events.md).
 
 ### Its signals
@@ -139,8 +139,8 @@ in its body, a watcher, or a code instruction's handler. The events and their JS
   layer was made ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)).
 - **A trigger that follows a process is a *moment***: a log line, a file
   appearing, a process ending, a spell of [`QUIET`](#quiet-nothing-for-a-while),
-  a code instruction's own trigger as it works
-  ([A code instruction's signals](#a-code-instructions-signals)), and what
+  a code instruction's event
+  ([A code instruction's events](#a-code-instructions-events)), and what
   an `ON` triggers on hearing one. It's reported as it happens and never
   replayed: a step restored from a layer runs nothing, so nothing triggers.
 - **No step reads a signal**, so a `TRIGGER` written only to be followed
@@ -260,7 +260,6 @@ to it once. Unarmed, it can't, until something arms it.
 | a code instruction run as a process | the process | while it runs ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)) |
 | an `ON` with its watcher written in place | nothing | from its line: it's an unnamed signal with no parameters |
 | its signals, for one watching `QUIET` | nothing | while any of them is armed, not from its declaration ([`QUIET`](#quiet-nothing-for-a-while)) |
-| a code instruction's execute step, for a signal its `describe` declared | nothing | while the step runs ([A code instruction's signals](#a-code-instructions-signals)) |
 
 - **A signal with no parameters is one signal**: every stage that can see it
   hears the same triggers, and isn't given a copy. A stage built `FROM` the
@@ -453,58 +452,54 @@ Any other `ON` can be written there too: a named signal, a watcher such as
 - **An event in place has no name**, so whoever follows a build sees only the
   signals its body triggers ([Its signals](#its-signals)).
 
-### A code instruction's signals
+### A code instruction's events
 
 A [code instruction](../extensions/executable-handlers.md#code-instructions)
-can report its own progress while its work runs (a download's bytes, a
-file it's unpacking), with signals of its own, which it declares when it's
-planned and triggers while its step runs.
+can say what it's doing while its work runs (a download's bytes, a file it has
+unpacked), with events of its own. An `ON` in its use's `WITH` hears them by
+name:
 
 ```wrapp
 USE ./modules/steam.wap
-ON SIGNAL steam::download
-  TRIGGER progress --done=${event.received} --total=${event.total}
+STEAM::INSTALL --app=12345 WITH
+  ON DOWNLOADED THEN TRIGGER progress --done=${event.received} --total=${event.total}
+  ON OUTPUT CONTAINS "No subscription" THEN FAIL "This account doesn't own the game"
 END
-STEAM::INSTALL --app=12345
 ```
 
-- **Its `describe` answer, when it's planned, lists the signals it may
-  trigger**, each with its data's schema, as a `FIELD` gives one
-  ([extensions/protocol/actions.md § "The actions"](../extensions/protocol/actions.md#the-actions)).
-  So they're in the build's plan, a caller can follow them, and each
-  `${event.<field>}` read is checked when planning, as any signal's
-  is.
-- **They're named as a module's own signals are**: a module's handler's
-  through its module's namespace (`steam::download`), one the `.wap` file
-  registered by its name alone
-  ([modules/overview.md § "Its namespace"](../modules/overview.md#its-namespace)).
-  One named as a signal or state declared there is an error, and two uses
-  that declare one signal must give it the same schema, or the plan fails:
-  it's one signal, as a module's is.
-- **A name no declaration makes is checked once the uses are planned.**
-  An `ON SIGNAL steam::download`, or a read of its data, may come above the
-  `STEAM::INSTALL` that declares it, and only `describe` declares it. So a
-  signal name nothing in any `.wap` file declares is held when it's read
-  through a module that registers a code instruction (or, for a name
-  alone, in a file that registers one itself). It's held until the stage's
-  statements are planned, its `LAUNCH` block's included: an `ON SIGNAL`
-  in a `LAUNCH` block may come above the use there that declares it, as at
-  the top level. An `ON` in a build's `WITH` comes below the use, as its
-  statement is planned where it's written. Once they're planned, `plan`
-  fails at the read if no use declared it, and `lint`, where it can't plan,
-  lists the read as unchecked rather than wrong.
-- **Only its handler triggers one**, while one of its execute steps runs,
-  at any point, outside its calls' order. A `TRIGGER` naming one is an
-  error. Data that doesn't match its schema fails the step.
-- **It's armed while the step runs**, and an `ON` reached before the step
-  hears it, as for a signal armed by a process
-  ([Watching a process](#watching-a-process)).
-- **Its triggers are progress, not results**, so they're moments, reported
-  as they happen and never replayed from a restored layer
-  ([Its signals](#its-signals)). They come as the builder's events, as any
-  trigger does, and an `ON` may listen to them.
-- **No step reads one**, so the signals a use declares change no cached
-  layer.
+- **Its signature lists its events**, each with its data's schema
+  ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)).
+  So `lint` checks each `ON` naming one, and each `${event.<field>}` read,
+  without planning.
+- **`ON <EVENT>` takes no argument, and no option but `--when` and
+  `--latest`.** An event's
+  name is written alone, with no namespace, as only the use's own `WITH` hears
+  it. It's never a name wrappa's own `ON`s use, such as `OUTPUT` or `LOG`.
+- **Any other `ON` can be written there too**, as in a `RUN`'s
+  ([Events of a statement's own](#events-of-a-statements-own)).
+- **A use is run as a process when its `WITH` needs one**: when it holds an
+  `ON` of `OUTPUT`, `EXIT`, `WINDOW` or a module's watcher, or a `STOP` with no
+  name or a `FAIL`. An instruction whose work isn't one process fails the plan
+  then
+  ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
+- **`STOP` and `FAIL` do nothing until its process has started**, as there's
+  nothing to end. `READY` is a `START`'s alone.
+- **Its events, and named signals and states, are heard from the start of its
+  work.** So is what a watcher finds, except in a use run as a process, whose
+  watchers start with its process, as a `RUN`'s do. `QUIET` naming no signals
+  counts from there too, and hears its events as progress, as it does a line of
+  output.
+- **Each of its execute steps hears the `WITH`**, for a use planned into
+  several. A use planned into other instructions' statements alone has no work
+  of its own, so nothing in its `WITH` is ever triggered.
+- **Its events are heard only there.** Nothing that follows the build sees one,
+  except through a signal an `ON` there triggers. One used by another code
+  instruction's work has no `WITH`, so nothing hears its events.
+- **Its events are progress, not results**, so they're moments: a step restored
+  from a layer runs nothing, and nothing triggers
+  ([Its signals](#its-signals)).
+- **Data that doesn't match its event's schema fails the step**, as does an
+  event its signature doesn't list.
 
 ## Watching a process
 

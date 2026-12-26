@@ -126,7 +126,7 @@ extension LaunchSession {
   /// A runner's work for a `RUN` given a signal that takes its process: the program it
   /// says it started is the process its signals watch, and a `--done-when` or
   /// `--fail-when` ends it. With no runner (`by` nil), a code instruction's execute step run
-  /// as a process, given `--monitor-process`: the same, its work its own.
+  /// as a process: the same, its work its own, whose events its `WITH` hears from its start.
   /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   /// - docs/extensions/executable-handlers.md § "As a process"
   func runRunnerProcess(
@@ -147,6 +147,7 @@ extension LaunchSession {
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
     let outputFiles = try processOutput(in: temp, at: step)
     let strand = Self.strand
+    let unarmed = Locked<LaunchFailure?>(nil)
     var hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: runner, step: handed) { return why }
@@ -154,7 +155,9 @@ extension LaunchSession {
           name: nil, pid: pid, path: path, folder: folder,
           exitStatus: { runner.exitStatus })
         await Self.$strand.withValue(strand) {
-          await self.armRunnerStep(options, number: number, monitored: monitored, at: node)
+          let failed = await self.armRunnerStep(
+            options, number: number, monitored: monitored, at: node)
+          unarmed.set(failed)
         }
         return nil
       })
@@ -164,18 +167,28 @@ extension LaunchSession {
       context = alive
       hooks.belongsTo = handOver(by: by, snapshot: snapshot, into: handed)
     }
-    let work = try executeWork(
-      step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
-      handlerPid: handlerPid, programs: programs, handed: handed, runner: by != nil,
-      outputFiles: outputFiles)
     var failed: LaunchFailure?
     do throws(LaunchFailure) {
+      if by == nil { try attach(useOf: node, step: number, isProcess: true) }
+      let work = try executeWork(
+        step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
+        handlerPid: handlerPid, programs: programs, handed: handed, runner: by != nil,
+        outputFiles: outputFiles)
       try await awaitWork(work, number: number, at: step)
     } catch {
       failed = error
     }
     runner.workEnded(failure: failed?.message)
+    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - QUIET counts until
+    // the process ends, not while what it left is waited for.
+    let quiet = Task {
+      while runner.exitStatus == nil {
+        do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+      }
+      self.stopQuiet(number)
+    }
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
+    quiet.cancel()
     handed.seal()
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
@@ -185,6 +198,8 @@ extension LaunchSession {
     await waitForBodies(from: roots, step: number)
     let own = takeEnding(of: number)
     if quitSignal != nil { return }
+    if let sideFailure { throw sideFailure }
+    if let unarmed = unarmed.get() { throw unarmed }
     // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed.
     if let message = signals.watchFailures.removeValue(forKey: number) {
       throw failure(node, message)
@@ -201,17 +216,19 @@ extension LaunchSession {
   }
 
   /// What a runner's `RUN` process's signals are armed with, once its work says which
-  /// program it started; one that can't be armed ends it.
+  /// program it started; one that can't be armed ends it, and is why its step fails.
   private func armRunnerStep(
     _ options: [(String, LaunchSignalDecl)], number: Int, monitored: MonitoredProcess,
     at node: LaunchNode
-  ) {
+  ) -> LaunchFailure? {
     do throws(LaunchFailure) {
       try armStep(options, step: number, process: monitored, at: node)
       try attach(AttachedProcess(node: node, step: number, process: monitored))
+      return nil
     } catch {
       log?.line("\(node.named): \(error.message)")
       endRunningStep(number)
+      return error
     }
   }
 

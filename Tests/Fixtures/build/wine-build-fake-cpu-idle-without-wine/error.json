@@ -4,7 +4,7 @@
     "$not": null
   },
   "at": {
-    "line": 8
+    "line": 7
   },
   "message-contains": [
     "RUN",

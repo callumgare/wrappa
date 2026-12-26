@@ -61,6 +61,11 @@ public struct LineShape: Sendable, Equatable {
   ///
   /// See docs/wrapp/syntax.md § "`THEN`: a body of one statement".
   public var takesThen: Bool
+  /// Whether an unquoted `WITH` ending the line opens a body, holding what's attached to
+  /// this use: that of an instruction the language doesn't have itself.
+  ///
+  /// See docs/wrapp/syntax.md § "`WITH`: what's attached to a statement".
+  public var takesWith: Bool
   /// Whether the body is a raw command's text, to its `END`, rather than statements: a
   /// `RUN`'s or `START`'s with no command on its line.
   ///
@@ -70,7 +75,7 @@ public struct LineShape: Sendable, Equatable {
   public init(
     keywordWords: Int = 1, opensBody: Bool = false, rest: RestKind = .words,
     closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false,
-    wordsBeforeRest: Int = 0, takesThen: Bool = false,
+    wordsBeforeRest: Int = 0, takesThen: Bool = false, takesWith: Bool = false,
     bodyIsRaw: Bool = false
   ) {
     self.keywordWords = keywordWords
@@ -81,6 +86,7 @@ public struct LineShape: Sendable, Equatable {
     self.rawEndsAtAS = rawEndsAtAS
     self.wordsBeforeRest = wordsBeforeRest
     self.takesThen = takesThen
+    self.takesWith = takesWith
     self.bodyIsRaw = bodyIsRaw
   }
 }
@@ -93,8 +99,8 @@ public protocol SignatureLookup: Sendable {
   /// trailing comment, and the context it's in. Keywords are case-insensitive, and
   /// comparing them so is the lookup's job.
   ///
-  /// Nil means the keyword is unknown: the parser then reads the line as words, with no
-  /// body, and reports nothing, as binding reports `unknown-instruction`.
+  /// Nil means the keyword is unknown: the parser then reads the line as words, with a
+  /// body only when a `WITH` ends it, and reports nothing, as binding reports `unknown-instruction`.
   ///
   /// - Parameter context: the keywords of the nodes whose bodies the line is in,
   ///   outermost first, upper-cased, a keyword's words joined by one space (`["STAGE",

@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/cli/fmt.md § \"The style\" - whether a line opens a body is read from its signature",
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - it's the line's last word, in upper case and unquoted"
+  ],
+  "about": "The ONs in a code instruction's WITH are laid out as a body; a quoted WITH stays quoted, as unquoted it would open one.",
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "rules": {
+    "bin/fonts": "rules.json"
+  }
+}

@@ -81,7 +81,7 @@ import WrappaExtensionKit
   when left out. On an array, `@Option(name:, repeating:)` is an option
   given any number of times, and `@Argument(name:, variadic:)` takes every
   argument left. With
-  `returns` and `usableIn`, below, they're its signature, which the kit
+  `returns`, `usableIn` and `events`, below, they're its signature, which the kit
   answers `signature` with, without running `body`
   ([Its signature](executable-handlers.md#its-signature)).
 - **The kind of handle it returns** is `static var returns: Schema?`,
@@ -102,7 +102,7 @@ import WrappaExtensionKit
 }
 ```
 
-## States and signals
+## States
 
 - **States** are read with `step.states`, the states as they stand at the
   use (`context.states`, by the names its handler gives them), and set with
@@ -113,9 +113,31 @@ import WrappaExtensionKit
   check, and refused when it's built or launched, before its work or in
   it, so a body that sets a state does so only when `step.phase` is
   `.plan`.
-- **Its signals** are declared with `step.signal(_:fields:)`, recorded when
-  it's planned, and triggered from its work with `trigger(_:)` on what that
-  returns, at any point.
+
+## Events
+
+An instruction can say what its work is doing, for an `ON` in its use's `WITH`
+([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)).
+It declares its events, each with its data's fields, and triggers them from
+its work:
+
+```swift
+@main struct InstallFonts: WrappaInstruction {
+  static let events = [InstructionEvent("INSTALLED", fields: ["count": .integer])]
+
+  func body(_ step: StepContext) async throws {
+    try await step.work("install fonts") {
+      …
+      try await step.trigger("INSTALLED", ["count": 3])
+    }
+  }
+}
+```
+
+- **They're answered as the signature's `events`**, so wrappa knows them
+  without running `body`.
+- **`step.trigger(_:_:)` works only in the work**, at any point in it. The kit
+  refuses it anywhere else.
 
 ## Handlers for the other extension points
 

@@ -448,15 +448,15 @@ in `statements` with `origin`, their runs `in` the use's
   null>, "needs": {…}, "calls": [ <node>, … ], "process": <bool>,
   "ready": <bool>, "stop": <its input or null>, "name": <the name its
   instruction was registered under>, "declared": [ {"instruction",
-  "options", "arguments", "nodes"}, … ], "signals": { <the handler's name>:
-  {"name", "schema"}, … }}`: its needs as declared
+  "options", "arguments", "nodes"}, … ], "events": { <name>: <schema>, … }}`:
+  its needs as declared
   ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)),
   and its calls each a [node](#a-launchs-nodes), fully planned. `declared` is each call as
   its `describe` declared it, which the handler's `call` is compared with,
   and `nodes` how many of `calls`' nodes it was planned into (one, or a
-  custom instruction's several). Its `signals` is the signals its use
-  declared, by the handler's names, each as the plan names it and its
-  data's schema, which its `trigger`s are checked against
+  custom instruction's several). Its `events` is the events its
+  signature lists, each with its data's schema, which its `trigger`s are
+  checked against
   ([extensions/protocol/needs.md § "The handler's requests"](../extensions/protocol/needs.md#the-handlers-requests)).
 
 ### Handlers a step uses
@@ -1407,7 +1407,7 @@ calls and a handler's statements in `handled-by`:
     its `at` the use's, its `via` gaining the instruction;
   - **an execute step** is `{"execute": <its input>, "label", "needs",
     "calls", "process", "ready", "stop", "unknowns", "name", "declared",
-    "signals", "key": null, "at": <at>}`, its fields an execute step's
+    "events", "key": null, "at": <at>}`, its fields an execute step's
     `work` ([A step's run](#a-steps-run)). The step that's the
     process a use given `--monitor-process` runs also has `"options"`: one
     `{"name": "monitor-process", "value": {"value": <signal>}}` for each
@@ -1471,7 +1471,7 @@ calls and a handler's statements in `handled-by`:
   kept so the launcher checks
   each trigger of a watcher written in place too. A `FIELD` node has
   `schema` and its default as `value`.
-- **A `RUN` or `START` node with a `WITH` has `"with"`**, the nodes of its
+- **A `RUN`, `START` or code instruction's node with a `WITH` has `"with"`**, the nodes of its
   `ON`s and `MOUNT`s, in order
   ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](../wrapp/syntax.md#with-whats-attached-to-a-statement)).
   A `MOUNT` in it is placed by the `RUN`'s `handled-by`, as a `--mount` is.
@@ -1482,6 +1482,7 @@ calls and a handler's statements in `handled-by`:
   `FAIL`, whose reason, if any, is its argument, and a `READY` are its
   statement's commands.
 - **An `ON` node has `"listens"`**: `{"signal": <name>}`,
+  `{"event": <name>}` for an event of the code instruction whose `WITH` it's in,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
   watcher written in place, in the `SIGNAL` node's form; its `--when`, a
   tagged value, and `--latest` are among its `options`, and its `body` is

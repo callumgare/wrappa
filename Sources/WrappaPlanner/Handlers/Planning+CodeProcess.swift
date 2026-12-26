@@ -16,6 +16,7 @@ extension Planning {
     -> CodeUseValues?
   {
     var values = CodeUseValues()
+    values.process = needsProcess(node, events: signature.events)
     let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
     for option in node.options where option.declared {
       // docs/extensions/protocol/actions.md § "The actions" - the options wrappa handles
@@ -86,5 +87,41 @@ extension Planning {
     } else {
       signals.nextStepSignals = process.build
     }
+  }
+
+  /// A use's `WITH`'s `ON`s, planned for its execute step counted next, where the use is
+  /// written rather than inside its steps. Nothing's planned unless it `hears`, which is
+  /// false once one is wrong, so it's reported for one step only.
+  mutating func planUseWith(
+    _ node: BoundStatement, for planned: inout PlannedStatement, outside: Expansion,
+    _ hears: inout Bool
+  ) async {
+    guard hears else { return }
+    let inside = expansion
+    expansion = outside
+    planned.with = await planWithListeners(node)
+    expansion = inside
+    hears = planned.with != nil
+  }
+
+  /// A use's `WITH` checked by lint where the use can't be planned: what it hears is
+  /// known without that (docs/cli/lint.md § "What it checks").
+  mutating func checkWithWhenLinted(_ node: BoundStatement) async {
+    if scope.lint { await checkWith(node) }
+  }
+
+  /// A use's `WITH` checked, where no execute step hears it: its problems are all that's
+  /// kept.
+  mutating func checkWith(_ node: BoundStatement) async {
+    guard !Self.withBody(of: node).isEmpty else { return }
+    var trial = self
+    if flow.inLaunch {
+      _ = await trial.launchWith(node)
+    } else {
+      _ = await trial.planWithListeners(node)
+    }
+    problems = trial.problems
+    warnings = trial.warnings
+    unchecked = trial.unchecked
   }
 }

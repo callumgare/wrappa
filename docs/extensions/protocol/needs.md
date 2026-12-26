@@ -13,7 +13,7 @@ can send wrappa requests of its own, with no `provider` or `phase`: only an
 `action`, `call`, `download`, `started`, `ready`, `belongs-to`,
 `set-aside`, or `trigger` while it watches ([Watching](actions.md#watching)) or does
 a code instruction's work
-([`trigger`](#trigger-a-code-instructions-signal)).
+([`trigger`](#trigger-an-instructions-event)).
 
 - **Each `call` and `download` is one it declared** when it was planned: in its execute step's
   `calls` and `needs`, or, for a path scheme's `download`, in `resolve`'s
@@ -159,22 +159,23 @@ a code instruction's work
   sent by a type whose signature doesn't have `replaces-target`, or by any
   other step; either fails the step, whatever the handler answers after.
 
-### `trigger`: a code instruction's signal
+### `trigger`: an instruction's event
 
 ```json
-← { "type": "request", "id": "t1", "action": "trigger", "signal": "download",
+← { "type": "request", "id": "t1", "action": "trigger", "event": "DOWNLOADED",
     "data": { "received": 52428800, "total": 81264640 } }
 → { "type": "response", "id": "t1", "ok": true }
 ```
 
 - **Sent by a code instruction's execute step**, at any point while it
-  runs, outside its calls' order, naming one of the `signals` its use's
-  `describe` declared ([The actions](actions.md#the-actions)), and `data`, an object
-  of its fields. wrappa answers it, and the signal is triggered with it, as
-  a watcher's `trigger` is ([Watching](actions.md#watching)).
-- **It's not declared** beyond its signal, as how many triggers come, and
-  when, is the work's own to know.
-- **A signal its use didn't declare, or data that doesn't match its
+  runs, outside its calls' order. It names one of the `events` its
+  signature lists ([Signatures](actions.md#signatures)), and gives `data`, an
+  object of its fields. wrappa answers it, and each `ON` hearing the event in
+  the `WITH` of the instruction's use is triggered
+  ([wrapp/states-and-signals.md § "A code instruction's events"](../../wrapp/states-and-signals.md#a-code-instructions-events)).
+- **It's answered the same whether or not anything hears it.** A handler isn't
+  told what its use's `WITH` holds.
+- **An event its signature doesn't list, or data that doesn't match its
   schema,** is answered with an `error`, and fails the step. Sent by
   another provider's step, it's answered with an `error` too.
 - **It's never replayed**: a step restored from a layer runs nothing, so it

@@ -4,12 +4,14 @@ import WrappaExtensionKit
 import WrappaPlanner
 import WrappaSyntax
 
-/// A `RUN` or `START` with a `WITH`, while its process is alive: what its `ON`s listen to,
-/// and what their commands act on
+/// A statement with a `WITH`, while its process is alive, or, for a code instruction's use
+/// that isn't run as one, while its work runs: what its `ON`s listen to, and what their
+/// commands act on
 /// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
 struct AttachedStatement: Sendable {
   var step: BuildStep
-  var process: MonitoredProcess
+  /// Its process; nil for a use that isn't run as one.
+  var process: MonitoredProcess?
   /// A `START`'s process, which its commands stop; nil for a `RUN`, whose step waits to
   /// be told how it ends.
   var started: StartedProcess?
@@ -27,6 +29,26 @@ extension SignalBus {
   static func endKey(_ step: Int) -> String { "with:\(step):end" }
   static func readyKey(_ step: Int) -> String { "with:\(step):ready" }
 
+  /// The work of a code instruction's use run as a process is about to start: its events
+  /// are heard before it says which program it started.
+  func listenForEvents(of step: Int) {
+    guard !closed else { return }
+    hearsEvents.insert(step)
+  }
+
+  /// A code instruction's work triggered one of its instruction's events, its data checked:
+  /// a moment for each `ON` of it in the use's `WITH`, heard at once. No one else hears it,
+  /// so it isn't reported: what they trigger is, caused by them, in the execute step's run
+  /// (docs/extensions/protocol/needs.md § "`trigger`: an instruction's event").
+  func eventTriggered(_ event: String, _ data: JSONValue, in step: BuildStep) {
+    guard !closed else { return }
+    for listener in listeners where listener.step == step.number {
+      guard case .event(event, _)? = listener.watcher?.kind else { continue }
+      enqueueMoment(listener.key, data, cause: TriggerCause(by: [:], run: step.run))
+    }
+    drain()
+  }
+
   /// A statement's process has started, and is held until this is done: its `WITH`'s `ON`s
   /// listen, and their watchers are armed, its `EXIT`s last, so what it wrote last is found
   /// before its end is.
@@ -38,10 +60,13 @@ extension SignalBus {
     let exits = armed.filter { $0.watcher?.kind == .exit }
     for listener in armed.filter({ $0.watcher?.kind != .exit }) + exits {
       guard let watcher = listener.watcher else { continue }
+      // Its work triggers it: nothing's watched.
+      if case .event = watcher.kind { continue }
+      let started = statement.isStart ? statement.process : nil
       add(
         listener.key, watcher,
-        owner: statement.isStart ? .process(statement.process.pid) : .step(number),
-        contents: contents, params: ["": statement.process],
+        owner: started.map { .process($0.pid) } ?? .step(number),
+        contents: contents, params: statement.process.map { ["": $0] } ?? [:],
         endsWith: statement.isStart ? statement.process : nil, run: statement.step.run)
     }
   }
@@ -56,7 +81,7 @@ extension SignalBus {
     resolve: (String) -> JSONValue?
   ) throws(Problem) {
     guard let step, var statement = attached[step], statement.ending == nil,
-      !statement.process.isBeingEnded()
+      let process = statement.process, !process.isBeingEnded()
     else { return }
     switch command {
     case .ready:

@@ -1,22 +1,22 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 48, "statement": 84, "stage": "game"},
-      {"run": 50, "statement": 48, "result": true},
-      {"run": 51, "statement": 49, "result": false},
-      {"run": 52, "statement": 50, "result": false},
-      {"run": 53, "statement": 51, "result": false},
+      {"run": 47, "statement": 79, "stage": "game"},
+      {"run": 49, "statement": 43, "result": true},
+      {"run": 50, "statement": 44, "result": false},
+      {"run": 51, "statement": 45, "result": false},
+      {"run": 52, "statement": 46, "result": false},
       {
-        "run": 59,
-        "statement": 81,
+        "run": 58,
+        "statement": 76,
         "values": [
           "$CASE_DIR/notes.txt",
           "SharedSupport/wine-prefix/drive_c/Program Files/Drift/notes.txt"
         ]
       },
       {
-        "run": 60,
-        "statement": 82,
+        "run": 59,
+        "statement": 77,
         "values": ["$CASE_DIR/notes.txt", "SharedSupport/wine-prefix/drive_c/Drift/readme.txt"]
       }
     ]
@@ -24,40 +24,40 @@
   "statements": {
     "$includes": [
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
       {
-        "id": 81,
+        "id": 76,
         "instruction": "ADD",
         "content": [{"display": "ADD notes.txt \"C:\\Program Files\\Drift\\notes.txt\""}]
       },
       {
-        "id": 82,
+        "id": 77,
         "instruction": "ADD",
         "content": [{"display": "ADD notes.txt \"wine://c:\\Drift/readme.txt\""}]
       },
-      {"id": 83, "instruction": "LAUNCH"}
+      {"id": 78, "instruction": "LAUNCH"}
     ]
   }
 }

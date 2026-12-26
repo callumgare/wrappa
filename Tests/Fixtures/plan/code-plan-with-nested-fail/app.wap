@@ -1,0 +1,14 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code
+RUN /usr/bin/true
+LAUNCH
+  INSTALL-FONTS WITH
+    ON INSTALLED
+      RUN
+        ./check.sh
+      WITH
+        ON OUTPUT CONTAINS "bad" THEN FAIL "a font is bad"
+      END
+    END
+  END
+END

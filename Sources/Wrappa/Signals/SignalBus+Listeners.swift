@@ -70,8 +70,9 @@ extension SignalBus {
         }
         return ProcessProbe(target: .started(process), event: probeEvent)
       }
-    case .quiet:
-      throw Problem(check: "wrong-kind", message: "QUIET watches no file", location: nil)
+    case .quiet, .event:
+      throw Problem(
+        check: "wrong-kind", message: "nothing's watched for this event", location: watcher.at)
     case .output(let which, let pattern, let isRegex):
       return LogProbe(
         outputOf: try own(params, at: watcher.at),

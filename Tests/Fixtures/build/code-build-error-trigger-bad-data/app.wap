@@ -1,4 +1,7 @@
 REGISTER INSTRUCTION install-fonts bin/fonts
 APP --default-id=com.example.code-build-trigger-bad-data
-INSTALL-FONTS
+SIGNAL progress ON MANUAL TRIGGER
+INSTALL-FONTS WITH
+  ON INSTALLED THEN TRIGGER progress
+END
 LAUNCH /usr/bin/true

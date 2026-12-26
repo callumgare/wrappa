@@ -1,0 +1,3 @@
+[
+  {"$inOrder": [{"kind": "statement-ended", "run": 4, "outcome": "ran"}]}
+]

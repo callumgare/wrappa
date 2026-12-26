@@ -1,9 +1,9 @@
 [
   {"$inOrder": [
-    {"kind": "signal-triggered", "signal": "installed", "data": {"count": 1}, "replayed": false}
+    {"kind": "signal-triggered", "signal": "done", "data": {"count": 1}, "replayed": false}
   ], "$only": {"kind": "signal-triggered"}},
   {"$inOrder": [
-    {"kind": "statement-ended", "run": 4},
-    {"kind": "statement-ended", "run": 3, "outcome": "ran"}
+    {"kind": "statement-ended", "run": 6},
+    {"kind": "statement-ended", "run": 4, "outcome": "ran"}
   ], "$only": {"kind": "statement-ended"}}
 ]

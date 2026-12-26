@@ -203,7 +203,7 @@ extension Planning {
     let plain =
       !string.isEmpty && !string.hasPrefix("--") && !string.hasPrefix("#")
       && !string.hasPrefix("=") && !["[", "{"].contains(string.first)
-      && string.uppercased() != "AS"
+      && string.uppercased() != "AS" && string != "WITH"
       && !string.contains(where: { " \t\"$\\".contains($0) })
     return plain ? string : quoted(string)
   }

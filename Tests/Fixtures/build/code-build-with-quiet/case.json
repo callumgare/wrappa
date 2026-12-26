@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - QUIET naming no signals counts from its process's start, and hears its events as progress"
+  ],
+  "about": "A code instruction that triggers one event and then nothing fails after its quiet spell.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/installer": "rules.json"
+  },
+  "after": {
+    "not-running": [
+      "code-with-$RUN"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-launch-with
+RUN /usr/bin/true
+LAUNCH
+  RUN-INSTALLER WITH
+    ON COPIED
+      RUN echo "copied ${event.done}" >> "$HOME/heard.txt"
+    END
+    ON OUTPUT CONTAINS "Installation complete" THEN STOP
+  END
+  TRY
+    RUN-INSTALLER WITH
+      ON EXIT THEN RUN echo "never ${event.code}" >> "$HOME/heard.txt"
+      ON OUTPUT CONTAINS "Installation complete" THEN FAIL "that's enough"
+    END
+  ELSE
+    RUN echo "${error.message}" >> "$HOME/heard.txt"
+  END
+END

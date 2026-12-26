@@ -89,7 +89,7 @@ package struct Signatures: SignatureLookup {
       !keyword.isTaken(
         in: KeywordTable.context(context), instructionBody: Self.inInstructionBody(context))
     {
-      return LineShape()
+      return LineShape(takesWith: true)
     }
     let rest = Array(words.dropFirst(keyword.words.count))
     var shape = keyword.form(for: rest).shape(keywordWords: keyword.words.count)
@@ -118,7 +118,7 @@ package struct Signatures: SignatureLookup {
     let node = Array(words.dropFirst(1 + options))
     guard let keyword = KeywordTable.keyword(startingWith: node),
       var shape = shape(of: Self.namedForm(of: keyword, node), in: context)
-    else { return LineShape() }
+    else { return LineShape(takesWith: true) }
     shape.keywordWords += 1 + options
     return shape
   }

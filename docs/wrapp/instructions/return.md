@@ -2,7 +2,7 @@
 
 The handle a custom instruction gives the statement that uses it, which
 names it with `AS`. It's how something to reuse is defined: a module's
-"busy" signal, a started server.
+signal, a started server.
 
 ```wrapp
 RETURN [--kind=<kind>] <handle>
@@ -10,13 +10,10 @@ RETURN [--kind=<kind>] <a use that makes one>
 ```
 
 ```wrapp
-# Part of the wine module
-REGISTER INSTRUCTION busy-signal
-  PARAM idle-after --option --kind=duration --default=10s
-  RETURN SIGNAL
-    PARAM process --kind=process
-    ON CPU-IDLE ${param.idle-after}
-  END
+# folders.wap, a module
+REGISTER INSTRUCTION folder-stuck
+  PARAM folder --kind=app-relative-path
+  RETURN SIGNAL ON STALLED ${param.folder} --for=10m
 END
 
 USE ./modules/net.wap
@@ -30,8 +27,8 @@ END
 ```
 
 ```wrapp
-WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy
-WINE::BUSY-SIGNAL AS patcher-busy
+FOLDERS::FOLDER-STUCK Resources/game AS game-stuck
+FOLDERS::FOLDER-STUCK Resources/music AS music-stuck
 SERVER AS api
 ```
 
@@ -67,13 +64,13 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
   would be (`RETURN SIGNAL …`, `RETURN START …`,
   `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
   (`RETURN SIGNAL ON MANUAL TRIGGER`). Returning what another instruction
-  returns composes: `RETURN WINE::BUSY-SIGNAL --idle-after=10s`.
+  returns composes: `RETURN FOLDERS::FOLDER-STUCK Resources/game`.
   A word naming a handle the body declares is that handle, even where an
   instruction has the same name (`RETURN server` in `SERVER`'s own body).
 - **What the instruction returns is worked out from its `RETURN`**: from
   the use it returns (`RETURN SIGNAL …` is a signal), the declaration it
   names (`RETURN server`), or the instruction it uses
-  (`RETURN WINE::BUSY-SIGNAL …`, worked out first, as nothing recurses).
+  (`RETURN FOLDERS::FOLDER-STUCK …`, worked out first, as nothing recurses).
   It's known without running the `.wap` file, so `lint`, the plan, an editor
   and generated docs show it as if it were declared, and check its uses
   (a `--monitor-process` given a process is an error). A code instruction,
@@ -85,7 +82,7 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
   `RETURN`, in the module, rather than at a use in someone else's
   `.wap` file. It's worth writing where the kind isn't in the statement
   (`RETURN --kind=process server`,
-  `RETURN --kind=signal WINE::BUSY-SIGNAL …`). `RETURN`'s own options come
+  `RETURN --kind=signal FOLDERS::FOLDER-STUCK …`). `RETURN`'s own options come
   before the use it returns, which has options of its own.
 - **It's the last statement of the body, or of each branch of a final `IF`**, so
   it's never an early exit: every path returns one handle, and every branch

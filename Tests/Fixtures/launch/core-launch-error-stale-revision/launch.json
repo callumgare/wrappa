@@ -37,7 +37,7 @@
             "unknowns": [],
             "name": "STAMP",
             "declared": [],
-            "signals": {},
+            "events": {},
             "key": null,
             "at": {
               "file": "app.wap",

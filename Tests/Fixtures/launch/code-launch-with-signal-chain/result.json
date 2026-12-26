@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/heard.txt": {
+      "type": "file",
+      "contents": "heard\nnext\n"
+    }
+  }
+}

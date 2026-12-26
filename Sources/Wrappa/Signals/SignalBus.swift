@@ -87,8 +87,11 @@ actor SignalBus {
   /// The moment whose trigger is being handled, which what an `ON` triggers comes from.
   var current = 0
   var failHandlers: [UUID: FailHandler] = [:]
-  /// Each statement with a `WITH` whose process is alive, by its step's number.
+  /// Each statement with a `WITH` whose process is alive, or whose work runs, by its
+  /// step's number.
   var attached: [Int: AttachedStatement] = [:]
+  /// The steps whose work may trigger events, before their process has started.
+  var hearsEvents: Set<Int> = []
   /// Where each `QUIET` written in place is, by its `ON`, and what it's armed for.
   var quietPlaces: [String: (place: WatcherPlace, owner: ArmOwner)] = [:]
   /// What failed the build, once something has.
@@ -180,6 +183,7 @@ actor SignalBus {
     disarm(.step(number))
     // A START's process goes on, and is listened to until it ends.
     if attached[number]?.isStart == false { attached[number] = nil }
+    hearsEvents.remove(number)
   }
 
   /// Disarms what `owner` armed: its watchers, and each `QUIET` written in place.
@@ -229,7 +233,7 @@ actor SignalBus {
     poll(finalFor: .process(process.pid))
     watchers.disarm { $0.endsWith?.pid == process.pid }
     disarm(.process(process.pid))
-    attached = attached.filter { !($0.value.isStart && $0.value.process.pid == process.pid) }
+    attached = attached.filter { !($0.value.isStart && $0.value.process?.pid == process.pid) }
     failHandlers = failHandlers.filter { $0.value.process.pid != process.pid }
   }
 
@@ -244,11 +248,14 @@ actor SignalBus {
     // watchers a last time, stops failing the build: one that ends while it's read may
     // have written its trigger last, which this read or its process's last one finds.
     let endedBefore = Set(failHandlers.filter { $0.value.process.finished() }.keys)
-    let finishedStarts = attached.filter { $0.value.isStart && $0.value.process.finished() }.keys
+    let finishedStarts = attached.filter {
+      $0.value.isStart && $0.value.process?.finished() == true
+    }.keys
     // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - a QUIET of a process
     // that has exited counts no more, though what it wrote last is yet to be read.
-    for (number, statement) in attached where statement.process.exitStatus() != nil {
-      removeQuiet(of: statement.isStart ? .process(statement.process.pid) : .step(number))
+    for (number, statement) in attached {
+      guard let process = statement.process, process.exitStatus() != nil else { continue }
+      removeQuiet(of: statement.isStart ? .process(process.pid) : .step(number))
     }
     let read = watchers.read { watcher in
       if watcher.owner == owner { return true }
@@ -269,18 +276,6 @@ actor SignalBus {
     drain()
     for id in endedBefore { failHandlers[id] = nil }
     for number in finishedStarts { attached[number] = nil }
-  }
-
-  /// A code instruction's execute step triggered a signal its use declared, its data
-  /// checked: a moment, as a watcher's trigger is, reported and heard at once
-  /// (docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal").
-  /// It's caused by the handler of the use whose run is `use`, and happens in the execute
-  /// step's `run` (docs/formats/events.md § "Triggers").
-  func codeTriggered(_ key: String, _ data: JSONValue, use: Int?, run: Int?) {
-    // docs/formats/events.md § "The builder's events" - a field that doesn't apply is absent.
-    let by: JSONValue = use.map { ["handler": .number(Double($0))] } ?? [:]
-    enqueueMoment(key, data, cause: TriggerCause(by: by, run: run))
-    drain()
   }
 
   /// A moment a watcher found: queued, the first of what the `ON`s hearing it trigger.
@@ -360,7 +355,7 @@ actor SignalBus {
     for listener in listeners where listener.key == key {
       let listens =
         if let statement = listener.step {
-          attached[statement] != nil
+          attached[statement] != nil || hearsEvents.contains(statement)
         } else {
           !lasting && listener.from < step && step <= listener.to
         }

@@ -40,7 +40,7 @@ struct RunnerStop: Sendable {
     request.sent = ["input": input, "pid": .number(Double(pid))]
     let responder = ExecuteResponder(
       rules: ExecuteRules(
-        calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
+        calls: [], downloads: [], unlistedDownloads: false, events: [:], process: false,
         ready: false),
       named: "the command runner's stop", runCall: { _ in ["ok": false] },
       fetch: { _, _, _, _ in throw ExecuteFailed("a stop downloads nothing") },

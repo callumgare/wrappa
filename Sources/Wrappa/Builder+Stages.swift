@@ -217,6 +217,7 @@ extension Builder {
     let hooks =
       planned.keyword == "START" || !planned.signals.isEmpty || planned.with?.hears == true
       ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
+    if planned.execute != nil { await hooks?.useStarted() }
     let stages = built.byName(plan)
     var prefetched = built.keys.failed.mapValues { Result<Prefetched, any Error>.failure($0) }
     for (url, got) in built.keys.fetched { prefetched[url] = .success(got) }

@@ -3,8 +3,8 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// What an execute step's work may ask of wrappa, as its use was planned: its calls as
-/// declared, its downloads, whether it may ask for downloads it didn't list, its use's
-/// signals by the handler's own names, and whether it's the process a use runs as one
+/// declared, its downloads, whether it may ask for downloads it didn't list, its
+/// instruction's events, and whether it's the process a use runs as one
 /// (docs/extensions/protocol/needs.md § "The handler's requests").
 package struct ExecuteRules: Sendable {
   /// Each call as its `describe` declared it: `instruction`, `options`, `arguments`.
@@ -15,19 +15,19 @@ package struct ExecuteRules: Sendable {
   /// The use's folder, which a relative path of the Mac's it asks to download is in, as
   /// its declared ones were; nil where none is (a launch's).
   package var folder: URL?
-  /// Each signal it may trigger, by the handler's name, its data's schema.
-  package var signals: [String: JSONValue]
+  /// Each event it may trigger, by its name as the signature gives it: its data's schema.
+  package var events: [String: JSONValue]
   package var process: Bool
   package var ready: Bool
 
   package init(
     calls: [JSONValue], downloads: [JSONValue], unlistedDownloads: Bool,
-    signals: [String: JSONValue], process: Bool, ready: Bool
+    events: [String: JSONValue], process: Bool, ready: Bool
   ) {
     self.calls = calls
     self.downloads = downloads
     self.unlistedDownloads = unlistedDownloads
-    self.signals = signals
+    self.events = events
     self.process = process
     self.ready = ready
   }

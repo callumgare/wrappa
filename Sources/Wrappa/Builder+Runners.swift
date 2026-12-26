@@ -78,7 +78,7 @@ extension Builder {
         if planned.keyword == "START" {
           try await startRunnerProcess(planned, node, execute, handling, at: place)
         } else {
-          try await runRunnerProcess(planned, node, execute, handling, at: place)
+          try await runWorkProcess(node, execute, runner: (planned, handling), at: place)
         }
       } else {
         try await runRunnerWork(planned, node, execute, handling, at: place)
@@ -128,80 +128,6 @@ extension Builder {
     }
     runner.started(path: path, identity: found.identity)
     return nil
-  }
-
-  /// A runner's work for a `RUN` given a signal that takes its process: the program it
-  /// says it started is the process its signals watch, and a `--done-when` or
-  /// `--fail-when` ends it.
-  /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
-  private func runRunnerProcess(
-    _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
-    _ handling: PlannedHandling, at place: HandlingPlace
-  ) async throws {
-    let container = try Container(folder: containment(place))
-    defer { container.release() }
-    let runner = RunnerProcess(
-      stopInput: nil, stopLimit: wrappa.handlers.limits.stop, container: container,
-      askStop: { _, _ in },
-      onWarning: warning(at: place.execute.step.at, run: place.execute.step.run))
-    let (folder, outputFiles) = try processOutput(place)
-    defer { try? FileManager.default.removeItem(at: folder) }
-    let signals = await place.context.signals
-    let endedBy = Locked<StepEnding?>(nil)
-    let watching = Locked<(MonitoredProcess, Task<Void, Never>)?>(nil)
-    let cancelled = Flag()
-    var hooks = ProcessHooks(
-      started: { path, pid in
-        if let why = Self.started(pid, path: path, runner: runner, container: container) {
-          return why
-        }
-        guard let signals else { return nil }
-        let monitored = MonitoredProcess(
-          name: nil, pid: pid, path: path, folder: folder,
-          exitStatus: { runner.exitStatus }, isBeingEnded: { cancelled.isSet })
-        await signals.started(monitored)
-        let ending = Task {
-          guard let reason = await signals.ending() else { return }
-          endedBy.set(reason)
-          await runner.end(gracefully: true)
-        }
-        watching.set((monitored, ending))
-        return nil
-      },
-      belongsTo: belongsTo(planned, handling, container: container, session: place.execute.session))
-    hooks.ready = nil
-    var failure: (any Error)?
-    do {
-      try await runExecute(
-        node, execute, context: place.context, at: place.execute, lines: place.lines,
-        runner: RunnerWork(container: container, hooks: hooks, outputFiles: outputFiles))
-    } catch {
-      failure = error
-    }
-    runner.workEnded(failure: failure.map { "\($0)" })
-    if Task.isCancelled { cancelled.set() }
-    // What it left is waited for, as a RUN's is, or stopped at once once it failed or a
-    // signal ended it; what it handed to a started process is left to that process.
-    let left =
-      failure != nil || endedBy.get() != nil
-      ? await container.stop() : await container.settle()
-    container.seal()
-    if !left.isEmpty {
-      warning(at: place.execute.step.at, run: place.execute.step.run)(
-        Container.leftMessage(left, of: "the step"))
-    }
-    // Read a last time once the program has ended too, which its work may answer before.
-    if let (monitored, ending) = watching.get() {
-      await signals?.ended(monitored)
-      ending.cancel()
-      await ending.value
-    }
-    switch endedBy.get() {
-    case .done?, .stoppedByOwn?: break
-    case .failed(let signal)?: throw EndedBySignal(signal: signal)
-    case .failedByOwn(let reason)?: throw FailedByOwn(reason)
-    case nil: if let failure { throw failure }
-    }
   }
 
   /// A `START` a runner runs: its work started, and left running; the `START` moves on
@@ -337,7 +263,7 @@ extension Builder {
   /// How a runner's work for a `RUN` hands programs to a started process it runs, by its
   /// place among the processes alive at the step, oldest first
   /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
-  private func belongsTo(
+  func belongsTo(
     _ planned: PlannedStatement, _ handling: PlannedHandling, container: Container,
     session: BuildSession
   ) -> @Sendable ([pid_t], Int) async -> String? {

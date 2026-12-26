@@ -226,7 +226,7 @@ block that failed because a run in it did carries none: that run's
 - **`signal`** is its name as the target's `.wap` file names it, a module's
   with its namespace (`wine::busy`). **`data`** is an object of its fields.
 - **`run`** is where it happened: the `TRIGGER`'s run, or, for one an
-  `ON` made, the run of what the `ON` heard (a `TRIGGER`, a `SET`). A
+  `ON` made, the run of what the `ON` heard (a `TRIGGER`, a `SET`, a code instruction's event). A
   watcher's is the run whose process it watches, otherwise the step
   running, or `null` when nothing is.
 - **`by`** says what caused it:
@@ -234,9 +234,7 @@ block that failed because a run in it did carries none: that run's
   - `{"on": <id>, "trigger": <id>}`, an `ON` that heard another trigger or
     a state's change (a `SET`), and the `TRIGGER` in its body;
   - `{"watcher": <id>}`, a watcher: the `SIGNAL` it's declared in, or the
-    `ON` it's written in place in;
-  - `{"handler": <run>}`, a code instruction's handler, sending `trigger`
-    as it works, by the run of its use.
+    `ON` it's written in place in.
 - **`replayed`** is `true` for a lasting trigger reported again for a
   restored layer, and for what an `ON` triggered on hearing it.
 - **A `TRIGGER`'s `signal-triggered` follows its `statement-reached`.**

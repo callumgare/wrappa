@@ -41,6 +41,11 @@ struct WatcherWords {
   /// Those heard only in a `WITH`, of its statement's own process
   /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
   static let ownWatchables = ["OUTPUT", "EXIT", "WINDOW"]
+  /// The words an `ON` of wrappa's own starts with, and those its line ends with, which no instruction's event is named.
+  static let reserved = Set(
+    watchables + ownWatchables + [
+      "SIGNAL", "STATE", "CONDITION", "BUILD", "MANUAL", "THEN", "WITH", "AS",
+    ])
 }
 
 /// What a watcher's arguments are worked out with where it's armed.
@@ -49,6 +54,8 @@ struct WatcherScope {
   var processParams: Set<String> = []
   /// Whether it's in a `WITH`, where a statement's own events are heard.
   var isInWith = false
+  /// The events of the code instruction whose use's `WITH` it's in, each its data's schema.
+  var events: [String: JSONValue] = [:]
 }
 
 // Watchers: their words checked, and their values worked out where they're armed.
@@ -76,6 +83,9 @@ extension Planning {
       }
       return true
     }
+    if let schema = watcherScope.events[written.watchable] {
+      return eventWatcher(written, schema: schema)
+    }
     let allowed: [String: Set<String>] = [
       "STALLED": ["for"], "QUIET": ["for"], "PROCESS": ["named", "start", "end", "window"],
       "OUTPUT": ["stdout", "stderr"],
@@ -94,14 +104,7 @@ extension Planning {
       return await logWatcher(written)
     case "FILE", "GROWS", "STALLED":
       guard words(1, "\(written.watchable) <path>") else { return nil }
-      guard let path = await watchedPath(written.words[0]) else { return nil }
-      switch written.watchable {
-      case "FILE": return PlannedWatcher(kind: .file(path: path), at: written.at)
-      case "GROWS": return PlannedWatcher(kind: .grows(path: path), at: written.at)
-      default:
-        guard let seconds = duration(written) else { return nil }
-        return PlannedWatcher(kind: .stalled(path: path, seconds: seconds), at: written.at)
-      }
+      return await pathWatcher(written)
     case "QUIET":
       return quietWatcher(written, watcherScope)
     case "PROCESS":
@@ -111,11 +114,19 @@ extension Planning {
       // a module's through its name.
       if let registered = await registeredWatcher(written) { return registered }
       return wrong(
-        "unknown-instruction",
-        "\(written.watchable) isn't a watchable: wrappa's own are "
-          + (WatcherWords.watchables + ["MANUAL TRIGGER"]).joined(separator: ", ")
-          + ", and none is registered by that keyword here (a module's is written through "
-          + "its name, <module>::<keyword>)")
+        "unknown-instruction", Self.notAWatchable(written.watchable, watcherScope))
+    }
+  }
+
+  /// `FILE <path>`, `GROWS <path>` or `STALLED <path> --for=<duration>`.
+  private mutating func pathWatcher(_ written: WatcherWords) async -> PlannedWatcher? {
+    guard let path = await watchedPath(written.words[0]) else { return nil }
+    switch written.watchable {
+    case "FILE": return PlannedWatcher(kind: .file(path: path), at: written.at)
+    case "GROWS": return PlannedWatcher(kind: .grows(path: path), at: written.at)
+    default:
+      guard let seconds = duration(written) else { return nil }
+      return PlannedWatcher(kind: .stalled(path: path, seconds: seconds), at: written.at)
     }
   }
 
@@ -372,25 +383,5 @@ extension Planning {
           location: word.location))
       return nil
     }
-  }
-
-  /// The fields a watcher finds, each with its kind: a `MATCHES`'s named groups, text; a
-  /// `FILE`'s `path`, text; a `GROWS`'s `size` and a `PROCESS … --end`'s `code`, integers
-  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
-  static func ownFields(_ watcher: PlannedWatcher) -> [(String, Schema)] {
-    switch watcher.kind {
-    case .log(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }
-    case .file: return [("path", .text)]
-    case .grows: return [("size", .integer)]
-    case .process(_, .end), .exit: return [("code", .integer)]
-    case .output(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }
-    case .registered(let registered): return registeredFields(registered)
-    default: return []
-    }
-  }
-
-  /// A regex's named groups, in order: `(?<name>…)`, not a look-behind.
-  static func namedGroups(_ pattern: String) -> [String] {
-    RegexGroups.names(in: pattern)
   }
 }

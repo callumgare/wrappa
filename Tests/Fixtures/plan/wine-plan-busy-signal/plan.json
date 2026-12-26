@@ -1,4 +1,0 @@
-{
-  "signals": [{"name": "installer-busy", "schema": {"properties": {}, "required": [], "type": "object"}}],
-  "run-order": {"$includes": [{"run": 48, "statement": 84, "stage": "game"}]}
-}

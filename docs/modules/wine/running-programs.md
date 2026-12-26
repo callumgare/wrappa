@@ -325,27 +325,24 @@ WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi f
 
 ## Signals
 
+An installer run by Wine may stop to ask a question nobody will answer.
+`WINE::CPU-IDLE` notices, in the `WITH` of the `RUN`:
+
 ```wrapp
-WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
+RUN
+  wine 'C:\setup\npp-installer.exe' /S
+WITH
+  ON WINE::CPU-IDLE 1m THEN FAIL "The installer is waiting for something"
+END
 ```
 
-- **`WINE::BUSY-SIGNAL`** returns a [signal](../../glossary.md#signal) that
-  triggers when Wine has used no CPU for a while (`--idle-after`, 10
-  seconds by default), for `--fail-when` or `--done-when`:
-  `WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`.
-- **`WINE::CPU-IDLE`** is the [watchable](../../glossary.md#watchable) it's
-  made of, for a signal of a `.wap` file's own.
-- **Exactly**: `WINE::CPU-IDLE
-  [<duration>]` (10 seconds by default) takes its duration as an
-  argument, as a registered watcher takes no options. It must be armed
-  with a process (a signal with a process `PARAM`, given by
-  `--monitor-process`, `--fail-when` or `--done-when`), as Wine's
-  processes are those run from the same Wine as that process's program. A
-  watch with none fails what armed it. Idle is Wine's processes together
-  using under 2% of one core over each second, every second for the whole
-  duration; it then triggers, with no data, and starts counting again.
-  `WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>` returns a signal
-  with one `PARAM`, its process, watching `WINE::CPU-IDLE` with that
-  duration.
+- **`WINE::CPU-IDLE [<duration>]`** is a
+  [watchable](../../glossary.md#watchable) that triggers when Wine has used no
+  CPU for that long, 10 seconds by default.
+- **Exactly**: idle is Wine's processes together using under 2% of one core
+  over each second, every second for the whole duration. It then triggers, with
+  no data, and starts counting again. Wine's processes are those run from the
+  same Wine as the statement's own program, so a statement whose program Wine
+  doesn't run fails.
 - With `STALLED` on a log or folder, and `PROCESS … --window`, they tell a
   stuck installer from a slow one.

@@ -213,7 +213,11 @@ repository:
           '1': { name: entity.name.namespace.wrapp }
           '3': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
-        patterns: [{ include: '#words' }]
+        patterns:
+          # docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+          - match: '(?<=[ \t])WITH(?=[ \t]*(?:(?<=[ \t])#.*)?$)'
+            name: keyword.control.wrapp
+          - include: '#words'
 
   # `THEN` and the statement after it, on its line or one it continues onto.
   then:
@@ -248,7 +252,7 @@ repository:
 
   # docs/wrapp/syntax.md § "Names and `AS`": `AS` and one name, ending the line.
   as-name:
-    match: '(?<=[ \t])((?i:AS))[ \t]+([^\s"#]+)(?=[ \t]*(?:#.*)?$)'
+    match: '(?<=[ \t])((?i:AS))[ \t]+([^\s"#]+)(?=(?:[ \t]+WITH)?[ \t]*(?:#.*)?$)'
     captures:
       '1': { name: keyword.other.as.wrapp }
       '2': { name: entity.name.variable.wrapp }

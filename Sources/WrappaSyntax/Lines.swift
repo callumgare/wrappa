@@ -12,6 +12,8 @@ struct LineHeader {
   var asKeyword: SourceLocation?
   /// Where the `THEN` ending the line's own words is, the cursor left just past it.
   var thenKeyword: SourceLocation?
+  /// Where the `WITH` ending the line is.
+  var withKeyword: SourceLocation?
   var comment: String?
   var lineRange: ClosedRange<Int>
 }
@@ -54,7 +56,7 @@ extension ParseState {
     header.keyword = keyword.joined(separator: " ")
     switch shape.rest {
     case .words:
-      readWords(into: &header, takesThen: shape.takesThen)
+      readWords(into: &header, shape)
     case .expression:
       readLeadingOptions(into: &header, comments: true)
       var before = 0
@@ -88,8 +90,9 @@ extension ParseState {
   }
 
   /// Reads options and words, then an expression after a lone `=`, and an `AS <name>`
-  /// ending the line; or, when the line takes one, as far as its `THEN`.
-  private mutating func readWords(into header: inout LineHeader, takesThen: Bool) {
+  /// ending the line; or, when the line takes one, as far as its `THEN`, or its `WITH`.
+  private mutating func readWords(into header: inout LineHeader, _ shape: LineShape) {
+    let takesThen = shape.takesThen
     while skipToNextWord() {
       if atOption {
         header.items.append(.option(lexOption()))
@@ -109,6 +112,12 @@ extension ParseState {
         return
       }
       header.items.append(.word(word))
+    }
+    // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - as RUN's is, only in
+    // upper case, so an argument can be `with`; and a quoted one is a word.
+    if shape.takesWith, case .word(let last)? = header.items.last, last.text == "WITH" {
+      header.withKeyword = last.location
+      header.items.removeLast()
     }
     splitName(from: &header)
   }

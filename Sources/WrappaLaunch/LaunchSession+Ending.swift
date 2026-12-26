@@ -148,4 +148,35 @@ extension LaunchSession {
     log?.line("quit before the error window was shown")
     return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true)
   }
+
+  /// A step a signal ends: its command and what it started get SIGTERM, then SIGKILL after
+  /// the grace (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
+  func endRunningStep(_ step: Int) {
+    if let runner = runnerSteps[step] {
+      log?.line("step \(step) is ended by its signal")
+      Task { await runner.end(gracefully: true) }
+      return
+    }
+    guard let process = running[step] else { return }
+    log?.line("step \(step) is ended by its signal")
+    endWhole(process, step: step)
+  }
+
+  /// Ends a step's command and what it started: SIGTERM, then SIGKILL after the grace
+  /// to what's left.
+  func endWhole(_ process: SpawnedProcess, step: Int) {
+    signalWhole(process, step: step, SIGTERM)
+    let grace = settings.quitGrace
+    Task {
+      try? await Task.sleep(for: .seconds(grace))
+      self.signalWhole(process, step: step, SIGKILL)
+    }
+  }
+
+  func signalWhole(_ process: SpawnedProcess, step: Int, _ signal: Int32) {
+    process.signalGroup(signal)
+    let exited: Set<pid_t> = process.exitStatus == nil ? [] : [process.pid]
+    LaunchProcesses.signal(
+      processes.members(step: step, roots: [process.pid], exited: exited), signal)
+  }
 }

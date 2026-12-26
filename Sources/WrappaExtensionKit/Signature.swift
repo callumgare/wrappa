@@ -12,6 +12,8 @@ public struct Signature: Sendable {
   package var slots: [SlotDeclaration]
   public var usedIn: Set<Use>
   public var returns: Schema?
+  /// The events its work may trigger.
+  public var events: [InstructionEvent] = []
 
   package var options: [SlotDeclaration] { slots.filter { $0.role == .option } }
   package var arguments: [SlotDeclaration] { slots.filter { $0.role != .option } }
@@ -32,6 +34,10 @@ public struct Signature: Sendable {
       "used-in": .array(Use.allCases.filter(usedIn.contains).map { .string($0.rawValue) }),
     ]
     if let returns { signature["returns"] = returns.json }
+    if !events.isEmpty {
+      signature["events"] = .object(
+        Dictionary(events.map { ($0.name, $0.schema) }, uniquingKeysWith: { first, _ in first }))
+    }
     return .object(signature)
   }
 
@@ -93,6 +99,9 @@ public struct Signature: Sendable {
 extension WrappaInstruction {
   /// The instruction's signature, read from its declarations.
   public static var signature: Signature {
-    .declared(by: Self(), name: keyword, usedIn: usableIn, returns: returns)
+    var signature = Signature.declared(
+      by: Self(), name: keyword, usedIn: usableIn, returns: returns)
+    signature.events = events
+    return signature
   }
 }

@@ -24,10 +24,10 @@ public struct PlannedExecute: Sendable, Hashable {
   /// with, and how many of `calls`' nodes it was planned into
   /// (docs/extensions/protocol/needs.md § "`call`: running an instruction").
   public var declared: [DeclaredCall] = []
-  /// The signals its use declared, which its work may trigger, by the handler's own
-  /// names.
-  /// docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal"
-  public var signals: [String: CodeSignal] = [:]
+  /// The events its work may trigger, as its instruction's signature lists them: each its
+  /// data's schema.
+  /// docs/extensions/protocol/needs.md § "`trigger`: an instruction's event"
+  public var events: [String: JSONValue] = [:]
   /// The name its instruction was registered under, which its `execute` request carries.
   public var name = ""
   /// Whose execute step it is: a code instruction's, or an unpacker's, which its
@@ -62,22 +62,6 @@ public struct DeclaredCall: Sendable, Hashable {
   }
 
   var json: JSONValue { call.setting("nodes", .number(Double(nodes))) }
-}
-
-/// A signal a code instruction's use declared: its name as the plan names it, which
-/// declaration it is, and its data's schema.
-public struct CodeSignal: Sendable, Hashable {
-  public var name: String
-  package var key: String
-  public var schema: JSONValue
-
-  package init(name: String, key: String, schema: JSONValue) {
-    self.name = name
-    self.key = key
-    self.schema = schema
-  }
-
-  var json: JSONValue { ["name": .string(name), "schema": schema] }
 }
 
 /// A process or mount alive beside a step: its `AS` name, or nil for an unnamed one, and
@@ -353,5 +337,36 @@ extension PlannedStatement {
       [indent + "WITH"] + nodes.flatMap { $0.lines(indent: indent + "  ") }
     }
     return (line.headText, rest + (with ?? []) + [indent + "END"])
+  }
+}
+
+extension PlannedStatement {
+  /// The stage an `ADD stage://<stage>/…` step adds from, by its name in the plan.
+  public var stageAddedFrom: String? {
+    guard keyword == "ADD", let source = arguments.first?.stringValue,
+      source.hasPrefix("stage://")
+    else { return nil }
+    return String(source.dropFirst("stage://".count).prefix { $0 != "/" })
+  }
+
+  /// The stages a step needs built before it: the one an `ADD` adds from, and those its
+  /// mounts clone from, by their names in the plan.
+  public var stagesNeeded: [String] {
+    var names = stageAddedFrom.map { [$0] } ?? []
+    for source in stageSources.values.sorted() {
+      if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
+    }
+    // An execute step's calls are part of it: the stages they read are built before it.
+    // A use's, a call's, are its steps'; a handled RUN's, its runner's steps'.
+    for call in parts {
+      for stage in call.stagesNeeded where !names.contains(stage) { names.append(stage) }
+    }
+    return names
+  }
+
+  /// The steps that are part of it: an execute step's calls, a code instruction's use's
+  /// steps, and what handles it: a command runner's steps, a scheme's calls.
+  var parts: [PlannedStatement] {
+    (execute?.calls ?? []) + (codeSteps ?? []) + handledBy.flatMap { $0.steps + $0.calls }
   }
 }

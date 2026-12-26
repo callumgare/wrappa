@@ -3,8 +3,13 @@ REGISTER INSTRUCTION fit-resolution bin/fit
 APP --default-id=com.example.code-launch-trigger
 RUN /usr/bin/true
 LAUNCH
-  ON SIGNAL fitted
-    RUN echo "fitted ${event.width}" >> "$HOME/heard.txt"
+  FIT-RESOLUTION --file="${store.settings}/drift.ini" WITH
+    ON FITTED --when=${event.width > 2000}
+      RUN echo "too wide" >> "$HOME/heard.txt"
+    END
+    ON FITTED
+      RUN echo "fitted ${event.width}" >> "$HOME/heard.txt"
+    END
   END
-  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+  RUN cp "$HOME/heard.txt" "$HOME/seen.txt"
 END

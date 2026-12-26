@@ -85,6 +85,10 @@ package struct PlannedWatcher: Sendable, Hashable {
     case exit, window
     /// A registered watchable's: its handler asked to `watch`.
     case registered(RegisteredWatcher)
+    /// An event the work of the code instruction whose use's `WITH` it's in triggers, and
+    /// its data's schema (docs/extensions/protocol/needs.md
+    /// § "`trigger`: an instruction's event").
+    case event(name: String, schema: JSONValue)
   }
 
   /// Which process a `PROCESS` watches.
@@ -114,7 +118,7 @@ package struct PlannedWatcher: Sendable, Hashable {
     case .log(let path, _, _), .file(let path), .grows(let path), .stalled(let path, _):
       guard let text = path["value"]?.stringValue else { return false }
       return !text.hasPrefix("/")
-    case .quiet, .process, .output, .exit, .window, .registered: return false
+    case .quiet, .process, .output, .exit, .window, .registered, .event: return false
     }
   }
 }

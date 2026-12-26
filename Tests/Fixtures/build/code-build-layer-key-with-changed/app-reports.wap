@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-build-layer-with
+SIGNAL said ON MANUAL TRIGGER
+RUN-INSTALLER WITH
+  ON COPIED THEN TRIGGER said
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
+END
+LAUNCH /usr/bin/true

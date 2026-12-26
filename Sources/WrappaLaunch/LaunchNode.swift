@@ -58,10 +58,10 @@ struct LaunchNode: Sendable {
     }
   }
 
-  /// A `RUN`'s or `START`'s `WITH`'s nodes; none without one.
+  /// A statement's `WITH`'s nodes; none without one.
   var with: [LaunchNode] { (json["with"]?.arrayValue ?? []).map(LaunchNode.init) }
 
-  /// Whether its `WITH` holds an `ON`, so its process is watched.
+  /// Whether its `WITH` holds an `ON`, so its process, if it has one, is watched.
   var hearsItsProcess: Bool { with.contains { $0.keyword == "ON" } }
 
   /// Whether a `START`'s `WITH` holds a `READY`, which it waits for.

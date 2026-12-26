@@ -114,11 +114,6 @@ struct FlowState {
   /// The signals declared outside the launch that it names, in the order first named
   /// (docs/formats/plan.md § "Its schema" - a block's `signals`).
   var launchOutside: [String] = []
-  /// A launch's `ON SIGNAL`s of a name a code instruction's use below may declare, held
-  /// until it does, each where it was written (`HeldLaunchOn.id`, a placeholder's), and
-  /// each planned once its signal is declared, by its placeholder's id.
-  var heldLaunchOns: [HeldLaunchOn] = []
-  var plannedLaunchOns: [Int: PlannedStatement] = [:]
   /// Each `REGISTER UNPACKER` and `REGISTER PATH-SCHEME` reached, by the order it was
   /// reached in, and how many have been, newest first.
   /// docs/extensions/extension-points.md § "Which one is used"
@@ -142,14 +137,4 @@ struct FlowState {
   /// The runners that rewrote the command of the `RUN` or `START` being planned, in order
   /// (docs/formats/plan.md § "Handlers a step uses" - `rewritten-by`).
   var rewrittenBy: [String] = []
-}
-
-/// An `ON SIGNAL` in a launch held for a code instruction's use to declare its signal: its
-/// node, the names it could read where it was written, and its placeholder's id.
-struct HeldLaunchOn {
-  var node: BoundStatement
-  var keyword: Keyword
-  var name: String
-  var names: NameTable
-  var id: Int
 }

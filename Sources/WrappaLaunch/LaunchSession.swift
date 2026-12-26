@@ -129,6 +129,9 @@ package actor LaunchSession {
   var stores: LaunchStores?
   /// The execute steps' work going on, by step number, which a quit ends.
   var handlerWork: [Int: Task<Void, any Error>] = [:]
+  /// Those of them a step waits for, which end with it when the launch fails: a `START`'s
+  /// goes on until its process is stopped.
+  var waitedWork: Set<Int> = []
   /// What core modules' work asked to run at the launch's end, in the order asked.
   var launchClosers: [(key: String, body: @Sendable () async -> Void)] = []
 

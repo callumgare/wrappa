@@ -85,7 +85,7 @@ ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar h
 
 ### What a signature tells the parser
 
-A keyword's signature decides six things about how a line is read:
+A keyword's signature decides seven things about how a line is read:
 
 - **Whether the line opens a body, in each body context it's used in.** `ON` has
   one in a stage or a launch, and none as a `SIGNAL`'s watcher.
@@ -106,6 +106,9 @@ A keyword's signature decides six things about how a line is read:
   ([below](#then-a-body-of-one-statement)).
 - **Whether a line with no command opens a block that is one**, as a `RUN`'s
   and a `START`'s does ([A command as a block](#a-command-as-a-block)).
+- **Whether a last word `WITH` opens a block**, as it does for an instruction
+  the language doesn't have itself
+  ([below](#with-whats-attached-to-a-statement)).
 
 > **Not yet supported:** a code instruction with a body or a raw command. Its
 > use is one line of words
@@ -455,6 +458,25 @@ An `ON`'s body in a `WITH` can give its own statement three commands:
   `WITH`**, as they're part of the statement the handler works for. That
   statement can have one.
 
+A [code instruction's](../extensions/executable-handlers.md#code-instructions)
+use has no command, so its `WITH` ends its line, and only `END` follows:
+
+```wrapp
+INSTALL-FONTS --fonts=["arial"] Resources/fonts/ WITH
+  ON INSTALLED THEN TRIGGER progress --done=${event.count}
+END
+```
+
+- **It's the line's last word, in upper case and unquoted**, after any
+  `AS <name>`. To give an instruction the word itself last, quote it
+  (`"WITH"`).
+- **It holds `ON`s**: the instruction's own events, and any other `ON`
+  ([states-and-signals.md § "A code instruction's events"](states-and-signals.md#a-code-instructions-events)).
+- **Only a code instruction's use takes one.** One of wrappa's own
+  instructions, or a custom one written as a block, is an error with it
+  (`unexpected-with`): give a `WITH` to the statements in the block that need
+  it. So is the use a [`RETURN`](instructions/return.md) returns.
+
 ## Names and `AS`
 
 Where a line's name goes depends on what it names:
@@ -467,7 +489,7 @@ Where a line's name goes depends on what it names:
   `AS`**, as in Docker's `FROM … AS`: `START … AS <name>`,
   `MOUNT … AS <name>`, `USE … AS <name>`, and a custom
   instruction that returns a [handle](../glossary.md#handle)
-  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`).
+  (`SERVER --port=8123 AS api`).
 - **The test**: could the line make sense with no name at all? If so, its
   name comes after `AS`. So `AS` is optional on `START` and `MOUNT`: an
   unnamed process or mount lasts until its stage's end

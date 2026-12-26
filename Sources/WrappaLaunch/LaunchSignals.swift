@@ -84,6 +84,8 @@ struct LaunchListener: Sendable {
     case state(String)
     case condition(JSONValue)
     case watcher
+    /// An event of the code instruction whose use's `WITH` it's in, by its name.
+    case event(String)
   }
 
   var node: LaunchNode
@@ -137,12 +139,14 @@ struct LaunchStrand: Sendable {
   var waitingOrRunning: [QueuedTrigger] { queue + (current.map { [$0] } ?? []) }
 }
 
-/// A `RUN` or `START` with a `WITH` holding an `ON`, from its process's start
+/// A statement with a `WITH` holding an `ON`, from its process's start, or, for a code
+/// instruction's use, from its work's
 /// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
 struct LaunchStatement: Sendable {
   var node: LaunchNode
   var step: Int
-  var pid: pid_t
+  /// Its process's; nil while it has none, which its commands act on.
+  var pid: pid_t?
   /// How one of its own commands ended it: the first `STOP` or `FAIL` decides.
   var ending: StepEnding?
   /// Whether something else is ending its process (a `STOP <name>`, the launch's end, a

@@ -2,7 +2,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-// A `RUN`'s or `START`'s `WITH` in a launch, planned as nodes the launcher runs:
+// A statement's `WITH` in a launch, planned as nodes the launcher runs:
 // - docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
 // - docs/formats/plan.md § "A launch's nodes" - `with`
 extension Planning {
@@ -17,7 +17,8 @@ extension Planning {
       if keyword.name == "MOUNT" {
         made = launchMountNode(statement)
       } else {
-        made = await launchOn(statement, keyword, isInWith: true)
+        made = await launchOn(
+          statement, keyword, WatcherScope(isInWith: true, events: events(of: node)))
       }
       made?.when = .launch
       made?.written = writtenLine(statement)

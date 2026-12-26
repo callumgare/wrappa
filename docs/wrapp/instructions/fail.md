@@ -1,10 +1,10 @@
 # FAIL
 
-Ends the [`RUN`](run.md) or [`START`](start.md) whose `WITH` it's in, which
-fails.
+Ends the [`RUN`](run.md), [`START`](start.md) or code instruction's use whose
+`WITH` it's in, which fails.
 
 ```text
-FAIL ["<reason>"]         # in an ON of a RUN's or START's WITH
+FAIL ["<reason>"]         # in an ON of a RUN's, START's or code instruction's WITH
 ```
 
 ```wrapp
@@ -37,6 +37,6 @@ A build that fails so says `The disk is full`, with the step it was.
 
 | Check id | When |
 | --- | --- |
-| [`wrong-context`](../../check-ids.md#wrong-context) | It's outside an `ON` in a `RUN`'s or `START`'s `WITH`. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | It's outside an `ON` in a statement's `WITH`. |
 
 </details>

@@ -1,0 +1,12 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-build-with-stop
+SIGNAL copied
+  ON MANUAL TRIGGER
+  FIELD done --kind=integer
+END
+RUN-INSTALLER WITH
+  ON COPIED THEN TRIGGER copied --done=${event.done}
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
+END
+RUN mkdir -p Resources && echo after > Resources/after.txt
+LAUNCH /usr/bin/true

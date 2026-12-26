@@ -18,7 +18,6 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   private var calls: [JSONValue] = []
   private var needs: [String: [JSONValue]] = [:]
   private var unlisted = false
-  private var signals: [String: JSONValue] = [:]
   /// For a use given `process`: its execute step is the process.
   private let isProcess: Bool
   private var sendsReady = false
@@ -142,15 +141,8 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
     }
   }
 
-  func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
-    try Task.checkCancellation()
-    let schema = Schema(json: [
-      "type": "object", "properties": .object(fields.mapValues(\.json)),
-    ]).hoistingDefs().json
-    lock.withLock { signals[name] = schema }
-    return SignalHandle(name: name) { _ in
-      throw Refusal("a signal is triggered only by the work, which isn't done when it's planned")
-    }
+  func trigger(_ event: String, _ data: [String: JSONValue]) async throws {
+    throw Self.onlyFromTheWork("trigger")
   }
 
   func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws {
@@ -189,7 +181,6 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   func answer(input: JSONValue) -> [String: JSONValue] {
     var answer: [String: JSONValue] = ["statements": .array(steps(input: input))]
     lock.withLock {
-      if !signals.isEmpty { answer["signals"] = .object(signals) }
       if !sets.isEmpty { answer["sets"] = .object(sets) }
       if !warnings.isEmpty { answer["warnings"] = .array(warnings) }
     }

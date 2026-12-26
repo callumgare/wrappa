@@ -382,6 +382,10 @@ and ended, a layer restored, a wait for a [lock](#lock), a signal's
 and `wrappa build` draws its table from them alone
 ([formats/events.md § "The builder's events"](formats/events.md)).
 
+In a `.wap` file, an event is something an `ON` in a statement's `WITH` hears:
+a line its process writes, its end, or one a code instruction's work reports
+([wrapp/states-and-signals.md § "Events of a statement's own"](wrapp/states-and-signals.md#events-of-a-statements-own)).
+
 ### Host
 
 The Mac that wrappa, or an [app](#app) it built, is running on: the Mac

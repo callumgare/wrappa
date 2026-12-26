@@ -316,7 +316,6 @@ struct Planning {
       await planLaunchBlock(endNames: endNames)
       stages = planned + [top]
     }
-    endHeldSignals()
     readWarnings()
     checkReturnedStoreKeys()
     problems = Self.once(problems)

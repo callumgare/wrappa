@@ -193,7 +193,7 @@ and, for an executable handler, in
   For where it may be used, a code instruction's says `build` and/or
   `launch`. `lint`, `fmt`, the plan and generated reference pages read it.
 - **It may return a handle**, which the line using it names with `AS`
-  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`): a block with its
+  (`FOLDERS::FOLDER-STUCK Resources/game AS game-stuck`): a block with its
   last statement, `RETURN`, and a code instruction with its plan's answer
   ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 

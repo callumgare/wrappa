@@ -36,6 +36,7 @@ ON … THEN <statement>          # any of them, with a body of one statement
 | `STATE CHANGE <state>` | the state's value changes |
 | `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION state.copied == state.total` |
 | `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s or `START`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)) |
+| an event of a code instruction's | in that instruction's use's `WITH`, its work says so: `ON INSTALLED` ([states-and-signals.md § "A code instruction's events"](../states-and-signals.md#a-code-instructions-events)) |
 | a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](../states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
 ```wrapp
@@ -61,6 +62,7 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   `ON BUILD END` is the exception: its body holds steps.
 - **In a `RUN`'s or `START`'s `WITH`, its body may also end the statement**,
   with [`STOP`](stop.md) or [`FAIL`](fail.md), or say it's [`READY`](ready.md).
+  In a code instruction's, it may do the first two.
 - In a `LAUNCH` block, its body may hold anything the launch may run,
   except another `ON`.
 - It only listens: it never arms its signal.

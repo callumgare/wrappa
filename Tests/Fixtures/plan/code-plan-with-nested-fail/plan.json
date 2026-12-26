@@ -1,0 +1,14 @@
+{
+  "launch": {
+    "statements": [
+      {
+        "keyword": "INSTALL-FONTS",
+        "statements": [
+          {
+            "process": false
+          }
+        ]
+      }
+    ]
+  }
+}

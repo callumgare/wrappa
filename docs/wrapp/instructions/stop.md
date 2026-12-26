@@ -8,7 +8,7 @@ STOP <name>
 ```
 
 ```text
-STOP              # in an ON of a RUN's or START's WITH: that statement
+STOP              # in an ON of a statement's WITH: that statement
 ```
 
 ```wrapp

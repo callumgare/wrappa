@@ -1,0 +1,16 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+SIGNAL done ON MANUAL TRIGGER
+REGISTER INSTRUCTION fonts
+  RETURN INSTALL-FONTS WITH
+    ON INSTALLED THEN TRIGGER done
+  END
+END
+APP --default-id=com.example.with-error
+ADD notes.txt Resources/ WITH
+  ON SIGNAL done THEN TRIGGER done
+END
+INSTALL-FONTS \
+  WITH
+  ON INSTALLED THEN TRIGGER done
+END
+LAUNCH /usr/bin/true

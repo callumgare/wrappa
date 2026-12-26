@@ -37,11 +37,10 @@
     {"run": 35, "statement": 35},
     {"run": 36, "statement": 36},
     {"run": 37, "statement": 42},
-    {"run": 38, "statement": 47},
-    {"run": 39, "statement": 64},
-    {"run": 40, "statement": 79},
-    {"run": 41, "statement": 80, "values": ["wrappa"]},
-    {"run": 42, "statement": 81}
+    {"run": 38, "statement": 59},
+    {"run": 39, "statement": 74},
+    {"run": 40, "statement": 75, "values": ["wrappa"]},
+    {"run": 41, "statement": 76}
   ],
   "statements": {
     "$includes": [
@@ -82,11 +81,10 @@
       {"id": 35, "instruction": "REGISTER"},
       {"id": 36, "instruction": "REGISTER"},
       {"id": 42, "instruction": "REGISTER"},
-      {"id": 47, "instruction": "REGISTER"},
-      {"id": 64, "instruction": "REGISTER"},
-      {"id": 79, "instruction": "APP"},
-      {"id": 80, "instruction": "RUN", "content": [{"display": "RUN echo ${wine::const.user}"}]},
-      {"id": 81, "instruction": "LAUNCH"}
+      {"id": 59, "instruction": "REGISTER"},
+      {"id": 74, "instruction": "APP"},
+      {"id": 75, "instruction": "RUN", "content": [{"display": "RUN echo ${wine::const.user}"}]},
+      {"id": 76, "instruction": "LAUNCH"}
     ]
   }
 }

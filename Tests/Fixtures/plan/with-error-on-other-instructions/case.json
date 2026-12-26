@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - one of wrappa's own instructions, or the use a RETURN returns, is an error with one"
+  ],
+  "about": "An ADD's WITH and a returned use's are errors; one ending a code instruction's continued line isn't.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules": {
+    "bin/fonts": "rules.json"
+  }
+}

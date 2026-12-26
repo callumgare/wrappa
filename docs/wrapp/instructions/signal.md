@@ -99,7 +99,7 @@ SIGNAL progress ON MANUAL TRIGGER
   (`${const.…}`, `${input.…}`), **a `${param.…}` where it's armed, and a
   `${state.…}` as it's watched.**
 - **A custom instruction can return one**, which the caller names with `AS`
-  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`), so a module's
+  (`FOLDERS::FOLDER-STUCK Resources/game AS game-stuck`), so a module's
   signal can be made as many times as it's needed ([RETURN](return.md)).
 
 </details>

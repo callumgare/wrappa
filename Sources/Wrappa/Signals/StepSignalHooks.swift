@@ -15,6 +15,8 @@ actor StepSignalHooks: StepSignals {
   /// Whether its `WITH` holds an `ON`, and one of them a `READY`.
   private let hears: Bool
   private let waitsForReady: Bool
+  /// Whether it's a code instruction's use run as a process.
+  private let isProcess: Bool
   private var endingWait: UUID?
   private var readyWait: UUID?
 
@@ -26,11 +28,23 @@ actor StepSignalHooks: StepSignals {
     self.contents = contents
     hears = planned.with?.hears == true
     waitsForReady = planned.with?.waitsForReady == true
+    isProcess = planned.execute?.process == true
     keepsOutput =
       planned.keyword == "RUN" && (hears || planned.signals.contains { $0.watcher != nil })
   }
 
   private var isStart: Bool { keyword == "START" }
+
+  /// A code instruction's use's work is about to start: its `WITH`'s `ON`s hear its events
+  /// from here, and, when it isn't run as a process, all they listen to.
+  func useStarted() async {
+    guard hears else { return }
+    if isProcess {
+      await bus.listenForEvents(of: step.number)
+    } else {
+      await attach(nil, started: nil)
+    }
+  }
 
   func started(_ process: MonitoredProcess) async {
     await bus.processStarted(process)
@@ -59,7 +73,7 @@ actor StepSignalHooks: StepSignals {
   }
 
   /// Its `WITH`'s `ON`s listen from here, before the process writes anything.
-  private func attach(_ process: MonitoredProcess, started: StartedProcess?) async {
+  private func attach(_ process: MonitoredProcess?, started: StartedProcess?) async {
     await bus.attach(
       AttachedStatement(step: step, process: process, started: started), contents: contents)
   }

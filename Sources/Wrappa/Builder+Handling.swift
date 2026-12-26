@@ -98,8 +98,8 @@ extension Builder {
       // the EDIT's step.
       return { try await self.runHandling(editor, at: place) }
     }
-    if let execute = planned.execute, execute.process, !planned.signals.isEmpty {
-      return { try await self.runCodeProcess(planned, execute, at: place) }
+    if let execute = planned.execute, execute.process {
+      return { try await self.runWorkProcess(planned, execute, runner: nil, at: place) }
     }
     if let execute = planned.execute {
       return {
@@ -254,7 +254,7 @@ extension Builder {
     let responder = ExecuteResponder(
       rules: ExecuteRules(
         calls: declared.map(\.call), downloads: needs["downloads"]?.arrayValue ?? [],
-        unlistedDownloads: false, signals: [:], process: false, ready: false),
+        unlistedDownloads: false, events: [:], process: false, ready: false),
       named: named,
       runCall: { index in
         await self.runCall(

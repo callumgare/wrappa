@@ -21,7 +21,7 @@ statement, value or handler can raise it.
 | [Stages and FROM](#stages-and-from) | [`stage-cycle`](#stage-cycle), [`nothing-to-build`](#nothing-to-build), [`unknown-target`](#unknown-target), [`from-twice`](#from-twice), [`from-below-step`](#from-below-step), [`read-only-through-from`](#read-only-through-from), [`overridden-by-from`](#overridden-by-from) |
 | [Modules](#modules) | [`unknown-module`](#unknown-module), [`module-cycle`](#module-cycle), [`module-name-needed`](#module-name-needed), [`input-in-module`](#input-in-module), [`module-values-differ`](#module-values-differ), [`module-under-two-names`](#module-under-two-names), [`module-top-level-step`](#module-top-level-step), [`checksum-mismatch`](#checksum-mismatch) |
 | [Custom instructions](#custom-instructions) | [`recursive-instruction`](#recursive-instruction), [`not-written-out`](#not-written-out), [`name-of-another-context`](#name-of-another-context), [`name-taken-by-wrappa`](#name-taken-by-wrappa), [`return-not-last`](#return-not-last), [`missing-return`](#missing-return), [`ambiguous-return`](#ambiguous-return), [`too-many-steps`](#too-many-steps) |
-| [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`signal-schemas-differ`](#signal-schemas-differ), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle), [`runner-on-later-line`](#runner-on-later-line) |
+| [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle), [`runner-on-later-line`](#runner-on-later-line) |
 | [The app](#the-app) | [`no-app-id`](#no-app-id), [`reserved-app-id`](#reserved-app-id), [`app-store-needs-executable`](#app-store-needs-executable), [`app-store-session`](#app-store-session), [`icon-not-icns`](#icon-not-icns) |
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
@@ -265,7 +265,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `unexpected-with`
 
-A `WITH` that isn't the second part of a `RUN`'s or `START`'s block ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)). The likeliest cause is a command written on the statement's own line, which has no block for the `WITH` to be part of.
+A `WITH` where nothing takes one: it isn't the second part of a `RUN`'s or `START`'s block, or it ends the line of an instruction that isn't a code instruction ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)). The likeliest cause is a command written on the statement's own line, which has no block for the `WITH` to be part of.
 
 Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
 
@@ -1959,12 +1959,6 @@ Reported when an executable handler, asked for a use that's run as a process, an
 A code instruction's execute step in a launch that declared `unlisted-downloads`, which only a build may ([extensions/protocol/needs.md § "What it needs"](extensions/protocol/needs.md#what-it-needs)).
 
 Reported when an executable handler, asked for a use in a `LAUNCH` block, answers with an execute step that declares `unlisted-downloads`.
-
-### `signal-schemas-differ`
-
-Two uses of code instructions declaring one signal with different schemas ([wrapp/states-and-signals.md § "A code instruction's signals"](wrapp/states-and-signals.md#a-code-instructions-signals)).
-
-Reported when two uses of code instructions, whose executable handlers declare their signals, declare one signal's parameters or fields differently.
 
 ### `reserved-name`
 

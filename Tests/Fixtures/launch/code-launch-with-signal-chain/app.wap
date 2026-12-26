@@ -1,0 +1,13 @@
+REGISTER INSTRUCTION fit-resolution bin/fit
+APP --default-id=com.example.code-launch-chain
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL fitted ON MANUAL TRIGGER
+  FIT-RESOLUTION WITH
+    ON FITTED THEN TRIGGER fitted
+    ON SIGNAL fitted
+      RUN sleep 1 && echo heard >> "$HOME/heard.txt"
+    END
+  END
+  RUN echo next >> "$HOME/heard.txt"
+END

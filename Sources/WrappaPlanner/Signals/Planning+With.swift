@@ -1,11 +1,12 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-// A `RUN`'s or `START`'s `WITH` in a build: its mounts, and its `ON`s, armed with the
+// A statement's `WITH` in a build: a `RUN`'s mounts, and its `ON`s, armed with the
 // statement's process (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
 extension Planning {
   /// The statements of a `WITH`; none without one.
   static func withBody(of node: BoundStatement) -> [BoundStatement] {
+    if node.syntax.withKeyword != nil { return (node.body ?? []).filter(\.isWellFormed) }
     guard node.syntax.raw != nil else { return [] }
     return node.branches.flatMap { $0 }.filter(\.isWellFormed)
   }
@@ -18,6 +19,42 @@ extension Planning {
   /// Whether a `WITH` holds an `ON`, which makes its command one process a runner runs.
   static func hearsItsProcess(_ node: BoundStatement) -> Bool {
     withBody(of: node).contains { $0.syntax.keyword.uppercased().hasPrefix("ON") }
+  }
+
+  /// The events of the code instruction a statement uses; none of any other statement.
+  func events(of node: BoundStatement) -> [String: JSONValue] {
+    guard node.syntax.withKeyword != nil,
+      let code = codeDefinition(named: node.syntax.keyword.uppercased())
+    else { return [:] }
+    return code.definition.code?.signature?.events ?? [:]
+  }
+
+  /// Whether a code instruction's use's `WITH` holds what only a process has, so the use is
+  /// run as one: an `ON` of its output, its end or its windows, or of a registered
+  /// watchable, which is given the process, or a `STOP` or `FAIL`.
+  /// - docs/extensions/executable-handlers.md § "As a process"
+  func needsProcess(_ node: BoundStatement, events: [String: JSONValue]) -> Bool {
+    guard node.syntax.withKeyword != nil else { return false }
+    func commands(_ nodes: [BoundStatement]) -> Bool {
+      nodes.contains { node in
+        let keyword = node.syntax.keyword.uppercased()
+        if keyword == "FAIL" || (keyword == "STOP" && node.syntax.firstPlainWord == nil) {
+          return true
+        }
+        // A WITH inside it gives its commands to its own statement.
+        guard Self.withBody(of: node).isEmpty else { return false }
+        return commands((node.body ?? []) + node.branches.flatMap { $0 })
+      }
+    }
+    return Self.withBody(of: node).contains { on in
+      if commands(on.body ?? []) { return true }
+      guard case .keyword(let keyword) = on.meaning, keyword.name == "ON",
+        let written = WatcherWords(
+          on.syntax.items, at: on.syntax.location, ownOptions: ["when", "latest"])
+      else { return false }
+      return WatcherWords.ownWatchables.contains(written.watchable)
+        || events[written.watchable] == nil && watchableRegistration(written.watchable) != nil
+    }
   }
 
   // MARK: Its `ON`s
@@ -40,11 +77,14 @@ extension Planning {
     }
     let before = problems.count
     var listeners: [WithListener] = []
+    let watcherScope = WatcherScope(isInWith: true, events: events(of: node))
     for on in Self.withBody(of: node) {
       guard case .keyword(let keyword) = on.meaning, keyword.words[0] == "ON" else { continue }
       let run = beginRun(of: on)
       recorder.reached.append(run)
-      if let listener = await withListener(on, keyword, index: listeners.count) {
+      if let listener = await withListener(
+        on, keyword, index: listeners.count, watcherScope)
+      {
         listeners.append(listener)
       }
       recorder.reached.removeLast()
@@ -61,7 +101,7 @@ extension Planning {
 
   /// One `ON` of a `WITH`: what it listens to, and its body.
   private mutating func withListener(
-    _ node: BoundStatement, _ keyword: Keyword, index: Int
+    _ node: BoundStatement, _ keyword: Keyword, index: Int, _ watcherScope: WatcherScope
   ) async -> WithListener? {
     let syntax = node.syntax
     var active = ActiveListener(hears: .inline, node: node, owner: stage, context: signalContext)
@@ -81,7 +121,7 @@ extension Planning {
       else { return nil }
       let allowed = scope.reachedAllowed
       scope.reachedAllowed = true
-      let planned = await self.watcher(written, WatcherScope(isInWith: true))
+      let planned = await self.watcher(written, watcherScope)
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
       // One statement can be reached twice, in a FOR: each step's is its own.

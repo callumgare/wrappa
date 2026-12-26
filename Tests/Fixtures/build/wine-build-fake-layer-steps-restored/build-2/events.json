@@ -1,10 +1,10 @@
 [
   {"$inOrder": [
-    {"kind": "statement-ended", "run": 56, "outcome": "restored"},
-    {"kind": "statement-ended", "run": 58, "outcome": "restored"},
-    {"kind": "statement-ended", "run": 62, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 55, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 57, "outcome": "restored"},
     {"kind": "statement-ended", "run": 61, "outcome": "restored"},
     {"kind": "statement-ended", "run": 60, "outcome": "restored"},
+    {"kind": "statement-ended", "run": 59, "outcome": "restored"},
     {"kind": "signing-started"}
   ]}
 ]

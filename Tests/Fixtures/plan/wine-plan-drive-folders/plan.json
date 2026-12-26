@@ -1,22 +1,22 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 48, "statement": 87, "stage": "game"},
-      {"run": 50, "statement": 48, "result": true},
-      {"run": 51, "statement": 49, "result": false},
-      {"run": 52, "statement": 50, "result": false},
-      {"run": 53, "statement": 51, "result": false},
-      {"run": 60, "statement": 94, "work": {"label": "drive D:"}, "in": 59},
-      {"run": 62, "statement": 95, "work": {"label": "drive E:"}, "in": 61},
-      {"run": 64, "statement": 96, "work": {"label": "drive F:"}, "in": 63},
+      {"run": 47, "statement": 82, "stage": "game"},
+      {"run": 49, "statement": 43, "result": true},
+      {"run": 50, "statement": 44, "result": false},
+      {"run": 51, "statement": 45, "result": false},
+      {"run": 52, "statement": 46, "result": false},
+      {"run": 59, "statement": 89, "work": {"label": "drive D:"}, "in": 58},
+      {"run": 61, "statement": 90, "work": {"label": "drive E:"}, "in": 60},
+      {"run": 63, "statement": 91, "work": {"label": "drive F:"}, "in": 62},
       {
-        "run": 65,
-        "statement": 84,
+        "run": 64,
+        "statement": 79,
         "values": ["$CASE_DIR/notes.txt", "SharedSupport/wine-prefix/drive_c/discs/disc-1/notes.txt"]
       },
       {
-        "run": 66,
-        "statement": 85,
+        "run": 65,
+        "statement": 80,
         "values": ["$CASE_DIR/notes.txt", "SharedSupport/discs/disc-2/notes.txt"]
       }
     ]
@@ -24,43 +24,43 @@
   "statements": {
     "$includes": [
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
-      {"id": 81, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
-      {"id": 82, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
-      {"id": 83, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
+      {"id": 76, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
+      {"id": 77, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
+      {"id": 78, "instruction": {"keyword": "WINE::DRIVE", "registered-by": 26}},
       {
-        "id": 84,
+        "id": 79,
         "instruction": "ADD",
         "content": [{"display": "ADD notes.txt \"D:\\notes.txt\""}]
       },
       {
-        "id": 85,
+        "id": 80,
         "instruction": "ADD",
         "content": [{"display": "ADD notes.txt \"E:\\notes.txt\""}]
       },
-      {"id": 86, "instruction": "LAUNCH"}
+      {"id": 81, "instruction": "LAUNCH"}
     ]
   }
 }

@@ -162,6 +162,9 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
   ([wrapp/states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)).
   Only a use with one execute step marked as the process takes it
   ([As a process](#as-a-process)); on any other, it fails the plan.
+- **A `WITH` after it holds `ON`s** that hear its events, and what its process
+  does while it runs
+  ([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)).
 - **It may return a [handle](../glossary.md#handle)**, which the line
   using it names with `AS`, as a block custom instruction's `RETURN` does
   ([RETURN](../wrapp/instructions/return.md)). Its
@@ -208,7 +211,9 @@ written, with the protocol's `signature` action:
   same whatever it's used for: its
   options and arguments in the [schema language](../wrapp/types.md),
   where it may be used, `build` and/or `launch` (`used-in`, as the kit's
-  `usableIn` declares it), and the kind of handle it returns, if any.
+  `usableIn` declares it), the kind of handle it returns, if any, and the
+  [events](../wrapp/states-and-signals.md#a-code-instructions-events) its work
+  reports, if any.
   wrappa expands `used-in` to the [body contexts](../glossary.md#body-context) it may be
   written in: `build` to the top level, a stage, a handler and a build's end,
   `launch` to a launch and its `ON` bodies.
@@ -282,14 +287,6 @@ SharedSupport/fonts/`), in order.
   importer's stage, as the module's instructions are how its states
   change; another's handler may only set the states it could `SET`
   ([SET](../wrapp/instructions/set.md)).
-- **It may declare [signals](../glossary.md#signal) of its own**, which its
-  execute steps trigger while they run, to report progress: each a name and
-  its data's schema. They're named as its states are: a module's handler
-  gives a short name (`download`), which the importer reads through the
-  module's namespace (`steam::download`). They're in the plan, so a caller
-  can follow them and `lint` checks each read of their data, and an `ON`
-  may listen to them
-  ([wrapp/states-and-signals.md § "A code instruction's signals"](../wrapp/states-and-signals.md#a-code-instructions-signals)).
 - **One whose statements are all instruction statements is expanded** into
   them, as a custom instruction's block is: each its own statement, layered as that
   instruction is (so an `ADD` among them keeps none), and it's never run when
@@ -317,11 +314,11 @@ written out; an execute step asks the handler to do its work in the stage's tree
   itself. A call is part of its step, not a step of its own: use an
   instruction statement when it can come before or after the work, and a call
   when the work needs its result to carry on.
-- **It triggers the signals it declared as it goes**, at any point, outside
-  its calls' order, with data that must match each signal's schema, or the
-  step fails. These are progress, not results: a step restored from a layer
-  runs nothing, so its triggers aren't replayed
-  ([protocol/needs.md § "`trigger`: a code instruction's signal"](protocol/needs.md#trigger-a-code-instructions-signal)).
+- **It triggers its events as it goes**, those its signature lists, at any
+  point, outside its calls' order. Data that doesn't match an event's schema
+  fails the step. Its use's `WITH` hears them. They're progress, not results: a
+  step restored from a layer runs nothing, so nothing is triggered
+  ([protocol/needs.md § "`trigger`: an instruction's event"](protocol/needs.md#trigger-an-instructions-event)).
 - **It downloads what it declared when it wants it**, in any order, or not at
   all: a path in any scheme that downloads (`https://…`, `ftp://…`), another
   stage's file, or a file or folder of the Mac's, given as a copy. wrappa
@@ -367,7 +364,8 @@ use without planning, which `lint` reports without failing
 ## As a process
 
 A use run as a process is the handler's to run: a code instruction's use
-with `--monitor-process`, or a command a runner runs itself in a `START`
+with `--monitor-process`, or whose `WITH` needs a process
+([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `START`
 or in a `RUN` given a signal that takes its process
 ([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
 Its program [arms](../glossary.md#armed) the signals given it, as

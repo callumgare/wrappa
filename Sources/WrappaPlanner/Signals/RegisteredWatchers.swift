@@ -74,7 +74,7 @@ extension Planning {
 
   /// The registration of a watchable by its keyword as written, through its modules'
   /// names (`NET::PORT-OPEN`), if one is visible here.
-  private func watchableRegistration(_ written: String) -> Registration? {
+  func watchableRegistration(_ written: String) -> Registration? {
     let parts = written.components(separatedBy: "::")
     let key = NameKey.value(Array(parts.dropLast()), "watchable", parts.last!.uppercased())
     let module = scope.file == 0 ? nil : instances[scope.file]?.names[key]

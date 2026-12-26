@@ -2,9 +2,9 @@
   "cites": [
     "docs/extensions/swift-handlers.md § \"When it's planned, built and linted\"",
     "docs/extensions/protocol/needs.md § \"`call`: running an instruction\"",
-    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\"",
+    "docs/extensions/protocol/needs.md § \"`trigger`: an instruction's event\"",
     "docs/extensions/protocol/actions.md § \"The actions\""
   ],
-  "about": "Built, the body runs from its first step.work: its work triggers its declared signal, then its declared call is sent as a call request, each answered before it goes on, and execute is answered last.",
+  "about": "Built, the body runs from its first step.work: its work triggers its event, then its declared call is sent as a call request, each answered before it goes on, and execute is answered last.",
   "do": "kit"
 }

@@ -10,12 +10,11 @@ import WrappaTestSupport
 @Suite struct CodeInstructionInterruptionTests {
   static let rules = """
     [{"when": {"action": "signature"},
-      "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+      "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"], "events": {"WORKING": {"type": "object", "properties": {}}}}}},
      {"when": {"action": "describe", "phase": "plan"},
-      "answer": {"statements": [{"execute": {}, "label": "work for ever", "needs": {}, "calls": []}],
-                 "signals": {"working": {"type": "object", "properties": {}}}}},
+      "answer": {"statements": [{"execute": {}, "label": "work for ever", "needs": {}, "calls": []}]}},
      {"when": {"action": "execute", "phase": "build"},
-      "do": [{"request": {"action": "trigger", "signal": "working", "data": {}}, "expect": {"ok": true}},
+      "do": [{"request": {"action": "trigger", "event": "WORKING", "data": {}}, "expect": {"ok": true}},
              {"hang": true}],
       "answer": {}}]
     """
@@ -26,7 +25,10 @@ import WrappaTestSupport
     try """
     REGISTER INSTRUCTION work bin/work
     APP --default-id=com.example.code-interrupt
-    WORK
+    SIGNAL working ON MANUAL TRIGGER
+    WORK WITH
+      ON WORKING THEN TRIGGER working
+    END
     LAUNCH /usr/bin/true
     """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")

@@ -1,6 +1,0 @@
-[
-  {"$inOrder": [
-    {"kind": "signal-triggered", "data": {}},
-    {"kind": "statement-ended", "run": 62}
-  ]}
-]

@@ -39,6 +39,9 @@ struct CodeSignature: Sendable {
   var slots: [SlotDeclaration]
   var usedIn: Set<Use>
   var returns: Schema?
+  /// The events its work may trigger, by name: each its data's schema, an object with a
+  /// property for each field.
+  var events: [String: JSONValue] = [:]
 
   /// The options wrappa handles on a use, never sent to the handler
   /// (docs/extensions/protocol/actions.md § "The actions" - a use's options).
@@ -118,6 +121,35 @@ struct CodeSignature: Sendable {
     }
     usedIn = Set(places)
     returns = signature["returns"].map(Schema.init(json:))
+    events = try Self.events(signature["events"])
+  }
+
+  /// Its events, each named so that an `ON` can be written for it, by a word nothing else
+  /// an `ON` hears has.
+  private static func events(_ json: JSONValue?) throws(SignatureUnreadable) -> [String: JSONValue]
+  {
+    guard let json, json != .null else { return [:] }
+    guard let events = json.objectValue else {
+      throw SignatureUnreadable("its events aren't an object with a schema for each")
+    }
+    for (name, schema) in events.sorted(by: { $0.key < $1.key }) {
+      let first = name.unicodeScalars.first
+      let isWord = name.unicodeScalars.allSatisfy {
+        ("A"..."Z").contains($0) || ("0"..."9").contains($0) || $0 == "-"
+      }
+      guard let first, ("A"..."Z").contains(first), isWord else {
+        throw SignatureUnreadable(
+          "its event \(name) isn't named in upper-case letters, digits and -, as DOWNLOADED")
+      }
+      guard !WatcherWords.reserved.contains(name) else {
+        throw SignatureUnreadable("its event \(name) has a name wrappa's own ON has")
+      }
+      guard schema["type"] == "object" else {
+        throw SignatureUnreadable(
+          "its event \(name)'s schema isn't an object's, with a property for each field")
+      }
+    }
+    return events
   }
 
   /// Fails on the first keyword wrappa doesn't support in the signature's schemas. An
@@ -148,6 +180,9 @@ struct CodeSignature: Sendable {
       if let items = arguments["items"], items.objectValue != nil {
         checked.append(("arguments", whole.part(items)))
       }
+    }
+    for (_, schema) in (signature["events"]?.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
+      checked.append(("events", Schema(json: schema)))
     }
     for (keyword, schema) in checked {
       if let unsupported = schema.unsupportedKeyword {

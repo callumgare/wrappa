@@ -375,4 +375,12 @@ extension LaunchNode {
     fields["keyword"] = .string(keyword)
     return LaunchNode(.object(fields))
   }
+
+  /// A code instruction's use's execute step, named as the use is and given its `WITH`,
+  /// which each of them has (docs/formats/plan.md § "A launch's nodes" - `with`).
+  func execute(of use: LaunchNode) -> LaunchNode {
+    var fields = named(as: use.keyword).json.objectValue ?? [:]
+    fields["with"] = use.json["with"]
+    return LaunchNode(.object(fields))
+  }
 }

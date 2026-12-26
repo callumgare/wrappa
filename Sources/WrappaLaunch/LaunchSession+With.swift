@@ -4,14 +4,17 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-/// A `RUN`'s or `START`'s process as its `WITH`'s `ON`s are armed with it.
+/// A statement's process as its `WITH`'s `ON`s are armed with it; a code instruction's use
+/// not run as one has none, and is its work.
 struct AttachedProcess: Sendable {
   var node: LaunchNode
   var step: Int
-  var process: MonitoredProcess
+  var process: MonitoredProcess?
 
   var isStart: Bool { node.keyword == "START" }
-  var owner: LaunchArmOwner { isStart ? .process(process.pid) : .step(step) }
+  var owner: LaunchArmOwner {
+    if isStart, let process { .process(process.pid) } else { .step(step) }
+  }
   /// Its `ON`s, in the order they're armed: its `EXIT`s last, so what the process wrote last
   /// is found before its end is.
   var ons: [LaunchNode] {
@@ -43,7 +46,7 @@ struct AttachedProcess: Sendable {
   }
 }
 
-// What's attached to a `RUN` or `START` in a launch: its `WITH`'s `ON`s, armed with its
+// What's attached to a statement in a launch: its `WITH`'s `ON`s, armed with its
 // process, and the commands they give it.
 // - docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
 // - docs/wrapp/states-and-signals.md § "Events of a statement's own"
@@ -66,9 +69,33 @@ extension LaunchSession {
   /// run anything when wrappa started it itself.
   func attach(_ statement: AttachedProcess) throws(LaunchFailure) {
     guard statement.node.hearsItsProcess else { return }
-    signals.statements[statement.step] = LaunchStatement(
-      node: statement.node, step: statement.step, pid: statement.process.pid)
-    for on in statement.ons { try listen(on, of: statement) }
+    let listening = signals.statements[statement.step] != nil
+    signals.statements[
+      statement.step,
+      default: LaunchStatement(node: statement.node, step: statement.step)
+    ].pid = statement.process?.pid
+    for on in statement.ons where !listening || on.isWatcher { try listen(on, of: statement) }
+  }
+
+  /// The work of a code instruction's use is about to start: its `WITH`'s `ON`s hear its
+  /// events from here, and, when it isn't run as a process, all they listen to; the
+  /// watchers of one that is are armed with its process.
+  func attach(useOf node: LaunchNode, step: Int, isProcess: Bool) throws(LaunchFailure) {
+    guard node.hearsItsProcess else { return }
+    let use = AttachedProcess(node: node, step: step)
+    signals.statements[step] = LaunchStatement(node: node, step: step)
+    for on in use.ons where !(isProcess && on.isWatcher) { try listen(on, of: use) }
+  }
+
+  /// A code instruction's work triggered one of its instruction's events, its data checked:
+  /// each `ON` of it in the use's `WITH` hears it
+  /// (docs/extensions/protocol/needs.md § "`trigger`: an instruction's event").
+  func eventTriggered(_ event: String, _ data: JSONValue, step: Int) {
+    let hearing = signals.listeners.values.filter { listener in
+      guard listener.step == step, case .event(event) = listener.listens else { return false }
+      return true
+    }
+    for listener in hearing.sorted(by: { $0.id < $1.id }) { deliver(listener.key, data) }
   }
 
   /// A statement's process has ended, its watchers read a last time: its `ON`s hear nothing
@@ -151,7 +178,8 @@ extension LaunchSession {
   func give(_ command: LaunchNode) throws(LaunchFailure) {
     guard let step = LaunchStrand.step(of: Self.strand), let statement = signals.statements[step]
     else { throw failure(command, "it's in no statement's WITH") }
-    guard statement.ending == nil, !statement.isBeingEnded, signals.endedBy[step] == nil
+    guard statement.pid != nil, statement.ending == nil, !statement.isBeingEnded,
+      signals.endedBy[step] == nil
     else { return }
     switch command.keyword {
     case "READY":
@@ -193,6 +221,11 @@ extension LaunchSession {
       signals.statements[step]?.stopping = Task { await self.stopRunner(entry, runner) }
     }
   }
+}
+
+extension LaunchNode {
+  /// Whether it's an `ON` that listens to a watcher, armed with its `WITH`'s process.
+  var isWatcher: Bool { json["listens"]?["watcher"] != nil }
 }
 
 extension LaunchListener {

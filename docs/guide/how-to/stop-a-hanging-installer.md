@@ -1,7 +1,7 @@
 # Stop an installer that hangs
 
 Make a build fail, or move on, when an installer gets stuck, in place of
-waiting for ever. Each way below is an option on the installer's `RUN`
+waiting for ever. Each way below is written on the installer's `RUN`
 ([Ending a process early](../../wrapp/processes-and-mounts.md#ending-a-process-early)).
 
 ## Set a time limit
@@ -44,13 +44,16 @@ none of them has triggered for that long
 ## Fail when a Windows installer goes idle
 
 An installer run through the wine module may stop to ask a question that
-nobody will answer. `WINE::BUSY-SIGNAL` returns a signal that triggers once
-Wine has used no CPU for a while
-([Signals](../../modules/wine/running-programs.md#signals)):
+nobody will answer. `WINE::CPU-IDLE` triggers once Wine has used no CPU for a
+while ([Signals](../../modules/wine/running-programs.md#signals)). Listen for it
+in the `RUN`'s `WITH`, with the command on a line of its own:
 
 ```wrapp
-WINE::BUSY-SIGNAL --idle-after=1m AS waiting
-RUN --fail-when=waiting wine 'C:\setup\npp-installer.exe' /S
+RUN
+  wine 'C:\setup\npp-installer.exe' /S
+WITH
+  ON WINE::CPU-IDLE 1m THEN FAIL "The installer is waiting for something"
+END
 ```
 
 ## Move on when it finishes but never exits
@@ -75,7 +78,7 @@ RUN --done-when=finished ./install-data.sh
 ## A complete example
 
 Notepad++, installed by its own installer through the wine module. Its
-`RUN` combines a time limit with two signals:
+`RUN` combines a time limit with two things to watch:
 
 ```wrapp
 # Notepad++, installed by its own installer, failing the build if it hangs.
@@ -90,11 +93,13 @@ STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
 
   # Triggers when Program Files hasn't grown for ten minutes.
   SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
-  # Triggers when Wine has used no CPU for a minute: a dialog waiting for an answer.
-  WINE::BUSY-SIGNAL --idle-after=1m AS waiting
 
-  RUN --fail-when=stuck --fail-when=waiting --timeout=30m \
-      wine 'C:\setup\npp-installer.exe' /S
+  RUN --fail-when=stuck --timeout=30m
+    wine 'C:\setup\npp-installer.exe' /S
+  WITH
+    # No CPU used for a minute: a dialog waiting for an answer.
+    ON WINE::CPU-IDLE 1m THEN FAIL "The installer is waiting for something"
+  END
 
   APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
   LAUNCH

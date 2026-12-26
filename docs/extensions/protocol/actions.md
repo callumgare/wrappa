@@ -11,7 +11,7 @@ in [what a handler asks for](needs.md).
 | Provider | Action | Phase | [Asked](../executable-handlers.md#when-its-asked) | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
 | `instruction` | `signature` | `lint` | once for each implementation and name, before any use is checked, and again only when its executable changes | `name` | `signature` ([Signatures](#signatures)) |
-| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `statements`, and optionally `sets`, `returns`, `signals` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
+| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `statements`, and optionally `sets`, `returns` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
 | `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `statements` |
@@ -131,17 +131,8 @@ in [what a handler asks for](needs.md).
   a handle of the kind the signature gives; the line using it names the
   handle with `AS`
   ([extension-points.md § "REGISTER INSTRUCTION"](../extension-points.md#register-instruction)).
-- **`signals`**, from an instruction's `describe` in `plan`, is the signals
-  its execute steps may trigger while they run, each its name and its
-  data's schema, an object with a property for each field, as a watchable's
-  `fields` are ([Watching](#watching)):
-  `"signals": { "download": { "type": "object", "properties": { "received":
-  { "type": "integer" }, "total": { "type": "integer" } } } }`. They're the
-  use's own signals, triggered with
-  [`trigger`](needs.md#trigger-a-code-instructions-signal)
-  ([wrapp/states-and-signals.md § "A code instruction's signals"](../../wrapp/states-and-signals.md#a-code-instructions-signals)).
-- **A state or signal is named as it is where the handler was registered**,
-  in `context.states`, `sets` and `signals`: a module's handler names its own
+- **A state is named as it is where the handler was registered**,
+  in `context.states` and `sets`: a module's handler names its own
   module's by their short names
   ([executable-handlers.md § "When the build is planned"](../executable-handlers.md#when-the-build-is-planned)).
 
@@ -379,13 +370,22 @@ program, the one place it's written, before any of its uses is checked:
 - **`returns`**, if it returns a handle, is that handle's kind, as a schema:
   `"returns": { "wrappa:handle": "process" }`. Each use's `describe` then
   answers which of its statements makes it ([The actions](#the-actions)).
+- **`events`**, if its work has [events](../../wrapp/states-and-signals.md#a-code-instructions-events)
+  to report, is each one's name and its data's schema, an object with a
+  property for each field, as a watchable's `fields` are
+  ([Watching](#watching)): `"events": { "INSTALLED": { "type": "object",
+  "properties": { "count": { "type": "integer" } } } }`. A name is a capital
+  letter, then capital letters, digits and `-`, and never one an `ON` or
+  `SIGNAL` of wrappa's own uses (`OUTPUT`, `EXIT`, `LOG`, `SIGNAL`, `STATE`
+  and the like). Anything else makes the signature unreadable. Its work
+  triggers one with [`trigger`](needs.md#trigger-an-instructions-event).
 - **wrappa checks every use against it** before sending `describe`: each
   option's name, the number of arguments, each value known without
   planning against its schema. A use that fails that check isn't sent
   `describe`. `describe` checks the rest.
-- **A code instruction takes no body**: its signature has no field
-  for one, nor for a raw rest of the line, so its use is one line of
-  words ([wrapp/syntax.md § "What a signature tells the parser"](../../wrapp/syntax.md#what-a-signature-tells-the-parser)).
+- **A code instruction takes no body of its own**: its signature has no field
+  for one, nor for a raw rest of the line. So its use is one line of
+  words, which a `WITH` may follow ([wrapp/syntax.md § "What a signature tells the parser"](../../wrapp/syntax.md#what-a-signature-tells-the-parser)).
 - **With no answer** (the program is missing, or built for another kind of
   Mac, or answers with an `error`), `wrappa fmt` falls back to the file's
   indentation and says so. `lint` reports the uses as unchecked rather
@@ -477,10 +477,9 @@ What wrappa does with the path depends on its scheme:
   `download`, so not when the file is taken from the download cache
   instead. So a `TRIGGER` among them, or among a block scheme's download
   statements, fails the plan (`refused`), wherever it's nested (in a block
-  command runner's statements for a `RUN` among them, too). So does a call
-  of a code instruction whose execute step declares `signals`, as its work
-  may send `trigger`. Either way, the signal would be triggered by some builds and
-  launches and not others, by what the download cache holds. Triggers
+  command runner's statements for a `RUN` among them, too). The signal would
+  be triggered by some builds and launches and not others, by what the
+  download cache holds. Triggers
   aren't recorded with the cached file and replayed, as the cache is
   shared by every build and app, keyed by the file alone. A `mounts` need
   fails the plan (`refused`): a download is given no tree to mount into,

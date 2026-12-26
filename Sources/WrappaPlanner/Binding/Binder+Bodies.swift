@@ -49,14 +49,19 @@ extension Binder {
   private mutating func bindUndecidedWith(
     _ node: Node, _ child: Frame, depth: Int, into bound: inout BoundStatement
   ) {
+    // A use's WITH is its body; a command's, a branch after it.
+    let isUse = node.withKeyword != nil
     func bodies(_ binder: inout Binder, _ frame: Frame) -> [[BoundStatement]] {
-      node.branches.map { branch in
+      (isUse ? [node.body ?? []] : node.branches.map(\.body)).map { body in
         var next = frame
-        return binder.bindBody(branch.body, in: &next, depth: depth + 1)
+        return binder.bindBody(body, in: &next, depth: depth + 1)
       }
     }
+    func set(_ bodies: [[BoundStatement]]) {
+      if isUse { bound.body = bodies.first } else { bound.branches = bodies }
+    }
     var build = self
-    bound.branches = bodies(&build, child)
+    set(bodies(&build, child))
     guard build.problems.count > problems.count else {
       self = build
       return
@@ -70,7 +75,27 @@ extension Binder {
       self = build
       return
     }
-    bound.branches = branches
+    set(branches)
     self = launch
+  }
+
+  /// A `WITH` at the end of a line is a code instruction's use's: what its process and its
+  /// work do is heard there. One written as a block is its statements, each with its own.
+  ///
+  /// docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+  mutating func checkTakesWith(_ node: Node, _ meaning: BoundStatement.Meaning) {
+    guard let place = node.withKeyword else { return }
+    let name = node.keyword.uppercased()
+    switch meaning {
+    case .keyword:
+      report(
+        "unexpected-with", "\(name) takes no WITH.", at: place)
+    case .custom where custom[name]?.code == nil:
+      report(
+        "unexpected-with",
+        "\(name) is written as a block, so it takes no WITH: give one to the statements in its "
+          + "block that need it.", at: place)
+    default: break
+    }
   }
 }

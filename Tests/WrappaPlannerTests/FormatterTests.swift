@@ -232,6 +232,8 @@ private func meaning(_ nodes: [Node]) -> [String] {
 private let caseless: Set<String> = [
   "from", "in", "directly", "on", "log", "matches", "contains", "process", "state", "change",
   "manual", "trigger", "condition", "output", "exit", "window", "quiet", "file", "signal",
+  // The event fmt/code-instruction-with hears: an instruction's events are read in any case.
+  "installed",
 ]
 
 private func item(_ keyword: String, _ index: Int, _ item: Item) -> String {

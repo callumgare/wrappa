@@ -1,45 +1,45 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 49, "statement": 88, "stage": "game"},
-      {"run": 51, "statement": 48, "result": true},
-      {"run": 52, "statement": 49, "result": false},
-      {"run": 53, "statement": 50, "result": false},
-      {"run": 54, "statement": 51, "result": false}
+      {"run": 48, "statement": 83, "stage": "game"},
+      {"run": 50, "statement": 43, "result": true},
+      {"run": 51, "statement": 44, "result": false},
+      {"run": 52, "statement": 45, "result": false},
+      {"run": 53, "statement": 46, "result": false}
     ]
   },
   "statements": {
     "$includes": [
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 81, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
-      {"id": 82, "instruction": "MOUNT"},
-      {"id": 83, "instruction": "START"},
-      {"id": 84, "instruction": "RUN"},
-      {"id": 85, "instruction": "STOP"},
-      {"id": 86, "instruction": "UNMOUNT"},
-      {"id": 87, "instruction": "LAUNCH"}
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 76, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
+      {"id": 77, "instruction": "MOUNT"},
+      {"id": 78, "instruction": "START"},
+      {"id": 79, "instruction": "RUN"},
+      {"id": 80, "instruction": "STOP"},
+      {"id": 81, "instruction": "UNMOUNT"},
+      {"id": 82, "instruction": "LAUNCH"}
     ]
   }
 }

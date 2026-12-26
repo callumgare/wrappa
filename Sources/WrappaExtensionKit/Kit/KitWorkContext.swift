@@ -106,10 +106,8 @@ class KitWorkContext: StepContext, @unchecked Sendable {
     }
   }
 
-  func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
-    SignalHandle(name: name) { [peer] data in
-      _ = try await peer.request("trigger", ["signal": .string(name), "data": .object(data)])
-    }
+  func trigger(_ event: String, _ data: [String: JSONValue]) async throws {
+    _ = try await peer.request("trigger", ["event": .string(event), "data": .object(data)])
   }
 
   func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws {

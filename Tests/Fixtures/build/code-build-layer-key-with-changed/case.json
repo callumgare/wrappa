@@ -1,0 +1,43 @@
+{
+  "cites": [
+    "docs/building/what-builds-keep.md § \"What makes a step run again\""
+  ],
+  "about": "A code instruction's use whose WITH gains an ON that only triggers a signal is restored; one whose STOP hears something else runs again.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/installer": "rules.json"
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "copy": {
+          "app.wap": "app-reports.wap"
+        }
+      }
+    },
+    {
+      "before": {
+        "copy": {
+          "app.wap": "app-stops-sooner.wap"
+        }
+      }
+    }
+  ],
+  "after": {
+    "not-running": [
+      "code-with-$RUN"
+    ]
+  }
+}

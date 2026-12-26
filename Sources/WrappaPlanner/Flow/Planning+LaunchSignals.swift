@@ -204,6 +204,8 @@ extension Planning {
         "arguments": .array(registered.arguments),
         "fields": registered.fields, "context": registered.context,
       ]
+    // What an ON listens to, and a step's key: `launchListens` records it as an `event`.
+    case .event(let name, _): return ["event": .string(name)]
     }
   }
 
@@ -217,7 +219,7 @@ extension Planning {
   /// What a launch's `ON` listens to, and the event its body reads; nil when it's wrong,
   /// which is reported.
   mutating func launchListens(
-    _ node: BoundStatement, _ keyword: Keyword, isInWith: Bool = false
+    _ node: BoundStatement, _ keyword: Keyword, _ watcherScope: WatcherScope
   ) async -> (JSONValue, HeardEvent)? {
     let syntax = node.syntax
     var listens: JSONValue
@@ -262,13 +264,16 @@ extension Planning {
       else { return nil }
       let allowed = scope.reachedAllowed
       scope.reachedAllowed = true
-      let planned = await watcher(written, WatcherScope(isInWith: isInWith))
+      let planned = await watcher(written, watcherScope)
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
       heard = Self.event(of: planned, named: written.watchable)
-      listens = ["watcher": launchWatcherJSON(planned)]
-      if case .registered(let registered) = planned.kind {
-        flow.launchListenHandler = registered.handler
+      let watcher = launchWatcherJSON(planned)
+      listens = ["watcher": watcher]
+      switch planned.kind {
+      case .registered(let registered): flow.launchListenHandler = registered.handler
+      case .event: listens = watcher
+      default: break
       }
     }
     return (listens, heard)
@@ -280,12 +285,11 @@ extension Planning {
   /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written"), or, in a `WITH`,
   /// while its statement's process is alive.
   mutating func launchOn(
-    _ node: BoundStatement, _ keyword: Keyword, isInWith: Bool = false
+    _ node: BoundStatement, _ keyword: Keyword, _ watcherScope: WatcherScope = WatcherScope()
   ) async -> PlannedStatement? {
     let syntax = node.syntax
-    if !isInWith, let held = holdLaunchOn(node, keyword) { return held }
     flow.launchListenHandler = nil
-    guard let (listens, heard) = await launchListens(node, keyword, isInWith: isInWith)
+    guard let (listens, heard) = await launchListens(node, keyword, watcherScope)
     else { return nil }
     let handler = flow.launchListenHandler
     let saved = scope.event

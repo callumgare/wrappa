@@ -40,7 +40,8 @@ extension LaunchSession {
       let names = watcher["signals"]?.arrayValue?.compactMap(\.stringValue)
       signals.watchers.addQuiet(
         key, members: names.map { Set($0.map(LaunchSignalDecl.key)) } ?? others,
-        seconds: watcher["for"]?.numberValue ?? 0, alwaysCounts: params[""] != nil)
+        // One in a WITH, as its key says, is quiet from its statement's start.
+        seconds: watcher["for"]?.numberValue ?? 0, alwaysCounts: key.hasPrefix("with:"))
       return
     }
     var arming = step
@@ -240,10 +241,13 @@ extension LaunchSession {
       listener.listens = .condition(condition)
       // It triggers when the condition comes to hold at a SET, not where it already does.
       listener.holds = (try? holds(condition, at: node)) ?? false
+    } else if let event = listens["event"]?.stringValue, statement != nil {
+      listener.listens = .event(event)
     } else if let watcher = listens["watcher"] {
       if let statement {
         try arm(
-          listener.key, watcher, owner: statement.owner, params: ["": statement.process],
+          listener.key, watcher, owner: statement.owner,
+          params: statement.process.map { ["": $0] } ?? [:],
           endsWith: statement.isStart ? statement.process : nil, step: statement.step,
           others: statement.events, at: node)
       } else {
@@ -365,36 +369,5 @@ extension LaunchSession {
           origins: listener.origins.union(cause?.origins ?? [])))
       runBodies(on: strand)
     }
-  }
-
-  /// A step a signal ends: its command and what it started get SIGTERM, then SIGKILL after
-  /// the grace (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
-  func endRunningStep(_ step: Int) {
-    if let runner = runnerSteps[step] {
-      log?.line("step \(step) is ended by its signal")
-      Task { await runner.end(gracefully: true) }
-      return
-    }
-    guard let process = running[step] else { return }
-    log?.line("step \(step) is ended by its signal")
-    endWhole(process, step: step)
-  }
-
-  /// Ends a step's command and what it started: SIGTERM, then SIGKILL after the grace
-  /// to what's left.
-  func endWhole(_ process: SpawnedProcess, step: Int) {
-    signalWhole(process, step: step, SIGTERM)
-    let grace = settings.quitGrace
-    Task {
-      try? await Task.sleep(for: .seconds(grace))
-      self.signalWhole(process, step: step, SIGKILL)
-    }
-  }
-
-  func signalWhole(_ process: SpawnedProcess, step: Int, _ signal: Int32) {
-    process.signalGroup(signal)
-    let exited: Set<pid_t> = process.exitStatus == nil ? [] : [process.pid]
-    LaunchProcesses.signal(
-      processes.members(step: step, roots: [process.pid], exited: exited), signal)
   }
 }

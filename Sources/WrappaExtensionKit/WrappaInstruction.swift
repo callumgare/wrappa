@@ -14,6 +14,9 @@ public protocol WrappaInstruction: WrappaHandler {
   /// The kind of handle a use makes, which the line names with `AS <name>`
   /// (`START … AS server`), or nil when it makes none.
   static var returns: Schema? { get }
+  /// The events its work may trigger, which a use hears with an `ON` in its `WITH`
+  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  static var events: [InstructionEvent] { get }
 
   init()
 
@@ -25,6 +28,26 @@ public protocol WrappaInstruction: WrappaHandler {
 extension WrappaInstruction {
   public static var usableIn: Set<Use> { [.build, .launch] }
   public static var returns: Schema? { nil }
+  public static var events: [InstructionEvent] { [] }
+}
+
+/// An event a code instruction's work may trigger: its name, in upper case, and the fields
+/// of its data, which an `ON <name>` reads as `${event.<field>}`
+/// (docs/extensions/protocol/actions.md § "Signatures").
+public struct InstructionEvent: Sendable {
+  public var name: String
+  public var fields: [String: Schema]
+
+  public init(_ name: String, fields: [String: Schema] = [:]) {
+    self.name = name
+    self.fields = fields
+  }
+
+  /// Its data's schema: an object with a property for each field.
+  var schema: JSONValue {
+    Schema(json: ["type": "object", "properties": .object(fields.mapValues(\.json))])
+      .hoistingDefs().json
+  }
 }
 
 /// What wrappa is doing when it asks an instruction (docs/execution-model.md § "The phases").
@@ -89,9 +112,10 @@ public protocol StepContext: Sendable {
   /// (docs/extensions/swift-handlers.md § "When it's planned, built and linted").
   func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws
 
-  /// Declares a signal the use's work may trigger, with its data's fields
-  /// (docs/wrapp/states-and-signals.md § "A code instruction's signals").
-  func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle
+  /// From the work: triggers one of the instruction's `events`, with its data, an object
+  /// of its fields, once wrappa has it
+  /// (docs/extensions/protocol/needs.md § "`trigger`: an instruction's event").
+  func trigger(_ event: String, _ data: [String: JSONValue]) async throws
 
   /// The step's work: skipped when planned, done when built.
   func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws
@@ -132,7 +156,7 @@ public protocol StepContext: Sendable {
 
   /// The states as they stand at the use, by the names its handler gives them, when it's
   /// planned (`context.states`); empty when it's linted or built
-  /// (docs/extensions/swift-handlers.md § "States and signals").
+  /// (docs/extensions/swift-handlers.md § "States").
   var states: [String: JSONValue] { get }
 
   /// Sets a state when the use is planned, as if a `SET` were written after its steps,

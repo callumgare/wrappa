@@ -173,11 +173,6 @@
       },
       "required": ["instruction", "options", "arguments", "nodes"]
     },
-    "code-signal": {
-      "type": "object",
-      "properties": {"name": {"type": "string"}, "schema": {"$ref": "#/$defs/schema"}},
-      "required": ["name", "schema"]
-    },
     "work": {
       "type": "object",
       "properties": {
@@ -190,7 +185,7 @@
         "stop": {},
         "name": {"type": "string"},
         "declared": {"type": "array", "items": {"$ref": "#/$defs/declared-call"}},
-        "signals": {"type": "object", "additionalProperties": {"$ref": "#/$defs/code-signal"}}
+        "events": {"type": "object", "additionalProperties": {"$ref": "#/$defs/schema"}}
       },
       "required": [
         "input",
@@ -202,7 +197,7 @@
         "stop",
         "name",
         "declared",
-        "signals"
+        "events"
       ]
     },
     "handling": {
@@ -297,6 +292,7 @@
       "type": "object",
       "properties": {
         "signal": {"type": "string"},
+        "event": {"type": "string"},
         "state": {"type": "string"},
         "condition": {},
         "watcher": {"$ref": "#/$defs/watcher"}
@@ -361,7 +357,7 @@
         "ready": {"type": "boolean"},
         "stop": {},
         "declared": {"type": "array", "items": {"$ref": "#/$defs/declared-call"}},
-        "signals": {"type": "object", "additionalProperties": {"$ref": "#/$defs/code-signal"}}
+        "events": {"type": "object", "additionalProperties": {"$ref": "#/$defs/schema"}}
       },
       "required": ["at"]
     },

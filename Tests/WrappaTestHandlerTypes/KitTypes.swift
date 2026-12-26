@@ -57,6 +57,7 @@ public struct InstallFonts: WrappaInstruction {
   public static let keyword = "INSTALL-FONTS"
   public static let usableIn: Set<Use> = [.build]
   public static let revision: String? = "test-handler-1"
+  public static let events = [InstructionEvent("INSTALLED", fields: ["count": .integer])]
 
   @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
   @Option(name: "verbose") var verbose = false
@@ -79,12 +80,11 @@ public struct InstallFonts: WrappaInstruction {
         "https://fonts.example.com/\(font).zip", to: destination, checksum: Self.pin(font),
         unpack: true)
     }
-    let installed = try await step.signal("installed", fields: ["count": .integer])
     _ = try await step.fsAccess(program: "ditto")
     try await step.networkAccess("https://fonts.example.com/catalogue.json", checksum: nil)
     let count = fonts.count
     try await step.work(verbose ? "rewrite font table, verbosely" : "rewrite font table") {
-      try await installed.trigger(["count": .number(Double(count))])
+      try await step.trigger("INSTALLED", ["count": .number(Double(count))])
     }
     try await step.run("ditto \(destination) \(destination).bak")
   }

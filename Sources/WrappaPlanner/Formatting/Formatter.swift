@@ -260,13 +260,13 @@ struct FormatWriter {
 
   mutating func render(_ node: Node, indent: Int, context: [String]) {
     if node.thenKeyword != nil { return renderThen(node, indent: indent, context: context) }
-    guard isPlaced(node) else {
+    if isPlaced(node) {
+      let plan = linePlan(of: node, in: context)
+      writeLine(rows: node.lineRange, indent: indent, plan: plan, node: node, paths: true)
+    } else {
       keepAsWritten(node)
       if recordsDisplays { displays[node.location] = [keptDisplay(node)] }
-      return
     }
-    let plan = linePlan(of: node, in: context)
-    writeLine(rows: node.lineRange, indent: indent, plan: plan, node: node, paths: true)
     guard let body = node.body else { return }
     let inner = context + [node.keyword.uppercased()]
     var start = node.lineRange.upperBound

@@ -22,11 +22,9 @@ extension LaunchSession {
   {
     if node.json["execute"] != nil {
       guard let handler else { throw failure(node, "its execute step names no handler") }
-      // docs/wrapp/states-and-signals.md § "Arming a signal" - a code instruction run as
-      // a process arms what its --monitor-process names with the process, while it runs.
-      if node.json["process"]?.boolValue == true,
-        node.allOptions.contains(where: { $0.name == "monitor-process" })
-      {
+      // docs/extensions/executable-handlers.md § "As a process" - one run as a process arms
+      // what its WITH hears, and its --monitor-process names, with the process.
+      if node.json["process"]?.boolValue == true {
         try await runRunnerProcess(node, node, handler: handler, by: nil)
       } else {
         try await runExecute(node, handler: handler)
@@ -40,7 +38,7 @@ extension LaunchSession {
       let step = LaunchNode(json)
       let flow =
         json["execute"] != nil
-        ? try await runCodeUse(step.named(as: node.keyword), handler: handler)
+        ? try await runCodeUse(step.execute(of: node), handler: handler)
         : try await run(step)
       if flow != .next { return flow }
     }
@@ -55,8 +53,25 @@ extension LaunchSession {
     let number = nextStep()
     let temp = try handlerTemp(number, at: node)
     defer { try? FileManager.default.removeItem(at: temp) }
-    let work = try executeWork(node, handler: handler, number: number, temp: temp)
-    try await awaitWork(work, number: number, at: node)
+    var failed: LaunchFailure?
+    do throws(LaunchFailure) {
+      try attach(useOf: node, step: number, isProcess: false)
+      let work = try executeWork(node, handler: handler, number: number, temp: temp)
+      try await awaitWork(work, number: number, at: node)
+    } catch {
+      failed = error
+    }
+    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - the step ends once
+    // the bodies its events run are done.
+    if node.hearsItsProcess {
+      poll(final: .step(number))
+      signals.watchers.disarm { $0.owner == .step(number) }
+      await finishWith(number)
+      await waitForBodies(from: [], step: number)
+      _ = takeEnding(of: number)
+    }
+    if quitSignal == nil, let sideFailure { throw sideFailure }
+    if let failed { throw failed }
   }
 
   /// A temporary folder of its own for a handler's work, in the session folder.
@@ -77,7 +92,11 @@ extension LaunchSession {
     async throws(LaunchFailure)
   {
     handlerWork[number] = work
-    defer { handlerWork[number] = nil }
+    waitedWork.insert(number)
+    defer {
+      handlerWork[number] = nil
+      waitedWork.remove(number)
+    }
     do {
       try await withTaskCancellationHandler {
         try await work.value
@@ -119,7 +138,6 @@ extension LaunchSession {
     let json = node.json
     let needs = json["needs"] ?? [:]
     let granted = try granted(needs, at: node)
-    let names = (json["signals"]?.objectValue ?? [:]).compactMapValues { $0["name"]?.stringValue }
     let declared = json["declared"]?.arrayValue ?? []
     let calls = json["calls"]?.arrayValue ?? []
     let offsets = declared.reduce(into: [0]) {
@@ -138,9 +156,7 @@ extension LaunchSession {
         try await Self.fetch(
           path, checksum: checksum, headers: headers, into: temp, downloader: downloader)
       },
-      trigger: { signal, data in
-        await self.codeTriggered(names[signal] ?? signal, data)
-      })
+      trigger: { event, data in await self.eventTriggered(event, data, step: number) })
     var request = ExecuteRequest(
       name: isRunner ? "" : json["name"]?.stringValue ?? node.keyword, phase: .launch,
       input: input, tree: settings.app.contents, temp: temp, granted: granted)
@@ -202,7 +218,7 @@ extension LaunchSession {
         .object((call.objectValue ?? [:]).filter { $0.key != "nodes" })
       },
       downloads: json["needs"]?["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
-      signals: (json["signals"]?.objectValue ?? [:]).mapValues { $0["schema"] ?? [:] },
+      events: json["events"]?.objectValue ?? [:],
       process: json["process"]?.boolValue ?? false, ready: json["ready"]?.boolValue ?? false)
   }
 
@@ -298,11 +314,6 @@ extension LaunchSession {
     ]
   }
 
-  /// A trigger of its use's signal, data checked already: heard as any trigger is.
-  func codeTriggered(_ name: String, _ data: JSONValue) {
-    deliver(LaunchSignalDecl.key(name), data)
-  }
-
   /// A declared download, fetched as the build allowed it: a pinned one checked and kept
   /// in the Mac's download cache, one that isn't fetched each time,
   /// with its headers (docs/extensions/protocol/messages.md § "At launch").
@@ -332,67 +343,5 @@ extension LaunchSession {
       scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory),
       headers: headers)
     return target
-  }
-}
-
-extension LaunchSession {
-  /// A registered scheme's download at launch: the app's copy of its program sent
-  /// `download` in the launch phase, with a temporary folder of its own, its needs granted
-  /// as planned, its declared calls run and its declared downloads fetched as a launch's
-  /// are; the file or folder it
-  /// answers, which must be its own in that folder, moved to where wrappa takes it from.
-  /// docs/extensions/protocol/actions.md § "Example: a path scheme that downloads"
-  func schemeDownload(
-    _ url: String, program: HandlerImplementation, handling: JSONValue, into file: URL,
-    temp: URL,
-    environment: [String: String],
-    fetch: @escaping @Sendable (String, String?, [String: String]) async throws -> URL
-  ) async throws {
-    let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
-    let folder = temp.appending(
-      path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let needs = handling["needs"] ?? [:]
-    var request = ExecuteRequest(
-      name: scheme, phase: .launch, input: .null, tree: temp, temp: folder, granted: needs)
-    request.provider = .pathScheme
-    request.action = "download"
-    request.path = url
-    let declared = handling["declared"]?.arrayValue ?? []
-    let calls = handling["calls"]?.arrayValue ?? []
-    let offsets = declared.reduce(into: [0]) {
-      $0.append($0.last! + Int($1["nodes"]?.numberValue ?? 1))
-    }
-    let answer = try await ExecuteWork.run(
-      program, request: request, sandbox: nil, environment: environment,
-      responder: ExecuteResponder(
-        rules: ExecuteRules(
-          calls: declared.map { .object(($0.objectValue ?? [:]).filter { $0.key != "nodes" }) },
-          downloads: needs["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
-          signals: [:], process: false, ready: false),
-        named: "the path scheme \(scheme)",
-        runCall: { index in
-          let nodes =
-            offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
-          return await self.runCall(nodes)
-        },
-        // docs/extensions/protocol/messages.md § "At launch" - its declared downloads
-        // fetched as a launch's own, as the build fetches them.
-        fetch: { path, checksum, headers, _ in try await fetch(path, checksum, headers) },
-        trigger: { _, _ in }),
-      output: { _, _ in }, helloTimeLimit: settings.helloLimit)
-    guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
-      throw ExecuteFailed(
-        "the path scheme \(scheme) answered download of \(url) with no file or folder")
-    }
-    // docs/extensions/protocol/actions.md § "Resolving" - taken out of the handler's
-    // folder first, then checked as its own, so nothing it left running changes it in
-    // between.
-    let aside = (sessionFolder?.folder ?? settings.roots.temporary).appending(
-      path: "taken", directoryHint: .isDirectory)
-    let taken = try HandlerOutput.take(
-      URL(fileURLWithPath: path), in: folder, aside: aside, by: scheme, url: url)
-    defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
-    try FileManager.default.moveItem(at: taken, to: file)
   }
 }

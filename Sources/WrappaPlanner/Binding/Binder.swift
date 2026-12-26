@@ -102,7 +102,9 @@ package struct Binder {
       point = keyword.words.count == 2 && keyword.words[0] == "REGISTER" ? keyword.words[1] : nil
     } else {
       bound.meaning = bindUse(node, in: &frame, into: &bound, checkingContext: true)
+      if node.withKeyword != nil { bodyRule = .with }
     }
+    checkTakesWith(node, bound.meaning)
     let outside = enterClashes(of: node, bound.meaning)
     if let body = node.body {
       if point == "INSTRUCTION" {

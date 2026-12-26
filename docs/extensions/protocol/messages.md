@@ -263,7 +263,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   `stores` need's `folder`, in the store as the launch opened it (made, for
   one it writes). The launcher still answers only declared calls and
   downloads (a launch can't declare `unlisted-downloads`), and triggers of the
-  signals the use declared.
+  events its signature lists.
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers

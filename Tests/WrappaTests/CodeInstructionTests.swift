@@ -26,13 +26,10 @@ import WrappaTestSupport
     [{"when": {"action": "signature", "name": "INSTALL-FONTS"},
       "answer": {"signature": {"options": {"type": "object", "properties": {"edition": {"type": "string"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
      {"when": {"action": "describe"},
-      "answer": {"statements": [{"execute": {"fonts": []}, "label": "install fonts", "needs": {}, "calls": []}],
-                 "signals": {"installed": {"type": "object", "properties": {"count": {"type": "integer"}}}}}}]
+      "answer": {"statements": [{"execute": {"fonts": []}, "label": "install fonts", "needs": {}, "calls": []}]}}]
     """
 
-  /// docs/wrapp/states-and-signals.md § "A code instruction's signals" - its
-  /// describe answer lists the signals it may trigger, so a caller can follow them
-  @Test func listsACodeInstructionsSignalsAndTheInputsItsUseReads() async throws {
+  @Test func listsTheInputsACodeInstructionsUseReads() async throws {
     let folder = try Self.folder(
       wapFile: """
         INPUT edition --default=cd
@@ -52,14 +49,6 @@ import WrappaTestSupport
     await wrappa.endHandlers()
     #expect(found.unplanned.isEmpty, "\(found.unplanned)")
     #expect(found.inputs.first { $0.name == "edition" }?.readBy == ["game"])
-    let installed = try #require(found.signals.first { $0.name == "installed" })
-    let schema = try testJSON(installed.schema)
-    #expect(
-      JSONSubset.difference(
-        expected: .object([
-          "properties": .object(["count": .object(["type": .string("integer")])])
-        ]),
-        actual: schema) == nil, "\(schema)")
     #expect(leftovers(of: folder).isEmpty)
   }
 }

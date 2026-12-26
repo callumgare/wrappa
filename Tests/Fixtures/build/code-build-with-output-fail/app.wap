@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-build-with-fail
+RUN-INSTALLER WITH
+  ON OUTPUT CONTAINS "No space left" THEN FAIL "The disk is full"
+END
+LAUNCH /usr/bin/true

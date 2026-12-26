@@ -1,4 +1,10 @@
 REGISTER INSTRUCTION install-fonts bin/fonts
 APP --default-id=com.example.code-build-layer-restored
-INSTALL-FONTS
+SIGNAL done
+  ON MANUAL TRIGGER
+  FIELD count --kind=integer
+END
+INSTALL-FONTS WITH
+  ON INSTALLED THEN TRIGGER done --count=${event.count}
+END
 LAUNCH /usr/bin/true

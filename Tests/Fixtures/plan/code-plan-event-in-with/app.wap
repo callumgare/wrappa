@@ -1,0 +1,10 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=integer
+END
+INSTALL-FONTS WITH
+  on installed --when=${event.count > 1} then trigger progress --done=${event.count}
+END
+LAUNCH /usr/bin/true

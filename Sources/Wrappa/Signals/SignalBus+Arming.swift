@@ -47,8 +47,9 @@ extension SignalBus {
     // declared one is known from the start.
     if case .quiet(let members, let seconds) = watcher.kind {
       guard signals[key] == nil else { return }
+      // One in a WITH, as its key says, is quiet from its statement's start.
       watchers.addQuiet(
-        key, members: Set(members), seconds: seconds, alwaysCounts: params[""] != nil)
+        key, members: Set(members), seconds: seconds, alwaysCounts: key.hasPrefix("with:"))
       quietPlaces[key] = (WatcherPlace(at: watcher.at, run: run), owner)
       return
     }

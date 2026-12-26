@@ -1,3 +1,0 @@
-{"code": "problems",
- "problems": [{"check": "undeclared-name", "at": {"file": "app.wap", "line": 7}}],
- "message-contains": ["instaled"]}

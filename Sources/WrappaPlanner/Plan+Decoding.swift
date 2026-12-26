@@ -212,11 +212,7 @@ struct PlanReader {
     }
     step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
     step.handledBy = try handlings(value)
-    for (own, signal) in value["signals"]?.objectValue ?? [:] {
-      let name = try string(signal["name"], "a signal's name")
-      step.execute?.signals[own] = CodeSignal(
-        name: name, key: name, schema: signal["schema"] ?? ["type": "object"])
-    }
+    step.execute?.events = value["events"]?.objectValue ?? [:]
     if let key = value["key"] {
       step.keyed = true
       step.key = key.stringValue

@@ -1,0 +1,7 @@
+{"code": "problems",
+ "problems": [
+   {"check": "unknown-instruction", "at": {"file": "app.wap", "line": 5}},
+   {"check": "unknown-field", "at": {"file": "app.wap", "line": 6}},
+   {"check": "unknown-instruction", "at": {"file": "app.wap", "line": 8}}
+ ],
+ "message-contains": ["INSTALED", "The events of the instruction whose WITH it's in are INSTALLED"]}

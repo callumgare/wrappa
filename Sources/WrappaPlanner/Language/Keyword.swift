@@ -101,7 +101,9 @@ package struct KeywordForm: Sendable {
     LineShape(
       keywordWords: keywordWords, opensBody: opensBody, rest: rest, closings: closings,
       closedByEnd: closedByEnd, rawEndsAtAS: rawEndsAtAS, wordsBeforeRest: wordsBeforeRest,
-      takesThen: takesThen, bodyIsRaw: bodyIsRaw)
+      takesThen: takesThen,
+      // None of these takes one: it's read so that it can be reported, with its body.
+      takesWith: rest == .words && !opensBody && !takesThen, bodyIsRaw: bodyIsRaw)
   }
 }
 

@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// Answers an execute step's own requests while its work runs: each `call` the next one
 /// declared, each `download` one declared (or any, with `unlisted-downloads`), each
-/// `trigger` a signal its use declared with data that fits it, `started` and `ready` as
+/// `trigger` an event its instruction's signature lists with data that fits it, `started` and `ready` as
 /// its step declared them. Anything else is answered with an `error`, and fails the step
 /// once its work ends, whatever the handler answers
 /// (docs/extensions/protocol/needs.md § "The handler's requests").
@@ -18,7 +18,7 @@ package actor ExecuteResponder: HandlerResponder {
   /// file.
   package typealias Fetcher =
     @Sendable (String, String?, [String: String], Bool) async throws -> URL
-  /// How a trigger reaches the signals: the signal's name, as the handler gives it, and
+  /// How a trigger reaches what listens: the event's name, as the signature gives it, and
   /// its data, checked already.
   package typealias Trigger = @Sendable (String, JSONValue) async throws -> Void
   /// How a mount type's place step has a path it sent set aside, once it's checked.
@@ -227,21 +227,21 @@ package actor ExecuteResponder: HandlerResponder {
     return ["path": .string(got.path(percentEncoded: false))]
   }
 
-  /// docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal".
+  /// docs/extensions/protocol/needs.md § "`trigger`: an instruction's event".
   private func triggered(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
-    guard let signal = properties["signal"]?.stringValue, let schema = rules.signals[signal]
+    guard let event = properties["event"]?.stringValue, let schema = rules.events[event]
     else {
-      let name = properties["signal"]?.stringValue ?? "no signal"
+      let name = properties["event"]?.stringValue ?? "no event"
       throw refuse(
-        "\(named) triggered \(name), a signal its use didn't declare"
-          + (rules.signals.isEmpty
-            ? "" : ": it declared " + rules.signals.keys.sorted().joined(separator: ", ")))
+        "\(named) triggered \(name), an event its signature doesn't list"
+          + (rules.events.isEmpty
+            ? "" : ": it lists " + rules.events.keys.sorted().joined(separator: ", ")))
     }
     let data = properties["data"] ?? [:]
     if let problem = SignalWatchers<Int, Int>.problem(data, schema: schema) {
-      throw refuse("\(named) triggered \(signal) with data that doesn't fit it: \(problem)")
+      throw refuse("\(named) triggered \(event) with data that doesn't fit it: \(problem)")
     }
-    try await trigger(signal, data)
+    try await trigger(event, data)
     return ["ok": true]
   }
 

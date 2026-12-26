@@ -1,11 +1,11 @@
 {
   "cites": [
-    "docs/extensions/protocol/needs.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, at any point while it runs, naming one of the signals its use's describe declared; the signal is triggered with it",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - it's armed while the step runs, and an ON reached before the step hears it; its triggers come as the builder's events, as any trigger does, and an ON may listen to them",
-    "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows a process is a moment, reported as it happens, as is what an ON triggers on hearing one",
+    "docs/extensions/protocol/needs.md § \"`trigger`: an instruction's event\" - sent by an execute step at any point while its work runs, naming one of the events its signature lists; the ONs of it in the use's WITH hear it",
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - an ON of the event in the use's WITH hears it, its data read as event",
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - the event itself isn't reported to a follower: what its ON triggers is",
     "docs/formats/events.md § \"The builder's events\" - trigger: signal, data, replayed"
   ],
-  "about": "The step's work triggers its declared signal installed twice while it runs: each is an event, a moment (not replayed), and the ON SIGNAL above the use hears each and triggers percent from its data, all before the step finishes.",
+  "about": "The step's work triggers its instruction's event INSTALLED twice while it runs: the ON of it in the use's WITH hears each and triggers percent from its data, before the step finishes; only percent's triggers are events of the build's.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

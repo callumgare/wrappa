@@ -168,15 +168,15 @@ private func bound(_ text: String) -> [String] {
 
   /// @see docs/wrapp/instructions/return.md § "RETURN"
   @Test func aReturnMayUseAnInstructionThatReturnsOne() {
-    let busy =
-      "REGISTER INSTRUCTION busy-signal\n  PARAM idle-after --option --default=5s\n  RETURN SIGNAL\n"
+    let still =
+      "REGISTER INSTRUCTION still-signal\n  PARAM still-for --option --default=5s\n  RETURN SIGNAL\n"
       + "    ON MANUAL TRIGGER\n  END\nEND\n"
     #expect(
       bound(
-        busy + "REGISTER INSTRUCTION b\n  RETURN --kind=signal BUSY-SIGNAL --idle-after=10s\nEND")
+        still + "REGISTER INSTRUCTION b\n  RETURN --kind=signal STILL-SIGNAL --still-for=10s\nEND")
         == [])
     #expect(
-      bound(busy + "REGISTER INSTRUCTION b\n  RETURN BUSY-SIGNAL --slow\nEND") == [
+      bound(still + "REGISTER INSTRUCTION b\n  RETURN STILL-SIGNAL --slow\nEND") == [
         "unknown-option@8"
       ])
     #expect(bound("REGISTER INSTRUCTION b\n  RETURN x y\nEND") == ["wrong-argument-count@2"])

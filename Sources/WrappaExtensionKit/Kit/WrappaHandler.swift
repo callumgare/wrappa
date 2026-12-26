@@ -67,24 +67,6 @@ public struct CallOption: Sendable, Hashable {
   }
 }
 
-/// A signal a use declared, which its work triggers
-/// (docs/extensions/protocol/needs.md § "`trigger`: a code instruction's signal").
-public struct SignalHandle: Sendable {
-  /// Its name, as the handler declared it.
-  public let name: String
-  private let send: @Sendable ([String: JSONValue]) async throws -> Void
-
-  package init(name: String, send: @escaping @Sendable ([String: JSONValue]) async throws -> Void) {
-    self.name = name
-    self.send = send
-  }
-
-  /// Triggers it with its data, an object of its fields, once wrappa has it.
-  public func trigger(_ data: [String: JSONValue]) async throws {
-    try await send(data)
-  }
-}
-
 /// What a context answers for something it doesn't do: wrappa's own instructions' contexts
 /// take none of a third party's declarations.
 struct NotOffered: Error, CustomStringConvertible {
@@ -134,8 +116,8 @@ extension StepContext {
     throw NotOffered(what: "call(_:options:arguments:)")
   }
 
-  public func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
-    throw NotOffered(what: "signal(_:fields:)")
+  public func trigger(_ event: String, _ data: [String: JSONValue]) async throws {
+    throw NotOffered(what: "trigger(_:_:)")
   }
 
   public func process(ready: Bool, stop: JSONValue?) async throws {

@@ -1,0 +1,10 @@
+register instruction install-fonts bin/fonts
+stage game
+install-fonts   --fonts=["arial"]  a   WITH   # attached
+on installed   then trigger  progress
+      on exit
+stop
+end
+  END
+install-fonts  "WITH"
+end

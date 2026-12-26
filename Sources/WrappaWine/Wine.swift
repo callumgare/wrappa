@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "52337780b75a06cd",
+    name: "wine", fileText: fileText, revision: "3969fc3f1163dbe8",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -73,15 +73,6 @@ public enum Wine: CoreModule {
       EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d10core=builtin,native"
       EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d11=builtin,native"
       EDIT --registry="HKCU\Software\Wine\DllOverrides\dxgi=builtin,native"
-    END
-
-    # docs/modules/wine/running-programs.md § "Signals": a signal on CPU-IDLE, given its process when armed.
-    REGISTER INSTRUCTION busy-signal
-      PARAM idle-after --option --kind=duration --default=10s
-      RETURN SIGNAL
-        PARAM process --kind=process
-        ON CPU-IDLE ${param.idle-after}
-      END
     END
 
     # docs/internals/wine.md § "Making a prefix": a block, as a code instruction can't register an

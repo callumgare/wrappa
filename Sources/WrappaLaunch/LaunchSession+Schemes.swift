@@ -283,5 +283,66 @@ extension LaunchSession {
     default: nil
     }
   }
+}
 
+extension LaunchSession {
+  /// A registered scheme's download at launch: the app's copy of its program sent
+  /// `download` in the launch phase, with a temporary folder of its own, its needs granted
+  /// as planned, its declared calls run and its declared downloads fetched as a launch's
+  /// are; the file or folder it
+  /// answers, which must be its own in that folder, moved to where wrappa takes it from.
+  /// docs/extensions/protocol/actions.md § "Example: a path scheme that downloads"
+  func schemeDownload(
+    _ url: String, program: HandlerImplementation, handling: JSONValue, into file: URL,
+    temp: URL,
+    environment: [String: String],
+    fetch: @escaping @Sendable (String, String?, [String: String]) async throws -> URL
+  ) async throws {
+    let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
+    let folder = temp.appending(
+      path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let needs = handling["needs"] ?? [:]
+    var request = ExecuteRequest(
+      name: scheme, phase: .launch, input: .null, tree: temp, temp: folder, granted: needs)
+    request.provider = .pathScheme
+    request.action = "download"
+    request.path = url
+    let declared = handling["declared"]?.arrayValue ?? []
+    let calls = handling["calls"]?.arrayValue ?? []
+    let offsets = declared.reduce(into: [0]) {
+      $0.append($0.last! + Int($1["nodes"]?.numberValue ?? 1))
+    }
+    let answer = try await ExecuteWork.run(
+      program, request: request, sandbox: nil, environment: environment,
+      responder: ExecuteResponder(
+        rules: ExecuteRules(
+          calls: declared.map { .object(($0.objectValue ?? [:]).filter { $0.key != "nodes" }) },
+          downloads: needs["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
+          events: [:], process: false, ready: false),
+        named: "the path scheme \(scheme)",
+        runCall: { index in
+          let nodes =
+            offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
+          return await self.runCall(nodes)
+        },
+        // docs/extensions/protocol/messages.md § "At launch" - its declared downloads
+        // fetched as a launch's own, as the build fetches them.
+        fetch: { path, checksum, headers, _ in try await fetch(path, checksum, headers) },
+        trigger: { _, _ in }),
+      output: { _, _ in }, helloTimeLimit: settings.helloLimit)
+    guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
+      throw ExecuteFailed(
+        "the path scheme \(scheme) answered download of \(url) with no file or folder")
+    }
+    // docs/extensions/protocol/actions.md § "Resolving" - taken out of the handler's
+    // folder first, then checked as its own, so nothing it left running changes it in
+    // between.
+    let aside = (sessionFolder?.folder ?? settings.roots.temporary).appending(
+      path: "taken", directoryHint: .isDirectory)
+    let taken = try HandlerOutput.take(
+      URL(fileURLWithPath: path), in: folder, aside: aside, by: scheme, url: url)
+    defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
+    try FileManager.default.moveItem(at: taken, to: file)
+  }
 }

@@ -13,7 +13,6 @@ extension Planning {
     switch keyword.name {
     case "ON SIGNAL":
       guard let word = syntax.firstPlainWord, let name = word.literal else { return }
-      if holdForCode(listener, name: name, at: word.location) { return }
       guard let decl = signalDecl(named: name, at: word.location)
       else { return }
       listener.hears = .signal(key: decl.key, id: decl.id)
@@ -241,9 +240,8 @@ extension Planning {
   func event(of decl: SignalDecl, data: JSONValue? = nil) -> HeardEvent {
     let given = Set(decl.fields.map(\.name))
     let own = decl.planned.map { Self.event(of: $0, named: "") }
-    var fields =
+    let fields =
       (own?.fields ?? []) + decl.fields.map(\.name).filter { own?.fields.contains($0) != true }
-    if decl.byCode { fields = decl.fieldKinds.keys.sorted() }
     return HeardEvent(
       what: "the signal \(decl.name)", fields: fields,
       found: (own?.found ?? []).subtracting(given), data: data)

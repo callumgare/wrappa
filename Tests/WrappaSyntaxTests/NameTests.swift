@@ -16,9 +16,9 @@ import WrappaSyntax
   }
 
   @Test func aLineMayHaveOnlyAName() throws {
-    let parsed = try node("WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy")
+    let parsed = try node("CALM::STILL-SIGNAL --still-for=10s AS installer-still")
     #expect(parsed.items.count == 1)
-    #expect(parsed.asName?.text == "installer-busy")
+    #expect(parsed.asName?.text == "installer-still")
   }
 
   @Test func asElsewhereIsAnOrdinaryWord() throws {

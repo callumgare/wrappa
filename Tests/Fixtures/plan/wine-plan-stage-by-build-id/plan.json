@@ -9,20 +9,20 @@
   },
   "run-order": {
     "$includes": [
-      {"run": 41, "statement": 72, "stage": "wine::macfixes-11.23-build4"},
-      {"run": 42, "statement": 71, "handler": {"core": "wine", "path": "./Handlers/"}},
-      {"run": 43, "statement": 83, "values": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "in": 42},
-      {"run": 44, "statement": 84, "in": 42},
-      {"run": 46, "statement": 86, "in": 42},
+      {"run": 40, "statement": 67, "stage": "wine::macfixes-11.23-build4"},
+      {"run": 41, "statement": 66, "handler": {"core": "wine", "path": "./Handlers/"}},
+      {"run": 42, "statement": 78, "values": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "in": 41},
+      {"run": 43, "statement": 79, "in": 41},
+      {"run": 45, "statement": 81, "in": 41},
       {
-        "run": 47,
-        "statement": 87,
+        "run": 46,
+        "statement": 82,
         "work": {"input": {"$any": true}, "label": "lay in Wine macfixes-11.23-build4"},
-        "in": 42
+        "in": 41
       },
       {
-        "run": 48,
-        "statement": 82,
+        "run": 47,
+        "statement": 77,
         "stage": "game",
         "from": {"stage": "wine::macfixes-11.23-build4"}
       }
@@ -30,9 +30,9 @@
   },
   "statements": {
     "$includes": [
-      {"id": 71, "instruction": {"keyword": "INSTALL", "registered-by": 18}},
+      {"id": 66, "instruction": {"keyword": "INSTALL", "registered-by": 18}},
       {
-        "id": 83,
+        "id": 78,
         "instruction": "ADD",
         "content": [
           {
@@ -40,8 +40,8 @@
           }
         ]
       },
-      {"id": 84, "instruction": {"keyword": "ROSETTA::REQUIRE", "registered-by": 4}},
-      {"id": 86, "instruction": "APP"}
+      {"id": 79, "instruction": {"keyword": "ROSETTA::REQUIRE", "registered-by": 4}},
+      {"id": 81, "instruction": "APP"}
     ]
   }
 }

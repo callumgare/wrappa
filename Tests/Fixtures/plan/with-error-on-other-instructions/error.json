@@ -1,0 +1,20 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "unexpected-with",
+      "at": {
+        "file": "app.wap",
+        "line": 4
+      }
+    },
+    {
+      "check": "unexpected-with",
+      "at": {
+        "file": "app.wap",
+        "line": 9,
+        "column": 26
+      }
+    }
+  ]
+}

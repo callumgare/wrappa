@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION seed
+  RUN echo seed
+END
+APP --default-id=com.example.with-error
+SEED WITH
+  ON EXIT THEN STOP
+END
+SEED "WITH"
+LAUNCH /usr/bin/true

@@ -1,11 +1,4 @@
 {
-  "signals": [
-    {
-      "name": "installed",
-      "schema": {"type": "object", "properties": {"count": {"type": "integer"}}},
-      "triggers": null
-    }
-  ],
   "run-order": [
     {"run": 1, "statement": 1},
     {"run": 2, "statement": 2},
@@ -38,7 +31,8 @@
         ],
         "process": false,
         "ready": false,
-        "stop": null
+        "stop": null,
+        "events": {"INSTALLED": {"type": "object", "properties": {"count": {"type": "integer"}}}}
       },
       "key": {"$any": true},
       "in": 3

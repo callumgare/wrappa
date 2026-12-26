@@ -137,9 +137,9 @@ extension Highlighter {
     keyword(node.keyword, at: node.location, scope: .instruction)
     rest(
       items: node.items, assignment: node.assignment, expression: node.expression,
-      raw: node.raw, lastRow: lastRow, stop: node.asKeyword ?? node.thenKeyword)
+      raw: node.raw, lastRow: lastRow, stop: node.asKeyword ?? node.thenKeyword ?? node.withKeyword)
     name(asKeyword: node.asKeyword, asName: node.asName)
-    if let then = node.thenKeyword { add(.control, at: then, length: 4) }
+    if let word = node.thenKeyword ?? node.withKeyword { add(.control, at: word, length: 4) }
     lineEnd(node.location.line - 1...lastRow, comment: node.comment)
     nodes(node.body ?? [])
     for branch in node.branches {

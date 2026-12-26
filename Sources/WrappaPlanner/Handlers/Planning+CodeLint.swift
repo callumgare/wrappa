@@ -8,6 +8,9 @@ import WrappaSyntax
 // the signature has passed (docs/extensions/executable-handlers.md § "When it's linted",
 // docs/extensions/protocol/actions.md § "The `lint` phase").
 extension Planning {
+  /// Whether any file registers a code instruction.
+  private var hasCodeInstructions: Bool { !program.code.registrations.isEmpty }
+
   /// Where a use is, as lint tells its handler.
   struct LintPlace {
     var stage: String?
@@ -69,7 +72,7 @@ extension Planning {
     let useName = node.syntax.keyword.uppercased()
     let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
     var options: [JSONValue] = []
-    var process = false
+    var process = needsProcess(node, events: signature.events)
     for option in node.options where option.declared {
       if wrappas.contains(option.name) {
         if option.name == "monitor-process" { process = true }

@@ -2,14 +2,14 @@
   "warnings": [],
   "run-order": {
     "$includes": [
-      {"run": 48, "statement": 85, "stage": "game"},
-      {"run": 50, "statement": 48, "result": true},
-      {"run": 51, "statement": 49, "result": false},
-      {"run": 52, "statement": 50, "result": false},
-      {"run": 53, "statement": 51, "result": false},
+      {"run": 47, "statement": 80, "stage": "game"},
+      {"run": 49, "statement": 43, "result": true},
+      {"run": 50, "statement": 44, "result": false},
+      {"run": 51, "statement": 45, "result": false},
+      {"run": 52, "statement": 46, "result": false},
       {
-        "run": 60,
-        "statement": 92,
+        "run": 59,
+        "statement": 87,
         "work": {
           "label": "lay in DXMT",
           "needs": {
@@ -24,11 +24,11 @@
             ]
           }
         },
-        "in": 59
+        "in": 58
       },
       {
-        "run": 62,
-        "statement": 93,
+        "run": 61,
+        "statement": 88,
         "work": {
           "label": "copy DXVK's DLLs into C:\\Program Files\\Key Fairy",
           "needs": {
@@ -43,7 +43,7 @@
             ]
           }
         },
-        "in": 61
+        "in": 60
       }
     ]
   },
@@ -95,33 +95,33 @@
         ]
       },
       {
-        "id": 48,
+        "id": 43,
         "instruction": "PARAM",
         "content": [{"text": "PARAM create --option --kind=bool"}]
       },
       {
-        "id": 49,
+        "id": 44,
         "instruction": "PARAM",
         "content": [{"text": "PARAM pack --option --kind=bool"}]
       },
       {
-        "id": 50,
+        "id": 45,
         "instruction": "PARAM",
         "content": [{"text": "PARAM unpack --option --kind=bool"}]
       },
       {
-        "id": 51,
+        "id": 46,
         "instruction": "PARAM",
         "content": [{"text": "PARAM delete --option --kind=bool"}]
       },
-      {"id": 53, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
-      {"id": 56, "instruction": "ON"},
-      {"id": 63, "instruction": "IF"},
-      {"id": 80, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 64}},
-      {"id": 81, "instruction": {"keyword": "WINE::DXMT", "registered-by": 28}},
-      {"id": 82, "instruction": {"keyword": "WINE::DXVK", "registered-by": 29}},
-      {"id": 83, "instruction": {"keyword": "WINE::BUILTIN-DIRECT3D", "registered-by": 42}},
-      {"id": 84, "instruction": "LAUNCH"}
+      {"id": 48, "instruction": {"keyword": "PREFIX-CREATE", "registered-by": 20}},
+      {"id": 51, "instruction": "ON"},
+      {"id": 58, "instruction": "IF"},
+      {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
+      {"id": 76, "instruction": {"keyword": "WINE::DXMT", "registered-by": 28}},
+      {"id": 77, "instruction": {"keyword": "WINE::DXVK", "registered-by": 29}},
+      {"id": 78, "instruction": {"keyword": "WINE::BUILTIN-DIRECT3D", "registered-by": 42}},
+      {"id": 79, "instruction": "LAUNCH"}
     ]
   }
 }

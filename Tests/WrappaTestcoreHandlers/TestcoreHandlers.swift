@@ -18,11 +18,12 @@
     ]
   }
 
-  /// STAMP: writes its text to a file in the tree, triggers `stamped`, then runs
+  /// STAMP: writes its text to a file in the tree, triggers `STAMPED`, then runs
   /// `/bin/echo stamped <file>`; with `--call`, calls `RUN echo called <file>` after.
   struct Stamp: WrappaInstruction {
     static let keyword = "STAMP"
     static let usableIn: Set<Use> = [.build, .launch]
+    static let events = [InstructionEvent("STAMPED", fields: ["file": .text])]
 
     @Option(name: "text") var text = "stamped"
     @Option(name: "call") var call = false
@@ -33,13 +34,12 @@
     func body(_ step: any StepContext) async throws {
       let (file, text) = (file, text)
       try await step.fsAccess(program: "echo")
-      let stamped = try await step.signal("stamped", fields: ["file": .text])
       try await step.work("stamp \(file)") {
         let target = try step.tree().appending(path: file)
         try FileManager.default.createDirectory(
           at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
         try (text + "\n").write(to: target, atomically: true, encoding: .utf8)
-        try await stamped.trigger(["file": .string(file)])
+        try await step.trigger("STAMPED", ["file": .string(file)])
         let status = try await step.runProgram(
           "/bin/echo", arguments: ["stamped", file], environment: [:])
         if status != 0 { throw step.refuse("echo exited \(status)") }

@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"Signatures\" - an event is named in capitals, and never as an ON of wrappa's own is; anything else makes the signature unreadable"
+  ],
+  "about": "A signature whose events name OUTPUT can't be read: the plan reaching its use fails there, saying why.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules": {
+    "bin/patcher": "rules.json"
+  }
+}

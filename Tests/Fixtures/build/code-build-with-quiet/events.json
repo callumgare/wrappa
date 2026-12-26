@@ -1,0 +1,17 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "signal-triggered",
+        "signal": "copied",
+        "data": {
+          "done": 1
+        }
+      },
+      {
+        "kind": "build-finished",
+        "outcome": "failed"
+      }
+    ]
+  }
+]

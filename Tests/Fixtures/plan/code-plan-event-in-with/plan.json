@@ -1,0 +1,8 @@
+{
+  "signals": [{"name": "progress", "triggers": []}],
+  "run-order": {"$includes": [
+    {"run": 4, "statement": 8},
+    {"run": 5, "statement": 7, "in": 4},
+    {"run": 6, "statement": 10, "in": 4, "work": {"process": false, "events": {"INSTALLED": {"type": "object", "properties": {"count": {"type": "integer"}}}}}}
+  ]}
+}

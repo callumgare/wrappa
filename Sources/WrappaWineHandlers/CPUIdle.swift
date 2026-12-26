@@ -3,7 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 /// The watchable `WINE::CPU-IDLE [<duration>]`: triggers once Wine's processes, those run
-/// from the same Wine as the process it's armed with, have together used under 2% of one
+/// from the same Wine as the process of the statement whose `WITH` hears it, have together used under 2% of one
 /// core over each second for the whole duration, then counts again
 /// (docs/modules/wine/running-programs.md § "Signals").
 struct CPUIdle: WrappaWatchable {
@@ -24,8 +24,7 @@ struct CPUIdle: WrappaWatchable {
     else {
       throw Refusal(
         "WINE::CPU-IDLE watches Wine's processes, those run from the same Wine as the "
-          + "process its signal is given: arm it with a process run by Wine (a signal with a "
-          + "process PARAM, given by --monitor-process, --fail-when or --done-when)")
+          + "statement's own: write its ON in the WITH of a statement whose program Wine runs")
     }
     let processes = WineProcesses(
       wineFolder: wine, prefix: wine.deletingLastPathComponent().appending(path: "wine-prefix"))

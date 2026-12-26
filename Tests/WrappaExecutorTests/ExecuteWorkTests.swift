@@ -30,16 +30,16 @@ import WrappaTestSupport
   /// Runs a handler script's `execute` with a responder for `calls` declared calls, each
   /// run by `runCall`.
   static func run(
-    _ body: String, calls: Int, signals: [String: WrappaExtensionKit.JSONValue] = [:],
+    _ body: String, calls: Int, events: [String: WrappaExtensionKit.JSONValue] = [:],
     runCall: @escaping ExecuteResponder.CallRunner
   ) async throws -> (folder: URL, outcome: Result<Void, any Error>?) {
-    try await run(body, calls: calls, signals: signals, runCallIn: { _ in runCall })
+    try await run(body, calls: calls, events: events, runCallIn: { _ in runCall })
   }
 
   /// Runs a handler script's `execute`, each call run by what `runCallIn` gives for the
   /// test's folder, the handler's.
   static func run(
-    _ body: String, calls: Int, signals: [String: WrappaExtensionKit.JSONValue] = [:],
+    _ body: String, calls: Int, events: [String: WrappaExtensionKit.JSONValue] = [:],
     runCallIn: (URL) -> ExecuteResponder.CallRunner
   ) async throws -> (folder: URL, outcome: Result<Void, any Error>?) {
     let (folder, script) = try HandlerProcessTests.handler(body)
@@ -49,7 +49,7 @@ import WrappaTestSupport
     let responder = ExecuteResponder(
       rules: ExecuteRules(
         calls: Array(repeating: runTrue, count: calls), downloads: [],
-        unlistedDownloads: false, signals: signals, process: false, ready: false),
+        unlistedDownloads: false, events: events, process: false, ready: false),
       named: "INSTALL-FONTS", runCall: runCall,
       fetch: { _, _, _, _ in throw ExecuteFailed("nothing is fetched here") },
       trigger: { _, _ in })
@@ -191,7 +191,7 @@ import WrappaTestSupport
     try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
     let responder = ExecuteResponder(
       rules: ExecuteRules(
-        calls: [Self.runTrue], downloads: [], unlistedDownloads: false, signals: [:],
+        calls: [Self.runTrue], downloads: [], unlistedDownloads: false, events: [:],
         process: false, ready: false),
       named: "INSTALL-FONTS", runCall: Self.waitingCall(marks),
       fetch: { _, _, _, _ in throw ExecuteFailed("nothing is fetched here") },
@@ -225,7 +225,7 @@ import WrappaTestSupport
       read -r execute <&3
       rest=${execute#*\"id\"}; rest=${rest#*\"}; id=${rest%%\"*}
       printf '\#(Self.callLine)\n' c1 >&3
-      printf '%s\n' '{"type":"request","id":"t1","action":"trigger","signal":"progress","data":{}}' >&3
+      printf '%s\n' '{"type":"request","id":"t1","action":"trigger","event":"PROGRESS","data":{}}' >&3
       read -r first <&3
       printf '%s\n' "$first" >> "$marks"
       read -r second <&3
@@ -233,7 +233,7 @@ import WrappaTestSupport
       printf '{"type":"response","id":"%s"}\n' "$id" >&3
       while read -r line <&3; do :; done
 
-      """#, calls: 1, signals: ["progress": ["type": "object"]],
+      """#, calls: 1, events: ["PROGRESS": ["type": "object"]],
       runCallIn: { Self.callLastingUntilAnswered(marks, folder: $0) })
     defer { try? FileManager.default.removeItem(at: folder) }
     let answered = HandlerProcessTests.marks(in: folder)

@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH holds a FAIL of its own"
+  ],
+  "about": "A FAIL in the WITH of a RUN in an ON's body is the RUN's, so it doesn't make the use around it a process.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules": {
+    "bin/fonts": "rules.json"
+  }
+}

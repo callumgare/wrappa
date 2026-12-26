@@ -57,14 +57,11 @@ extension Planning {
     flow.launchStarted = []
     flow.launchSignalKeys = []
     flow.launchOutside = []
-    flow.heldLaunchOns = []
-    flow.plannedLaunchOns = [:]
     // docs/wrapp/instructions/from.md § "FROM" - a top-level LAUNCH, wherever it's written,
     // uses nothing only FROM gives.
-    let nodes = await restrictingThroughFrom(pending.topLevel) {
+    let steps = await restrictingThroughFrom(pending.topLevel) {
       await $0.launchNodes(pending.node.body ?? [])
     }
-    let steps = placeHeldLaunchOns(nodes)
     warnOnsReadingStatesSetBelow(in: steps)
     scope.inLaunch = false
     flow.inLaunch = false

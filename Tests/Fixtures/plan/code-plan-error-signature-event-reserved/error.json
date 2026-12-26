@@ -1,0 +1,16 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "refused",
+      "at": {
+        "file": "app.wap",
+        "line": 3
+      }
+    }
+  ],
+  "message-contains": [
+    "its event",
+    "OUTPUT"
+  ]
+}

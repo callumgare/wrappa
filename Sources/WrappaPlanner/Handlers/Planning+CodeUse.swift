@@ -42,13 +42,15 @@ extension Planning {
     if reportCycle(through: id, useName: useName, at: at) { return [] }
     guard let (implementation, signature) = signedCode(definition, useName: useName, at: at)
     else { return [] }
-    guard var values = await codeUseValues(node, signature: signature) else { return [] }
     // docs/extensions/protocol/actions.md § "The `lint` phase" - lint without the inputs
     // asked the use already, with what it couldn't know marked.
-    guard
+    guard var values = await codeUseValues(node, signature: signature),
       let answer = await describe(
         node, definition: definition, implementation: implementation, values: values)
-    else { return [] }
+    else {
+      await checkWithWhenLinted(node)
+      return []
+    }
     // docs/extensions/executable-handlers.md § "In a launch" - the app's copy is named by
     // the SHA-256 of the one file that runs: an artifact bundle's variant, not the bundle.
     let handler = Self.plannedHandler(implementation)
@@ -72,6 +74,7 @@ extension Planning {
     // execute step is checked but skipped, and the use sets nothing: its sets say what
     // its step did.
     var skipped = false
+    var hearsWith = !Self.withBody(of: node).isEmpty
     let useRun = beginCodeUseRun(handler: handler)
     for (index, step) in answered.enumerated() {
       if step["execute"] != nil {
@@ -84,6 +87,7 @@ extension Planning {
           skipped = true
           continue
         }
+        planned.execute?.events = signature.events
         markProcess(&planned, process, values: values)
         // docs/formats/events.md § "The builder's events" - an execute step is
         // named by its use's line.
@@ -91,6 +95,7 @@ extension Planning {
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
+          await planUseWith(node, for: &planned, outside: outside, &hearsWith)
           addExecuteStep(&planned)
         }
       } else if let bound = codeStep(
@@ -109,17 +114,14 @@ extension Planning {
     placeProblems(from: problemsBefore, at: at, useName: useName)
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
     if !skipped { applySetsAndWarnings(answer, definition: definition, useName: useName, at: at) }
-    declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
-    attachCodeSignals(
-      answer["signals"], definition: definition, useName: useName, launchSteps: &launchSteps,
-      from: before)
-    await planHeldLaunchOns()
     guard !executes.isEmpty, !skipped else {
+      await checkWith(node)
       signals.pending = held + signals.pending
       return launchSteps
     }
-    let made = codeUseNode(
+    var made = codeUseNode(
       useName, values: values, handler: handler, at: at, launchSteps: launchSteps, from: before)
+    if flow.inLaunch { made[0].launchWith = await launchWith(node) }
     placeUseNode(node, held: held, from: before)
     return made
   }
