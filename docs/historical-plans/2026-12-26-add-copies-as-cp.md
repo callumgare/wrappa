@@ -57,3 +57,6 @@ does, except that missing parent folders are made (as it does today).
 - A folder copied from a read-only source keeps its read-only mode, so a later
   step writing into it (`RUN`, `EDIT`, `WINE::DRIVE --label`) fails, as after
   `cp -Rp`. Raised with Callum.
+  - *Post-implementation (2026-12-26, Claude, at Callum's decision): kept as
+    `cp -p` keeps it. `--chmod` takes `chmod`'s symbolic modes, so a disc is
+    added writable with `--chmod=u+w`.*

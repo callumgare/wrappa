@@ -138,8 +138,12 @@ extension KeyWorker {
       uses[store] = (uses[store] ?? false) || rebuild != .bool(false)
       return .some(nil)
     }
-    // ADD keeps a file's mode unless --chmod sets it, so the mode is in the key too.
-    let keepsModes = !node.options.contains { $0.name == "chmod" }
+    // ADD keeps a file's mode unless an octal --chmod sets it whole, so the mode is in the
+    // key too; a symbolic one changes the mode kept.
+    let keepsModes = !node.options.contains {
+      guard $0.name == "chmod", let text = $0.value?.stringValue else { return false }
+      return FileModeChange.isAbsolute(text)
+    }
     return macSource(source, checksum: checksum, modes: keepsModes).map { .some($0) }
   }
 

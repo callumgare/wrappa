@@ -10,7 +10,7 @@ public struct Add: WrappaInstruction {
   @Option(name: "checksum", kind: .text(.checksum)) var checksum: String?
   @Option(name: "mirror", repeating: .text(.url)) var mirrors: [String]
   @Option(name: "unpack", repeating: .any) var unpack: [JSONValue]
-  @Option(name: "chmod", kind: Schema.text.pattern("^0?[0-7]{3}$")) var chmod: String?
+  @Option(name: "chmod", kind: Schema.text.pattern(Self.modePattern)) var chmod: String?
   @Option(name: "rebuild-on-contents-change") var rebuildOnContentsChange = true
   @Option(name: "accept-license") var acceptLicense = false
   @Argument(name: "source", kind: .text(.hostRelativePath)) var source: String
@@ -43,7 +43,7 @@ public struct Add: WrappaInstruction {
     }
     let levels = try unpackLevels(core)
     try checkOptions(core, levels: levels, download: download)
-    let mode = try chmod.map { try Self.mode($0) }
+    let mode = try chmod.map { try FileModeChange($0) }
     var downloadName = "download"
     if download {
       // A download's name is its URL's last segment; one ending in `/` has none, so
@@ -260,11 +260,8 @@ public struct Add: WrappaInstruction {
     return file
   }
 
-  /// A mode written in octal, as `--chmod` takes it.
-  static func mode(_ text: String) throws -> Int {
-    guard let mode = Int(text, radix: 8), mode <= 0o777 else {
-      throw Refusal("--chmod=\(text) isn't a mode from 000 to 777")
-    }
-    return mode
-  }
+  /// What `--chmod` takes: an octal mode, or `chmod`'s symbolic clauses
+  /// (docs/wrapp/instructions/add.md § "ADD").
+  static let modePattern =
+    "^(0?[0-7]{3}|[ugoa]*([-+=]([rwxX]*|[ugo]))+(,[ugoa]*([-+=]([rwxX]*|[ugo]))+)*)$"
 }

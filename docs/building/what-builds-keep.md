@@ -226,7 +226,7 @@ looking for a layer to restore, below.
 | Every allowed path, for a `RUN` or `START`, whether or not its command names it | A hash of what it holds ([An allowed path's hash](#an-allowed-paths-hash)). Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
 | A file or folder an [input](../glossary.md#input)'s path gives, or in it | Its fingerprint (below) |
 | Every input's path, for a `RUN` or `START`, whether or not its command names it | Its fingerprint |
-| What an `ADD` copies from the Mac without `--chmod` | Its files' modes too (their permission bits), as `ADD` keeps them |
+| What an `ADD` copies from the Mac, unless an octal `--chmod` sets its modes | Its files' modes too (their permission bits), as `ADD` keeps them, or a symbolic `--chmod` changes them |
 | A file or folder pinned by a checksum | The checksum |
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |

@@ -226,6 +226,16 @@ asks, a launch could keep one per implementation (a launch block can run an inst
 many times, with no sandbox to match), and a build one per sandbox profile, reused
 while the steps' needs are the same.
 
+## Overriding more of what ADD keeps
+
+`ADD` keeps what macOS's `cp -a` keeps: modes, modification times, extended
+attributes, ACLs and flags. `--chmod` overrides the mode. If an app needs them:
+
+- `--mtime=<time>`: one modification time for everything added (`now`, or an ISO-8601
+  time), for builds that must come out byte for byte the same.
+- `--xattrs=false`: leaves out extended attributes, ACLs and flags (`hidden`, `uchg`).
+- Hard links: GNU's `cp -a` keeps them, macOS's doesn't, nor does `ADD`.
+
 ## States and signals: not decided yet
 
 > **Not yet supported:** each of these is left out for now, and possible later.

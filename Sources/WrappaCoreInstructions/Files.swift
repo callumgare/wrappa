@@ -186,10 +186,11 @@ package enum FileCopy {
   ///   replaces a folder, nor a folder a file.
   /// - A link there is written through, as `cp` does, to where it leads, which must be in
   ///   the app; a link copied replaces what's there.
-  /// - Each file and folder keeps its mode and modification time, or is given `mode`.
+  /// - Each file and folder keeps its mode and modification time, its mode changed by `mode`.
   @discardableResult
   package static func add(
-    _ source: URL, to destination: String, in contents: URL, mode: Int?, form: Form = .item
+    _ source: URL, to destination: String, in contents: URL, mode: FileModeChange?,
+    form: Form = .item
   ) throws -> [URL] {
     let path = source.path(percentEncoded: false)
     guard (try? FileManager.default.attributesOfItem(atPath: path)) != nil else {
@@ -225,7 +226,7 @@ package enum FileCopy {
   /// Merges a folder's contents into the folder `target`, made if missing, then gives it
   /// `mode`, or with `keepOwn` the source's mode, and with `keepOwn` the source's time.
   private static func merge(
-    folder source: URL, into target: URL, mode: Int?, keepOwn: Bool, tree: AppTree,
+    folder source: URL, into target: URL, mode: FileModeChange?, keepOwn: Bool, tree: AppTree,
     added: inout [URL]
   ) throws {
     let manager = FileManager.default
@@ -266,15 +267,21 @@ package enum FileCopy {
       attributes[.posixPermissions] = own[.posixPermissions]
       attributes[.modificationDate] = own[.modificationDate]
     }
-    if let mode { attributes[.posixPermissions] = mode }
     if attributes[.posixPermissions] == nil, let before { attributes[.posixPermissions] = before }
+    if let mode {
+      let own =
+        attributes[.posixPermissions] as? Int
+        ?? (try? manager.attributesOfItem(atPath: path))?[.posixPermissions] as? Int ?? 0o755
+      attributes[.posixPermissions] = mode.applied(to: own, folder: true)
+    }
     if !attributes.isEmpty { try manager.setAttributes(attributes, ofItemAtPath: path) }
   }
 
   /// Copies one file or link, keeping its mode and time. A link copied replaces what's
   /// there; a file is written through a link there, as `cp` writes. Neither replaces a
   /// folder. On APFS, a copy is a clone.
-  private static func copy(_ source: URL, to target: URL, mode: Int?, tree: AppTree) throws
+  private static func copy(_ source: URL, to target: URL, mode: FileModeChange?, tree: AppTree)
+    throws
     -> URL
   {
     let manager = FileManager.default
@@ -291,7 +298,9 @@ package enum FileCopy {
     try manager.copyItem(at: source, to: place)
     // A link's mode is its target's, which may be anywhere: it's left as it is.
     if let mode, !link {
-      try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
+      let own = try manager.attributesOfItem(atPath: path)[.posixPermissions] as? Int ?? 0o644
+      try manager.setAttributes(
+        [.posixPermissions: mode.applied(to: own, folder: false)], ofItemAtPath: path)
     }
     return place
   }

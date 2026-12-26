@@ -83,7 +83,7 @@ import WrappaTestSupport
     #expect(try hashing.hash(tools) != hashed)
   }
 
-  /// A single file's mode is in an ADD's key, as ADD keeps it, unless --chmod sets it.
+  /// A single file's mode is in an ADD's key, as ADD keeps it, unless an octal --chmod sets it.
   /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - what an ADD copies from
   /// the Mac without --chmod has its files' modes in the key too
   @Test func anAddedFilesModeIsInTheKeyUnlessChmodSetsIt() async throws {
@@ -94,6 +94,7 @@ import WrappaTestSupport
       APP --default-id=com.example.modes
       ADD run.sh MacOS/run.sh
       ADD --chmod=755 run.sh MacOS/set.sh
+      ADD --chmod=u+w run.sh MacOS/changed.sh
       LAUNCH /usr/bin/true
       """, to: "app.wap")
     try bench.write("#!/bin/sh\n", to: "run.sh")
@@ -111,6 +112,9 @@ import WrappaTestSupport
     let sources = worker.stages[0]?.inputs[1]?["sources"]?.arrayValue ?? []
     #expect(sources.count == 1)
     #expect(sources.first?["modes"] == nil, "--chmod sets the mode, but it's in the key")
+    // A symbolic --chmod changes the mode ADD keeps, so it's still in the key.
+    let changed = worker.stages[0]?.inputs[2]?["sources"]?.arrayValue ?? []
+    #expect(changed.first?["modes"] != nil, "--chmod=u+w changes the mode, which isn't in the key")
   }
 
   /// A RUN may read anything an allowed path allows, so its key holds their hashes, and

@@ -380,9 +380,4 @@ import let WrappaTestSupport.testTemporaryDirectory
       try FileChecksum.verify(file, matches: "sha256:00")
     }
   }
-
-  @Test(arguments: ["755", "0644", "000"])
-  func readsAMode(text: String) throws {
-    #expect(try Add.mode(text) == Int(text, radix: 8))
-  }
 }

@@ -12,6 +12,7 @@ ADD stay-awake.sh MacOS/stay-awake.sh                 # a file beside the .wap f
 ADD ${input.installer} Resources/installer.exe        # a file given as an input
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine  # a folder from another stage
 ADD game/ Resources/                                  # what's in a folder, not the folder
+ADD --chmod=u+w ${input.disc}/ Resources/disc/        # a disc's files, made writable
 ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/  # a program, made runnable
 ADD --checksum=sha256:5614… --unpack=ScummVM.app \
     https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
@@ -30,7 +31,7 @@ ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zi
 | `--mirror=<url>` | Another URL for the same pinned download, tried when the ones before it fail. |
 | `--unpack[=<path in archive>]` | Unpacks an archive into `<dest>`, or takes one file or folder out of it, put at `<dest>`. |
 | `--accept-license` | Accepts the licence agreement a disk image asks for when it's attached. |
-| `--chmod=<mode>` | Sets the mode of what's added, in octal (`755`). |
+| `--chmod=<mode>` | Sets the mode of what's added, in octal (`755`), or changes each file's, in `chmod`'s symbolic form (`u+w`). |
 | `--rebuild-on-contents-change=false` | For a source in a store: the step isn't run again when only the store's contents change. |
 
 **Good to know**
@@ -170,14 +171,29 @@ source, not more sources.
   - **The plan lists the mirrors**, in order
     ([formats/plan.md](../../formats/plan.md)). They're not in the
     step's layer key, as the checksum already is.
-- **`--chmod=<mode>`** sets the mode of what's added, in octal (`755`,
-  `0644`), as Docker's `ADD --chmod` does, written as text so a leading
-  `0` is kept: of each file and folder, an
-  unpacked archive's contents included. Without it, a file from the Mac, an
-  input or a stage keeps its mode, an unpacked file the one its archive
-  gives, and a download is `644`, so a downloaded program needs
-  `--chmod=755` to run. Only the permission bits are taken: a mode above
-  `0777` is an error when it's planned (`wrong-kind`).
+- **`--chmod=<mode>`** sets or changes the mode of each file and folder
+  added, an unpacked archive's contents included. It takes the modes
+  `chmod` takes, written as text so a leading `0` is kept. Without it, a file
+  from the Mac, an input or a stage keeps its mode, an unpacked file the one
+  its archive gives, and a download is `644`, so a downloaded program needs
+  `--chmod=755` or `--chmod=+x` to run.
+  - **An octal mode** (`755`, `0644`) sets the whole mode of each file and
+    folder, as Docker's `ADD --chmod` does. Only the permission bits are
+    taken: a mode above `0777` is an error when it's planned (`wrong-kind`).
+  - **A symbolic mode** changes each file's and folder's own mode, as
+    `chmod u+w` does. It's one or more clauses separated by commas. A clause
+    names who it's for (`u`, `g`, `o` or `a`, any of them), then one or more
+    operations: `+` adds bits, `-` removes them, `=` sets them. The bits are
+    `r`, `w`, `x` and `X`, or another class's bits (`g=u`). `X` is execute
+    for a folder, and for a file that some class may already execute, so
+    `u=rwX,go=rX` gives folders and programs `755` and other files `644`. A
+    clause that names no one is for everyone (`+x` is `a+x`), since a build
+    has no umask. The set-ID and sticky bits (`s`, `t`) aren't taken. A mode
+    that's neither octal nor this form is an error when it's planned
+    (`wrong-kind`).
+  - **A folder from a read-only source stays read-only without it**, as
+    `cp -p` leaves it, so a later step can't write into it. A disc copied
+    with `--chmod=u+w` keeps each mode except that its owner may write.
 - **`--unpack[=<path in archive>]`** unpacks the archive. Without it, a file
   is put at `<dest>` as it is: nothing is unpacked unless the step asks.
   The source must be a file, not a folder.
@@ -280,7 +296,7 @@ as does `nix-hash --type sha256 <path>` where Nix is installed.
 | [`mirror-not-a-download`](../../check-ids.md#mirror-not-a-download) | `--mirror` is given and the source isn't a download. |
 | [`accept-license-without-unpack`](../../check-ids.md#accept-license-without-unpack) | `--accept-license` is given without `--unpack`. |
 | [`rebuild-without-store`](../../check-ids.md#rebuild-without-store) | `--rebuild-on-contents-change=false` is given and the source isn't in a store. |
-| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--chmod` mode is above `0777`, or a bare `--unpack` comes before another. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--chmod` mode is neither octal up to `0777` nor `chmod`'s symbolic form, or a bare `--unpack` comes before another. |
 | [`unpack-not-a-file`](../../check-ids.md#unpack-not-a-file) | `--unpack` is given and the source is a folder. |
 | [`file-missing`](../../check-ids.md#file-missing) | A source on the Mac isn't there. |
 | [`path-not-allowed`](../../check-ids.md#path-not-allowed) | A source outside the app the build may not read. |
