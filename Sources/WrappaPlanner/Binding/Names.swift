@@ -60,7 +60,7 @@ extension Binder {
   /// A custom instruction's name that's reserved (`reserved-name`), or a keyword of
   /// contexts the custom one can't be used in (`name-of-another-context`, a warning).
   ///
-  /// docs/wrapp/blocks-and-scope.md § "Contexts"
+  /// docs/wrapp/blocks-and-scope.md § "Body contexts"
   mutating func checkInstructionName(_ name: String, at location: SourceLocation) {
     let upper = name.uppercased()
     if Self.reservedInstructionNames.contains(upper) {
@@ -72,7 +72,7 @@ extension Binder {
             : upper == "RETURN" ? "a body's RETURN always is one" : "it closes a block"),
         at: location)
     } else if let keyword = KeywordTable.keyword(startingWith: [upper]), keyword.words == [upper] {
-      let places = ContextKind.allCases.filter { keyword.contexts.contains($0) }.map(\.rawValue)
+      let places = BodyContext.allCases.filter { keyword.contexts.contains($0) }.map(\.rawValue)
       warnings.append(
         Problem(
           check: "name-of-another-context",

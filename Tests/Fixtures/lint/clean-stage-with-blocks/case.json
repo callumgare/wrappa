@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrapp/blocks-and-scope.md § \"Body contexts\"",
     "docs/wrapp/blocks-and-scope.md § \"Plain blocks\"",
     "docs/wrapp/instructions/app.md § \"APP\""
   ],

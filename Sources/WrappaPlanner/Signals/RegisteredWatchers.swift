@@ -5,7 +5,7 @@ import WrappaSyntax
 
 /// A watcher of a registered watchable, as planned: its keyword as written, its name as
 /// registered, its handler, its arguments tagged, its signature's fields and its needs as
-/// checked, and the context its `watch` is sent
+/// checked, and the request context its `watch` is sent
 /// (docs/extensions/protocol/actions.md § "Watching").
 package struct RegisteredWatcher: Sendable, Hashable {
   /// As written, in upper case, an importer's namespace included: `NET::PORT-OPEN`.

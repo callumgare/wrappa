@@ -5,7 +5,7 @@ import Foundation
 // (docs/extensions/swift-handlers.md § "Handlers for the other extension points" - unpackers, path
 // schemes and command runners; editors, mount types, tools and watchables).
 
-/// What an asking action may depend on: `context`
+/// The request context, what an asking action may depend on: a request's `context`
 /// (docs/extensions/protocol/actions.md § "The actions").
 public struct RequestContext: Sendable {
   /// Where the steps it gives will run.

@@ -54,7 +54,7 @@ END
 <summary>Full rules: where it's written, what it passes on, with a target, and records</summary>
 
 - **It's the top level's own, outside every block**: in a stage, a block
-  or any other context it's an error, as a stage names its base in its
+  or any other body context it's an error, as a stage names its base in its
   `STAGE` line, and what the tree starts from never depends on a value.
   Written twice, it's an error, as the top level is one stage.
 - **It's written above the first step.** A step here is what `wrappa fmt`
@@ -116,7 +116,7 @@ END
 
 | Check id | When |
 | --- | --- |
-| [`wrong-context`](../../check-ids.md#wrong-context) | A `FROM` in a stage, a block or any context but the top level. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `FROM` in a stage, a block or any body context but the top level. |
 | [`from-twice`](../../check-ids.md#from-twice) | The top level has a second `FROM`. |
 | [`from-below-step`](../../check-ids.md#from-below-step) | A `FROM` below the top level's first step. |
 | [`read-only-through-from`](../../check-ids.md#read-only-through-from) | A top-level statement that takes effect with a target uses a name only `FROM` gives. |

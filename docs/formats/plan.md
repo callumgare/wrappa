@@ -249,8 +249,9 @@ statements, in order. Each statement is:
   `LAUNCH`'s, an `ON`'s, a `SIGNAL`'s and a `REGISTER`'s. A `STAGE` is a
   block statement, its steps its body.
 - **`registers`** is on a `REGISTER INSTRUCTION`: the `keyword` it
-  registers, as the file that uses it names it, and the `context` it's
-  used in: `"stage"` or `"launch"`. It's `"any"` for one either takes: a
+  registers, as the file that uses it names it, and its
+  `context`, the [body context](../glossary.md#body-context) it's used in:
+  `"stage"` or `"launch"`. It's `"any"` for one either takes: a
   body with nothing only one of them takes, or a code instruction whose
   signature's `used-in` holds both. It has its `signature`: its arguments'
   and options' names and
@@ -1456,8 +1457,9 @@ calls and a handler's statements in `handled-by`:
   is for one with none. A registered watchable's is
   `{"watchable": "NET::PORT-OPEN", "name": "PORT-OPEN", "handler": <its
   implementation, as a code instruction's>, "arguments": [ <value>, … ],
-  "fields": <its signature's fields>, "context": <the context its `watch` is
-  sent>}`, `name` as registered, its `fields` kept so the launcher checks
+  "fields": <its signature's fields>, "context": <the extension
+  request context its `watch` is sent>}`, `name` as registered, its `fields`
+  kept so the launcher checks
   each trigger of a watcher written in place too. A `FIELD` node has
   `schema` and its default as `value`.
 - **An `ON` node has `"listens"`**: `{"signal": <name>}`,
@@ -1473,7 +1475,8 @@ calls and a handler's statements in `handled-by`:
   `{"scheme", "by", "short"}` (`short`, its short form's pattern, or
   `null`). A declarative one's adds `"match"`, `"to"` and `"separator"`. A
   program's adds `"handler"` (its program as the app holds it, as a code
-  instruction's) and `"context"` (what its `resolve` is sent). A block's
+  instruction's) and `"context"` (the [extension request
+  context](../glossary.md#extension-request-context) its `resolve` is sent). A block's
   adds `"block": true`; a block can't resolve
   ([extensions/protocol/messages.md § "At launch"](../extensions/protocol/messages.md#at-launch)).
 

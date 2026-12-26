@@ -3,7 +3,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// The language's keywords: every keyword of docs/wrapp/instructions/, and the
-/// nodes of other contexts, declared as data (`Keyword`); the code instructions' come
+/// nodes of other body contexts, declared as data (`Keyword`); the code instructions' come
 /// from their declarations (docs/internals/handlers.md § "Two transports, one protocol").
 package enum KeywordTable {
   package static let all: [Keyword] =
@@ -37,8 +37,8 @@ package enum KeywordTable {
 
   /// What the body of a node of a keyword, as the parser gives the context (its words
   /// upper-cased, joined by a space), is, inside a body of `outer`
-  /// (docs/wrapp/blocks-and-scope.md § "Contexts").
-  package static func bodyContext(of keyword: String, in outer: ContextKind) -> ContextKind {
+  /// (docs/wrapp/blocks-and-scope.md § "Body contexts").
+  package static func bodyContext(of keyword: String, in outer: BodyContext) -> BodyContext {
     var words = keyword.split(separator: " ").map(String.init)
     if words.first == "RETURN" {
       words = Array(words.dropFirst().drop { $0.hasPrefix("--") })
@@ -50,18 +50,18 @@ package enum KeywordTable {
     }
   }
 
-  /// The context a line is in, from its enclosing nodes' keywords, outermost first.
-  package static func context(_ enclosing: [String]) -> ContextKind {
+  /// The body context a line is in, from its enclosing nodes' keywords, outermost first.
+  package static func context(_ enclosing: [String]) -> BodyContext {
     enclosing.reduce(.topLevel) { bodyContext(of: $1, in: $0) }
   }
 }
 
-/// The signatures the parser and the binder read: the keyword table's, by context
+/// The signatures the parser and the binder read: the keyword table's, by body context
 /// (docs/wrapp/syntax.md § "What a signature tells the parser").
 package struct Signatures: SignatureLookup {
   /// The custom instructions a file can use that are named like one of the language's
   /// keywords, in upper case: where that keyword isn't taken, such a line is a use of the
-  /// custom one, one line of words (docs/wrapp/blocks-and-scope.md § "Contexts").
+  /// custom one, one line of words (docs/wrapp/blocks-and-scope.md § "Body contexts").
   let custom: Set<String>
 
   package init(custom: Set<String> = []) { self.custom = custom }
@@ -81,7 +81,7 @@ package struct Signatures: SignatureLookup {
       return returnShape(words, in: context)
     }
     guard let keyword = KeywordTable.keyword(startingWith: words) else { return nil }
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - outside the contexts that take it, a
+    // docs/wrapp/blocks-and-scope.md § "Body contexts" - outside the contexts that take it, a
     // keyword's name is free for a custom instruction.
     if keyword.words.count == 1, custom.contains(keyword.name),
       !keyword.isTaken(
@@ -101,7 +101,7 @@ package struct Signatures: SignatureLookup {
 
   /// Whether the innermost `REGISTER` block around a line is a `REGISTER INSTRUCTION`'s,
   /// whose body may hold what a launch does too (docs/wrapp/blocks-and-scope.md
-  /// § "Contexts").
+  /// § "Body contexts").
   static func inInstructionBody(_ context: [String]) -> Bool {
     let register = context.last { $0.uppercased().hasPrefix("REGISTER ") }
     return register?.uppercased().hasPrefix("REGISTER INSTRUCTION") ?? false

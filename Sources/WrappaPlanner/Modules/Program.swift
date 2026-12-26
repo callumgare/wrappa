@@ -112,7 +112,7 @@ struct Program {
         }
       }
     }
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction named like a
     // keyword of the language is read as one line of words where the keyword isn't taken.
     let sharing = Signatures.sharingKeywords(instructions.keys)
     if !sharing.isEmpty {

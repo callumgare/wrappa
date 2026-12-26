@@ -47,10 +47,13 @@ in [what a handler asks for](needs.md).
 - **The phase is when a request is sent, not what it may do.** `resolve` in
   `launch` answers from the same request as in `plan`, but, as everything
   at launch, unsandboxed.
-- **`context`** is what an asking action may depend on:
-  - **`used-in`**: where the statements it gives will run, `build` or `launch`
-    (in a `LAUNCH` block, planned when the app is built). A handler refuses
-    a use it can't do there
+- **`context`** is the [request context](../../glossary.md#extension-request-context):
+  what an asking action may depend on, about the place it's asked about:
+  - **`used-in`**: where the statements it gives will run. It's `launch` where
+    the [body context](../../glossary.md#body-context) is a launch's or a
+    launch's `ON` body's, planned when the app is built, and `build` in any
+    other. In a `REGISTER` block, it's from where that handler is used. A
+    handler refuses a use it can't do there
     ([executable-handlers.md § "Where it can be used"](../executable-handlers.md#where-it-can-be-used)).
   - **`stage`**: the stage the use is planned in, by its name, or `null`
     at the top level and in a launch.
@@ -367,10 +370,10 @@ program, the one place it's written, before any of its uses is checked:
   `context.used-in` says where a use is, and as WrappaExtensionKit's
   `usableIn` declares it
   ([swift-handlers.md § "What it takes, and where it's used"](../swift-handlers.md#what-it-takes-and-where-its-used)).
-  wrappa expands it to the [contexts](../../glossary.md#context) the
-  instruction may be written in: `build` to the top level, a stage and a
-  handler, `launch` to a launch. A use anywhere else fails `lint`, naming
-  the chain that reached it. Left out, it's `["build"]`; anything but a
+  wrappa expands it to the [body contexts](../../glossary.md#body-context) the
+  instruction may be written in: `build` to the top level, a stage, a
+  handler and a build's end, `launch` to a launch and its `ON` bodies. A use
+  anywhere else fails `lint`, naming the chain that reached it. Left out, it's `["build"]`; anything but a
   list of one or both makes the signature unreadable, as no answer does
   (below), never somewhere it may be used.
 - **`returns`**, if it returns a handle, is that handle's kind, as a schema:
@@ -456,8 +459,8 @@ It answers with a **`path` as if written where the original was**, or
 What wrappa does with the path depends on its scheme:
 
 - **None**: it's read as a path written there is. For `app`, a path in the
-  app; for `source`, a file of the Mac's (from the context's
-  folder, or absolute), held to the rules for one.
+  app; for `source`, a file of the Mac's (from the request's
+  `context.folder`, or absolute), held to the rules for one.
 - **Another scheme's**: that scheme resolves it in turn (`gog://…` →
   `https://…`). A chain that comes back to a path it has already seen is an
   error, naming the chain (`handler-cycle`), and so is one that goes
@@ -756,7 +759,7 @@ mount of it is described, when it's linted and planned:
   an error fails the plan at the `UNMOUNT`, or, at a stage's end, at the
   `MOUNT`. It's a check: the remove statements that run are those the
   first `describe` answered, so a type's remove statements shouldn't depend
-  on the context. A `RUN`'s `--mount` is removed in its own step, beside what was
+  on the request's context. A `RUN`'s `--mount` is removed in its own step, beside what was
   alive as it was placed, so its one `describe` covers its removal too. In
   `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
   a launch's type checks what's alive as its remove step runs.

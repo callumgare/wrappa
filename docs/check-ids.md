@@ -197,7 +197,7 @@ LAUNCH /usr/bin/true
 
 ### `wrong-context`
 
-An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
+An instruction used in a [body context](glossary.md#body-context) that doesn't take it, naming those that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
 
 Raised by: [`BREAK`](wrapp/instructions/break.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`FROM`](wrapp/instructions/from.md), [`LAUNCH`](wrapp/instructions/launch.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER`](wrapp/instructions/register.md), [`REPEAT`](wrapp/instructions/repeat.md), [`SET`](wrapp/instructions/set.md), [`SIGNAL`](wrapp/instructions/signal.md), [`STAGE`](wrapp/instructions/stage.md), [`TRY`](wrapp/instructions/try.md), [`USE`](wrapp/instructions/use.md), [`WHILE`](wrapp/instructions/while.md) and [Stores](wrapp/stores.md).
 
@@ -1600,7 +1600,7 @@ LAUNCH MacOS/putty
 
 ### `name-of-another-context`
 
-A warning: a custom instruction named like one of wrappa's own from another context (a custom `TRY`, used in a stage), which can't be used in that context ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+A warning: a custom instruction named like one of wrappa's own from another [body context](glossary.md#body-context) (a custom `TRY`, used in a stage), which can't be used in that context ([wrapp/blocks-and-scope.md § "Body contexts"](wrapp/blocks-and-scope.md#body-contexts)).
 
 Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction).
 
@@ -1613,7 +1613,7 @@ TRY
 LAUNCH /usr/bin/true
 ```
 
-The fix: name the instruction after what it does, a name no context has.
+The fix: name the instruction after what it does, a name no body context has.
 
 <!-- lint-clean -->
 ```wrapp
@@ -1880,7 +1880,7 @@ Reported when two uses of code instructions, whose executable handlers declare t
 
 ### `reserved-name`
 
-A `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "Its name and forms"](extensions/extension-points.md#its-name-and-forms)), or a custom instruction named `PARAM`, `RETURN` or a closing word (`END`, `ELSE`, `ELSE IF`, `UNTIL`) ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+A `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "Its name and forms"](extensions/extension-points.md#its-name-and-forms)), or a custom instruction named `PARAM`, `RETURN` or a closing word (`END`, `ELSE`, `ELSE IF`, `UNTIL`) ([wrapp/blocks-and-scope.md § "Body contexts"](wrapp/blocks-and-scope.md#body-contexts)).
 
 Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction).
 

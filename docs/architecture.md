@@ -347,7 +347,7 @@ text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, gener
                      typed tree (what each statement means)
                                      │
                      plan: work out what's known when planned,
-                     expand custom instructions, decide IFs, check contexts
+                     expand custom instructions, decide IFs, check body contexts
                                      ▼
                 ┌────────── the plan ──────────┐
                 ▼                              ▼

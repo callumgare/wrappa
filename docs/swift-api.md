@@ -562,7 +562,7 @@ lines. A span's `scope` is a `HighlightScope`, whose raw value is its
 TextMate scope name ([language-support.md § "What's highlighted"](language-support.md#whats-highlighted)).
 Text no span covers isn't coloured.
 
-- **`.file`** reads a whole `.wap` file, each statement in its context, by
+- **`.file`** reads a whole `.wap` file, each statement in its body context, by
   its own `REGISTER INSTRUCTION` blocks' signatures.
 - **`.statement`** reads one chunk of a statement as the plan gives it
   (`display`, [formats/plan.md § "Content and spans"](formats/plan.md#content-and-spans)):

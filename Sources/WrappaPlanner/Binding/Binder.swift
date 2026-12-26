@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// Binding: walks the syntax tree with the context each node is in, checks each node is
+/// Binding: walks the syntax tree with the body context each node is in, checks each node is
 /// one its context takes, and reads its words into its slots
 /// (docs/architecture.md § "The parser and the planner").
 package struct Binder {
@@ -178,7 +178,7 @@ package struct Binder {
 
   /// Whether a node with a keyword of the language is a custom instruction's use instead:
   /// one of its name the file can use, where the keyword isn't taken. `PARAM` is always
-  /// the language's (docs/wrapp/blocks-and-scope.md § "Contexts").
+  /// the language's (docs/wrapp/blocks-and-scope.md § "Body contexts").
   func usesCustom(_ keyword: Keyword, in frame: Frame) -> Bool {
     keyword.words.count == 1 && keyword.name != "PARAM" && custom[keyword.name] != nil
       && !frame.takes(keyword)
@@ -289,10 +289,10 @@ package struct Binder {
     // docs/extensions/protocol/actions.md § "Signatures" - a code instruction's
     // `used-in` expands to the contexts it may be written in: build to the top level, a
     // stage and a handler, launch to a launch.
-    let contexts: Set<ContextKind> =
+    let contexts: Set<BodyContext> =
       switch custom?.mode {
-      case .launch?: ContextKind.launches.union([.handler])
-      case .build? where custom?.code != nil: ContextKind.buildSteps.union([.handler])
+      case .launch?: BodyContext.launches.union([.handler])
+      case .build? where custom?.code != nil: BodyContext.buildSteps.union([.handler])
       default: Keyword.anywhereSteps
       }
     let use = Keyword(

@@ -59,7 +59,7 @@ extension Planning {
     let text =
       String(repeating: "\n", count: max(at.line - 1, 0))
       + String(repeating: " ", count: max(at.column - 1, 0)) + line
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction named like a
     // keyword is one line of words where the keyword isn't taken.
     let custom = Signatures.sharingKeywords(program.files[scope.file].instructions.keys)
     let tree = Parser.parse(text, file: at.file, signatures: Signatures(custom: custom))

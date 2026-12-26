@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - in a stage, a block or any other context it's an error",
-    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrapp/blocks-and-scope.md § \"Body contexts\"",
     "docs/check-ids.md § \"`wrong-context`\""
   ],
   "about": "A FROM statement in a stage's body is wrong-context, as a stage names its base in its STAGE line.",

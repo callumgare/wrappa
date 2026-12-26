@@ -116,7 +116,7 @@ extension Planning {
   }
 
   /// What a `REGISTER INSTRUCTION` registers: its keyword as the file that uses it names it,
-  /// the context it's used in, its signature, and a code instruction's handler
+  /// the body context it's used in, its signature, and a code instruction's handler
   /// (docs/formats/plan.md § "Statements").
   func registers(_ node: Node, file: Int) -> JSONValue? {
     let loaded = program.files[file]
@@ -124,7 +124,7 @@ extension Planning {
       let instruction = loaded.instructions[name]
     else { return nil }
     let prefix = loaded.isModule ? loaded.prefix.uppercased() : ""
-    // docs/formats/plan.md § "Statements" - registers: "any" where either context
+    // docs/formats/plan.md § "Statements" - registers: "any" where either body context
     // takes it.
     let context: String =
       switch instruction.mode {

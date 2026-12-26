@@ -238,7 +238,7 @@ extension Binder {
 extension Binder {
   /// A custom instruction's body holds what a stage holds, or what a launch holds: its first
   /// line that only one takes decides which, and a line only the other takes is
-  /// `wrong-context` (docs/wrapp/blocks-and-scope.md § "Contexts").
+  /// `wrong-context` (docs/wrapp/blocks-and-scope.md § "Body contexts").
   mutating func decideBody(_ keyword: Keyword, _ node: Node) -> Bool {
     guard !bodyModes.isEmpty, let mode = mode(of: keyword) else { return true }
     guard let (decided, line) = bodyModes[bodyModes.count - 1] else {

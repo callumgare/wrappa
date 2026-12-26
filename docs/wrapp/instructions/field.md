@@ -4,10 +4,10 @@
 FIELD <name> [--kind=<kind>…] [--default=<value>]
 ```
 
-`FIELD` belongs to a kind's and a signal's contexts, not a stage's: anywhere
+`FIELD` belongs to a kind's and a signal's body contexts, not a stage's: anywhere
 else it's an error (`wrong-context`). Outside them its name is free, for a
 custom instruction
-([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 
 A field of a kind ([`REGISTER KIND`](register.md#register-kind)) or of a
 [`SIGNAL`](signal.md) block, saying what one of its values is, in the schema

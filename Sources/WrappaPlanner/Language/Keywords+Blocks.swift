@@ -2,11 +2,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Blocks and control: each keyword's synopsis in docs/wrapp/instructions/, and
-// where it's written, docs/wrapp/blocks-and-scope.md § "Contexts", as data.
+// where it's written, docs/wrapp/blocks-and-scope.md § "Body contexts", as data.
 
 extension Keyword {
   /// Where an instruction is: what a stage holds, a build's end, a launch and its `ON`s.
-  static let anywhereSteps: Set<ContextKind> = ContextKind.buildSteps.union(ContextKind.launches)
+  static let anywhereSteps: Set<BodyContext> = BodyContext.buildSteps.union(BodyContext.launches)
 
   /// `STAGE <name> [FROM <stage or path>]`, written only at the top level.
   static let stage = Keyword(
@@ -45,7 +45,7 @@ extension Keyword {
 
   /// `REPEAT` … `UNTIL <condition>`, in a launch only.
   static let repeatLoop = Keyword(
-    name: "REPEAT", contexts: ContextKind.launches,
+    name: "REPEAT", contexts: BodyContext.launches,
     forms: [
       KeywordForm(
         opensBody: true,
@@ -56,28 +56,28 @@ extension Keyword {
 
   /// `WHILE <condition>`, in a launch only.
   static let whileLoop = Keyword(
-    name: "WHILE", contexts: ContextKind.launches,
+    name: "WHILE", contexts: BodyContext.launches,
     forms: [KeywordForm(opensBody: true, rest: .expression)],
     body: .plain(.whileLoop))
 
   /// `TRY` … `ELSE` …, in a launch only.
   static let tryBlock = Keyword(
-    name: "TRY", contexts: ContextKind.launches,
+    name: "TRY", contexts: BodyContext.launches,
     forms: [KeywordForm(opensBody: true, closings: [Closing(["ELSE"])])],
     body: .plain(.tryBlock))
 
   /// `BREAK`, in a launch's loop only.
   static let breakLoop = Keyword(
-    name: "BREAK", contexts: ContextKind.launches, forms: [KeywordForm()])
+    name: "BREAK", contexts: BodyContext.launches, forms: [KeywordForm()])
 
   /// `LAYER-HINT`, never in an `ON`'s body, a launch or another `LAYER-HINT`.
   static let layerHint = Keyword(
-    name: "LAYER-HINT", contexts: ContextKind.build, forms: [KeywordForm(opensBody: true)],
+    name: "LAYER-HINT", contexts: BodyContext.build, forms: [KeywordForm(opensBody: true)],
     body: .plain(.layerHint))
 
   /// Where an `ON` is written: never in an `ON`'s body or a build's end; in a `SIGNAL`
   /// block, its one line names the signal's watcher.
-  static let onContexts = ContextKind.build.union([.launch, .signal])
+  static let onContexts = BodyContext.build.union([.launch, .signal])
 
   /// `ON SIGNAL <signal> [--when=<condition>] [--latest]`.
   static let onSignal = Keyword(
@@ -100,7 +100,7 @@ extension Keyword {
 
   /// `ON BUILD END`: steps at the build's end, in a build only.
   static let onBuildEnd = Keyword(
-    name: "ON BUILD END", contexts: ContextKind.build, forms: [KeywordForm(opensBody: true)],
+    name: "ON BUILD END", contexts: BodyContext.build, forms: [KeywordForm(opensBody: true)],
     body: .context(.buildEnd))
 
   /// `ON <watcher> [--when=<condition>] [--latest]`: a watcher written in place, its words

@@ -39,7 +39,7 @@ package enum Formatter {
   ) throws(FormatFailed) -> FormatResult {
     var signatures = Signatures()
     var tree = Parser.parse(text, file: file, signatures: signatures)
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction named like a
     // keyword is one line of words where the keyword isn't taken.
     let sharing = Signatures.sharingKeywords(
       Set(instructions.keys).union(CustomInstruction.registered(in: tree.nodes).keys))

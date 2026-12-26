@@ -40,7 +40,7 @@ closing   := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
   [signature](../glossary.md#signature) tells it**
   ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
   Which instruction a statement uses, and whether its
-  [context](../glossary.md#context) takes it, isn't the syntax's to say: one
+  [body context](../glossary.md#body-context) takes it, isn't the syntax's to say: one
   that names no instruction is `unknown-instruction`, and one out of place
   `wrong-context` ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=` and `AS` are the only infix words the grammar reserves.** Every
@@ -86,7 +86,7 @@ ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar h
 
 A keyword's signature decides four things about how a line is read:
 
-- **Whether the line opens a body, in each context it's used in.** `ON` has
+- **Whether the line opens a body, in each body context it's used in.** `ON` has
   one in a stage or a launch, and none as a `SIGNAL`'s watcher.
 - **Which form a line with two is**, from the line's shape: `SIGNAL <name>`
   opens a body and `SIGNAL <name> ON …` doesn't; nor does `LAUNCH <program>`,

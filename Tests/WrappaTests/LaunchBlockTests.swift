@@ -73,7 +73,7 @@ import WrappaExtensionKit
     #expect(try await flow.plan().problems == ["undeclared-name@4"])
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body counts as
+  /// @see docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction's body counts as
   /// written where it's used, naming the chain (LAUNCH › SETUP › LAUNCH)
   @Test func aNodeALaunchDoesntTakeIsReportedWithItsChain() async throws {
     let flow = try FlowCase(

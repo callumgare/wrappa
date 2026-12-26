@@ -25,7 +25,7 @@ the instruction or topic it belongs to, and each problem's
 | Checked | Rules | Check ids |
 | --- | --- | --- |
 | Each line parses | [wrapp/syntax.md](../wrapp/syntax.md) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
-| Each statement's instruction exists, takes the [options](../glossary.md#option) and [arguments](../glossary.md#argument) it's given, and may be used where it is | [wrapp/instructions.md](../wrapp/instructions.md), [Contexts](../wrapp/blocks-and-scope.md#contexts), [What may be computed when](../execution-model.md#what-may-be-computed-when) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
+| Each statement's instruction exists, takes the [options](../glossary.md#option) and [arguments](../glossary.md#argument) it's given, and may be used where it is | [wrapp/instructions.md](../wrapp/instructions.md), [Body contexts](../wrapp/blocks-and-scope.md#body-contexts), [What may be computed when](../execution-model.md#what-may-be-computed-when) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
 | Each value is of the [kind](../glossary.md#kind) its place takes | [wrapp/types.md](../wrapp/types.md), [wrapp/value-expressions.md](../wrapp/value-expressions.md) | [Values and expressions](../check-ids.md#values-and-expressions) |
 | Each name used is declared where it can be used, and declared once | [Scope](../wrapp/blocks-and-scope.md#scope), [The top level](../wrapp/blocks-and-scope.md#the-top-level) | [Declarations, states and inputs](../check-ids.md#declarations-states-and-inputs) |
 | Each file named is there and may be read | [Paths outside the app](../isolation.md#paths-outside-the-app) | [Files and paths](../check-ids.md#files-and-paths) |
@@ -110,7 +110,7 @@ A warning doesn't stop a build. One is given for:
   it, as `plan` and `build` read any file;
 - a stage's name written all in upper case
   ([`uppercase-name`](../check-ids.md#uppercase-name)), and a custom instruction
-  named like one of wrappa's own from another context
+  named like one of wrappa's own from another body context
   ([`name-of-another-context`](../check-ids.md#name-of-another-context)). Using
   it where wrappa's own is taken is an error;
 - where the target is planned, an `INPUT`, `CONST` or `STATE` nothing reads

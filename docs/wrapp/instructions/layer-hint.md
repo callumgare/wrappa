@@ -24,7 +24,7 @@ END
 
 It's written at the top level, in a stage or in a `REGISTER` block, never in a
 `LAUNCH` block, an `ON`'s body or another `LAYER-HINT`
-([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 
 > **Familiar with Docker?** Where a Dockerfile chains commands with `&&` in
 > one `RUN` to keep a file out of every layer, a `.wap` file writes them as

@@ -88,7 +88,7 @@ ADD-GAME --checksum=sha256:5320… \
     in a stage. Such a name is a warning (`name-of-another-context`). Where
     the core one is taken (a `TRY` in a launch) and the custom one is in
     scope, using the name is an error (`name-taken-by-wrappa`)
-    ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+    ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 - **It's used like any instruction**,
   `<NAME> [<argument>]… [--<option>=<value>]… [AS <name>]`, and planned
   where it's used, as if its body were written there. What its body records
@@ -96,7 +96,7 @@ ADD-GAME --checksum=sha256:5320… \
   stage's tree. `AS` names the handle it returns, if
   it returns one ([RETURN](return.md)).
 - **Its signature comes from its `PARAM`s and its body**: its parameters,
-  the contexts it may be used in (those every statement in its body may
+  the body contexts it may be used in (those every statement in its body may
   be), and what it returns. A code instruction's comes from its answer to
   `signature`, asked of the program, which says where it's used as `build`
   and/or `launch`
@@ -128,7 +128,7 @@ ADD-GAME --checksum=sha256:5320… \
 | [`reserved-name`](../../check-ids.md#reserved-name) | Its name is `PARAM`, `RETURN` or a closing word. |
 | [`declared-twice`](../../check-ids.md#declared-twice) | Its name is one the stage has already. |
 | [`bad-name`](../../check-ids.md#bad-name) | Its name breaks the rule for an instruction's name. |
-| [`name-of-another-context`](../../check-ids.md#name-of-another-context) | A warning: it's named like an instruction of a context it isn't used in. |
+| [`name-of-another-context`](../../check-ids.md#name-of-another-context) | A warning: it's named like an instruction of a body context it isn't used in. |
 | [`name-taken-by-wrappa`](../../check-ids.md#name-taken-by-wrappa) | Its name is used where wrappa's own instruction of that name is taken. |
 | [`recursive-instruction`](../../check-ids.md#recursive-instruction) | Its body uses itself, directly or through others. |
 | [`wrong-context`](../../check-ids.md#wrong-context) | A `REGISTER` inside an `IF`, a loop or a `TRY`, or in a `LAUNCH` block's or an `ON`'s body. |

@@ -3,7 +3,7 @@
     "docs/wrapp/instructions/launch.md § \"The block form\"",
     "docs/wrapp/instructions/repeat.md § \"REPEAT\"",
     "docs/wrapp/instructions/try.md § \"TRY\"",
-    "docs/wrapp/blocks-and-scope.md § \"Contexts\""
+    "docs/wrapp/blocks-and-scope.md § \"Body contexts\""
   ],
   "about": "A LAUNCH block holding declarations, an ON, REPEAT closed by UNTIL, TRY with ELSE, WHILE, FOR and BREAK binds with no errors.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

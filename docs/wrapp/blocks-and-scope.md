@@ -2,7 +2,7 @@
 
 A [**statement**](../glossary.md#statement) is one use of an instruction in
 a `.wap` file, with the body it opens, if it opens one. A
-[**context**](../glossary.md#context) is a kind of body: it says which
+[**body context**](../glossary.md#body-context) is a kind of body: it says which
 instructions may be used in it, and when its values must be known. A
 [**block**](../glossary.md#block) is a statement with a body, up to its
 `END`. A [**scope**](../glossary.md#scope) is where
@@ -58,10 +58,10 @@ STAGE game FROM base
 END
 ```
 
-## Contexts
+## Body contexts
 
-Which instructions a statement may use depends on its context, never on a
-list of exceptions:
+Which instructions a statement may use depends on its body context, never on
+a list of exceptions:
 
 | A statement in… | May use… |
 | --- | --- |
@@ -70,7 +70,7 @@ list of exceptions:
 | a signal (a `SIGNAL` block) | its signature's `PARAM`s, then `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions/field.md) (the data of a signal triggered by hand) |
 | a kind (a `REGISTER KIND` block) | `FIELD` |
 
-| Context | Opened by | Holds | Values known |
+| Body context | Opened by | Holds | Values known |
 | --- | --- | --- | --- |
 | the top level | the file | what a stage holds, `STAGE`, and one [`FROM`](instructions/from.md) | when planned |
 | a stage | [`STAGE`](instructions/stage.md) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
@@ -95,13 +95,14 @@ When a value is known, and what may be computed then, is
   (`name-taken-by-wrappa`).
   **`PARAM` and `RETURN` are reserved** everywhere: no custom instruction
   may be named either.
-- **`PARAM` is the signature context's**, written first in its block. In a
+- **`PARAM` belongs to a signature's context**, written first in its block. In a
   body that opens with a signature, `PARAM` is always the signature's: one
   after another statement is `wrong-context`.
 - **An instruction's signature lists the contexts it may be used in**, and
   `wrappa lint` checks each statement against its context. A code instruction's
   says `build` and/or `launch`, which wrappa expands to contexts: `build` to
-  the top level, a stage and a handler, `launch` to a launch
+  the top level, a stage, a handler and a build's end, `launch` to a launch
+  and its `ON` bodies
   ([extensions/protocol/actions.md § "Signatures"](../extensions/protocol/actions.md#signatures)). A build-only step in
   a launch, or a `LAUNCH` block in another, is an error saying which
   contexts take it.
@@ -116,9 +117,9 @@ When a value is known, and what may be computed then, is
   `LAUNCH` block in its body, used in a `LAUNCH` block, is a `LAUNCH` inside
   a `LAUNCH`, and fails the plan the same way, naming the chain
   (`LAUNCH` › `SETUP` › `LAUNCH`).
-- **An extension can add a context**, by giving its body's schema; its
-  handler gets the body parsed and checked, never as raw text
-  ([extensions/extension-points.md](../extensions/extension-points.md)).
+
+> **Not yet supported:** an extension adding a body context of its own, by
+> giving its body's schema, its handler given the body parsed and checked.
 
 ## Scope blocks
 
@@ -304,7 +305,7 @@ block's `END`. It's never passed on, through `FROM` or anything else.
 These have it:
 
 - **`PARAM`** declares a parameter of a custom instruction, a signal or a
-  command runner, in its signature ([Contexts](#contexts),
+  command runner, in its signature ([Body contexts](#body-contexts),
   [PARAM](instructions/param.md)), which can be used only in that block.
   It also declares a parameter of a module, at the start of its top level,
   given on `USE`, which can be used anywhere in the module's file
@@ -351,7 +352,7 @@ ADD-ICON assets/openttd-hd.icns --name=openttd-hd
 
 A `REGISTER` block holds a handler: a custom instruction's body, or an
 unpacker's, path scheme's or command runner's. It holds what a stage holds
-([Contexts](#contexts)), and each declaration in it has its scope, as anywhere
+([Body contexts](#body-contexts)), and each declaration in it has its scope, as anywhere
 else. The block is planned where its handler is used, as if it were written
 there. This section says "the instruction", but an unpacker's, path scheme's or
 command runner's handler works the same way, used by the step it handles:

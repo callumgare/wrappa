@@ -219,7 +219,7 @@ extension Planning {
   /// keep; where there's no tree its steps are skipped, and it's dropped
   /// (docs/wrapp/instructions/layer-hint.md § "LAYER-HINT").
   mutating func planLayerHint(_ node: BoundStatement) async {
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
+    // docs/wrapp/blocks-and-scope.md § "Body contexts" - a LAYER-HINT is never in another.
     if let outer = flow.layerHints.last {
       let chain = ["LAYER-HINT"] + expansion.via.dropFirst(outer) + ["LAYER-HINT"]
       problems.append(
@@ -259,7 +259,7 @@ extension Planning {
 }
 
 // What a custom instruction's body brings into a block, as it counts as written where it's
-// used (docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body counts
+// used (docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction's body counts
 // as written where it's used, naming the chain).
 extension Planning {
   /// The most nodes a plan holds: an expansion growing past it stops the plan.

@@ -1,8 +1,8 @@
 # Instructions
 
 Every instruction a stage, a handler, a launch and the top level can use,
-grouped by what it's for. Which [contexts](../glossary.md#context) take
-each is [blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts), and
+grouped by what it's for. Which [body contexts](../glossary.md#body-context) take
+each is [blocks-and-scope.md § "Body contexts"](blocks-and-scope.md#body-contexts), and
 what a launch takes is
 [LAUNCH § "The block form"](instructions/launch.md#the-block-form). One used in
 another context fails the plan, and `lint`. How a
@@ -108,8 +108,8 @@ Besides these, a `.wap` file can use the instructions it defines with
 | [`REGISTER`](instructions/register.md) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner, a mount type or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
 | [`RETURN`](instructions/return.md) | control | The handle a custom instruction gives the statement that uses it. |
 
-## Instructions of other contexts
+## Instructions of other body contexts
 
 [`PARAM`](instructions/param.md) belongs to a signature, and
 [`FIELD`](instructions/field.md) to a kind or a signal: each is used only in
-the contexts that take it, and anywhere else is an error (`wrong-context`).
+the body contexts that take it, and anywhere else is an error (`wrong-context`).

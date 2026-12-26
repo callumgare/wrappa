@@ -4,9 +4,9 @@
 PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]
 ```
 
-`PARAM` belongs to a signature's context, not a stage's: anywhere else it's
+`PARAM` belongs to a signature's body context, not a stage's: anywhere else it's
 an error (`wrong-context`). Its name is reserved everywhere, as `RETURN`'s is
-([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 
 A parameter of a signature, used at the start of a
 [`REGISTER INSTRUCTION`](register.md#register-instruction), `REGISTER COMMAND-RUNNER` or

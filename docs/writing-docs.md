@@ -95,6 +95,13 @@ which isn't published.
   "line", as it can span several.
 - **"Node"** is said only in the Architecture topic's pages and the plan's format page, which
   links it to [its definition](architecture.md#node).
+- **"Context" says whose it is.** A **body context** is the language's: which
+  instructions a body takes, and when its values are known. An **extension
+  request context** is what a request tells a handler about the place it's
+  asked about; a page about extensions says "request context". A page's first
+  mention uses the whole term. After it, "context" alone is fine where it's
+  plain whose it is ("a launch's context", "the request's context"). Where both
+  appear together, neither is shortened to "context".
 - **Glossary links:** in the Reference, link a term's first use in each section
   (`[trigger](glossary.md#trigger)`), never several in one sentence. In the
   Guide, link a term only where the page hasn't explained it.

@@ -59,7 +59,7 @@ that ever proves too little.
   - A launch is mostly the same instructions as a build (`RUN`, `START`,
     `EDIT`, code instructions, stores), so a script would need bindings to
     all of them, and would lose the plan's checks: every value resolved,
-    every [context](glossary.md#context) checked, isolation decided when the app is built.
+    every [body context](glossary.md#body-context) checked, isolation decided when the app is built.
   - One file in one language is what keeps a simple `.wap` file simple.
   - Code instructions are already the way to compute in another language,
     sandboxed.

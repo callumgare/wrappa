@@ -209,8 +209,9 @@ written, with the protocol's `signature` action:
   options and arguments in the [schema language](../wrapp/types.md),
   where it may be used, `build` and/or `launch` (`used-in`, as the kit's
   `usableIn` declares it), and the kind of handle it returns, if any.
-  wrappa expands `used-in` to the contexts it may be written in: `build` to
-  the top level, a stage and a handler, `launch` to a launch.
+  wrappa expands `used-in` to the [body contexts](../glossary.md#body-context) it may be
+  written in: `build` to the top level, a stage, a handler and a build's end,
+  `launch` to a launch and its `ON` bodies.
 - **It's asked as `lint` asks**, in the planning sandbox: no network,
   nothing written.
 - **It's asked again only when the program changes**, as its answer is cached

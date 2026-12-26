@@ -114,7 +114,7 @@ and wrappa's code holds them to it:
 - **The programs they start run under `sandbox-exec`**, with the profile their step's needs
   make, as a third party's whole process does, their output the step's. At launch, as any
   launch step's, they run unsandboxed ([isolation.md § "At launch"](../isolation.md#at-launch)).
-- **What only a core module may do is named, one capability at a time**, given by a context
+- **What only a core module may do is named, one capability at a time**, given by a step context
   only wrappa's own code gets, never by a need. None is recorded in the plan. They are:
   - for the Wine programs the wine module starts, the rules Wine's server and the window
     server need beside a step's own
@@ -124,7 +124,7 @@ and wrappa's code holds them to it:
 - **They can't be ended as a process can**: their work stops when it's cancelled, as
   wrappa's own code does.
 
-The context is in [handlers.md § "What a core module is given"](handlers.md#what-a-core-module-is-given).
+The step context is in [handlers.md § "What a core module is given"](handlers.md#what-a-core-module-is-given).
 
 ## Outside the sandbox
 

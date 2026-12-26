@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrapp/blocks-and-scope.md § \"Body contexts\"",
     "docs/wrapp/instructions/register.md § \"REGISTER INSTRUCTION\""
   ],
   "about": "A custom instruction may be named like an instruction of another context: TRY isn't taken in a stage, so the custom one is used there, a command runner's block included. A launch's TRY in a stage the custom one isn't in scope in is still the core one. The name is a warning.",

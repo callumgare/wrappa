@@ -1,18 +1,18 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A keyword of the language, as data: its line's shape in each form, the contexts it may
+/// A keyword of the language, as data: its line's shape in each form, the body contexts it may
 /// be written in, and its slots, as `SlotDeclaration`s, the type code instructions derive,
 /// so one checker serves both. See:
 /// - docs/wrapp/syntax.md § "What a signature tells the parser"
-/// - docs/wrapp/blocks-and-scope.md § "Contexts"
+/// - docs/wrapp/blocks-and-scope.md § "Body contexts"
 package struct Keyword: Sendable {
   /// Its words, upper-case, joined by a space: `RUN`, `ON STATE CHANGE`, `REGISTER KIND`.
   package var name: String
-  /// The contexts it may be written in. A few rules narrow them further, as the binder
+  /// The body contexts it may be written in. A few rules narrow them further, as the binder
   /// checks (`STAGE` only outside every block, `REGISTER` and `USE` outside an `IF` or a
   /// loop, `PARAM` only first in a signature, `FIELD` only after a signal's `ON`).
-  package var contexts: Set<ContextKind>
+  package var contexts: Set<BodyContext>
   /// Its forms, the first whose `matches` takes the line's words being the line's.
   package var forms: [KeywordForm]
   /// What its body is, when the line opens one.
@@ -22,11 +22,11 @@ package struct Keyword: Sendable {
   /// The code instruction that does its work, for an instruction that does some.
   package var instruction: (any WrappaInstruction.Type)?
 
-  /// Whether a context takes it, whatever the blocks around narrow it by.
+  /// Whether a body context takes it, whatever the blocks around narrow it by.
   /// `instructionBody`: the context is a `REGISTER INSTRUCTION`'s body, which holds what
   /// a stage holds, or what a launch holds, as its body decides
-  /// (docs/wrapp/blocks-and-scope.md § "Contexts").
-  package func isTaken(in context: ContextKind, instructionBody: Bool) -> Bool {
+  /// (docs/wrapp/blocks-and-scope.md § "Body contexts").
+  package func isTaken(in context: BodyContext, instructionBody: Bool) -> Bool {
     contexts.contains(context)
       || (instructionBody && context == .handler && contexts.contains(.launch))
   }

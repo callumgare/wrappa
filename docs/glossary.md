@@ -50,22 +50,23 @@ block** (`IF`, `ON`, `TRY`, the loops and others) only groups statements
 The [statements](#statement) inside a statement that opens one, up to its
 closing word: `END`, or another its [signature](#signature) names (`ELSE`,
 `ELSE IF`, `UNTIL`). Which instructions a body may hold is its
-[context](#context)'s to say
+[body context](#body-context)'s to say
 ([wrapp/syntax.md](wrapp/syntax.md#lines)).
+
+### Body context
+
+A kind of [body](#body). It says which [instructions](#instruction) may be
+used in it, and when its values must be known: a stage's body takes a
+build's instructions, and a `REGISTER KIND`'s body takes `FIELD`
+([wrapp/blocks-and-scope.md § "Body contexts"](wrapp/blocks-and-scope.md#body-contexts)).
+What a handler is told about where it's used is another thing, the
+[extension request context](#extension-request-context).
 
 ### Build end
 
 Where [`ON BUILD END`](wrapp/instructions/on.md#on-build-end)'s steps
 run: after the [target](#target)'s last [step](#step), on the finished
 [tree](#tree), before the app is signed.
-
-### Context
-
-A kind of [body](#body). It says which [instructions](#instruction) may be
-used in it, and when its values must be known: a stage's body takes a
-build's instructions, and a `REGISTER KIND`'s body takes `FIELD`. An
-extension can add a context with instructions of its own
-([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
 
 ### Custom instruction
 
@@ -85,7 +86,7 @@ operators (`==`, `+`, `AND`). It makes values, never instructions or blocks
 One named part of an object's [kind](#kind), declared with
 `FIELD <name> --kind=…`: in a `REGISTER KIND`, a field of the kind it
 declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
-`FIELD` belongs to those [contexts](#context) only
+`FIELD` belongs to those [body contexts](#body-context) only
 ([wrapp/instructions/register.md § "REGISTER KIND"](wrapp/instructions/register.md#register-kind)).
 
 ### Handle
@@ -125,7 +126,7 @@ What a [statement](#statement) does, named by its [keyword](#keyword):
 `ADD`, `RUN`, `STAGE`, `IF`, or a [custom instruction](#custom-instruction).
 An instruction is the kind; each use of it is a statement. Docker's
 "instruction" names both; wrappa keeps the word for the kind. An instruction
-belongs to the [contexts](#context) that take it
+belongs to the [body contexts](#body-context) that take it
 ([wrapp/instructions.md](wrapp/instructions.md)).
 
 ### Keyword
@@ -263,7 +264,7 @@ variable in a script has
 
 ### Statement
 
-One use of an [instruction](#instruction), in any [context](#context): its
+One use of an [instruction](#instruction), in any [body context](#body-context): its
 [keyword](#keyword), then its options and arguments, and the [body](#body)
 it opens, up to its closing words (`END`, `ELSE`, `UNTIL`), which belong to
 it. A `.wap` file is made up of statements; some are [steps](#step)
@@ -523,6 +524,16 @@ adds a [handler](#handler) to: `INSTRUCTION`
 ([mount types](#mount-type)), `TOOL` ([tools](#tool)) and `WATCHABLE`
 ([watchables](#watchable)). wrappa's own support is registered the same way
 ([extensions/extension-points.md](extensions/extension-points.md)).
+
+### Extension request context
+
+What a request to an [executable handler](#executable-handler) says about the
+place it's asked about: whether that's in a build or a launch, its stage and
+folder, and the states and processes there. It's the request's `context`.
+Whether a request has one, and what's in it, depends on its action and phase.
+On a page about extensions, it's called the request context. The kind of body
+a statement is in is another thing, its [body context](#body-context)
+([extensions/protocol/actions.md § "The actions"](extensions/protocol/actions.md#the-actions)).
 
 ### Handler
 

@@ -58,7 +58,7 @@ What's in a step's key, as an author relies on it, is in
   the same whether it's chosen while planning or when built, and a layer kept
   by a build that chose it when built is restored by one that chose it while
   planning.
-- **An unpacker's program is in the key with the context it's asked in.** Its
+- **An unpacker's program is in the key with the request context it's asked with.** Its
   folder is written from the `.wap` file's folder (`.`, `modules/zstd`), and in
   full only when it's outside it, so where the project is doesn't change that
   part of the key.

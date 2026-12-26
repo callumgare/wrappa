@@ -143,10 +143,10 @@ in the app, the first time only.
   who opened the app.
 
 <details>
-<summary>Full rules: the launch context, planning, the build's end, steps, mounts and quitting</summary>
+<summary>Full rules: what its body takes, planning, the build's end, steps, mounts and quitting</summary>
 
-- **Its body is the launch context**, the instructions whose signatures take
-  it: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
+- **Its body context is a launch's**. It takes the instructions whose
+  signatures say so: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
   `${store.<name>}/…`, as the app isn't written to: [EDIT](edit.md)), and code
   instructions that can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../../extensions/executable-handlers.md#where-it-can-be-used)).
@@ -162,7 +162,7 @@ in the app, the first time only.
     instruction's block it uses, or among a code instruction's steps or
     calls in it, however deep. The error names the instruction and the
     chain that reached it (`LAUNCH` › `SETUP` › `ADD`).
-  - **A code instruction whose signature takes only the launch context** can
+  - **A code instruction whose signature takes only a launch's context** can
     only be used here: anywhere else, it fails the plan the same way.
 - **It's planned when the app is built**, as a build's steps are: what's
   known when planned worked out, custom instructions' blocks expanded, and
@@ -239,7 +239,7 @@ in the app, the first time only.
 | [`no-launch`](../../check-ids.md#no-launch) | A target reaches no `LAUNCH` and has no `APP --executable`. |
 | [`launch-and-executable`](../../check-ids.md#launch-and-executable) | A target reaches a `LAUNCH` and has an `APP --executable`. |
 | [`known-when-reached`](../../check-ids.md#known-when-reached) | A `LAUNCH <program>`'s program, or an argument, reads a value known only when reached (except `${platform.…}` in an argument). |
-| [`wrong-context`](../../check-ids.md#wrong-context) | A `LAUNCH` block reaches an instruction the launch context doesn't take. |
+| [`wrong-context`](../../check-ids.md#wrong-context) | A `LAUNCH` block reaches an instruction a launch's body context doesn't take. |
 | [`mount-type-not-at-launch`](../../check-ids.md#mount-type-not-at-launch) | A launch mounts one of wrappa's own types (`store`, `bind`, `fetch`). |
 | [`launch-writes-app`](../../check-ids.md#launch-writes-app) | A launch edits a path in the app. |
 | [`overridden-by-from`](../../check-ids.md#overridden-by-from) | A warning: a top-level `LAUNCH` above `FROM` that the stage's `LAUNCH` replaces. |

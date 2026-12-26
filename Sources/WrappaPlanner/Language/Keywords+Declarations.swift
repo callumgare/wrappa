@@ -1,13 +1,13 @@
 import WrappaCoreInstructions
 import WrappaExtensionKit
 
-// Declarations, records and the nodes of other contexts: each keyword's synopsis in
+// Declarations, records and the nodes of other body contexts: each keyword's synopsis in
 // docs/wrapp/instructions/, as data.
 
 extension Keyword {
   /// `CONST <name> [--kind=<kind>…] = <expression>`.
   static let const = Keyword(
-    name: "CONST", contexts: ContextKind.declarations,
+    name: "CONST", contexts: BodyContext.declarations,
     forms: [
       KeywordForm(slots: [.argument("name")] + SlotDeclaration.kindOptions, assignment: .required)
     ],
@@ -15,7 +15,7 @@ extension Keyword {
 
   /// `STATE <name> [--kind=<kind>…] [= <expression>]`.
   static let state = Keyword(
-    name: "STATE", contexts: ContextKind.declarations,
+    name: "STATE", contexts: BodyContext.declarations,
     forms: [
       KeywordForm(slots: [.argument("name")] + SlotDeclaration.kindOptions, assignment: .optional)
     ],
@@ -23,12 +23,12 @@ extension Keyword {
 
   /// `SET <name> = <expression>`: a state, written bare.
   static let set = Keyword(
-    name: "SET", contexts: ContextKind.declarations.union([.buildEnd]),
+    name: "SET", contexts: BodyContext.declarations.union([.buildEnd]),
     forms: [KeywordForm(slots: [.argument("name", .handle(.state))], assignment: .required)])
 
   /// `INPUT <name> [--kind=<kind>…] [--default=<value>]`.
   static let input = Keyword(
-    name: "INPUT", contexts: ContextKind.build,
+    name: "INPUT", contexts: BodyContext.build,
     forms: [
       KeywordForm(
         slots: [.argument("name")] + SlotDeclaration.kindOptions + [.option("default", .any)])
@@ -37,7 +37,7 @@ extension Keyword {
 
   /// `STORE <name> [--retention=…] [--shared-by=…] [--key=<key>] [--exclusive[=<lock>]]`.
   static let store = Keyword(
-    name: "STORE", contexts: ContextKind.build,
+    name: "STORE", contexts: BodyContext.build,
     forms: [
       KeywordForm(slots: [
         .argument("name"), .option("retention", Schema.text.oneOf(["keep", "cache", "session"])),
@@ -49,7 +49,7 @@ extension Keyword {
 
   /// `LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]`.
   static let lock = Keyword(
-    name: "LOCK", contexts: ContextKind.build,
+    name: "LOCK", contexts: BodyContext.build,
     forms: [
       KeywordForm(slots: [
         .argument("name"), .option("shared-by", Schema.text.oneOf(["app-bundle-id", "key"])),
@@ -61,7 +61,7 @@ extension Keyword {
   /// `USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name> | DIRECTLY]`:
   /// its other options are the module's params.
   static let use = Keyword(
-    name: "USE", contexts: ContextKind.build,
+    name: "USE", contexts: BodyContext.build,
     forms: [
       KeywordForm(
         slots: [.option("checksum", .text(.checksum)), .argument("path")], words: .use,
@@ -71,7 +71,7 @@ extension Keyword {
 
   /// `SIGNAL <name> ON <watcher>`, or `SIGNAL <name>` opening a block.
   static let signal = Keyword(
-    name: "SIGNAL", contexts: ContextKind.declarations,
+    name: "SIGNAL", contexts: BodyContext.declarations,
     forms: [
       KeywordForm(
         opensBody: true, slots: [.argument("name")], matches: { plainWords($0).count == 1 }),
@@ -81,7 +81,7 @@ extension Keyword {
 
   /// `LAUNCH <program> [<argument>…]`, or `LAUNCH` alone opening a block.
   static let launch = Keyword(
-    name: "LAUNCH", contexts: ContextKind.build,
+    name: "LAUNCH", contexts: BodyContext.build,
     forms: [
       KeywordForm(opensBody: true, matches: { $0.isEmpty }),
       KeywordForm(
@@ -115,11 +115,11 @@ extension Keyword {
     forms: [KeywordForm(slots: [.option("kind"), .argument("handle")])])
 
   /// A code instruction's keyword: its slots and where it's used from its signature
-  /// (docs/wrapp/blocks-and-scope.md § "Contexts" - a code instruction's says
+  /// (docs/wrapp/blocks-and-scope.md § "Body contexts" - a code instruction's says
   /// `build` and/or `launch`).
   static func code(_ instruction: any WrappaInstruction.Type) -> Keyword {
     let signature = instruction.signature
-    var contexts = ContextKind.of(signature.usedIn)
+    var contexts = BodyContext.of(signature.usedIn)
     var form = KeywordForm(
       rest: signature.takesRawCommand ? .raw : .words, slots: signature.slots,
       named: signature.returns != nil)

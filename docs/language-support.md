@@ -52,11 +52,11 @@ expression, inside its `${…}`.
 A statement's keyword is the first word of the statement, not of every line:
 a line it continues onto with ` \`, or the next line of an expression whose
 bracket is still open, has none. A statement is read in its
-[context](glossary.md#context), as the build reads it, so a
+[body context](glossary.md#body-context), as the build reads it, so a
 [custom instruction](glossary.md#custom-instruction) named like an
 instruction of another context is coloured as the custom one: one statement
 of words, its keyword first
-([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+([wrapp/blocks-and-scope.md § "Body contexts"](wrapp/blocks-and-scope.md#body-contexts)).
 wrappa reads only the text to colour it: it never reads a module or asks a
 [handler](glossary.md#handler), so colouring never runs a program a `.wap`
 file names. A custom instruction a module brings in `DIRECTLY`, named like
@@ -73,7 +73,7 @@ of wrappa's tests, so the two agree. It differs where a grammar, which reads
 one pattern at a time and knows no [signature](glossary.md#signature), can't
 know what wrappa does:
 
-- **A custom instruction named like a core one** of another context (a
+- **A custom instruction named like a core one** of another body context (a
   custom `RUN` at the top level, a custom `TRY` in a stage) is coloured as
   the core one, the rest of its statement read as that one's (a command, an
   expression).
@@ -82,7 +82,7 @@ know what wrappa does:
   shell construct that spans lines (a heredoc, a `case`) isn't followed,
   and a command never colours the statements after it.
 - **It doesn't indent.** Whether a statement opens a [body](glossary.md#body)
-  depends on its form and its context, which a grammar can't tell; `wrappa
+  depends on its form and its body context, which a grammar can't tell; `wrappa
   fmt`, or formatting in a code editor with the language server, indents
   instead.
 

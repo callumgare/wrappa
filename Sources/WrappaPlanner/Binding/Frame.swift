@@ -2,10 +2,10 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// The body a node is bound in: its context, and what the blocks around it narrow
-/// (docs/wrapp/blocks-and-scope.md § "Contexts").
+/// The body a node is bound in: its body context, and what the blocks around it narrow
+/// (docs/wrapp/blocks-and-scope.md § "Body contexts").
 struct Frame {
-  var context: ContextKind
+  var context: BodyContext
   /// Whether it's the file's top level itself, outside every block.
   var isFile = false
   /// Whether its body starts with a signature, whose `PARAM`s come first.
@@ -39,7 +39,7 @@ struct Frame {
       frame.inLayerHint = inLayerHint || block == .layerHint
       return frame
     case .context(let context):
-      // docs/wrapp/blocks-and-scope.md § "Contexts" - a signature is the start of a
+      // docs/wrapp/blocks-and-scope.md § "Body contexts" - a signature is the start of a
       // REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER or SIGNAL block.
       let signature =
         context == .signal
@@ -55,7 +55,7 @@ struct Frame {
   /// Why a node of a keyword isn't taken here, or nil when it is.
   ///
   /// See:
-  /// - docs/wrapp/blocks-and-scope.md § "Contexts"
+  /// - docs/wrapp/blocks-and-scope.md § "Body contexts"
   /// - docs/wrapp/blocks-and-scope.md § "Scope blocks"
   /// - docs/wrapp/blocks-and-scope.md § "Plain blocks"
   /// - docs/wrapp/instructions/signal.md § "SIGNAL"
@@ -164,7 +164,7 @@ struct Frame {
   /// Where a keyword is taken, for a message.
   private static func whereTaken(_ keyword: Keyword) -> String {
     let isOn = keyword.words[0] == "ON"
-    let places = ContextKind.allCases.filter {
+    let places = BodyContext.allCases.filter {
       keyword.contexts.contains($0) && !(isOn && $0 == .signal)
     }
     .map(\.rawValue)

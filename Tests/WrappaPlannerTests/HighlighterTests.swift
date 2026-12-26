@@ -177,7 +177,7 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
     #expect(parts("ADD \"a \\\n  b\" c") == ["instruction ADD", "string \"a \\"])
   }
 
-  /// docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like an
+  /// docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction named like an
   /// instruction of another context is the custom one where that one isn't taken.
   @Test func aCustomInstructionNamedLikeAnotherContextsIsReadAsTheCustomOne() throws {
     let text = "STAGE game\n  REGISTER INSTRUCTION try\n    PARAM file\n  END\n  TRY x\nEND"

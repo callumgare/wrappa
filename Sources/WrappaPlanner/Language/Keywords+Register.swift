@@ -11,7 +11,7 @@ extension Keyword {
   /// A `REGISTER` keyword's: written where a stage's instructions are, and declaring.
   private static func register(
     _ point: String, _ forms: [KeywordForm], body: BodyRule = .context(.handler),
-    contexts: Set<ContextKind> = ContextKind.build
+    contexts: Set<BodyContext> = BodyContext.build
   ) -> Keyword {
     Keyword(
       name: "REGISTER " + point, contexts: contexts, forms: forms, body: body,

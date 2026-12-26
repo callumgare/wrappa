@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A `.wap` file bound: each node with what it is, the context it's in and its words read
+/// A `.wap` file bound: each node with what it is, the body context it's in and its words read
 /// into its slots, with what binding found wrong. It's what `lint` checks and `plan` plans.
 /// See docs/architecture.md § "The parser and the planner".
 package struct BoundTree: Sendable {
@@ -39,8 +39,8 @@ package struct BoundStatement: Sendable {
   /// For `RETURN [--kind=<kind>] <INSTRUCTION> …`, the use of the instruction it returns, as a
   /// node of its own.
   package var returnedUse: Node?
-  /// The context it's written in.
-  package var context: ContextKind
+  /// The body context it's written in.
+  package var context: BodyContext
   /// Its options as written, each read by its slot where its value is known.
   package var options: [BoundOption]
   /// Its arguments, in order, each read by its slot.

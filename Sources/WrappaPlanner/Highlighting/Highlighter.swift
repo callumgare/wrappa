@@ -54,7 +54,7 @@ package struct Highlighter {
 
   /// The text parsed as `fmt` parses a file: with the signatures of the custom
   /// instructions it registers itself, so one named like an instruction of another
-  /// context is read as the custom one (docs/wrapp/blocks-and-scope.md § "Contexts").
+  /// context is read as the custom one (docs/wrapp/blocks-and-scope.md § "Body contexts").
   /// Nothing else is read: no module, and no handler asked.
   static func parse(_ text: String, file: String, as mode: HighlightMode) -> SyntaxTree {
     let tree = Parser.parse(text, file: file, signatures: Signatures())

@@ -10,7 +10,7 @@ private func bound(_ text: String) -> [String] {
   return Binder.bind(tree).problems.map { "\($0.check)@\($0.location?.line ?? 0)" }
 }
 
-/// @see docs/wrapp/blocks-and-scope.md § "Contexts"
+/// @see docs/wrapp/blocks-and-scope.md § "Body contexts"
 @Suite struct ContextTests {
   @Test func aKeywordExistsOnlyInTheContextsThatTakeIt() {
     #expect(bound("STAGE a\n  FIELD x\nEND") == ["wrong-context@2"])
@@ -97,7 +97,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER INSTRUCTION s\n  RETURN STORE --retention=cache --key=k\nEND") == [])
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "Contexts" - a code instruction's signature says build and/or launch
+  /// @see docs/wrapp/blocks-and-scope.md § "Body contexts" - a code instruction's signature says build and/or launch
   @Test func aCodeInstructionIsWhereItsSignatureSays() {
     #expect(
       bound("LAUNCH\n  RUN true\n  EDIT x --ini=a.b=c\n  START sleep 1 AS s\n  STOP s\nEND") == [])

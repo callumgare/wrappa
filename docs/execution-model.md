@@ -121,7 +121,7 @@ out.
 - **An expression is known when the last of what it reads is known**: one
   reading an input and a trigger's data is known when reached.
 - **Each slot says the latest it accepts, through its
-  [context](glossary.md#context)**: a build's step takes a value known when
+  [body context](glossary.md#body-context)**: a build's step takes a value known when
   planned; a build's `ON` body, and a launch's step, one known when reached.
   A value known later than its slot accepts is an error, naming what made
   it so.
@@ -165,7 +165,7 @@ limited is *when*, to keep three properties:
 | Where the values are | May | May not |
 | --- | --- | --- |
 | **known when planned** (a build's steps, an `IF` in a stage) | arithmetic, comparison and text operators; conditions; custom instructions, never recursive; `FOR … IN` over a list known when planned | loop without a bound; recurse; read what a build has made |
-| **known when reached** (a launch, and a launch's `ON` bodies; a build's `ON` body only triggers signals) | all of that, and `REPEAT … UNTIL`, `WHILE`, `BREAK`, `TRY … ELSE`, and `SET` to any expression | nothing more than its context already forbids |
+| **known when reached** (a launch, and a launch's `ON` bodies; a build's `ON` body only triggers signals) | all of that, and `REPEAT … UNTIL`, `WHILE`, `BREAK`, `TRY … ELSE`, and `SET` to any expression | nothing more than its body context already forbids |
 
 - **`FOR <name> IN <list> … END` may be written anywhere**, over a list
   known where it's reached: when planned, in a build; when reached, at

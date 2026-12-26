@@ -99,7 +99,7 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   `${state.<name>}`, its value where the body is reached, not the one
   before.
 - **Its body never holds an `ON`**, in a build or a launch
-  ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+  ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 - **In a [`SIGNAL`](signal.md) block, `ON <watcher>` is one line**, with no body
   and no `END`: it names the signal's watcher.
 - **A named signal's data** is read in it as `${signal.<name>.<field>}`, if
@@ -180,7 +180,7 @@ END
 - **Its body holds what a stage's does except a declaration**: steps, `SET`,
   processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
   `APP`, `LAUNCH`, `LAYER-HINT`, an `ON`, or a declaration
-  ([blocks-and-scope.md § "Contexts"](../blocks-and-scope.md#contexts)).
+  ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 - **It may change states**, by `SET` or a code instruction's, as the
   [run order](../../glossary.md#run-order) carries on through the end steps.
   One end step's state is read by those after it, and a `LAUNCH` starts

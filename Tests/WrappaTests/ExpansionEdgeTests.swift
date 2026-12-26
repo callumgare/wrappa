@@ -95,7 +95,7 @@ import WrappaExtensionKit
     #expect(try await flow.plan().problems == ["undeclared-name@2"])
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body
+  /// @see docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction's body
   /// counts as written where it's used, naming the chain
   @Test func aLayerHintThroughAnInstructionInAnotherIsAnError() async throws {
     let flow = try FlowCase(
@@ -136,7 +136,7 @@ import WrappaExtensionKit
 
   /// A body of what a launch holds makes an instruction a launch's only; one mixing a
   /// build's lines and a launch's is an error at the line that does (ruling, M2d review).
-  /// @see docs/wrapp/blocks-and-scope.md § "Contexts"
+  /// @see docs/wrapp/blocks-and-scope.md § "Body contexts"
   @Test func aBodyIsABuildsOrALaunchs() async throws {
     let flow = try FlowCase(
       """

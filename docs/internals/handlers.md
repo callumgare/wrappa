@@ -236,7 +236,7 @@ checked-in file is what wrappa's release checks anyway.
 A core module's code gets more than a third party's, always with package access, never
 through the kit's public API.
 
-- **A context of its own**, `CoreModuleStepContext`. Each part is a named
+- **A step context of its own**, `CoreModuleStepContext`. Each part is a named
   capability:
   - `startProgram`: a process started into the step's sandbox.
   - `log`.
@@ -251,7 +251,7 @@ through the kit's public API.
   ([`rosetta-helper-missing`](../check-ids.md#rosetta-helper-missing)). A
   third party's refusals stay `refused`.
 - **What its handlers are told as they're planned.** A core module's `describe`
-  context also has `at`, the line the outermost use was written on (`app.wap:7`),
+  request's context also has `at`, the line the outermost use was written on (`app.wap:7`),
   so a step's failure can name the line that made a state what it is. Its body, as
   it's planned, reads the request's whole `context` (`alive` among it). It may carry
   values into its execute step's input, read back in the work, so the plan's facts
