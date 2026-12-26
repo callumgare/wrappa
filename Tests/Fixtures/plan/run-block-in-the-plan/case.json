@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\"",
+    "docs/formats/plan.md § \"The plan as JSON\""
+  ],
+  "about": "The plan keeps a block's lines as one command, marked block, and shows them as written.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

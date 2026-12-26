@@ -44,7 +44,8 @@ public struct Run: WrappaInstruction {
       let status: Int32
       do {
         status = try await core.runProgram(
-          "/bin/sh", arguments: ["-c", shellCommand], environment: environment, timeout: limit)
+          "/bin/sh", arguments: command.shellArguments(shellCommand), environment: environment,
+          timeout: limit)
       } catch {
         await core.removeMounts(placed)
         throw error

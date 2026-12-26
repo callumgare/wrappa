@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - its lines are one command, run by one shell, so a cd or a variable lasts to the last of them",
+    "docs/wrapp/syntax.md § \"A command as a block\" - the indentation every line shares is dropped"
+  ],
+  "about": "One shell runs a block's lines: a cd holds for those after it, a loop and a heredoc (whose ending line is indented with the rest) work as in a script, and a value is quoted for the shell.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

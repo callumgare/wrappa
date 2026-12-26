@@ -1,0 +1,37 @@
+{
+  "launch": {
+    "statements": [
+      {
+        "keyword": "RUN",
+        "arguments": [
+          {
+            "command": [
+              "echo a\necho b"
+            ],
+            "block": true
+          }
+        ],
+        "written": "RUN echo a …"
+      }
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN --network=default\n  mkdir -p Resources\n  touch Resources/a",
+            "at": {
+              "file": "app.wap",
+              "line": 2
+            }
+          },
+          {
+            "display": "END"
+          }
+        ]
+      }
+    ]
+  }
+}

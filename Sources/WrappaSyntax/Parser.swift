@@ -154,7 +154,9 @@ struct ParseState {
       strayClosingLines.append(Branch(header: header))
     } else {
       let statement = readStatement(words)
-      if statement.shape.opensBody && statement.node.thenKeyword == nil {
+      if statement.shape.bodyIsRaw && statement.node.thenKeyword == nil {
+        readRawBody(of: statement)
+      } else if statement.shape.opensBody && statement.node.thenKeyword == nil {
         open.append(statement)
       } else {
         attach(statement.node)
@@ -211,6 +213,42 @@ struct ParseState {
     outer.node.body = [inner.node]
     outer.node.lineRange = outer.node.lineRange.lowerBound...inner.node.lineRange.upperBound
     return outer
+  }
+
+  /// Reads the lines below a `RUN` or `START` as its command, to the line that's only
+  /// `END`, and adds the statement.
+  ///
+  /// See docs/wrapp/syntax.md § "A command as a block".
+  private mutating func readRawBody(of statement: OpenBody) {
+    var statement = statement
+    let first = cursor.row + 1
+    let end = cursor.lines[first...].firstIndex(where: Self.endsRawBody)
+    statement.node.raw = scanBlock(first..<(end ?? cursor.lines.count))
+    guard let end else {
+      let node = statement.node
+      report(
+        "unclosed-body",
+        "`\(node.keyword)` on line \(node.location.line) has no command on its line, so the "
+          + "lines below it are its command, and nothing closes them: write the command on "
+          + "its line, or end it with END.", at: node.location)
+      cursor.row = cursor.lines.count - 1
+      cursor.moveToLineEnd()
+      attach(statement.whole)
+      return
+    }
+    cursor.row = end
+    cursor.column = 0
+    let header = readLine(shape: LineShape())
+    statement.node.endLocation = header.location
+    statement.node.endLine = Branch(header: header)
+    attach(statement.whole)
+  }
+
+  /// Whether a line ends a command written as a block: only `END`, in upper case, as a
+  /// script may hold a line that's `end`; a comment may follow it.
+  private static func endsRawBody(_ line: [Unicode.Scalar]) -> Bool {
+    let words = String(scalars: line).split(whereSeparator: \.isBlank)
+    return words.first == "END" && (words.count == 1 || words[1].hasPrefix("#"))
   }
 
   /// `END`: closes the innermost open body.

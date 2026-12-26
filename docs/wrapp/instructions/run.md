@@ -5,6 +5,11 @@ changes in the app is kept, and a step that exits non-zero fails the build.
 
 ```wrapp
 RUN [--network=none|default] [--uses=<program>]… [--mount=…]… [--monitor-process=<signal>]… [--fail-when=<signal>]… [--done-when=<signal>]… [--timeout=<duration>] [--<runner option>[=<value>]]… <command>
+
+RUN   # with the same options
+  <command>
+  …
+END
 ```
 
 ```wrapp
@@ -26,6 +31,16 @@ RUN --fail-when=stuck --timeout=2h wine setup.exe      # with the wine module, a
 | `--done-when=<signal>` | Ends the process and lets the step succeed when the signal is triggered. |
 | `--timeout=<duration>` | Ends the process and fails the step after that long (`30m`). |
 | `--<runner option>` | An option of the command runner that runs the command, such as the wine module's. |
+
+Several commands can be written as a block, which stops at the first that
+fails:
+
+```wrapp
+RUN
+  mkdir -p Resources/games
+  cp -R Resources/bass-cd-1.2 Resources/games/bass
+END
+```
 
 **Good to know**
 
@@ -62,6 +77,9 @@ in the command is the shell's: a comment is only a line of its own, as in a
 Dockerfile ([syntax.md § "A raw command"](../syntax.md#a-raw-command)). It's raw: the line grammar reads
 no further into it ([syntax.md](../syntax.md)).
 
+- **Written as a block**, its command is the lines to its `END`, run by one
+  `/bin/sh -e -c "<lines>"`, so the first that fails ends the step
+  ([syntax.md § "A command as a block"](../syntax.md#a-command-as-a-block)).
 - **The step starts in the tree's `Contents/`**, so a relative path is in the
   app, as everywhere in a `.wap` file ([syntax.md](../syntax.md)), and an absolute path
   is the Mac's. Nothing in the command is rewritten.
@@ -240,7 +258,8 @@ no further into it ([syntax.md](../syntax.md)).
 | [`kept-store-in-build`](../../check-ids.md#kept-store-in-build) | A build's step mounts a kept store. |
 | [`mount-type-not-at-launch`](../../check-ids.md#mount-type-not-at-launch) | A launch mounts one of wrappa's own types. |
 | [`run-mount-while-alive`](../../check-ids.md#run-mount-while-alive) | A warning: a `RUN --mount` while a process is alive. |
-| [`value-not-quotable`](../../check-ids.md#value-not-quotable) | A list inside the shell's quotes, or an object, is read into the command. |
+| [`value-not-quotable`](../../check-ids.md#value-not-quotable) | A list inside the shell's quotes, text inside its `((…))`, or an object, is read into the command. |
+| [`runner-on-later-line`](../../check-ids.md#runner-on-later-line) | A line after the first of a command written as a block is one a command runner would take. |
 | [`program-not-found`](../../check-ids.md#program-not-found) | The command's first word, a `--uses` or a script's interpreter isn't found. |
 | [`developer-tool-by-path`](../../check-ids.md#developer-tool-by-path) | One of Apple's `xcrun` stubs is named by its path (`/usr/bin/git`). |
 | [`file-missing`](../../check-ids.md#file-missing) | A `bind` mount's `source=` on the Mac isn't there. |

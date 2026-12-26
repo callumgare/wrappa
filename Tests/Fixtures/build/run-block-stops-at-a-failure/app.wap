@@ -1,0 +1,9 @@
+APP --default-id=com.example.block
+RUN
+  mkdir -p Resources
+  false || true
+  if false; then echo no; fi
+  /bin/sh -c 'exit 3'
+  echo reached
+END
+LAUNCH /usr/bin/true

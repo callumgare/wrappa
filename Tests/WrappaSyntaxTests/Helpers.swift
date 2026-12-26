@@ -5,6 +5,7 @@ import WrappaSyntax
 struct TestSignatures: SignatureLookup {
   func shape(of words: [String], in context: [String]) -> LineShape? {
     let upper = words.map { $0.uppercased() }
+    let plain = upper.filter { !$0.hasPrefix("--") }
     switch upper.first {
     case "LAUNCH":
       return LineShape(opensBody: words.count == 1, rest: words.count == 1 ? .words : .arguments)
@@ -14,6 +15,10 @@ struct TestSignatures: SignatureLookup {
     case "ON":
       let watches = context.last == "SIGNAL"
       return LineShape(opensBody: !watches, takesThen: !watches)
+    // docs/wrapp/syntax.md § "A command as a block"
+    case "RUN" where plain.count == 1, "START" where plain.count == 1,
+      "START" where plain.count == 3 && plain[1] == "AS":
+      return LineShape(opensBody: true, bodyIsRaw: true)
     case let keyword?: return Self.shapes[keyword]
     case nil: return nil
     }

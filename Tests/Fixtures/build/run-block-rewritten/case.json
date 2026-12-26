@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - the first command that fails ends it"
+  ],
+  "about": "A block a command runner rewrites is still a block: it stops at the command that fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

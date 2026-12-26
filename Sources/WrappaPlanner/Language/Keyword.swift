@@ -78,6 +78,8 @@ package struct KeywordForm: Sendable {
   package var wordsBeforeRest = 0
   /// Whether `THEN` and one statement may stand for its body (an `ON`'s).
   package var takesThen = false
+  /// Whether its body is a raw command (`RUN` with none on its line).
+  package var bodyIsRaw = false
   /// Its options and arguments.
   package var slots: [SlotDeclaration] = []
   package var words: WordsRule = .slots
@@ -99,7 +101,7 @@ package struct KeywordForm: Sendable {
     LineShape(
       keywordWords: keywordWords, opensBody: opensBody, rest: rest, closings: closings,
       closedByEnd: closedByEnd, rawEndsAtAS: rawEndsAtAS, wordsBeforeRest: wordsBeforeRest,
-      takesThen: takesThen)
+      takesThen: takesThen, bodyIsRaw: bodyIsRaw)
   }
 }
 

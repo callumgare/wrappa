@@ -282,7 +282,11 @@ struct FormatWriter {
       children = branch.body
     }
     guard let end = node.endLocation, node.branches.last?.location != end else { return }
-    writeBody(rows: start..<(end.line - 1), nodes: children, indent, inner)
+    if let raw = node.raw, let block = raw.block {
+      writeRawBody(block, of: node, rows: start..<(end.line - 1), indent: indent + 2)
+    } else {
+      writeBody(rows: start..<(end.line - 1), nodes: children, indent, inner)
+    }
     writeLine(
       rows: end.line...end.line, indent: indent, plan: LinePlan(keyword: ["END"]), node: node)
   }
@@ -366,6 +370,7 @@ struct FormatWriter {
       }
     }
     if node.assignment != nil { words += ["=", "_"] }
+    if let raw = node.raw, raw.block == nil { words.append("_") }
     return signatures.shape(of: words, in: context) ?? LineShape()
   }
 

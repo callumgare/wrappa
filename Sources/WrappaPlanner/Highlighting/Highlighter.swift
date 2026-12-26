@@ -251,7 +251,9 @@ extension Highlighter {
     if let expression {
       self.expression(from: expression.location, lastRow: lastRow, stop: stop)
     }
-    if let raw {
+    if let raw, let block = raw.block {
+      rawBlock(block)
+    } else if let raw {
       self.raw(from: raw.location, lastRow: lastRow, stop: stop)
     }
   }

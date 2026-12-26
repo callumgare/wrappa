@@ -145,7 +145,22 @@ extension Keyword {
     case "APP": contexts.remove(.buildEnd)
     default: break
     }
+    var forms = [form]
+    if form.rest == .raw {
+      // docs/wrapp/syntax.md § "A command as a block" - with only options and an AS on its
+      // line, the command is on the lines below.
+      var block = form
+      (block.opensBody, block.bodyIsRaw, block.rest) = (true, true, .words)
+      block.rawEndsAtAS = false
+      let named = form.named
+      block.matches = { rest in
+        let words = plainWords(rest)
+        return words.isEmpty
+          || (named && words.count == 2 && words[0].uppercased() == "AS")
+      }
+      forms.insert(block, at: 0)
+    }
     return Keyword(
-      name: signature.keyword, contexts: contexts, forms: [form], instruction: instruction)
+      name: signature.keyword, contexts: contexts, forms: forms, instruction: instruction)
   }
 }

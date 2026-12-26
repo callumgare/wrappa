@@ -1344,7 +1344,8 @@ calls and a handler's statements in `handled-by`:
 
 - **`written`** is the statement as written, continuation lines joined, an
   `ON … THEN` as far as its `THEN` (a
-  block's, its first line); for one a handler's answer made, the text the
+  block's, its first line, with its command's first line, and `…` for any
+  after it, when the block is a `RUN`'s or `START`'s command); for one a handler's answer made, the text the
   handler gave. Nothing is built at launch, so a launch's nodes have no
   key (an execute step's is `null`), and what they read is worked out when reached.
 - **`result`** is on a node in a build that was given a value: a command
@@ -1376,14 +1377,18 @@ calls and a handler's statements in `handled-by`:
   `{"command": [ <part>, … ]}`. Each part is a piece of text as written
   (`$$` already a `$`, and a continued line joined to the one before it by
   one space, the `\` and the line's indent taken out). Or it's
-  `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
-  where it stood in the shell's quotes. In a build, `read` is the
+  `{"read": <value>, "quoted": "none" | "double" | "single" | "arithmetic"}`,
+  a `${…}` and where it stood in the shell's quotes, or in its `((…))`. In a build, `read` is the
   value it worked out to, of its own kind, so a number is a number. In a
   launch, it's a tagged value, below, the command itself staying
   `{"command": […]}`. Each run of text between two of them is one part, so
   whoever runs it quotes it as
   [wrapp/syntax.md § "A raw command"](../wrapp/syntax.md#a-raw-command)
   says.
+  A command written as a block has `"block": true` beside `command`, its
+  lines parted by line breaks, and is run by a shell that stops at the first
+  that fails
+  ([wrapp/syntax.md § "A command as a block"](../wrapp/syntax.md#a-command-as-a-block)).
 - **A step a handler takes part in has `handled-by`** in a launch too, as
   [Handlers a step uses](#handlers-a-step-uses) says.
 - **A `RUN` or `START` whose command a runner rewrote** keeps its node, its

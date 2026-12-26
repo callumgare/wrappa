@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - a line after the first that a command runner takes is an error"
+  ],
+  "about": "A runner is asked about a block's whole command, so a wine line further down would reach the shell: the plan fails there instead (runner-on-later-line).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

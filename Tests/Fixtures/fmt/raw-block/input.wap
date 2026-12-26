@@ -1,0 +1,12 @@
+run   --network=default   # fetches
+
+      # about it
+      if test -f a;   then
+        echo   "$file"   ${ const.a }
+
+      fi
+      # after
+END
+RUN
+make
+END

@@ -161,6 +161,11 @@ extension PlannedStatement {
   func lines(indent: String) -> [String] {
     if execute != nil || codeSteps != nil { return codeLines(indent: indent) }
     let place = "    # \(at.file):\(at.line)"
+    if let block = blockLines(indent: indent) {
+      let uses = (programs ?? []).map { indent + "  # uses " + Self.programText($0) }
+      return [indent + block.head + place] + handlingLines(indent: indent + "  ") + uses
+        + block.rest
+    }
     var head = text
     if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
     if keyword == "WHILE", let condition { head += " \(Self.conditionText(condition))" }

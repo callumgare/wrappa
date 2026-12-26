@@ -61,11 +61,17 @@ public struct LineShape: Sendable, Equatable {
   ///
   /// See docs/wrapp/syntax.md § "`THEN`: a body of one statement".
   public var takesThen: Bool
+  /// Whether the body is a raw command's text, to its `END`, rather than statements: a
+  /// `RUN`'s or `START`'s with no command on its line.
+  ///
+  /// See docs/wrapp/syntax.md § "A command as a block".
+  public var bodyIsRaw: Bool
 
   public init(
     keywordWords: Int = 1, opensBody: Bool = false, rest: RestKind = .words,
     closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false,
-    wordsBeforeRest: Int = 0, takesThen: Bool = false
+    wordsBeforeRest: Int = 0, takesThen: Bool = false,
+    bodyIsRaw: Bool = false
   ) {
     self.keywordWords = keywordWords
     self.opensBody = opensBody
@@ -75,6 +81,7 @@ public struct LineShape: Sendable, Equatable {
     self.rawEndsAtAS = rawEndsAtAS
     self.wordsBeforeRest = wordsBeforeRest
     self.takesThen = takesThen
+    self.bodyIsRaw = bodyIsRaw
   }
 }
 

@@ -31,6 +31,11 @@ struct WineRunner: WrappaCommandRunner {
 
   func body(_ step: any StepContext, running run: CommandUse) async throws {
     let text = run.command.stringValue ?? ""
+    do {
+      try WineCommand.requireOneCommand(text)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
+    }
     let words = WineCommand.words(text)
     let isServer =
       words.first.map { $0 == "wineserver" || $0.hasSuffix("/bin/wineserver") }

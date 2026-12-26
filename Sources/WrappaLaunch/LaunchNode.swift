@@ -89,4 +89,11 @@ struct LaunchNode: Sendable {
   var command: [JSONValue]? {
     arguments.lazy.compactMap { $0["command"]?.arrayValue }.first
   }
+
+  /// `/bin/sh`'s arguments to run its command's text, a block's stopping at the first line
+  /// that fails (docs/wrapp/syntax.md § "A command as a block").
+  func shellArguments(_ text: String) -> [String] {
+    let isBlock = arguments.contains { $0["command"] != nil && $0["block"] == true }
+    return RawCommand(parts: [], isBlock: isBlock).shellArguments(text)
+  }
 }

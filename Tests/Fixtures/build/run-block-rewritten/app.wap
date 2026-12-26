@@ -1,0 +1,9 @@
+REGISTER COMMAND-RUNNER --match=^greet\b --to=echo
+APP --default-id=com.example.block
+RUN mkdir -p Resources
+RUN
+  greet hello > Resources/a.txt
+  /usr/bin/false
+  echo reached > Resources/b.txt
+END
+LAUNCH /usr/bin/true

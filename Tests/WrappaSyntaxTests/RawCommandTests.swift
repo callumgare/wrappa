@@ -117,7 +117,6 @@ import WrappaSyntax
     let parsed = try node("START say as many as you like")
     #expect(parsed.asName == nil)
     #expect(rawText(parsed) == "say as many as you like")
-    #expect(try node("START AS x").asName == nil)
   }
 
   @Test func aStartsNameTakesNoCommentAfterIt() throws {
@@ -133,7 +132,7 @@ import WrappaSyntax
       rawText(try node(#"RUN echo "$(echo ${input.x})""#)) == #"echo "$(echo {input.x|none})""#)
     #expect(
       rawText(try node(#"RUN echo "$(echo "${a}") ${b}" $((1 + ${c})) '$(${d})'"#))
-        == #"echo "$(echo "{a|double}") {b|double}" $((1 + {c|none})) '$({d|single})'"#)
+        == #"echo "$(echo "{a|double}") {b|double}" $((1 + {c|arithmetic})) '$({d|single})'"#)
   }
 
   @Test func aValueInBackticksIsAnError() throws {

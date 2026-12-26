@@ -1,0 +1,15 @@
+CONST name = "it's mine"
+APP --default-id=com.example.block
+RUN
+  mkdir -p Resources
+  cd Resources
+  for file in a b; do
+    echo "$file" > "$file.txt"
+  done
+  # the shell's own comment
+  cat <<'EOF' > c.txt
+    it's # text
+  EOF
+  printf '%s\n' ${const.name} > d.txt
+END
+LAUNCH /usr/bin/true

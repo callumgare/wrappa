@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\"",
+    "docs/cli/fmt.md § \"The style\" - a command's own lines keep their indentation within it"
+  ],
+  "about": "fmt moves a block's lines to the body's indent together, leaving the shell's text as written."
+}

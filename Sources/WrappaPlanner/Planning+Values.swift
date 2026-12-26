@@ -191,6 +191,9 @@ extension Planning {
     switch value {
     case .object:
       return "an object can't be read into a command: nothing says how to write it"
+    case .string where quoting == .arithmetic:
+      return "only a number can be read into the shell's `((…))`, where a `$(…)` in text would "
+        + "be run however it's quoted"
     case .array(let items):
       if quoting != .none {
         return "a list can't be read into a command inside the shell's quotes: outside them, "

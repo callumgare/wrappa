@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - its options stay on its first line, with a START's AS <name>"
+  ],
+  "about": "A START's command as a block runs in one shell, under the name on its first line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

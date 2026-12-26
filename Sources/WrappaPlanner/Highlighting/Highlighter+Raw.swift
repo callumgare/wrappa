@@ -35,6 +35,32 @@ extension Highlighter {
     }
   }
 
+  /// The lines of a command written as a block, whose `\`s are the shell's.
+  /// docs/wrapp/syntax.md § "A command as a block"
+  mutating func rawBlock(_ block: RawBlock) {
+    for row in block.rows.lowerBound - 1..<block.rows.upperBound where !isCommentLine(row) {
+      let end = lines[row].count
+      var (column, runStart) = (0, 0)
+      while column < end {
+        guard lines[row][column] == "$", column + 1 < end,
+          lines[row][column + 1] == "$" || lines[row][column + 1] == "{"
+        else {
+          column += 1
+          continue
+        }
+        shellRun(row: row, from: runStart, to: column)
+        if lines[row][column + 1] == "$" {
+          add(.escape, row: row, column: column, length: 2)
+          column += 2
+        } else {
+          column = interpolation(row: row, at: column, end: end)
+        }
+        runStart = column
+      }
+      shellRun(row: row, from: runStart, to: end)
+    }
+  }
+
   /// The column a raw command stops at on a row: its `AS`'s, on its row.
   func stopColumn(row: Int, stop: SourceLocation?) -> Int? {
     guard let stop, stop.line - 1 == row else { return nil }

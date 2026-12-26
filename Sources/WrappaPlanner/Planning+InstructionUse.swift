@@ -151,6 +151,11 @@ extension Planning {
         keyword, command: command, given: given, asName: bound.syntax.asName?.literal,
         at: bound.syntax.location)
     else { return nil }
+    if outcome.handling == nil, let raw = bound.syntax.raw,
+      !(await checkLaterLines(raw, keyword: keyword))
+    {
+      return nil
+    }
     if !outcome.rewrittenBy.isEmpty { planned.use.arguments[index] = outcome.command.json }
     return outcome
   }

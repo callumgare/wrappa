@@ -21,7 +21,7 @@ statement, value or handler can raise it.
 | [Stages and FROM](#stages-and-from) | [`stage-cycle`](#stage-cycle), [`nothing-to-build`](#nothing-to-build), [`unknown-target`](#unknown-target), [`from-twice`](#from-twice), [`from-below-step`](#from-below-step), [`read-only-through-from`](#read-only-through-from), [`overridden-by-from`](#overridden-by-from) |
 | [Modules](#modules) | [`unknown-module`](#unknown-module), [`module-cycle`](#module-cycle), [`module-name-needed`](#module-name-needed), [`input-in-module`](#input-in-module), [`module-values-differ`](#module-values-differ), [`module-under-two-names`](#module-under-two-names), [`module-top-level-step`](#module-top-level-step), [`checksum-mismatch`](#checksum-mismatch) |
 | [Custom instructions](#custom-instructions) | [`recursive-instruction`](#recursive-instruction), [`not-written-out`](#not-written-out), [`name-of-another-context`](#name-of-another-context), [`name-taken-by-wrappa`](#name-taken-by-wrappa), [`return-not-last`](#return-not-last), [`missing-return`](#missing-return), [`ambiguous-return`](#ambiguous-return), [`too-many-steps`](#too-many-steps) |
-| [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`signal-schemas-differ`](#signal-schemas-differ), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle) |
+| [Handlers and registrations](#handlers-and-registrations) | [`refused`](#refused), [`handler-failed`](#handler-failed), [`handler-unusable`](#handler-unusable), [`handler-warning`](#handler-warning), [`not-one-process-step`](#not-one-process-step), [`unlisted-downloads-at-launch`](#unlisted-downloads-at-launch), [`signal-schemas-differ`](#signal-schemas-differ), [`reserved-name`](#reserved-name), [`reserved-option`](#reserved-option), [`bad-capture`](#bad-capture), [`scheme-no-match`](#scheme-no-match), [`handler-cycle`](#handler-cycle), [`runner-on-later-line`](#runner-on-later-line) |
 | [The app](#the-app) | [`no-app-id`](#no-app-id), [`reserved-app-id`](#reserved-app-id), [`app-store-needs-executable`](#app-store-needs-executable), [`app-store-session`](#app-store-session), [`icon-not-icns`](#icon-not-icns) |
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
@@ -223,7 +223,7 @@ END
 
 ### `unclosed-body`
 
-A body left open at the end of the file, naming the line that opened it.
+A body left open at the end of the file, naming the line that opened it. A `RUN` or `START` with no command on its line opens one ([wrapp/syntax.md § "A command as a block"](wrapp/syntax.md#a-command-as-a-block)).
 
 <!-- expect: unclosed-body -->
 ```wrapp
@@ -348,7 +348,7 @@ END
 
 ### `unclosed-quote`
 
-A quote with no closing quote on its line.
+A quote with no closing quote on its line; or, in a [command written as a block](wrapp/syntax.md#a-command-as-a-block), a quote or a heredoc still open at its `END`.
 
 <!-- expect: unclosed-quote -->
 ```wrapp
@@ -803,7 +803,7 @@ LAUNCH MacOS/scummvm
 
 ### `value-not-quotable`
 
-A list inside the shell's quotes, or an object anywhere, read into a raw command ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)).
+A list inside the shell's quotes, anything but a number inside its `((…))`, or an object anywhere, read into a raw command ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)).
 
 Raised by: [`RUN`](wrapp/instructions/run.md).
 
@@ -845,7 +845,7 @@ LAUNCH /usr/bin/true
 
 ### `value-in-unsupported-quoting`
 
-A `${…}` in a raw command inside `$'…'`, `$"…"` or backticks, where nothing says how to quote it.
+A `${…}` in a raw command inside `$'…'`, `$"…"`, backticks, a heredoc or the shell's own `$${…}`, straight after a `$$`, or after quotes the shell may read in more than one way: nothing says how to quote it there.
 
 <!-- expect: value-in-unsupported-quoting -->
 ```wrapp
@@ -2050,6 +2050,32 @@ REGISTER PATH-SCHEME games --match=^(.*)$$ --to=data://$$1
 REGISTER PATH-SCHEME data --match=^(.*)$$ --to=Resources/$$1
 RUN mkdir -p Resources && touch Resources/scummvm.ini
 EDIT games://scummvm.ini --ini=scummvm.fullscreen=true
+LAUNCH /usr/bin/true
+```
+
+### `runner-on-later-line`
+
+A line after the first of a [command written as a block](wrapp/syntax.md#a-command-as-a-block) that a command runner would take. A runner is asked about the whole command, so the shell would be given a program it may not know.
+
+Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
+
+<!-- expect: runner-on-later-line -->
+```wrapp
+REGISTER COMMAND-RUNNER --match=^dosbox\b --to=MacOS/dosbox
+RUN
+  mkdir -p Resources
+  dosbox -c "exit"   # the shell knows no dosbox
+END
+LAUNCH /usr/bin/true
+```
+
+The fix: give the command a `RUN` of its own.
+
+<!-- lint-clean -->
+```wrapp
+REGISTER COMMAND-RUNNER --match=^dosbox\b --to=MacOS/dosbox
+RUN mkdir -p Resources
+RUN dosbox -c "exit"
 LAUNCH /usr/bin/true
 ```
 

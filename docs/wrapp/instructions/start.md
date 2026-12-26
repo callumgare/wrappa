@@ -6,6 +6,11 @@ Starts a process that runs beside the statements after it, until its
 
 ```wrapp
 START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<signal>]… [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
+
+START AS <name>   # with the same options
+  <command>
+  …
+END
 ```
 
 ```wrapp
@@ -35,6 +40,9 @@ STOP wineserver
   `START say Save as draft` runs `say Save` as a process named `draft`. Quote
   the word to keep it (`"as"`)
   ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
+- Several commands can be written as a block, as a `RUN`'s can, with
+  `AS <name>` on the first line
+  ([syntax.md § "A command as a block"](../syntax.md#a-command-as-a-block)).
 - A `START` isn't a step and keeps no layer, though what the process writes
   lands in the tree.
 
@@ -76,6 +84,7 @@ STOP wineserver
 
 | Check id | When |
 | --- | --- |
+| [`runner-on-later-line`](../../check-ids.md#runner-on-later-line) | A line after the first of a command written as a block is one a command runner would take. |
 | [`started-twice`](../../check-ids.md#started-twice) | A name a process was started with already, in the stage or in what it inherits. |
 | [`lowercase-as`](../../check-ids.md#lowercase-as) | A warning: a lower-case `as` ending the command. |
 | [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A signal whose parameters don't take the one process the option gives. |

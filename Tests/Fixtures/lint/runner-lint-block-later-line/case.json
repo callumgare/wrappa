@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - a line after the first that a command runner takes is an error",
+    "docs/check-ids.md § \"`runner-on-later-line`\""
+  ],
+  "about": "In a stage lint can't plan, it still finds a block's later line that a command runner would take, at that line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

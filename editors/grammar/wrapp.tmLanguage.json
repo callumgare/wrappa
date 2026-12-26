@@ -256,6 +256,42 @@
           ]
         },
         {
+          "begin": "(?:^|\\G)\\s*((?i:RUN|START))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*)(?:[ \\t]+((?i:AS))[ \\t]+([^\\s\"#]+))?[ \\t]*((?<=[ \\t])#.*)?$",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
+              "name": "keyword.other.as.wrapp"
+            },
+            "4": {
+              "name": "entity.name.variable.wrapp"
+            },
+            "5": {
+              "name": "comment.line.number-sign.wrapp"
+            }
+          },
+          "end": "^\\s*(END)(?=[ \\t]*$|[ \\t]+#)",
+          "endCaptures": {
+            "1": {
+              "name": "keyword.control.wrapp"
+            }
+          },
+          "contentName": "meta.embedded.shell.wrapp",
+          "patterns": [
+            {
+              "include": "#raw-command"
+            }
+          ]
+        },
+        {
           "begin": "(?:^|\\G)\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:RUN))(?=\\s|$)",
           "beginCaptures": {
             "1": {

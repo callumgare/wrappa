@@ -29,7 +29,7 @@ public struct Start: WrappaInstruction {
     try await step.work("start") {
       let environment = try Run.environment(core, path: path)
       try await core.startProcess(
-        "/bin/sh", arguments: ["-c", shellCommand], environment: environment)
+        "/bin/sh", arguments: command.shellArguments(shellCommand), environment: environment)
     }
   }
 }

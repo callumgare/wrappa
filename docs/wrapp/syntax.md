@@ -85,7 +85,7 @@ ADD "café" Resources/   # the `R` of Resources is column 12: é is one scalar h
 
 ### What a signature tells the parser
 
-A keyword's signature decides five things about how a line is read:
+A keyword's signature decides six things about how a line is read:
 
 - **Whether the line opens a body, in each body context it's used in.** `ON` has
   one in a stage or a launch, and none as a `SIGNAL`'s watcher.
@@ -104,6 +104,8 @@ A keyword's signature decides five things about how a line is read:
 - **Whether a `THEN` on the line gives it a body of one statement**: an
   `ON`'s does, wherever it has a body
   ([below](#then-a-body-of-one-statement)).
+- **Whether a line with no command opens a block that is one**, as a `RUN`'s
+  and a `START`'s does ([A command as a block](#a-command-as-a-block)).
 
 > **Not yet supported:** a code instruction with a body or a raw command. Its
 > use is one line of words
@@ -277,8 +279,8 @@ taken out, and the command's trailing spaces are dropped.
   in the line is the shell's, which reads a word starting with `#` as a
   comment too, so `RUN make   # builds it` works as it reads, and
   `RUN echo '[Video] # set by wrappa' >> scummvm.ini` writes the whole text.
-  So a `START`'s `AS <name>` takes no comment after it: the comment goes on
-  the line above.
+  So a `START`'s `AS <name>` takes no comment after its command: the comment
+  goes on the line above.
 - **`$` is the `.wap` file's first.** `${…}` reads a `.wap` file value, so a
   shell variable in braces is written `$${HOME}`; `$HOME` and `$$` are left
   for the shell, `$$` becoming `$`. A lone `$` isn't an error here.
@@ -308,13 +310,20 @@ taken out, and the command's trailing spaces are dropped.
   (`'C:\Games\'${const.exe}`).
 
   A value may stand outside quotes, inside `'…'` or `"…"`, and inside a
-  `$(…)` or `$((…))`, which starts afresh outside quotes wherever it's
-  written, so `"$(echo ${input.x})"` is quoted as outside quotes. Inside
+  `$(…)`, which starts afresh outside quotes wherever it's written, so
+  `"$(echo ${input.x})"` is quoted as outside quotes. Inside `$((…))` or
+  `((…))` it must be a number, as the shell runs a `$(…)` in text there
+  however it's quoted. Inside
   `$'…'`, `$"…"` or backticks, and in a shell comment (a word starting
   with `#`, outside quotes), it's an error, as nothing says how to quote
-  it there, or a line break in it would end the comment. A heredoc
-  (`<<`) has no lines of its own in a raw command, which is one line,
-  so a value beside one is read as anywhere else on the line.
+  it there, or a line break in it would end the comment. So it is inside the
+  shell's own `$${…}`, straight after a `$$`, and after anything the shell
+  may read in more than one way, such as a heredoc with a lone quote inside
+  a `$(…)`: set a shell variable to the value first
+  (`name=${input.name}`), and read that. A heredoc
+  (`<<`) has lines of its own only in
+  [a command written as a block](#a-command-as-a-block), so a value beside
+  one on a command's one line is read as anywhere else on the line.
 
   A number, a boolean or `null` is written as JSON writes
   it, so `RUN echo ${error.exit-code}` prints `null` for a failure that
@@ -343,6 +352,53 @@ taken out, and the command's trailing spaces are dropped.
   formatted, in case quotes were meant.
 - **`RUN` takes no `AS`**, so in a `RUN` the shell gets every word:
   `RUN say Save as draft` says all three.
+
+### A command as a block
+
+A `RUN` or `START` with no command on its line takes the lines below it, to
+its `END`, as its command:
+
+```wrapp
+RUN --network=default
+  curl -O https://example.com/levels.zip
+  unzip -q levels.zip -d Resources/levels
+  rm levels.zip
+END
+```
+
+- **Its options stay on its first line**, with a `START`'s `AS <name>`, and
+  a comment may follow them. Anything else on the line is a command, so
+  there's no block: `RUN \` continues onto the next line as ever.
+- **Its lines are one command, run by one shell**, so a `cd` or a variable
+  one line sets lasts to the last of them.
+- **The first command that fails ends it**, with that command's exit code,
+  as the shell's `set -e` does. So one that may fail is written
+  `<command> || true`. As with `set -e`, a command an `if` or a `while`
+  tests doesn't end it, nor does one before a `&&` or `||`
+  (`cd games && make` goes on when there's no `games`), and in a pipeline
+  only the last program's exit code counts.
+- **It ends at a line that's only `END`**, in upper case, which a comment may
+  follow. An `end` in lower case is the command's, as scripts in other
+  languages have such lines. In a heredoc or a quote, a line that's only
+  `END` ends the block too: indenting it doesn't help, so a script holding
+  one goes in a file of its own.
+- **The indentation every line shares is dropped**, so what's inside a
+  heredoc or a quote starts where the command's own lines do. A line of only
+  blanks is an empty line.
+- **Each line is read as a raw command is**: `$`, and how a `${…}` is quoted,
+  are the same, the shell's quotes followed from line to line. A lone `\`
+  ending a line joins it to the next by one space.
+- **A comment line between its commands is the shell's.** One above the first
+  or below the last is the `.wap` file's.
+- **A `${…}` in a heredoc is an error** (`value-in-unsupported-quoting`), as
+  a heredoc has no quoting to keep it apart from its text. Set a variable to
+  it above the heredoc, or write the text with `printf`.
+- **A command runner is asked about the whole of it**, as about any command.
+  So a command only a runner can run, such as `wine …`, goes in a `RUN` of
+  its own: a line after the first that a runner would take is an error
+  (`runner-on-later-line`), unless a runner runs the whole block itself.
+- **The program its first line starts is allowed**, and another is allowed
+  with `--uses` ([RUN](instructions/run.md)).
 
 ## Names and `AS`
 

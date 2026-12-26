@@ -53,10 +53,29 @@ public struct WineCommand: Sendable, Equatable {
       && characters[1] == ":" && characters[2] == "\\"
   }
 
+  /// Refuses a command of several lines, which Wine would be given as one program's
+  /// arguments: no shell reads it (docs/modules/wine/running-programs.md § "Running programs").
+  public static func requireOneCommand(_ command: String) throws {
+    var quote: Character?
+    for character in command.trimmingCharacters(in: .whitespacesAndNewlines) {
+      if let open = quote {
+        if character == open { quote = nil }
+      } else if character == "'" || character == "\"" {
+        quote = character
+      } else if character.isNewline {
+        let first = command.split(whereSeparator: \.isNewline).first.map(String.init) ?? command
+        throw WineError(
+          "\(first.trimmingCharacters(in: .whitespaces)) has more commands on the lines below "
+            + "it, and Wine runs one program at a time, with no shell: give each a RUN of its own")
+      }
+    }
+  }
+
   /// Reads a command: its words, then what runs.
   public static func read(_ command: String, in installation: WineInstallation) throws
     -> WineCommand
   {
+    try requireOneCommand(command)
     var words = words(command)
     guard let first = words.first, let kind = kind(of: first, in: installation) else {
       throw WineError("\(command.trimmingCharacters(in: .whitespaces)) isn't a command of Wine's")

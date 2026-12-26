@@ -116,7 +116,7 @@ extension LaunchSession {
       if let lines = Self.callLines {
         let log = self.log
         return try SpawnedProcess.spawn(
-          "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+          "/bin/sh", arguments: node.shellArguments(command), environment: environment(step: step),
           workingDirectory: settings.app.contents
         ) { _, line in
           log?.output(line)
@@ -124,7 +124,7 @@ extension LaunchSession {
         }
       }
       return try SpawnedProcess.spawn(
-        "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+        "/bin/sh", arguments: node.shellArguments(command), environment: environment(step: step),
         workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
     } catch {
       throw failure(node, "its command can't be started: \(error)")

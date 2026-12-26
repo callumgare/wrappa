@@ -105,7 +105,8 @@ extension Planning {
     node.written ?? writtenLine(node.syntax)
   }
 
-  /// A node's line as written, from its file's text, as far as its `THEN` when it has one.
+  /// A node's line as written, from its file's text, as far as its `THEN` when it has one;
+  /// for a command written as a block, with its first line.
   func writtenLine(_ syntax: Node) -> String {
     guard let file = program.files.first(where: { $0.name == syntax.location.file }) else {
       return syntax.keyword.uppercased()
@@ -128,6 +129,11 @@ extension Planning {
       line.removeLast()
       parts.append(line.trimmingCharacters(in: .whitespaces))
       index += 1
+    }
+    // docs/wrapp/syntax.md § "A command as a block" - known by its first line.
+    if let block = syntax.raw?.block, lines.indices.contains(block.rows.lowerBound - 1) {
+      parts.append(lines[block.rows.lowerBound - 1].trimmingCharacters(in: .whitespaces))
+      if block.rows.count > 1 { parts.append("…") }
     }
     let text = parts.filter { !$0.isEmpty }.joined(separator: " ")
     return text.isEmpty ? syntax.keyword.uppercased() : text

@@ -5,10 +5,21 @@ import WrappaTestSupport
 
 @testable import WrappaPlanner
 
-/// The chunks of every node of a file, in the order written, each as a list of the
-/// formatted file's lines: (where its keyword is, its rows from 0, the comment ending it).
-private func chunkRows(of tree: SyntaxTree) -> [(WrappaSyntax.SourceLocation, [[Int]], [String?])] {
-  var result: [(WrappaSyntax.SourceLocation, [[Int]], [String?])] = []
+/// A node's chunks, as lines of the formatted file.
+private struct ChunkRows {
+  /// Where its keyword is.
+  var location: WrappaSyntax.SourceLocation
+  /// Each chunk's rows, from 0.
+  var rows: [[Int]]
+  /// The comment ending each chunk.
+  var comments: [String?]
+  /// The rows of its command, when it's written as a block.
+  var command: [Int]
+}
+
+/// The chunks of every node of a file, in the order written.
+private func chunkRows(of tree: SyntaxTree) -> [ChunkRows] {
+  var result: [ChunkRows] = []
   func walk(_ nodes: [Node]) {
     for node in nodes {
       var rows = [Array(node.lineRange).map { $0 - 1 }]
@@ -21,7 +32,9 @@ private func chunkRows(of tree: SyntaxTree) -> [(WrappaSyntax.SourceLocation, [[
         rows.append([end.line - 1])
         comments.append(node.endLine?.comment)
       }
-      result.append((node.location, rows, comments))
+      let command = node.raw?.block.map { $0.rows.map { $0 - 1 } } ?? []
+      result.append(
+        ChunkRows(location: node.location, rows: rows, comments: comments, command: command))
       walk(node.body ?? [])
       for branch in node.branches { walk(branch.body) }
     }
@@ -97,15 +110,18 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
     let tree = Parser.parse(formatted, file: name, signatures: Signatures())
     let lines = tree.lines.map { $0.hasSuffix("\r") ? String($0.dropLast()) : $0 }
     let displays = try Formatter.displays(of: formatted, file: name)
-    for (location, rows, comments) in chunkRows(of: tree) {
+    for node in chunkRows(of: tree) {
+      let (location, rows) = (node.location, node.rows)
       let chunks = try #require(displays[location], "no display for the node at \(location)")
       #expect(chunks.count == rows.count, "\(location): one display a chunk")
       for (index, chunk) in chunks.enumerated() where index < rows.count {
+        let indent = location.column - 1
+        let header = expectedDisplay(
+          rows: rows[index], comment: node.comments[index], indent: indent, lines: lines)
+        // A command's own lines are the shell's, its comments with them.
+        let below = index == 0 ? node.command.map { String(lines[$0].dropFirst(indent)) } : []
         #expect(
-          chunk.text
-            == expectedDisplay(
-              rows: rows[index], comment: comments[index], indent: location.column - 1,
-              lines: lines),
+          chunk.text == ([header] + below).joined(separator: "\n"),
           "\(location), chunk \(index)")
       }
     }

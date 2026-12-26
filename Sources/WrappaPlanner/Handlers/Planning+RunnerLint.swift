@@ -189,7 +189,39 @@ extension Planning {
         chain.append(next.flat)
         continue rewriting
       }
+      await lintLaterLines(raw, keyword: keyword, runners: runners, context: context)
       return
+    }
+  }
+
+  /// Each line of a block after its first, which no runner may take
+  /// (docs/wrapp/syntax.md § "A command as a block").
+  private mutating func lintLaterLines(
+    _ raw: WrappaSyntax.RawCommand, keyword: String, runners: [LintRunner], context: JSONValue
+  ) async {
+    for line in raw.block?.laterLines ?? [] {
+      let command = Self.lintCommand(line)
+      let flat = command.flat
+      for runner in runners.reversed() {
+        if let match = runner.match {
+          let range = NSRange(flat.startIndex..., in: flat)
+          guard match.firstMatch(in: flat, options: [.anchored], range: range) != nil else {
+            continue
+          }
+        }
+        if let implementation = runner.implementation {
+          guard
+            let answer = await ask(
+              implementation, provider: .commandRunner, action: "resolve", phase: .lint, name: nil,
+              properties: ["command": command.sent, "context": context],
+              useName: "the command runner \(runner.by)", at: line.location)
+          else { return }
+          guard answer["handle"] == true || (answer["command"] ?? .null) != .null else { continue }
+        }
+        problems.append(
+          Self.laterLineProblem(command, keyword: keyword, by: runner.by, at: line.location))
+        break
+      }
     }
   }
 

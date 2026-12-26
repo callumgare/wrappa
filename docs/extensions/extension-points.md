@@ -523,7 +523,9 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
 - **Every `RUN`'s command is asked about**, the whole of it, after `${…}`
   is substituted: in a stage, in a `LAUNCH` block, in a handler's block, a
   call an executable handler makes, and a `START`'s. wrappa
-  never splits a command into words to ask. `LAUNCH <program>` isn't
+  never splits a command into words to ask, or one written as a block into
+  its lines, so a command may hold line breaks, each ending a command
+  ([syntax.md § "A command as a block"](../wrapp/syntax.md#a-command-as-a-block)). `LAUNCH <program>` isn't
   asked: a program a runner should start is started by a `LAUNCH` block's
   `RUN`.
 - **Runners are asked newest first**, as unpackers are

@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"A command as a block\" - the first command that fails ends it, as the shell's set -e does"
+  ],
+  "about": "A block ends at its first failing command with that command's exit code; one whose failure is handled (|| true, an if's condition) isn't a failure.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,11 @@
+APP --default-id=com.example.block
+RUN --network=default
+  mkdir -p Resources
+  touch Resources/a
+END
+LAUNCH
+  RUN
+    echo a
+    echo b
+  END
+END

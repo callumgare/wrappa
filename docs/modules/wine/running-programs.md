@@ -42,6 +42,9 @@ finds its own folder, and `D:\…` follows that drive's link.
   everywhere. `'…'` and `"…"` quote, with nothing escaped inside either, so a
   `"` is quoted with `'…'` and a `'` with `"…"`. A quoted part joins the rest
   of its word: `/f1'C:\setup.iss'` is `/f1C:\setup.iss`.
+- **It's one command.** No shell reads it, so a `RUN` written as a block
+  whose first line is Wine's can hold no other: it's an error, saying to
+  give each a `RUN` of its own.
 - **The first word says what runs.** `wine`, `wine64` (when the version
   ships `bin/wine64`) or the tree's `wine` by its path is Wine's
   `bin/wine`. `wineserver` is Wine's `bin/wineserver`, given the rest as

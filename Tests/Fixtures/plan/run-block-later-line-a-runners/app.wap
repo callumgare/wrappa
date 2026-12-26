@@ -1,0 +1,9 @@
+REGISTER COMMAND-RUNNER --match=^wine\s
+  RUN mkdir -p Resources && printf '%s\n' "${handler.rest}" > Resources/rest.txt
+END
+APP --default-id=com.example.block
+RUN
+  mkdir -p Resources
+  wine setup.exe
+END
+LAUNCH /usr/bin/true

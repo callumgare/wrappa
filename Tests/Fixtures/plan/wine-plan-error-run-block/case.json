@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md § \"Running programs\" - a RUN written as a block whose first line is Wine's can hold no other command"
+  ],
+  "about": "Wine is run with no shell, so a block of several commands starting with Wine's is refused, rather than the rest passed to setup.exe as arguments.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

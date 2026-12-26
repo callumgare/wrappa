@@ -124,6 +124,21 @@ repository:
           '1': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
+      # docs/wrapp/syntax.md § "A command as a block": only options, and a START's AS, on
+      # the line; the lines below to one that's only `END` are the shell's.
+      - begin: '(?:^|\G)\s*((?i:{{raw}}|{{rawEndingAtAS}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*)(?:[ \t]+((?i:AS))[ \t]+([^\s"#]+))?[ \t]*((?<=[ \t])#.*)?$'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { name: keyword.other.as.wrapp }
+          '4': { name: entity.name.variable.wrapp }
+          '5': { name: comment.line.number-sign.wrapp }
+        end: '^\s*(END)(?=[ \t]*$|[ \t]+#)'
+        endCaptures:
+          '1': { name: keyword.control.wrapp }
+        contentName: meta.embedded.shell.wrapp
+        patterns:
+          - include: '#raw-command'
       # docs/wrapp/syntax.md § "A raw command"; after RETURN too, which reads the rest as
       # the statement it makes (docs/wrapp/instructions/return.md § "RETURN").
       - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'

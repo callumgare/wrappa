@@ -136,10 +136,11 @@ extension Planning {
             keyword, command: Self.launchCommand(raw, parts: written), given: given,
             asName: node.syntax.asName?.literal, at: node.syntax.location)
         else { return nil }
+        if asked.handling == nil, !(await checkLaterLines(raw, keyword: keyword)) { return nil }
         outcome = asked
         if !asked.rewrittenBy.isEmpty { parts = asked.command.parts }
       }
-      arguments.append(WrappaExtensionKit.RawCommand(parts: parts!).json)
+      arguments.append(WrappaExtensionKit.RawCommand(parts: parts!, isBlock: raw.block != nil).json)
     }
     guard checkLaunchStepSignals(keyword, options, at: node.syntax.location) else { return nil }
     // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a RUN's mount of a

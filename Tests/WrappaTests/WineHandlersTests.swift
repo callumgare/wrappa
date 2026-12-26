@@ -22,6 +22,12 @@ import WrappaTestSupport
     #expect(WineRunner.inForeground(["-vf"]) == ["-vf"])
   }
 
+  /// docs/modules/wine/running-programs.md § "Running programs" - it's one command
+  @Test func aCommandOfSeveralLinesIsRefused() throws {
+    #expect(throws: WineError.self) { try WineCommand.requireOneCommand("wine a.exe\necho b") }
+    try WineCommand.requireOneCommand("wine cmd /c 'echo a\nb'\n")
+  }
+
   /// @see docs/internals/wine.md § "The sandbox's rules" - with msync, Mach names starting wine-
   @Test func msyncsMachNamesAreAllowedOnlyForAVersionWithIt() {
     let rule = #"(global-name-prefix "wine-")"#

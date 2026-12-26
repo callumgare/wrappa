@@ -261,7 +261,7 @@
       },
       "required": ["run", "statement"]
     },
-    "command": {"type": "object", "properties": {"command": {"type": "array"}}, "required": ["command"]},
+    "command": {"type": "object", "properties": {"command": {"type": "array"}, "block": {"type": "boolean"}}, "required": ["command"]},
     "option": {
       "type": "object",
       "properties": {"name": {"type": "string"}, "value": {}},

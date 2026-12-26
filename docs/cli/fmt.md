@@ -63,6 +63,9 @@ fails on one that isn't:
   a comment line between its continued lines with them. A line continuing an
   expression whose bracket is open keeps the indent it had past the line it
   continues (a tab counting as two spaces);
+- a `RUN`'s or `START`'s [command written as a block](../wrapp/syntax.md#a-command-as-a-block)
+  moved to its body's indent as a whole: a command's own lines keep their
+  indentation within it, and are otherwise left as written;
 - one space between a line's words, and within an expression outside
   quoted text. Spacing is kept as written within a raw command, which is
   the shell's (except the blanks ending it, which the shell never gets),

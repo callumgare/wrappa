@@ -53,7 +53,7 @@ extension Binder {
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)
     }
-    if form.rest == .raw && node.raw == nil {
+    if (form.rest == .raw || form.bodyIsRaw) && node.raw == nil {
       report("wrong-argument-count", "\(name) needs a command", at: node.location)
     }
     return true

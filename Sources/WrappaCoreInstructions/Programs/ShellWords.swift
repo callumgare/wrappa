@@ -42,6 +42,8 @@ package enum ShellWords {
     if let next = scanner.rest.first, "<>".contains(next), word.allSatisfy(\.isNumber) {
       return nil
     }
+    // `name()` defines a function.
+    if scanner.rest.first(where: { !" \t".contains($0) }) == "(" { return nil }
     if word.isEmpty || scanner.computed || scanner.assignment { return nil }
     if builtIns.contains(word) || (!scanner.quoted && reservedWords.contains(word)) {
       return nil

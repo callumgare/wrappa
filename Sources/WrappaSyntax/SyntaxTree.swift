@@ -209,6 +209,22 @@ public struct RawCommand: Sendable, Equatable {
   public var parts: [RawPart]
   /// Where its first character is.
   public var location: SourceLocation
+  /// Where it's written and its lines, for one written as a block.
+  public var block: RawBlock?
+}
+
+/// A raw command written as a block, on the lines below its keyword's.
+///
+/// See docs/wrapp/syntax.md § "A command as a block".
+public struct RawBlock: Sendable, Equatable {
+  /// The lines from its first command's to its last's, from 1: the comments and blank
+  /// lines around them aren't the command's.
+  public var rows: ClosedRange<Int>
+  /// How many blanks of indentation its lines share, which aren't the command's.
+  public var indent: Int
+  /// Each line after the first that starts a command outside the shell's quotes,
+  /// substitutions and heredocs, as a command of its own.
+  public var laterLines: [RawCommand]
 }
 
 /// A piece of a raw command.
@@ -227,4 +243,7 @@ public enum ShellQuoting: String, Sendable, Equatable {
   case double
   /// Inside `'…'`: each `'` in the value is written `'\''`.
   case single
+  /// Inside `((…))` or `$((…))`, where the shell runs a `$(…)` in the text however it's
+  /// quoted: only a number can be read in.
+  case arithmetic
 }

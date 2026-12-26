@@ -1,0 +1,11 @@
+STATE who = "a"
+APP --default-id=com.example.block
+LAUNCH
+  SET who = "it's me"
+  RUN
+    cd "$HOME"
+    printf '%s\n' ${state.who} > ran.txt
+    TRY-NOTHING 2>/dev/null || true
+    echo last >> ran.txt
+  END
+END

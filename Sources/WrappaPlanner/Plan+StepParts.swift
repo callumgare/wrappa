@@ -335,3 +335,20 @@ extension PlannedStatement {
     }
   }
 }
+
+extension PlannedStatement {
+  /// A command written as a block, its lines under the line its options are on
+  /// (docs/wrapp/syntax.md § "A command as a block").
+  func blockLines(indent: String) -> (head: String, rest: [String])? {
+    guard let raw = arguments.lazy.compactMap(WrappaExtensionKit.RawCommand.init(json:)).first,
+      raw.isBlock
+    else { return nil }
+    var line = self
+    line.arguments = []
+    let command = Self.launchCommandText(raw) ?? (try? raw.shellText()) ?? raw.json.jsonText
+    let rest = command.split(separator: "\n", omittingEmptySubsequences: false).map {
+      $0.isEmpty ? "" : indent + "  " + $0
+    }
+    return (line.text, rest + [indent + "END"])
+  }
+}

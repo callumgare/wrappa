@@ -30,3 +30,27 @@ RUN echo hi   # for ${const.v}
 #             ^ comment.line.number-sign.shell
 #                   ^^ punctuation.section.interpolation.begin.wrapp
 #                           ^ variable.other.wrapp
+
+# docs/wrapp/syntax.md § "A command as a block"
+RUN --network=default   # fetches
+# <--- keyword.other.instruction.wrapp
+#   ^^^^^^^^^^ variable.parameter.option.wrapp
+#                       ^ comment.line.number-sign.wrapp
+  echo "$HOME" ${const.n}
+# ^^^^ meta.embedded.shell.wrapp
+#      ^^^^^^^ string.quoted.double.shell
+#              ^^ punctuation.section.interpolation.begin.wrapp
+  end
+# ^^^ meta.embedded.shell.wrapp
+END
+# <--- keyword.control.wrapp
+
+START AS srv
+#     ^^ keyword.other.as.wrapp
+#        ^^^ entity.name.variable.wrapp
+  serve
+# ^^^^^ meta.embedded.shell.wrapp
+END
+# <--- keyword.control.wrapp
+ADD a b
+# <--- keyword.other.instruction.wrapp

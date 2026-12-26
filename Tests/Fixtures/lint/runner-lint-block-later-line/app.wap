@@ -1,0 +1,13 @@
+INPUT level --kind=number
+REGISTER COMMAND-RUNNER --match=^wine\s
+  RUN mkdir -p Resources && printf '%s\n' "${handler.rest}" > Resources/rest.txt
+END
+APP --default-id=com.example.block
+STAGE game
+  RUN
+    mkdir -p Resources && echo ${input.level} > Resources/level.txt
+    wine setup.exe
+  END
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

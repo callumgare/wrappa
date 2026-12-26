@@ -92,7 +92,8 @@ extension Planning {
     }
     if let raw = bound.syntax.raw {
       if let parts = rawParts(raw) {
-        arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
+        arguments.append(
+          WrappaExtensionKit.RawCommand(parts: parts, isBlock: raw.block != nil).json)
         argumentLocations.append(raw.location)
       } else {
         failed = true

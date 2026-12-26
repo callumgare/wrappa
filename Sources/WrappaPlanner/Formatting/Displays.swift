@@ -152,7 +152,8 @@ extension Formatter {
         return String(scalars: scalars[start...])
       }.joined(separator: "\n")
     }
-    var first = text(node.location.line...node.lineRange.upperBound, from: node.location)
+    let lastRow = node.raw?.block?.rows.upperBound ?? node.lineRange.upperBound
+    var first = text(node.location.line...lastRow, from: node.location)
     if let then = node.thenKeyword {
       first = text(node.location.line...then.line, from: node.location)
       let start = then.line == node.location.line ? node.location.column : 1

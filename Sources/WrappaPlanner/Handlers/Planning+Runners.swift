@@ -13,8 +13,12 @@ struct RunnerCommand: Equatable {
   }
 
   private(set) var pieces: [Piece] = []
+  /// Whether it's written as a block, which a rewrite of it still is
+  /// (docs/wrapp/syntax.md § "A command as a block").
+  var isBlock = false
 
-  init(_ pieces: [Piece]) {
+  init(_ pieces: [Piece], isBlock: Bool = false) {
+    self.isBlock = isBlock
     for piece in pieces { append(piece) }
   }
 
@@ -56,7 +60,7 @@ struct RunnerCommand: Equatable {
   }
 
   /// As the plan keeps a raw command.
-  var json: JSONValue { WrappaExtensionKit.RawCommand(parts: parts).json }
+  var json: JSONValue { WrappaExtensionKit.RawCommand(parts: parts, isBlock: isBlock).json }
 
   var parts: [WrappaExtensionKit.RawCommand.Part] {
     pieces.map { piece in
@@ -177,7 +181,7 @@ extension Planning {
     guard let raw = WrappaExtensionKit.RawCommand(json: argument),
       let text = try? raw.shellText()
     else { return nil }
-    return RunnerCommand([.text(text)])
+    return RunnerCommand([.text(text)], isBlock: raw.isBlock)
   }
 
   /// A launch's command: each value known when planned written into its text as the
@@ -204,7 +208,7 @@ extension Planning {
         pieces.append(.unknown(source, part))
       }
     }
-    return RunnerCommand(pieces)
+    return RunnerCommand(pieces, isBlock: raw.block != nil)
   }
 
   /// Asks the runners about a command, newest first, until one runs it itself or none
@@ -313,7 +317,9 @@ extension Planning {
       return false
     }
     chain.append(next.flat)
+    let isBlock = resolution.command.isBlock
     resolution.command = next
+    resolution.command.isBlock = isBlock
     return true
   }
 

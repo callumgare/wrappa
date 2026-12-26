@@ -164,7 +164,7 @@ extension LaunchSession {
       let callLines = Self.callLines
       // Held until what's armed with it is armed: its callers resume it.
       process = try SpawnedProcess.spawn(
-        "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+        "/bin/sh", arguments: node.shellArguments(command), environment: environment(step: step),
         workingDirectory: settings.app.contents, suspended: true
       ) { stream, line in
         files.write(stream, line)
