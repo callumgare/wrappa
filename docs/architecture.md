@@ -128,6 +128,8 @@ flowchart TB
   end
   subgraph launcher ["The launcher only"]
     RosettaKit["RosettaKit"]
+    WineHostKit["WineHostKit"]
+    WineHostProtocol["WineHostProtocol"]
     WineKit["WineKit"]
     WrappaCoreModules["WrappaCoreModules"]
     WrappaLaunch["WrappaLaunch"]
@@ -136,8 +138,6 @@ flowchart TB
     wrappalauncher["wrappa-launcher"]
   end
   subgraph callers ["Libraries for callers"]
-    WineHostKit["WineHostKit"]
-    WineHostProtocol["WineHostProtocol"]
     WrappaRosetta["WrappaRosetta"]
     WrappaWine["WrappaWine"]
   end
@@ -170,6 +170,7 @@ flowchart TB
   WrappaWineHandlers --> WineKit
   WrappaWineHandlers --> WrappaRosettaHandlers
   WrappaWineHandlers --> WrappaRuntime
+  wrappalauncher --> WineHostKit
   wrappalauncher --> WrappaCoreModules
   wrappalauncher --> WrappaLaunch
   wrappalauncher --> WrappaLauncherRevision
@@ -250,7 +251,9 @@ Wine's Mac driver sends it.
 - **The launcher never depends on the parser or the planner.** An app
   carries its launcher, and a launch has nothing to parse: the build recorded
   it, worked out, in `launch.json`. Keeping them out keeps the launcher small,
-  and keeps a launch from re-deciding what the build decided.
+  and keeps a launch from re-deciding what the build decided. Beside
+  `WrappaExecutor` and core modules' instruction code, it links `WineHostKit`,
+  to show a Wine program's windows as the app's own.
 - **Only the launcher and `WineHostKit` may use AppKit.** Everything else
   runs in a CLI, a test or a caller's background work, where AppKit has no
   place. `WrappaLaunch` keeps the launch's logic apart from its windows for

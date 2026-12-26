@@ -226,6 +226,8 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     await launch.launchEnd?(key, body)
   }
 
+  package var windowHost: (any LaunchWindowHost)? { launch.windowHost }
+
   /// A program started as a program handler's work would start it: in its sandbox, with
   /// its own temporary folder writable.
   private func spawn(

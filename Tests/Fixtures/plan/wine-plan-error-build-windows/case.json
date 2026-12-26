@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md \u00a7 \"A program's windows in the app's own\" - --windows and --ask-before-closing on a build's RUN fail the plan"
+  ],
+  "about": "--windows on a build's RUN fails the plan: it's a launch's option.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -221,6 +221,29 @@ back to the app, through macOS's cooperative activation.
   launcher behind the program couldn't see the program end or quit when
   asked.
 
+### Wine's windows
+
+The launcher hosts a launch's Wine programs' windows itself, as it's the one
+process of the app that may use AppKit
+([modules/wine/running-programs.md § "A program's windows in the app's own"](../modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
+
+- **The launch's UI offers the host** (`LaunchUI.windowHost`, a
+  `LaunchWindowHost` from `WrappaExtensionKit`). It reaches a core module's
+  launch code through `CoreLaunchHooks`, as `CoreModuleStepContext.windowHost`.
+  A headless launch's UI offers none, so wrappa's launch tests run Wine's
+  programs as before.
+- **`WineWindows` makes one `WineHostService` and one `WineWindowHost`** when a
+  program first asks, for the app's one Wine, and installs the Window menu
+  then. A second Wine folder is refused, and that program keeps Wine's windows.
+- **The wine module sets `HostWindows=y` as its session opens**, before Wine
+  runs, whenever there's a host and the Wine has `app-embedded`. A program is
+  hosted only when it's given the host's environment, so a `RUN` with
+  `--windows=wine` in the same launch isn't.
+- **A quit** (`applicationShouldTerminate`) while a program is connected asks
+  the programs (`requestQuit`) and cancels the termination. A second goes on to
+  the session's quit. A Dock click with a program's window there lets AppKit
+  bring it forward (`return true`), a minimised one included.
+
 ### Quitting and the error window
 
 A quit reaches the launcher in several ways, and the error window is built

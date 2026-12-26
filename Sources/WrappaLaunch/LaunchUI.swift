@@ -56,6 +56,14 @@ package protocol LaunchUI: Sendable {
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool
   /// The launch has ended, and the launcher is about to exit.
   func finished(_ outcome: LaunchOutcome) async
+  /// What shows a program's windows as the app's own, offered to core modules' launch code:
+  /// the launcher's windows, or none headless
+  /// (docs/modules/wine/running-programs.md § "A program's windows in the app's own").
+  var windowHost: (any LaunchWindowHost)? { get }
+}
+
+extension LaunchUI {
+  package var windowHost: (any LaunchWindowHost)? { nil }
 }
 
 /// A UI that shows nothing and records what it was asked, one JSON object a line, to a

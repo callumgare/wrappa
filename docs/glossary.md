@@ -578,8 +578,9 @@ than a path (`USE wine`) ([modules/overview.md](modules/overview.md)).
 
 A Wine build's Mac driver handing a program's windows to the app that
 started Wine, which shows them as its own (the `app-embedded`
-[Wine feature](#wine-feature)). It's `WineHostKit`'s, not the wine
-module's ([modules/wine/running-programs.md § "A program's windows in the app's own"](modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
+[Wine feature](#wine-feature)). `WineHostKit` holds it, and wrappa's
+launcher uses it for every Wine program a launch runs, unless its `RUN` says
+`--windows=wine` ([modules/wine/running-programs.md § "A program's windows in the app's own"](modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
 
 ### Module
 

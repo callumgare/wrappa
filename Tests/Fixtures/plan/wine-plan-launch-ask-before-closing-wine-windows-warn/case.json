@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md \u00a7 \"A program's windows in the app's own\" - --ask-before-closing with --windows=wine does nothing, and the plan warns that it doesn't"
+  ],
+  "about": "--ask-before-closing beside --windows=wine plans with a warning that it does nothing.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

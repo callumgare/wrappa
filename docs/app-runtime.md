@@ -198,6 +198,11 @@ Before it starts the program, or a block's first step, the launcher:
 
 ### Quitting
 
+- **While a Wine program's windows are the app's own, the first quit is
+  the program's to answer**: the app asks it to quit, as Windows asks at log
+  out, and the launch ends once it has gone. A second quit, or a quitting
+  signal, is a quit as below
+  ([modules/wine/running-programs.md § "A program's windows in the app's own"](modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
 - **A quit sends the signal the launcher was given to every process of
   the launch**: SIGTERM for Quit in the Dock menu, ⌘Q or the quit Apple event macOS sends at log out, and SIGINT or
   SIGHUP as the launcher got it. Ten seconds later, whatever is left gets
@@ -249,6 +254,11 @@ those it starts and those they start in turn, however far down: Wine's windows a
 grandchild's, which may have left its session. A program that has a Dock
 icon of its own (Wine's does) shows it as well: the launcher can't hide
 another program's.
+
+A Wine program whose windows are the app's own has no Dock icon of its own:
+its windows are the launcher's, and come forward as any app's do, a
+minimised one put back
+([modules/wine/running-programs.md § "A program's windows in the app's own"](modules/wine/running-programs.md#a-programs-windows-in-the-apps-own)).
 
 ### Logs
 

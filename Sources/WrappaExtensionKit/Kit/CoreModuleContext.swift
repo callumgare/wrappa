@@ -47,6 +47,9 @@ package protocol CoreWorkHost: Sendable {
   /// (docs/modules/wine/prefix.md § "At launch" - at the launch's end, whatever is still open is
   /// closed). Elsewhere it does nothing.
   func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async
+  /// What shows a program's windows as the app's own: wrappa's launcher's, at launch alone
+  /// (docs/modules/wine/running-programs.md § "A program's windows in the app's own").
+  var windowHost: (any LaunchWindowHost)? { get }
 }
 
 /// What a launch is given to run at its end, by key: `CoreWorkHost.atLaunchEnd`.
@@ -63,6 +66,7 @@ extension CoreWorkHost {
   package var environment: [String: String] { [:] }
   package func waiting(for text: String?) async {}
   package func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async {}
+  package var windowHost: (any LaunchWindowHost)? { nil }
 }
 
 /// How a core module's work starts a program beyond what a third party's may: rules added
@@ -165,6 +169,8 @@ package protocol CoreModuleStepContext: StepContext {
   func waiting(for text: String?) async
   /// `CoreWorkHost.atLaunchEnd`: at launch alone.
   func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async
+  /// `CoreWorkHost.windowHost`: at launch alone, and only in wrappa's launcher.
+  var windowHost: (any LaunchWindowHost)? { get }
 }
 
 /// A core module's work context: a work context whose reach outside the tree is checked
@@ -284,6 +290,8 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
     guard phase == .launch else { return }
     await host.atLaunchEnd(key, body)
   }
+
+  var windowHost: (any LaunchWindowHost)? { phase == .launch ? host.windowHost : nil }
 
   /// Where its programs start: the tree, or for a download, which has none, the host's
   /// own folder (its `temp`).

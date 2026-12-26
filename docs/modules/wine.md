@@ -90,9 +90,9 @@ A caller's own launcher can link both. What `WineKit` offers one that the
 module doesn't use is in
 [*A caller's own launcher*](../../Sources/WineKit/WineKit.docc/OwnLauncher.md).
 
-> **Not yet supported:** wrappa's own launch showing Wine's windows as the
-> app's own. wrappa's launcher links `WineKit`, and would link `WineHostKit`
-> too to do it.
+wrappa's own launcher links both: at launch, a program's windows are the
+app's own
+([running-programs.md § "A program's windows in the app's own"](wine/running-programs.md#a-programs-windows-in-the-apps-own)).
 
 ## Wine in the app
 

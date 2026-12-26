@@ -62,6 +62,8 @@ finds its own folder, and `D:\…` follows that drive's link.
 
 | Option | At | Does |
 | --- | --- | --- |
+| `--windows=app\|wine` | launch | Shows the program's windows as the app's own (`app`, the default), or as Wine's own ([A program's windows in the app's own](#a-programs-windows-in-the-apps-own)) |
+| `--ask-before-closing[=<exe>]` | launch | Has a window's close button ask the person first: every program's, or one exe's. It repeats |
 | `--clear=<path>[;<path>…]` | launch | Removes a file or folder before the program starts, such as a lock file a game leaves that stops its next start |
 | `--clean-exit-log=<file>`, `--clean-exit-line=<text>` | launch | Names a line of the program's log that says it quit cleanly, for a program whose exit status means nothing |
 | `--graphics=direct-draw\|direct-3d` | launch | Says what the program draws with, and does nothing else |
@@ -231,10 +233,52 @@ flowchart LR
   host -->|"input and focus"| driver
 ```
 
-It's for a caller's own launcher
-([A caller's own launcher](../wine.md#a-callers-own-launcher)): wrappa's own
-launch shows Wine's own windows. It needs a Wine with `app-embedded`, and
-`view-layer` for a program that draws through Metal or Vulkan
+**At launch, a `RUN wine` shows its program's windows as the app's own**
+whenever the app's Wine has `app-embedded`. The app has one Dock icon, its
+own, and the program's windows are in its menu bar's Window menu, in ⌘-Tab and
+in Mission Control as the app's.
+
+```wrapp
+LAUNCH
+  RUN wine 'C:\Game\Game.exe'                                 # the app's own windows
+  RUN --windows=wine wine 'C:\Tools\setup.exe'                # Wine's own windows
+  RUN --ask-before-closing=Game.exe wine 'C:\Game\launcher.exe'  # Game.exe's windows ask
+END
+```
+
+- **What the program starts is hosted too**: a game's launcher and the game it
+  starts both show their windows as the app's. A program is hosted by what
+  it's given when it starts, which the programs it starts keep.
+- **`--windows=wine` keeps Wine's own windows** for that `RUN`'s program and
+  what it starts. Its windows are Wine's, with Wine's own Dock icon beside the
+  app's, as a program that can't be hosted needs.
+- **A Wine without `app-embedded`** shows Wine's own windows, saying so in the
+  launch's log. It's not an error, as nothing asked for host mode.
+- **A window's close button (or ⌘W) closes it as Windows would**: the program
+  is asked to close it, and answers as it always has. Many games ask the
+  person themselves.
+- **`--ask-before-closing` asks the person first**, with a sheet: "Quit (the
+  app)? Anything you haven't saved from (the app)'s own menu will be lost."
+  Cancel is the default. Given alone, it's for every program the `RUN` starts.
+  Given an exe's name (`--ask-before-closing=Game.exe`, compared without regard
+  to case), it's for that program's windows alone, and it may be given more than once. A
+  dialog, a window its owner is bigger than, still closes at once.
+- **The app's Quit** (⌘Q, Quit in its menu or its Dock menu, the quit Apple
+  event) **asks the hosted programs to quit**, as Windows asks at log out. Each
+  answers as it would there, and the launch ends once they've gone. A second
+  Quit ends the launch at once, as when no program is hosted
+  ([app-runtime.md § "Quitting"](../../app-runtime.md#quitting)). A quitting
+  signal ends it at once too.
+- **The window host's messages are in the launch's log**, each line starting
+  `window host:`.
+- **At build**, a program's windows are always Wine's own.
+
+`--windows` takes `app` or `wine`, and `--ask-before-closing`'s value is an
+exe's name, with no `\` or `/`. Either fails the plan otherwise, as does either
+on a build's `RUN`. `--ask-before-closing` with `--windows=wine` does nothing,
+and the plan warns that it doesn't.
+
+It needs `view-layer` for a program that draws through Metal or Vulkan
 ([Direct3D 10 and 11](#direct3d-10-and-11)). `WineHostKit` holds it
 ([The libraries](../wine.md#the-libraries)); its service and its host, and exactly
 what each does, are in its article

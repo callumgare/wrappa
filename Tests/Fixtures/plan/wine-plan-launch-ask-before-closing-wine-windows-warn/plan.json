@@ -1,0 +1,1 @@
+{"warnings": [{"check": "handler-warning", "message": {"$matches": "--ask-before-closing does nothing with --windows=wine"}, "at": {"file": "app.wap", "line": 8}}]}

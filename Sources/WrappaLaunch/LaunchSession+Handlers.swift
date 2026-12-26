@@ -180,6 +180,7 @@ extension LaunchSession {
     // docs/modules/wine/prefix.md § "At launch" - what a core module closes at the launch's end.
     // Made outside the task, which holds the session only while it runs.
     let launchEnd: CoreLaunchEnd = { [weak self] key, body in await self?.atLaunchEnd(key, body) }
+    let windowHost = ui.windowHost
     return Task { [request, sparing, setAside] in
       if let hooks { await responder.hook(hooks) }
       if let setAside { await responder.allowSetAside(setAside) }
@@ -198,7 +199,7 @@ extension LaunchSession {
           // launch waits for is written to the log.
           waitingFor: { text in log?.line(LaunchLog.waitingLine(text)) },
           launchEnd: launchEnd,
-          programs: programs))
+          programs: programs, windowHost: windowHost))
     }
   }
 

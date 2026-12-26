@@ -6,7 +6,7 @@ import WrappaExtensionKit
 // (docs/modules/wine/running-programs.md § "Running programs" - the launch options, exactly).
 extension WineRunner {
   /// The runner's options at launch, `WineKit`'s launch options.
-  static let ownAtLaunch = WineLaunchOptions.names
+  static let ownAtLaunch = WineLaunchOptions.names.union(hostOptions)
 
   /// Every option is `RUN`'s own or the runner's where it's used; a launch's on a build's
   /// `RUN` fails the plan naming it as a launch's, and any on a `START wineserver`.
@@ -34,6 +34,7 @@ extension WineRunner {
       if let mode = given["display-mode"] { try checkDisplayMode(mode, step) }
       return
     }
+    if !isStart { try checkHostOptions(options, step) }
     // One warning, as a plan keeps one of a check at a line.
     let helpers = try launchOptions(options, step).inert.map { "--\($0)" }
     if step.phase == .plan, let plan = step as? any CorePlanContext, !helpers.isEmpty {
@@ -60,7 +61,8 @@ extension WineRunner {
     -> WineLaunchOptions
   {
     do {
-      return try WineLaunchOptions(options: runnersOptions(options))
+      return try WineLaunchOptions(
+        options: runnersOptions(options).filter { !hostOptions.contains($0.key) })
     } catch let error as WineError {
       throw step.refuse(error.message)
     }
@@ -74,7 +76,7 @@ extension WineRunner {
   ) async throws {
     let holder = "\(isStart ? "start" : "run") \(UUID().uuidString)"
     let session = try await WineLaunch.hold(holder, step)
-    let (wine, programs) = try await WineAtBuild.atLaunch(step, session: session)
+    var (wine, programs) = try await WineAtBuild.atLaunch(step, session: session)
     // docs/modules/wine/running-programs.md § "Sharing a Wine server" - a launch's alive is known only when
     // reached, so the server is found in what's alive as the work is sent, never carried.
     let server = Self.startedServer(run.context.json)
@@ -97,6 +99,18 @@ extension WineRunner {
         throw step.refuse(error.message)
       }
       for path in cleared { wine.log("--clear removed \(path)") }
+      // docs/modules/wine/running-programs.md § "A program's windows in the app's own" - a
+      // program reaches the launcher's host by its environment, which what it starts keeps.
+      let core = step as? any CoreModuleStepContext
+      let hosting = try await hostEnvironment(run.options, session: session, step) {
+        core?.log($0)
+      }
+      if !hosting.isEmpty {
+        programs.variables.merge(hosting) { _, host in host }
+        wine = WineAtBuild(
+          step: step, installation: session.installation, environment: programs.environment(),
+          runner: wine.runner)
+      }
       try await runProgram(
         command, wine, step, server: server,
         wait: LeftoverWait(limit: .greatestFiniteMagnitude, deadline: nil), asProcess: asProcess,

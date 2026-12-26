@@ -17,13 +17,12 @@ shows what the program draws in them.
   app's own.
 - **It needs a Wine with `app-embedded`**, and `view-layer` for a program
   that draws through Metal or Vulkan (docs/modules/wine/running-programs.md § "Direct3D 10 and 11").
-- **It's for a caller's own launcher.**
+- **It's for a launcher**: wrappa's own, which hosts every Wine program a
+  launch runs (docs/modules/wine/running-programs.md § "A program's windows in the app's own"),
+  or a caller's own.
 - **What launch options and in-process helpers would arm** in a host isn't
   `WineHostKit`'s
   (*What the host leaves to its caller*).
-
-> Not yet supported: host mode in wrappa's own launch, which shows Wine's own
-> windows.
 
 ```swift
 import WineHostKit

@@ -9,14 +9,17 @@ package struct CoreLaunchHooks: Sendable {
   package var waitingFor: (@Sendable (String?) async -> Void)?
   package var launchEnd: CoreLaunchEnd?
   package var programs: CoreProgramRoots?
+  /// What shows a program's windows as the app's own: the launcher's.
+  package var windowHost: (any LaunchWindowHost)?
 
   package init(
     waitingFor: (@Sendable (String?) async -> Void)? = nil, launchEnd: CoreLaunchEnd? = nil,
-    programs: CoreProgramRoots? = nil
+    programs: CoreProgramRoots? = nil, windowHost: (any LaunchWindowHost)? = nil
   ) {
     self.waitingFor = waitingFor
     self.launchEnd = launchEnd
     self.programs = programs
+    self.windowHost = windowHost
   }
 }
 

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md \u00a7 \"A program's windows in the app's own\" - --windows takes app or wine, and fails the plan otherwise"
+  ],
+  "about": "--windows=both fails the plan, naming the values it takes.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

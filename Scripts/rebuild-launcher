@@ -29,6 +29,8 @@ source_folders=(
   Sources/RosettaKit
   Sources/WrappaWineHandlers
   Sources/WineKit
+  Sources/WineHostKit
+  Sources/WineHostProtocol
   Sources/DiskImages
 )
 

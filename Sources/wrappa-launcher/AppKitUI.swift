@@ -1,4 +1,5 @@
 import AppKit
+import WrappaExtensionKit
 import WrappaLaunch
 
 /// The launcher's error window, its Dock icon and its menu: what a launch asks to show,
@@ -23,10 +24,16 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
   private var errorDismissed: CheckedContinuation<Void, Never>?
   private var quitting = false
   private var log: URL?
+  /// The launch's Wine programs' windows, shown as the app's own.
+  private let wineWindows: WineWindows
+  nonisolated let windowHost: (any LaunchWindowHost)?
 
   init(name: String, recording: RecordingUI?) {
     self.name = name
     self.recording = recording
+    let wineWindows = WineWindows(name: name)
+    self.wineWindows = wineWindows
+    windowHost = wineWindows
   }
 
   // MARK: LaunchUI
@@ -81,7 +88,14 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
 
   /// The launcher exits by itself once the launch has ended, with its exit status, so a
   /// quit here waits for that rather than letting AppKit end the process.
+  ///
+  /// docs/app-runtime.md § "Quitting" - while a program's windows are the app's own, a first
+  /// quit is the program's to answer, as on Windows; a second ends the launch.
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if errorAlert == nil, !quitting, wineWindows.hasPrograms, !wineWindows.quitAsked {
+      wineWindows.requestQuit()
+      return .terminateCancel
+    }
     quit()
     return .terminateLater
   }
@@ -97,6 +111,9 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
       errorAlert.window.makeKeyAndOrderFront(nil)
       return false
     }
+    // A program's windows that are the app's own come forward as any app's do, a
+    // minimised one put back.
+    if wineWindows.hasWindows { return true }
     handFront()
     return false
   }

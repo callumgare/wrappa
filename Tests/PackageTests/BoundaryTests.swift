@@ -6,7 +6,7 @@ import WrappaTestSupport
 @Suite(.serialized) struct BoundaryTests {
 
   /// @see docs/architecture.md § "Two rules the tests keep" - the launcher links
-  /// `WrappaExecutor` and core modules' instruction code only.
+  /// `WrappaExecutor`, core modules' instruction code and `WineHostKit` only.
   @Test func theLauncherCarriesNoParserOrPlanner() async throws {
     let package = try await DescribedPackage.root.value
     let closure = package.closure(of: "wrappa-launcher")
@@ -16,14 +16,11 @@ import WrappaTestSupport
         "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
         "WrappaLauncherRevision", "WrappaCoreModules", "WrappaTestcoreHandlers",
         "WrappaRosettaHandlers", "RosettaKit", "DiskImages", "WrappaWineHandlers", "WineKit",
+        "WineHostKit", "WineHostProtocol",
       ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
     #expect(!closure.contains("Wrappa"))
-    // docs/modules/wine.md § "The libraries" - wrappa's launcher links WineKit, and would
-    // link WineHostKit only once its launch shows Wine's windows.
-    #expect(!closure.contains("WineHostKit"))
-    #expect(!closure.contains("WineHostProtocol"))
   }
 
   /// What the planner and the launcher both compute needs neither the parser nor the

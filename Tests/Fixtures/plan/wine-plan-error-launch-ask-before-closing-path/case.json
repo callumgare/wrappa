@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md \u00a7 \"A program's windows in the app's own\" - --ask-before-closing's value is an exe's name, with no `\\` or `/`, and fails the plan otherwise"
+  ],
+  "about": "--ask-before-closing given a Windows path fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

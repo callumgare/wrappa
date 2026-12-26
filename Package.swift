@@ -130,7 +130,10 @@ let package = Package(
     // The launcher every app carries: no parser, no planner.
     .executableTarget(
       name: "wrappa-launcher",
-      dependencies: ["WrappaLaunch", "WrappaLauncherRevision", "WrappaCoreModules"]
+      dependencies: [
+        "WrappaLaunch", "WrappaLauncherRevision", "WrappaCoreModules", "WineHostKit", "WineKit",
+        "WrappaExtensionKit",
+      ]
     ),
 
     // Shared by the test targets only; never a product.

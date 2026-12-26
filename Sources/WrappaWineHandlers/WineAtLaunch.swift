@@ -182,6 +182,7 @@ actor WineLaunchSessions {
       "opening Wine's session: the prefix attached at "
         + session.place.prefix.path(percentEncoded: false))
     try await session.open(server: WineLaunch.server(session, step)) { core?.log($0) }
+    sendWindowsToHost(session, step)
     if WineTree.hook("WRAPPA_TEST_WINE_GRAPHICS", step) == "null" {
       try PrefixSetup.seedNullDriver(session.place.prefix)
     }
