@@ -45,15 +45,21 @@ extension Planning {
             + "MOUNT <module>::<type>", location: node.syntax.location))
       return nil
     }
+    var step = launchMountNode(node)
+    step.asName = node.syntax.asName?.literal.flatMap(planName)
+    step.handledBy = [mount.handling]
+    return step
+  }
+
+  /// A `MOUNT` as a launch's node, without its type's steps.
+  /// docs/formats/plan.md § "A launch's nodes" - its type its argument, its settings its
+  /// options, as written.
+  mutating func launchMountNode(_ node: BoundStatement) -> PlannedStatement {
     var step = launchNodeShell(node, "MOUNT")
-    // docs/formats/plan.md § "A launch's nodes" - its type its argument, its settings its
-    // options, as written.
     step.arguments = node.arguments.compactMap { launchValue($0.value, slot: $0.slot) }
     step.options = node.options.map { option in
       .init(name: option.name, value: option.value.flatMap { launchValue($0) })
     }
-    step.asName = node.syntax.asName?.literal.flatMap(planName)
-    step.handledBy = [mount.handling]
     return step
   }
 

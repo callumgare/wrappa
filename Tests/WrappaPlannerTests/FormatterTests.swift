@@ -231,7 +231,7 @@ private func meaning(_ nodes: [Node]) -> [String] {
 /// and the name `REGISTER INSTRUCTION` defines.
 private let caseless: Set<String> = [
   "from", "in", "directly", "on", "log", "matches", "contains", "process", "state", "change",
-  "manual", "trigger", "condition",
+  "manual", "trigger", "condition", "output", "exit", "window", "quiet", "file", "signal",
 ]
 
 private func item(_ keyword: String, _ index: Int, _ item: Item) -> String {

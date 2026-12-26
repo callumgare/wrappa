@@ -1,0 +1,6 @@
+{
+  "code": "step-failed",
+  "message-contains": [
+    "--timeout of 2s"
+  ]
+}

@@ -349,6 +349,9 @@ extension PlannedStatement {
     let rest = command.split(separator: "\n", omittingEmptySubsequences: false).map {
       $0.isEmpty ? "" : indent + "  " + $0
     }
-    return (line.text, rest + [indent + "END"])
+    let with = launchWith.map { nodes in
+      [indent + "WITH"] + nodes.flatMap { $0.lines(indent: indent + "  ") }
+    }
+    return (line.headText, rest + (with ?? []) + [indent + "END"])
   }
 }

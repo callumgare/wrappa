@@ -1471,6 +1471,16 @@ calls and a handler's statements in `handled-by`:
   kept so the launcher checks
   each trigger of a watcher written in place too. A `FIELD` node has
   `schema` and its default as `value`.
+- **A `RUN` or `START` node with a `WITH` has `"with"`**, the nodes of its
+  `ON`s and `MOUNT`s, in order
+  ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](../wrapp/syntax.md#with-whats-attached-to-a-statement)).
+  A `MOUNT` in it is placed by the `RUN`'s `handled-by`, as a `--mount` is.
+  Its `ON`s' watchers may also be
+  `{"watchable": "OUTPUT", "of": "output" | "stdout" | "stderr", "contains" | "matches": <text>}`,
+  `{"watchable": "EXIT"}` and `{"watchable": "WINDOW"}`. A `QUIET` that
+  names no signals has `"signals": null`. A `STOP` with no argument, a
+  `FAIL`, whose reason, if any, is its argument, and a `READY` are its
+  statement's commands.
 - **An `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
   watcher written in place, in the `SIGNAL` node's form; its `--when`, a

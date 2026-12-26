@@ -9,6 +9,9 @@ RUN [--network=none|default] [--uses=<program>]… [--mount=…]… [--monitor-p
 RUN   # with the same options
   <command>
   …
+[WITH
+  <ON or MOUNT>
+  …]
 END
 ```
 
@@ -39,6 +42,20 @@ fails:
 RUN
   mkdir -p Resources/games
   cp -R Resources/bass-cd-1.2 Resources/games/bass
+END
+```
+
+A `WITH` attaches mounts to the command, and reacts to what it does while it
+runs ([syntax.md § "`WITH`: what's attached to a statement"](../syntax.md#with-whats-attached-to-a-statement)):
+
+```wrapp
+RUN
+  ./install-data.sh
+WITH
+  MOUNT fetch --url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
+      --sha256=928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 --target=opengfx.zip
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
+  ON QUIET --for=10m THEN FAIL "The installer stopped making progress"
 END
 ```
 
@@ -250,6 +267,7 @@ no further into it ([syntax.md](../syntax.md)).
 
 | Check id | When |
 | --- | --- |
+| [`unexpected-with`](../../check-ids.md#unexpected-with) | A `WITH` after a command written on the statement's own line. |
 | [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `RUN` nor the command runner that runs its command takes, or a setting a mount's type doesn't have. |
 | [`missing-option`](../../check-ids.md#missing-option) | A mount is given without a setting its type needs. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A mount's type isn't one registered where it is, or a setting's value isn't of its kind. |

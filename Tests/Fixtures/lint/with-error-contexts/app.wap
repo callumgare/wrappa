@@ -1,0 +1,23 @@
+APP --default-id=com.example.with-error-contexts
+RUN true
+WITH
+  ON EXIT THEN STOP
+END
+STOP
+ON FILE /tmp/x THEN FAIL "no"
+SIGNAL s ON MANUAL TRIGGER
+STATE n = 1
+RUN
+  true
+WITH
+  ON EXIT THEN READY
+  ON EXIT THEN SET n = 2
+  ON EXIT THEN STOP server
+  RUN echo hi
+END
+START
+  sleep 1
+WITH
+  MOUNT bind --source=x --target=y
+END
+LAUNCH /usr/bin/true

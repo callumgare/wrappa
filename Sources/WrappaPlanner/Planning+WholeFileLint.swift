@@ -324,6 +324,8 @@ extension Planning {
       return [use.mount]
     }
     let mounts = node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
-    return mounts.compactMap { wholeFileValue($0, schema: .any, slot: "--mount", values) }
+    var known = mounts.compactMap { wholeFileValue($0, schema: .any, slot: "--mount", values) }
+    for mount in Self.withMounts(of: node) { known += wholeFileMounts(mount, values) }
+    return known
   }
 }

@@ -48,7 +48,11 @@ extension Binder {
     }
     if let asName = node.asName, !form.named {
       report(
-        "unexpected-as", "\(name) makes nothing to name, so it takes no AS", at: asName.location)
+        "unexpected-as",
+        name == "MOUNT"
+          ? "a MOUNT in a WITH is removed once its command ends, so there's nothing to name: "
+            + "it takes no AS" : "\(name) makes nothing to name, so it takes no AS",
+        at: asName.location)
     }
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)

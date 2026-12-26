@@ -39,8 +39,7 @@ extension LaunchSession {
         continue
       }
       let step = LaunchNode(json).named(as: node.keyword)
-      stepsStarted += 1
-      let number = stepsStarted
+      let number = nextStep()
       let temp = try handlerTemp(number, at: step)
       defer { try? FileManager.default.removeItem(at: temp) }
       let (_, context) = aliveContext(by: by, mounts: true)

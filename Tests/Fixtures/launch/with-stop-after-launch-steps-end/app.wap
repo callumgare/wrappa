@@ -1,0 +1,21 @@
+APP --default-id=com.example.with-stop-after-launch-steps-end
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN
+      : --tag=body-$RUN
+      touch "$HOME/started"
+      sleep 1.5
+      echo complete
+      sleep 300
+    WITH
+      ON OUTPUT CONTAINS "complete"
+        RUN echo seen > "$HOME/seen.txt"
+        STOP
+      END
+    END
+  END
+  TRIGGER go
+  RUN for i in $(seq 12000); do [ -e "$HOME/started" ] && break; sleep 0.05; done
+END

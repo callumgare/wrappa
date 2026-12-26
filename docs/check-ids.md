@@ -14,7 +14,7 @@ statement, value or handler can raise it.
 
 | Area | Check ids |
 | --- | --- |
-| [Statements and syntax](#statements-and-syntax) | [`unknown-instruction`](#unknown-instruction), [`unknown-option`](#unknown-option), [`missing-option`](#missing-option), [`repeated-option`](#repeated-option), [`wrong-argument-count`](#wrong-argument-count), [`unexpected-as`](#unexpected-as), [`unexpected-assignment`](#unexpected-assignment), [`missing-assignment`](#missing-assignment), [`wrong-context`](#wrong-context), [`unclosed-body`](#unclosed-body), [`unexpected-end`](#unexpected-end), [`words-after-end`](#words-after-end), [`words-after-closing`](#words-after-closing), [`missing-until`](#missing-until), [`unclosed-quote`](#unclosed-quote), [`unclosed-bracket`](#unclosed-bracket), [`bad-dollar`](#bad-dollar), [`too-deep`](#too-deep), [`bad-name`](#bad-name), [`uppercase-name`](#uppercase-name), [`equals-without-spaces`](#equals-without-spaces), [`backslash-ends-word`](#backslash-ends-word), [`lowercase-as`](#lowercase-as), [`dash-between-names`](#dash-between-names), [`then-without-statement`](#then-without-statement), [`then-opens-block`](#then-opens-block) |
+| [Statements and syntax](#statements-and-syntax) | [`unknown-instruction`](#unknown-instruction), [`unknown-option`](#unknown-option), [`missing-option`](#missing-option), [`repeated-option`](#repeated-option), [`wrong-argument-count`](#wrong-argument-count), [`unexpected-as`](#unexpected-as), [`unexpected-assignment`](#unexpected-assignment), [`missing-assignment`](#missing-assignment), [`wrong-context`](#wrong-context), [`unclosed-body`](#unclosed-body), [`unexpected-end`](#unexpected-end), [`unexpected-with`](#unexpected-with), [`words-after-end`](#words-after-end), [`words-after-closing`](#words-after-closing), [`missing-until`](#missing-until), [`unclosed-quote`](#unclosed-quote), [`unclosed-bracket`](#unclosed-bracket), [`bad-dollar`](#bad-dollar), [`too-deep`](#too-deep), [`bad-name`](#bad-name), [`uppercase-name`](#uppercase-name), [`equals-without-spaces`](#equals-without-spaces), [`backslash-ends-word`](#backslash-ends-word), [`lowercase-as`](#lowercase-as), [`dash-between-names`](#dash-between-names), [`then-without-statement`](#then-without-statement), [`then-opens-block`](#then-opens-block) |
 | [Values and expressions](#values-and-expressions) | [`wrong-kind`](#wrong-kind), [`bad-expression`](#bad-expression), [`escaped-quote`](#escaped-quote), [`number-too-large`](#number-too-large), [`wrong-operand`](#wrong-operand), [`divide-by-zero`](#divide-by-zero), [`missing-key`](#missing-key), [`value-not-text`](#value-not-text), [`value-not-quotable`](#value-not-quotable), [`escaped-value`](#escaped-value), [`value-in-unsupported-quoting`](#value-in-unsupported-quoting), [`value-in-comment`](#value-in-comment), [`bad-pattern`](#bad-pattern), [`known-when-reached`](#known-when-reached) |
 | [Declarations, states and inputs](#declarations-states-and-inputs) | [`undeclared-name`](#undeclared-name), [`declared-twice`](#declared-twice), [`declared-in-branch-not-taken`](#declared-in-branch-not-taken), [`kind-needed`](#kind-needed), [`unknown-kind`](#unknown-kind), [`state-not-set`](#state-not-set), [`unused-declaration`](#unused-declaration), [`missing-input`](#missing-input), [`undeclared-input`](#undeclared-input), [`unread-input`](#unread-input) |
 | [Files and paths](#files-and-paths) | [`file-missing`](#file-missing), [`not-a-file`](#not-a-file), [`not-a-wap-file`](#not-a-wap-file), [`path-not-allowed`](#path-not-allowed), [`any-path-allowed`](#any-path-allowed), [`two-editors`](#two-editors), [`create-with-glob`](#create-with-glob) |
@@ -117,9 +117,9 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `wrong-argument-count`
 
-Too few or too many arguments.
+Too few or too many arguments. It's also a [`STOP`](wrapp/instructions/stop.md) with no name outside an `ON` in a `WITH`, an `ON OUTPUT` that says nothing to look for, and an `ON QUIET` naming no signals outside a `WITH` or in one with no other event to listen to.
 
-Raised by: [`PARAM`](wrapp/instructions/param.md).
+Raised by: [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md) and [`STOP`](wrapp/instructions/stop.md).
 
 <!-- expect: wrong-argument-count -->
 ```wrapp
@@ -197,9 +197,9 @@ LAUNCH /usr/bin/true
 
 ### `wrong-context`
 
-An instruction used in a [body context](glossary.md#body-context) that doesn't take it, naming those that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead.
+An instruction used in a [body context](glossary.md#body-context) that doesn't take it, naming those that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, or a `REGISTER` or `USE` inside an `IF` or a loop. It's also a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `${store.<name>}` read outside a `LAUNCH` block, or a `LAUNCH` block in a launch. It's a declaration in a `FOR`, `REPEAT` or `WHILE` body, or a `BREAK` outside a loop. It's an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`). It's a `FROM` anywhere but the top level outside every block, as a stage names its base in its `STAGE` line instead. It's a `FAIL` or a `READY` outside an `ON` in a `WITH`, and an `ON OUTPUT`, `ON EXIT` or `ON WINDOW` outside a `WITH`.
 
-Raised by: [`BREAK`](wrapp/instructions/break.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`FROM`](wrapp/instructions/from.md), [`LAUNCH`](wrapp/instructions/launch.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER`](wrapp/instructions/register.md), [`REPEAT`](wrapp/instructions/repeat.md), [`SET`](wrapp/instructions/set.md), [`SIGNAL`](wrapp/instructions/signal.md), [`STAGE`](wrapp/instructions/stage.md), [`TRY`](wrapp/instructions/try.md), [`USE`](wrapp/instructions/use.md), [`WHILE`](wrapp/instructions/while.md) and [Stores](wrapp/stores.md).
+Raised by: [`BREAK`](wrapp/instructions/break.md), [`FAIL`](wrapp/instructions/fail.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`FROM`](wrapp/instructions/from.md), [`LAUNCH`](wrapp/instructions/launch.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`READY`](wrapp/instructions/ready.md), [`REGISTER`](wrapp/instructions/register.md), [`REPEAT`](wrapp/instructions/repeat.md), [`SET`](wrapp/instructions/set.md), [`SIGNAL`](wrapp/instructions/signal.md), [`STAGE`](wrapp/instructions/stage.md), [`TRY`](wrapp/instructions/try.md), [`USE`](wrapp/instructions/use.md), [`WHILE`](wrapp/instructions/while.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: wrong-context -->
 ```wrapp
@@ -260,6 +260,35 @@ The fix: remove the `END`, as a `LAUNCH <program>` opens no body.
 <!-- lint-clean -->
 ```wrapp
 APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+### `unexpected-with`
+
+A `WITH` that isn't the second part of a `RUN`'s or `START`'s block ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)). The likeliest cause is a command written on the statement's own line, which has no block for the `WITH` to be part of.
+
+Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
+
+<!-- expect: unexpected-with -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources
+WITH   # the RUN's command is on its line, so it has no block
+  ON EXIT THEN STOP
+END
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: put the command on a line of its own.
+
+<!-- lint-clean -->
+```wrapp
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN
+  mkdir -p Resources
+WITH
+  ON EXIT THEN STOP
+END
 LAUNCH /usr/bin/caffeinate -d
 ```
 

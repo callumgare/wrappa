@@ -16,6 +16,16 @@ package enum BodyContext: String, Sendable, CaseIterable {
   case launch = "a LAUNCH block"
   /// An `ON`'s body in a launch.
   case launchOn = "a launch's ON body"
+  /// A `RUN`'s or `START`'s `WITH` in a build: `ON`s, and a `RUN`'s `MOUNT`s.
+  case buildWith = "a build's WITH"
+  /// An `ON`'s body in a build's `WITH`: `TRIGGER`s, the statement's own commands (`STOP`,
+  /// `FAIL`, `READY`), and `IF`s around them.
+  case buildWithOn = "an ON's body in a build's WITH"
+  /// A `RUN`'s or `START`'s `WITH` in a launch.
+  case launchWith = "a launch's WITH"
+  /// An `ON`'s body in a launch's `WITH`: what a launch's `ON` holds, and the statement's
+  /// own commands.
+  case launchWithOn = "an ON's body in a launch's WITH"
   /// A `SIGNAL` block: its `PARAM`s, one `ON` naming its watcher, then `FIELD`s.
   case signal = "a SIGNAL block"
   /// A `REGISTER KIND` block: `FIELD`s.
@@ -25,7 +35,12 @@ package enum BodyContext: String, Sendable, CaseIterable {
   /// § "Body contexts" - a handler holds what a stage holds).
   package static let build: Set<BodyContext> = [.topLevel, .stage, .handler]
   /// The body contexts a launch's steps are written in.
-  package static let launches: Set<BodyContext> = [.launch, .launchOn]
+  package static let launches: Set<BodyContext> = [.launch, .launchOn, .launchWithOn]
+  /// A `WITH`: what's attached to one use of an instruction
+  /// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
+  package static let withs: Set<BodyContext> = [.buildWith, .launchWith]
+  /// The bodies of a `WITH`'s `ON`s, which take their statement's own commands.
+  package static let withOns: Set<BodyContext> = [.buildWithOn, .launchWithOn]
   /// Where an instruction that does work in a build can be: what a stage holds, and a
   /// build's end, which holds what a stage does but declarations, `APP`, `LAUNCH` and `ON`.
   package static let buildSteps: Set<BodyContext> = build.union([.buildEnd])
@@ -43,7 +58,19 @@ package enum BodyContext: String, Sendable, CaseIterable {
   }
 
   /// Whether a body of this context runs in a launch, where values are known when reached.
-  package var isLaunch: Bool { Self.launches.contains(self) }
+  package var isLaunch: Bool { self == .launchWith || Self.launches.contains(self) }
+
+  /// Whether it's the body of a `WITH`'s `ON`, which takes its statement's own commands.
+  package var takesCommands: Bool { Self.withOns.contains(self) }
+
+  /// The body an `ON` written in this context has.
+  package var on: BodyContext {
+    switch self {
+    case .buildWith: .buildWithOn
+    case .launchWith: .launchWithOn
+    default: isLaunch ? .launchOn : .buildOn
+    }
+  }
 }
 
 /// The plain blocks, whose bodies are the context around them, narrowed
@@ -73,4 +100,6 @@ package enum BodyRule: Sendable {
   case context(BodyContext)
   /// An `ON`'s: a launch's `ON` body in a launch, a build's elsewhere.
   case on
+  /// What follows a statement's `WITH`: a launch's `WITH` in a launch, a build's elsewhere.
+  case with
 }

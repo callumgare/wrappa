@@ -70,6 +70,9 @@ mounted, or already stopped, waited for or unmounted) fails the plan.
 
 ## Layers
 
+A `RUN`'s mounts in its `WITH` are its own, as a `--mount` is, so a layer is
+kept after it.
+
 - **No layer is kept while a process is alive or a mount is in place.** A
   running server may hold changes it hasn't written yet (Wine's registry),
   and a mount's target isn't part of the tree. So everything from a `START`
@@ -105,8 +108,25 @@ mounted, or already stopped, waited for or unmounted) fails the plan.
 
 A signal, or a time limit, can end a process before it ends by itself, for
 a program that's finished but won't exit, or one that's stopped making
-progress:
+progress. An `ON` in the statement's `WITH` ends it on something it does or
+that happens beside it, with [`STOP`](instructions/stop.md) or
+[`FAIL`](instructions/fail.md):
 
+```wrapp
+RUN --timeout=2h
+  ./install-data.sh
+WITH
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP      # it never exits by itself
+  ON STALLED "Resources/games" --for=10m THEN FAIL "The installer is stuck"
+END
+```
+
+- **A `STOP` lets the statement succeed, and a `FAIL` fails it**, whatever
+  step is running then, for a started process. The first to come decides
+  ([states-and-signals.md § "Events of a statement's own"](states-and-signals.md#events-of-a-statements-own)).
+- **The process is ended as a [`STOP <name>`](instructions/stop.md) ends one.**
+  In a build a `RUN`'s, and what it started, gets `SIGTERM`, then `SIGKILL`
+  ten seconds later.
 - **`RUN --fail-when=<signal>`** ends the process when the signal triggers,
   and fails the step, naming the trigger.
 - **`RUN --done-when=<signal>`** ends it and lets the step succeed: an

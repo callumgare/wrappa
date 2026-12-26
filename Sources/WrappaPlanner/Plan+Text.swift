@@ -142,7 +142,7 @@ private struct PlanTextWriter {
       // A definition reached: its body as written, none of it run here.
       for (index, body) in bodies.enumerated() {
         if index > 0 { lines += Self.indented(shown[index], indent) }
-        for id in body ?? [] { lines += written(id, indent: inner) }
+        Self.add((body ?? []).flatMap { written($0, indent: inner) }, to: &lines)
       }
       return lines
     }
@@ -172,7 +172,7 @@ private struct PlanTextWriter {
   }
 
   /// A block's chunks after its first and the runs in it: an IF's under the branch taken,
-  /// `(Not taken)` under each other.
+  /// `(Not taken)` under each other; a `WITH`'s under it.
   func bodyLines(
     _ bodies: [[Int]?], shown: [String], run: PlanRun, runs: [PlanRun], indent: String
   ) -> [String] {
@@ -185,8 +185,15 @@ private struct PlanTextWriter {
       guard body != nil else { continue }
       if isIf, taken?.intValue != index {
         lines.append(inner + "(Not taken)")
-      } else if index == 0 || isIf {
+      } else if isIf {
         for child in runs { lines += self.lines(child, indent: inner) }
+      } else {
+        // What a handler answered with is in no body: it's under the first.
+        let later = bodies.enumerated().filter { $0.offset > 0 }.compactMap(\.element)
+        for child in runs {
+          let home = later.firstIndex { $0.contains(child.statement) }.map { $0 + 1 } ?? 0
+          if home == index { lines += self.lines(child, indent: inner) }
+        }
       }
     }
     return lines
@@ -198,9 +205,20 @@ private struct PlanTextWriter {
     var lines: [String] = []
     for (index, chunk) in statement.content.enumerated() {
       lines += Self.indented(chunk.display, indent)
-      for child in statement.bodies?[index] ?? [] { lines += written(child, indent: indent + "  ") }
+      let body = statement.bodies?[index] ?? []
+      Self.add(body.flatMap { written($0, indent: indent + "  ") }, to: &lines)
     }
     return lines
+  }
+
+  /// Adds a body's lines under its statement's: a `THEN`'s one line on the `THEN`'s own
+  /// (docs/wrapp/instructions/on.md § "ON").
+  static func add(_ body: [String], to lines: inout [String]) {
+    guard let head = lines.last, head.hasSuffix(" THEN"), body.count == 1 else {
+      lines += body
+      return
+    }
+    lines[lines.count - 1] = head + " " + body[0].trimmingCharacters(in: .whitespaces)
   }
 
   /// Each chunk's display with its values in place: a value known put where its span is,

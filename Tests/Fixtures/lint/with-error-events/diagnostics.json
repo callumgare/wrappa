@@ -1,0 +1,46 @@
+{
+  "errors": [
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "line": 9
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "line": 14
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 18
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "line": 22
+      }
+    }
+  ]
+}

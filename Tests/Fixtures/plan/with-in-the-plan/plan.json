@@ -1,0 +1,64 @@
+{
+  "launch": {
+    "statements": [
+      {
+        "keyword": "START",
+        "as": "server",
+        "with": [
+          {
+            "keyword": "ON",
+            "listens": {
+              "watcher": {
+                "watchable": "OUTPUT",
+                "of": "stderr",
+                "matches": "up (?<port>\\d+)"
+              }
+            },
+            "body": [
+              {
+                "keyword": "READY",
+                "arguments": []
+              }
+            ]
+          },
+          {
+            "keyword": "ON",
+            "listens": {
+              "watcher": {
+                "watchable": "EXIT"
+              }
+            },
+            "body": [
+              {
+                "keyword": "FAIL",
+                "arguments": [
+                  {
+                    "value": "it ended"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "statements": {
+    "$includes": [
+      {
+        "instruction": "RUN",
+        "content": [
+          {
+            "display": "RUN\n  true"
+          },
+          {
+            "display": "WITH"
+          },
+          {
+            "display": "END"
+          }
+        ]
+      }
+    ]
+  }
+}

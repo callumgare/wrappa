@@ -12,7 +12,8 @@ package enum KeywordTable {
       .returnHandle, .stage, .from, .ifBlock, .forLoop, .repeatLoop, .whileLoop, .tryBlock,
       .breakLoop,
       .layerHint, .onSignal, .onStateChange, .onCondition, .onManualTrigger, .onBuildEnd,
-      .onWatcher, .registerInstruction, .registerUnpacker, .registerPathScheme, .registerEditor,
+      .onWatcher, .fail, .ready, .registerInstruction, .registerUnpacker, .registerPathScheme,
+      .registerEditor,
       .registerCommandRunner, .registerMountType, .registerTool, .registerWatchable,
       .registerKind,
     ] + CoreInstructions.all.map(Keyword.code)
@@ -45,7 +46,8 @@ package enum KeywordTable {
     }
     switch self.keyword(startingWith: words)?.body {
     case .context(let context)?: return context
-    case .on?: return outer.isLaunch ? .launchOn : .buildOn
+    case .on?: return outer.on
+    case .with?: return outer.isLaunch ? .launchWith : .buildWith
     case .plain?, .none?, nil: return outer
     }
   }

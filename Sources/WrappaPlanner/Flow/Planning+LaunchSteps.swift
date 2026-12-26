@@ -124,6 +124,7 @@ extension Planning {
     }
     var parts: [WrappaExtensionKit.RawCommand.Part]?
     var outcome: RunnerOutcome?
+    var attached: [PlannedHandling] = []
     if let raw = node.syntax.raw {
       parts = launchRawParts(raw)
       guard let written = parts else { return nil }
@@ -131,10 +132,16 @@ extension Planning {
       // block, a value only the launch knows is asked about as written, and a rewrite
       // keeps it so.
       if isCommand {
-        guard let given = runnerOptions(node, declared: nil),
+        guard var given = runnerOptions(node, declared: nil),
+          let mounts = await launchWithMounts(node)
+        else { return nil }
+        given += mounts.map(\.sent)
+        attached = mounts.compactMap(\.typed)
+        guard
           let asked = await planRunners(
             keyword, command: Self.launchCommand(raw, parts: written), given: given,
-            asName: node.syntax.asName?.literal, at: node.syntax.location)
+            asName: node.syntax.asName?.literal, hearsProcess: Self.hearsItsProcess(node),
+            at: node.syntax.location)
         else { return nil }
         if asked.handling == nil, !(await checkLaterLines(raw, keyword: keyword)) { return nil }
         outcome = asked
@@ -145,11 +152,7 @@ extension Planning {
     guard checkLaunchStepSignals(keyword, options, at: node.syntax.location) else { return nil }
     // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a RUN's mount of a
     // registered type is its type's place and remove steps, around it.
-    var typed: [TypeMount] = []
-    if keyword == "RUN" {
-      guard let found = await planTypeMounts("RUN", node) else { return nil }
-      typed = found
-    }
+    guard let typed = keyword == "RUN" ? await planTypeMounts("RUN", node) : [] else { return nil }
     var planned = PlannedStatement(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
@@ -162,7 +165,8 @@ extension Planning {
         planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
       }
     }
-    planned.handledBy = typed.map(\.handling) + planned.handledBy
+    planned.handledBy = typed.map(\.handling) + attached + planned.handledBy
+    if isCommand { planned.launchWith = await launchWith(node) }
     return planned
   }
 

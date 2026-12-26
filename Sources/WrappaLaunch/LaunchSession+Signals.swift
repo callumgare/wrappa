@@ -29,17 +29,18 @@ extension LaunchSession {
 
   /// Arms a watcher for `key`, its paths worked out now with `params` given; a `QUIET`
   /// listens to its signals by their names.
-  /// `step` is the step arming it, if one does: a `RUN`'s or a `START`'s.
+  /// `step` is the step arming it, if one does: a `RUN`'s or a `START`'s; `others`, what a
+  /// `QUIET` naming no signals listens to: its `WITH`'s other events.
   func arm(
     _ key: String, _ watcher: JSONValue, owner: LaunchArmOwner,
     params: [String: MonitoredProcess] = [:], endsWith: MonitoredProcess? = nil,
-    step: Int? = nil, at node: LaunchNode
+    step: Int? = nil, others: Set<String> = [], at node: LaunchNode
   ) throws(LaunchFailure) {
     if watcher["watchable"]?.stringValue == "QUIET" {
-      let names = watcher["signals"]?.arrayValue?.compactMap(\.stringValue) ?? []
+      let names = watcher["signals"]?.arrayValue?.compactMap(\.stringValue)
       signals.watchers.addQuiet(
-        key, members: Set(names.map(LaunchSignalDecl.key)),
-        seconds: watcher["for"]?.numberValue ?? 0)
+        key, members: names.map { Set($0.map(LaunchSignalDecl.key)) } ?? others,
+        seconds: watcher["for"]?.numberValue ?? 0, alwaysCounts: params[""] != nil)
       return
     }
     var arming = step
@@ -132,6 +133,11 @@ extension LaunchSession {
       }
       reads { $0.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
+    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - of the process of
+    // the statement whose `WITH` it's in.
+    case "OUTPUT", "EXIT", "WINDOW":
+      guard let process = params[""] else { throw failure(node, "there's no process to watch") }
+      return Self.ownProbe(watcher, process)
     default:
       if watcher["handler"] != nil {
         return try watchProbe(watcher, params: params, step: step, at: node)
@@ -207,13 +213,20 @@ extension LaunchSession {
 
   // MARK: `ON`
 
-  /// An `ON` reached: it listens from here until the launch ends.
-  func listen(_ node: LaunchNode) throws(LaunchFailure) {
+  /// An `ON` reached: it listens from here until the launch ends, or, in the `WITH` of
+  /// `statement`, while its process is alive.
+  func listen(_ node: LaunchNode, of statement: AttachedProcess? = nil) throws(LaunchFailure) {
     let listens = node.json["listens"] ?? .null
-    let index = signals.listeners.count
+    let id = signals.nextListener
+    signals.nextListener += 1
     var listener = LaunchListener(
-      node: node, listens: .watcher, key: "on:\(index)", when: node.options("when").first,
-      latest: node.has("latest"))
+      id: id, node: node, listens: .watcher,
+      key: statement?.key(of: node) ?? "on:\(id)", when: node.options("when").first,
+      latest: node.has("latest"), step: statement?.step)
+    listener.frame = frames[Self.strand] ?? LaunchFrame()
+    // One reached in a body is part of what that body's trigger led to.
+    listener.root = bodyTrigger?.root
+    listener.origins = (bodyTrigger?.origins ?? []).union(statement.map { [$0.step] } ?? [])
     if let name = listens["signal"]?.stringValue {
       guard signals.decls[LaunchSignalDecl.key(name)] != nil else {
         throw failure(node, "it listens to \(name), which the launch doesn't know")
@@ -228,26 +241,41 @@ extension LaunchSession {
       // It triggers when the condition comes to hold at a SET, not where it already does.
       listener.holds = (try? holds(condition, at: node)) ?? false
     } else if let watcher = listens["watcher"] {
-      try arm(listener.key, watcher, owner: .launch, at: node)
+      if let statement {
+        try arm(
+          listener.key, watcher, owner: statement.owner, params: ["": statement.process],
+          endsWith: statement.isStart ? statement.process : nil, step: statement.step,
+          others: statement.events, at: node)
+      } else {
+        try arm(listener.key, watcher, owner: .launch, at: node)
+      }
     } else {
       throw failure(node, "it listens to nothing")
     }
-    signals.listeners.append(listener)
+    signals.listeners[id] = listener
   }
 
   /// docs/wrapp/states-and-signals.md § "Signals" - a `SET` that changes a state is heard by each
   /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
   func stateSet(_ name: String, from before: JSONValue?) {
     guard states[name] != before else { return }
-    let root = bodyRoot
-    deliver("state:\(name)", [:], root: root)
-    for index in signals.listeners.indices {
-      guard case .condition(let condition) = signals.listeners[index].listens else { continue }
-      let now = (try? holds(condition, at: signals.listeners[index].node)) ?? false
-      let held = signals.listeners[index].holds
-      signals.listeners[index].holds = now
-      if now && !held { deliver(signals.listeners[index].key, [:], root: root) }
+    let cause = bodyTrigger
+    deliver("state:\(name)", [:], from: cause)
+    for (id, listener) in signals.listeners.sorted(by: { $0.key < $1.key }) {
+      guard case .condition(let condition) = listener.listens else { continue }
+      let now = inFrame(listener.frame) { (try? holds(condition, at: listener.node)) ?? false }
+      signals.listeners[id]?.holds = now
+      if now && !listener.holds { deliver(listener.key, [:], from: cause) }
     }
+  }
+
+  /// Works something out with the constants an `ON` reads: those of where it was reached,
+  /// whoever's line runs it.
+  private func inFrame<Value>(_ frame: LaunchFrame, _ work: () -> Value) -> Value {
+    let running = frames[Self.strand]
+    frames[Self.strand] = frame
+    defer { frames[Self.strand] = running }
+    return work()
   }
 
   // MARK: Triggers
@@ -276,20 +304,19 @@ extension LaunchSession {
     }
     // docs/wrapp/types.md § "Kinds" - a field of a record left out is its default,
     // wherever the value is checked against its kind.
-    deliver(decl.key, Schema(json: decl.schema).filled(.object(data)), root: bodyRoot)
+    deliver(decl.key, Schema(json: decl.schema).filled(.object(data)), from: bodyTrigger)
   }
 
-  /// The root of the trigger whose body is making a trigger now (a `TRIGGER` or a `SET` in
-  /// it); nil on the main steps.
-  private var bodyRoot: Int? {
-    Self.strand == 1 ? signals.current?.root : nil
-  }
+  /// The trigger whose body is making a trigger now (a `TRIGGER` or a `SET` in it); nil on
+  /// the main steps.
+  private var bodyTrigger: QueuedTrigger? { signals.strands[Self.strand]?.current }
 
   /// A trigger: what waits for it ends, a `--fail-when`'s fails the launch, a step it ends
   /// is ended, and each `ON` hearing it queues its body, while the launch's steps run.
   /// After a quit or the launch's end, a trigger still reaches what waits for it, as the
-  /// body's step left to finish may (`--ready-when`, `--done-when`), but queues no body.
-  func deliver(_ key: String, _ data: JSONValue, root: Int? = nil) {
+  /// body's step left to finish may (`--ready-when`, `--done-when`, a `WITH`'s commands),
+  /// but queues no body.
+  func deliver(_ key: String, _ data: JSONValue, from cause: QueuedTrigger? = nil) {
     guard !signals.ended else { return }
     signals.watchers.heard(key, data)
     // --ready-when and --fail-when arm it until its first trigger.
@@ -298,6 +325,9 @@ extension LaunchSession {
       signals.failWhens[id] = nil
       // docs/wrapp/processes-and-mounts.md § "Ending a process early" - it ends the
       // started process, then fails the launch, whose end waits for it in its turn.
+      // The first to end it decides how it ended.
+      let statement = signals.statements.values.first { $0.isStart && $0.pid == failWhen.pid }
+      if statement?.ending != nil { continue }
       if let entry = alive.first(where: { $0.pid == failWhen.pid }) {
         if let process = entry.process {
           endWhole(process, step: entry.step)
@@ -311,21 +341,30 @@ extension LaunchSession {
           step: failWhen.node.at))
     }
     for (step, endings) in signals.endings {
-      guard let done = endings[key], signals.endedBy[step] == nil else { continue }
+      guard let done = endings[key], signals.endedBy[step] == nil,
+        signals.statements[step]?.ending == nil
+      else { continue }
       signals.endedBy[step] = (done, signals.decls[key]?.name ?? key)
       endRunningStep(step)
     }
-    guard quitSignal == nil, !signals.closing, sideFailure == nil else { return }
-    for (index, listener) in signals.listeners.enumerated() where listener.key == key {
+    let hearing = signals.listeners.values.filter { $0.key == key }.sorted { $0.id < $1.id }
+    for listener in hearing where listener.onlyCommands { command(listener, hearing: data) }
+    guard quitSignal == nil, sideFailure == nil else { return }
+    for listener in hearing where !listener.onlyCommands && isLeftToRun(listener) {
+      let strand = listener.strand
       // docs/wrapp/instructions/on.md § "ON" - --latest: a trigger waiting for it is
       // dropped for a newer one.
-      if listener.latest { signals.queue.removeAll { $0.listener == index } }
+      if listener.latest {
+        signals.strands[strand]?.queue.removeAll { $0.listener.id == listener.id }
+      }
       let id = signals.nextTrigger
       signals.nextTrigger += 1
-      signals.queue.append(
-        QueuedTrigger(key: key, data: data, listener: index, root: root ?? id))
+      signals.strands[strand, default: LaunchStrand()].queue.append(
+        QueuedTrigger(
+          key: key, data: data, listener: listener, root: cause?.root ?? listener.root ?? id,
+          origins: listener.origins.union(cause?.origins ?? [])))
+      runBodies(on: strand)
     }
-    runBodies()
   }
 
   /// A step a signal ends: its command and what it started get SIGTERM, then SIGKILL after

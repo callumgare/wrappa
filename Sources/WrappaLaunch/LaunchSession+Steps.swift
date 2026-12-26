@@ -94,6 +94,9 @@ extension LaunchSession {
     case "FOR": return try await runFor(node)
     case "BREAK": return .breaking
     case "START": return try await start(node)
+    case "STOP" where node.arguments.isEmpty, "FAIL", "READY":
+      try give(node)
+      return .next
     case "STOP": return await stop(node)
     case "WAIT": return try await waitFor(node)
     case "UNMOUNT": return try await unmount(node)

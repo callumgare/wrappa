@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/log.txt": {
+      "type": "file",
+      "contents": "read one\nread two\nmore\n2\n"
+    }
+  }
+}

@@ -87,6 +87,10 @@ actor SignalBus {
   /// The moment whose trigger is being handled, which what an `ON` triggers comes from.
   var current = 0
   var failHandlers: [UUID: FailHandler] = [:]
+  /// Each statement with a `WITH` whose process is alive, by its step's number.
+  var attached: [Int: AttachedStatement] = [:]
+  /// Where each `QUIET` written in place is, by its `ON`, and what it's armed for.
+  var quietPlaces: [String: (place: WatcherPlace, owner: ArmOwner)] = [:]
   /// What failed the build, once something has.
   var failure: SignalFailure?
   var cancelRunning: (@Sendable () -> Void)?
@@ -154,6 +158,7 @@ actor SignalBus {
     polling?.cancel()
     polling = nil
     watchers.close()
+    attached = [:]
     parked = [:]
     failHandlers = [:]
     cancelRunning = nil
@@ -172,7 +177,22 @@ actor SignalBus {
   func stepFinished(_ number: Int) {
     if stepRunning == number { stepRunning = nil }
     poll(finalFor: .step(number))
-    watchers.disarm { $0.owner == .step(number) }
+    disarm(.step(number))
+    // A START's process goes on, and is listened to until it ends.
+    if attached[number]?.isStart == false { attached[number] = nil }
+  }
+
+  /// Disarms what `owner` armed: its watchers, and each `QUIET` written in place.
+  private func disarm(_ owner: ArmOwner) {
+    watchers.disarm { $0.owner == owner }
+    removeQuiet(of: owner)
+  }
+
+  private func removeQuiet(of owner: ArmOwner) {
+    for (key, quiet) in quietPlaces where quiet.owner == owner {
+      watchers.removeQuiet(key)
+      quietPlaces[key] = nil
+    }
   }
 
   /// A stage's end disarms what it armed (§ "Arming a signal" - while that stage is built),
@@ -183,13 +203,15 @@ actor SignalBus {
     for watcher in watchers.armed where watcher.owner == owner && watcher.probe.carriesOn {
       parked[watcher.key] = (watcher.probe, watcher.contents, watcher.at.run)
     }
-    watchers.disarm { $0.owner == owner }
+    disarm(owner)
   }
 
   /// A lasting trigger, which the builder reports where the run order reaches it: it
   /// restarts a `QUIET`'s count and ends a wait for it, but the `ON`s hearing it were
   /// worked out when planned (§ "Its signals").
   func noteLasting(_ key: String, data: JSONValue) {
+    moments += 1
+    current = moments
     deliver(key, data, lasting: true)
     drain()
   }
@@ -205,63 +227,10 @@ actor SignalBus {
   func processEnded(_ process: MonitoredProcess) {
     guard !closed else { return }
     poll(finalFor: .process(process.pid))
-    watchers.disarm { $0.owner == .process(process.pid) || $0.endsWith?.pid == process.pid }
+    watchers.disarm { $0.endsWith?.pid == process.pid }
+    disarm(.process(process.pid))
+    attached = attached.filter { !($0.value.isStart && $0.value.process.pid == process.pid) }
     failHandlers = failHandlers.filter { $0.value.process.pid != process.pid }
-  }
-
-  // MARK: Arming
-
-  /// A signal with no parameters armed by its declaration, or an `ON`'s watcher written
-  /// in place, in the tree of the stage it's in; a top level's, with a target, has no
-  /// tree, and never reads one. One armed again in a stage built `FROM` the stage that
-  /// armed it carries on with that stage's watcher, in this tree.
-  func arm(_ arming: PlannedArming, contents: URL?) {
-    guard !closed else { return }
-    let owner: ArmOwner = arming.wholeBuild ? .build : .stage(arming.stage ?? "")
-    if !arming.wholeBuild, let carried = parked.removeValue(forKey: arming.key) {
-      var probe = carried.probe
-      if let old = carried.contents, let contents { probe.rebase(from: old, to: contents) }
-      watchers.add(
-        BuildWatcher(
-          key: arming.key, owner: owner, probe: probe, contents: contents,
-          at: WatcherPlace(at: arming.watcher.at, run: carried.run)))
-      return
-    }
-    add(arming.key, arming.watcher, owner: owner, contents: contents, params: [:])
-  }
-
-  /// A signal a step arms with its process (`--monitor-process`, and a `--ready-when`,
-  /// `--fail-when` or `--done-when` given one with parameters). One a `START` arms ends
-  /// with its process.
-  func arm(
-    _ signal: StepSignal, process: MonitoredProcess, owner: ArmOwner, contents: URL,
-    endsWithProcess: Bool, run: Int?
-  ) {
-    guard !closed, let watcher = signal.watcher else { return }
-    let params = signal.processParam.map { [$0: process] } ?? [:]
-    add(
-      signal.key, watcher, owner: owner, contents: contents, params: params,
-      endsWith: endsWithProcess ? process : nil, run: run)
-  }
-
-  func add(
-    _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL?,
-    params: [String: MonitoredProcess], endsWith: MonitoredProcess? = nil, run: Int? = nil
-  ) {
-    // QUIET is armed while any of its signals is: it's worked out as they're polled.
-    if case .quiet = watcher.kind { return }
-    var arming = stepRunning
-    if case .step(let number) = owner { arming = number }
-    do {
-      let probe = try makeProbe(
-        watcher, key: key, contents: contents, params: params, step: arming)
-      watchers.add(
-        BuildWatcher(
-          key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,
-          at: WatcherPlace(at: watcher.at, run: run)))
-    } catch {
-      warn("this watcher can't watch: \(error.message)", watcher.at)
-    }
   }
 
   // MARK: Reading the watchers
@@ -275,6 +244,12 @@ actor SignalBus {
     // watchers a last time, stops failing the build: one that ends while it's read may
     // have written its trigger last, which this read or its process's last one finds.
     let endedBefore = Set(failHandlers.filter { $0.value.process.finished() }.keys)
+    let finishedStarts = attached.filter { $0.value.isStart && $0.value.process.finished() }.keys
+    // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - a QUIET of a process
+    // that has exited counts no more, though what it wrote last is yet to be read.
+    for (number, statement) in attached where statement.process.exitStatus() != nil {
+      removeQuiet(of: statement.isStart ? .process(statement.process.pid) : .step(number))
+    }
     let read = watchers.read { watcher in
       if watcher.owner == owner { return true }
       if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { return true }
@@ -285,14 +260,15 @@ actor SignalBus {
     }
     for (key, data, at) in read.found { moment(key, data, at: at) }
     for key in read.quiet {
-      let at = signals[key]?.watcher?.at
+      let place =
+        quietPlaces[key]?.place
+        ?? signals[key]?.watcher.map { WatcherPlace(at: $0.at, run: nil) }
       enqueueMoment(
-        key, [:],
-        cause: at.map { watcherCause(WatcherPlace(at: $0, run: nil)) }
-          ?? TriggerCause(by: [:], run: nil))
+        key, [:], cause: place.map(watcherCause) ?? TriggerCause(by: [:], run: nil))
     }
     drain()
     for id in endedBefore { failHandlers[id] = nil }
+    for number in finishedStarts { attached[number] = nil }
   }
 
   /// A code instruction's execute step triggered a signal its use declared, its data
@@ -373,16 +349,22 @@ actor SignalBus {
     watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
     for (id, handler) in failHandlers where handler.key == key {
       failHandlers[id] = nil
+      // The first to end it decides how it ended.
+      if attached[handler.step.number]?.ending != nil { continue }
       Task { await handler.stop() }
       fail(
         SignalFailure(
           message: "its --fail-when signal \(handler.signal) triggered, so its process was "
             + "ended", step: handler.step))
     }
-    guard !lasting else { return }
-    for listener in listeners
-    where listener.key == key && listener.from < step && step <= listener.to {
-      hear(listener, data, cause: cause)
+    for listener in listeners where listener.key == key {
+      let listens =
+        if let statement = listener.step {
+          attached[statement] != nil
+        } else {
+          !lasting && listener.from < step && step <= listener.to
+        }
+      if listens { hear(listener, data, cause: cause) }
     }
   }
 }

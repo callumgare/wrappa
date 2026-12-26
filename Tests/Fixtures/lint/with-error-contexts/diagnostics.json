@@ -1,0 +1,70 @@
+{
+  "errors": [
+    {
+      "check": "unexpected-with",
+      "at": {
+        "line": 3
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 4
+      }
+    },
+    {
+      "check": "unexpected-end",
+      "at": {
+        "line": 5
+      }
+    },
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "line": 6
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 7
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 13
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 14
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 15
+      }
+    },
+    {
+      "check": "undeclared-name",
+      "at": {
+        "line": 15
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 16
+      }
+    },
+    {
+      "check": "wrong-context",
+      "at": {
+        "line": 21
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+APP --default-id=com.example.with-exit-fail-no-reason
+RUN
+  echo fine
+WITH
+  ON EXIT
+    FAIL
+  END
+END
+LAUNCH /usr/bin/true

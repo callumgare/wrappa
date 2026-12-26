@@ -52,8 +52,7 @@ extension LaunchSession {
   /// `Contents/` as its tree and a temporary folder of its own; a failure, or a request
   /// it wasn't planned to make, fails the launch as any step's does.
   private func runExecute(_ node: LaunchNode, handler: JSONValue) async throws(LaunchFailure) {
-    stepsStarted += 1
-    let number = stepsStarted
+    let number = nextStep()
     let temp = try handlerTemp(number, at: node)
     defer { try? FileManager.default.removeItem(at: temp) }
     let work = try executeWork(node, handler: handler, number: number, temp: temp)

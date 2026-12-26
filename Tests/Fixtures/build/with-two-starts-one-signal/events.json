@@ -1,0 +1,23 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "signal-triggered",
+        "signal": "up",
+        "data": {
+          "who": "one"
+        }
+      },
+      {
+        "kind": "signal-triggered",
+        "signal": "up",
+        "data": {
+          "who": "two"
+        }
+      }
+    ],
+    "$only": {
+      "kind": "signal-triggered"
+    }
+  }
+]

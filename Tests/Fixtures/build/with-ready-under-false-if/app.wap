@@ -1,0 +1,13 @@
+APP --default-id=com.example.with-ready-under-false-if
+CONST waits = "no"
+START AS worker
+  sleep 1
+WITH
+  ON EXIT
+    IF const.waits == "yes"
+      READY
+    END
+  END
+END
+WAIT worker
+LAUNCH /usr/bin/true

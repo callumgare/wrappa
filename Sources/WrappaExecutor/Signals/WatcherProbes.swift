@@ -37,6 +37,8 @@ package protocol WatcherProbe: Sendable {
   /// Reads what's new; `final` is the last read, after the process it watches has ended,
   /// which takes a line not yet ended by a newline too.
   mutating func read(now: Date, final: Bool) -> [Found]
+  /// The same, each with where in a file it was found, for one that reads a file's lines.
+  mutating func readPlaced(now: Date, final: Bool) -> [PlacedFound]
   /// Watches the same path in a tree cloned from the one it watched, keeping what it has
   /// found so far: a signal with no parameters is one signal in every stage built `FROM`
   /// its own (docs/wrapp/states-and-signals.md § "Arming a signal").
@@ -48,7 +50,17 @@ package protocol WatcherProbe: Sendable {
   var carriesOn: Bool { get }
 }
 
+/// What a watcher found, and where: the line of `file` starting at the byte `position`.
+package struct PlacedFound: Sendable {
+  package var data: Found
+  package var file: String?
+  package var position: UInt64 = 0
+}
+
 extension WatcherProbe {
+  package mutating func readPlaced(now: Date, final: Bool) -> [PlacedFound] {
+    read(now: now, final: final).map { PlacedFound(data: $0) }
+  }
   package mutating func rebase(from old: URL, to new: URL) {}
   package func disarmed() {}
   package var carriesOn: Bool { true }
@@ -229,6 +241,22 @@ package struct ProcessProbe: WatcherProbe {
   }
 }
 
+/// `EXIT`, in a `WITH`: its statement's process has ended, found on its last read, once
+/// all it wrote has been read
+/// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+package struct ExitProbe: WatcherProbe {
+  let process: MonitoredProcess
+  private var done = false
+
+  package init(process: MonitoredProcess) { self.process = process }
+
+  package mutating func read(now: Date, final: Bool) -> [Found] {
+    guard final, !done, let status = process.exitStatus() else { return [] }
+    done = true
+    return [["code": .integer(Int64(status))]]
+  }
+}
+
 /// A process a step started, for what watches it and reads its fields
 /// (docs/wrapp/states-and-signals.md § "Watching a process").
 package struct MonitoredProcess: Sendable {
@@ -244,12 +272,17 @@ package struct MonitoredProcess: Sendable {
   /// Whether it has ended and what it wrote has all been read, so its output files are
   /// whole: what a last read of its watchers waits for.
   package var finished: @Sendable () -> Bool
+  /// Whether something else is ending it (a `STOP <name>`, its stage's end, a timeout, a
+  /// cancelled build), so its `WITH`'s commands do nothing.
+  package var isBeingEnded: @Sendable () -> Bool
 
   package init(
     name: String?, pid: pid_t, path: String, folder: URL,
     exitStatus: @escaping @Sendable () -> Int32?,
-    finished: (@Sendable () -> Bool)? = nil
+    finished: (@Sendable () -> Bool)? = nil,
+    isBeingEnded: @escaping @Sendable () -> Bool = { false }
   ) {
+    self.isBeingEnded = isBeingEnded
     self.name = name
     self.pid = pid
     self.path = path
@@ -284,6 +317,22 @@ package struct MonitoredProcess: Sendable {
 package enum StepEnding: Sendable, Hashable {
   case done(String)
   case failed(String)
+  /// Its `WITH`'s `STOP`, which succeeds, or its `FAIL`, which fails it for this reason.
+  case stoppedByOwn
+  case failedByOwn(String)
+}
+
+/// A statement its `WITH`'s `FAIL` failed: the reason given, or where the `FAIL` is
+/// (docs/wrapp/instructions/fail.md § "FAIL").
+package struct FailedByOwn: Error, CustomStringConvertible {
+  package var description: String
+
+  package init(_ reason: String) { description = reason }
+
+  /// What a `FAIL` says: its reason, or where it is when it gives none.
+  package static func reason(_ given: String?, file: String, line: Int) -> String {
+    given ?? "the FAIL at \(file):\(line) failed it"
+  }
 }
 
 /// A step's process ended by its `--fail-when` signal, which fails the step, naming it.
@@ -312,8 +361,11 @@ package protocol StepSignals: Sendable {
   /// Waits until a `START`'s `--ready-when` signal triggers, or its process ends; true
   /// once it's ready.
   func ready(_ process: MonitoredProcess) async -> Bool
-  /// A started process can be ended by its `--fail-when`: how to stop it.
-  func stoppable(_ process: MonitoredProcess, stop: @escaping @Sendable () async -> Void) async
+  /// A started process can be ended by its `--fail-when`, or by its `WITH`'s commands: how
+  /// to stop it.
+  func stoppable(
+    _ process: MonitoredProcess, by started: StartedProcess,
+    stop: @escaping @Sendable () async -> Void) async
   /// The step's process has ended: its watchers read a last time, and what it armed
   /// disarmed.
   func ended(_ process: MonitoredProcess) async

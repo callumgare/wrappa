@@ -34,11 +34,33 @@ package struct LogProbe: WatcherProbe {
   private var offset: UInt64
   private var partial: [UInt8] = []
   private var encoding: Encoding?
+  /// The one stream whose lines it hears, of a process's `output`, which holds both.
+  private let stream: OutputStream?
+  private var places: OutputPlaces?
 
   /// Armed now: it hears the lines written from here on; or, `fromStart`, every line of
   /// the file, for a process's own output, which it's armed with as the process starts
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
   package init(file: URL, match: Match, groups: [String] = [], fromStart: Bool = false) {
+    self.init(file: file, match: match, groups: groups, fromStart: fromStart, stream: nil)
+  }
+
+  /// `OUTPUT`, in a `WITH`: each line the process writes, of `stream` alone when given, in
+  /// the order it wrote them, both streams together
+  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  package init(
+    outputOf process: MonitoredProcess, match: Match, groups: [String], stream: OutputStream?
+  ) {
+    self.init(
+      file: process.folder.appending(path: "output"), match: match, groups: groups,
+      fromStart: true, stream: stream)
+  }
+
+  private init(
+    file: URL, match: Match, groups: [String], fromStart: Bool, stream: OutputStream?
+  ) {
+    self.stream = stream
+    places = stream == nil ? nil : OutputPlaces(output: file)
     self.file = file
     self.match = match
     if case .regex(let pattern) = match {
@@ -58,6 +80,10 @@ package struct LogProbe: WatcherProbe {
   }
 
   package mutating func read(now: Date, final: Bool) -> [Found] {
+    readPlaced(now: now, final: final).map(\.data)
+  }
+
+  package mutating func readPlaced(now: Date, final: Bool) -> [PlacedFound] {
     guard let handle = try? FileHandle(forReadingFrom: file) else { return [] }
     defer { try? handle.close() }
     let size = (try? handle.seekToEnd()) ?? 0
@@ -79,7 +105,7 @@ package struct LogProbe: WatcherProbe {
       // Its byte order mark isn't text.
       if encoding != .utf8 && offset < 2 { offset = 2 }
     }
-    var lines: [String] = []
+    var lines: [Line] = []
     while size > offset {
       try? handle.seek(toOffset: offset)
       let data = (try? handle.read(upToCount: Self.chunk)) ?? Data()
@@ -91,15 +117,26 @@ package struct LogProbe: WatcherProbe {
     }
     if final {
       lines += split(Data(), final: true)
-      if !partial.isEmpty { lines.append(decode(partial[...])) }
+      if !partial.isEmpty {
+        lines.append((offset - UInt64(partial.count), decode(partial[...])))
+      }
       partial = []
     }
-    return lines.compactMap(found)
+    let path = file.path(percentEncoded: false)
+    places?.update()
+    return lines.compactMap { position, line in
+      if let stream, places?.stream(at: position) != stream { return nil }
+      return found(line).map { PlacedFound(data: $0, file: path, position: position) }
+    }
   }
 
+  /// A line, and where in the file it starts.
+  private typealias Line = (position: UInt64, text: String)
+
   /// The lines ended in what's been read so far, what's left kept for the next read.
-  private mutating func split(_ data: Data, final: Bool) -> [String] {
+  private mutating func split(_ data: Data, final: Bool) -> [Line] {
     let bytes = partial + [UInt8](data)
+    let base = offset - UInt64(bytes.count)
     let encoding = encoding ?? .utf8
     let width = encoding.width
     func unit(_ index: Int) -> UInt16 {
@@ -109,27 +146,27 @@ package struct LogProbe: WatcherProbe {
       case .utf16BigEndian: UInt16(bytes[index]) << 8 | UInt16(bytes[index + 1])
       }
     }
-    var lines: [String] = []
+    var lines: [Line] = []
     var start = 0
     var index = 0
     while index + width <= bytes.count {
       let current = unit(index)
       if current == 0x0A {
-        lines.append(decode(bytes[start..<index]))
+        lines.append((base + UInt64(start), decode(bytes[start..<index])))
         index += width
         start = index
       } else if current == 0x0D {
         let next = index + width
         // Whether a line feed follows is known only once the next unit is read.
         if next + width > bytes.count && !final { break }
-        lines.append(decode(bytes[start..<index]))
+        lines.append((base + UInt64(start), decode(bytes[start..<index])))
         index = next + width <= bytes.count && unit(next) == 0x0A ? next + width : next
         start = index
       } else {
         index += width
       }
       if index - start >= Self.longestLine {
-        lines.append(decode(bytes[start..<index]))
+        lines.append((base + UInt64(start), decode(bytes[start..<index])))
         start = index
       }
     }

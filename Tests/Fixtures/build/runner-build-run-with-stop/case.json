@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\"",
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - FILE triggers there as anywhere; the first STOP decides how the statement ends",
+    "docs/wrapp/instructions/stop.md § \"STOP\""
+  ],
+  "about": "A RUN whose WITH holds an ON, its command run by the wine runner, is one process of the runner's: its work starts an installer that never exits, then the file the ON watches appears; the installer is ended (its SIGTERM recorded) and the step succeeds.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-installer-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

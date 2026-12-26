@@ -81,9 +81,7 @@ extension Planning {
         if step.keyword == "SET" {
           return step.arguments.compactMap { $0.objectValue?["value"]?.stringValue }
         }
-        let inside =
-          (step.body ?? []) + (step.codeSteps ?? []) + (step.branches ?? []).flatMap(\.body)
-        return Array(statesSet(in: inside))
+        return Array(statesSet(in: step.within))
       })
   }
 }

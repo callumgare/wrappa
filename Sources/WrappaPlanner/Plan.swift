@@ -232,6 +232,11 @@ public struct PlannedStatement: Sendable, Hashable {
   package var before: [PlannedPoint] = []
   /// The signals its options arm or wait for.
   package var signals: [StepSignal] = []
+  /// What its `WITH` asks of its process; nil when it has none, or only mounts.
+  package var with: PlannedWith?
+  /// In a launch, a `RUN`'s or `START`'s `WITH`: its `ON`s, and its `MOUNT`s, whose steps
+  /// are among `handledBy`; nil with none (docs/formats/plan.md § "A launch's nodes").
+  package var launchWith: [PlannedStatement]?
   /// For an end step, the stage that registered it and the body it's in.
   package var end: EndPlace?
   /// A code instruction's use, not expanded: its program, as the app holds it, and its
@@ -247,6 +252,12 @@ public struct PlannedStatement: Sendable, Hashable {
   public struct Option: Sendable, Hashable {
     public var name: String
     public var value: JSONValue?
+  }
+
+  /// The nodes written in it: a block's, each branch's, a code instruction's use's steps,
+  /// a launch's `WITH`'s.
+  package var within: [PlannedStatement] {
+    (body ?? []) + (branches ?? []).flatMap(\.body) + (codeSteps ?? []) + (launchWith ?? [])
   }
 
   /// The use its instruction is given, for running it.

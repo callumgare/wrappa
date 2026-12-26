@@ -10,6 +10,9 @@ START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<sign
 START AS <name>   # with the same options
   <command>
   …
+[WITH
+  <ON>
+  …]
 END
 ```
 
@@ -31,6 +34,18 @@ STOP wineserver
 | `--fail-when=<signal>` | Ends the process and fails the build, or the launch, when the signal is triggered. Can be given more than once. |
 | `--monitor-process=<signal>` | Arms a signal with the process while it runs. Can be given more than once. |
 | `--network`, `--uses`, a runner's options | As a [`RUN`](run.md)'s. |
+
+A `WITH` reacts to what the process does while it's alive
+([syntax.md § "`WITH`: what's attached to a statement"](../syntax.md#with-whats-attached-to-a-statement)):
+
+```wrapp
+START AS server
+  ./serve.sh --port=8080
+WITH
+  ON OUTPUT CONTAINS "Listening" THEN READY          # what follows waits for this
+  ON EXIT THEN FAIL "The server ended by itself"
+END
+```
 
 **Good to know**
 
@@ -58,6 +73,9 @@ STOP wineserver
   first trigger; given one with none, which is armed already, it waits for
   its next trigger. Without it, a command runner that runs the command says
   when it's ready, and otherwise it's ready once started.
+- **A [`READY`](ready.md) in its `WITH`** does the same without a signal: the
+  `START` waits for the first. A process that ends before it's ready fails
+  the `START`, unless its own `STOP` ended it.
 - **`--fail-when=<signal>`**, as many as needed, ends the process and fails
   the build, or the launch, when the signal is triggered, naming the trigger
   ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
@@ -89,6 +107,7 @@ STOP wineserver
 | [`lowercase-as`](../../check-ids.md#lowercase-as) | A warning: a lower-case `as` ending the command. |
 | [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A signal whose parameters don't take the one process the option gives. |
 | [`armed-twice`](../../check-ids.md#armed-twice) | A signal armed where it's armed already. |
+| [`unexpected-with`](../../check-ids.md#unexpected-with) | A `WITH` after a command written on the statement's own line. |
 | [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `START` nor the command runner takes. |
 | [`program-not-found`](../../check-ids.md#program-not-found) | The command's program, or a `--uses`, isn't found. |
 | [`alive-at-stage-end`](../../check-ids.md#alive-at-stage-end) | A warning: a named process still alive at its stage's end. |

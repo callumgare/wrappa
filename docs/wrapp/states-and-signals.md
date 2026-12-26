@@ -179,6 +179,10 @@ END
 
 ## Signals
 
+To react to one `RUN`'s or `START`'s own process, write an `ON` in its `WITH`
+([Events of a statement's own](#events-of-a-statements-own)): it needs no
+signal.
+
 A signal triggers each time its [watcher](../glossary.md#watcher) finds
 something: a [watchable](../glossary.md#watchable), such as `LOG` or
 `PROCESS`, written with its arguments. An [`ON`](instructions/on.md) runs its
@@ -385,10 +389,69 @@ RUN --fail-when=stuck wine 'D:\putty-installer.exe'
   Each is a named signal's handle, written by its name (`wine::busy` for a
   module's).
 - **It has no data.**
+- **In a `WITH`, it can name no signals** (`ON QUIET --for=10m`). It then
+  listens to every other event of that `WITH`, and counts from the process's
+  start ([Events of a statement's own](#events-of-a-statements-own)).
 - **It's one watcher that reads several signals**, so a signal watching it
   still has one watcher ([SIGNAL](instructions/signal.md)).
 - **`STALLED` stays as it is**, watching one folder's size; `QUIET` is for
   progress that other signals report.
+
+### Events of a statement's own
+
+An `ON` in a `RUN`'s or `START`'s `WITH`
+([syntax.md § "`WITH`: what's attached to a statement"](syntax.md#with-whats-attached-to-a-statement))
+hears what happens to that statement's process:
+
+```wrapp
+RUN
+  ./install-data.sh
+WITH
+  ON OUTPUT --stderr CONTAINS "No space left" THEN FAIL "The disk is full"
+  ON EXIT --when=${event.code == 3} THEN STOP     # 3: already installed
+END
+```
+
+| `ON` … | Triggers when |
+| --- | --- |
+| `OUTPUT MATCHES "<regex>"` or `CONTAINS "<text>"` | a line the process writes has the text, or matches the regex, from its first line on. `--stdout` or `--stderr` keeps it to one of the two. A progress line redrawn with carriage returns is a line each time |
+| `EXIT` | the process has ended, and all it wrote has been read. Its data is `code`, an integer: its exit status, or 128 plus the signal that ended it |
+| `WINDOW` | the process first puts a window on screen: the statement's own, not one it starts, so a shell's last command is given with `exec` (`exec ./server`) |
+| `QUIET --for=<duration>` | none of the `WITH`'s other events has triggered for that long, while the process runs |
+
+Any other `ON` can be written there too: a named signal, a watcher such as
+`FILE`, or a module's watcher, which is given this process when it takes one.
+
+- **It listens while the process is alive**, and is armed before the process
+  runs anything, so nothing it does is missed.
+- **`QUIET` naming no signals listens to every other event of the `WITH`.**
+  It counts from the process's start until the process ends, and leaves out
+  another `QUIET` naming none. A `WITH` with no other event for it to listen
+  to is an error (`wrong-argument-count`).
+- **Its body may give the statement commands**: `STOP`, `FAIL` and, for a
+  `START`, `READY`. In a build it may hold only those,
+  [`TRIGGER`](instructions/trigger.md)s, and `IF`s around them. In a launch it may hold
+  anything a launch's `ON` may
+  ([Where `ON` can be written](#where-on-can-be-written)).
+- **An `ON` holding only commands acts as the trigger comes**, `IF`s
+  around them included, ahead of any body that's waiting or running.
+- **The first `STOP` or `FAIL` decides how the statement ends.** Later ones
+  do nothing. Lines are heard in the order they were written, on whichever
+  stream, and all of them before the process's exit is. So a line that calls
+  for one, found in the last read after the process has exited, decides
+  whatever the exit status was.
+- **They do nothing once something else is ending the process**: a
+  `STOP <name>`, its stage's or launch's end, a `--timeout`. So
+  `ON EXIT THEN FAIL` in a `START` fails for a server that ends by itself,
+  never for one that's stopped.
+- **Each `WITH`'s other bodies run one at a time**, in the order their
+  triggers came, beside those of any other. A `RUN` ends only once its own are
+  done, and, among a launch's main steps, once whatever they triggered in turn
+  is done too. A `STOP <name>` or `WAIT <name>` among them waits the same way
+  for a started process's.
+- **In a launch, a step in an `ON`'s body can have a `WITH`** of its own.
+- **An event in place has no name**, so whoever follows a build sees only the
+  signals its body triggers ([Its signals](#its-signals)).
 
 ### A code instruction's signals
 
@@ -426,9 +489,10 @@ STEAM::INSTALL --app=12345
   alone, in a file that registers one itself). It's held until the stage's
   statements are planned, its `LAUNCH` block's included: an `ON SIGNAL`
   in a `LAUNCH` block may come above the use there that declares it, as at
-  the top level. Once they're planned, `plan` fails at the read if no use
-  declared it, and `lint`, where it can't plan, lists the read as unchecked
-  rather than wrong.
+  the top level. An `ON` in a build's `WITH` comes below the use, as its
+  statement is planned where it's written. Once they're planned, `plan`
+  fails at the read if no use declared it, and `lint`, where it can't plan,
+  lists the read as unchecked rather than wrong.
 - **Only its handler triggers one**, while one of its execute steps runs,
   at any point, outside its calls' order. A `TRIGGER` naming one is an
   error. Data that doesn't match its schema fails the step.

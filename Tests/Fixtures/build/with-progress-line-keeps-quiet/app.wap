@@ -1,0 +1,14 @@
+APP --default-id=com.example.with-progress-line-keeps-quiet
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD n --kind=integer
+END
+RUN mkdir Resources
+RUN
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do printf 'done %s%%\r' $i; sleep 0.5; done
+  echo end > Resources/end.txt
+WITH
+  ON OUTPUT MATCHES "done (?<n>\d+)%" THEN TRIGGER progress --n=${event.n}
+  ON QUIET --for=4s THEN FAIL "nothing for 4 seconds"
+END
+LAUNCH /usr/bin/true

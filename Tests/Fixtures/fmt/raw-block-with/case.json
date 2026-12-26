@@ -1,0 +1,6 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - it's a line that's only WITH, in upper case, which a comment may follow"
+  ],
+  "about": "A command keeps its own text, a lower-case with included; what's attached is laid out as statements."
+}

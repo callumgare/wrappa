@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/ready.md § \"READY\" - a START whose WITH holds a READY waits for the first"
+  ],
+  "about": "A READY written under an IF that's false still has its START wait, so the process ending first fails it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

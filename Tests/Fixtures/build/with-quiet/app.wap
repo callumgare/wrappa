@@ -1,0 +1,14 @@
+APP --default-id=com.example.with-quiet
+SIGNAL line
+  ON MANUAL TRIGGER
+  FIELD n --kind=integer
+END
+RUN
+  : --tag=with-quiet-$RUN
+  echo line 1
+  sleep 300
+WITH
+  ON OUTPUT MATCHES "line (?<n>\d+)" THEN TRIGGER line --n=${event.n}
+  ON QUIET --for=2s THEN FAIL "nothing for 2 seconds"
+END
+LAUNCH /usr/bin/true

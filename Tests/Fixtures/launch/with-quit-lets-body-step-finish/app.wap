@@ -1,0 +1,16 @@
+APP --default-id=com.example.with-quit-lets-body-step-finish
+RUN true
+LAUNCH
+  RUN
+    : --tag=main-$RUN
+    trap 'echo TERM > "$HOME/main-quit.txt"; exit 143' TERM
+    echo go
+    while :; do sleep 0.05; done
+  WITH
+    ON OUTPUT CONTAINS "go"
+      RUN : --tag=body-$RUN; touch "$HOME/body.ready"; for i in $(seq 12000); do [ -e "$HOME/main-quit.txt" ] && break; sleep 0.05; done; echo finished > "$HOME/body.txt"
+      RUN touch "$HOME/next.txt"
+    END
+  END
+  RUN touch "$HOME/after.txt"
+END

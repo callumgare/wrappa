@@ -12,6 +12,9 @@ actor StepSignalHooks: StepSignals {
   /// The tree the step runs in, which a relative path a watcher reads is in.
   let contents: URL
   nonisolated let keepsOutput: Bool
+  /// Whether its `WITH` holds an `ON`, and one of them a `READY`.
+  private let hears: Bool
+  private let waitsForReady: Bool
   private var endingWait: UUID?
   private var readyWait: UUID?
 
@@ -21,16 +24,22 @@ actor StepSignalHooks: StepSignals {
     keyword = planned.keyword
     self.step = step
     self.contents = contents
-    keepsOutput = planned.keyword == "RUN" && planned.signals.contains { $0.watcher != nil }
+    hears = planned.with?.hears == true
+    waitsForReady = planned.with?.waitsForReady == true
+    keepsOutput =
+      planned.keyword == "RUN" && (hears || planned.signals.contains { $0.watcher != nil })
   }
 
   private var isStart: Bool { keyword == "START" }
 
   func started(_ process: MonitoredProcess) async {
     await bus.processStarted(process)
-    let ending = Set(signals.filter { !isStart && [.fail, .done].contains($0.role) }.map(\.key))
+    var ending = Set(signals.filter { !isStart && [.fail, .done].contains($0.role) }.map(\.key))
+    if hears && !isStart { ending.insert(SignalBus.endKey(step.number)) }
     if !ending.isEmpty { endingWait = await bus.expect(ending) }
-    let ready = Set(signals.filter { $0.role == .ready }.map(\.key))
+    var ready = Set(signals.filter { $0.role == .ready }.map(\.key))
+    // Its own STOP ends the wait too, whatever it waits for.
+    if waitsForReady || (hears && !ready.isEmpty) { ready.insert(SignalBus.readyKey(step.number)) }
     if !ready.isEmpty { readyWait = await bus.expect(ready) }
     for signal in signals {
       let owner: ArmOwner
@@ -46,10 +55,18 @@ actor StepSignalHooks: StepSignals {
         signal, process: process, owner: owner, contents: contents, endsWithProcess: isStart,
         run: step.run)
     }
+    if hears && !isStart { await attach(process, started: nil) }
+  }
+
+  /// Its `WITH`'s `ON`s listen from here, before the process writes anything.
+  private func attach(_ process: MonitoredProcess, started: StartedProcess?) async {
+    await bus.attach(
+      AttachedStatement(step: step, process: process, started: started), contents: contents)
   }
 
   func ending() async -> StepEnding? {
     guard let endingWait, let (key, _) = await bus.wait(endingWait) else { return nil }
+    if key == SignalBus.endKey(step.number) { return await bus.ending(of: step.number) }
     let signal = signals.first { $0.key == key && [.fail, .done].contains($0.role) }
     guard let signal else { return nil }
     return signal.role == .done ? .done(signal.name) : .failed(signal.name)
@@ -82,7 +99,11 @@ actor StepSignalHooks: StepSignals {
     }
   }
 
-  func stoppable(_ process: MonitoredProcess, stop: @escaping @Sendable () async -> Void) async {
+  func stoppable(
+    _ process: MonitoredProcess, by started: StartedProcess,
+    stop: @escaping @Sendable () async -> Void
+  ) async {
+    if hears && isStart { await attach(process, started: started) }
     for signal in signals where isStart && signal.role == .fail {
       let owner = ArmOwner.once(UUID())
       await bus.failOnTrigger(

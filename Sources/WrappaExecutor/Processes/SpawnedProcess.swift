@@ -29,7 +29,7 @@ package final class SpawnedProcess: @unchecked Sendable {
   /// ``resume()``: what's armed with it is armed before it can write anything.
   package static func spawn(
     _ executable: String, arguments: [String], environment: [String: String],
-    workingDirectory: URL, suspended: Bool = false,
+    workingDirectory: URL, suspended: Bool = false, files: ProcessOutputFiles? = nil,
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) throws -> SpawnedProcess {
     var output: [Int32] = [0, 0]
@@ -61,7 +61,9 @@ package final class SpawnedProcess: @unchecked Sendable {
       process.readers.enter()
       Thread.detachNewThread {
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-        LineReader.read(handle) { onOutput(stream, $0) }
+        LineReader.read(handle, piece: files.map { files in { files.write(stream, piece: $0) } }) {
+          onOutput(stream, $0)
+        }
         process.lock.withLock { process.openOutputs -= 1 }
         process.readers.leave()
       }
@@ -268,18 +270,54 @@ package struct SpawnError: Error, CustomStringConvertible {
 
 /// Reads a file handle to its end, a line at a time.
 enum LineReader {
-  static func read(_ handle: FileHandle, _ line: (String) -> Void) {
+  /// Hands on each line ended by a line feed; and first, to `piece`, each part of one a
+  /// carriage return ends, with what ended it, as it comes: a progress bar redraws its line
+  /// with one, and may write no line feed for as long as it runs.
+  static func read(
+    _ handle: FileHandle, piece: ((String) -> Void)? = nil, _ line: (String) -> Void
+  ) {
     var pending = Data()
+    // How much of what's pending was handed on as pieces already.
+    var handed = 0
+    func handPieces(upTo end: Int, piece: (String) -> Void) {
+      var index = handed
+      while index < end {
+        // Whether a line feed follows is known only once the next byte is read.
+        guard pending[pending.startIndex + index] == UInt8(ascii: "\r"), index + 1 < pending.count
+        else {
+          index += 1
+          continue
+        }
+        index += 1
+        guard pending[pending.startIndex + index] != UInt8(ascii: "\n") else { continue }
+        hand(from: handed, to: index, piece: piece)
+        handed = index
+      }
+    }
+    func hand(from start: Int, to end: Int, ending: String = "", piece: (String) -> Void) {
+      let bytes = pending[pending.startIndex + start..<pending.startIndex + end]
+      piece(String(decoding: bytes, as: UTF8.self) + ending)
+    }
     while true {
       let chunk = handle.availableData
       if chunk.isEmpty { break }
       pending.append(chunk)
       while let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
+        let length = newline - pending.startIndex
+        if let piece {
+          handPieces(upTo: length, piece: piece)
+          hand(from: handed, to: length + 1, piece: piece)
+        }
+        handed = 0
         line(String(decoding: pending[pending.startIndex..<newline], as: UTF8.self))
-        pending.removeSubrange(pending.startIndex...newline)
+        pending = Data(pending[pending.index(after: newline)...])
       }
+      if let piece { handPieces(upTo: pending.count, piece: piece) }
     }
     if !pending.isEmpty {
+      if let piece, handed < pending.count {
+        hand(from: handed, to: pending.count, ending: "\n", piece: piece)
+      }
       line(String(decoding: pending, as: UTF8.self))
     }
   }

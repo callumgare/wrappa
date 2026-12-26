@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - the statement fails whatever the process's exit status; without a reason, the failure says where the FAIL is"
+  ],
+  "about": "A FAIL on the exit of a command that succeeded fails its step, naming the FAIL's place.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

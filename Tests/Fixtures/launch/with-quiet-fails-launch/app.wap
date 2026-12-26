@@ -1,0 +1,14 @@
+APP --default-id=com.example.with-quiet-fails-launch
+RUN true
+LAUNCH
+  RUN
+    : --tag=main-$RUN
+    echo one
+    sleep 300
+  WITH
+    ON OUTPUT CONTAINS "one"
+      RUN echo one >> "$HOME/one.txt"
+    END
+    ON QUIET --for=2s THEN FAIL "nothing for 2 seconds"
+  END
+END

@@ -7,10 +7,20 @@ ended and the `ON`s watching it are done.
 STOP <name>
 ```
 
+```text
+STOP              # in an ON of a RUN's or START's WITH: that statement
+```
+
 ```wrapp
 START caffeinate -i AS awake
 RUN ./install-data.sh
 STOP awake                          # ends caffeinate; how it exits never fails the build
+
+RUN
+  ./install-data.sh
+WITH
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP   # it never exits by itself
+END
 ```
 
 - **It stops it as its command runner says**, or with `SIGTERM`, then
@@ -22,6 +32,14 @@ STOP awake                          # ends caffeinate; how it exits never fails 
   different builds. In a build, a `STOP` of a process not alive there (never
   started, or already stopped or waited for) fails the plan; in a `LAUNCH`
   block, it does nothing.
+- **With no name, it stops the statement whose `WITH` it's in**, which
+  succeeds, whatever the process's exit status. A `RUN` goes on to the next
+  step. A `START` still waiting to be ready goes on too, and a later
+  `STOP <name>` or `WAIT <name>` of its process finds it ended, and succeeds.
+- **It does nothing once the statement has been ended** by an earlier `STOP`
+  or `FAIL` of its own, or while something else is ending its process
+  ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)).
+  To react to a process being ready to go, not done, see [`READY`](ready.md).
 
 <details>
 <summary>Errors</summary>
@@ -29,5 +47,6 @@ STOP awake                          # ends caffeinate; how it exits never fails 
 | Check id | When |
 | --- | --- |
 | [`not-alive`](../../check-ids.md#not-alive) | In a build, a process not alive there: never started, or already stopped or waited for. |
+| [`wrong-argument-count`](../../check-ids.md#wrong-argument-count) | A `STOP` with no name outside an `ON` in a `WITH`. |
 
 </details>

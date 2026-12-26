@@ -10,11 +10,11 @@ extension Planning {
 
   /// A `RUN`'s or `START`'s command asked about, and its options the runner's: its
   /// rewrites, and the steps of a runner that runs it itself. Nil when that fails, which
-  /// is reported. `given` is the use's options as planned, in the order written, each a
+  /// is reported. `hearsProcess` is whether its `WITH` hears the command's process. `given` is the use's options as planned, in the order written, each a
   /// wrappa's own option RUN has with its value, or a foreign one, the runner's.
   mutating func planRunners(
     _ keyword: String, command: RunnerCommand, given: [RunnerOption], asName: String?,
-    at location: SourceLocation
+    hearsProcess: Bool, at location: SourceLocation
   ) async -> RunnerOutcome? {
     guard let resolution = await resolveCommand(command, keyword: keyword, at: location) else {
       return nil
@@ -39,7 +39,8 @@ extension Planning {
       return foreign.isEmpty ? outcome : nil
     }
     let process =
-      keyword == "START" || given.contains { $0.wrappas && Self.processOptions.contains($0.name) }
+      keyword == "START" || hearsProcess
+      || given.contains { $0.wrappas && Self.processOptions.contains($0.name) }
     if registration.implementation == nil {
       guard
         let handling = await blockHandling(

@@ -1,0 +1,22 @@
+{
+  "files": {
+    "$HOME/after.txt": {
+      "$absent": true
+    }
+  },
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "The server ended by itself, with 0"
+          }
+        },
+        {
+          "kind": "finished"
+        }
+      ]
+    }
+  ]
+}

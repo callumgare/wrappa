@@ -1,0 +1,12 @@
+APP --default-id=com.example.with-output-stop
+RUN mkdir Resources
+RUN
+  : --tag=with-output-stop-$RUN
+  echo working
+  echo Installation complete
+  sleep 300
+WITH
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
+END
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

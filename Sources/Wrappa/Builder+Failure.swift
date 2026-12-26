@@ -68,6 +68,10 @@ extension Builder {
       return WrappaError(
         code: .stepFailed, step: step, failed: ended,
         lastLines: lastLines)
+    case let own as FailedByOwn:
+      return WrappaError(
+        code: .stepFailed, step: step, failed: own,
+        lastLines: lastLines)
     case let exit as StepExit:
       return WrappaError(
         code: .stepFailed, step: step, failed: exit,

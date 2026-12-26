@@ -192,7 +192,9 @@ extension Planning {
   /// See docs/wrapp/instructions/launch.md § "The block form".
   mutating func takenInLaunch(_ keyword: Keyword) -> Bool {
     guard expansion.via.count > flow.launchDepth,
-      !["RETURN", "PARAM"].contains(keyword.name), !keyword.contexts.contains(.launch)
+      !["RETURN", "PARAM"].contains(keyword.name), !keyword.contexts.contains(.launch),
+      // A WITH's ON's own commands, which are written nowhere else.
+      !keyword.contexts.isSubset(of: BodyContext.withOns)
     else { return true }
     let chain = ["LAUNCH"] + expansion.via.dropFirst(flow.launchDepth) + [keyword.name]
     problems.append(

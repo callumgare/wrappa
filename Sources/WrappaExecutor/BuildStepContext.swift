@@ -214,23 +214,19 @@ package actor BuildStepContext: CoreStepContext {
   ) async throws -> Int32 {
     // docs/wrapp/states-and-signals.md § "Watching a process" - what a signal
     // armed with it reads of its output is written to files, as a started process's is.
-    var onOutput = self.onOutput
+    var files: ProcessOutputFiles?
     var outputFolder: URL?
     if let signals, signals.keepsOutput {
       let folder = (session?.folder ?? temporary).appending(
         path: "processes/\(place.number)", directoryHint: .isDirectory)
-      let files = try ProcessOutputFiles(folder: folder)
-      let forward = onOutput
-      onOutput = { stream, line in
-        files.write(stream, line)
-        forward(stream, line)
-      }
+      files = try ProcessOutputFiles(folder: folder)
       outputFolder = folder
     }
     return try await ProgramRunner.run(
       executable, arguments: arguments, environment: environment, workingDirectory: contents,
       sandbox: await sandbox(temporary: temporary), containment: containment, timeout: timeout,
-      signals: signals, outputFolder: outputFolder, onWarning: onWarning, onOutput: onOutput)
+      signals: signals, outputFolder: outputFolder, files: files, onWarning: onWarning,
+      onOutput: onOutput)
   }
 
   /// The step's sandbox (docs/isolation.md § "RUN's sandbox"): the app's whole tree may be
@@ -298,9 +294,8 @@ package actor BuildStepContext: CoreStepContext {
     let process = try SpawnedProcess.spawn(
       "/usr/bin/sandbox-exec",
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
-      environment: environment, workingDirectory: contents, suspended: signals != nil
+      environment: environment, workingDirectory: contents, suspended: signals != nil, files: files
     ) { stream, line in
-      files.write(stream, line)
       if let startedEvents {
         startedEvents.output(stream, line)
       } else {
@@ -311,13 +306,15 @@ package actor BuildStepContext: CoreStepContext {
     // stays locked until the process, which can write it, ends, even once it's unmounted.
     let mounts = self.mounts
     let held = await mounts?.holdLinkedLocks() ?? []
+    let beingEnded = Flag()
     let monitored = MonitoredProcess(
       name: name, pid: process.pid, path: executable, folder: folder,
-      exitStatus: { process.exitStatus }, finished: { process.hasFinished })
+      exitStatus: { process.exitStatus }, finished: { process.hasFinished },
+      isBeingEnded: { beingEnded.isSet })
     let signals = self.signals
     let started = StartedProcess(
       name: name, stage: place.stage, process: process, container: container,
-      temporary: processTemporary, onWarning: onWarning,
+      temporary: processTemporary, beingEnded: beingEnded, onWarning: onWarning,
       onEnd: {
         for lock in held { await mounts?.release(lock) }
         // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
@@ -330,7 +327,7 @@ package actor BuildStepContext: CoreStepContext {
     // with it; --ready-when waits for its signal before the next step starts.
     await signals.started(monitored)
     let table = session.processes
-    await signals.stoppable(monitored) {
+    await signals.stoppable(monitored, by: started) {
       if await table.remove(started) { await started.stop() }
     }
     // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
@@ -345,7 +342,7 @@ package actor BuildStepContext: CoreStepContext {
     guard ready else {
       if await table.remove(started) { await started.stop() }
       throw Refusal(
-        "the process ended before its --ready-when signal triggered, with status "
+        "the process ended before it was ready, with status "
           + "\(process.exitStatus ?? -1)")
     }
   }

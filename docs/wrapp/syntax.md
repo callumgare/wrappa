@@ -400,6 +400,61 @@ END
 - **The program its first line starts is allowed**, and another is allowed
   with `--uses` ([RUN](instructions/run.md)).
 
+### `WITH`: what's attached to a statement
+
+A `RUN`'s or `START`'s block can have a second part, after a line that's only
+`WITH`: what's attached to the statement while its process is alive.
+
+```wrapp
+RUN --timeout=2h
+  ./install-data.sh
+WITH
+  MOUNT bind --source=answers.txt --target=answers.txt
+  ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+    TRIGGER progress --done=${event.done} --total=${event.total}
+  END
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
+  ON QUIET --for=10m THEN FAIL "The installer stopped making progress"
+END
+
+START AS server
+  ./serve.sh
+WITH
+  ON OUTPUT CONTAINS "Listening" THEN READY
+END
+```
+
+| In a `WITH` | Does |
+| --- | --- |
+| [`ON`](instructions/on.md) | Hears the process's own events, and any other `ON`'s ([states-and-signals.md § "Events of a statement's own"](states-and-signals.md#events-of-a-statements-own)). |
+| [`MOUNT`](instructions/mount.md), for a `RUN` | Puts a mount in the app before the command starts, and removes it after it ends. |
+
+An `ON`'s body in a `WITH` can give its own statement three commands:
+
+| Command | Does |
+| --- | --- |
+| [`STOP`](instructions/stop.md) | Ends the process, and the statement succeeds. |
+| [`FAIL`](instructions/fail.md) | Ends the process, and the statement fails. |
+| [`READY`](instructions/ready.md), for a `START` | Lets what follows the `START` go on. |
+
+- **The command is always a block.** A command written on the statement's
+  line has no `WITH`: to give it one, move it to a line of its own.
+- **It's a line that's only `WITH`**, in upper case, which a comment may
+  follow, as the block's `END` is. A `with` in lower case is the command's.
+  In a heredoc or a quote, a line that's only `WITH` ends the command too.
+- **What's attached lasts as long as the process.** Its `ON`s are armed
+  before the process runs anything, and hear nothing once it has ended. In a
+  build, a `RUN`'s mounts are gone before the next statement.
+- **A process a command runner runs has a `WITH` too**
+  ([processes-and-mounts.md § "Command runners"](processes-and-mounts.md#command-runners)),
+  except a command a block runner takes, whose process wrappa can't tell
+  ([`not-one-process-step`](../check-ids.md#not-one-process-step)).
+- **A name can't be declared in one**: a `MOUNT` in it takes no `AS`, as it's
+  removed with its statement.
+- **The statements a registered handler answers with take no `ON` in a
+  `WITH`**, as they're part of the statement the handler works for. That
+  statement can have one.
+
 ## Names and `AS`
 
 Where a line's name goes depends on what it names:

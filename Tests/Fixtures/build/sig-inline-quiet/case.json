@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\" - it triggers once that long passes with no trigger of any of the signals it names, once a quiet spell"
+  ],
+  "about": "An ON with a QUIET written in place triggers, once for its one quiet spell after the file appears.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

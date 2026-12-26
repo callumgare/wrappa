@@ -1,0 +1,9 @@
+APP --default-id=com.example.sig-inline-quiet
+STAGE game
+  SIGNAL line ON FILE "Resources/there.txt"
+  SIGNAL spell ON MANUAL TRIGGER
+  ON QUIET line --for=1s THEN TRIGGER spell
+  RUN mkdir Resources && touch Resources/there.txt && sleep 4
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

@@ -17,11 +17,11 @@ extension LaunchSession {
     let timeout = try timeoutSeconds(node)
     try checkPrograms(node, command: command)
     let options = try stepSignals(node)
+    let isWatched = !options.isEmpty || node.hearsItsProcess
     if quitSignal != nil { return .quit }
-    stepsStarted += 1
-    let step = stepsStarted
+    let step = nextStep()
     let process: SpawnedProcess
-    if options.isEmpty {
+    if !isWatched {
       process = try spawnPlain(node, command: command, step: step)
       running[step] = process
     } else {
@@ -30,8 +30,11 @@ extension LaunchSession {
       running[step] = process
       do throws(LaunchFailure) {
         try armStep(options, step: step, process: monitored, at: node)
+        try attach(AttachedProcess(node: node, step: step, process: monitored))
       } catch {
         endWhole(process, step: step)
+        disarmStep(step, pid: process.pid)
+        running[step] = nil
         throw error
       }
       // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
@@ -39,9 +42,9 @@ extension LaunchSession {
       process.resume()
     }
     // docs/app-runtime.md § "Quitting" - a quit lets an ON body's step finish.
-    if Self.strand == 1 { bodyStep = (process, step) }
+    signals.strands[Self.strand]?.step = (process, step)
     defer {
-      if Self.strand == 1 { bodyStep = nil }
+      signals.strands[Self.strand]?.step = nil
       running[step] = nil
     }
     started.append(process)
@@ -59,6 +62,7 @@ extension LaunchSession {
     // the cancel, and it's ended whole, as a quit ends it, before the step fails.
     let status = await withTaskCancellationHandler {
       let status = await process.exit()
+      stopQuiet(step)
       await waitForWhatItStarted(started: [process], step: step, untilCancelled: true)
       return status
     } onCancel: {
@@ -69,14 +73,16 @@ extension LaunchSession {
       endWhole(process, step: step)
       // Waited for, uncancelled, as a quit waits: TERM, then KILL after the grace.
       await Task { await self.waitForWhatItStarted(started: [process], step: step) }.value
-      if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+      signals.statements[step]?.isBeingEnded = true
+      if isWatched { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+      _ = takeEnding(of: step)
       // A watch it armed that failed as it was cancelled is its, and ends with it.
       signals.watchFailures[step] = nil
       log?.line("\(node.named) was cancelled: its command was ended")
       throw failure(node, "it was cancelled, so its command was ended")
     }
     timer?.cancel()
-    if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+    if isWatched { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
     let ended = Self.ending(of: process, status: status)
     log?.line("\(node.named) ended: its command \(ended)")
     return try outcome(node, step: step, status: status, ended: ended, timeout: timeout)
@@ -87,6 +93,7 @@ extension LaunchSession {
   private func outcome(
     _ node: LaunchNode, step: Int, status: Int32, ended: String, timeout: Double?
   ) throws(LaunchFailure) -> Flow {
+    let own = takeEnding(of: step)
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
     // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed.
@@ -99,6 +106,7 @@ extension LaunchSession {
       if done { return .next }
       throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
     }
+    if let own { return try flow(node, endedBy: own) }
     if let seconds = timeout, timedOut.contains(step) {
       throw failure(
         node, "its command ran past its --timeout of \(Self.shown(seconds)), so it was ended")
@@ -139,6 +147,7 @@ extension LaunchSession {
   private func timeOut(_ process: SpawnedProcess, step: Int, after seconds: Double) async {
     guard quitSignal == nil, process.signalGroupIfRunning(SIGTERM) else { return }
     timedOut.insert(step)
+    signals.statements[step]?.isBeingEnded = true
     log?.line("step \(step) ran past its --timeout of \(Self.shown(seconds)): ending it")
     signalWhatItStarted(process, step: step, with: SIGTERM)
     try? await Task.sleep(for: .seconds(settings.quitGrace))

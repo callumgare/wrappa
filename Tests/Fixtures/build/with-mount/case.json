@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - a MOUNT puts a mount in the app before the command starts, and removes it after it ends",
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - in a RUN's WITH, it lasts for that RUN"
+  ],
+  "about": "A MOUNT in a RUN's WITH is there for its command, and gone before the next step, though the command was stopped.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

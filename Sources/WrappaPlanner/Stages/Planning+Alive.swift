@@ -109,7 +109,7 @@ extension Planning {
     warnings.append(
       Problem(
         check: "run-mount-while-alive",
-        message: "RUN --mount while a process is alive: it can reach a bind or fetch mount "
+        message: "this RUN mounts while a process is alive, which can reach a bind or fetch mount "
           + "while it's in place", location: location))
   }
 
@@ -165,6 +165,8 @@ extension Planning {
           events.append((keyword, name, node.syntax.location))
         }
         walk(node.body ?? [])
+        // A `WITH`'s mounts end with its command.
+        guard node.syntax.raw == nil else { continue }
         for branch in node.branches { walk(branch) }
       }
     }

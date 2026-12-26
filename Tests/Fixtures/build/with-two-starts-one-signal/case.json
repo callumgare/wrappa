@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\"",
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - whoever follows a build sees the signals its body triggers"
+  ],
+  "about": "Two processes alive at once each trigger the same signal from their own WITH, once each.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "after": {
+    "not-running": [
+      "one-$RUN",
+      "two-$RUN"
+    ]
+  }
+}

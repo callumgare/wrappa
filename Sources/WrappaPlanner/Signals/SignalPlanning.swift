@@ -124,6 +124,8 @@ struct SignalPlanning {
   var fired = 0
   /// What the step being planned arms or waits for, for `recordStep`.
   var nextStepSignals: [StepSignal] = []
+  /// The `ON`s of the `WITH` of the step being planned, for `countStep`.
+  var nextStepListeners: [WithListener] = []
   /// The top level's end blocks and armings, which a target's stages start from.
   var topEndBlocks: [EndBlock] = []
   /// The signals code instructions' uses declared, by the name the build reads them by:
@@ -131,6 +133,13 @@ struct SignalPlanning {
   var byCode: [String: (key: String, schema: JSONValue)] = [:]
   /// The `ON SIGNAL`s held until a use declares their signal.
   var held: [HeldOn] = []
+}
+
+/// An `ON` in a `WITH`, planned before its step is counted: its place along the run order,
+/// and its record, which is of that step.
+struct WithListener {
+  var active: ActiveListener
+  var planned: PlannedListener
 }
 
 /// The most triggers that follow the run order a plan holds, and the most that come from

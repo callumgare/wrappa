@@ -1,0 +1,17 @@
+APP --default-id=com.example.with-fail-reason
+RUN
+  : --tag=with-fail-reason-$RUN
+  echo left 3
+  echo left 3 >&2
+  sleep 300
+WITH
+  ON OUTPUT --stdout MATCHES "never" THEN FAIL "stdout"
+  ON OUTPUT --stderr MATCHES "left (?<n>\d+)"
+    IF event.n == "3"
+      FAIL "only ${event.n} left"
+    ELSE
+      FAIL "wrong branch"
+    END
+  END
+END
+LAUNCH /usr/bin/true

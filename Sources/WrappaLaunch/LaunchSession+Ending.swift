@@ -6,25 +6,31 @@ import WrappaExecutor
 // (docs/app-runtime.md § "Quitting", § "The launch's processes").
 extension LaunchSession {
   /// docs/app-runtime.md § "Quitting" - once the grace is over, what's left is killed, but
-  /// an `ON` body's step still running, which was spared, is sent SIGTERM, and killed
+  /// each `ON` body's step still running, which was spared, is sent SIGTERM, and killed
   /// after a grace of its own.
   func afterTheQuitsGrace() async {
     sparing = false
-    // The body's step is running while its command is, or what the command started.
-    guard let body = bodyStep, !bodyMembers(body).isEmpty else {
+    // A body's step is running while its command is, or what the command started.
+    let bodies = bodySteps.map { (body: $0, members: bodyMembers($0)) }
+      .filter { !$0.members.isEmpty }
+    guard !bodies.isEmpty else {
       killWhatsLeft()
       return
     }
     killing = true
-    let left = membersNow().filter { !bodyMembers(body).contains($0) }
-    LaunchProcesses.signal(left, SIGKILL)
-    for program in started where program !== body.process { program.signalGroup(SIGKILL) }
+    let spared = bodies.reduce(into: Set<pid_t>()) { $0.formUnion($1.members) }
+    LaunchProcesses.signal(membersNow().filter { !spared.contains($0) }, SIGKILL)
+    for program in started where !bodies.contains(where: { $0.body.process === program }) {
+      program.signalGroup(SIGKILL)
+    }
     killing = false
-    log?.line(
-      "the ON body's step (step \(body.step)) is still running \(Int(settings.quitGrace)) s "
-        + "after the quit: ending it")
-    body.process.signalGroup(SIGTERM)
-    LaunchProcesses.signal(Array(bodyMembers(body)), SIGTERM)
+    for (body, members) in bodies {
+      log?.line(
+        "the ON body's step (step \(body.step)) is still running \(Int(settings.quitGrace)) s "
+          + "after the quit: ending it")
+      body.process.signalGroup(SIGTERM)
+      LaunchProcesses.signal(Array(members), SIGTERM)
+    }
     try? await Task.sleep(for: .seconds(settings.quitGrace))
     killWhatsLeft()
   }
@@ -82,7 +88,7 @@ extension LaunchSession {
         continue
       }
       confirming = false
-      if killing && !(sparing && step != nil && step == bodyStep?.step) {
+      if killing && !(sparing && bodySteps.contains { $0.step == step }) {
         LaunchProcesses.signal(left, SIGKILL)
       }
       if !said {
@@ -96,9 +102,11 @@ extension LaunchSession {
   }
 
   /// Sends `signal` to every process of the launch; while a quit's grace spares it, not
-  /// to the step an `ON`'s body is running (docs/app-runtime.md § "Quitting").
+  /// to the steps `ON`s' bodies are running (docs/app-runtime.md § "Quitting").
   func end(with signal: Int32, sparingTheBody: Bool = false) {
-    let spared = sparingTheBody ? bodyStep.map(bodyMembers) ?? [] : []
+    let spared =
+      sparingTheBody
+      ? bodySteps.reduce(into: Set<pid_t>()) { $0.formUnion(bodyMembers($1)) } : []
     for program in started where !spared.contains(program.pid) { program.signalGroup(signal) }
     LaunchProcesses.signal(membersNow().filter { !spared.contains($0) }, signal)
   }

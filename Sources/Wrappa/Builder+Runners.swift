@@ -59,7 +59,7 @@ extension Builder {
     _ planned: PlannedStatement, _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let isProcess =
-      planned.keyword == "START"
+      planned.keyword == "START" || planned.with?.hears == true
       || planned.options.contains {
         ["monitor-process", "fail-when", "done-when"].contains($0.name)
       }
@@ -149,6 +149,7 @@ extension Builder {
     let signals = await place.context.signals
     let endedBy = Locked<StepEnding?>(nil)
     let watching = Locked<(MonitoredProcess, Task<Void, Never>)?>(nil)
+    let cancelled = Flag()
     var hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: runner, container: container) {
@@ -157,7 +158,7 @@ extension Builder {
         guard let signals else { return nil }
         let monitored = MonitoredProcess(
           name: nil, pid: pid, path: path, folder: folder,
-          exitStatus: { runner.exitStatus })
+          exitStatus: { runner.exitStatus }, isBeingEnded: { cancelled.isSet })
         await signals.started(monitored)
         let ending = Task {
           guard let reason = await signals.ending() else { return }
@@ -178,11 +179,7 @@ extension Builder {
       failure = error
     }
     runner.workEnded(failure: failure.map { "\($0)" })
-    if let (monitored, ending) = watching.get() {
-      await signals?.ended(monitored)
-      ending.cancel()
-      await ending.value
-    }
+    if Task.isCancelled { cancelled.set() }
     // What it left is waited for, as a RUN's is, or stopped at once once it failed or a
     // signal ended it; what it handed to a started process is left to that process.
     let left =
@@ -193,9 +190,16 @@ extension Builder {
       warning(at: place.execute.step.at, run: place.execute.step.run)(
         Container.leftMessage(left, of: "the step"))
     }
+    // Read a last time once the program has ended too, which its work may answer before.
+    if let (monitored, ending) = watching.get() {
+      await signals?.ended(monitored)
+      ending.cancel()
+      await ending.value
+    }
     switch endedBy.get() {
-    case .done?: break
+    case .done?, .stoppedByOwn?: break
     case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case .failedByOwn(let reason)?: throw FailedByOwn(reason)
     case nil: if let failure { throw failure }
     }
   }
@@ -280,12 +284,13 @@ extension Builder {
     // docs/formats/events.md § "Runs reached and ended" - every started process has its
     // process-ended, a runner's too.
     let startedEvents = self.startedEvents(planned, step: place.execute.step)
+    let beingEnded = Flag()
     let monitored = MonitoredProcess(
       name: planned.asName, pid: pid, path: path, folder: folder,
-      exitStatus: { runner.exitStatus })
+      exitStatus: { runner.exitStatus }, isBeingEnded: { beingEnded.isSet })
     let started = StartedProcess(
       name: planned.asName, stage: place.execute.stage, runner: runner,
-      origin: Self.origin(planned.at, via: planned.via),
+      origin: Self.origin(planned.at, via: planned.via), beingEnded: beingEnded,
       onWarning: warning(at: place.execute.step.at, run: place.execute.step.run),
       onEnd: { await signals?.processEnded(monitored) },
       onEnded: { ending in startedEvents?.ended(ending) })
@@ -293,13 +298,15 @@ extension Builder {
     let table = session.processes
     if let signals {
       await signals.started(monitored)
-      await signals.stoppable(monitored) {
+      await signals.stoppable(monitored, by: started) {
         if await table.remove(started) { await started.stop() }
       }
     }
     // Waiting until it's ready ends it when the build is cancelled, as a START's wait
     // does, so a cancel never waits on a process that won't be ready.
-    let readyWhen = planned.options.contains { $0.name == "ready-when" }
+    let readyWhen =
+      planned.with?.waitsForReady == true
+      || planned.options.contains { $0.name == "ready-when" }
     if readyWhen, let signals {
       let ready = await withTaskCancellationHandler {
         await signals.ready(monitored)
@@ -309,7 +316,7 @@ extension Builder {
       if Task.isCancelled { throw CancellationError() }
       guard ready else {
         if await table.remove(started) { await started.stop() }
-        throw ExecuteFailed("the process ended before its --ready-when signal triggered")
+        throw ExecuteFailed("the process ended before it was ready")
       }
     } else if declared {
       let ready = await withTaskCancellationHandler {
@@ -318,7 +325,7 @@ extension Builder {
         started.end()
       }
       if Task.isCancelled { throw CancellationError() }
-      guard ready else {
+      guard ready || started.wasStoppedByOwn else {
         if await table.remove(started) { await started.stop() }
         throw ExecuteFailed(
           "the process ended before its command runner said it was ready"

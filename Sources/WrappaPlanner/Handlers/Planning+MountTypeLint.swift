@@ -50,6 +50,11 @@ extension Planning {
           for mount in writtenMounts(node, keyword.name, .lint) {
             await lintMount(mount.written, node: node, file: file, place, types: types)
           }
+          for attached in Self.withMounts(of: node) {
+            for mount in writtenMounts(attached, "MOUNT", .lint) {
+              await lintMount(mount.written, node: attached, file: file, place, types: types)
+            }
+          }
         }
         continue
       case _ where keyword.words[0] == "REGISTER":

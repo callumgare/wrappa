@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.with-runner-timeout-is-the-commands
+RUN /usr/bin/true
+LAUNCH
+  RUN --timeout=4s
+    wine setup.exe
+  WITH
+    ON OUTPUT CONTAINS "installed"
+      RUN sleep 6; echo body > "$HOME/body.txt"
+    END
+  END
+  RUN echo after > "$HOME/after.txt"
+END

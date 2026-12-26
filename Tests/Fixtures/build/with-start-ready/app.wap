@@ -1,0 +1,16 @@
+APP --default-id=com.example.with-start-ready
+RUN mkdir Resources
+START AS server
+  : --tag=with-start-ready-$RUN
+  sleep 1
+  echo up > Resources/up.txt
+  echo Listening
+  sleep 300
+WITH
+  ON OUTPUT CONTAINS "Listening" THEN READY
+  ON EXIT THEN FAIL "it ended by itself"
+END
+RUN cp Resources/up.txt Resources/seen.txt
+STOP server
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

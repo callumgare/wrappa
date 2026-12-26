@@ -42,6 +42,30 @@ import WrappaSyntax
     #expect(rawText(parsed) == "end\necho END\nEND=1\nWITH a")
   }
 
+  /// docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+  @Test func withOpensASecondPart() throws {
+    let parsed = try node(
+      "RUN --timeout=5m\n  a\n  b\nWITH   # watched\n  ON EXIT THEN STOP\n  MOUNT bind\nEND")
+    #expect(rawText(parsed) == "a\nb")
+    #expect(parsed.body ?? [] == [])
+    #expect(parsed.branches.map(\.keyword) == ["WITH"])
+    #expect(parsed.branches.first?.body.map(\.keyword) == ["ON", "MOUNT"])
+    #expect(parsed.endLocation == location(7, 1))
+  }
+
+  @Test func withIsOnlyALineOfItsOwnInUpperCase() throws {
+    let parsed = try node("RUN\n  with\n  echo WITH\n  WITH=1\nEND")
+    #expect(rawText(parsed) == "with\necho WITH\nWITH=1")
+    #expect(parsed.branches == [])
+    // A one-line command is never searched for it.
+    #expect(rawText(try node("RUN echo WITH")) == "echo WITH")
+  }
+
+  @Test func aWithLeftOpenIsReported() {
+    let tree = parse("RUN\n  a\nWITH\n  ON EXIT THEN STOP")
+    #expect(tree.problems.map(\.check) == ["unclosed-body"])
+  }
+
   @Test func onlyTheSharedIndentationIsDropped() throws {
     let parsed = try node("RUN\n    if a; then\n      b\n\n    fi\nEND")
     #expect(rawText(parsed) == "if a; then\n  b\n\nfi")

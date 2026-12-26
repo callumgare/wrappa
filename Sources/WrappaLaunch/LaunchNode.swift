@@ -58,6 +58,31 @@ struct LaunchNode: Sendable {
     }
   }
 
+  /// A `RUN`'s or `START`'s `WITH`'s nodes; none without one.
+  var with: [LaunchNode] { (json["with"]?.arrayValue ?? []).map(LaunchNode.init) }
+
+  /// Whether its `WITH` holds an `ON`, so its process is watched.
+  var hearsItsProcess: Bool { with.contains { $0.keyword == "ON" } }
+
+  /// Whether a `START`'s `WITH` holds a `READY`, which it waits for.
+  var waitsForItsReady: Bool {
+    keyword == "START" && with.contains { $0.keyword == "ON" && $0.holdsReady }
+  }
+
+  private var holdsReady: Bool {
+    (body + branches.flatMap(\.body)).contains { $0.keyword == "READY" || $0.holdsReady }
+  }
+
+  /// Whether it's a command an `ON` in a `WITH` gives its statement, or an `IF` of them.
+  var isOwnCommand: Bool {
+    switch keyword {
+    case "STOP": arguments.isEmpty
+    case "FAIL", "READY": true
+    case "IF": branches.flatMap(\.body).allSatisfy(\.isOwnCommand)
+    default: false
+    }
+  }
+
   /// A loop's condition (`WHILE`'s, `REPEAT`'s `UNTIL`), tagged.
   var condition: JSONValue? { json["condition"] }
 

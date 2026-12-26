@@ -76,9 +76,13 @@ a list of exceptions:
 | a stage | [`STAGE`](instructions/stage.md) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
 | a handler | [`REGISTER`](instructions/register.md)'s block form | what a stage holds; a custom instruction's, what a stage holds or what a launch holds, as its body decides: one with a launch's only lines (`TRY`, `WHILE`, `REPEAT`, `BREAK`, or a launch's only instruction) is used only in a launch, one with a build's only lines (`ADD`, a record, `INPUT`, …) only in a build, and one line of each is an error | where it's used |
 | a build's `ON` body | an `ON` in the top level, a stage or a handler | `TRIGGER`s, and `IF`s around them | when reached |
+| a build's `WITH` | the `WITH` of a `RUN` or `START` in a build ([syntax.md § "`WITH`: what's attached to a statement"](syntax.md#with-whats-attached-to-a-statement)) | `ON`s and, for a `RUN`, `MOUNT`s | a `MOUNT`'s when planned |
+| a build's `WITH`'s `ON` body | an `ON` in a build's `WITH` | `TRIGGER`s, the statement's commands (`STOP`, `FAIL` and, for a `START`, `READY`), and `IF`s around them | when reached |
 | a build's end | [`ON BUILD END`](instructions/on.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH`, `LAYER-HINT` and `ON` | when planned |
 | a launch | a `LAUNCH` block ([The block form](instructions/launch.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
+| a launch's `WITH` | the `WITH` of a `RUN` or `START` in a launch | `ON`s and, for a `RUN`, `MOUNT`s | when reached |
+| a launch's `WITH`'s `ON` body | an `ON` in a launch's `WITH` | what a launch's `ON` body holds, and the statement's commands | when reached |
 | a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
 | a signal | [`SIGNAL`](instructions/signal.md)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
 | a kind | [`REGISTER KIND`](instructions/register.md#register-kind) | `FIELD`s | when planned |

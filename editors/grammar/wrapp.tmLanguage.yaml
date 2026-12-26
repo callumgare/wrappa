@@ -13,7 +13,7 @@ fileTypes: [wap]
 # The keywords whose statements the grammar reads by a pattern of their own, as the
 # parser reads their rest (docs/wrapp/syntax.md § "What a signature tells the parser").
 x-wrapp-keywords:
-  keywords: [ADD, APP, BREAK, CONST, EDIT, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
+  keywords: [ADD, APP, BREAK, CONST, EDIT, FAIL, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, READY, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
   multiWord:
     - ON BUILD END
     - ON CONDITION
@@ -125,7 +125,9 @@ repository:
         end: '{{end}}'
         patterns: [{ include: '#words' }]
       # docs/wrapp/syntax.md § "A command as a block": only options, and a START's AS, on
-      # the line; the lines below to one that's only `END` are the shell's.
+      # the line; the lines below to one that's only `END` are the shell's, or `WITH`, after
+      # which they're statements
+      # (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
       - begin: '(?:^|\G)\s*((?i:{{raw}}|{{rawEndingAtAS}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*)(?:[ \t]+((?i:AS))[ \t]+([^\s"#]+))?[ \t]*((?<=[ \t])#.*)?$'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
@@ -133,9 +135,10 @@ repository:
           '3': { name: keyword.other.as.wrapp }
           '4': { name: entity.name.variable.wrapp }
           '5': { name: comment.line.number-sign.wrapp }
-        end: '^\s*(END)(?=[ \t]*$|[ \t]+#)'
+        end: '^\s*(END|WITH)[ \t]*((?<=[ \t])#.*)?$'
         endCaptures:
           '1': { name: keyword.control.wrapp }
+          '2': { name: comment.line.number-sign.wrapp }
         contentName: meta.embedded.shell.wrapp
         patterns:
           - include: '#raw-command'

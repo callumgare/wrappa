@@ -72,9 +72,30 @@ extension SignalBus {
       }
     case .quiet:
       throw Problem(check: "wrong-kind", message: "QUIET watches no file", location: nil)
+    case .output(let which, let pattern, let isRegex):
+      return LogProbe(
+        outputOf: try own(params, at: watcher.at),
+        match: isRegex ? .regex(pattern) : .contains(pattern),
+        groups: isRegex ? RegexGroups.names(in: pattern) : [],
+        stream: OutputStream(rawValue: which.rawValue))
+    case .exit:
+      return ExitProbe(process: try own(params, at: watcher.at))
+    case .window:
+      return ProcessProbe(target: .started(try own(params, at: watcher.at)), event: .window)
     case .registered(let registered):
       return try watchProbe(registered, at: watcher.at, params: params, step: step)
     }
+  }
+
+  /// The process of the statement whose `WITH` a watcher is in.
+  private func own(_ params: [String: MonitoredProcess], at location: SourceLocation)
+    throws(Problem) -> MonitoredProcess
+  {
+    guard let process = params[""] else {
+      throw Problem(
+        check: "not-alive", message: "there's no process here to watch", location: location)
+    }
+    return process
   }
 
   /// A moment a watcher found: its data, each field of its kind, checked against the
@@ -125,7 +146,7 @@ extension SignalBus {
       if let when = listener.when {
         guard try holds(when, at: listener.at, resolve: resolve) else { return }
       }
-      try run(listener.body, at: listener.at, heard: cause?.run, resolve: resolve)
+      try run(listener.body, of: listener, heard: cause?.run, resolve: resolve)
     } catch {
       let at = error.location ?? listener.at
       fail(
@@ -151,9 +172,10 @@ extension SignalBus {
   }
 
   func run(
-    _ nodes: [ListenerNode], at location: SourceLocation, heard: Int?,
+    _ nodes: [ListenerNode], of listener: PlannedListener, heard: Int?,
     resolve: (String) -> JSONValue?
   ) throws(Problem) {
+    let location = listener.at
     for node in nodes {
       switch node {
       case .trigger(let key, let name, let fields, let at):
@@ -173,6 +195,8 @@ extension SignalBus {
         let cause = TriggerCause(by: .object(by), run: heard)
         queue.append(
           Queued(key: key, data: filled ?? .object(data), moment: current, cause: cause))
+      case .command(let command, let at):
+        try give(command, to: listener.step, at: at, resolve: resolve)
       case .statement:
         // docs/formats/plan.md § "The run order" - an ON's body has no runs.
         continue
@@ -188,7 +212,7 @@ extension SignalBus {
             break
           }
         }
-        if let taken { try run(taken.body, at: location, heard: heard, resolve: resolve) }
+        if let taken { try run(taken.body, of: listener, heard: heard, resolve: resolve) }
       }
     }
   }

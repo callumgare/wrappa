@@ -1,0 +1,14 @@
+APP --default-id=com.example.with-in-the-plan
+RUN
+  true
+WITH
+  ON EXIT THEN STOP
+END
+LAUNCH
+  START AS server
+    sleep 1
+  WITH
+    ON OUTPUT --stderr MATCHES "up (?<port>\d+)" THEN READY
+    ON EXIT THEN FAIL "it ended"
+  END
+END

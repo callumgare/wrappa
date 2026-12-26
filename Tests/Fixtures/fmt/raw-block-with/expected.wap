@@ -1,0 +1,17 @@
+RUN --timeout=2h
+  echo with
+      cat <<EOF
+    with
+  EOF
+WITH    # attached
+  MOUNT bind --source=a --target=b
+  ON EXIT THEN STOP
+  ON OUTPUT CONTAINS "x"
+    FAIL "why"
+  END
+END
+START AS s
+  sleep 1
+WITH
+  ON WINDOW THEN READY
+END

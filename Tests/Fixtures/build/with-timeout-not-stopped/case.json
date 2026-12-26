@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - they do nothing once something else is ending the process: a --timeout"
+  ],
+  "about": "A command its --timeout ends fails its step, though its WITH stops it on its exit.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "after": {
+    "not-running": [
+      "with-timeout-not-stopped-$RUN"
+    ]
+  }
+}

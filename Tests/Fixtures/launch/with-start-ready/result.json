@@ -1,0 +1,13 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/seen.txt": {
+      "type": "file",
+      "contents": "up\n"
+    },
+    "$HOME/after.txt": {
+      "type": "file",
+      "contents": "after\n"
+    }
+  }
+}

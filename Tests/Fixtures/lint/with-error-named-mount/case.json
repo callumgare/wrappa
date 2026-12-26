@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\" - its MOUNT takes no AS"
+  ],
+  "about": "A MOUNT in a WITH is given a name.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,205 @@
+import Darwin
+import Foundation
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaValues
+
+/// A `RUN`'s or `START`'s process as its `WITH`'s `ON`s are armed with it.
+struct AttachedProcess: Sendable {
+  var node: LaunchNode
+  var step: Int
+  var process: MonitoredProcess
+
+  var isStart: Bool { node.keyword == "START" }
+  var owner: LaunchArmOwner { isStart ? .process(process.pid) : .step(step) }
+  /// Its `ON`s, in the order they're armed: its `EXIT`s last, so what the process wrote last
+  /// is found before its end is.
+  var ons: [LaunchNode] {
+    let ons = node.with.filter { $0.keyword == "ON" }
+    let isExit = { (on: LaunchNode) in
+      on.json["listens"]?["watcher"]?["watchable"]?.stringValue == "EXIT"
+    }
+    return ons.filter { !isExit($0) } + ons.filter(isExit)
+  }
+
+  /// What one of its `ON`s hears, when that's its own: where it's written tells it from the
+  /// others.
+  func key(of on: LaunchNode) -> String { "with:\(step):\(on.at.step):\(on.at.column)" }
+
+  /// What a `QUIET` naming no signals listens to: every event of the `WITH` but those of
+  /// such `QUIET`s.
+  var events: Set<String> {
+    Set(
+      ons.filter { on in
+        let watcher = on.json["listens"]?["watcher"]
+        return watcher?["watchable"]?.stringValue != "QUIET"
+          || watcher?["signals"]?.arrayValue != nil
+      }.map { on in
+        let listens = on.json["listens"]
+        if let signal = listens?["signal"]?.stringValue { return LaunchSignalDecl.key(signal) }
+        if let state = listens?["state"]?.stringValue { return "state:\(state)" }
+        return self.key(of: on)
+      })
+  }
+}
+
+// What's attached to a `RUN` or `START` in a launch: its `WITH`'s `ON`s, armed with its
+// process, and the commands they give it.
+// - docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+// - docs/wrapp/states-and-signals.md § "Events of a statement's own"
+extension LaunchSession {
+  static func ownProbe(_ watcher: JSONValue, _ process: MonitoredProcess) -> any WatcherProbe {
+    switch watcher["watchable"]?.stringValue {
+    case "EXIT": return ExitProbe(process: process)
+    case "WINDOW": return ProcessProbe(target: .started(process), event: .window)
+    default:
+      let pattern = watcher["matches"]?.stringValue
+      return LogProbe(
+        outputOf: process,
+        match: pattern.map { .regex($0) } ?? .contains(watcher["contains"]?.stringValue ?? ""),
+        groups: pattern.map(RegexGroups.names(in:)) ?? [],
+        stream: watcher["of"]?.stringValue.flatMap(OutputStream.init(rawValue:)))
+    }
+  }
+
+  /// A statement's process has started: its `WITH`'s `ON`s listen from here, before it has
+  /// run anything when wrappa started it itself.
+  func attach(_ statement: AttachedProcess) throws(LaunchFailure) {
+    guard statement.node.hearsItsProcess else { return }
+    signals.statements[statement.step] = LaunchStatement(
+      node: statement.node, step: statement.step, pid: statement.process.pid)
+    for on in statement.ons { try listen(on, of: statement) }
+  }
+
+  /// A statement's process has ended, its watchers read a last time: its `ON`s hear nothing
+  /// more. The bodies its triggers wait to run still run.
+  func stopListening(_ step: Int) {
+    stopQuiet(step)
+    for (id, listener) in signals.listeners where listener.step == step {
+      signals.listeners[id] = nil
+    }
+  }
+
+  /// A statement's process has exited: its `WITH`'s `QUIET`s count no more, though what it
+  /// wrote last is yet to be read, and what it left to be waited for.
+  func stopQuiet(_ step: Int) {
+    for listener in signals.listeners.values where listener.step == step {
+      if case .watcher = listener.listens { signals.watchers.removeQuiet(listener.key) }
+    }
+  }
+
+  /// A `RUN`'s process has ended: its step ends only once the bodies its own `WITH`'s
+  /// triggers run are done, which a step in a body waits for too, as they run beside it.
+  func finishWith(_ step: Int) async {
+    guard signals.statements[step] != nil else { return }
+    signals.statements[step]?.isFinishing = true
+    stopListening(step)
+    await waitWhilePending { $0.listener.step == step }
+  }
+
+  /// How a `RUN`'s own command ended it, if one did, once it's all done.
+  func takeEnding(of step: Int) -> StepEnding? {
+    if signals.strands[LaunchStrand.of(step: step)]?.runner == nil {
+      signals.strands[LaunchStrand.of(step: step)] = nil
+    }
+    return signals.statements.removeValue(forKey: step)?.ending
+  }
+
+  /// What a statement its own command ended comes to: a `STOP`'s succeeds, a `FAIL`'s fails
+  /// for its reason.
+  func flow(_ node: LaunchNode, endedBy ending: StepEnding) throws(LaunchFailure) -> Flow {
+    if case .failedByOwn(let reason) = ending { throw failure(node, reason) }
+    return .next
+  }
+
+  // MARK: Its commands
+
+  /// An `ON` that only gives its statement commands hears a trigger: they act now, ahead of
+  /// any body waiting.
+  func command(_ listener: LaunchListener, hearing data: JSONValue) {
+    let strand = listener.strand
+    let running = frames[strand]
+    frames[strand] = listener.frame(hearing: data)
+    defer { frames[strand] = running }
+    Self.$strand.withValue(strand) {
+      do throws(LaunchFailure) {
+        if let when = listener.when, try !holds(when, at: listener.node) { return }
+        try giveAll(listener.node.body)
+      } catch {
+        if quitSignal == nil { failLaunch(error) }
+      }
+    }
+  }
+
+  private func giveAll(_ nodes: [LaunchNode]) throws(LaunchFailure) {
+    for node in nodes {
+      guard node.keyword == "IF" else {
+        try give(node)
+        continue
+      }
+      for branch in node.branches {
+        if let condition = branch.condition, try !holds(condition, at: node) { continue }
+        try giveAll(branch.body)
+        break
+      }
+    }
+  }
+
+  /// `STOP`, `FAIL` or `READY`, given to the statement whose `WITH` holds it. It does nothing
+  /// once another has ended the statement, or something else is ending its process
+  /// (docs/wrapp/instructions/stop.md § "STOP").
+  func give(_ command: LaunchNode) throws(LaunchFailure) {
+    guard let step = LaunchStrand.step(of: Self.strand), let statement = signals.statements[step]
+    else { throw failure(command, "it's in no statement's WITH") }
+    guard statement.ending == nil, !statement.isBeingEnded, signals.endedBy[step] == nil
+    else { return }
+    switch command.keyword {
+    case "READY":
+      signals.watchers.heard(LaunchStatement.readyKey(step), [:])
+      return
+    case "STOP":
+      signals.statements[step]?.ending = .stoppedByOwn
+    default:
+      let reason = try command.arguments.first.map { given throws(LaunchFailure) in
+        let value = try value(given, at: command)
+        return value.stringValue ?? value.jsonText
+      }
+      signals.statements[step]?.ending = .failedByOwn(
+        reason ?? "the FAIL at \(command.at.step) failed it")
+    }
+    log?.line("step \(step) is ended by the \(command.named)")
+    guard statement.isStart else {
+      endRunningStep(step)
+      return
+    }
+    endStarted(step)
+    guard case .failedByOwn(let reason)? = signals.statements[step]?.ending else {
+      // One that did what it's for before it was ready is as ready as it'll be.
+      signals.watchers.heard(LaunchStatement.readyKey(step), [:])
+      return
+    }
+    // While its START waits for it to be ready, that step fails, which a TRY can catch.
+    if let id = signals.readyWaits[step] { cancelWait(id) }
+    if !signals.startsWaiting.contains(step) { failLaunch(failure(statement.node, reason)) }
+  }
+
+  /// Ends a started process for its own command, beside whatever runs; its `STOP`, its `WAIT`
+  /// or the launch's end finds it ended.
+  private func endStarted(_ step: Int) {
+    guard let entry = alive.first(where: { $0.step == step }) else { return }
+    if let process = entry.process {
+      endWhole(process, step: step)
+    } else if let runner = entry.runner {
+      signals.statements[step]?.stopping = Task { await self.stopRunner(entry, runner) }
+    }
+  }
+}
+
+extension LaunchListener {
+  /// The frame its body runs in: what it read where it was reached, and the trigger.
+  func frame(hearing data: JSONValue) -> LaunchFrame {
+    var frame = self.frame
+    frame.heard = data
+    return frame
+  }
+}

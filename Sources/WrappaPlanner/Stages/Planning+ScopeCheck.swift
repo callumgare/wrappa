@@ -352,6 +352,13 @@ extension Planning {
           message: "\(keyword.name) at a module's top level never runs: a module's top level "
             + "runs without a tree when it's imported", location: syntax.location))
     }
+    // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+    if syntax.raw != nil {
+      for with in node.branches {
+        var inner = names
+        checkBody(with, file: file, names: &inner, params: params, topLevel: false)
+      }
+    }
     if let body = node.body {
       var inner = names
       let inEnd = checked.inEndBody

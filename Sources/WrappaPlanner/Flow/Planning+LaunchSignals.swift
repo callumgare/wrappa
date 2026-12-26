@@ -19,6 +19,9 @@ extension Planning {
     case "START":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
       return [await launchStart(node)].compactMap { $0 }
+    case "STOP" where node.syntax.firstPlainWord == nil: return [launchNodeShell(node, "STOP")]
+    case "FAIL": return [launchFail(node)].compactMap { $0 }
+    case "READY": return [launchNodeShell(node, "READY")]
     case "STOP", "WAIT", "UNMOUNT":
       return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
     case "SIGNAL": return [await launchSignal(node)].compactMap { $0 }
@@ -171,9 +174,11 @@ extension Planning {
     case .stalled(let path, let seconds):
       return ["watchable": "STALLED", "path": tagged(path), "for": .number(seconds)]
     case .quiet(let keys, let seconds):
+      // docs/formats/plan.md § "A launch's nodes" - one naming no signals listens to its
+      // WITH's other events.
+      let names = keys.compactMap { signals.decls[$0]?.name }.map(JSONValue.string)
       return [
-        "watchable": "QUIET",
-        "signals": .array(keys.compactMap { signals.decls[$0]?.name }.map(JSONValue.string)),
+        "watchable": "QUIET", "signals": names.isEmpty ? .null : .array(names),
         "for": .number(seconds),
       ]
     case .process(let target, let event):
@@ -183,6 +188,13 @@ extension Planning {
       case .named(let name): json["named"] = .string(name)
       }
       return .object(json)
+    case .output(let stream, let pattern, let isRegex):
+      return [
+        "watchable": "OUTPUT", "of": .string(stream.rawValue),
+        (isRegex ? "matches" : "contains"): .string(pattern),
+      ]
+    case .exit: return ["watchable": "EXIT"]
+    case .window: return ["watchable": "WINDOW"]
     // docs/formats/plan.md § "A launch's nodes" - a registered watchable's, with its
     // program as the app holds it.
     case .registered(let registered):
@@ -204,9 +216,9 @@ extension Planning {
 
   /// What a launch's `ON` listens to, and the event its body reads; nil when it's wrong,
   /// which is reported.
-  mutating func launchListens(_ node: BoundStatement, _ keyword: Keyword) async
-    -> (JSONValue, HeardEvent)?
-  {
+  mutating func launchListens(
+    _ node: BoundStatement, _ keyword: Keyword, isInWith: Bool = false
+  ) async -> (JSONValue, HeardEvent)? {
     let syntax = node.syntax
     var listens: JSONValue
     let heard: HeardEvent
@@ -250,7 +262,7 @@ extension Planning {
       else { return nil }
       let allowed = scope.reachedAllowed
       scope.reachedAllowed = true
-      let planned = await watcher(written, WatcherScope())
+      let planned = await watcher(written, WatcherScope(isInWith: isInWith))
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
       heard = Self.event(of: planned, named: written.watchable)
@@ -265,12 +277,16 @@ extension Planning {
   /// `ON` in a launch: what it listens to, its `--when` and `--latest`, and its body,
   /// which may hold anything a launch runs but an `ON`, planned as the launch's nodes; it
   /// listens from its line until the launch ends
-  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
-  mutating func launchOn(_ node: BoundStatement, _ keyword: Keyword) async -> PlannedStatement? {
+  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written"), or, in a `WITH`,
+  /// while its statement's process is alive.
+  mutating func launchOn(
+    _ node: BoundStatement, _ keyword: Keyword, isInWith: Bool = false
+  ) async -> PlannedStatement? {
     let syntax = node.syntax
-    if let held = holdLaunchOn(node, keyword) { return held }
+    if !isInWith, let held = holdLaunchOn(node, keyword) { return held }
     flow.launchListenHandler = nil
-    guard let (listens, heard) = await launchListens(node, keyword) else { return nil }
+    guard let (listens, heard) = await launchListens(node, keyword, isInWith: isInWith)
+    else { return nil }
     let handler = flow.launchListenHandler
     let saved = scope.event
     scope.event = heard

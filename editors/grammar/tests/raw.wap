@@ -54,3 +54,20 @@ END
 # <--- keyword.control.wrapp
 ADD a b
 # <--- keyword.other.instruction.wrapp
+
+# docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+RUN --timeout=2h
+  echo with
+# ^^^^ meta.embedded.shell.wrapp
+WITH   # what's attached
+# <--- keyword.control.wrapp
+#      ^ comment.line.number-sign.wrapp
+  ON OUTPUT CONTAINS "done" THEN STOP
+# ^^ keyword.other.instruction.wrapp
+#                                ^^^^ keyword.other.instruction.wrapp
+  ON EXIT THEN FAIL "it ended"
+#              ^^^^ keyword.other.instruction.wrapp
+END
+# <--- keyword.control.wrapp
+ADD a b
+# <--- keyword.other.instruction.wrapp

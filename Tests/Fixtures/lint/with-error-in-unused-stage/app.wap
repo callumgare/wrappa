@@ -1,0 +1,9 @@
+APP --default-id=com.example.with-error-in-unused-stage
+STAGE unused
+  RUN
+    true
+  WITH
+    ON EXIT THEN FAIL "${const.nowhere}"
+  END
+END
+LAUNCH /usr/bin/true

@@ -1,0 +1,6 @@
+{
+  "code": "step-failed",
+  "message-contains": [
+    "nothing for 2 seconds"
+  ]
+}

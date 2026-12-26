@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - heard only in a WITH; a WITH with no other event for QUIET to listen to is an error"
+  ],
+  "about": "A statement's own events outside its WITH, in a build and a launch; a QUIET naming no signals with nothing to listen to; and an OUTPUT with nothing to match.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

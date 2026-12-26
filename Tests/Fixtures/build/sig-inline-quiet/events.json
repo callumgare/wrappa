@@ -1,0 +1,18 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "signal-triggered",
+        "signal": "line"
+      },
+      {
+        "kind": "signal-triggered",
+        "signal": "spell"
+      },
+      {
+        "kind": "build-finished",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/stop.md § \"STOP\" - a later WAIT of its process finds it ended, and succeeds"
+  ],
+  "about": "A launch's WAIT for a process its own WITH stops succeeds, though SIGTERM ended it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "worker-$RUN"
+    ]
+  }
+}

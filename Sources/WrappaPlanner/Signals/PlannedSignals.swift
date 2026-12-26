@@ -78,6 +78,11 @@ package struct PlannedWatcher: Sendable, Hashable {
     /// `QUIET <signal>… --for=<duration>`: the signals' declarations.
     case quiet(signals: [String], seconds: Double)
     case process(ProcessTarget, event: ProcessEvent)
+    /// `OUTPUT MATCHES <regex>` or `CONTAINS <text>`, in a `WITH`: what its statement's
+    /// process writes (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+    case output(OutputOf, pattern: String, isRegex: Bool)
+    /// `EXIT` and `WINDOW`, in a `WITH`: its statement's process ending, and showing one.
+    case exit, window
     /// A registered watchable's: its handler asked to `watch`.
     case registered(RegisteredWatcher)
   }
@@ -88,6 +93,12 @@ package struct PlannedWatcher: Sendable, Hashable {
     case handle(String)
     /// `--named=<name>`: any process on the Mac with exactly that name.
     case named(String)
+  }
+
+  /// Which of its process's output an `OUTPUT` watches: all of it, or one of its streams.
+  /// Each is the name of the file it's kept in.
+  package enum OutputOf: String, Sendable, Hashable {
+    case output, stdout, stderr
   }
 
   package enum ProcessEvent: String, Sendable, Hashable {
@@ -103,7 +114,7 @@ package struct PlannedWatcher: Sendable, Hashable {
     case .log(let path, _, _), .file(let path), .grows(let path), .stalled(let path, _):
       guard let text = path["value"]?.stringValue else { return false }
       return !text.hasPrefix("/")
-    case .quiet, .process, .registered: return false
+    case .quiet, .process, .output, .exit, .window, .registered: return false
     }
   }
 }
@@ -183,15 +194,48 @@ package struct PlannedListener: Sendable, Hashable {
   /// § "Known when planning").
   package var states: [Int: [String: JSONValue]] = [:]
   package var at: SourceLocation
+  /// For one in a `WITH`, the number of the step it's of: it listens while that step's
+  /// process is alive, whatever step is running
+  /// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
+  package var step: Int?
+  /// For one in a `WITH`, its watcher, armed with the step's process; nil for an
+  /// `ON SIGNAL`, whose signal is armed already.
+  package var watcher: PlannedWatcher?
 }
 
-/// A node of a build's `ON` body: a `TRIGGER`, or an `IF` around them.
+/// What the `WITH` of a `RUN` or `START` in a build asks of its process, but its mounts,
+/// which are among the step's options
+/// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
+package struct PlannedWith: Sendable, Hashable {
+  /// Whether it holds an `ON`, so the statement's process is watched.
+  package var hears = false
+  /// Whether an `ON` holds a `READY`, which the `START` waits for.
+  package var waitsForReady = false
+  /// Each `ON` holding one of the statement's own commands, as the step's key holds it: one
+  /// that only reports changes nothing the step makes
+  /// (docs/building/what-builds-keep.md § "Layers").
+  package var keyed: [JSONValue] = []
+}
+
+/// A command an `ON` in a `WITH` gives its own statement.
+package enum OwnCommand: Sendable, Hashable {
+  /// `STOP`: its process is ended, and the statement succeeds.
+  case stop
+  /// `FAIL`: its process is ended, and the statement fails, for this reason, tagged.
+  case fail(JSONValue?)
+  /// `READY`: what follows the `START` goes on.
+  case ready
+}
+
+/// A node of a build's `ON` body: a `TRIGGER`, in a `WITH` a command of its statement's,
+/// or an `IF` around them.
 package indirect enum ListenerNode: Sendable, Hashable {
   /// A `TRIGGER`: its signal, and each field's value, tagged, defaults filled in.
   case trigger(key: String, signal: String, fields: [String: JSONValue], at: SourceLocation)
   /// An `IF`'s branches: each condition tagged, nil for an `ELSE`; and its statement,
   /// reported with the branch taken.
   case branches([ListenerBranch], decision: IfDecision)
+  case command(OwnCommand, at: SourceLocation)
   /// A statement, reported as it runs.
   /// docs/formats/events.md § "The builder's events"
   case statement(PlannedStatement)

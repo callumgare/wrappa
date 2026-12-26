@@ -1,0 +1,17 @@
+APP --default-id=com.example.with-start-ready
+RUN true
+LAUNCH
+  START AS server
+    : --tag=server-$RUN
+    sleep 1
+    echo up > "$HOME/up.txt"
+    echo Listening
+    sleep 300
+  WITH
+    ON OUTPUT CONTAINS "Listening" THEN READY
+    ON EXIT THEN FAIL "it ended by itself"
+  END
+  RUN cp "$HOME/up.txt" "$HOME/seen.txt"
+  STOP server
+  RUN echo after > "$HOME/after.txt"
+END

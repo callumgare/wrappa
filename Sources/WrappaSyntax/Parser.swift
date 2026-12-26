@@ -216,13 +216,14 @@ struct ParseState {
   }
 
   /// Reads the lines below a `RUN` or `START` as its command, to the line that's only
-  /// `END`, and adds the statement.
+  /// `WITH` or `END`: `END` closes the statement, and `WITH` opens its second part, whose
+  /// statements are read as any body's are.
   ///
-  /// See docs/wrapp/syntax.md § "A command as a block".
+  /// See docs/wrapp/syntax.md § "A command as a block", § "`WITH`: what's attached to a statement".
   private mutating func readRawBody(of statement: OpenBody) {
     var statement = statement
     let first = cursor.row + 1
-    let end = cursor.lines[first...].firstIndex(where: Self.endsRawBody)
+    let end = cursor.lines[first...].firstIndex { Self.endsRawBody($0) != nil }
     statement.node.raw = scanBlock(first..<(end ?? cursor.lines.count))
     guard let end else {
       let node = statement.node
@@ -238,17 +239,26 @@ struct ParseState {
     }
     cursor.row = end
     cursor.column = 0
+    let opensWith = Self.endsRawBody(cursor.lines[end]) == "WITH"
     let header = readLine(shape: LineShape())
+    if opensWith {
+      statement.node.branches = [Branch(header: header)]
+      open.append(statement)
+      return
+    }
     statement.node.endLocation = header.location
     statement.node.endLine = Branch(header: header)
     attach(statement.whole)
   }
 
-  /// Whether a line ends a command written as a block: only `END`, in upper case, as a
-  /// script may hold a line that's `end`; a comment may follow it.
-  private static func endsRawBody(_ line: [Unicode.Scalar]) -> Bool {
-    let words = String(scalars: line).split(whereSeparator: \.isBlank)
-    return words.first == "END" && (words.count == 1 || words[1].hasPrefix("#"))
+  /// The word a line ends a command written as a block with, if it does: only `WITH` or
+  /// `END`, in upper case, as a script may hold a line that's `end`; a comment may follow it.
+  private static func endsRawBody(_ line: [Unicode.Scalar]) -> String? {
+    let words = String(scalars: line).split(whereSeparator: \.isBlank).map(String.init)
+    guard let word = words.first, word == "END" || word == "WITH",
+      words.count == 1 || words[1].hasPrefix("#")
+    else { return nil }
+    return word
   }
 
   /// `END`: closes the innermost open body.

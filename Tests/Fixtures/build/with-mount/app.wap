@@ -1,0 +1,12 @@
+APP --default-id=com.example.with-mount
+ADD answers.txt Resources/kept.txt
+RUN
+  cat Resources/answers.txt > Resources/read.txt
+  echo done
+  sleep 300
+WITH
+  MOUNT bind --source=answers.txt --target=Resources/answers.txt
+  ON OUTPUT CONTAINS "done" THEN STOP
+END
+RUN [ ! -e Resources/answers.txt ] && echo gone > Resources/gone.txt
+LAUNCH /usr/bin/true

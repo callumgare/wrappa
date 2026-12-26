@@ -195,7 +195,7 @@ extension Planning {
   mutating func recordStep(
     _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
     mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
-    written: String? = nil
+    written: String? = nil, with: PlannedWith? = nil
   ) async {
     var step = PlannedStatement(
       keyword: keyword,
@@ -232,6 +232,7 @@ extension Planning {
       step.stageSources.merge(handling.stageSources) { first, _ in first }
     }
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
+    step.with = with
     step.programs = await context.programs
     step.searchPath = await context.searchPath
     // docs/wrapp/instructions/mount.md § "MOUNT" - it isn't a step: not counted, and what

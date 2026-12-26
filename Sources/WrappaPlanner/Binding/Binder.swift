@@ -89,7 +89,12 @@ package struct Binder {
       checkName(of: node, keyword: keyword)
       checkNameTaken(by: keyword, at: node.location)
       if accept(keyword, node, in: &frame) {
-        let form = Self.form(of: keyword, node, named: true)
+        var form = Self.form(of: keyword, node, named: true)
+        if keyword.name == "STOP", frame.context.takesCommands, node.firstPlainWord == nil {
+          form = Keyword.stopOwn
+        }
+        // docs/wrapp/instructions/mount.md § "MOUNT" - nothing can UNMOUNT one in a WITH.
+        if BodyContext.withs.contains(frame.context) { form.named = false }
         bound.form = form
         (bound.options, bound.arguments) = bindSlots(node, keyword: keyword, form: form)
       }
@@ -115,33 +120,6 @@ package struct Binder {
     if point == "INSTRUCTION", let body = bound.body { checkReturns(in: body) }
     bound.isWellFormed = problems.count == before
     return bound
-  }
-
-  /// A node's body and branches, in the frame its keyword opens.
-  private mutating func bindBody(
-    of node: Node, _ body: [Node], rule: BodyRule, point: String?, frame: Frame, depth: Int,
-    into bound: inout BoundStatement
-  ) {
-    guard depth < Self.deepest else {
-      report(
-        "too-deep", "Blocks nest more than \(Self.deepest) deep here: wrappa reads no deeper.",
-        at: node.location)
-      bound.body = []
-      return
-    }
-    let child = frame.child(rule, point: point)
-    var first = child
-    bound.body = bindBody(body, in: &first, depth: depth + 1)
-    // docs/wrapp/instructions/signal.md § "SIGNAL" - the block holds one ON, naming its watcher.
-    if child.context == .signal && !first.watcherSeen {
-      report(
-        "missing-watcher", "A SIGNAL block names its watcher with one ON line.",
-        at: node.location)
-    }
-    bound.branches = node.branches.map { branch in
-      var next = child
-      return bindBody(branch.body, in: &next, depth: depth + 1)
-    }
   }
 
   /// Checks a keyword's node is one its context takes, and moves the frame past it. A
@@ -274,6 +252,14 @@ package struct Binder {
         "\(node.keyword) isn't an extension point: REGISTER takes INSTRUCTION, UNPACKER, "
           + "PATH-SCHEME, EDITOR, COMMAND-RUNNER, MOUNT-TYPE, TOOL, WATCHABLE or KIND",
         at: node.location)
+      return .unknown
+    }
+    // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+    if name == "WITH" && self.custom[name] == nil {
+      report(
+        "unexpected-with",
+        "This WITH follows no command: it's on a line of its own after the command of a RUN or "
+          + "START written as a block, once.", at: node.location)
       return .unknown
     }
     let custom = self.custom[name]

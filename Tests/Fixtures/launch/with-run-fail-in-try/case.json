@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - in a launch, a TRY's ELSE reads its reason in ${error.message}"
+  ],
+  "about": "A FAIL in a launch fails its step, which a TRY catches, its ELSE reading the reason; no command's exit code is the failure's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "main-$RUN"
+    ]
+  }
+}

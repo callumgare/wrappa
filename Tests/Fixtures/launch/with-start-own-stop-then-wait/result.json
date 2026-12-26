@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/after.txt": {
+      "type": "file",
+      "contents": "after\n"
+    }
+  }
+}

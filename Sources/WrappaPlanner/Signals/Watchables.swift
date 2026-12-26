@@ -38,12 +38,17 @@ struct WatcherWords {
 
   /// wrappa's own watchables (docs/wrapp/states-and-signals.md § "Signals").
   static let watchables = ["LOG", "FILE", "GROWS", "STALLED", "QUIET", "PROCESS"]
+  /// Those heard only in a `WITH`, of its statement's own process
+  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  static let ownWatchables = ["OUTPUT", "EXIT", "WINDOW"]
 }
 
 /// What a watcher's arguments are worked out with where it's armed.
 struct WatcherScope {
   /// The signal block's parameters of kind `process`, read as handles.
   var processParams: Set<String> = []
+  /// Whether it's in a `WITH`, where a statement's own events are heard.
+  var isInWith = false
 }
 
 // Watchers: their words checked, and their values worked out where they're armed.
@@ -73,12 +78,15 @@ extension Planning {
     }
     let allowed: [String: Set<String>] = [
       "STALLED": ["for"], "QUIET": ["for"], "PROCESS": ["named", "start", "end", "window"],
+      "OUTPUT": ["stdout", "stderr"],
     ]
     for option in written.options where !(allowed[written.watchable] ?? []).contains(option.name) {
       return wrong(
         "unknown-option", "\(written.watchable) takes no --\(option.name)", at: option.location)
     }
     switch written.watchable {
+    case _ where WatcherWords.ownWatchables.contains(written.watchable):
+      return ownWatcher(written, watcherScope)
     case "LOG":
       guard words(3, "LOG <path> MATCHES \"<regex>\", or LOG <path> CONTAINS \"<text>\"") else {
         return nil
@@ -95,7 +103,7 @@ extension Planning {
         return PlannedWatcher(kind: .stalled(path: path, seconds: seconds), at: written.at)
       }
     case "QUIET":
-      return quietWatcher(written)
+      return quietWatcher(written, watcherScope)
     case "PROCESS":
       return processWatcher(written, watcherScope)
     default:
@@ -113,33 +121,88 @@ extension Planning {
 
   /// `LOG <path> MATCHES "<regex>"` or `LOG <path> CONTAINS "<text>"`.
   private mutating func logWatcher(_ written: WatcherWords) async -> PlannedWatcher? {
-    let how = (written.words[1].literal ?? "").uppercased()
-    guard how == "MATCHES" || how == "CONTAINS" else {
+    guard let path = await watchedPath(written.words[0]),
+      let (pattern, isRegex) = linePattern(written.words[1], written.words[2], after: "LOG <path>")
+    else { return nil }
+    return PlannedWatcher(
+      kind: .log(path: path, pattern: pattern, isRegex: isRegex), at: written.at)
+  }
+
+  /// What a line is looked for: `MATCHES "<regex>"` or `CONTAINS "<text>"`.
+  private mutating func linePattern(_ how: Word, _ looked: Word, after words: String)
+    -> (pattern: String, isRegex: Bool)?
+  {
+    let isRegex = how.literal?.uppercased() == "MATCHES"
+    guard isRegex || how.literal?.uppercased() == "CONTAINS" else {
       problems.append(
         Problem(
           check: "wrong-kind",
-          message: "LOG <path> is followed by MATCHES \"<regex>\" or CONTAINS \"<text>\"",
-          location: written.words[1].location))
+          message: "\(words) is followed by MATCHES \"<regex>\" or CONTAINS \"<text>\"",
+          location: how.location))
       return nil
     }
-    guard let path = await watchedPath(written.words[0]),
-      case .value(.string(let pattern)) = value(of: written.words[2])
-    else { return nil }
-    if how == "MATCHES" && (try? NSRegularExpression(pattern: pattern)) == nil {
+    guard case .value(.string(let pattern)) = value(of: looked) else { return nil }
+    if isRegex && (try? NSRegularExpression(pattern: pattern)) == nil {
       problems.append(
         Problem(
           check: "bad-pattern",
           message: "MATCHES \(pattern) isn't a regular expression (ICU's, as "
-            + "NSRegularExpression reads one)", location: written.words[2].location))
+            + "NSRegularExpression reads one)", location: looked.location))
       return nil
     }
-    return PlannedWatcher(
-      kind: .log(path: path, pattern: pattern, isRegex: how == "MATCHES"), at: written.at)
+    return (pattern, isRegex)
   }
 
-  /// `QUIET <signal>… --for=<duration>`: each signal a named one's handle.
-  private mutating func quietWatcher(_ written: WatcherWords) -> PlannedWatcher? {
-    guard !written.words.isEmpty else {
+  /// `OUTPUT`, `EXIT` or `WINDOW`: an event of the process of the statement whose `WITH`
+  /// it's in (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  private mutating func ownWatcher(_ written: WatcherWords, _ watcherScope: WatcherScope)
+    -> PlannedWatcher?
+  {
+    guard watcherScope.isInWith else {
+      problems.append(
+        Problem(
+          check: "wrong-context",
+          message: "\(written.watchable) is an event of a RUN's or START's own process, heard only "
+            + "in the WITH after its command", location: written.at))
+      return nil
+    }
+    let isOutput = written.watchable == "OUTPUT"
+    guard written.words.count == (isOutput ? 2 : 0) else {
+      problems.append(
+        Problem(
+          check: "wrong-argument-count",
+          message: isOutput
+            ? "OUTPUT is written OUTPUT MATCHES \"<regex>\", or OUTPUT CONTAINS \"<text>\""
+            : "\(written.watchable) is written alone: it's of its WITH's own statement",
+          location: written.at))
+      return nil
+    }
+    guard isOutput else {
+      return PlannedWatcher(kind: written.watchable == "EXIT" ? .exit : .window, at: written.at)
+    }
+    guard let (pattern, isRegex) = linePattern(written.words[0], written.words[1], after: "OUTPUT")
+    else { return nil }
+    let named = Set(written.options.map(\.name))
+    for option in written.options where option.value != nil {
+      problems.append(
+        Problem(
+          check: "wrong-kind", message: "--\(option.name) takes no value",
+          location: option.location))
+      return nil
+    }
+    // Both are all of it, as neither is.
+    let stream: PlannedWatcher.OutputOf =
+      named == ["stdout"] ? .stdout : named == ["stderr"] ? .stderr : .output
+    return PlannedWatcher(
+      kind: .output(stream, pattern: pattern, isRegex: isRegex), at: written.at)
+  }
+
+  /// `QUIET <signal>… --for=<duration>`: each signal a named one's handle. In a `WITH`, one
+  /// naming none is of the `WITH`'s other events, filled in once they're planned.
+  private mutating func quietWatcher(_ written: WatcherWords, _ watcherScope: WatcherScope)
+    -> PlannedWatcher?
+  {
+    guard !written.words.isEmpty || watcherScope.isInWith else {
       problems.append(
         Problem(
           check: "wrong-argument-count", message: "QUIET names the signals it listens to",
@@ -319,7 +382,8 @@ extension Planning {
     case .log(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }
     case .file: return [("path", .text)]
     case .grows: return [("size", .integer)]
-    case .process(_, .end): return [("code", .integer)]
+    case .process(_, .end), .exit: return [("code", .integer)]
+    case .output(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }
     case .registered(let registered): return registeredFields(registered)
     default: return []
     }

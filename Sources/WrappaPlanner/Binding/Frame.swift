@@ -23,6 +23,8 @@ struct Frame {
   /// Inside a loop, whose body declares nothing, and which `BREAK` leaves.
   var inLoop = false
   var inLayerHint = false
+  /// In a `WITH`, or the body of one of its `ON`s, the instruction whose use it's of.
+  var withOf: String?
 
   static let file = Frame(context: .topLevel, isFile: true, takesParams: true)
 
@@ -46,7 +48,9 @@ struct Frame {
         || (context == .handler && ["INSTRUCTION", "COMMAND-RUNNER"].contains(point ?? ""))
       return Frame(context: context, takesParams: signature, point: point)
     case .on:
-      return Frame(context: context.isLaunch ? .launchOn : .buildOn)
+      return Frame(context: context.on, withOf: context.on.takesCommands ? withOf : nil)
+    case .with:
+      return Frame(context: context.isLaunch ? .launchWith : .buildWith)
     case .none:
       return self
     }
@@ -71,10 +75,35 @@ struct Frame {
     default:
       break
     }
+    if let refusal = withRefusal(of: keyword, node) { return refusal }
     if !takes(keyword) {
       return "\(keyword.name) isn't taken in \(context.rawValue)\(Self.whereTaken(keyword))"
     }
     return narrowing(of: keyword)
+  }
+
+  /// Why a node isn't taken in a `WITH`, or in the body of one of its `ON`s, for what the
+  /// `WITH`'s own statement decides.
+  ///
+  /// docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
+  private func withRefusal(of keyword: Keyword, _ node: Node) -> String? {
+    guard let withOf else { return nil }
+    switch keyword.name {
+    case "MOUNT" where BodyContext.withs.contains(context) && withOf != "RUN":
+      return "a \(withOf)'s WITH takes no MOUNT, as only a RUN's mounts last as long as it does: "
+        + "write the MOUNT on a line of its own above the \(withOf)"
+    case "READY" where withOf != "START":
+      return "READY lets what follows a START go on, and this WITH is a \(withOf)'s"
+    case "STOP" where context == .buildWithOn && node.firstPlainWord != nil:
+      return "in a build, an ON in a WITH acts only on its own statement: STOP alone ends the "
+        + "\(withOf)'s process"
+    case "ON MANUAL TRIGGER" where BodyContext.withs.contains(context):
+      return "MANUAL TRIGGER is a SIGNAL block's watcher"
+    case "ON STATE CHANGE", "ON CONDITION":
+      guard context == .buildWith else { return nil }
+      return "\(keyword.name) hears nothing in a build's WITH: no state changes while a step runs"
+    default: return nil
+    }
   }
 
   /// Whether this context takes a keyword, whatever the blocks around narrow it by.
@@ -166,6 +195,9 @@ struct Frame {
     let isOn = keyword.words[0] == "ON"
     let places = BodyContext.allCases.filter {
       keyword.contexts.contains($0) && !(isOn && $0 == .signal)
+        // A WITH's ON takes what any ON does.
+        && !($0 == .launchWithOn && keyword.contexts.contains(.launchOn))
+        && !($0 == .buildWithOn && keyword.contexts.contains(.buildOn))
     }
     .map(\.rawValue)
     guard !places.isEmpty else { return "" }

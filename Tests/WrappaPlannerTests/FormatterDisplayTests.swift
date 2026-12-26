@@ -15,6 +15,9 @@ private struct ChunkRows {
   var comments: [String?]
   /// The rows of its command, when it's written as a block.
   var command: [Int]
+  /// For an `ON … THEN <statement>`, the column of the statement on its line, a display of
+  /// its own.
+  var then: Int?
 }
 
 /// The chunks of every node of a file, in the order written.
@@ -33,8 +36,12 @@ private func chunkRows(of tree: SyntaxTree) -> [ChunkRows] {
         comments.append(node.endLine?.comment)
       }
       let command = node.raw?.block.map { $0.rows.map { $0 - 1 } } ?? []
+      let inner = node.body?.first?.location
+      let isThen = inner?.line == node.lineRange.last
       result.append(
-        ChunkRows(location: node.location, rows: rows, comments: comments, command: command))
+        ChunkRows(
+          location: node.location, rows: rows, comments: comments, command: command,
+          then: isThen ? inner?.column : nil))
       walk(node.body ?? [])
       for branch in node.branches { walk(branch.body) }
     }
@@ -65,6 +72,14 @@ private func expectedDisplay(
     }
     return String(rest)
   }.joined(separator: "\n")
+}
+
+extension String {
+  fileprivate func trimmingSuffix(while drops: (Character) -> Bool) -> String {
+    var kept = Substring(self)
+    while let last = kept.last, drops(last) { kept.removeLast() }
+    return String(kept)
+  }
 }
 
 /// The `.wap` files whose statements every display is checked against: the examples
@@ -116,8 +131,16 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
       #expect(chunks.count == rows.count, "\(location): one display a chunk")
       for (index, chunk) in chunks.enumerated() where index < rows.count {
         let indent = location.column - 1
+        var lines = lines
+        // What's before a THEN's statement, and the statement, each without the other.
+        let first = location.line - 1
+        lines[first] = String(repeating: " ", count: indent) + lines[first].dropFirst(indent)
+        if let then = node.then, let last = rows[index].last {
+          lines[last] = String(lines[last].prefix(then - 1)).trimmingSuffix(while: { $0 == " " })
+        }
         let header = expectedDisplay(
-          rows: rows[index], comment: node.comments[index], indent: indent, lines: lines)
+          rows: rows[index], comment: node.then == nil ? node.comments[index] : nil,
+          indent: indent, lines: lines)
         // A command's own lines are the shell's, its comments with them.
         let below = index == 0 ? node.command.map { String(lines[$0].dropFirst(indent)) } : []
         #expect(

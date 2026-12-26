@@ -45,10 +45,18 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   package var armed: [Watcher] = []
   /// Each `QUIET` signal's: the signals it listens to, and how long it waits.
-  package private(set) var quiet: [String: (members: Set<String>, seconds: Double)]
+  package private(set) var quiet: [String: Quiet]
   private var quietSince: [String: Date] = [:]
   private var quietFired: Set<String> = []
   private var waits: [UUID: Wait] = [:]
+
+  package struct Quiet: Sendable {
+    package var members: Set<String>
+    package var seconds: Double
+    /// Whether it counts from where it's added until it's removed, as a `WITH`'s does,
+    /// whatever of its signals are armed.
+    package var alwaysCounts = false
+  }
 
   private struct Wait: Sendable {
     var keys: Set<String>
@@ -57,24 +65,53 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
     var cancelled = false
   }
 
-  /// What one read of the watchers found: each watcher's moments, in the order armed, then
+  /// What one read of the watchers found: each watcher's moments, in the order armed, those
+  /// in one file's lines in the lines' order, then
   /// each `QUIET` that has had its quiet spell.
   package struct Read {
     package var found: [(key: String, data: Found, at: Place)] = []
     package var quiet: [String] = []
+
+    /// Puts what was found in one file's lines, by whichever watchers, in the lines' own
+    /// order, which decides what triggers first: each stays among the moments of that file.
+    /// - docs/wrapp/states-and-signals.md § "Events of a statement's own"
+    fileprivate mutating func order(by places: [(file: String?, position: UInt64)]) {
+      let files = Dictionary(
+        grouping: places.indices.filter { places[$0].file != nil }, by: { places[$0].file })
+      let before = found
+      for indices in files.values {
+        let ordered = indices.sorted {
+          (places[$0].position, $0) < (places[$1].position, $1)
+        }
+        for (slot, index) in zip(indices, ordered) { found[slot] = before[index] }
+      }
+    }
   }
 
   package init(quiet: [String: (members: Set<String>, seconds: Double)] = [:]) {
-    self.quiet = quiet
+    self.quiet = quiet.mapValues { Quiet(members: $0.members, seconds: $0.seconds) }
   }
 
   package mutating func add(_ watcher: Watcher) {
     armed.append(watcher)
   }
 
-  /// A `QUIET` signal armed where it's reached, as a launch arms its own.
-  package mutating func addQuiet(_ key: String, members: Set<String>, seconds: Double) {
-    quiet[key] = (members, seconds)
+  /// A `QUIET` signal armed where it's reached, as a launch arms its own; or, for one in
+  /// a `WITH` (`alwaysCounts`), counting from now until it's removed
+  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  package mutating func addQuiet(
+    _ key: String, members: Set<String>, seconds: Double, alwaysCounts: Bool = false,
+    now: Date = Date()
+  ) {
+    quiet[key] = Quiet(members: members, seconds: seconds, alwaysCounts: alwaysCounts)
+    quietSince[key] = alwaysCounts ? now : nil
+    quietFired.remove(key)
+  }
+
+  package mutating func removeQuiet(_ key: String) {
+    quiet[key] = nil
+    quietSince[key] = nil
+    quietFired.remove(key)
   }
 
   /// Disarms every watcher `which` picks.
@@ -95,18 +132,27 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   ) -> Read {
     var read = Read()
     var ended: [Int] = []
+    // Asked of each process once, before any is read: its watchers have their last read
+    // together, so what it wrote last is found before its end is.
+    var finished: [pid_t: Bool] = [:]
+    for process in armed.compactMap(\.endsWith) where finished[process.pid] == nil {
+      finished[process.pid] = process.finished()
+    }
+    var places: [(file: String?, position: UInt64)] = []
     for index in armed.indices {
       let watcher = armed[index]
-      let processEnded = watcher.endsWith.map { $0.finished() } ?? false
+      let processEnded = watcher.endsWith.flatMap { finished[$0.pid] } ?? false
       let final = processEnded || isFinal(watcher)
-      var moments = armed[index].probe.read(now: now, final: final)
+      var moments = armed[index].probe.readPlaced(now: now, final: final)
       if firstOnly(watcher) { moments = Array(moments.prefix(1)) }
-      for data in moments {
-        read.found.append((watcher.key, data, watcher.at))
+      for moment in moments {
+        read.found.append((watcher.key, moment.data, watcher.at))
+        places.append((moment.file, moment.position))
       }
       if processEnded { ended.append(index) }
     }
     for index in ended.reversed() { armed.remove(at: index).probe.disarmed() }
+    read.order(by: places)
     // What this read found is a trigger now: it restarts the count of each `QUIET`
     // listening before that's worked out, so a spell this read ends isn't a quiet one
     // (and a trigger found with the spell's end doesn't ready it to trigger again).
@@ -116,7 +162,8 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
       quietFired.remove(key)
     }
     for (key, quiet) in quiet {
-      guard armed.contains(where: { quiet.members.contains($0.key) }) else {
+      guard quiet.alwaysCounts || armed.contains(where: { quiet.members.contains($0.key) })
+      else {
         quietSince[key] = nil
         quietFired.remove(key)
         continue

@@ -1,0 +1,36 @@
+APP --default-id=com.example.with-clean
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+RUN --timeout=2h
+  echo hi
+WITH   # what's attached
+  ON OUTPUT MATCHES "(?<done>\d+)" THEN TRIGGER progress --done=${event.done}
+  ON SIGNAL progress THEN STOP
+  ON FILE "Resources/x" THEN STOP
+  ON EXIT --when=${event.code != 0}
+    IF event.code == 3
+      STOP
+    ELSE
+      FAIL "code ${event.code}"
+    END
+  END
+  ON QUIET --for=10m THEN FAIL
+END
+START AS server
+  sleep 1
+WITH
+  ON WINDOW THEN READY
+END
+STOP server
+LAUNCH
+  START
+    sleep 1
+  WITH
+    ON OUTPUT --stdout CONTAINS "up"
+      RUN echo up
+      READY
+    END
+  END
+END

@@ -1,0 +1,6 @@
+{
+  "code": "step-failed",
+  "message-contains": [
+    "The server ended by itself"
+  ]
+}

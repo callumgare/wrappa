@@ -136,11 +136,14 @@ extension Keyword {
     // docs/wrapp/instructions/mount.md § "MOUNT" - its options are its type's settings.
     case "MOUNT":
       form.openOptions = true
+      contexts.formUnion(BodyContext.withs)
     // docs/wrapp/instructions/trigger.md § "TRIGGER" - its options are its signal's fields,
     // and it's what a build's ON body holds.
     case "TRIGGER":
       form.openOptions = true
-      contexts.insert(.buildOn)
+      contexts.formUnion([.buildOn, .buildWithOn])
+    // docs/wrapp/instructions/stop.md § "STOP" - alone, it's its WITH's statement's.
+    case "STOP": contexts.insert(.buildWithOn)
     // docs/wrapp/instructions/on.md § "`ON BUILD END`" - never an APP.
     case "APP": contexts.remove(.buildEnd)
     default: break
@@ -161,6 +164,7 @@ extension Keyword {
       forms.insert(block, at: 0)
     }
     return Keyword(
-      name: signature.keyword, contexts: contexts, forms: forms, instruction: instruction)
+      name: signature.keyword, contexts: contexts, forms: forms,
+      body: form.rest == .raw ? .with : .none, instruction: instruction)
   }
 }

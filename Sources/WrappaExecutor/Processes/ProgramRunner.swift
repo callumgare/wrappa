@@ -14,6 +14,7 @@ package enum ProgramRunner {
     _ executable: String, arguments: [String], environment: [String: String],
     workingDirectory: URL, sandbox: SandboxProfile, containment: URL, timeout: Double? = nil,
     signals: (any StepSignals)? = nil, outputFolder: URL? = nil,
+    files: ProcessOutputFiles? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) async throws -> Int32 {
@@ -26,15 +27,16 @@ package enum ProgramRunner {
       "/usr/bin/sandbox-exec",
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
       environment: environment, workingDirectory: workingDirectory, suspended: signals != nil,
-      onOutput: onOutput)
+      files: files, onOutput: onOutput)
     let ended = Flag()
+    let cancelled = Flag()
     // docs/wrapp/processes-and-mounts.md § "Ending a process early" - its
     // --fail-when or --done-when signal ends it.
     let endedBy = Locked<StepEnding?>(nil)
     let monitored = MonitoredProcess(
       name: nil, pid: process.pid, path: executable,
       folder: outputFolder ?? containment, exitStatus: { process.exitStatus },
-      finished: { process.hasFinished })
+      finished: { process.hasFinished }, isBeingEnded: { ended.isSet || cancelled.isSet })
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
@@ -58,6 +60,7 @@ package enum ProgramRunner {
     let status = await withTaskCancellationHandler {
       await process.exit()
     } onCancel: {
+      cancelled.set()
       end(process, container)
     }
     // The wait after the command isn't counted against its timeout: the timeout is the
@@ -77,8 +80,9 @@ package enum ProgramRunner {
     let signalled = endedBy.get()
     if Task.isCancelled { throw CancellationError() }
     switch signalled {
-    case .done?: return 0
+    case .done?, .stoppedByOwn?: return 0
     case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case .failedByOwn(let reason)?: throw FailedByOwn(reason)
     case nil: break
     }
     if ended.isSet, let timeout { throw TimedOut(seconds: timeout) }
@@ -126,11 +130,13 @@ package final class Locked<Value: Sendable>: @unchecked Sendable {
 }
 
 /// A flag set once, from any thread.
-final class Flag: @unchecked Sendable {
+package final class Flag: @unchecked Sendable {
   private let lock = NSLock()
   private var value = false
 
-  func set() { lock.withLock { value = true } }
+  package init() {}
+
+  package func set() { lock.withLock { value = true } }
   /// Sets it, and returns whether this call did: false once it was already set.
   func setOnce() -> Bool {
     lock.withLock {
@@ -138,5 +144,5 @@ final class Flag: @unchecked Sendable {
       return !value
     }
   }
-  var isSet: Bool { lock.withLock { value } }
+  package var isSet: Bool { lock.withLock { value } }
 }

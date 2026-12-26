@@ -1,0 +1,13 @@
+APP --default-id=com.example.with-start-own-stop
+RUN mkdir Resources
+START AS worker
+  : --tag=with-start-own-stop-$RUN
+  echo finished
+  sleep 300
+WITH
+  ON OUTPUT CONTAINS "finished" THEN STOP
+  ON OUTPUT CONTAINS "never" THEN READY
+END
+WAIT worker
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

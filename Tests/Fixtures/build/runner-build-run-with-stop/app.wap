@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-with-stop
+STAGE game
+  RUN mkdir -p Resources
+  RUN
+    wine setup.exe
+  WITH
+    ON FILE "Resources/done.flag" THEN STOP
+  END
+  RUN cat Resources/installer-term.txt > Resources/after.txt
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

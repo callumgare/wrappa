@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - an ON body's step that's running is given ten seconds to finish; nothing after it in the body runs"
+  ],
+  "about": "A quit while a WITH's body runs a step ends the RUN it's attached to, but lets that step finish; nothing after either runs.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "quit": {
+    "signal": "TERM",
+    "when-file": "$HOME/body.ready"
+  },
+  "after": {
+    "not-running": [
+      "main-$RUN",
+      "body-$RUN"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\"",
+    "docs/wrapp/blocks-and-scope.md § \"Scope\""
+  ],
+  "about": "A name nothing defines, read in a WITH of a stage nothing uses, is still found.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

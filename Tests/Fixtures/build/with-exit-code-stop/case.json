@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - EXIT triggers when the process has ended; its data is code, its exit status",
+    "docs/wrapp/instructions/stop.md § \"STOP\" - the statement succeeds, whatever the process's exit status"
+  ],
+  "about": "A STOP for one exit code makes the step succeed with it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - the first STOP or FAIL decides how the statement ends"
+  ],
+  "about": "Of two lines written close together, on different streams, the first written decides, whichever ON is written first.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

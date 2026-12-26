@@ -46,6 +46,17 @@ STOP wineserver
   `UNMOUNT`. The name has inherited scope, and is never a stage's, a store's
   or a process's. **Without it**, the mount can't be unmounted, and lasts
   until its stage's end.
+- **In a `RUN`'s `WITH`, it lasts for that `RUN`**: it's placed before the
+  command starts and removed after it ends, whatever happens, so it takes no
+  `AS` ([syntax.md § "`WITH`: what's attached to a statement"](../syntax.md#with-whats-attached-to-a-statement)).
+
+  ```wrapp
+  RUN
+    ./install.sh --answers=answers.txt
+  WITH
+    MOUNT bind --source=assets/answers.txt --target=answers.txt
+  END
+  ```
 - **It isn't a step**, and keeps no layer: no layer is kept while it's in
   place ([processes-and-mounts.md § "Layers"](../processes-and-mounts.md#layers)).
 - **In a launch, only a mount of a type usable there**, whose target is

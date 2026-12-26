@@ -1,0 +1,6 @@
+{
+  "code": "step-failed",
+  "message-contains": [
+    "the first line was bad"
+  ]
+}

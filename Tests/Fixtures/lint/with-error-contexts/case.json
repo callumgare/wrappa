@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/check-ids.md § \"`unexpected-with`\"",
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\"",
+    "docs/wrapp/instructions/fail.md § \"FAIL\"",
+    "docs/wrapp/instructions/ready.md § \"READY\"",
+    "docs/wrapp/instructions/stop.md § \"STOP\"",
+    "docs/check-ids.md § \"`unexpected-end`\""
+  ],
+  "about": "A WITH after a one-line command; commands outside a WITH; a READY in a RUN's, a SET, a named STOP and a step in a build's; and a MOUNT in a START's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

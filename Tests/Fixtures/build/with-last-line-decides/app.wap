@@ -1,0 +1,9 @@
+APP --default-id=com.example.with-last-line-decides
+RUN
+  echo ERROR
+  exit 0
+WITH
+  ON EXIT THEN STOP
+  ON OUTPUT CONTAINS "ERROR" THEN FAIL "it said ERROR"
+END
+LAUNCH /usr/bin/true

@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - a failure of a START's fails the launch, whatever step is running then; the error window shows its reason"
+  ],
+  "about": "A started process that ends by itself fails the launch while a later step runs, its reason in the error window.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "server-$RUN",
+      "main-$RUN"
+    ]
+  }
+}

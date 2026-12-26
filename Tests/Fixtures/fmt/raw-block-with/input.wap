@@ -1,0 +1,17 @@
+run --timeout=2h
+echo with
+    cat <<EOF
+  with
+EOF
+WITH    # attached
+    mount bind --source=a --target=b
+  on exit then stop
+      on output contains "x"
+  fail   "why"
+        end
+END
+START AS s
+  sleep 1
+WITH
+on window then ready
+END

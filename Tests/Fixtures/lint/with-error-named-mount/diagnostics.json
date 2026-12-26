@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "unexpected-as",
+      "at": {
+        "line": 5
+      }
+    }
+  ]
+}

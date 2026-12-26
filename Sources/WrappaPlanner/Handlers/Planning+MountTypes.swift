@@ -75,7 +75,11 @@ extension Planning {
 
   /// Each of a step's mounts of a registered type, planned; nil when one fails, which is
   /// reported. A type no registration here has is `wrong-kind`.
-  mutating func planTypeMounts(_ keyword: String, _ node: BoundStatement) async -> [TypeMount]? {
+  /// `statement` is the instruction whose use they last as long as: a `MOUNT` in a `RUN`'s
+  /// `WITH` is the `RUN`'s.
+  mutating func planTypeMounts(
+    _ keyword: String, _ node: BoundStatement, of statement: String? = nil
+  ) async -> [TypeMount]? {
     var found: [TypeMount] = []
     let reading: MountReading = flow.inLaunch ? .launch : .plan
     for (index, mount) in writtenMounts(node, keyword, reading).enumerated() {
@@ -84,7 +88,7 @@ extension Planning {
       else { continue }
       guard
         let handling = await planTypeMount(
-          written, type: type, keyword: keyword, asName: node.syntax.asName?.literal,
+          written, type: type, keyword: statement ?? keyword, asName: node.syntax.asName?.literal,
           at: node.syntax.location)
       else { return nil }
       found.append(TypeMount(index: index, handling: handling))

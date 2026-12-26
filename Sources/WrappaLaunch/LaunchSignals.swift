@@ -77,6 +77,8 @@ struct LaunchSignalDecl: Sendable {
 /// An `ON` the launch has reached: what it listens to, its `--when` and `--latest`, and
 /// its body (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
 struct LaunchListener: Sendable {
+  /// Its place among the `ON`s reached.
+  var id: Int
   enum Listens: Sendable {
     case signal(String)
     case state(String)
@@ -92,6 +94,67 @@ struct LaunchListener: Sendable {
   var latest: Bool
   /// For `ON CONDITION`: whether its condition held at the last `SET`.
   var holds = false
+  /// For one in a `WITH`, its statement's step, while whose process is alive it listens.
+  var step: Int?
+  /// For one reached in a body, the root of the trigger whose body it is.
+  var root: Int?
+  /// The steps whose `WITH`s it's in: its own, and those of the bodies it was reached in.
+  var origins: Set<Int> = []
+  /// What its body reads of where it was reached: the constants, and the failures an
+  /// `ELSE` reads.
+  var frame = LaunchFrame()
+
+  /// The queue its bodies wait in.
+  var strand: Int { step.map(LaunchStrand.of(step:)) ?? LaunchStrand.ons }
+  /// Whether it only gives its statement commands (with `IF`s around them), which act as
+  /// the trigger comes, ahead of any queue
+  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  var onlyCommands: Bool {
+    step != nil && !node.body.isEmpty && node.body.allSatisfy(\.isOwnCommand)
+  }
+}
+
+/// What a launch runs beside its other strands: its main steps, the bodies of its `ON`s,
+/// one at a time, or those of one statement's `WITH`, one at a time too, so a statement in
+/// a body can wait for its own.
+struct LaunchStrand: Sendable {
+  static let main = 0
+  static let ons = 1
+  /// The strand of a step's `WITH`: steps are numbered from 1.
+  static func of(step: Int) -> Int { step + 1 }
+  /// The step whose `WITH` a strand is.
+  static func step(of strand: Int) -> Int? { strand > ons ? strand - 1 : nil }
+
+  var queue: [QueuedTrigger] = []
+  /// What runs its bodies, one at a time, while any trigger waits.
+  var runner: Task<Void, Never>?
+  /// The trigger whose body is running.
+  var current: QueuedTrigger?
+  /// The step its body is running now, which a quit spares for its grace
+  /// (docs/app-runtime.md § "Quitting").
+  var step: (process: SpawnedProcess, step: Int)?
+
+  var waitingOrRunning: [QueuedTrigger] { queue + (current.map { [$0] } ?? []) }
+}
+
+/// A `RUN` or `START` with a `WITH` holding an `ON`, from its process's start
+/// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
+struct LaunchStatement: Sendable {
+  var node: LaunchNode
+  var step: Int
+  var pid: pid_t
+  /// How one of its own commands ended it: the first `STOP` or `FAIL` decides.
+  var ending: StepEnding?
+  /// Whether something else is ending its process (a `STOP <name>`, the launch's end, a
+  /// timeout), so its own commands do nothing.
+  var isBeingEnded = false
+  /// Whether its process has ended, and its bodies are waited for.
+  var isFinishing = false
+  /// The end its own command gave a started process, going on.
+  var stopping: Task<Void, Never>?
+
+  var isStart: Bool { node.keyword == "START" }
+  static func readyKey(_ step: Int) -> String { "with:\(step):ready" }
 }
 
 /// A trigger waiting for an `ON` that heard it: triggers in the order they came, and
@@ -99,11 +162,13 @@ struct LaunchListener: Sendable {
 struct QueuedTrigger: Sendable {
   var key: String
   var data: JSONValue
-  var listener: Int
+  var listener: LaunchListener
   /// The trigger it comes from: its own number, or, for one a body's `TRIGGER` or `SET`
   /// made, the root of the trigger whose body made it. A step waits for the bodies of its
   /// own signals' triggers, and of what those bodies trigger in turn, by their roots.
   var root: Int
+  /// The steps whose `WITH` heard it, or whose `WITH`'s body made the trigger it comes from.
+  var origins: Set<Int> = []
 }
 
 /// A `START`'s `--fail-when`, while its process is alive.
@@ -119,12 +184,13 @@ struct FailWhen: Sendable {
 struct LaunchSignalState: Sendable {
   var watchers = SignalWatchers<LaunchArmOwner, PlanLocation>()
   var decls: [String: LaunchSignalDecl] = [:]
-  var listeners: [LaunchListener] = []
-  var queue: [QueuedTrigger] = []
-  /// What runs the `ON`s' bodies, one at a time, while any trigger waits.
-  var bodyRunner: Task<Void, Never>?
-  /// The trigger whose body is running.
-  var current: QueuedTrigger?
+  /// The `ON`s listening, by the order reached.
+  var listeners: [Int: LaunchListener] = [:]
+  var nextListener = 0
+  /// The triggers waiting, and the bodies running, by strand.
+  var strands: [Int: LaunchStrand] = [:]
+  /// Each statement with a `WITH` holding an `ON`, by its step.
+  var statements: [Int: LaunchStatement] = [:]
   /// The number the next trigger queued gets.
   var nextTrigger = 0
   var polling: Task<Void, Never>?
@@ -144,6 +210,8 @@ struct LaunchSignalState: Sendable {
   var watchFailures: [Int: String] = [:]
   /// The `START`s waiting for their `--ready-when`, by step: what each waits on.
   var readyWaits: [Int: UUID] = [:]
+  /// The `START`s waiting for their process to be ready, by a signal or by their runner.
+  var startsWaiting: Set<Int> = []
   var failWhens: [UUID: FailWhen] = [:]
 }
 

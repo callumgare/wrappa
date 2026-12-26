@@ -1,0 +1,17 @@
+APP --default-id=com.example.with-start-fail-before-ready-in-try
+RUN true
+LAUNCH
+  TRY
+    START AS server
+      : --tag=server-$RUN
+      echo cannot bind
+      sleep 300
+    WITH
+      ON OUTPUT CONTAINS "Listening" THEN READY
+      ON OUTPUT CONTAINS "cannot bind" THEN FAIL "The port is taken"
+    END
+  ELSE
+    RUN printf '%s\n' ${error.message} > "$HOME/why.txt"
+  END
+  RUN echo after > "$HOME/after.txt"
+END

@@ -1,0 +1,13 @@
+APP --default-id=com.example.with-start-own-stop-then-wait
+RUN true
+LAUNCH
+  START AS worker
+    : --tag=worker-$RUN
+    echo finished
+    sleep 300
+  WITH
+    ON OUTPUT CONTAINS "finished" THEN STOP
+  END
+  WAIT worker
+  RUN echo after > "$HOME/after.txt"
+END

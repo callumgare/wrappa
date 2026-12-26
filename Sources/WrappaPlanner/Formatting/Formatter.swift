@@ -271,8 +271,16 @@ struct FormatWriter {
     let inner = context + [node.keyword.uppercased()]
     var start = node.lineRange.upperBound
     var children = body
+    // A command written as a block is its first part, whatever follows it.
+    var command = node.raw?.block
     for branch in node.branches {
-      writeBody(rows: start..<(branch.lineRange.lowerBound - 1), nodes: children, indent, inner)
+      let rows = start..<(branch.lineRange.lowerBound - 1)
+      if let block = command {
+        writeRawBody(block, of: node, rows: rows, indent: indent + 2)
+        command = nil
+      } else {
+        writeBody(rows: rows, nodes: children, indent, inner)
+      }
       let words = branch.keyword.split(separator: " ").map { $0.uppercased() }
       writeLine(
         rows: branch.lineRange, indent: indent,
@@ -282,7 +290,7 @@ struct FormatWriter {
       children = branch.body
     }
     guard let end = node.endLocation, node.branches.last?.location != end else { return }
-    if let raw = node.raw, let block = raw.block {
+    if let block = command {
       writeRawBody(block, of: node, rows: start..<(end.line - 1), indent: indent + 2)
     } else {
       writeBody(rows: start..<(end.line - 1), nodes: children, indent, inner)
@@ -372,24 +380,5 @@ struct FormatWriter {
     if node.assignment != nil { words += ["=", "_"] }
     if let raw = node.raw, raw.block == nil { words.append("_") }
     return signatures.shape(of: words, in: context) ?? LineShape()
-  }
-
-  /// Writes each `AS` ending a placed line in upper case, where it's written.
-  ///
-  /// docs/wrapp/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
-  mutating func writeAS(in nodes: [Node], context: [String]) {
-    for node in nodes {
-      if isPlaced(node), let at = node.asKeyword {
-        let (row, column) = (at.line - 1, at.column - 1)
-        if column + 2 <= lines[row].count,
-          String(scalars: lines[row][column..<column + 2]).lowercased() == "as"
-        {
-          lines[row].replaceSubrange(column..<column + 2, with: ["A", "S"])
-        }
-      }
-      let inner = context + [node.keyword.uppercased()]
-      writeAS(in: node.body ?? [], context: inner)
-      for branch in node.branches { writeAS(in: branch.body, context: inner) }
-    }
   }
 }

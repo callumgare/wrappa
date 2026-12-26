@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/check-ids.md § \"`runner-on-later-line`\"",
+    "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\""
+  ],
+  "about": "A wine command on a later line of a block is refused with a WITH as without one: only its first line is its runner's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

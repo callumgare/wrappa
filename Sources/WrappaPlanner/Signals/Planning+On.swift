@@ -176,6 +176,14 @@ extension Planning {
           .trigger(
             key: decl.key, signal: decl.name, fields: data.compactMapValues(\.tagged),
             at: node.syntax.location))
+      case "STOP", "FAIL", "READY":
+        guard let command = ownCommand(node) else { continue }
+        compiled.append(
+          .statement(
+            .planned(
+              keyword: node.syntax.keyword.uppercased(), written: writtenLine(node),
+              at: node.syntax.location, via: expansion.via)))
+        compiled.append(.command(command, at: node.syntax.location))
       default:
         continue
       }
@@ -212,6 +220,7 @@ extension Planning {
     signals.pending = []
     step.signals = signals.nextStepSignals
     signals.nextStepSignals = []
+    listenWithStep(isStart: step.keyword == "START")
     for listener in signals.active where !listener.stateReads.isEmpty {
       guard let index = listener.runtime else { continue }
       signals.listeners[index].states[signals.counter] = stateValues(listener.stateReads)
@@ -243,7 +252,10 @@ extension Planning {
   /// A watcher's trigger, written in place.
   static func event(of watcher: PlannedWatcher, named watchable: String) -> HeardEvent {
     var event = HeardEvent(what: watchable, fields: ownFields(watcher).map(\.0))
-    if case .log = watcher.kind { event.found = Set(event.fields) }
+    switch watcher.kind {
+    case .log, .output: event.found = Set(event.fields)
+    default: break
+    }
     return event
   }
 

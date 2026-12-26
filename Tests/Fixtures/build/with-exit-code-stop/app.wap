@@ -1,0 +1,9 @@
+APP --default-id=com.example.with-exit-code-stop
+RUN mkdir Resources
+RUN
+  exit 3
+WITH
+  ON EXIT --when=${event.code == 3} THEN STOP
+END
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

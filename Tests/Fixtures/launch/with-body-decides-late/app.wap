@@ -1,0 +1,16 @@
+APP --default-id=com.example.with-body-decides-late
+RUN true
+LAUNCH
+  TRY
+    RUN
+      echo done
+    WITH
+      ON EXIT
+        RUN echo checked > "$HOME/checked.txt"
+        FAIL "the check failed"
+      END
+    END
+  ELSE
+    RUN printf '%s\n' ${error.message} > "$HOME/why.txt"
+  END
+END

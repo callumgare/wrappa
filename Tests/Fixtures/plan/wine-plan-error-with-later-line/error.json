@@ -1,0 +1,12 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "runner-on-later-line",
+      "at": {
+        "file": "app.wap",
+        "line": 8
+      }
+    }
+  ]
+}

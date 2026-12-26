@@ -61,6 +61,7 @@ so a change to any input runs the step, and every step after it.
 | A step's input | What's in its key |
 | --- | --- |
 | Its text as planned | Its keyword, options and arguments, with every value worked out. Where it's written isn't in it, nor its [stage](../glossary.md#stage)'s name, so a comment added above it keeps its layer |
+| What's in its [`WITH`](../wrapp/syntax.md#with-whats-attached-to-a-statement) | Each `MOUNT`, and each `ON` whose body holds a `STOP`, `FAIL` or `READY`: what it listens to, its conditions, those commands, and the states they read, as they are at the statement. When it listens to a signal, what triggers that signal is in it too: its watcher, and any `ON` that triggers it. An `ON` that leads to no such command isn't in it, as it changes nothing the step makes |
 | What's beside it | Each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place, as planned ([wrapp/processes-and-mounts.md § "Layers"](../wrapp/processes-and-mounts.md#layers)) |
 | Each [source](../glossary.md#source) it reads from outside the tree | Its hash, its checksum or a fingerprint ([What a source adds to a key](#what-a-source-adds-to-a-key)) |
 | A stage it copies from | The key of that stage's last step |

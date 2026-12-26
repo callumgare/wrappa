@@ -1,0 +1,8 @@
+APP --default-id=com.example.with-timeout-not-stopped
+RUN --timeout=2s
+  : --tag=with-timeout-not-stopped-$RUN
+  sleep 300
+WITH
+  ON EXIT THEN STOP
+END
+LAUNCH /usr/bin/true

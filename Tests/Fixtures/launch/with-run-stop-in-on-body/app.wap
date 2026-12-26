@@ -1,0 +1,18 @@
+APP --default-id=com.example.with-run-stop-in-on-body
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  SIGNAL done ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN
+      : --tag=body-$RUN
+      echo complete
+      sleep 300
+    WITH
+      ON OUTPUT CONTAINS "complete" THEN STOP
+    END
+    RUN echo body > "$HOME/body.txt"
+  END
+  TRIGGER go
+  RUN for i in $(seq 12000); do [ -e "$HOME/body.txt" ] && break; sleep 0.05; done
+END

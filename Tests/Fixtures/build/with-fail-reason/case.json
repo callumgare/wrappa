@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - OUTPUT MATCHES, kept to one stream with --stderr",
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - its reason is the failure's message, and may read the trigger's values",
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - an ON holding only commands, IFs around them included"
+  ],
+  "about": "A line on standard error fails the step, with a reason made from the regex's group.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "after": {
+    "not-running": [
+      "with-fail-reason-$RUN"
+    ]
+  }
+}

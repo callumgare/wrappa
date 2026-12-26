@@ -1,0 +1,17 @@
+APP --default-id=com.example.with-start-late-fail-before-ready
+RUN true
+LAUNCH
+  TRY
+    START AS server
+      exit 1
+    WITH
+      ON OUTPUT CONTAINS "Listening" THEN READY
+      ON EXIT
+        RUN echo checked > "$HOME/checked.txt"
+        FAIL "The port is taken"
+      END
+    END
+  ELSE
+    RUN printf '%s\n' ${error.message} > "$HOME/why.txt"
+  END
+END

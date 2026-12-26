@@ -35,6 +35,7 @@ ON … THEN <statement>          # any of them, with a body of one statement
 | `SIGNAL <signal>` | the [signal](../../glossary.md#signal), declared with [`SIGNAL`](signal.md), is: `ON SIGNAL copying`, `ON SIGNAL wine::busy` |
 | `STATE CHANGE <state>` | the state's value changes |
 | `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION state.copied == state.total` |
+| `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s or `START`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)) |
 | a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](../states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
 ```wrapp
@@ -58,6 +59,8 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 - **In a build, its body may only hold `TRIGGER`s**, and `IF`s around
   them, so nothing a step reads depends on when a trigger comes.
   `ON BUILD END` is the exception: its body holds steps.
+- **In a `RUN`'s or `START`'s `WITH`, its body may also end the statement**,
+  with [`STOP`](stop.md) or [`FAIL`](fail.md), or say it's [`READY`](ready.md).
 - In a `LAUNCH` block, its body may hold anything the launch may run,
   except another `ON`.
 - It only listens: it never arms its signal.
@@ -217,6 +220,7 @@ END
 
 | Check id | When |
 | --- | --- |
+| [`wrong-argument-count`](../../check-ids.md#wrong-argument-count) | An `ON OUTPUT` that says nothing to look for, or an `ON QUIET` naming no signals outside a `WITH`, or in one with no other event to listen to. |
 | [`wrong-context`](../../check-ids.md#wrong-context) | In a build, an `ON`'s body holds more than `TRIGGER`s and `IF`s; an `ON` is in an `ON`'s body; or `ON BUILD END` is in a `LAUNCH` block. |
 | [`event-outside-on`](../../check-ids.md#event-outside-on) | A trigger's data is read outside an `ON`. |
 | [`unknown-field`](../../check-ids.md#unknown-field) | An `${event.<field>}` its trigger doesn't have. |

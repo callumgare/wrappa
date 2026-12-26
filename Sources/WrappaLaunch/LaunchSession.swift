@@ -66,10 +66,10 @@ package actor LaunchSession {
   var sessionFolder: LaunchSessionFolder?
   /// The launch's states, which its steps and its `ON`s' bodies share.
   var states: [String: JSONValue] = [:]
-  /// The main steps' constants, `FOR` names and failures, and the `ON` body's running.
-  var mainFrame = LaunchFrame()
-  var bodyFrame = LaunchFrame()
-  /// What runs: the main steps (0), or an `ON`'s body (1), beside them.
+  /// The constants, `FOR` names and failures of the main steps, and of each body running,
+  /// by strand.
+  var frames: [Int: LaunchFrame] = [:]
+  /// What runs: the main steps, or, beside them, an `ON`'s body (`LaunchStrand`).
   @TaskLocal static var strand = 0
   /// While a code instruction's call runs: where its commands' last lines are kept, for
   /// a failure's `log`.
@@ -93,9 +93,11 @@ package actor LaunchSession {
   /// What each runner's `RUN` step handed to a started process, by step, while it runs:
   /// what's left alone when the step is ended early.
   var handedSteps: [Int: LaunchHanded] = [:]
-  /// The step an `ON`'s body is running now, which a quit spares for its grace
+  /// The steps `ON`s' bodies are running now, which a quit spares for its grace
   /// (docs/app-runtime.md § "Quitting").
-  var bodyStep: (process: SpawnedProcess, step: Int)?
+  var bodySteps: [(process: SpawnedProcess, step: Int)] {
+    signals.strands.values.compactMap(\.step).sorted { $0.step < $1.step }
+  }
   /// What failed the launch beside its steps: an `ON`'s body, a `START`'s `--fail-when`, a
   /// watcher's data.
   var sideFailure: LaunchFailure?
@@ -103,7 +105,7 @@ package actor LaunchSession {
   /// docs/execution-model.md § "When a value is known".
   var scope: LaunchScope {
     get {
-      let frame = Self.strand == 0 ? mainFrame : bodyFrame
+      let frame = frames[Self.strand] ?? LaunchFrame()
       var scope = LaunchScope(states: states, stores: stores)
       scope.consts = frame.consts
       scope.failures = frame.failures
@@ -113,14 +115,15 @@ package actor LaunchSession {
     }
     set {
       states = newValue.states
-      let frame = LaunchFrame(
+      frames[Self.strand] = LaunchFrame(
         consts: newValue.consts, failures: newValue.failures, heard: newValue.heard)
-      if Self.strand == 0 { mainFrame = frame } else { bodyFrame = frame }
     }
   }
   /// How many steps of the block have started a command, the last one's number naming it
   /// in `WRAPPA_LAUNCH`.
   var stepsStarted = 0
+  /// The strand each step was started on, by number.
+  var stepStrands: [Int: Int] = [:]
   /// The steps whose `--timeout` ended them, by number.
   var timedOut: Set<Int> = []
   var stores: LaunchStores?
@@ -191,9 +194,9 @@ package actor LaunchSession {
     guard quitSignal == nil else { return }
     quitSignal = signal
     log?.line("quit (\(Self.name(of: signal))): ending the launch's processes")
-    signals.queue = []
+    dropWaitingTriggers()
     for work in handlerWork.values { work.cancel() }
-    if let body = bodyStep {
+    for body in bodySteps {
       log?.line("letting the ON body's step (step \(body.step)) finish")
     }
     end(with: signal, sparingTheBody: true)

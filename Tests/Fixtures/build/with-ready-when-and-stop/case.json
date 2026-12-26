@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/stop.md § \"STOP\" - a START still waiting to be ready goes on, and a later WAIT of its process finds it ended, and succeeds"
+  ],
+  "about": "A START waiting for its --ready-when goes on once its own STOP has ended it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "after": {
+    "not-running": [
+      "with-ready-when-and-stop-$RUN"
+    ]
+  }
+}

@@ -6,6 +6,13 @@ import WrappaExtensionKit
 // A `RUN` whose command a command runner runs keeps its `--timeout`.
 // - docs/wrapp/processes-and-mounts.md § "Command runners"
 extension LaunchSession {
+  /// The number of the step starting now, on the strand running it.
+  func nextStep() -> Int {
+    stepsStarted += 1
+    stepStrands[stepsStarted] = Self.strand
+    return stepsStarted
+  }
+
   /// The runner's steps, in the step's place; a `RUN`'s ended, and the step failed, once
   /// its `--timeout` has passed, as its command would be
   /// (docs/wrapp/instructions/run.md § "RUN").
@@ -22,8 +29,9 @@ extension LaunchSession {
     let expired = Locked(false)
     let timer = Task {
       do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+      guard let steps = self.stepsToTimeOut(from: first) else { return }
       expired.set(true)
-      await self.timeOutHandled(task, from: first, after: seconds)
+      await self.timeOutHandled(task, steps: steps, after: seconds)
     }
     let result = await withTaskCancellationHandler {
       await task.result
@@ -44,16 +52,28 @@ extension LaunchSession {
     }
   }
 
+  /// The steps a `--timeout` ends: those started since the handled `RUN`'s `first`, but the
+  /// steps running beside it, its own `WITH`'s bodies' included. Nil once its command
+  /// has ended, or its own `STOP` or `FAIL` is ending it: the time is the command's alone.
+  private func stepsToTimeOut(from first: Int) -> [Int]? {
+    let steps = first <= stepsStarted ? Array(first...stepsStarted) : []
+    let own = steps.filter { stepStrands[$0] == Self.strand }
+    let decided = own.contains { step in
+      signals.statements[step].map { $0.ending != nil || $0.isFinishing } ?? false
+    }
+    return decided ? nil : own
+  }
+
   /// A handled `RUN` past its `--timeout`: its work cancelled, and what its steps started
   /// sent `SIGTERM`, then `SIGKILL` once the grace has passed (or as soon as it has all
   /// ended); never what they handed to a started process, which is that process's to end
   /// (docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs").
-  private func timeOutHandled(_ task: Task<Flow, any Error>, from first: Int, after seconds: Double)
-    async
-  {
+  private func timeOutHandled(
+    _ task: Task<Flow, any Error>, steps: [Int], after seconds: Double
+  ) async {
     guard quitSignal == nil else { return }
     log?.line("a RUN ran past its --timeout of \(Self.shown(seconds)): ending it")
-    let steps = first <= stepsStarted ? Array(first...stepsStarted) : []
+    for step in steps { signals.statements[step]?.isBeingEnded = true }
     // Taken before the work is cancelled, as each step lets go of its own as it ends.
     let handed = steps.compactMap { step in handedSteps[step].map { (step, $0) } }
     let found = Dictionary(handed) { one, _ in one }

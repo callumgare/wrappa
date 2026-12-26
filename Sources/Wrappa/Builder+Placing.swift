@@ -36,8 +36,7 @@ extension Builder {
           }
         }
         collect(
-          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
-            + (step.execute?.calls ?? []) + step.handledBy.flatMap(\.calls))
+          step.within + (step.execute?.calls ?? []) + step.handledBy.flatMap(\.calls))
       }
     }
     // The signals declared outside the launch that it names: a registered watchable's

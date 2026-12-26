@@ -25,7 +25,7 @@ extension Keyword {
 
   /// `IF <condition>`, with `ELSE IF <condition>` and `ELSE`.
   static let ifBlock = Keyword(
-    name: "IF", contexts: anywhereSteps.union([.buildOn]),
+    name: "IF", contexts: anywhereSteps.union([.buildOn, .buildWithOn]),
     forms: [
       KeywordForm(
         opensBody: true, rest: .expression,
@@ -76,8 +76,9 @@ extension Keyword {
     body: .plain(.layerHint))
 
   /// Where an `ON` is written: never in an `ON`'s body or a build's end; in a `SIGNAL`
-  /// block, its one line names the signal's watcher.
-  static let onContexts = BodyContext.build.union([.launch, .signal])
+  /// block, its one line names the signal's watcher; in a `WITH`, it lasts as long as the
+  /// `WITH`'s statement.
+  static let onContexts = BodyContext.build.union([.launch, .signal]).union(BodyContext.withs)
 
   /// `ON SIGNAL <signal> [--when=<condition>] [--latest]`.
   static let onSignal = Keyword(
@@ -109,6 +110,21 @@ extension Keyword {
     name: "ON", contexts: onContexts,
     forms: [KeywordForm(opensBody: true, takesThen: true, words: .unchecked, openOptions: true)],
     body: .on)
+
+  /// `FAIL ["<why>"]`: ends the process of the statement whose `WITH` the `ON` is in, and
+  /// fails it (docs/wrapp/instructions/fail.md § "FAIL").
+  static let fail = Keyword(
+    name: "FAIL", contexts: BodyContext.withOns,
+    forms: [KeywordForm(slots: [.argument("reason", required: false)])])
+
+  /// `READY`: lets what follows the `START` whose `WITH` the `ON` is in go on
+  /// (docs/wrapp/instructions/ready.md § "READY").
+  static let ready = Keyword(
+    name: "READY", contexts: BodyContext.withOns, forms: [KeywordForm()])
+
+  /// `STOP` alone, in a `WITH`'s `ON`: ends the statement's own process, which succeeds
+  /// (docs/wrapp/instructions/stop.md § "STOP").
+  static let stopOwn = KeywordForm()
 
   private static func onForm(_ slots: [SlotDeclaration]) -> KeywordForm {
     KeywordForm(

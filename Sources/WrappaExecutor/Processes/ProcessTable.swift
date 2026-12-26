@@ -24,16 +24,32 @@ package final class StartedProcess: Sendable {
   /// (docs/formats/events.md § "The builder's events" - process-ended).
   let onEnded: @Sendable (ProcessEnding) -> Void
   private let started = Date()
-  /// Whether its end has been told, and whether wrappa is stopping it.
-  private let endState = Mutex((told: false, stopping: false))
+  private let endState = Mutex(EndState())
+  /// Set once wrappa is ending it for anything but its `WITH`'s own commands, which do
+  /// nothing from then on.
+  private let beingEnded: Flag
+
+  private struct EndState {
+    /// Whether its end has been told.
+    var told = false
+    /// Whether wrappa is stopping it.
+    var stopping = false
+    /// Whether its `WITH`'s `STOP` ended it, so it ended as it was meant to.
+    var stoppedByOwn = false
+    /// Its stopping, and what's done once it has ended: each once, however many ask.
+    var stop: Task<Int32, Never>?
+    var finish: Task<Void, Never>?
+  }
 
   init(
     name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL,
+    beingEnded: Flag = Flag(),
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onEnd: @escaping @Sendable () async -> Void = {},
     onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
     self.name = name
+    self.beingEnded = beingEnded
     self.origin = nil
     self.stage = stage
     self.process = process
@@ -71,11 +87,13 @@ package final class StartedProcess: Sendable {
   /// A command runner's process.
   package init(
     name: String?, stage: Int, runner: RunnerProcess, origin: String? = nil,
+    beingEnded: Flag = Flag(),
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onEnd: @escaping @Sendable () async -> Void = {},
     onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
     self.onEnded = onEnded
+    self.beingEnded = beingEnded
     self.origin = origin
     self.name = name
     self.stage = stage
@@ -100,9 +118,36 @@ package final class StartedProcess: Sendable {
   /// what it left stopped. Returns how it ended.
   @discardableResult
   package func stop() async -> Int32 {
+    // One that had ended by itself is still its `WITH`'s to judge.
+    if !hasEnded { beingEnded.set() }
+    return await stopping().value
+  }
+
+  /// Its `WITH`'s command ends it, without waiting: a `STOP`, as it was meant to end, or a
+  /// `FAIL` (docs/wrapp/instructions/stop.md § "STOP").
+  package func stopByOwn(succeeding: Bool) {
+    if succeeding { endState.withLock { $0.stoppedByOwn = true } }
+    _ = stopping()
+  }
+
+  /// Whether its `WITH`'s `STOP` ended it.
+  package var wasStoppedByOwn: Bool { endState.withLock { $0.stoppedByOwn } }
+
+  private var hasEnded: Bool { (process?.exitStatus ?? runner?.exitStatus) != nil }
+
+  private func stopping() -> Task<Int32, Never> {
+    endState.withLock { state in
+      if let stop = state.stop { return stop }
+      let stop = Task { await stopOnce() }
+      state.stop = stop
+      return stop
+    }
+  }
+
+  private func stopOnce() async -> Int32 {
     guard let process, let container else {
       // One that has ended by itself ended so; one still running is stopped.
-      if runner?.exitStatus == nil { endState.withLock { $0.stopping = true } }
+      if !hasEnded { endState.withLock { $0.stopping = true } }
       let status = await runner?.stop() ?? 0
       tellEnded(status: status, signal: nil)
       await finish()
@@ -110,7 +155,7 @@ package final class StartedProcess: Sendable {
     }
     // docs/formats/events.md § "The builder's events" - one that has ended by itself ended so;
     // one still running is stopped.
-    if process.exitStatus == nil { endState.withLock { $0.stopping = true } }
+    if !hasEnded { endState.withLock { $0.stopping = true } }
     process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
     let deadline = Date().addingTimeInterval(Container.grace)
@@ -127,17 +172,25 @@ package final class StartedProcess: Sendable {
   }
 
   /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
-  /// (docs/wrapp/instructions/wait.md § "WAIT"). Returns how it ended.
+  /// (docs/wrapp/instructions/wait.md § "WAIT"). Returns how it ended: 0 for one its
+  /// `WITH`'s `STOP` ended.
   package func wait() async -> Int32 {
+    let status = await waitForEnd()
+    return wasStoppedByOwn ? 0 : status
+  }
+
+  private func waitForEnd() async -> Int32 {
     guard let process, let container else {
       let status = await runner?.wait() ?? 0
       tellEnded(status: status, signal: nil)
+      if let stop = endState.withLock({ $0.stop }) { return await stop.value }
       await runner?.end(gracefully: true)
       await finish()
       return status
     }
     let status = await process.exit()
     tellEnded(status: status, signal: process.endingSignal)
+    if let stop = endState.withLock({ $0.stop }) { return await stop.value }
     report(await container.settle())
     await finish()
     return status
@@ -145,6 +198,7 @@ package final class StartedProcess: Sendable {
 
   /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
   package func end() {
+    beingEnded.set()
     endState.withLock { $0.stopping = true }
     if process == nil { tellEnded(status: 0, signal: nil) }
     if let process, let container { ProgramRunner.end(process, container) }
@@ -157,6 +211,16 @@ package final class StartedProcess: Sendable {
   }
 
   private func finish() async {
+    let finishing = endState.withLock { state in
+      if let finish = state.finish { return finish }
+      let finish = Task { await finishOnce() }
+      state.finish = finish
+      return finish
+    }
+    await finishing.value
+  }
+
+  private func finishOnce() async {
     await process?.waitForOutput(2)
     container?.remove()
     if let temporary { try? FileManager.default.removeItem(at: temporary) }
@@ -274,6 +338,9 @@ package final class ProcessOutputFiles: @unchecked Sendable {
   private let stdout: FileHandle
   private let stderr: FileHandle
   private let output: FileHandle
+  /// Which stream each piece of `output` came from (``OutputPlaces``).
+  private let places: FileHandle
+  private var length: UInt64 = 0
 
   package init(folder: URL) throws {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -285,11 +352,20 @@ package final class ProcessOutputFiles: @unchecked Sendable {
     stdout = try open("stdout")
     stderr = try open("stderr")
     output = try open("output")
+    places = try open(OutputPlaces.fileName)
   }
 
   package func write(_ stream: OutputStream, _ line: String) {
-    let data = Data((line + "\n").utf8)
+    write(stream, piece: line + "\n")
+  }
+
+  /// A line, or a part of one a carriage return ended, with what ended it.
+  func write(_ stream: OutputStream, piece: String) {
+    let data = Data(piece.utf8)
     lock.withLock {
+      length += UInt64(data.count)
+      // Before the piece itself, so whoever has read the piece finds where it came from.
+      places.write(OutputPlaces.record(stream, endingAt: length))
       (stream == .stdout ? stdout : stderr).write(data)
       output.write(data)
     }
@@ -299,5 +375,6 @@ package final class ProcessOutputFiles: @unchecked Sendable {
     try? stdout.close()
     try? stderr.close()
     try? output.close()
+    try? places.close()
   }
 }

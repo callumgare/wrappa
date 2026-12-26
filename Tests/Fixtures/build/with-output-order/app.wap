@@ -1,0 +1,11 @@
+APP --default-id=com.example.with-output-order
+RUN
+  echo bad >&2
+  sleep 0.05
+  echo good
+  sleep 300
+WITH
+  ON OUTPUT --stdout CONTAINS "good" THEN STOP
+  ON OUTPUT --stderr CONTAINS "bad" THEN FAIL "the first line was bad"
+END
+LAUNCH /usr/bin/true

@@ -126,8 +126,7 @@ extension Planning {
       for step in steps {
         if let found = triggers(step) { return found }
         let inner =
-          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
-          + (step.execute?.calls ?? []) + step.handledBy.flatMap { $0.steps + $0.calls }
+          step.within + (step.execute?.calls ?? []) + step.handledBy.flatMap { $0.steps + $0.calls }
         if let found = trigger(in: inner) { return found }
       }
       return nil

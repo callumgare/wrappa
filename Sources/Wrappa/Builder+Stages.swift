@@ -215,7 +215,7 @@ extension Builder {
         handledBy: planned.handledBy.map(\.by) + handledAsItRan.get(), error: error)
     }
     let hooks =
-      planned.keyword == "START" || !planned.signals.isEmpty
+      planned.keyword == "START" || !planned.signals.isEmpty || planned.with?.hears == true
       ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
     let stages = built.byName(plan)
     var prefetched = built.keys.failed.mapValues { Result<Prefetched, any Error>.failure($0) }

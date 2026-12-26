@@ -1,0 +1,17 @@
+APP --default-id=com.example.with-two-quiets
+RUN true
+LAUNCH
+  SIGNAL said ON MANUAL TRIGGER
+  RUN
+    echo one
+    sleep 7
+  WITH
+    ON OUTPUT CONTAINS "one" THEN TRIGGER said
+    ON QUIET --for=1s
+      RUN echo short >> "$HOME/quiet.txt"
+    END
+    ON QUIET --for=2s
+      RUN echo long >> "$HOME/quiet.txt"
+    END
+  END
+END

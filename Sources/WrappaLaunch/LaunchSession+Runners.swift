@@ -28,7 +28,7 @@ extension LaunchSession {
   {
     let handler = handling["handler"].flatMap { $0 == .null ? nil : $0 }
     let isProcess =
-      node.keyword == "START"
+      node.keyword == "START" || node.hearsItsProcess
       || node.allOptions.contains {
         ["monitor-process", "fail-when", "done-when"].contains($0.name)
       }
@@ -63,8 +63,7 @@ extension LaunchSession {
   private func runRunnerWork(_ step: LaunchNode, handler: JSONValue, by: String)
     async throws(LaunchFailure)
   {
-    stepsStarted += 1
-    let number = stepsStarted
+    let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
     let (handed, handlerPid, programs) = forStep(number)
@@ -134,8 +133,7 @@ extension LaunchSession {
     _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, by: String?
   ) async throws(LaunchFailure) {
     let options = try stepSignals(node)
-    stepsStarted += 1
-    let number = stepsStarted
+    let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
     let runner = RunnerProcess(
@@ -148,13 +146,16 @@ extension LaunchSession {
     defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
     let outputFiles = try processOutput(in: temp, at: step)
+    let strand = Self.strand
     var hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: runner, step: handed) { return why }
         let monitored = MonitoredProcess(
           name: nil, pid: pid, path: path, folder: folder,
           exitStatus: { runner.exitStatus })
-        await self.armRunnerStep(options, number: number, monitored: monitored, at: node)
+        await Self.$strand.withValue(strand) {
+          await self.armRunnerStep(options, number: number, monitored: monitored, at: node)
+        }
         return nil
       })
     var context: JSONValue?
@@ -179,7 +180,10 @@ extension LaunchSession {
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
     signals.endings[number] = nil
-    await waitForBodies(of: Set(options.map(\.1.key)))
+    let roots = roots(of: Set(options.map(\.1.key)))
+    await finishWith(number)
+    await waitForBodies(from: roots, step: number)
+    let own = takeEnding(of: number)
     if quitSignal != nil { return }
     // docs/extensions/protocol/actions.md § "Watching" - a watch it armed failed.
     if let message = signals.watchFailures.removeValue(forKey: number) {
@@ -188,6 +192,10 @@ extension LaunchSession {
     if let (done, signal) = signals.endedBy.removeValue(forKey: number) {
       if done { return }
       throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
+    }
+    if let own {
+      _ = try flow(node, endedBy: own)
+      return
     }
     if let failed { throw failed }
   }
@@ -200,6 +208,7 @@ extension LaunchSession {
   ) {
     do throws(LaunchFailure) {
       try armStep(options, step: number, process: monitored, at: node)
+      try attach(AttachedProcess(node: node, step: number, process: monitored))
     } catch {
       log?.line("\(node.named): \(error.message)")
       endRunningStep(number)
@@ -213,8 +222,7 @@ extension LaunchSession {
     async throws(LaunchFailure)
   {
     let options = try stepSignals(node)
-    stepsStarted += 1
-    let number = stepsStarted
+    let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     let stop = step.json["stop"].flatMap { $0 == .null ? nil : $0 }
     guard let executable = try launchHandler(handler, at: step) else {
@@ -272,25 +280,42 @@ extension LaunchSession {
     log?.line("\(node.named) started (pid \(pid)), run by its command runner")
     Task {
       _ = await runner.wait()
+      while runner.isAlive { await pause(0.1) }
       self.processEnded(pid)
     }
     let ready = try armStart(options, pid: pid, monitored: monitored, step: number, at: node)
     if let ready {
       try await waitUntilReady(node, ready, step: number) { _ = await runner.wait() }
     } else if step.json["ready"]?.boolValue == true {
-      let ready = await withTaskCancellationHandler {
-        await runner.waitReady()
-      } onCancel: {
-        Task { await runner.end(gracefully: false) }
-      }
-      guard ready else {
-        if quitSignal != nil { return }
-        throw failure(
-          node,
-          "its process ended before its command runner said it was ready"
-            + (runner.failure.map { ": \($0)" } ?? ""))
-      }
+      try await waitUntilRunnerReady(node, runner, step: number)
     }
+  }
+
+  /// Waits until a `START`'s command runner says its process is ready; one that ends first
+  /// fails the `START`, unless its own `WITH` or a quit ended it.
+  private func waitUntilRunnerReady(_ node: LaunchNode, _ runner: RunnerProcess, step number: Int)
+    async throws(LaunchFailure)
+  {
+    signals.startsWaiting.insert(number)
+    defer { signals.startsWaiting.remove(number) }
+    let ready = await withTaskCancellationHandler {
+      await runner.waitReady()
+    } onCancel: {
+      Task { await runner.end(gracefully: false) }
+    }
+    guard !ready, quitSignal == nil else { return }
+    // What it wrote last, and what its WITH's bodies make of it, may say how it ended.
+    if let pid = signals.statements[number]?.pid { processEnded(pid) }
+    await waitWhilePending { $0.listener.step == number }
+    if quitSignal != nil { return }
+    if let own = signals.statements[number]?.ending {
+      _ = try flow(node, endedBy: own)
+      return
+    }
+    throw failure(
+      node,
+      "its process ended before its command runner said it was ready"
+        + (runner.failure.map { ": \($0)" } ?? ""))
   }
 
   /// A runner's `START`ed process's work has ended.
@@ -339,48 +364,5 @@ extension LaunchSession {
         + " its command started"
     }
     return nil
-  }
-
-  /// The runner's `stop`, sent to a fresh process of the app's copy of its handler, in the
-  /// `launch` phase; answered once the process has ended.
-  static func askStop(
-    _ executable: HandlerImplementation, input: JSONValue, pid: pid_t, temp: URL,
-    environment: [String: String], log: LaunchLog?, helloLimit: Duration
-  ) async throws {
-    let folder = temp.appending(path: "stop-\(UUID().uuidString)", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    defer { try? FileManager.default.removeItem(at: folder) }
-    var request = ExecuteRequest(
-      name: "", phase: .launch, input: input, tree: folder, temp: folder, granted: [:])
-    request.provider = .commandRunner
-    request.action = "stop"
-    request.sent = ["input": input, "pid": .number(Double(pid))]
-    let responder = ExecuteResponder(
-      rules: ExecuteRules(
-        calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
-        ready: false),
-      named: "the command runner's stop", runCall: { _ in ["ok": false] },
-      fetch: { _, _, _, _ in throw ExecuteFailed("a stop downloads nothing") },
-      trigger: { _, _ in })
-    try await ExecuteWork.run(
-      executable, request: request, sandbox: nil, environment: environment,
-      responder: responder, output: { _, line in log?.line("stop: \(line)") },
-      helloTimeLimit: helloLimit)
-  }
-
-  /// Stops a started process a runner runs: the runner's `stop` first, then `SIGTERM`
-  /// and `SIGKILL` for what's left of its step; it ends once that has.
-  func stopRunner(_ entry: AliveProcess, _ runner: RunnerProcess) async {
-    log?.line("stopping \(entry.name ?? "the process") (pid \(entry.pid))")
-    await runner.stop()
-    LaunchProcesses.signal(processes.members(step: entry.step), SIGTERM)
-    let (grace, step, processes) = (settings.quitGrace, entry.step, self.processes)
-    let killer = Task {
-      do { try await Task.sleep(for: .seconds(grace)) } catch { return }
-      LaunchProcesses.signal(processes.members(step: step), SIGKILL)
-    }
-    await waitForWhatItStarted(started: [], step: entry.step)
-    killer.cancel()
-    poll(final: .process(entry.pid))
   }
 }

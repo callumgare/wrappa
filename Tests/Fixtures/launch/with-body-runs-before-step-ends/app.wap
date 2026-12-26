@@ -1,0 +1,23 @@
+APP --default-id=com.example.with-body-runs-before-step-ends
+RUN true
+LAUNCH
+  CONST said = "read"
+  STATE lines = 0
+  SIGNAL more ON MANUAL TRIGGER
+  ON SIGNAL more
+    RUN sleep 1; echo more >> "$HOME/log.txt"
+  END
+  RUN
+    echo one
+    echo two
+  WITH
+    ON OUTPUT MATCHES "(?<word>.+)"
+      SET lines = state.lines + 1
+      RUN echo ${const.said} ${event.word} >> "$HOME/log.txt"
+      IF state.lines == 2
+        TRIGGER more
+      END
+    END
+  END
+  RUN echo ${state.lines} >> "$HOME/log.txt"
+END

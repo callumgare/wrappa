@@ -10,35 +10,60 @@ import WrappaValues
 extension LaunchSession {
   // MARK: Bodies
 
-  /// Runs the bodies of the `ON`s that heard a trigger, one at a time, in order, beside
-  /// the steps (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
-  func runBodies() {
-    guard signals.bodyRunner == nil, !signals.queue.isEmpty, quitSignal == nil,
-      sideFailure == nil
+  /// Runs the bodies of a strand's `ON`s that heard a trigger, one at a time, in order,
+  /// beside the steps (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+  func runBodies(on strand: Int) {
+    guard let waiting = signals.strands[strand], waiting.runner == nil, !waiting.queue.isEmpty,
+      quitSignal == nil, sideFailure == nil
     else { return }
-    signals.bodyRunner = Task {
-      await Self.$strand.withValue(1) { await self.drainBodies() }
+    signals.strands[strand]?.runner = Task {
+      await Self.$strand.withValue(strand) { await self.drainBodies(on: strand) }
     }
+  }
+
+  /// The triggers waiting are dropped, on every strand; a body running goes on, and so do
+  /// those its own steps wait for, unless `all` are dropped.
+  func dropWaitingTriggers(all: Bool = true) {
+    for strand in signals.strands.keys {
+      // Worked out before it's stored: `isLeftToRun` reads what's being changed.
+      let kept = (signals.strands[strand]?.queue ?? []).filter {
+        !all && isLeftToRun($0.listener)
+      }
+      signals.strands[strand]?.queue = kept
+    }
+  }
+
+  /// Whether a trigger an `ON` hears runs its body: any does while the launch's steps run;
+  /// once they've ended, one in the `WITH` of a step a body left to finish waits for, as its
+  /// `STOP` or `READY` may be what ends the wait.
+  /// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
+  func isLeftToRun(_ listener: LaunchListener) -> Bool {
+    guard signals.closing else { return true }
+    guard let step = listener.step, let statement = signals.statements[step] else { return false }
+    return !statement.isStart || signals.startsWaiting.contains(step)
   }
 
   /// Each body yields once it's done, so a body that runs nothing that waits (a `TRIGGER`
   /// of its own signal, which loops, as a launch allows) never holds the launch: a quit,
   /// the watchers and the main steps get their turn between its passes.
   /// docs/wrapp/states-and-signals.md § "Signals" - neither limit applies to a launch
-  func drainBodies() async {
-    while quitSignal == nil, sideFailure == nil, !signals.queue.isEmpty {
-      let next = signals.queue.removeFirst()
-      signals.current = next
+  func drainBodies(on strand: Int) async {
+    while quitSignal == nil, sideFailure == nil,
+      let next = signals.strands[strand]?.queue.first
+    {
+      signals.strands[strand]?.queue.removeFirst()
+      signals.strands[strand]?.current = next
       await runBody(next)
-      signals.current = nil
+      signals.strands[strand]?.current = nil
       await Task.yield()
     }
-    signals.bodyRunner = nil
+    frames[strand] = nil
+    signals.strands[strand]?.runner = nil
   }
 
-  func runBody(_ trigger: QueuedTrigger) async {
-    let listener = signals.listeners[trigger.listener]
-    bodyFrame = LaunchFrame(heard: trigger.data)
+  private func runBody(_ trigger: QueuedTrigger) async {
+    let listener = trigger.listener
+    frames[Self.strand] = listener.frame(hearing: trigger.data)
     do throws(LaunchFailure) {
       if let when = listener.when, try !holds(when, at: listener.node) { return }
       log?.line("\(listener.node.named) heard its trigger: running its body")
@@ -55,18 +80,34 @@ extension LaunchSession {
   /// other signals', aren't waited for. A step in a body doesn't wait: bodies run one at
   /// a time, so those come after its own
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
-  func waitForBodies(of keys: Set<String>) async {
-    guard Self.strand == 0, !keys.isEmpty else { return }
-    var roots = Set(signals.queue.filter { keys.contains($0.key) }.map(\.root))
-    if let current = signals.current, keys.contains(current.key) { roots.insert(current.root) }
-    guard !roots.isEmpty else { return }
-    log?.line("waiting for the ON bodies its signals' triggers run")
-    while quitSignal == nil, sideFailure == nil {
-      let pending =
-        signals.queue.contains { roots.contains($0.root) }
-        || signals.current.map { roots.contains($0.root) } ?? false
-      if !pending { return }
-      try? await Task.sleep(for: .milliseconds(20))
+  ///
+  /// Nor does a main step go on before the bodies `step`'s own `WITH` heard triggers for,
+  /// and those they trigger in turn, are done.
+  func waitForBodies(of keys: Set<String>, step: Int) async {
+    await waitForBodies(from: roots(of: keys), step: step)
+  }
+
+  /// The triggers of `keys` waiting or running, by their roots.
+  func roots(of keys: Set<String>) -> Set<Int> {
+    let heard = signals.strands.values.flatMap(\.waitingOrRunning)
+    return Set(heard.filter { keys.contains($0.key) }.map(\.root))
+  }
+
+  func waitForBodies(from roots: Set<Int>, step: Int) async {
+    guard Self.strand == LaunchStrand.main else { return }
+    await waitWhilePending { roots.contains($0.root) || $0.origins.contains(step) }
+  }
+
+  /// Waits until no trigger `isPending` picks is waiting, or has its body running.
+  func waitWhilePending(_ isPending: (QueuedTrigger) -> Bool) async {
+    var said = false
+    while quitSignal == nil, sideFailure == nil,
+      signals.strands.values.contains(where: { $0.waitingOrRunning.contains(where: isPending) })
+    {
+      if !said { log?.line("waiting for the ON bodies its signals' triggers run") }
+      said = true
+      // Not a task's sleep, which a cancelled one's doesn't wait for.
+      await pause(0.02)
     }
   }
 
@@ -88,7 +129,7 @@ extension LaunchSession {
   func fail(_ failure: LaunchFailure) {
     guard sideFailure == nil else { return }
     sideFailure = failure
-    signals.queue = []
+    dropWaitingTriggers()
     signals.watchers.cancelWaits()
     for (step, process) in running { endWhole(process, step: step) }
   }
@@ -98,10 +139,13 @@ extension LaunchSession {
   /// for it, and what's still alive is stopped, newest first, each ended before the next
   /// is stopped (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   func endTheLaunch(failure: LaunchFailure?) async {
-    signals.queue = []
     signals.closing = true
+    dropWaitingTriggers(all: false)
     if let failure, quitSignal == nil { fail(failure) }
-    if let runner = signals.bodyRunner { await runner.value }
+    // One body's end can leave another's running, of a statement it ran.
+    while let runner = signals.strands.values.lazy.compactMap(\.runner).first {
+      await runner.value
+    }
     signals.ended = true
     signals.polling?.cancel()
     signals.polling = nil

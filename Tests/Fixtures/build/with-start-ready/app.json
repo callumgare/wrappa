@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/seen.txt": {
+      "contents": "up\n"
+    },
+    "Resources/after.txt": {
+      "contents": "after\n"
+    }
+  }
+}

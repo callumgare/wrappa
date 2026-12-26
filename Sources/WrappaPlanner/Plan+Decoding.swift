@@ -301,6 +301,7 @@ struct PlanReader {
     for field in ["listens", "watcher", "path-schemes"] {
       if let given = value[field] { step.launchFields[field] = given }
     }
+    if let with = value["with"] { step.launchWith = try array(with, "with").map(launchStep) }
     if let body = value["body"], body != .null {
       step.body = try array(body, "body").map(launchStep)
     }

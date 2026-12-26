@@ -1,0 +1,13 @@
+REGISTER INSTRUCTION SERVE
+  START AS server
+    sleep 1
+  WITH
+    ON EXIT
+      RUN echo ended
+    END
+  END
+END
+APP --default-id=com.example.with-custom-instruction-in-launch
+LAUNCH
+  SERVE
+END

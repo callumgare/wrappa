@@ -1,0 +1,7 @@
+APP --default-id=com.example.with-error-named-mount
+RUN
+  true
+WITH
+  MOUNT bind --source=Resources --target=y AS m
+END
+LAUNCH /usr/bin/true

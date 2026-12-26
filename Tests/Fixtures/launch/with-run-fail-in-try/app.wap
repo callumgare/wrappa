@@ -1,0 +1,15 @@
+APP --default-id=com.example.with-run-fail-in-try
+RUN true
+LAUNCH
+  TRY
+    RUN
+      : --tag=main-$RUN
+      echo bad
+      sleep 300
+    WITH
+      ON OUTPUT CONTAINS "bad" THEN FAIL "it went bad"
+    END
+  ELSE
+    RUN printf '%s\n' ${error.message} > "$HOME/why.txt"; echo ${error.exit-code} > "$HOME/code.txt"
+  END
+END

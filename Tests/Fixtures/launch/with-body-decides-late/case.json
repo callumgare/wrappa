@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a RUN ends only once its own bodies are done"
+  ],
+  "about": "A FAIL after a step in a body, reached once the command has already exited, still fails the RUN.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

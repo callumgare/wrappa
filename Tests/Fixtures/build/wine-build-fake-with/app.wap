@@ -1,0 +1,14 @@
+USE wine
+APP --default-id=com.example.wine-build-with
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN
+    wine 'C:\game.exe'
+  WITH
+    ON OUTPUT CONTAINS "ran " THEN FAIL "it said it ran"
+  END
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

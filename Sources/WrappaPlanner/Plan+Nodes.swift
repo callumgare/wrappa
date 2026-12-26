@@ -23,11 +23,15 @@ extension PlannedStatement {
     }
     // A module's mount type may have a setting of that name, which means what it likes.
     let hasMirrors = keyword != "MOUNT" || arguments.first == "fetch"
-    return [
+    let node: JSONValue = [
       "keyword": .string(keyword),
       "options": Self.optionsJSON(options.filter { !hasMirrors || $0.name != "mirror" }),
       "arguments": .array(arguments),
     ]
+    // docs/building/what-builds-keep.md § "Layers" - its WITH's ONs that can end it, and
+    // its mounts, among its options; never one that only reports.
+    guard let keyed = with?.keyed, !keyed.isEmpty else { return node }
+    return node.setting("with", .array(keyed))
   }
 
   /// `at`, with `via`, the custom instructions it was expanded from
@@ -56,6 +60,7 @@ extension PlannedStatement {
     } else {
       json["body"] = body.map { .array($0.map(\.json)) } ?? .null
     }
+    if let launchWith { json["with"] = .array(launchWith.map(\.json)) }
     if let condition { json["condition"] = condition }
     if let loopName { json["name"] = .string(loopName) }
     if let list { json["list"] = list }
@@ -166,7 +171,7 @@ extension PlannedStatement {
       return [indent + block.head + place] + handlingLines(indent: indent + "  ") + uses
         + block.rest
     }
-    var head = text
+    var head = headText
     if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
     if keyword == "WHILE", let condition { head += " \(Self.conditionText(condition))" }
     if let value { head += " = \(Self.conditionText(value))" }

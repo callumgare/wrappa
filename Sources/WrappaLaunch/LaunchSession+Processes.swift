@@ -20,8 +20,7 @@ extension LaunchSession {
     try checkPrograms(node, command: command)
     let options = try stepSignals(node)
     if quitSignal != nil { return .quit }
-    stepsStarted += 1
-    let step = stepsStarted
+    let step = nextStep()
     let (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
     started.append(process)
     alive.append(
@@ -30,8 +29,16 @@ extension LaunchSession {
         signals: Set(options.map(\.1.key))))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
-    let ready = try armStart(
-      options, pid: process.pid, monitored: monitored, step: step, at: node)
+    let ready: UUID?
+    do throws(LaunchFailure) {
+      ready = try armStart(
+        options, pid: process.pid, monitored: monitored, step: step, at: node)
+    } catch {
+      // It was held, and never ran.
+      endWhole(process, step: step)
+      disarmStep(step, pid: process.pid)
+      throw error
+    }
     // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
     // armed before it runs anything.
     process.resume()
@@ -55,8 +62,13 @@ extension LaunchSession {
   func armStart(
     _ options: [(String, LaunchSignalDecl)], pid: pid_t, monitored: MonitoredProcess,
     step: Int, at node: LaunchNode
-  ) throws(LaunchFailure) -> (id: UUID, signal: String)? {
-    var ready: (id: UUID, signal: String)?
+  ) throws(LaunchFailure) -> UUID? {
+    // What it's ready at, whichever comes first; its own STOP ends the wait too.
+    var readyKeys = Set(options.filter { $0.0 == "ready-when" }.map(\.1.key))
+    if node.waitsForItsReady || (node.hearsItsProcess && !readyKeys.isEmpty) {
+      readyKeys.insert(LaunchStatement.readyKey(step))
+    }
+    let ready = readyKeys.isEmpty ? nil : signals.watchers.expect(readyKeys)
     for (role, decl) in options {
       let params = decl.processParam.map { [$0: monitored] } ?? [:]
       switch role {
@@ -75,31 +87,35 @@ extension LaunchSession {
         }
         signals.failWhens[id] = FailWhen(key: decl.key, signal: decl.name, node: node, pid: pid)
       case "ready-when":
-        let id = signals.watchers.expect([decl.key])
         if decl.processParam != nil, let watcher = decl.watcher {
           try arm(
-            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored,
+            decl.key, watcher, owner: .once(UUID()), params: params, endsWith: monitored,
             step: step, at: node)
         }
-        ready = (id, decl.name)
       default: continue
       }
     }
+    try attach(AttachedProcess(node: node, step: step, process: monitored))
     return ready
   }
 
-  /// docs/wrapp/instructions/start.md § "START" - `--ready-when`: the step ends at its
-  /// signal's first trigger; one whose process ends first fails.
+  /// docs/wrapp/instructions/start.md § "START" - `--ready-when`, or a `READY` in its
+  /// `WITH`: the step ends at the signal's first trigger, or the first `READY`; one whose
+  /// process ends first fails, unless its own `STOP` ended it.
   func waitUntilReady(
-    _ node: LaunchNode, _ ready: (id: UUID, signal: String), step: Int,
-    ended: @escaping @Sendable () async -> Void
+    _ node: LaunchNode, _ id: UUID, step: Int, ended: @escaping @Sendable () async -> Void
   ) async throws(LaunchFailure) {
-    let id = ready.id
     signals.readyWaits[step] = id
-    defer { signals.readyWaits[step] = nil }
+    signals.startsWaiting.insert(step)
+    defer {
+      signals.readyWaits[step] = nil
+      signals.startsWaiting.remove(step)
+    }
     let ender = Task {
       await ended()
       self.poll()
+      // What it wrote last may have a body still to say how it ends.
+      await self.waitWhilePending { $0.listener.step == step }
       self.cancelWait(id)
     }
     let heard = await withCheckedContinuation { continuation in
@@ -114,11 +130,11 @@ extension LaunchSession {
     if let message = signals.watchFailures.removeValue(forKey: step) {
       throw failure(node, message)
     }
+    if case .failedByOwn(let reason)? = signals.statements[step]?.ending {
+      throw failure(node, reason)
+    }
     guard heard != nil else {
-      throw failure(
-        node,
-        "its process ended before its --ready-when signal \(ready.signal) "
-          + "triggered")
+      throw failure(node, "its process ended before it was ready")
     }
   }
 
@@ -130,6 +146,20 @@ extension LaunchSession {
     poll(final: .process(pid))
     signals.watchers.disarm { $0.owner == .process(pid) || $0.endsWith?.pid == pid }
     signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
+    for (step, statement) in signals.statements where statement.isStart && statement.pid == pid {
+      stopListening(step)
+    }
+  }
+
+  /// A step whose signals couldn't all be armed never runs: those that were are disarmed.
+  func disarmStep(_ step: Int, pid: pid_t) {
+    signals.watchers.disarm {
+      $0.owner == .step(step) || $0.owner == .process(pid) || $0.endsWith?.pid == pid
+    }
+    signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
+    signals.endings[step] = nil
+    stopListening(step)
+    signals.statements[step] = nil
   }
 
   /// The output files of a process a handler's work runs, in `process` in its step's
@@ -165,9 +195,9 @@ extension LaunchSession {
       // Held until what's armed with it is armed: its callers resume it.
       process = try SpawnedProcess.spawn(
         "/bin/sh", arguments: node.shellArguments(command), environment: environment(step: step),
-        workingDirectory: settings.app.contents, suspended: true
-      ) { stream, line in
-        files.write(stream, line)
+        workingDirectory: settings.app.contents, suspended: true,
+        files: files
+      ) { _, line in
         log?.output(line)
         callLines?.append(line)
       }
@@ -220,7 +250,11 @@ extension LaunchSession {
     poll(final: .step(step))
     signals.watchers.disarm { $0.owner == .step(step) }
     signals.endings[step] = nil
-    await waitForBodies(of: keys)
+    // Taken before its WITH's bodies are waited for, as a signal's body may be done, and
+    // what it triggered still waiting, once they are.
+    let roots = roots(of: keys)
+    await finishWith(step)
+    await waitForBodies(from: roots, step: step)
   }
 
   // MARK: STOP and WAIT
@@ -231,7 +265,7 @@ extension LaunchSession {
   func stop(_ node: LaunchNode) async -> Flow {
     guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
     await stopProcess(entry)
-    await waitForBodies(of: entry.signals)
+    await waitForBodies(of: entry.signals, step: entry.step)
     return quitSignal != nil ? .quit : .next
   }
 
@@ -260,15 +294,16 @@ extension LaunchSession {
     alive.removeAll { $0.pid == entry.pid && $0.step == entry.step }
     let status = await entry.runner?.wait() ?? process?.exitStatus ?? 1
     await process?.waitForOutput(SpawnedProcess.outputGrace)
-    poll(final: .process(entry.pid))
-    await waitForBodies(of: entry.signals)
+    processEnded(entry.pid)
+    await waitForBodies(of: entry.signals, step: entry.step)
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
     let ended =
       process.map { Self.ending(of: $0, status: status) }
       ?? (status == 0 ? "ended" : "ended: \(entry.runner?.failure ?? "its runner's work failed")")
     log?.line("\(node.named): \(entry.name ?? "its process") \(ended)")
-    guard status == 0 else {
+    // docs/wrapp/instructions/stop.md § "STOP" - one its own STOP ended did what it's for.
+    guard status == 0 || signals.statements[entry.step]?.ending == .stoppedByOwn else {
       throw failure(node, "its process \(entry.name ?? "") \(ended)", exitCode: status)
     }
     return .next
@@ -289,6 +324,10 @@ extension LaunchSession {
   /// Stops a started process: SIGTERM, then SIGKILL after the grace, and waits for it and
   /// what it started to end.
   func stopProcess(_ entry: AliveProcess) async {
+    if (entry.process?.exitStatus ?? entry.runner?.exitStatus) == nil {
+      signals.statements[entry.step]?.isBeingEnded = true
+    }
+    await signals.statements[entry.step]?.stopping?.value
     guard let process = entry.process else {
       if let runner = entry.runner { await stopRunner(entry, runner) }
       return
@@ -308,7 +347,7 @@ extension LaunchSession {
     await waitForWhatItStarted(started: [process], step: entry.step)
     killer?.cancel()
     await process.waitForOutput(SpawnedProcess.outputGrace)
-    poll(final: .process(process.pid))
+    processEnded(process.pid)
   }
 }
 
