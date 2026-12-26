@@ -41,8 +41,14 @@ struct WineAtBuild: Sendable {
       step: step, installation: installation, environment: environment, runner: runner)
   }
 
+  /// Wine's server, told to end (`wineserver -k`, `-k9`) and waited for (`-w`) from outside
+  /// the step's sandbox: each of Wine's programs at build has a sandbox of its own, which
+  /// may signal only its own processes, so a `wineserver -k` in one never reaches the
+  /// server another started (docs/internals/wine.md § "Shutting Wine down" - at build,
+  /// outside the step's sandbox).
   var server: WineServer {
-    WineServer(installation: installation, runner: runner, environment: environment)
+    WineServer(
+      installation: installation, runner: PlainWineProgramRunner(), environment: environment)
   }
 
   func log(_ line: String) {
@@ -93,12 +99,29 @@ struct WineAtBuild: Sendable {
     return status ?? -1
   }
 
-  /// Shuts Wine down, logging what it came to.
+  /// Shuts Wine down, logging what it came to. It fails when the prefix holds a registry
+  /// save Wine never finished, which would leave the prefix without its registry
+  /// (docs/internals/wine.md § "Shutting Wine down" - a save cut short fails the step).
   func shutDown() async throws {
     let report = try await server.shutDown()
     if !report.killed.isEmpty {
       log("Wine's programs killed as it shut down: \(report.killed.joined(separator: ", "))")
     }
+    let unsaved = Self.unfinishedRegistrySaves(in: installation.prefix)
+    if !unsaved.isEmpty {
+      throw step.refuse(
+        "Wine was stopped while it saved its registry (\(unsaved.joined(separator: ", ")) in "
+          + "the prefix), so the prefix's registry is incomplete")
+    }
+  }
+
+  /// The files a registry save Wine never finished leaves in a prefix: Wine writes each of
+  /// its `.reg` files to `reg<pid><count>.tmp`, in hex, then renames it.
+  static func unfinishedRegistrySaves(in prefix: URL) -> [String] {
+    let names =
+      (try? FileManager.default.contentsOfDirectory(atPath: prefix.path(percentEncoded: false)))
+      ?? []
+    return names.filter { $0.wholeMatch(of: /reg[0-9a-f]+\.tmp/) != nil }.sorted()
   }
 
   // MARK: The sandbox

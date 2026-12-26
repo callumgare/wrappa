@@ -205,7 +205,9 @@ STOP wineserver
   The `RUN`'s clean-up leaves them, and they're stopped with the server.
 - **Shutting Wine down** gives its programs a few seconds to end, then ends the
   server and every Wine process left in the prefix. A server's `STOP` doesn't
-  wait those seconds, as its programs are the session's.
+  wait those seconds, as its programs are the session's. In a build, a step whose Wine was
+  stopped while it saved its registry fails, saying so, rather than keep a
+  prefix whose registry is incomplete.
 - **It ends only this app's own Wine**: the programs run from its
   `SharedSupport/wine`, wherever they work, and never another app's.
 - **Programs a killed session left** are ended before a new session opens, in a

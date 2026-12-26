@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-build-save-cut-short
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN : > SharedSupport/wine-prefix/reg27b20000.tmp
+  RUN wine cmd /c echo hello
+  LAUNCH /usr/bin/true
+END

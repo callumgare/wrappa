@@ -1,0 +1,13 @@
+{
+  "code": "step-failed",
+  "statement": {
+    "$not": null
+  },
+  "at": {
+    "line": 8
+  },
+  "message-contains": [
+    "Wine was stopped while it saved its registry",
+    "reg27b20000.tmp"
+  ]
+}

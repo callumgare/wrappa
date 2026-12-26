@@ -456,6 +456,18 @@ its own.
   seconds to end.
 - **On a heavily loaded Mac** (the one-minute load average at or above its number of active
   cores), every period is stretched three times.
+- **At build, `wineserver -k`, `-k9` and `-w` run outside the step's sandbox.** Each of Wine's
+  programs at build runs in a sandbox of its own, and a sandbox may signal only processes in
+  the same one (`(allow signal (target same-sandbox))`). A `wineserver -k` in a sandbox of
+  its own exits 1 and leaves the server running. The server then ends only when the
+  shutdown's last stage kills it, without saving its registry, so the prefix keeps what
+  its last periodic save wrote, or a save cut short. A started server's `STOP` runs them
+  outside it too ([Starting a server](#starting-a-server)).
+- **A save cut short fails the step.** Wine writes each `.reg` file to
+  `reg<pid><count>.tmp` (in hex), then renames it. One left in the prefix after the
+  shutdown means Wine was stopped while saving, and the prefix's registry is incomplete:
+  a `system.reg` missing or old, and a later installer failing in ways that don't name it
+  (.NET's exits 243, as RpcSs isn't registered).
 - **Before a session opens**, programs a killed session left in the prefix are killed,
   when no server is running, so nothing takes one of them for its own.
 

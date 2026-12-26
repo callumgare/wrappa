@@ -30,6 +30,20 @@ import WrappaTestSupport
     #expect(WineAtBuild.rules(for: []).contains("/tmp/.wine-\(getuid())/"))
   }
 
+  /// What a registry save Wine never finished leaves in a prefix: `reg<pid><count>.tmp`,
+  /// in hex, and nothing else.
+  /// @see docs/internals/wine.md § "Shutting Wine down" - a save cut short fails the step
+  @Test func aRegistrySaveCutShortIsFound() throws {
+    let prefix = testTemporaryDirectory.appending(
+      path: "wine-saves-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: prefix, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: prefix) }
+    for name in ["system.reg", "user.reg", "reg27b20000.tmp", "regedit.tmp", "reg12.tmp.bak"] {
+      try Data().write(to: prefix.appending(path: name))
+    }
+    #expect(WineAtBuild.unfinishedRegistrySaves(in: prefix) == ["reg27b20000.tmp"])
+  }
+
   /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - a trailing \ or / is kept, as a / on the path it resolves to
   @Test func aTrailingSeparatorIsKept() throws {
     let states: [String: WrappaExtensionKit.JSONValue] = [
