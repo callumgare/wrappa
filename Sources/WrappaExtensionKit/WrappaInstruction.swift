@@ -100,7 +100,7 @@ public protocol StepContext: Sendable {
   func unlistedDownloads() async throws
 
   /// Declares a mount placed in the tree before the work and removed after, as a
-  /// `RUN --mount`'s: `{"type": "store" | "bind" | "fetch", …}`.
+  /// `MOUNT` in a `RUN`'s `WITH` is: `{"type": "store" | "bind" | "fetch", …}`.
   func mount(_ mount: JSONValue) async throws
 
   /// Declares a store the work reaches by its folder, `store://<name>`, and gives the
@@ -227,7 +227,7 @@ package protocol CoreStepContext: StepContext {
   /// (docs/wrapp/instructions/wait.md § "WAIT"). Only from the work.
   func waitForProcess(_ name: String) async throws -> Int32
   /// Declares what a mount needs: a `bind` source's read, a `fetch`'s request; a store's
-  /// is the planner's (docs/wrapp/instructions/run.md § "RUN" - `--mount`).
+  /// is the planner's (docs/wrapp/instructions/run.md § "RUN").
   func checkMount(_ mount: MountSpec) async throws
   /// Places a `RUN`'s mounts in the tree, in order, before its command; returns them, to
   /// be removed after it, whatever happens. Only from the work.

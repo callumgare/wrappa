@@ -51,11 +51,11 @@ extension KeyWorker {
     return added.filter { $0.key != covered && !$0.key.hasPrefix(covered + "/") }
   }
 
-  /// A step's mounts: a `RUN`'s `--mount`s, a `MOUNT`'s own.
+  /// A step's mounts: a `RUN`'s, its `WITH`'s, or a `MOUNT`'s own.
   static func mounts(of node: PlannedStatement) -> [MountSpec] {
     var values: [JSONValue] = []
     switch node.keyword {
-    case "RUN", "START": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
+    case "RUN": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
     case "MOUNT": values = [node.use.mount]
     // An execute step's `mounts` need, placed as a `RUN`'s mounts are.
     default: values = node.execute?.needs["mounts"]?.arrayValue ?? []

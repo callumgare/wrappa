@@ -4,5 +4,9 @@ APP --default-id=com.example.mount-type-launch-aside
 RUN /usr/bin/true
 LAUNCH
   RUN mkdir -p "${store.saves}/config" && echo original > "${store.saves}/config/original.txt"
-  RUN --mount=type=swap,folder=${store.saves}/config cat "${store.saves}/config/swapped.txt" > "$HOME/seen.txt" && exit 3
+  RUN
+    cat "${store.saves}/config/swapped.txt" > "$HOME/seen.txt" && exit 3
+  WITH
+    MOUNT swap --folder=${store.saves}/config
+  END
 END

@@ -1,6 +1,14 @@
 STORE work --retention=session
 APP --default-id=com.example.layer
 RUN mkdir Resources
-RUN --mount=type=store,source=work,target=w echo hi > w/x
-RUN --mount=type=store,source=work,target=w cp w/x Resources/x
+RUN
+  echo hi > w/x
+WITH
+  MOUNT store --source=work --target=w
+END
+RUN
+  cp w/x Resources/x
+WITH
+  MOUNT store --source=work --target=w
+END
 LAUNCH /usr/bin/true

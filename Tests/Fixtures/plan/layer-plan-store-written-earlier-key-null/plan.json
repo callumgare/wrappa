@@ -3,18 +3,22 @@
     {"run": 1, "statement": 1},
     {"run": 2, "statement": 2},
     {"run": 3, "statement": 3, "key": {"$matches": "^[0-9a-f]+$"}},
-    {"run": 4, "statement": 4},
-    {"run": 5, "statement": 5, "key": null},
-    {"run": 6, "statement": 6, "key": null},
-    {"run": 7, "statement": 7}
+    {"run": 4, "statement": 5},
+    {"run": 5, "statement": 4, "in": 4},
+    {"run": 6, "statement": 7, "key": null},
+    {"run": 7, "statement": 6, "in": 6},
+    {"run": 8, "statement": 8, "key": null},
+    {"run": 9, "statement": 9}
   ],
   "statements": [
     {"id": 1, "instruction": "STORE"},
     {"id": 2, "instruction": "APP"},
     {"id": 3, "instruction": "RUN", "content": [{"at": {"line": 3}}]},
-    {"id": 4, "instruction": "RUN", "content": [{"at": {"line": 4}}]},
-    {"id": 5, "instruction": "RUN", "content": [{"at": {"line": 5}}]},
-    {"id": 6, "instruction": "RUN", "content": [{"at": {"line": 6}}]},
-    {"id": 7, "instruction": "LAUNCH"}
+    {"id": 4, "instruction": "MOUNT", "content": [{"at": {"line": 7}}]},
+    {"id": 5, "instruction": "RUN"},
+    {"id": 6, "instruction": "MOUNT", "content": [{"at": {"line": 12}}]},
+    {"id": 7, "instruction": "RUN"},
+    {"id": 8, "instruction": "RUN", "content": [{"at": {"line": 14}}]},
+    {"id": 9, "instruction": "LAUNCH"}
   ]
 }

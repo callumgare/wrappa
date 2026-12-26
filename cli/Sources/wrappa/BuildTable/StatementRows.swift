@@ -21,6 +21,8 @@ struct StatementRows {
       String.init)
     let colours = muted ? [:] : Self.colours(chunk.display)
     let prefixWidth = DisplayWidth.of(prefix.map(\.text).joined())
+    // On the rule, a block keeps its indents; any other's lines line up.
+    func onRule(_ leading: Int) -> Int { chunk.isBlock ? leading + 4 : max(leading, 4) }
     var rows: [TableRow] = []
     var lineStart = 0
     for (index, line) in lines.enumerated() {
@@ -38,7 +40,7 @@ struct StatementRows {
         column = pad + prefixWidth
       } else {
         if grouped { spans.append(.glyph("│", column: pad + 2)) }
-        column = pad + (grouped ? max(leading, 4) : leading)
+        column = pad + (grouped ? onRule(leading) : leading)
       }
       var text = Self.styled(
         body, colours: colours[index + 1] ?? [], offset: leading, muted: muted)
@@ -55,7 +57,7 @@ struct StatementRows {
           let before = String(
             String.UnicodeScalarView(line.unicodeScalars.prefix(span.start - lineStart)))
           let base =
-            index == 0 ? pad + prefixWidth : pad + (grouped ? max(leading, 4) - leading : 0)
+            index == 0 ? pad + prefixWidth : pad + (grouped ? onRule(leading) - leading : 0)
           return (base + DisplayWidth.of(before), TableText.json(value))
         }
         rows += valueRows(cells)
@@ -147,7 +149,8 @@ struct StatementRows {
     return spans
   }
 
-  /// compact's one row for a statement: its lines joined, each `${…}` replaced by its value
+  /// compact's one row for a statement: its lines joined, each `${…}` replaced by its value;
+  /// of a block's, only its command's first line, `…` standing for any more
   /// (docs/cli/build.md § "Detail levels").
   static func substituted(_ chunk: TablePlan.Chunk, values: [JSONValue?]) -> String {
     var scalars = Array(chunk.display.unicodeScalars)
@@ -163,12 +166,14 @@ struct StatementRows {
       last = span.start
     }
     let text = String(String.UnicodeScalarView(scalars))
-    return text.split(separator: "\n").map { line in
+    var lines = text.split(separator: "\n").map { line in
       var line = line.trimmingCharacters(in: .whitespaces)
       if line.hasSuffix("\\") {
         line = String(line.dropLast()).trimmingCharacters(in: .whitespaces)
       }
       return line
-    }.filter { !$0.isEmpty }.joined(separator: " ")
+    }.filter { !$0.isEmpty }
+    if chunk.isBlock { lines = Array(lines.prefix(2)) }
+    return lines.joined(separator: " ")
   }
 }

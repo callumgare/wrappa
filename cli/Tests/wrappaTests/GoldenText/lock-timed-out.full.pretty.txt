@@ -92,15 +92,24 @@
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN ./verify.sh Resources/bass-cd-1.2\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mSTART ./serve-music.sh AS server\e[0m
           \e[2m│\e[0m    \e[2mSIGNAL copying\e[0m
-          \e[2m│\e[0m      \e[2mPARAM installer --kind=process\e[0m
-          \e[2m│\e[0m      \e[2mON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"\e[0m
+          \e[2m│\e[0m      \e[2mON MANUAL TRIGGER\e[0m
           \e[2m│\e[0m      \e[2mFIELD done --kind=number\e[0m
           \e[2m│\e[0m      \e[2mFIELD total --kind=number\e[0m
           \e[2m│\e[0m    \e[2mEND\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mRUN --monitor-process=copying ./install-music.sh\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mRUN\e[0m
+          \e[2m│\e[0m      \e[2m./install-music.sh\e[0m
+          \e[2m│\e[0m    \e[2mWITH\e[0m
+          \e[2m│\e[0m      \e[2mON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"\e[0m
+          \e[2m│\e[0m        \e[2mTRIGGER copying --done=${event.done} --total=${event.total}\e[0m
+          \e[2m│\e[0m      \e[2mEND\e[0m
+          \e[2m│\e[0m    \e[2mEND\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mSTOP server\e[0m
           \e[2m│\e[0m    \e[2mSIGNAL stalled ON STALLED Resources --for=5s\e[0m
-     0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
+     0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m
+          \e[2m│\e[0m      ./prepare-music.sh
+          \e[2m│\e[0m    \e[1;34mWITH\e[0m
+          \e[2m│\e[0m      \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mscratch \e[36m--target=\e[0mscratch/
+          \e[2m│\e[0m    \e[1;34mEND\e[0m
           \e[2m│\e[0m        \e[3;2;36m(Runs on every build: it writes a session store)\e[0m
    \e[1;31mfailed\e[0m \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m      \e[2m╰─\e[0m \e[31mStore font-cache's lock wasn't free within 30s: Beneath a Steel Sky (pid 3870) holds it\e[0m

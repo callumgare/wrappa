@@ -5,7 +5,7 @@
     "docs/formats/plan.md § \"A launch's nodes\" - body is a block's nodes; options are those written, in their order",
     "docs/formats/plan.md § \"Its schema\" - a block's signals are the SIGNALs declared outside the launch that it names; [] with none"
   ],
-  "about": "SIGNAL, ON (with --latest and a RUN in its body), a RUN with --monitor-process and TRIGGER in a LAUNCH block are planned as nodes in launch.steps; signals declared in the launch itself aren't among launch.signals.",
+  "about": "SIGNAL, ON (with --latest and a RUN in its body), a RUN with a WITH and TRIGGER in a LAUNCH block are planned as nodes in launch.steps; signals declared in the launch itself aren't among launch.signals.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

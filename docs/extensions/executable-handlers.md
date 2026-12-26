@@ -156,20 +156,16 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
   and the instruction checks their values. An option it doesn't take, or a
   value it refuses, fails the lint or the plan.
 - **`${…}` is substituted before it sees them**, as for any instruction.
-- **`--monitor-process=<signal>` is wrappa's**, handled and not passed on:
-  as for a `RUN`, it [arms](../glossary.md#armed) a signal with parameters
-  with the program the use runs, until that program ends
-  ([wrapp/states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)).
-  Only a use with one execute step marked as the process takes it
-  ([As a process](#as-a-process)); on any other, it fails the plan.
 - **A `WITH` after it holds `ON`s** that hear its events, and what its process
   does while it runs
   ([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)).
+  Hearing the process needs a use with one execute step marked as the
+  process ([As a process](#as-a-process)); on any other, it fails the plan.
 - **It may return a [handle](../glossary.md#handle)**, which the line
   using it names with `AS`, as a block custom instruction's `RETURN` does
   ([RETURN](../wrapp/instructions/return.md)). Its
   signature gives the handle's kind, so a use is checked without planning
-  (a process given to `--monitor-process` is an error), and its plan's
+  (a process named where a signal goes is an error), and its plan's
   answer says which of its statements makes it
   ([protocol/actions.md § "The actions"](protocol/actions.md#the-actions)).
 
@@ -282,7 +278,7 @@ SharedSupport/fonts/`), in order.
   statements need: a module's handler names its module's by their short
   names (`store://gstreamer-build`), wherever it's used, and a store its
   module doesn't have by its name where it's used, as a store an
-  importer's mount gives its type in a setting (`source=store://saves`) is.
+  importer's mount gives its type in a setting (`--source=store://saves`) is.
   A module's handler may set its own module's states, even used in an
   importer's stage, as the module's instructions are how its states
   change; another's handler may only set the states it could `SET`
@@ -364,13 +360,13 @@ use without planning, which `lint` reports without failing
 ## As a process
 
 A use run as a process is the handler's to run: a code instruction's use
-with `--monitor-process`, or whose `WITH` needs a process
+whose `WITH` needs a process
 ([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `START`
-or in a `RUN` given a signal that takes its process
+or in a `RUN` with a `WITH` that hears its process
 ([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
-Its program [arms](../glossary.md#armed) the signals given it, as
-[states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)
-says.
+The `ON`s in its `WITH` listen from before its program starts until it ends.
+A code instruction's own events are heard from the start of its work
+([wrapp/states-and-signals.md § "Events of a statement's own"](../wrapp/states-and-signals.md#events-of-a-statements-own)).
 
 - **It's told so when it's planned**, with the name a `START` gives it with
   `AS`, if any, and
@@ -385,7 +381,7 @@ says.
   `stderr`**, and so its `output`
   ([protocol/messages.md § "Messages"](protocol/messages.md#messages)).
 - **For a `START`, it can say when the process is ready**, used when
-  `--ready-when` isn't given: the step declares so, and its work tells wrappa
+  its `WITH` has no `READY`: the step declares so, and its work tells wrappa
   once it is (Wine: once the server answers). Otherwise it's ready once
   started.
 - **For a `START`, it can say how to stop the process gracefully**: the step
@@ -409,7 +405,7 @@ says, and it has the network only when it declares `network-access`, as a
 | `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, or beneath an input's URL; a checksum on it doesn't allow it, as wrappa never sees what it fetches. Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
 | `downloads`: a path in a scheme that downloads, an `http` or `https` one with `headers` if it needs them | have wrappa download it, on request | As for an `ADD` of the path |
 | `unlisted-downloads` | have wrappa download paths it couldn't list when planned, on request, in a build | Each as for an `ADD` of the path, checked when it's asked for |
-| `mounts`: a mount | have a store, a file or a download placed in its tree, in a build | As for a `RUN`'s `--mount` |
+| `mounts`: a mount | have a store, a file or a download placed in its tree, in a build | As for a `MOUNT` in a `RUN`'s `WITH` |
 | `stores`: a store | reach it by its folder, to read it or to write it too | In a build, a cache or session store. In a launch, any store |
 
 So `FOOBAR [--checksum=…] <path>`, an instruction reading a file of the
@@ -449,7 +445,7 @@ make is kept in the download cache when it's pinned.
 
 **A [command runner](extension-points.md#register-command-runner)'s work** for a
 `RUN` or `START` runs in the same sandbox, from its own needs alone. The
-`RUN`'s `--uses`, `--network` and `--mount` aren't added to it, though its
+`RUN`'s `--uses`, `--network` and mounts aren't added to it, though its
 mounts are in place while it runs. Whatever it starts is contained as a `RUN`'s
 programs are
 ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
@@ -501,8 +497,8 @@ The same for its statements and its calls:
   `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), as each is a code
   instruction, and custom instructions in its scope, code instructions
   included. So one can start a process or make a mount, and return it. A
-  `RUN` it calls may have `--mount`s of its own, as one in the `.wap` file
-  may.
+  `RUN` it calls may have mounts of its own, each an object in its `mount`
+  options ([protocol/actions.md § "Statements"](protocol/actions.md#statements)).
 - **Not** declarations or blocks (`LAUNCH`, `STORE`, `IF`, a `REGISTER`):
   what they say is settled when the build is planned.
 - **Not `SET`**: a code instruction sets states with its plan's answer

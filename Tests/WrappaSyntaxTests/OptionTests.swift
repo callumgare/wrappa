@@ -50,7 +50,7 @@ import WrappaSyntax
   }
 
   @Test func aBracketedValueMayContinueOntoTheNextLines() throws {
-    let parsed = try node("RUN2 --mount={type: \"bind\",\n  source: \"a\"} x")
+    let parsed = try node("RUN2 --value={type: \"bind\",\n  source: \"a\"} x")
     #expect(
       options(parsed)[0].value
         == .expression(

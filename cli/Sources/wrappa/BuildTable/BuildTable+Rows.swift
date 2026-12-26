@@ -27,7 +27,7 @@ extension BuildTable {
   {
     let status = TableRow.Status.none
     guard let plan, let run = plan.runs[id], let statement = plan.statements[run.statement],
-      let chunk = statement.content.first
+      var chunk = statement.content.first
     else { return [] }
     let stage = plan.stage(of: id)
     let prefix: [TableSpan] =
@@ -38,15 +38,21 @@ extension BuildTable {
         TableSpan(" ", style: TableStyle.muted),
       ]
     if !isFull && !whole {
+      chunk.isBlock = plan.isBlockStep(statement)
       let text = StatementRows.substituted(chunk, values: plan.values(of: run, chunk: 0))
-      let spans = StatementRows.styled(
+      var spans = StatementRows.styled(
         text, colours: StatementRows.colours(text)[1] ?? [], offset: 0, muted: state.muted)
+      if chunk.hasMoreLines {
+        let style = state.muted ? TableStyle.muted : ""
+        spans += [TableSpan(" ", style: style), TableSpan("…", style: style, isGlyph: true)]
+      }
       return [row(prefix + spans, status: status)]
     }
     let rows = StatementRows(
       depth: isFull ? state.depth : 0, muted: state.muted, grouped: grouped, prefix: prefix,
       shortening: isFull ? shortening : .whenTooWide)
-    return rows.rows(chunk, values: plan.values(of: run, chunk: 0), status: status)
+    let text = plan.text(of: statement, run)
+    return rows.rows(text.chunk, values: text.values, status: status)
   }
 
   /// The indent of a run's rows: compact's are never indented.

@@ -34,11 +34,11 @@ private func bound(_ text: String) -> [String] {
   }
 
   /// @see docs/wrapp/instructions/signal.md § "SIGNAL"
-  @Test func aSignalHoldsItsParamsThenOneOnThenFields() {
-    #expect(bound("SIGNAL s\n  PARAM p --kind=process\n  ON PROCESS p --end\n  FIELD f\nEND") == [])
+  @Test func aSignalHoldsOneOnThenFields() {
+    #expect(bound("SIGNAL s\n  ON FILE \"f\"\n  FIELD f\nEND") == [])
     #expect(bound("SIGNAL s\n  FIELD f\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@2"])
     #expect(bound("SIGNAL s\n  ON MANUAL TRIGGER\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@3"])
-    #expect(bound("SIGNAL s\n  ON MANUAL TRIGGER\n  PARAM p\nEND") == ["wrong-context@3"])
+    #expect(bound("SIGNAL s\n  PARAM p\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@2"])
   }
 
   @Test func aBuildsOnBodyHoldsOnlyTriggersAndIfs() {
@@ -91,7 +91,7 @@ private func bound(_ text: String) -> [String] {
   /// @see docs/wrapp/instructions/return.md § "RETURN"
   @Test func aReturnIsACustomInstructionsAndReadsAsTheNodeItReturns() {
     let text =
-      "REGISTER INSTRUCTION busy\n  RETURN SIGNAL\n    PARAM p --kind=process\n    ON PROCESS p --end\n  END\nEND"
+      "REGISTER INSTRUCTION busy\n  RETURN SIGNAL\n    ON FILE \"f\"\n  END\nEND"
     #expect(bound(text) == [])
     #expect(bound("RETURN x") == ["wrong-context@1"])
     #expect(bound("REGISTER INSTRUCTION s\n  RETURN STORE --retention=cache --key=k\nEND") == [])
@@ -198,8 +198,6 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("SIGNAL s\n  FIELD f\nEND") == ["wrong-context@2", "missing-watcher@1"])
     #expect(bound("SIGNAL s ON") == ["wrong-argument-count@1"])
     #expect(bound("SIGNAL s ON BUILD END") == ["wrong-context@1"])
-    #expect(
-      bound("SIGNAL s\n  PARAM p\n  ON MANUAL TRIGGER\nEND") == ["manual-trigger-with-params@3"])
   }
 
   /// @see docs/modules/overview.md § "Its params"

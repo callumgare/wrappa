@@ -68,7 +68,10 @@ extension Binder {
     var bound: [BoundOption] = []
     var given: Set<String> = []
     for case .option(let option) in node.items {
-      guard let slot = form.slots.first(where: { $0.role == .option && $0.name == option.name })
+      guard
+        let slot = form.slots.first(where: {
+          $0.role == .option && $0.name == option.name && ($0.isWritten || bindsAnswer)
+        })
       else {
         // docs/wrapp/instructions/mount.md § "MOUNT" - its type is its argument.
         if option.name == "type" && name.split(separator: " ").last == "MOUNT" {
@@ -76,6 +79,8 @@ extension Binder {
             "unknown-option",
             "MOUNT has no option --type: its type is its argument, as in `MOUNT bind`",
             at: option.location)
+        } else if let slot = form.slots.first(where: { $0.name == option.name && !$0.isWritten }) {
+          report("unknown-option", Self.unwritten(slot, of: name), at: option.location)
         } else if !form.openOptions {
           report("unknown-option", "\(name) has no option --\(option.name)", at: option.location)
         } else if let reason = form.openOptionsUnchecked {
@@ -105,6 +110,13 @@ extension Binder {
       report("missing-option", "\(name) needs --\(slot.name)", at: node.location)
     }
     return bound
+  }
+
+  /// Why an option only a handler's answer gives isn't written.
+  /// - docs/wrapp/instructions/run.md § "RUN" - a `RUN`'s mounts are its `WITH`'s.
+  private static func unwritten(_ slot: SlotDeclaration, of name: String) -> String {
+    "\(name) has no option --\(slot.name): what's mounted while a RUN's command runs is each a "
+      + "MOUNT in the WITH after it"
   }
 
   /// An option's value, unread.

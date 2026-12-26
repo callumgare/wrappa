@@ -36,7 +36,7 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
 
 > **Familiar with Docker?** A store is like a named volume: data kept apart
 > from the image, which survives a rebuild. A `cache` store mounted in a
-> `RUN` does the job of `RUN --mount=type=cache`.
+> `RUN` does the job of Docker's `RUN --mount=type=cache`.
 
 A `.wap` file declares its own stores, at the top level, in a stage or in a
 `REGISTER` block, or names one a custom instruction returns
@@ -73,7 +73,7 @@ A build reaches a `cache` or `session` store in three ways:
 
 **A step that reaches a store has the store's identity and a fingerprint of
 what it holds in its key**, so it runs again when either changes.
-`rebuild-on-contents-change=false` leaves the fingerprint out, for a store
+`--rebuild-on-contents-change=false` leaves the fingerprint out, for a store
 whose changes don't change what the step writes, such as a sign-in whose
 tokens are refreshed. It's a setting of a mount whose source is a store, of
 `ADD store://…`, and of a handler's `stores` need
@@ -85,29 +85,37 @@ tokens are refreshed. It's a setting of a mount whose source is a store, of
 | Check id | When |
 | --- | --- |
 | [`kept-store-in-build`](../check-ids.md#kept-store-in-build) | A build step reaching a kept store: a mount of one, its `store://` path, or a handler's need. |
-| [`rebuild-without-store`](../check-ids.md#rebuild-without-store) | `rebuild-on-contents-change=false` where the source isn't in a store. |
+| [`rebuild-without-store`](../check-ids.md#rebuild-without-store) | `--rebuild-on-contents-change=false` where the source isn't in a store. |
 
 </details>
 
 ## Mounting a store
 
-A build step reaches a store's files through a mount: for one step with
-`RUN --mount`, or for several with a [`MOUNT`](instructions/mount.md).
+A build step reaches a store's files through a mount: a
+[`MOUNT`](instructions/mount.md) in a `RUN`'s `WITH` for that step, or one on
+its own for several.
 
 ```wrapp
 STORE downloads --retention=cache --key=com.example.scummvm.downloads
-RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh            # what it adds stays in the store
-RUN --mount=type=store,source=downloads,target=downloads/,snapshot ./unpack.sh  # what it changes there is thrown away
+RUN
+  ./fetch.sh
+WITH
+  MOUNT store --source=downloads --target=downloads/              # what it adds stays in the store
+END
+RUN
+  ./unpack.sh
+WITH
+  MOUNT store --source=downloads --target=downloads/ --snapshot   # what it changes there is thrown away
+END
 ```
 
 - **The target is a link to the store's folder** while the mount is in place,
   so what a step changes there it changes in the store. Then the link goes. A
   target the tree has already is an error.
-- **`snapshot`**, a word on its own among the mount's settings, puts a clone
-  of what the store holds at the target instead, so what the step changes
+- **`--snapshot`** puts a clone of what the store holds at the target instead, so what the step changes
   there is thrown away.
-- **`source=` also takes a [`store://` path](paths.md#store)**, such as
-  `source=store://sign-in/config`, a folder within the store. The lock, and
+- **`--source` also takes a [`store://` path](paths.md#store)**, such as
+  `--source=store://sign-in/config`, a folder within the store. The lock, and
   the store's part in the step's key, are the same as for a mount of the
   whole store.
 - **A handler that uses a store itself declares it** in its `stores` need,
@@ -116,7 +124,7 @@ RUN --mount=type=store,source=downloads,target=downloads/,snapshot ./unpack.sh  
   same part in the step's key as a mount
   ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
 
-The mount's other settings are on [RUN](instructions/run.md)'s page.
+The mount's other settings are on [MOUNT](instructions/mount.md)'s page.
 
 ## At launch
 
@@ -124,7 +132,7 @@ A launch changes nothing in the app, as it's signed: wrappa's own mounts,
 which place a store in the app, aren't taken there
 ([LAUNCH](instructions/launch.md)). A module's mount type usable at
 launch, whose target is outside the app, may take any store as its
-source (`source=store://saves`, a Wine prefix's link to the person's
+source (`--source=store://saves`, a Wine prefix's link to the person's
 saves). Otherwise a launch reaches a store through its folder:
 
 ```wrapp
@@ -233,7 +241,11 @@ number may use it at once.
 
 ```wrapp
 STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in --exclusive
-RUN --mount=type=store,source=sign-in,target=sign-in/ ./sign-in.sh   # waits while another build or app holds the lock
+RUN
+  ./sign-in.sh
+WITH
+  MOUNT store --source=sign-in --target=sign-in/   # waits while another build or app holds the lock
+END
 ```
 
 **Good to know**

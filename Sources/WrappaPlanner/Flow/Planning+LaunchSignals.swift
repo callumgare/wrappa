@@ -56,42 +56,6 @@ extension Planning {
     return step
   }
 
-  /// The signals a launch's `RUN` or `START` names by `--monitor-process`, `--ready-when`,
-  /// `--fail-when` or `--done-when`, each checked as a build's are: one given a process
-  /// takes one, first (docs/wrapp/states-and-signals.md § "Arming a signal"). False
-  /// when one's wrong, which is reported.
-  mutating func checkLaunchStepSignals(
-    _ keyword: String, _ options: [PlannedStatement.Option], at location: SourceLocation
-  ) -> Bool {
-    var good = true
-    for option in options {
-      guard let role = StepSignal.Role(rawValue: option.name),
-        let name = option.value?["value"]?.stringValue
-      else { continue }
-      guard let decl = signalDecl(named: name, at: location) else {
-        good = false
-        continue
-      }
-      if decl.params.isEmpty && role != .monitor { continue }
-      guard processParam(decl) == nil else { continue }
-      problems.append(
-        Problem(
-          check: "not-a-process-signal",
-          message: "\(keyword) --\(role.rawValue)=\(name): the flag gives \(decl.name) one "
-            + "process, and \(decl.name) "
-            + (decl.params.isEmpty
-              ? "takes none, being armed already"
-              : "asks for "
-                + decl.params.map { "\($0.name) (\($0.isProcess ? "a process" : "a value"))" }
-                .joined(separator: ", ")
-                + ": it fits a signal whose first parameter is of kind process, and any after "
-                + "it have defaults"),
-          location: location))
-      good = false
-    }
-    return good
-  }
-
   // MARK: Signals
 
   /// `SIGNAL` in a launch: declared as anywhere, but the launch's own, armed afresh when
@@ -116,22 +80,14 @@ extension Planning {
   }
 
   /// A signal as a launch's node: `SIGNAL` named by its first argument, with its data's
-  /// `schema`, and its `PARAM`s, its `ON` line (its watcher, or `MANUAL TRIGGER`) and its
+  /// `schema`, and its `ON` line (its watcher, or `MANUAL TRIGGER`) and its
   /// `FIELD`s in its `body`.
   func launchSignalNode(_ decl: SignalDecl) -> PlannedStatement {
     var step = PlannedStatement(
       keyword: "SIGNAL", options: [], arguments: [["value": .string(decl.name)]], at: decl.at,
-      via: decl.context.expansion.via)
+      via: decl.via)
     step.schema = decl.schema
     var body: [PlannedStatement] = []
-    for param in decl.params {
-      var node = PlannedStatement(
-        keyword: "PARAM", options: [], arguments: [["value": .string(param.name)]],
-        at: param.at ?? decl.at, via: step.via)
-      if param.isProcess { node.schema = Schema.handle(.process).json }
-      node.value = param.value.flatMap { tagged($0) }
-      body.append(node)
-    }
     var on = PlannedStatement(
       keyword: "ON", options: [], arguments: [], at: decl.onAt ?? decl.at, via: step.via)
     if let planned = decl.planned {
@@ -157,7 +113,7 @@ extension Planning {
 
   /// A watcher as a launch records it: its watchable, its path tagged, what it matches,
   /// its duration, the signals a `QUIET` listens to by their names, the process a
-  /// `PROCESS` watches as read (`param.p`, `process.server`) or by `named`.
+  /// `PROCESS` watches as read (`process.server`) or by `named`.
   func launchWatcherJSON(_ watcher: PlannedWatcher) -> JSONValue {
     func tagged(_ path: JSONValue) -> JSONValue {
       if let fields = path.objectValue, fields.count == 1, fields["value"] != nil { return path }

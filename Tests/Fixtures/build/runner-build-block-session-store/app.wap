@@ -1,8 +1,16 @@
 STORE work --retention=session
 REGISTER COMMAND-RUNNER --match=^install\s
-  RUN --mount=type=store,source=work,target=w echo hi > w/x
+  RUN
+    echo hi > w/x
+  WITH
+    MOUNT store --source=work --target=w
+  END
 END
 APP --default-id=com.example.runner-build-block-session
 RUN install setup.iss
-RUN --mount=type=store,source=work,target=w mkdir Resources && cp w/x Resources/x
+RUN
+  mkdir Resources && cp w/x Resources/x
+WITH
+  MOUNT store --source=work --target=w
+END
 LAUNCH /usr/bin/true

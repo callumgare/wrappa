@@ -19,8 +19,11 @@ STAGE game FROM wine::macfixes-11.23-build4
   ADD ${input.disc-2}/ "C:\game-disc"
   ADD ${input.disc-1}/ "C:\game-disc"
   WINE::DRIVE d "C:\game-disc" --cdrom
-  RUN --mount=type=bind,source=assets/disc.iss,target="C:\setup.iss" \
-      wine 'D:\setup.exe' /s /f1'C:\setup.iss'
+  RUN
+    wine 'D:\setup.exe' /s /f1'C:\setup.iss'
+  WITH
+    MOUNT bind --source=assets/disc.iss --target="C:\setup.iss"
+  END
   EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=native,builtin"
 
   ON BUILD END
@@ -28,10 +31,12 @@ STAGE game FROM wine::macfixes-11.23-build4
   END
 
   LAUNCH
-    RUN --graphics=direct-draw \
-        --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" \
-        --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
-        wine 'C:\Program Files (x86)\Game\Game.exe'
+    RUN --graphics=direct-draw
+      wine 'C:\Program Files (x86)\Game\Game.exe'
+    WITH
+      MOUNT wine::link --source=store://saves --target="C:\users\wrappa\Documents"
+      MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\Game"
+    END
   END
 END
 ```
@@ -40,7 +45,7 @@ At the build's end, the game's `ON BUILD END` runs first, then the prefix
 is packed into a disk image. The game reads disc 2 at launch, so both
 discs are kept; a game that needs its discs only to install mounts them on
 the installer's `RUN` instead
-(`--mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1}`), and
+(`MOUNT wine::drive --letter=d --cdrom --source=${input.disc-1}`), and
 keeps nothing.
 
 ## What it is

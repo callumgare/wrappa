@@ -1,0 +1,14 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-done-when
+STAGE game
+  RUN mkdir -p Resources
+  SIGNAL installed ON FILE "Resources/done.flag"
+  RUN
+    wine setup.exe
+  WITH
+    ON SIGNAL installed THEN STOP
+  END
+  RUN cat Resources/installer-term.txt > Resources/after.txt
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

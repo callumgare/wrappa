@@ -31,7 +31,7 @@ package enum ProgramRunner {
     let ended = Flag()
     let cancelled = Flag()
     // docs/wrapp/processes-and-mounts.md § "Ending a process early" - its
-    // --fail-when or --done-when signal ends it.
+    // WITH's STOP or FAIL ends it.
     let endedBy = Locked<StepEnding?>(nil)
     let monitored = MonitoredProcess(
       name: nil, pid: process.pid, path: executable,
@@ -40,8 +40,8 @@ package enum ProgramRunner {
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
-      // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it,
-      // and the wait for its --fail-when or --done-when, are in place before it runs.
+      // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's
+      // ONs, and the wait for their STOP or FAIL, are in place before it runs.
       process.resume()
       ending = Task {
         guard let reason = await signals.ending() else { return }
@@ -71,8 +71,8 @@ package enum ProgramRunner {
     if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
     await process.waitForOutput(SpawnedProcess.outputGrace)
     // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
-    // read a last time once it has exited, and a --fail-when or --done-when signal that
-    // read finds ends the step as one found before it would have
+    // read a last time once it has exited, and a STOP or FAIL that read
+    // brings ends the step as one found before it would have
     // (docs/wrapp/processes-and-mounts.md § "Ending a process early").
     await signals?.ended(monitored)
     ending?.cancel()
@@ -80,8 +80,7 @@ package enum ProgramRunner {
     let signalled = endedBy.get()
     if Task.isCancelled { throw CancellationError() }
     switch signalled {
-    case .done?, .stoppedByOwn?: return 0
-    case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case .stoppedByOwn?: return 0
     case .failedByOwn(let reason)?: throw FailedByOwn(reason)
     case nil: break
     }

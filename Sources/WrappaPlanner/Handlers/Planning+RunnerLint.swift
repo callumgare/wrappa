@@ -234,9 +234,8 @@ extension Planning {
     let at = node.syntax.location
     let useName = "\(keyword) (run by \(runner.by))"
     var options: [JSONValue] = []
-    var process = keyword == "START" || Self.hearsItsProcess(node)
+    let process = keyword == "START" || Self.hearsItsProcess(node)
     for option in node.options {
-      if option.declared && Self.processOptions.contains(option.name) { process = true }
       guard !option.declared || Self.runnerGivenOptions.contains(option.name) else { continue }
       var json: [String: JSONValue] = ["name": .string(option.name)]
       if let value = option.value { json["value"] = Self.lintValue(value) }

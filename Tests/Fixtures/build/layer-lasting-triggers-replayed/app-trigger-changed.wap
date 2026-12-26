@@ -6,15 +6,19 @@ SIGNAL progress
   FIELD name --kind=text
 END
 SIGNAL ended
-  PARAM p --kind=process
-  ON PROCESS p --end
+  ON MANUAL TRIGGER
+  FIELD code --kind=integer
 END
 ON STATE CHANGE phase
   TRIGGER progress --name=${state.phase}
 END
 RUN mkdir Resources
 TRIGGER progress --name=made
-START --monitor-process=ended MacOS/helper --ready=quitter.ready exit 3 AS quitter
+START AS quitter
+  MacOS/helper --ready=quitter.ready exit 3
+WITH
+  ON EXIT THEN TRIGGER ended --code=${event.code}
+END
 RUN for i in $(seq 12000); do [ -e quitter.ready ] && break; sleep 0.05; done && rm quitter.ready && sleep 1
 STOP quitter
 SET phase = "installed"

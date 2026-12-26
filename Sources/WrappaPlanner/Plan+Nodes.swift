@@ -112,9 +112,6 @@ extension PlannedStatement {
     if !handledBy.isEmpty {
       json = json.setting("handled-by", .array(handledBy.map(\.json)))
     }
-    // docs/wrapp/states-and-signals.md § "Arming a signal" - a launch's code
-    // instruction run as a process keeps the signals its --monitor-process names.
-    if !options.isEmpty { json = json.setting("options", Self.optionsJSON(options)) }
     return json
   }
 
@@ -173,8 +170,8 @@ extension PlannedStatement {
     let place = "    # \(at.file):\(at.line)"
     if let block = blockLines(indent: indent) {
       let uses = (programs ?? []).map { indent + "  # uses " + Self.programText($0) }
-      return [indent + block.head + place] + handlingLines(indent: indent + "  ") + uses
-        + block.rest
+      return [indent + block.head + place] + block.rest + handlingLines(indent: indent + "  ")
+        + uses
     }
     var head = headText
     if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
@@ -265,12 +262,13 @@ extension PlannedStatement {
     return text
   }
 
-  /// The step as a line of text.
+  /// The step as a line of text, its options before its arguments as `ADD`'s are written, a
+  /// `MOUNT`'s type before its settings.
   public var text: String {
-    var words = [keyword]
-    for option in options {
-      words.append("--\(option.name)" + (option.value.map { "=" + Self.wordText($0) } ?? ""))
+    let given = options.map { option in
+      "--\(option.name)" + (option.value.map { "=" + Self.wordText($0) } ?? "")
     }
+    var words: [String] = []
     for argument in arguments {
       if let command = WrappaExtensionKit.RawCommand(json: argument) {
         words.append(
@@ -279,7 +277,8 @@ extension PlannedStatement {
         words.append(Self.wordText(argument))
       }
     }
-    return words.joined(separator: " ")
+    words = keyword == "MOUNT" ? words + given : given + words
+    return ([keyword] + words).joined(separator: " ")
   }
 
   /// A value written as a word: text as it is, quoted if it has a space; anything else

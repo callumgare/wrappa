@@ -50,8 +50,6 @@ struct WatcherWords {
 
 /// What a watcher's arguments are worked out with where it's armed.
 struct WatcherScope {
-  /// The signal block's parameters of kind `process`, read as handles.
-  var processParams: Set<String> = []
   /// Whether it's in a `WITH`, where a statement's own events are heard.
   var isInWith = false
   /// The events of the code instruction whose use's `WITH` it's in, each its data's schema.
@@ -108,7 +106,7 @@ extension Planning {
     case "QUIET":
       return quietWatcher(written, watcherScope)
     case "PROCESS":
-      return processWatcher(written, watcherScope)
+      return processWatcher(written)
     default:
       // docs/extensions/extension-points.md § "REGISTER WATCHABLE" - a registered one's,
       // a module's through its name.
@@ -238,9 +236,7 @@ extension Planning {
   }
 
   /// `PROCESS <process> --start|--end|--window`, or `PROCESS --named="<name>" …`.
-  private mutating func processWatcher(_ written: WatcherWords, _ watcherScope: WatcherScope)
-    -> PlannedWatcher?
-  {
+  private mutating func processWatcher(_ written: WatcherWords) -> PlannedWatcher? {
     let events = written.options.filter { ["start", "end", "window"].contains($0.name) }
     guard events.count == 1, let event = PlannedWatcher.ProcessEvent(rawValue: events[0].name)
     else {
@@ -271,17 +267,15 @@ extension Planning {
             location: written.words[0].location))
         return nil
       }
-      let isParam = watcherScope.processParams.contains(name)
       // A custom instruction's PARAM of kind process is the process it was given.
-      if !isParam, scope.handles[name]?.kind == .process,
+      if scope.handles[name]?.kind == .process,
         let given = planName(name)
       {
         name = given
       }
-      let read = isParam ? "param.\(name)" : "process.\(name)"
       let started =
         flow.inLaunch ? flow.launchStarted.contains(name) : processes.started.contains(name)
-      if !isParam && !started {
+      if !started {
         problems.append(
           Problem(
             check: "undeclared-name",
@@ -289,7 +283,8 @@ extension Planning {
               + "or started with START … AS", location: written.words[0].location))
         return nil
       }
-      return PlannedWatcher(kind: .process(.handle(read), event: event), at: written.at)
+      return PlannedWatcher(
+        kind: .process(.handle("process.\(name)"), event: event), at: written.at)
     default:
       problems.append(
         Problem(

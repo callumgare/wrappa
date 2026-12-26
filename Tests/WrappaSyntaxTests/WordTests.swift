@@ -160,9 +160,9 @@ import WrappaSyntax
   }
 
   @Test func anEqualsSignInsideAWordIsOrdinary() throws {
-    let parsed = try node("RUN2 --mount=type=bind,source=a,target=b x=y")
+    let parsed = try node("RUN2 --value=type=bind,source=a,target=b x=y")
     #expect(parsed.assignment == nil)
     #expect(words(parsed) == ["x=y"])
-    #expect(options(parsed).first?.name == "mount")
+    #expect(options(parsed).first?.name == "value")
   }
 }

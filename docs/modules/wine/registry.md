@@ -83,11 +83,18 @@ and writes them back whole. The mount type `wine::registry` layers a
 store's `.reg` file over them, for the keys the layer owns:
 
 ```wrapp
-RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
-    wine 'C:\Game.exe'
+RUN
+  wine 'C:\Game.exe'
+WITH
+  MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\Game"
+END
 
-RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", owns: ["HKCU\Software\Game", {key: "HKLM\SYSTEM\MountedDevices", value: "\DosDevices\C:"}]} \
-    wine 'C:\Game.exe'
+RUN
+  wine 'C:\Game.exe'
+WITH
+  MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\Game" \
+      --owns={key: "HKLM\SYSTEM\MountedDevices", value: "\DosDevices\C:"}
+END
 ```
 
 ```mermaid
@@ -101,10 +108,10 @@ flowchart LR
 - **A layer is a `.reg` file and what it owns.** The file is regedit's
   format (`REGEDIT4`), which can express deletions (`[-key]`,
   `"name"=-`).
-- **`owns` is a key**, given once for each, matched without case. In the object
-  form it's a list of keys and `{key, value}`s. A `{key, value}` owns a single
-  value, whose name may hold `:` or `,`. Each key's 32-bit view is owned too,
-  unless `include-32-bit=false`.
+- **`--owns` is a key**, given once for each, matched without case. It may also
+  be an object, `{key, value}`, which owns a single value, whose name may hold
+  `:` or `,`. Each key's 32-bit view is owned too,
+  unless `--include-32-bit=false`.
 - **Only what matters gets a layer**: a `.wap` file declares the registry it
   cares about (a game's settings, a sign-in) as layers, as it links the
   folders it cares about. Everything else stays where Wine writes it, in

@@ -135,22 +135,9 @@ extension Planning {
     return changes
   }
 
-  /// A mount as written, some of its settings given new values, in the form it was written.
+  /// A mount, some of its settings given new values.
   static func mount(_ value: JSONValue, changing changes: [String: String]) -> JSONValue {
-    switch value {
-    case .string(let word):
-      return .string(
-        word.split(separator: ",", omittingEmptySubsequences: false).map { part in
-          guard let equals = part.firstIndex(of: "="),
-            let changed = changes[String(part[..<equals])]
-          else { return String(part) }
-          return "\(part[..<equals])=\(changed)"
-        }.joined(separator: ","))
-    case .object(var fields):
-      for (name, changed) in changes { fields[name] = .string(changed) }
-      return .object(fields)
-    default:
-      return value
-    }
+    guard let fields = value.objectValue else { return value }
+    return .object(fields.merging(changes.mapValues(JSONValue.string)) { $1 })
   }
 }

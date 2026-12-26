@@ -101,8 +101,7 @@
      0.3s \e[2m│\e[0m      \e[1;34mRUN\e[0m ./verify.sh Resources/bass-cd-1.2
      0.0s \e[2m│\e[0m    \e[1;34mSTART\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m copying
-          \e[2m│\e[0m      \e[1;34mPARAM\e[0m installer \e[36m--kind=\e[0mprocess
-          \e[2m│\e[0m      \e[1;34mON\e[0m LOG \e[32m"\e[0m\e[35m${\e[0m\e[36mparam\e[0m.installer.output\e[35m}\e[0m\e[32m"\e[0m MATCHES \e[32m"Copying (?<done>\d+) of (?<total>\d+)"\e[0m
+          \e[2m│\e[0m      \e[1;34mON\e[0m \e[1;34mMANUAL\e[0m \e[1;34mTRIGGER\e[0m
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m done \e[36m--kind=\e[0mnumber
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m total \e[36m--kind=\e[0mnumber
           \e[2m│\e[0m    \e[1;34mEND\e[0m
@@ -113,10 +112,20 @@
           \e[2m│\e[0m      \e[2m│\e[0m GET /music/track03.ogg 200
           \e[2m│\e[0m      \e[2m│\e[0m fatal: out of file descriptors
           \e[2m│\e[0m      \e[2m╰─\e[0m
-     6.0s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--monitor-process=\e[0mcopying ./install-music.sh
+     6.0s \e[2m│\e[0m    \e[1;34mRUN\e[0m
+          \e[2m│\e[0m      ./install-music.sh
+          \e[2m│\e[0m    \e[1;34mWITH\e[0m
+          \e[2m│\e[0m      \e[1;34mON\e[0m OUTPUT MATCHES \e[32m"Copying (?<done>\d+) of (?<total>\d+)"\e[0m
+          \e[2m│\e[0m        \e[1;34mTRIGGER\e[0m copying \e[36m--done=\e[0m\e[35m${\e[0m\e[36mevent\e[0m.done\e[35m}\e[0m \e[36m--total=\e[0m\e[35m${\e[0m\e[36mevent\e[0m.total\e[35m}\e[0m
+          \e[2m│\e[0m      \e[1;34mEND\e[0m
+          \e[2m│\e[0m    \e[1;34mEND\e[0m
      0.2s \e[2m│\e[0m    \e[1;34mSTOP\e[0m server
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m stalled ON STALLED Resources \e[36m--for=\e[0m5s
-     0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
+     0.8s \e[2m│\e[0m    \e[1;34mRUN\e[0m
+          \e[2m│\e[0m      ./prepare-music.sh
+          \e[2m│\e[0m    \e[1;34mWITH\e[0m
+          \e[2m│\e[0m      \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mscratch \e[36m--target=\e[0mscratch/
+          \e[2m│\e[0m    \e[1;34mEND\e[0m
      7.1s \e[2m│\e[0m    \e[1;34mMOUNT\e[0m store \e[36m--source=\e[0mfont-cache \e[36m--target=\e[0mResources/font-cache \e[1;34mAS\e[0m \e[33mfont-cache\e[0m
           \e[2m│\e[0m        \e[3;2;36m(Waited 7.1s for store font-cache)\e[0m
      1.1s \e[2m│\e[0m    \e[1;34mRUN\e[0m fc-cache --cache-dir=Resources/font-cache Resources/fonts

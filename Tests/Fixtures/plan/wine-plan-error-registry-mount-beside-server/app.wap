@@ -5,7 +5,11 @@ STORE signin --retention=cache
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   START wineserver AS server
-  RUN --mount=type=wine::registry,source=store://signin/signin.reg,owns=HKCU\Software\Fixture wine 'C:\game.exe'
+  RUN
+    wine 'C:\game.exe'
+  WITH
+    MOUNT wine::registry --source=store://signin/signin.reg --owns=HKCU\Software\Fixture
+  END
   STOP server
   LAUNCH /usr/bin/true
 END

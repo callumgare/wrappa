@@ -1,4 +1,9 @@
 USE ./modules/drives.wap
 APP --default-id=com.example.mount-type-collide
-RUN --mount=type=drives::drive,letter=d,source=discs/disc-1 --mount=type=drives::drive,letter=e,source=discs/disc-2 /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT drives::drive --letter=d --source=discs/disc-1
+  MOUNT drives::drive --letter=e --source=discs/disc-2
+END
 LAUNCH /usr/bin/true

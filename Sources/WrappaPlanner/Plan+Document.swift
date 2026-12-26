@@ -234,14 +234,14 @@ extension Plan {
 }
 
 extension Plan {
-  /// The plan's JSON form, `wrappa-plan/1` (docs/formats/plan.md § "Its schema").
+  /// The plan's JSON form, `wrappa-plan/2` (docs/formats/plan.md § "Its schema").
   public var json: JSONValue {
     let steps = stepsByRun
     let runJSON = { (run: PlanRun) -> JSONValue in
       run.json(step: steps[run.run].map(\.runFields))
     }
     return [
-      "format": "wrappa-plan/1",
+      "format": "wrappa-plan/2",
       "wrappa": .string(wrappa),
       "target": target.map(JSONValue.string) ?? .null,
       "app": app.json,

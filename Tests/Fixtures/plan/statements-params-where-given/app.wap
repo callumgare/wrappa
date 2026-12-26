@@ -8,9 +8,5 @@ REGISTER INSTRUCTION greet
   RUN echo ${param.greeting} ${param.who}
 END
 GREET world
-SIGNAL finished
-  PARAM installer --kind=process
-  ON PROCESS installer --end
-END
-RUN --monitor-process=finished true
+RUN true
 LAUNCH /usr/bin/true

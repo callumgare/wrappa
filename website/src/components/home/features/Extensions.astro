@@ -9,7 +9,7 @@ const points = [
   { keyword: 'PATH-SCHEME', good: 'Write paths another way, such as Windows paths in a Wine prefix', example: 'wine://C:\\Program Files\\…' },
   { keyword: 'EDITOR', good: 'Let <code>EDIT</code> change other kinds of settings, such as the Windows registry', example: 'EDIT --registry=…' },
   { keyword: 'COMMAND-RUNNER', good: "Change how a <code>RUN</code>'s command is run, such as running Windows programs through Wine", example: "RUN wine 'C:\\setup.exe'" },
-  { keyword: 'MOUNT-TYPE', good: 'Make something available to some steps only, such as a Wine drive', example: '--mount=type=wine::drive,…' },
+  { keyword: 'MOUNT-TYPE', good: 'Make something available to some steps only, such as a Wine drive', example: 'MOUNT wine::drive …' },
   { keyword: 'WATCHABLE', good: "Give watchers something new to watch, such as Wine's programs going idle", example: 'WINE::CPU-IDLE' },
   { keyword: 'TOOL', good: 'Add commands a module offers outside any build', example: 'wrappa module wine audit' },
 ];

@@ -87,14 +87,18 @@ extension BuildTable {
     guard let plan, let statement = plan.statement(of: id), statement.keyword == "START",
       let run = plan.runs[id]
     else { return nil }
-    let text = StatementRows.substituted(
-      statement.content.first ?? .init(display: "", at: nil, spans: []),
-      values: plan.values(of: run, chunk: 0))
+    var chunk = statement.content.first ?? .init(display: "", at: nil, spans: [])
+    chunk.isBlock = plan.isBlockStep(statement)
+    let text = StatementRows.substituted(chunk, values: plan.values(of: run, chunk: 0))
     var words = TableText.words(text).dropFirst().drop { $0.hasPrefix("--") }.map { $0 }
     var name: String?
     if words.count >= 2, words[words.count - 2] == "AS" {
       name = words.last
       words.removeLast(2)
+    } else if chunk.isBlock, words.first == "AS", words.count >= 2 {
+      // A block's name is on its first line, before its command.
+      name = words[1]
+      words.removeFirst(2)
     }
     let command = words.joined(separator: " ")
     return ProcessState(

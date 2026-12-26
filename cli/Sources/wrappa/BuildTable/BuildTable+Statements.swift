@@ -35,8 +35,7 @@ extension BuildTable {
     let parentState = run.parent.flatMap { runs[$0] }
     let block = plan.isBlock(statement)
     let ends = event["ends"]?.boolValue ?? false
-    // A SIGNAL's PARAMs, run in the step that arms it, aren't drawn; nor, in compact, what
-    // isn't a step (docs/cli/build.md § "Detail levels").
+    // What a step only holds isn't drawn; nor, in compact, what isn't a step (docs/cli/build.md § "Detail levels").
     let inLeaf = parentState.map { !$0.block } ?? false
     let notStep = Self.notSteps.contains(statement.keyword)
     let visible = isFull ? !(inLeaf && !ends) : !block && ends && !notStep
@@ -59,7 +58,9 @@ extension BuildTable {
         TableSpan("(Nothing to restore: no earlier build)", style: TableStyle.added)
       ])
     }
-    let warnings = planWarnings(for: run.statement)
+    // A step written as a block shows those about what's in it too, which has no row.
+    let shown = plan.isBlockStep(statement) ? plan.withInner(statement) : [run.statement]
+    let warnings = shown.flatMap { planWarnings(for: $0) }
     if isFull {
       state.startLabels += warnings.map { warningSpans($0.message, check: $0.check, at: nil) }
     } else if !warnings.isEmpty {
@@ -243,6 +244,15 @@ extension BuildTable {
     guard let plan, let statement = plan.statements[id] else { return [] }
     let rows = StatementRows(depth: depth, muted: muted, grouped: false, shortening: shortening)
     var result: [TableRow] = []
+    if let then = plan.then(of: statement) {
+      result = rows.rows(
+        TablePlan.Chunk(display: plan.display(of: statement), at: nil, spans: []), values: nil,
+        status: .none)
+      result += [id, then.id].flatMap { planWarnings(for: $0) }.map {
+        labelRow(warningSpans($0.message, check: $0.check, at: nil), depth: depth, grouped: false)
+      }
+      return result
+    }
     for (index, chunk) in statement.content.enumerated() {
       var chunkRows = rows.rows(chunk, values: nil, status: .none)
       if index > 0, index == statement.content.count - 1, result.count >= Self.endNamedFrom,

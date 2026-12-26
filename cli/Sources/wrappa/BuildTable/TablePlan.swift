@@ -22,6 +22,15 @@ struct TablePlan {
     var display: String
     var at: Place?
     var spans: [Span]
+    /// Whether its lines after the first are a block's: a `RUN`'s or `START`'s command
+    /// written as one, and its `WITH`.
+    var isBlock = false
+
+    /// Whether a block's command has lines after its first, which compact leaves out.
+    var hasMoreLines: Bool {
+      let lines = display.split(separator: "\n").filter { !$0.allSatisfy(\.isWhitespace) }
+      return isBlock && lines.count > 2
+    }
   }
 
   struct Statement {
@@ -149,10 +158,106 @@ struct TablePlan {
     }
   }
 
+  /// Whether it's a `RUN` or `START` written as a block: a step all the same, whose command
+  /// and `WITH` are its own text rather than statements the build reaches in it.
+  func isBlockStep(_ statement: Statement) -> Bool {
+    statement.bodies != nil && ["RUN", "START"].contains(statement.keyword)
+  }
+
+  /// A step's text and its values: for one written as a block, all of it, its command, its
+  /// `WITH` and its `END`s, as `wrappa fmt` lays them out, each value from the run of the
+  /// statement it's in.
+  func text(of statement: Statement, _ run: Run) -> (chunk: Chunk, values: [JSONValue?]) {
+    guard isBlockStep(statement) else {
+      let chunk = statement.content.first ?? Chunk(display: "", at: nil, spans: [])
+      return (chunk, values(of: run, chunk: 0))
+    }
+    var layout = Layout()
+    lay(out: statement, run, indent: 0, in: &layout)
+    return (
+      Chunk(
+        display: layout.text, at: statement.content.first?.at, spans: layout.spans, isBlock: true),
+      layout.values
+    )
+  }
+
+  /// A statement's id, and those of the statements in its bodies.
+  func withInner(_ statement: Statement) -> [Int] {
+    let inner = (statement.bodies ?? []).flatMap { $0 ?? [] }.filter { $0 < statement.id }
+    return [statement.id] + inner.compactMap { statements[$0] }.flatMap(withInner)
+  }
+
+  /// The one statement of an `ON … THEN`'s body, which is on its line and has no `END`.
+  func then(of statement: Statement) -> Statement? {
+    guard statement.content.count == 1, let id = statement.bodies?.first??.first,
+      id < statement.id
+    else { return nil }
+    return statements[id]
+  }
+
+  /// A statement with its bodies, each a step further in.
+  func display(of statement: Statement) -> String {
+    var layout = Layout()
+    lay(out: statement, nil, indent: 0, in: &layout)
+    return layout.text
+  }
+
+  /// Statements written one under another, with each `${…}` and its value placed.
+  private struct Layout {
+    var text = ""
+    var spans: [Span] = []
+    var values: [JSONValue?] = []
+
+    /// Adds a chunk on a line of its own, or after what's there (an `ON … THEN`'s body).
+    mutating func add(_ chunk: Chunk, _ given: [JSONValue?], indent: Int, sameLine: Bool) {
+      let margin = String(repeating: " ", count: indent)
+      if sameLine {
+        text += " "
+      } else {
+        text += (text.isEmpty ? "" : "\n") + margin
+      }
+      let base = text.unicodeScalars.count
+      let scalars = Array(chunk.display.unicodeScalars)
+      text += chunk.display.replacing("\n", with: "\n" + margin)
+      for (index, span) in chunk.spans.enumerated() {
+        let moved = base + scalars[..<span.start].count { $0 == "\n" } * indent
+        spans.append(Span(start: span.start + moved, end: span.end + moved, kind: span.kind))
+        values.append(index < given.count ? given[index] : nil)
+      }
+    }
+  }
+
+  private func lay(
+    out statement: Statement, _ run: Run?, indent: Int, in layout: inout Layout,
+    sameLine: Bool = false
+  ) {
+    func inner(_ id: Int, indent: Int, sameLine: Bool = false) {
+      guard let found = statements[id] else { return }
+      let reached = run.flatMap { run in
+        runs.values.first { $0.parent == run.id && $0.statement == id }
+      }
+      lay(out: found, reached, indent: indent, in: &layout, sameLine: sameLine)
+    }
+    let then = then(of: statement)
+    for (index, chunk) in statement.content.enumerated() {
+      layout.add(
+        chunk, run.map { values(of: $0, chunk: index) } ?? [], indent: indent,
+        sameLine: sameLine && index == 0)
+      if let then {
+        inner(then.id, indent: indent, sameLine: true)
+        continue
+      }
+      guard let bodies = statement.bodies, index < bodies.count else { continue }
+      // A statement's body holds only those before it, so a replayed plan can't loop.
+      for id in bodies[index] ?? [] where id < statement.id { inner(id, indent: indent + 2) }
+    }
+  }
+
   /// Whether a statement is a block, whose body is shown under it: one with bodies, a custom
   /// or code instruction's use, or a `USE`.
   func isBlock(_ statement: Statement) -> Bool {
-    statement.bodies != nil || statement.registeredBy != nil || statement.keyword == "USE"
+    if isBlockStep(statement) { return false }
+    return statement.bodies != nil || statement.registeredBy != nil || statement.keyword == "USE"
   }
 
   /// Whether it's a definition, whose body the build doesn't run but the table draws.

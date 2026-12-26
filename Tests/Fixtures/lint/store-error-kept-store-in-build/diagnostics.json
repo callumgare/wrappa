@@ -1,6 +1,6 @@
 {"errors": [
   {"check": "kept-store-in-build", "at": {"line": 3}},
-  {"check": "kept-store-in-build", "at": {"line": 4}},
-  {"check": "kept-store-in-build", "at": {"line": 6}},
-  {"check": "kept-store-in-build", "at": {"line": 7}}
+  {"check": "kept-store-in-build", "at": {"line": 8}},
+  {"check": "kept-store-in-build", "at": {"line": 10}},
+  {"check": "kept-store-in-build", "at": {"line": 11}}
 ]}

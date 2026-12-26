@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 import WrappaTestSupport
 
-/// The plan's JSON Schema, `docs/formats/wrappa-plan-1.schema.json`, checked with
+/// The plan's JSON Schema, `docs/formats/wrappa-plan-2.schema.json`, checked with
 /// `WrappaExtensionKit`'s `Schema`, as `EventsSchema` is. The published schema is open, as a
 /// later wrappa may add fields; strict, each object it describes is closed, so a test finds
 /// a field the spec doesn't have.
@@ -12,7 +12,7 @@ struct PlanSchema: Sendable {
   let defs: [String: WrappaExtensionKit.JSONValue]
 
   /// The schema's file.
-  static var file: URL { Repo.docs.appending(path: "formats/wrappa-plan-1.schema.json") }
+  static var file: URL { Repo.docs.appending(path: "formats/wrappa-plan-2.schema.json") }
 
   /// The schema, read from its file; strict, every object it describes closed.
   static func load(strict: Bool = true) throws -> PlanSchema {

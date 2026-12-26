@@ -1,0 +1,26 @@
+{
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {
+      "run": 3,
+      "statement": 4,
+      "handled-by": [
+        {
+          "point": "command-runner",
+          "by": "app.wap:1",
+          "statements": [{"execute": {"install": "setup.exe", "answers": "setup.iss"}}]
+        }
+      ]
+    },
+    {"run": 4, "statement": 3, "in": 3},
+    {"run": 5, "statement": 5}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "REGISTER"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "MOUNT"},
+    {"id": 4, "instruction": "RUN"},
+    {"id": 5, "instruction": "LAUNCH"}
+  ]
+}

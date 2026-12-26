@@ -6,9 +6,6 @@ public struct Start: WrappaInstruction {
   public static let keyword = "START"
   public static let returns: Schema? = .handle(.process)
 
-  @Option(name: "ready-when", kind: .handle(.signal)) var readyWhen: String?
-  @Option(name: "fail-when", repeating: .handle(.signal)) var failWhen: [String]
-  @Option(name: "monitor-process", repeating: .handle(.signal)) var monitorProcess: [String]
   @Option(name: "network", kind: Schema.text.oneOf(["none", "default"])) var network = "none"
   @Option(name: "uses", repeating: .text) var uses: [String]
   @RawCommandArgument var command: RawCommand

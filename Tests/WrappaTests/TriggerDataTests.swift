@@ -20,7 +20,7 @@ import WrappaTestSupport
 
   static let cases: [Case] = [
     Case(field: "--kind=number", line: "n=5", fails: []),
-    Case(field: "--kind=number", line: "n=abc", fails: [#""abc""#, "app.wap:4"]),
+    Case(field: "--kind=number", line: "n=abc", fails: [#""abc""#, "app.wap:6"]),
     Case(field: "--kind=number", line: "n=nan", fails: [#""nan""#]),
     Case(field: "--kind=number", line: "n=1e999", fails: [#""1e999""#]),
     Case(field: "--kind=integer", line: "n=1.5", fails: ["integer"]),
@@ -36,14 +36,16 @@ import WrappaTestSupport
     let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
-      SIGNAL found
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" MATCHES "\(given.regex)"
-        FIELD n \(given.field)
-      END
-      RUN --monitor-process=found echo "\(given.line)"
       LAUNCH /usr/bin/true
-      """)
+      STAGE game
+        RUN mkdir Resources && touch Resources/log
+        SIGNAL found
+          ON LOG "Resources/log" MATCHES "\(given.regex)"
+          FIELD n \(given.field)
+        END
+        RUN echo "\(given.line)" >> Resources/log
+      END
+      """, configure: { request, _ in request.target = "game" })
     if given.fails.isEmpty {
       #expect(error == nil)
       #expect(triggers(events, of: "found").count == 1)
@@ -60,22 +62,19 @@ import WrappaTestSupport
     let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
-      SIGNAL found
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" MATCHES "(?<word>\\S+)"
-      END
       SIGNAL progress
         ON MANUAL TRIGGER
         FIELD percent --kind=number
       END
-      ON SIGNAL found
-        TRIGGER progress --percent=${event.word}
+      RUN
+        echo abc
+      WITH
+        ON OUTPUT MATCHES "(?<word>\\S+)" THEN TRIGGER progress --percent=${event.word}
       END
-      RUN --monitor-process=found echo abc
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.summary.contains("app.wap:10"), "\(failure.summary)")
+    #expect(failure.summary.contains("app.wap:9"), "\(failure.summary)")
     #expect(failure.summary.contains("percent"), "\(failure.summary)")
     #expect(triggers(events, of: "progress").isEmpty)
   }

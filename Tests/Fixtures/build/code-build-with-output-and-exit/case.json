@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Code instructions\" - a WITH after it holds ONs that hear what its process does while it runs",
+    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH holds an ON of OUTPUT or EXIT",
+    "docs/extensions/executable-handlers.md § \"As a process\" - its work says which program it started; its standard output and standard error are the process's stdout and stderr, and so its output",
+    "docs/extensions/protocol/needs.md § \"`started`: the process's program\" - its exit status is its work's: 0 once the program has ended and its work has answered"
+  ],
+  "about": "A code instruction whose WITH has an ON OUTPUT and an ON EXIT is run as a process: the output's ON hears the line its work's program wrote, and the exit's triggers once, its code 0 as the work answered.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "rules-script": {"bin/installer": "rules.json"}
+}

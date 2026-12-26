@@ -1,4 +1,8 @@
 USE ./modules/platform.wap --account=Bob
 APP --default-id=com.example.store
-RUN --mount=type=store,source=platform::sign-in,target=sign-in/ echo token > sign-in/token.txt
+RUN
+  echo token > sign-in/token.txt
+WITH
+  MOUNT store --source=platform::sign-in --target=sign-in/
+END
 LAUNCH /usr/bin/true

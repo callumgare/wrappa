@@ -10,8 +10,7 @@ struct WineRunner: WrappaCommandRunner {
   /// `RUN`'s and `START`'s own options, which a runner is given but never takes
   /// (docs/extensions/extension-points.md § "Its options").
   static let runsOwn: Set<String> = [
-    "network", "uses", "mount", "monitor-process", "ready-when", "fail-when", "done-when",
-    "timeout",
+    "network", "uses", "mount", "timeout",
   ]
 
   /// The runner's own options at build.
@@ -42,9 +41,9 @@ struct WineRunner: WrappaCommandRunner {
       ?? false
     let isStart = run.process?["started-by"]?.stringValue == "START"
     try Self.checkOptions(run.options, step, isStart: isStart && isServer)
-    // A START's command is the session's server; a RUN given a signal that takes its
-    // process (--monitor-process, --fail-when, --done-when) is run as any RUN is, its
-    // program the process (docs/modules/wine/running-programs.md § "Running programs" - --monitor-process).
+    // A START's command is the session's server; a RUN whose WITH hears its process
+    // is run as any RUN is, its program the process
+    // (docs/modules/wine/running-programs.md § "Running programs").
     let asProcess = run.process != nil && !isStart
     if isStart {
       guard isServer else {

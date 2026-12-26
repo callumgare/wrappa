@@ -14,8 +14,6 @@ struct Frame {
   var point: String?
   /// Whether no node but a `PARAM` has come yet.
   var signatureOpen = true
-  /// In a `SIGNAL` block, whether a `PARAM` has come.
-  var paramsSeen = false
   /// In a `SIGNAL` block, whether its `ON` has come.
   var watcherSeen = false
   /// Inside an `IF`, a loop or a `TRY`, where no `REGISTER` or `USE` is written.
@@ -42,10 +40,9 @@ struct Frame {
       return frame
     case .context(let context):
       // docs/wrapp/blocks-and-scope.md § "Body contexts" - a signature is the start of a
-      // REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER or SIGNAL block.
+      // REGISTER INSTRUCTION or REGISTER COMMAND-RUNNER block.
       let signature =
-        context == .signal
-        || (context == .handler && ["INSTRUCTION", "COMMAND-RUNNER"].contains(point ?? ""))
+        context == .handler && ["INSTRUCTION", "COMMAND-RUNNER"].contains(point ?? "")
       return Frame(context: context, takesParams: signature, point: point)
     case .on:
       return Frame(context: context.on, withOf: context.on.takesCommands ? withOf : nil)
@@ -126,10 +123,10 @@ struct Frame {
   private func paramRefusalMessage(_ param: ParamLine) -> String? {
     guard takesParams else {
       return
-        "a PARAM is written only first in a REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER "
-        + "or SIGNAL block, or at a module's top level"
+        "a PARAM is written only first in a REGISTER INSTRUCTION or REGISTER COMMAND-RUNNER "
+        + "block, or at a module's top level"
     }
-    if !signatureOpen || watcherSeen {
+    if !signatureOpen {
       return "a PARAM comes before every other statement of its block"
     }
     // docs/extensions/extension-points.md § "Its options" - a runner's PARAMs are only options,

@@ -14,7 +14,7 @@
      0.2s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m /Users/you/beneath-a-steel-sky/fonts/ Resources/fonts/
      2.4s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m fc-cache Resources/fonts
      0.3s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m ./verify.sh Resources/bass-cd-1.2
-     6.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m \e[36m--monitor-process=\e[0mcopying ./install-music.sh
+     6.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m ./install-music.sh
      6.3s \e[2m│\e[0m  \e[2mserver › \e[0m./serve-music.sh\e[3;2;36m (Stopped)\e[0m
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)

@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Code instructions\" - hearing the process needs a use with one execute step marked as the process",
+    "docs/extensions/executable-handlers.md § \"As a process\" - it's told so when it's planned, and answers with one execute step marked as the process",
+    "docs/extensions/protocol/actions.md § \"The actions\" - the options wrappa handles aren't among a use's options: a use run as a process is given process instead, started-by instruction"
+  ],
+  "about": "A code instruction whose WITH hears its process is told it's run as a process (started-by instruction), and its one execute step marked process is planned so.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/installer": "rules.json"}
+}

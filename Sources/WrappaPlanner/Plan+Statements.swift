@@ -26,7 +26,7 @@ extension Plan {
   /// the launcher reads (docs/formats/plan.md § "Its schema").
   public var launchJSON: JSONValue {
     [
-      "format": "wrappa-plan/1",
+      "format": "wrappa-plan/2",
       "launch": launch?.json ?? .null,
       "stores": .array(stores.map(\.json)),
       "app": app.json,

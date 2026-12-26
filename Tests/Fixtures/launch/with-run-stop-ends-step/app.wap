@@ -1,0 +1,14 @@
+APP --default-id=com.example.launch-sig-done-when-ends-step
+RUN true
+LAUNCH
+  SIGNAL finished ON MANUAL TRIGGER
+  RUN
+    $HELPER --tag=installer-$RUN --on-quit=$HOME/ended.txt lines 0 0.1s /dev/stdout
+  WITH
+    ON OUTPUT CONTAINS "line 3"
+      TRIGGER finished
+      STOP
+    END
+  END
+  RUN touch "$HOME/after.txt"
+END

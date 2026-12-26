@@ -1,4 +1,8 @@
 STORE sign-in --retention=cache --key=com.example.store.sign-in
 APP --default-id=com.example.store
-RUN --mount=type=store,source=store://sign-in/config,target=config/ echo token > config/token.txt
+RUN
+  echo token > config/token.txt
+WITH
+  MOUNT store --source=store://sign-in/config --target=config/
+END
 LAUNCH /usr/bin/true

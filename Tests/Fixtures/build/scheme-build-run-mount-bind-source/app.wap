@@ -1,4 +1,8 @@
 REGISTER PATH-SCHEME files bin/files
 APP --default-id=com.example.scheme-build
-RUN --mount=type=bind,source=files://greeting.txt,target=greeting.txt mkdir -p Resources && cp greeting.txt Resources/greeting.txt
+RUN
+  mkdir -p Resources && cp greeting.txt Resources/greeting.txt
+WITH
+  MOUNT bind --source=files://greeting.txt --target=greeting.txt
+END
 LAUNCH /usr/bin/true

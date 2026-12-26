@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - two mounts writing the same path collide, which fails the plan: a type says where it writes; two --mounts of one RUN are in place at once; it's mounts-collide, at the line that places the second",
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - two mounts writing the same path collide, which fails the plan: a type says where it writes; two MOUNTs of one WITH are in place at once; it's mounts-collide, at the line that places the second",
     "docs/extensions/protocol/actions.md § \"Mount types\" - writes is every path in the tree its steps change, for wrappa to refuse two mounts that collide",
     "docs/cli.md § \"Check ids\""
   ],

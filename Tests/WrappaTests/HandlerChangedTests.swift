@@ -113,22 +113,22 @@ import WrappaTestSupport
 
   /// @see docs/extensions/executable-handlers.md § "Registering one" - an unpinned
   /// handler changed after the build was planned fails what would run it: a watchable's
-  /// watch is never started, and the step that armed its signal fails
-  @Test func aWatchableChangedSincePlanningFailsTheStepArmingIt() async throws {
+  /// watch is never started, and the step it's attached to fails
+  @Test func aWatchableChangedSincePlanningFailsItsStep() async throws {
     let error = try await Self.build(
       """
       REGISTER WATCHABLE port-open bin/watch
       APP --default-id=com.example.handler-changed-watch
       RUN UNTIL-EDITED
-      SIGNAL up
-        PARAM server --kind=process
-        ON PORT-OPEN
+      RUN
+        /bin/sleep 30
+      WITH
+        ON PORT-OPEN THEN STOP
       END
-      RUN --done-when=up /bin/sleep 30
       LAUNCH /usr/bin/true
       """, changing: "bin/watch", in: "handler-changed-watch")
     #expect(error?.code == .stepFailed)
-    #expect(error?.at?.line == 8)
+    #expect(error?.at?.line == 4)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }

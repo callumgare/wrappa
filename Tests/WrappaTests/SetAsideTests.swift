@@ -54,8 +54,12 @@ import WrappaTestSupport
     REGISTER MOUNT-TYPE swap bin/types
     APP --default-id=com.example.set-aside-cancel
     RUN mkdir -p Resources/saves && echo original > Resources/saves/original.txt
-    RUN --mount=type=observer,target=Resources/observer \\
-        --mount=type=swap,target=Resources/saves echo running && sleep 300
+    RUN
+      echo running && sleep 300
+    WITH
+      MOUNT observer --target=Resources/observer
+      MOUNT swap --target=Resources/saves
+    END
     LAUNCH /usr/bin/true
     """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")

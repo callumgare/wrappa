@@ -69,7 +69,6 @@ extension Planning {
     expansion.code.insert(id)
     var launchSteps: [PlannedStatement] = []
     var executes: [PlannedExecute] = []
-    let process = await codeProcessSignals(node, values: values, useName: useName, at: at)
     // docs/execution-model.md § "The top level and the tree" - where there's no tree, an
     // execute step is checked but skipped, and the use sets nothing: its sets say what
     // its step did.
@@ -88,7 +87,6 @@ extension Planning {
           continue
         }
         planned.execute?.events = signature.events
-        markProcess(&planned, process, values: values)
         // docs/formats/events.md § "The builder's events" - an execute step is
         // named by its use's line.
         planned.written = writtenLine(node)

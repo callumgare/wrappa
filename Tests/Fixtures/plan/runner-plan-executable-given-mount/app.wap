@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner
+RUN
+  wine setup.exe
+WITH
+  MOUNT bind --source=assets/setup.iss --target=setup.iss
+END
+LAUNCH /usr/bin/true

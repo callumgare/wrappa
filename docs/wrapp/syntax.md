@@ -190,7 +190,7 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   command, which is the shell's. It's almost always `${…}` meant, and the
   message suggests `${…}` or `$$`.
 - **`=` alone is the grammar's** ([After `=`](#after-)); inside a word it's
-  ordinary: `--mount=type=bind,source=assets/setup.iss,target=setup.iss`.
+  ordinary: `--registry="HKCU\Software\Game\Volume=dword:00000005"`.
 
 ### Options
 
@@ -199,7 +199,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 ```
 
 - **An option is `--name` or `--name=<value>`**, as a Dockerfile's flags
-  are (`ADD --checksum=…`, `RUN --mount=…`), its `--` written unquoted. Any
+  are (`ADD --checksum=…`, `RUN --network=…`), its `--` written unquoted. Any
   other word is an argument, so `"--name"` quoted is the text `--name`.
 - **`--name` alone is `true`**, for an option of kind `bool`, and leaving it
   out is its default, or `false` without one; `--name=<value>` gives one
@@ -216,9 +216,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **An option's value starting with `[` or `{` is an expression running to
   its matching bracket**, by the same rule as after `=`:
   `--buttons=["Try Again", "Quit"]` is a list of two, and
-  `--default={width: 800, height: 600}` an object. So a mount can be
-  written as an object, `--mount={type: "bind", …}`, where a setting holds
-  a comma ([RUN](instructions/run.md)).
+  `--default={width: 800, height: 600}` an object.
 - **Options may be written anywhere among a line's words, as long as
   they come**:
   - **before `=`**, as what follows it is an expression to the end of the
@@ -509,7 +507,7 @@ The slot decides how a word is read, never the word:
 
 | A slot that takes… | Is written | Such as |
 | --- | --- | --- |
-| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `--monitor-process=copying`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
+| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `TRIGGER copying`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
 | a value | words, with `${…}` reading a value into them | `ADD ${input.disc} Resources/game/`, `--title="${state.players} online"` |
 | an expression | the expression, `${…}` optional | `IF platform.arch == "arm64"`, `SET n = state.total` |
 

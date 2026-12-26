@@ -28,7 +28,7 @@ struct BusWatching: Sendable {
 extension SignalBus {
   func watchProbe(
     _ registered: RegisteredWatcher, at location: SourceLocation,
-    params: [String: MonitoredProcess], step: Int?
+    own: MonitoredProcess?, step: Int?
   ) throws(Problem) -> any WatcherProbe {
     guard let implementation = registered.handler.implementation, let watching else {
       throw Problem(
@@ -44,12 +44,12 @@ extension SignalBus {
       // docs/extensions/protocol/actions.md § "Watching" - worked out as it's armed.
       arguments.append(
         try ReachedValues.evaluate(tagged["expression"] ?? .null, at: location) { name in
-          self.resolve(name, params: params, states: [:], data: nil)
+          self.resolve(name, states: [:], data: nil)
         })
     }
-    // docs/extensions/protocol/actions.md § "Watching" - a signal given a process sends
-    // it as `process`, its `path` left out while its program isn't known.
-    let process = params.values.first.map { given -> JSONValue in
+    // docs/extensions/protocol/actions.md § "Watching" - one in a WITH is sent its
+    // statement's process as `process`, its `path` left out while its program isn't known.
+    let process = own.map { given -> JSONValue in
       var sent: [String: JSONValue] = ["pid": .number(Double(given.pid))]
       if !given.path.isEmpty { sent["path"] = .string(given.path) }
       return .object(sent)

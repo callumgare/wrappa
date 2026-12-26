@@ -1,5 +1,10 @@
 STORE zeta --retention=cache --key=com.example.store.zeta --exclusive
 STORE alpha --retention=cache --key=com.example.store.alpha --exclusive
 APP --default-id=com.example.store
-RUN --mount=type=store,source=zeta,target=zeta/ --mount=type=store,source=alpha,target=alpha/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=zeta --target=zeta/
+  MOUNT store --source=alpha --target=alpha/
+END
 LAUNCH /usr/bin/true

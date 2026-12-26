@@ -367,8 +367,10 @@ struct EventStreamCheck {
       || Self.stepInstructions.contains(instruction(of: id) ?? "")
   }
 
-  /// A statement that runs something without being a step: ended as a step is.
+  /// A statement that runs something without being a step: ended as a step is. One in a
+  /// `WITH` is part of its step.
   func runsSomething(_ run: Int) -> Bool {
+    if let parent = runs[run]?["in"]?.intValue, isStep(parent) { return false }
     guard let id = runs[run]?["statement"]?.intValue else { return false }
     return ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"].contains(instruction(of: id) ?? "")
   }

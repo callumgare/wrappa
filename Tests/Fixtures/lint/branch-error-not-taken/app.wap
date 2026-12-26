@@ -9,7 +9,11 @@ ELSE
   ADD here.txt Resources/${platform.chip}
   ADD ${const.count} Resources/e
   ADD missing.txt Resources/${platform.macos}
-  RUN --mount=type=bind,source=missing,target=Resources/f true
+  RUN
+    true
+  WITH
+    MOUNT bind --source=missing --target=Resources/f
+  END
   RUN echo ${1 + "a"}
 END
 LAUNCH /usr/bin/true

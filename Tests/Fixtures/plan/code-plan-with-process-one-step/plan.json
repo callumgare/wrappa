@@ -1,0 +1,26 @@
+{
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 4},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 8},
+    {"run": 5, "statement": 7, "in": 4},
+    {
+      "run": 6,
+      "statement": 10,
+      "work": {"input": {"run": "setup"}, "label": "run the installer", "process": true},
+      "in": 4
+    },
+    {"run": 7, "statement": 9}
+  ],
+  "statements": {
+    "$includes": [
+      {"id": 1, "instruction": "REGISTER"},
+      {"id": 4, "instruction": "SIGNAL"},
+      {"id": 5, "instruction": "APP"},
+      {"id": 7, "instruction": "ON"},
+      {"id": 8, "instruction": {"keyword": "RUN-INSTALLER", "registered-by": 1}},
+      {"id": 9, "instruction": "LAUNCH"}
+    ]
+  }
+}

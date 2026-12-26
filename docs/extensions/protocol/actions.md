@@ -30,7 +30,7 @@ in [what a handler asks for](needs.md).
 | `tool` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
 | `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `params`, `temp` | `value`, or `error` |
 | `watchable` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
-| `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
+| `watchable` | `watch` | `build` or `launch` | each time a signal or an `ON` whose watcher it is is [armed](../../glossary.md#armed) | `arguments`, `context`, and `process` for one in a `WITH` | nothing, once wrappa has sent `unwatch`; or `error` |
 | `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
 
 - **`describe` turns a use into statements; `execute` does a step's work.** The
@@ -95,9 +95,8 @@ in [what a handler asks for](needs.md).
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
   as an option's meaning can depend on both (`ADD`'s `--unpack`). The
-  options wrappa handles (`--monitor-process`, `--ready-when`,
-  `--fail-when`, `--done-when`, `--timeout`, and `AS <name>`) aren't among them: a use
-  run as a process is given **`process`** instead, `{ "started-by": "START"
+  options wrappa handles itself, `--timeout` and `AS <name>`, aren't among
+  them: a use run as a process is given **`process`** instead, `{ "started-by": "START"
   | "RUN" | "instruction", "as": <name, for a START named with AS> }`
   ([`started`](needs.md#started-the-processs-program)). **`arguments`** are as
   written. `${…}` is already substituted in both.
@@ -205,6 +204,10 @@ The archive is only there once the build has downloaded it, so `match` and
   number ([wrapp/types.md § "A value in a word"](../../wrapp/types.md#a-value-in-a-word)).
   The number `3` or the list `["a"]` stays a number or a list, so a
   slot of text given one fails the plan as it would in the `.wap` file.
+  A statement has no `WITH`: a `RUN`'s mounts are its `mount` options, one
+  each, an object of the mount's `type` and settings
+  (`{ "name": "mount", "value": { "type": "store", "source": "work", "target": "w" } }`),
+  as a command runner is given them. A `.wap` file can't write that option.
   A `RUN`'s or `START`'s command is run exactly as given, or the statement is
   refused (`refused`). It's refused when its command is one a `.wap` file
   line wouldn't hand on as it is
@@ -578,11 +581,11 @@ It answers:
 - **`command`**: a rewritten command, run by the same `RUN` with the same
   options, and asked about again from the newest runner;
 - **`handle: true`**: its own. wrappa then sends `describe`, with the
-  command and the `RUN`'s or `START`'s **`options`** (`--uses`,
-  `--network`, `--mount`, and those `RUN` doesn't have, which are the
-  runner's own, each as a code instruction's options are), and
-  `process` for one run as a process, and plans the statements it answers in
-  its place.
+  command, the `RUN`'s or `START`'s **`options`**, and `process` for one run
+  as a process, and plans the statements it answers in its place. The
+  options are `--uses`, `--network`, a `mount` for each `MOUNT` of its
+  `WITH`, and those `RUN` doesn't have, which are the runner's own, each as
+  a code instruction's options are.
 
 In a `LAUNCH` block, a command that reads a value only the launch knows
 is sent as a list of its parts, in order: text, and
@@ -762,7 +765,7 @@ mount of it is described, when it's linted and planned:
   an error fails the plan at the `UNMOUNT`, or, at a stage's end, at the
   `MOUNT`. It's a check: the remove statements that run are those the
   first `describe` answered, so a type's remove statements shouldn't depend
-  on the request's context. A `RUN`'s `--mount` is removed in its own step, beside what was
+  on the request's context. A mount in a `RUN`'s `WITH` is removed in its own step, beside what was
   alive as it was placed, so its one `describe` covers its removal too. In
   `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
   a launch's type checks what's alive as its remove step runs.
@@ -846,16 +849,15 @@ then, each time a signal it's the watcher of is
   and its folder on its `PATH`. One that fails is never
   started, and fails what armed the signal, as a watch that can't start
   does.
-- **A signal given a process** (`START --ready-when`, `--monitor-process`)
-  sends it as `process`: its `pid` and, once known, its `path`. It isn't the
+- **A watcher in a `WITH`** is told its statement's process
+  as `process`: its `pid` and, once known, its `path`. It isn't the
   `process` a use run as a process is given ([The actions](#the-actions)).
 - **What `watch` is sent**: `name`, `arguments`, `context` and `process`.
   `name` is the keyword as registered, in upper case, without the
   importer's namespace (`PORT-OPEN`). `arguments` are the watcher's,
-  worked out as the signal is armed (a `${param.…}` there, a `${state.…}`
-  as it stands then), so every one is known, at launch too, and none is
+  worked out as the signal is armed (a `${state.…}` as it stands then), so every one is known, at launch too, and none is
   `{ "unknown": … }`. `context` has `used-in`, `stage` and `folder` only.
-  `process`, `{ "pid", "path" }`, is for a signal given one. The `watch`
+  `process`, `{ "pid", "path" }`, is for a watcher in a `WITH`. The `watch`
   is sent once that process's pid is known, and its `path` is left out if
   its program isn't known yet then (a runner's process before its
   `started`). No later message sends the `path`.
@@ -863,8 +865,7 @@ then, each time a signal it's the watcher of is
   log in a build, as while it's asked, and to the launch's log at launch,
   as it's no step's.
 - **`unwatch` ends it**: wrappa sends it, a request of its own, when the
-  signal is disarmed (the process it was given ended, its first trigger for
-  `--ready-when`, the end of its scope), to the process still handling the
+  signal is disarmed (its `WITH`'s process ended, or its scope did), to the process still handling the
   `watch`. It's the one request wrappa sends while another is unanswered
   ([Processes](messages.md#processes)). It's always sent after its `watch`, never
   before the `watch` is written, however soon the signal is disarmed. It's
@@ -885,10 +886,10 @@ then, each time a signal it's the watcher of is
 - **What a failed watch fails**, in a build and at launch alike: a watch
   that fails (a `trigger` whose data doesn't fit, one that ends by itself,
   one that can't start) while the step that armed its signal is still
-  running fails that step. The step is ended, as its
-  `--fail-when` would end it, and fails naming why, which at launch a
+  running fails that step. The step is ended, as a
+  `FAIL` in its `WITH` would end it, and fails naming why, which at launch a
   [`TRY`](../../wrapp/instructions/try.md) around it catches. Once that
-  step has finished (a `START`'s `--monitor-process`, after it started),
+  step has finished (a watcher in a `START`'s `WITH`, after it started),
   or for a signal armed by its declaration, it fails the build or launch
   itself, naming no step: not the step running then, which didn't arm it,
   so no `TRY` around that step catches it.

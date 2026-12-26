@@ -52,8 +52,16 @@ extension RealWineTests {
       STORE saves --retention=session
       WINE::INSTALL --version=real-1.0
       WINE::PREFIX --create
-      RUN --mount=type=wine::link,source=store://saves,target="C:\\users\\wrappa\\Saves" wine cmd /c 'echo wrappa-saved> C:\\users\\wrappa\\Saves\\save.txt'
-      RUN --mount=type=store,source=saves,target=Resources/saves cp Resources/saves/save.txt Resources/saved.txt
+      RUN
+        wine cmd /c 'echo wrappa-saved> C:\\users\\wrappa\\Saves\\save.txt'
+      WITH
+        MOUNT wine::link --source=store://saves --target="C:\\users\\wrappa\\Saves"
+      END
+      RUN
+        cp Resources/saves/save.txt Resources/saved.txt
+      WITH
+        MOUNT store --source=saves --target=Resources/saves
+      END
       LAUNCH /usr/bin/true
       """, id: "com.example.real-wine-link")
     defer { FixtureTree.remove(work) }

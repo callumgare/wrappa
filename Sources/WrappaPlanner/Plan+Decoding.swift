@@ -3,7 +3,7 @@ import WrappaExtensionKit
 import WrappaRuntime
 import WrappaSyntax
 
-/// Reading a recorded plan: its JSON form, `wrappa-plan/1`, back into a `Plan`
+/// Reading a recorded plan: its JSON form, `wrappa-plan/2`, back into a `Plan`
 /// (docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading a
 /// recorded one; docs/formats/plan.md § "Its schema").
 ///
@@ -16,16 +16,16 @@ extension Plan: Decodable {
     try self.init(json: JSONValue(from: decoder), codingPath: decoder.codingPath)
   }
 
-  /// A plan from its JSON form; fails unless its `format` is `wrappa-plan/1`.
+  /// A plan from its JSON form; fails unless its `format` is `wrappa-plan/2`.
   package init(json: JSONValue) throws {
     try self.init(json: json, codingPath: [])
   }
 
   private init(json: JSONValue, codingPath: [any CodingKey]) throws {
     let read = PlanReader(codingPath: codingPath)
-    guard json["format"]?.stringValue == "wrappa-plan/1" else {
+    guard json["format"]?.stringValue == "wrappa-plan/2" else {
       throw read.error(
-        "not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
+        "not a wrappa-plan/2 plan: its format is \(json["format"]?.jsonText ?? "missing")")
     }
     self.init(
       target: json["target"]?.stringValue, app: try read.app(json["app"]),

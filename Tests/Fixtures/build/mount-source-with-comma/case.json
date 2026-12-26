@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option"
+  ],
+  "about": "A MOUNT whose source's name has a comma and a space in it mounts that file.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

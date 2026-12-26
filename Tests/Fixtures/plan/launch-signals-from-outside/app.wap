@@ -1,9 +1,6 @@
 APP --default-id=com.example.launch-signals-from-outside
 SIGNAL unused ON MANUAL TRIGGER
-SIGNAL said
-  PARAM p --kind=process
-  ON LOG "${param.p.output}" CONTAINS "ready"
-END
+SIGNAL said ON MANUAL TRIGGER
 SIGNAL tick
   ON MANUAL TRIGGER
   FIELD n --kind=number
@@ -13,6 +10,10 @@ LAUNCH
   ON SIGNAL tick
     RUN /usr/bin/true
   END
-  RUN --monitor-process=said /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    ON OUTPUT CONTAINS "ready" THEN TRIGGER said
+  END
   TRIGGER tick --n=1
 END

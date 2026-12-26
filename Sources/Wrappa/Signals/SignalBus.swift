@@ -5,7 +5,7 @@ import WrappaPlanner
 import WrappaSyntax
 
 /// What arms a watcher, and so what disarms it
-/// (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "When a signal listens").
 enum ArmOwner: Hashable, Sendable {
   /// A top-level signal's, or `ON`'s: the whole build.
   case build
@@ -15,8 +15,6 @@ enum ArmOwner: Hashable, Sendable {
   case step(Int)
   /// A started process's: while it's alive.
   case process(pid_t)
-  /// `--ready-when`'s and `--fail-when`'s: until its first trigger.
-  case once(UUID)
 }
 
 /// A watcher armed in a build, by what armed it and where it's written.
@@ -37,12 +35,12 @@ struct TriggerCause: Sendable {
   var run: Int?
 }
 
-/// What the build's signals fail it with, whatever step is running then: a `START`'s
-/// `--fail-when` signal triggering, a trigger whose data doesn't fit its signal, an `ON`
+/// What the build's signals fail it with, whatever step is running then: the `FAIL`
+/// of a `START`'s `WITH`, a trigger whose data doesn't fit its signal, an `ON`
 /// that couldn't run, or triggers without end.
 struct SignalFailure: Error, Sendable {
   var message: String
-  /// The step it's about: a `START`'s, for its `--fail-when`; nil for the step running.
+  /// The step it's about: a `START`'s, for its `WITH`'s `FAIL`; nil for the step running.
   var step: BuildStep?
   /// Whether it's the build's own, no step's: a watch that failed once the step that
   /// armed its signal had finished, or one armed by its declaration
@@ -72,7 +70,7 @@ actor SignalBus {
   /// shares with a launch.
   var watchers: SignalWatchers<ArmOwner, WatcherPlace>
   /// The watchers of stages that have ended, by their signals, for a stage built `FROM`
-  /// one to carry on with: a signal with no parameters is one signal, never a copy.
+  /// one to carry on with: a signal is one signal, never a copy.
   var parked: [String: (probe: any WatcherProbe, contents: URL?, run: Int?)] = [:]
   /// The number of the step started last: an `ON` hears what happens while the steps it
   /// listens through run.
@@ -86,7 +84,6 @@ actor SignalBus {
   var moments = 0
   /// The moment whose trigger is being handled, which what an `ON` triggers comes from.
   var current = 0
-  var failHandlers: [UUID: FailHandler] = [:]
   /// Each statement with a `WITH` whose process is alive, or whose work runs, by its
   /// step's number.
   var attached: [Int: AttachedStatement] = [:]
@@ -108,15 +105,6 @@ actor SignalBus {
     var data: JSONValue
     var moment: Int
     var cause: TriggerCause
-  }
-
-  struct FailHandler {
-    var key: String
-    var signal: String
-    var step: BuildStep
-    /// The process it ends, with which it ends.
-    var process: MonitoredProcess
-    var stop: @Sendable () async -> Void
   }
 
   init(
@@ -163,7 +151,6 @@ actor SignalBus {
     watchers.close()
     attached = [:]
     parked = [:]
-    failHandlers = [:]
     cancelRunning = nil
   }
 
@@ -199,7 +186,7 @@ actor SignalBus {
     }
   }
 
-  /// A stage's end disarms what it armed (§ "Arming a signal" - while that stage is built),
+  /// A stage's end disarms what it armed (§ "When a signal listens" - while that stage is built),
   /// keeping each watcher for a stage built `FROM` it, which carries on with it.
   func stageFinished(_ name: String?) {
     poll()
@@ -225,29 +212,22 @@ actor SignalBus {
     if let name = process.name { processes[name] = process }
   }
 
-  /// A started process has ended: what's armed with it is read a last time and disarmed,
-  /// and its `--fail-when` no longer fails the build
-  /// (docs/wrapp/states-and-signals.md § "Arming a signal" - armed while it's alive).
+  /// A started process has ended: what's armed with it is read a last time and disarmed
+  /// (docs/wrapp/states-and-signals.md § "When a signal listens" - armed while it's alive).
   func processEnded(_ process: MonitoredProcess) {
     guard !closed else { return }
     poll(finalFor: .process(process.pid))
     watchers.disarm { $0.endsWith?.pid == process.pid }
     disarm(.process(process.pid))
     attached = attached.filter { !($0.value.isStart && $0.value.process?.pid == process.pid) }
-    failHandlers = failHandlers.filter { $0.value.process.pid != process.pid }
   }
 
   // MARK: Reading the watchers
 
   /// Reads every watcher armed, then works out each `QUIET`, then hands on what they
-  /// found. The watchers whose process has ended are read a last time and disarmed, and
-  /// a `START`'s `--fail-when` whose process has ended no longer fails the build.
+  /// found. The watchers whose process has ended are read a last time and disarmed.
   func poll(finalFor owner: ArmOwner? = nil) {
     guard !closed else { return }
-    // Only a `--fail-when` whose process had ended before this read, which read its
-    // watchers a last time, stops failing the build: one that ends while it's read may
-    // have written its trigger last, which this read or its process's last one finds.
-    let endedBefore = Set(failHandlers.filter { $0.value.process.finished() }.keys)
     let finishedStarts = attached.filter {
       $0.value.isStart && $0.value.process?.finished() == true
     }.keys
@@ -261,9 +241,6 @@ actor SignalBus {
       if watcher.owner == owner { return true }
       if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { return true }
       return false
-    } firstOnly: { watcher in
-      // --ready-when and --fail-when arm it until its first trigger.
-      if case .once = watcher.owner { true } else { false }
     }
     for (key, data, at) in read.found { moment(key, data, at: at) }
     for key in read.quiet {
@@ -274,7 +251,6 @@ actor SignalBus {
         key, [:], cause: place.map(watcherCause) ?? TriggerCause(by: [:], run: nil))
     }
     drain()
-    for id in endedBefore { failHandlers[id] = nil }
     for number in finishedStarts { attached[number] = nil }
   }
 
@@ -340,18 +316,6 @@ actor SignalBus {
     // docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each
     // trigger of one of its signals restarts the count; and each wait for it ends.
     watchers.heard(key, data)
-    // --ready-when and --fail-when arm it until its first trigger.
-    watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
-    for (id, handler) in failHandlers where handler.key == key {
-      failHandlers[id] = nil
-      // The first to end it decides how it ended.
-      if attached[handler.step.number]?.ending != nil { continue }
-      Task { await handler.stop() }
-      fail(
-        SignalFailure(
-          message: "its --fail-when signal \(handler.signal) triggered, so its process was "
-            + "ended", step: handler.step))
-    }
     for listener in listeners where listener.key == key {
       let listens =
         if let statement = listener.step {

@@ -43,7 +43,7 @@ works without reading the reference first. Docker is the main source of inspirat
 [Wrapp](glossary.md#wrapp), the language, is written much as a Dockerfile is: both the general
 [instruction](glossary.md#instruction)-based approach to building, structured in
 [stages](glossary.md#stage) (`STAGE … FROM …`, after Docker's `FROM … AS …`), and
-the specific instructions it makes available (`ADD`, `RUN --mount`, etc.). It
+the specific instructions it makes available (`ADD`, `RUN`, etc.). It
 also adopts other concepts from Docker, like its [layer](glossary.md#layer) cache.
 However, Docker isn't the only place we adopt ideas from.
 
@@ -137,8 +137,8 @@ So we want to:
 - **Make the simplest use of a feature the shortest.** An option has a
   default when one answer is right for most `.wap` files: a store belongs
   to its app unless it says it's shared. The one-step form comes first
-  where there is one: `RUN --mount` for a mount that only one step needs,
-  before `MOUNT` and `UNMOUNT`.
+  where there is one: a `MOUNT` in a `RUN`'s `WITH` for a mount that only
+  one step needs, before `MOUNT` and `UNMOUNT` on their own.
 - **Let each piece be adopted alone, without rewriting what's there.**
   Adding a stage leaves the top level as it was. A statement that uses an
   instruction doesn't change when its handler moves from a block to a

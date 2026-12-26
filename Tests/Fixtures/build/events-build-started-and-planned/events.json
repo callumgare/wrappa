@@ -4,7 +4,7 @@
      "format": "wrappa-events/1", "wrappa": {"version": {"$matches": "."}, "revision": {"$matches": "."}},
      "file": {"$matches": "app\\.wap$"}, "target": "game", "inputs": {"edition": "deluxe", "lang": {"$absent": true}},
      "cache": "all", "out": {"$matches": "/Out/Built\\.app/?$"}},
-    {"kind": "build-planned", "plan": {"format": "wrappa-plan/1", "target": "game", "files": {"app.wap": [1, 2, 3, 5, 6]}}},
+    {"kind": "build-planned", "plan": {"format": "wrappa-plan/2", "target": "game", "files": {"app.wap": [1, 2, 3, 5, 6]}}},
     {"kind": "statement-reached", "run": 1},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]},

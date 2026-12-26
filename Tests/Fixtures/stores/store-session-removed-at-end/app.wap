@@ -1,6 +1,14 @@
 STORE scratch --retention=session --exclusive
 APP --default-id=com.example.store
 RUN mkdir Resources
-RUN --mount=type=store,source=scratch,target=scratch/ echo for this build > scratch/note.txt
-RUN --mount=type=store,source=scratch,target=scratch/ cp scratch/note.txt Resources/note.txt
+RUN
+  echo for this build > scratch/note.txt
+WITH
+  MOUNT store --source=scratch --target=scratch/
+END
+RUN
+  cp scratch/note.txt Resources/note.txt
+WITH
+  MOUNT store --source=scratch --target=scratch/
+END
 LAUNCH /usr/bin/true

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/start.md § \"START\" - it starts the process and moves on once it's ready, so the next line runs beside it; ready once started without --ready-when or a runner",
+    "docs/wrapp/instructions/start.md § \"START\" - it starts the process and moves on once it's ready, so the next line runs beside it; ready once started without a READY or a runner",
     "docs/wrapp/processes-and-mounts.md § \"Processes and mounts\" - what's alive while a step runs can be reached by it",
     "docs/wrapp/instructions/stop.md § \"STOP\" - waits until it has ended; the exit it causes doesn't fail the build"
   ],

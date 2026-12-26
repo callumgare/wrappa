@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Watching a process\" - RUN --monitor-process arms the signal with the process the step runs; its output is read through the parameter",
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - OUTPUT MATCHES triggers on each line the process writes that matches the regex",
     "docs/wrapp/states-and-signals.md § \"A trigger's data\" - each trigger carries a MATCHES's named groups, converted by FIELD --kind=number",
     "docs/wrapp/states-and-signals.md § \"Signals\" - wrappa reads a LOG in order, so no line is missed",
     "docs/wrapp/states-and-signals.md § \"Watching a process\" - a step ends only once its signals' ONs are done: after the process exits, wrappa reads each watcher a last time",

@@ -6,40 +6,45 @@ carrying data such as a file name or a size.
 
 ## 1. Pick what shows progress
 
-Name a signal with `SIGNAL`, and give it a watcher for whatever moves as
-the step runs:
+Choose what to watch, from whatever moves as the step runs:
 
-- For the step's output, give the signal a `process` parameter, and match
-  each line with `LOG … MATCHES`. Each named group in the regex becomes a
-  field of the trigger's data.
+- For the step's output, `ON OUTPUT MATCHES` in the step's `WITH` finds each
+  line that fits a regex. Each named group in the regex is a field of what it
+  found.
 - For a folder filling up, `ON GROWS` triggers each time the folder's size
   changes, with the size in bytes as `size`.
 - For a file appearing, `ON FILE` triggers once the file is there, with its
   path.
 
-Here unzip names each file as it unpacks Beneath a Steel Sky's data:
+Then name a signal to report it with. Here unzip names each file as it
+unpacks Beneath a Steel Sky's data, so the signal carries a file's name:
 
 ```wrapp
 SIGNAL unpacking
-  PARAM unzip --kind=process
-  ON LOG "${param.unzip.output}" MATCHES "inflating: (?<file>.+)"
+  ON MANUAL TRIGGER
   FIELD file --kind=text
 END
 ```
 
-## 2. Arm it with the step's process
+## 2. Report what the step prints
 
-A signal with a parameter waits until a step gives it a process. Give it
-the step's own with `--monitor-process`:
+Write the command on a line of its own, and an `ON` in the step's `WITH`.
+The `ON` hears only this step's output, and passes on each file's name with
+a `TRIGGER`:
 
 ```wrapp
-RUN --monitor-process=unpacking --mount=type=fetch,… unzip bass.zip -d Resources/
+RUN
+  unzip bass.zip -d Resources/
+WITH
+  ON OUTPUT MATCHES "inflating: (?<file>.+)" THEN TRIGGER unpacking --file=${event.file}
+  MOUNT fetch --url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip --sha256=53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 --target=bass.zip
+END
 ```
 
-A signal watching a folder or a file needs no parameter. Declare it inside
-the stage, above the step. It's armed while that stage, and any stage built
-`FROM` it, is built
-([Arming a signal](../../wrapp/states-and-signals.md#arming-a-signal)).
+A signal watching a folder or a file needs no `WITH`. Give it its watcher
+where you declare it, inside the stage and above the step. It watches while
+that stage, and any stage built `FROM` it, is built
+([When a signal listens](../../wrapp/states-and-signals.md#when-a-signal-listens)).
 For an installer run through the wine module, watch the prefix's
 `Program Files`:
 
@@ -81,7 +86,7 @@ triggers are cleared. To keep them, run the build with `-vv`, or with
 start of the step in such a log, which never cuts a row:
 
 ```text
-          │  RUN --monitor-process=unpacking --mount=type=fetch,url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip,sha256=53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593,target=bass.zip unzip bass.zip -d Resources/
+          │  RUN unzip bass.zip -d Resources/
           │    │ Archive:  bass.zip
           │    │   inflating: Resources/bass-cd-1.2/readme.txt
           │    ├ unpacking signal triggered (file = "Resources/bass-cd-1.2/readme.txt")
@@ -124,14 +129,16 @@ ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341c
 
 # Each file unzip names is one trigger of unpacking, with the file in its data.
 SIGNAL unpacking
-  PARAM unzip --kind=process
-  ON LOG "${param.unzip.output}" MATCHES "inflating: (?<file>.+)"
+  ON MANUAL TRIGGER
   FIELD file --kind=text
 END
 
-RUN --monitor-process=unpacking \
-    --mount=type=fetch,url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip,sha256=53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593,target=bass.zip \
-    unzip bass.zip -d Resources/
+RUN
+  unzip bass.zip -d Resources/
+WITH
+  ON OUTPUT MATCHES "inflating: (?<file>.+)" THEN TRIGGER unpacking --file=${event.file}
+  MOUNT fetch --url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip --sha256=53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 --target=bass.zip
+END
 
 LAUNCH
   RUN Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/bass-cd-1.2 \
@@ -144,6 +151,6 @@ END
 - [Signals](../concepts/signals.md): what a signal and a trigger are
 - [Stop an installer that hangs](stop-a-hanging-installer.md)
 - [States and signals](../../wrapp/states-and-signals.md): every watcher,
-  arming, and a trigger's data
+  when a signal listens, and a trigger's data
 - [Progress](../../cli/build.md#progress): every reporter and detail level of
   `wrappa build`

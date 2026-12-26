@@ -113,11 +113,6 @@ extension Planning {
       merge(record, at: node.location)
       return
     }
-    // One wrong is reported, and the step still planned, so what follows it isn't.
-    signals.nextStepSignals =
-      await stepSignals(
-        signature.keyword, recorded, at: node.location, asName: node.asName?.literal)
-      ?? []
     let with = await planWithListeners(bound)
     await recordStep(
       signature.keyword, use: recorded, node: node, context: context,
@@ -203,7 +198,6 @@ extension Planning {
       request: request, access: access, folder: folder, at: node.location,
       handledDownloads: [], commandHandled: false, lookups: lookups)
     flow.handlings.append(edited)
-    signals.nextStepSignals = await stepSignals("EDIT", planned.use, at: node.location) ?? []
     await recordStep(
       "EDIT", use: planned.use, node: node, context: context, mounts: (reached, stageSources))
     return true

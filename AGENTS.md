@@ -84,7 +84,7 @@ everything else, the code is the truth and the docs only explain it.
 - **Public contracts** are: the Wrapp language (syntax, every instruction and its options,
   values, types, paths, scope, modules, stores, signals, processes and mounts, what's
   known when); what a built app does that a person or a `.wap` author can see; the formats
-  other programs read (`wrappa-plan/1`, `wrappa-events/1`, `launch.json`, the extension
+  other programs read (`wrappa-plan/2`, `wrappa-events/1`, `launch.json`, the extension
   protocol); the CLI's commands, flags, exit codes and machine-readable output
   (`--reporter json`); the Swift API's public products, errors and codes; the check ids;
   core modules' instructions. Not contracts (yet): the pretty build output (described,
@@ -131,7 +131,7 @@ cites it once.
   `RUN …` on line 3 is a statement. Docker's "instruction" covers both; wrappa's docs and
   code don't. A statement isn't a "line" (it can span several). "Node" (the parser's
   view) is said only in the code, the Architecture topic's docs, and the plan's format
-  (`wrappa-plan/1`, whose fields name nodes), which links it to its definition.
+  (`wrappa-plan/2`, whose fields name nodes), which links it to its definition.
 
 ## Commits
 

@@ -1,7 +1,6 @@
 STAGE game
   SIGNAL copying
-    PARAM installer --kind=process
-    ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+    ON MANUAL TRIGGER
     FIELD done --kind=number
     FIELD total --kind=number
   END
@@ -18,7 +17,11 @@ STAGE game
       TRIGGER progress --percent=100
     END
   END
-  RUN --monitor-process=copying sh -c 'echo Copying 1 of 2'
+  RUN
+    sh -c 'echo Copying 1 of 2'
+  WITH
+    ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)" THEN TRIGGER copying --done=${event.done} --total=${event.total}
+  END
   TRIGGER finished
 END
 

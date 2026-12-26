@@ -16,8 +16,7 @@ extension LaunchSession {
     let command = try commandText(node)
     let timeout = try timeoutSeconds(node)
     try checkPrograms(node, command: command)
-    let options = try stepSignals(node)
-    let isWatched = !options.isEmpty || node.hearsItsProcess
+    let isWatched = node.hearsItsProcess
     if quitSignal != nil { return .quit }
     let step = nextStep()
     let process: SpawnedProcess
@@ -29,7 +28,6 @@ extension LaunchSession {
       (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
       running[step] = process
       do throws(LaunchFailure) {
-        try armStep(options, step: step, process: monitored, at: node)
         try attach(AttachedProcess(node: node, step: step, process: monitored))
       } catch {
         endWhole(process, step: step)
@@ -37,8 +35,8 @@ extension LaunchSession {
         running[step] = nil
         throw error
       }
-      // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
-      // armed before it runs anything.
+      // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's ONs
+      // listen before it runs anything.
       process.resume()
     }
     // docs/app-runtime.md § "Quitting" - a quit lets an ON body's step finish.
@@ -74,7 +72,7 @@ extension LaunchSession {
       // Waited for, uncancelled, as a quit waits: TERM, then KILL after the grace.
       await Task { await self.waitForWhatItStarted(started: [process], step: step) }.value
       signals.statements[step]?.isBeingEnded = true
-      if isWatched { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+      if isWatched { await stepEnded(step, process) }
       _ = takeEnding(of: step)
       // A watch it armed that failed as it was cancelled is its, and ends with it.
       signals.watchFailures[step] = nil
@@ -82,7 +80,7 @@ extension LaunchSession {
       throw failure(node, "it was cancelled, so its command was ended")
     }
     timer?.cancel()
-    if isWatched { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+    if isWatched { await stepEnded(step, process) }
     let ended = Self.ending(of: process, status: status)
     log?.line("\(node.named) ended: its command \(ended)")
     return try outcome(node, step: step, status: status, ended: ended, timeout: timeout)
@@ -100,12 +98,8 @@ extension LaunchSession {
     if let message = signals.watchFailures.removeValue(forKey: step) {
       throw failure(node, message)
     }
-    // docs/wrapp/processes-and-mounts.md § "Ending a process early" - --done-when
-    // ends it as a success, --fail-when as a failure no command's status gives.
-    if let (done, signal) = signals.endedBy.removeValue(forKey: step) {
-      if done { return .next }
-      throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
-    }
+    // docs/wrapp/processes-and-mounts.md § "Ending a process early" - its STOP ends it as
+    // a success, its FAIL as a failure no command's status gives.
     if let own { return try flow(node, endedBy: own) }
     if let seconds = timeout, timedOut.contains(step) {
       throw failure(
@@ -115,7 +109,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// A `RUN`'s command, started with no signal armed with it: its output to the launch's
+  /// A `RUN`'s command, started with no `ON` hearing it: its output to the launch's
   /// log, and a code instruction's call's kept for its failure's `log` too.
   private func spawnPlain(_ node: LaunchNode, command: String, step: Int)
     throws(LaunchFailure) -> SpawnedProcess

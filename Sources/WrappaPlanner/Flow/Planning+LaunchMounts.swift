@@ -95,7 +95,7 @@ extension Planning {
     case .value(let value):
       written = value
     }
-    if let type = mountType(written) {
+    if let type = written["type"]?.stringValue {
       if ownMountTypes.contains(type) { return ownTypeAtLaunch(type, keyword) }
       return nil
     }
@@ -105,21 +105,6 @@ extension Planning {
       return nil
     } catch {
       return (error.check, error.message)
-    }
-  }
-
-  /// A mount's `type`, as written: a word's `type=` setting, or an object's field.
-  static func mountType(_ written: JSONValue) -> String? {
-    switch written {
-    case .string(let word):
-      for part in word.split(separator: ",") where part.hasPrefix("type=") {
-        return String(part.dropFirst("type=".count))
-      }
-      return nil
-    case .object(let fields):
-      return fields["type"]?.stringValue
-    default:
-      return nil
     }
   }
 }

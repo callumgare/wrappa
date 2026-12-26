@@ -7,7 +7,7 @@
           "kind": "error-shown",
           "log": "$LOG",
           "message": {
-            "$matches": "wrappa-plan/2"
+            "$matches": "wrappa-plan/3"
           }
         },
         {
@@ -21,7 +21,7 @@
     {
       "$inOrder": [
         {
-          "$matches": "^\\[wrappa\\] .*wrappa-plan/2"
+          "$matches": "^\\[wrappa\\] .*wrappa-plan/3"
         }
       ]
     }

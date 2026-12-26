@@ -65,7 +65,7 @@ extension Planning {
     }
   }
 
-  /// A step's mounts, as written: a `RUN`'s `--mount`s, a `MOUNT`'s own. One that can't be
+  /// A step's mounts, as written: a `RUN`'s, its `WITH`'s, or a `MOUNT`'s own. One that can't be
   /// read is left out, as the instruction reports it.
   func mountSpecs(_ keyword: String, _ use: InstructionUse) -> [MountSpec] {
     var values: [JSONValue] = []

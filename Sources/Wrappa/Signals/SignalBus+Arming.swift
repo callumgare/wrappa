@@ -4,9 +4,9 @@ import WrappaExtensionKit
 import WrappaPlanner
 import WrappaSyntax
 
-/// Arming a build's watchers (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// Arming a build's watchers (docs/wrapp/states-and-signals.md § "When a signal listens").
 extension SignalBus {
-  /// A signal with no parameters armed by its declaration, or an `ON`'s watcher written
+  /// A signal armed by its declaration, or an `ON`'s watcher written
   /// in place, in the tree of the stage it's in; a top level's, with a target, has no
   /// tree, and never reads one. One armed again in a stage built `FROM` the stage that
   /// armed it carries on with that stage's watcher, in this tree.
@@ -22,26 +22,14 @@ extension SignalBus {
           at: WatcherPlace(at: arming.watcher.at, run: carried.run)))
       return
     }
-    add(arming.key, arming.watcher, owner: owner, contents: contents, params: [:])
+    add(arming.key, arming.watcher, owner: owner, contents: contents)
   }
 
-  /// A signal a step arms with its process (`--monitor-process`, and a `--ready-when`,
-  /// `--fail-when` or `--done-when` given one with parameters). One a `START` arms ends
-  /// with its process.
-  func arm(
-    _ signal: StepSignal, process: MonitoredProcess, owner: ArmOwner, contents: URL,
-    endsWithProcess: Bool, run: Int?
-  ) {
-    guard !closed, let watcher = signal.watcher else { return }
-    let params = signal.processParam.map { [$0: process] } ?? [:]
-    add(
-      signal.key, watcher, owner: owner, contents: contents, params: params,
-      endsWith: endsWithProcess ? process : nil, run: run)
-  }
-
+  /// A watcher added to those read. `own` is the process of the statement whose `WITH` it's
+  /// in, and `endsWith` the one whose end disarms it, a `START`'s.
   func add(
     _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL?,
-    params: [String: MonitoredProcess], endsWith: MonitoredProcess? = nil, run: Int? = nil
+    own: MonitoredProcess? = nil, endsWith: MonitoredProcess? = nil, run: Int? = nil
   ) {
     // QUIET is armed while any of its signals is: it's worked out as they're polled. A
     // declared one is known from the start.
@@ -57,7 +45,7 @@ extension SignalBus {
     if case .step(let number) = owner { arming = number }
     do {
       let probe = try makeProbe(
-        watcher, key: key, contents: contents, params: params, step: arming)
+        watcher, key: key, contents: contents, own: own, step: arming)
       watchers.add(
         BuildWatcher(
           key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,

@@ -92,15 +92,24 @@
    cached │      RUN ./verify.sh Resources/bass-cd-1.2
    cached │    START ./serve-music.sh AS server
           │    SIGNAL copying
-          │      PARAM installer --kind=process
-          │      ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │      ON MANUAL TRIGGER
           │      FIELD done --kind=number
           │      FIELD total --kind=number
           │    END
-   cached │    RUN --monitor-process=copying ./install-music.sh
+   cached │    RUN
+          │      ./install-music.sh
+          │    WITH
+          │      ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │        TRIGGER copying --done=${event.done} --total=${event.total}
+          │      END
+          │    END
    cached │    STOP server
           │    SIGNAL stalled ON STALLED Resources --for=5s
-          │    RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
+          │    RUN
+          │      │   ./prepare-music.sh
+          │      │ WITH
+          │      │   MOUNT store --source=scratch --target=scratch/
+          │      │ END
           │      │ (Runs on every build: it writes a session store)
           │      │ Converting 17 tracks into scratch/
      0.8s │      ╰─

@@ -177,22 +177,29 @@ Then give the launch's `RUN` a registry layer:
 
 ```wrapp
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
-      wine 'C:\Program Files\PuTTY\putty.exe'
+  RUN
+    wine 'C:\Program Files\PuTTY\putty.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\SimonTatham"
+  END
 END
 ```
 
 A [registry layer](../../modules/wine/registry.md#registry-layers) is a `.reg` file
 that owns some registry keys. Before Wine starts, the module writes the
 file's keys into Wine's registry. After Wine stops, it writes any changes
-to those keys back to the file. **Only the keys named by `owns` are kept;
+to those keys back to the file. **Only the keys named by `--owns` are kept;
 everything else PuTTY changes in the registry stays in the prefix.**
 
 Plan again. The launch's `RUN` now shows the layer around PuTTY:
 
 ```text
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns=HKCU\Software\SimonTatham wine 'C:\Program Files\PuTTY\putty.exe'
+  RUN
+    wine 'C:\Program Files\PuTTY\putty.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns=HKCU\Software\SimonTatham
+  END
     # mounted by wine:49
       › › run: compose the registry layer store://settings/registry.reg
       › › run: split the registry layer store://settings/registry.reg
@@ -256,8 +263,11 @@ ADD icon.icns Resources/icon.icns
 APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
 
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
-      wine 'C:\Program Files\PuTTY\putty.exe'
+  RUN
+    wine 'C:\Program Files\PuTTY\putty.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\SimonTatham"
+  END
 END
 ```
 

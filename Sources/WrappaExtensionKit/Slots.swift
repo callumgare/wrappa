@@ -82,10 +82,13 @@ package struct SlotDeclaration: Sendable {
   /// For an argument: whether it takes every argument left.
   package var variadic: Bool
   package var defaultValue: JSONValue?
+  /// For an option of wrappa's own: whether a `.wap` file writes it. One that isn't is given
+  /// only by a handler's answer (docs/extensions/protocol/actions.md § "Statements").
+  package var isWritten: Bool
 
   package init(
     role: Role, name: String, schema: Schema, required: Bool, repeats: Bool = false,
-    variadic: Bool = false, defaultValue: JSONValue? = nil
+    variadic: Bool = false, defaultValue: JSONValue? = nil, isWritten: Bool = true
   ) {
     self.role = role
     self.name = name
@@ -94,6 +97,7 @@ package struct SlotDeclaration: Sendable {
     self.repeats = repeats
     self.variadic = variadic
     self.defaultValue = defaultValue
+    self.isWritten = isWritten
   }
 }
 
@@ -212,6 +216,16 @@ public struct Option<Value: Sendable>: DeclaredSlot, Sendable {
       repeats: false, variadic: false, defaultValue: nil)
     fallback = .some(nil)
     decode = { Wrapped(json: $0) }
+  }
+
+  /// An option no `.wap` file writes, given only by a handler's answer, as many times as
+  /// needed.
+  package init(name: String, answered kind: Schema) where Value == [JSONValue] {
+    declaration = SlotDeclaration(
+      role: .option, name: name, schema: .list(of: kind), required: false, repeats: true,
+      isWritten: false)
+    fallback = []
+    decode = { [JSONValue](json: $0) }
   }
 
   /// An option given as many times as needed, each giving one item of `kind`.

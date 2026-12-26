@@ -1,9 +1,10 @@
 REGISTER INSTRUCTION run-installer bin/installer
 SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+)"
+  ON MANUAL TRIGGER
   FIELD done --kind=number
 END
 APP --default-id=com.example.code
-RUN-INSTALLER --monitor-process=copying
+RUN-INSTALLER WITH
+  ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+END
 LAUNCH /usr/bin/true

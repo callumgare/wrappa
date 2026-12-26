@@ -49,9 +49,8 @@ extension Planning {
     signals.active.append(listener)
   }
 
-  /// An `ON` with its watcher written in place: an unnamed signal with no parameters,
-  /// armed from its line
-  /// (docs/wrapp/states-and-signals.md § "Arming a signal").
+  /// An `ON` with its watcher written in place: an unnamed signal, armed from its line
+  /// (docs/wrapp/states-and-signals.md § "When a signal listens").
   mutating func planInlineWatcher(_ listener: inout ActiveListener) async -> Bool {
     let syntax = listener.node.syntax
     guard
@@ -217,8 +216,6 @@ extension Planning {
     if let run = step.run { recorder.stepRuns[signals.counter] = run }
     step.before = signals.pending
     signals.pending = []
-    step.signals = signals.nextStepSignals
-    signals.nextStepSignals = []
     listenWithStep(isStart: step.keyword == "START")
     for listener in signals.active where !listener.stateReads.isEmpty {
       guard let index = listener.runtime else { continue }

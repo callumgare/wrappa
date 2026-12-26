@@ -116,15 +116,15 @@ func checkEventsSchema(_ events: [WrappaExtensionKit.JSONValue], of fixture: Fix
   }
 }
 
-/// A plan checked against wrappa-plan/1's JSON Schema, strict.
+/// A plan checked against wrappa-plan/2's JSON Schema, strict.
 /// docs/formats/plan.md § "Its schema"
 func checkPlanSchema(_ plan: WrappaExtensionKit.JSONValue) {
   do {
     if let problem = try PlanSchema.load().problem(withPlan: plan) {
-      Issue.record("a plan doesn't fit wrappa-plan/1: \(problem.prefix(3000))")
+      Issue.record("a plan doesn't fit wrappa-plan/2: \(problem.prefix(3000))")
     }
   } catch {
-    Issue.record("wrappa-plan/1's schema can't be read: \(error)")
+    Issue.record("wrappa-plan/2's schema can't be read: \(error)")
   }
 }
 

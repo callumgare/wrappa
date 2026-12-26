@@ -23,9 +23,9 @@ its JSON Schema,
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |
 | --- | --- | --- |
 | `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file's path, absolute from the CLI; an `at`'s `file` is from its folder), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
-| `build-planned` | planning is done | `plan`: the plan's JSON (`wrappa-plan/1`), as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
+| `build-planned` | planning is done | `plan`: the plan's JSON (`wrappa-plan/2`), as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
 | `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
-| `statement-ended` | a run that runs something (a step, a `MOUNT`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
+| `statement-ended` | a run that runs something (a step, a `MOUNT` that isn't in a `WITH`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](../glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
 | `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step, or once nothing is alive after it, or at a block's end | as restoring's, and `after` (the run of the step whose result it holds, when it's kept later than that step's end) |
 | `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
@@ -63,15 +63,17 @@ its JSON Schema,
   reaches them. **`ends`** is `true` when the run runs something or has
   runs in its body, and then its `statement-ended` follows. One with
   `ends: false` has nothing to run, and nothing follows it: a statement
-  worked out while planning, an `ON` (it starts listening), a block with
+  worked out while planning, an `ON` (it starts listening), a `MOUNT` in a
+  `WITH` (its `RUN`'s events cover it), a block with
   no run in it (an `IF` with no branch taken, an empty `FOR`).
 - **Nesting is the plan's**: each run's `in`. The run `in` names has had
   its `statement-reached` already, and its `statement-ended`, if it has
   one, comes after. So a block's `statement-reached` and `statement-ended`
   bracket its body's events, and its end and its time are its
   `statement-ended`. A `USE` whose module's statements run in it brackets
-  them so, and a `SIGNAL`'s `PARAM`s come after the `statement-reached` of
-  the step that arms it, before its `statement-ended`.
+  them so, and a `WITH`'s `ON`s and `MOUNT`s come after the
+  `statement-reached` of the statement they're attached to, before its
+  `statement-ended`.
 - **`unchanged`** is `true` when an earlier build reached the run the same way:
   a step when it's restored, and any other statement as
   [building/what-builds-keep.md § "Statements unchanged since an earlier build"](../building/what-builds-keep.md#statements-unchanged-since-an-earlier-build)
@@ -113,7 +115,7 @@ its JSON Schema,
   Its `handled-by` names its mount type when that's a registered handler's
   ([Handlers a step uses](#handlers-a-step-uses)).
   So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
-  its process has started (with `--ready-when`, once it's ready). The
+  its process has started (with a `READY` in its `WITH`, once it's ready). The
   process's own end is its `process-ended`, which every started process
   has, as wrappa stops what's still alive at its stage's end, at a failure
   and when the build is cancelled.

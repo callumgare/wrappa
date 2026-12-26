@@ -246,7 +246,7 @@ extension Program {
               check: "reserved-option",
               message: "\(what)'s signature declares "
                 + reserved.joined(separator: " and ")
-                + ", which is wrappa's own: a type's settings can't be type= or "
+                + ", which is wrappa's own: a type's settings can't be type or "
                 + "rebuild-on-contents-change", location: location)
           )
         }

@@ -26,7 +26,7 @@ statement, value or handler can raise it.
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
 | [Stores and locks](#stores-and-locks) | [`kept-store-in-build`](#kept-store-in-build), [`rebuild-without-store`](#rebuild-without-store), [`store-key-needed`](#store-key-needed), [`bad-store-key`](#bad-store-key), [`store-key-no-dot`](#store-key-no-dot), [`store-no-key`](#store-no-key), [`session-shared-by-key`](#session-shared-by-key), [`lock-shared-differently`](#lock-shared-differently), [`store-declared-differently`](#store-declared-differently), [`store-in-two-files`](#store-in-two-files) |
-| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-with-params`](#manual-trigger-with-params), [`manual-trigger-only`](#manual-trigger-only), [`not-a-process-signal`](#not-a-process-signal), [`armed-twice`](#armed-twice), [`event-outside-on`](#event-outside-on), [`unknown-field`](#unknown-field), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
+| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-only`](#manual-trigger-only), [`event-outside-on`](#event-outside-on), [`unknown-field`](#unknown-field), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
 | [Launch](#launch) | [`no-launch`](#no-launch), [`launch-and-executable`](#launch-and-executable), [`launch-writes-app`](#launch-writes-app), [`launch-edit-outside-stores`](#launch-edit-outside-stores), [`mount-type-not-at-launch`](#mount-type-not-at-launch) |
 | [Wine and Rosetta](#wine-and-rosetta) | [`wine-not-installed`](#wine-not-installed), [`feature-missing`](#feature-missing), [`prefix-not-created`](#prefix-not-created), [`wine-alive`](#wine-alive), [`registry-edit-owned-at-launch`](#registry-edit-owned-at-launch), [`rosetta-helper-missing`](#rosetta-helper-missing) |
 | [Formatting and unfinished features](#formatting-and-unfinished-features) | [`signature-unknown`](#signature-unknown), [`not-yet-supported`](#not-yet-supported) |
@@ -77,7 +77,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 An option the instruction needs, not given, or a setting a mount's type needs; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
 
-Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
+Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
 
 <!-- expect: missing-option -->
 ```wrapp
@@ -652,7 +652,7 @@ Expressions, kinds, and values read into text or a raw command.
 
 ### `wrong-kind`
 
-A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount of a type that's no mount type (or, for `RUN --mount`, with no `type=`), or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount of a type that's no mount type, or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
 Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`MOUNT`](wrapp/instructions/mount.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`RUN`](wrapp/instructions/run.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
 
@@ -1187,9 +1187,9 @@ The `.wap` file itself, paths outside the app, and `EDIT`'s files.
 
 A file the `.wap` file names, or the `.wap` file itself, isn't there.
 
-Raised by: [`ADD`](wrapp/instructions/add.md), [`APP`](wrapp/instructions/app.md), [`FROM`](wrapp/instructions/from.md), [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md), [`STAGE`](wrapp/instructions/stage.md) and [`USE`](wrapp/instructions/use.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`APP`](wrapp/instructions/app.md), [`FROM`](wrapp/instructions/from.md), [`MOUNT`](wrapp/instructions/mount.md), [`STAGE`](wrapp/instructions/stage.md) and [`USE`](wrapp/instructions/use.md).
 
-Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't there, and for a module a `USE` imports that isn't there. It's reported too, when planned, for a missing `ADD` source, `FROM` folder, `bind` mount `source=` or `APP --icon` outside the app; an `APP --icon` in the app is checked only when the app is built. Whether a path may be read is checked first, so one that isn't allowed is [`path-not-allowed`](#path-not-allowed) whether it's there or not. A `USE`'s module, for example, is reported only with `--allow-path` or a checksum:
+Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't there, and for a module a `USE` imports that isn't there. It's reported too, when planned, for a missing `ADD` source, `FROM` folder, `bind` mount's `--source` or `APP --icon` outside the app; an `APP --icon` in the app is checked only when the app is built. Whether a path may be read is checked first, so one that isn't allowed is [`path-not-allowed`](#path-not-allowed) whether it's there or not. A `USE`'s module, for example, is reported only with `--allow-path` or a checksum:
 
 ```sh
 $ wrappa lint app.wap --allow-path .
@@ -1950,7 +1950,7 @@ END
 
 ### `not-one-process-step`
 
-A code instruction's use run as a process (`--monitor-process`), or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process. It's also such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
+A code instruction's use run as a process, as its `WITH` needs, or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process. It's also such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
 
 Reported when an executable handler, asked for a use that's run as a process, answers with no execute step marked as the process, or with more than one.
 
@@ -1984,7 +1984,7 @@ LAUNCH /usr/bin/true
 
 ### `reserved-option`
 
-A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli/module.md § "wrappa module"](cli/module.md)).
+A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--timeout`), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli/module.md § "wrappa module"](cli/module.md)).
 
 Raised by: [`PARAM`](wrapp/instructions/param.md).
 
@@ -2545,7 +2545,7 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `run-mount-while-alive`
 
-A warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([RUN](wrapp/instructions/run.md)).
+A warning: a `RUN` with a `MOUNT` in its `WITH` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([RUN](wrapp/instructions/run.md)).
 
 Raised by: [`RUN`](wrapp/instructions/run.md).
 
@@ -2553,8 +2553,11 @@ Raised by: [`RUN`](wrapp/instructions/run.md).
 ```wrapp
 START /usr/bin/caffeinate -d AS awake
 # awake is alive
-RUN --mount=type=fetch,url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg,sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598,target=scummvm.dmg \
-    /bin/ls -l scummvm.dmg
+RUN
+  /bin/ls -l scummvm.dmg
+WITH
+  MOUNT fetch --url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg --sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --target=scummvm.dmg
+END
 STOP awake
 LAUNCH /usr/bin/caffeinate -d
 ```
@@ -2565,8 +2568,11 @@ The fix: stop the process before the `RUN`.
 ```wrapp
 START /usr/bin/caffeinate -d AS awake
 STOP awake
-RUN --mount=type=fetch,url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg,sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598,target=scummvm.dmg \
-    /bin/ls -l scummvm.dmg
+RUN
+  /bin/ls -l scummvm.dmg
+WITH
+  MOUNT fetch --url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg --sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 --target=scummvm.dmg
+END
 LAUNCH /usr/bin/caffeinate -d
 ```
 
@@ -2574,14 +2580,18 @@ LAUNCH /usr/bin/caffeinate -d
 
 Two mounts in place at once of which one writes a path the other writes, or one inside it: a mount type's `writes`, wrappa's own mounts' targets, at the statement placing the second ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
 
-Raised by: [`MOUNT`](wrapp/instructions/mount.md) and [`RUN`](wrapp/instructions/run.md).
+Raised by: [`MOUNT`](wrapp/instructions/mount.md).
 
 <!-- expect: mounts-collide -->
 ```wrapp
 STORE games --retention=cache --key=com.example.scummvm.games
 STORE extras --retention=cache --key=com.example.scummvm.extras
 MOUNT store --source=games --target=Resources/games/ AS games
-RUN --mount=type=store,source=extras,target=Resources/games/extras/ /usr/bin/true   # inside games
+RUN
+  /usr/bin/true   # inside games
+WITH
+  MOUNT store --source=extras --target=Resources/games/extras/
+END
 UNMOUNT games
 LAUNCH /usr/bin/true
 ```
@@ -2593,7 +2603,11 @@ The fix: mount the second store where the first doesn't write.
 STORE games --retention=cache --key=com.example.scummvm.games
 STORE extras --retention=cache --key=com.example.scummvm.extras
 MOUNT store --source=games --target=Resources/games/ AS games
-RUN --mount=type=store,source=extras,target=Resources/extras/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=extras --target=Resources/extras/
+END
 UNMOUNT games
 LAUNCH /usr/bin/true
 ```
@@ -2606,12 +2620,16 @@ Stores, their keys, and locks.
 
 A build step reaching a kept store: a mount of one, or its `store://` path, or a code instruction's execute step needing one (`mounts`, `stores`) ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
 
-Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md), [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
+Raised by: [`MOUNT`](wrapp/instructions/mount.md), [`STORE`](wrapp/instructions/store.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: kept-store-in-build -->
 ```wrapp
 STORE saves --key=com.example.scummvm.saves
-RUN --mount=type=store,source=saves,target=saves/ /bin/ls saves   # saves is kept
+RUN
+  /bin/ls saves   # saves is kept
+WITH
+  MOUNT store --source=saves --target=saves/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2620,15 +2638,19 @@ The fix: keep the build's own data in a cache store.
 <!-- lint-clean -->
 ```wrapp
 STORE build-cache --retention=cache --key=com.example.scummvm.build-cache
-RUN --mount=type=store,source=build-cache,target=build-cache/ /bin/ls build-cache
+RUN
+  /bin/ls build-cache
+WITH
+  MOUNT store --source=build-cache --target=build-cache/
+END
 LAUNCH /usr/bin/true
 ```
 
 ### `rebuild-without-store`
 
-`rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
+`--rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrapp/stores.md § "What a build may reach"](wrapp/stores.md#what-a-build-may-reach)).
 
-Raised by: [`ADD`](wrapp/instructions/add.md), [`MOUNT`](wrapp/instructions/mount.md), [`RUN`](wrapp/instructions/run.md) and [Stores](wrapp/stores.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`MOUNT`](wrapp/instructions/mount.md) and [Stores](wrapp/stores.md).
 
 <!-- expect: rebuild-without-store -->
 ```wrapp
@@ -2706,7 +2728,11 @@ Raised by: [`STORE`](wrapp/instructions/store.md) and [`LOCK`](wrapp/instruction
 <!-- expect: store-key-no-dot -->
 ```wrapp
 STORE sign-in --retention=cache --shared-by=key --key=signin   # no .
-RUN --mount=type=store,source=sign-in,target=sign-in/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=sign-in --target=sign-in/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2715,7 +2741,11 @@ The fix: give a reverse-DNS key.
 <!-- lint-clean -->
 ```wrapp
 STORE sign-in --retention=cache --shared-by=key --key=com.example.sign-in
-RUN --mount=type=store,source=sign-in,target=sign-in/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=sign-in --target=sign-in/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2728,7 +2758,11 @@ Raised by: [`STORE`](wrapp/instructions/store.md).
 <!-- expect: store-no-key -->
 ```wrapp
 STORE downloads --retention=cache   # its key falls back to downloads
-RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=downloads --target=downloads/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2737,7 +2771,11 @@ The fix: give the store a key of its own.
 <!-- lint-clean -->
 ```wrapp
 STORE downloads --retention=cache --key=com.example.scummvm.downloads
-RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=downloads --target=downloads/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2797,7 +2835,12 @@ Raised by: [`STORE`](wrapp/instructions/store.md).
 ```wrapp
 STORE cache --retention=cache --key=com.example.scummvm.cache
 STORE other-cache --retention=cache --key=com.example.scummvm.cache --exclusive   # the same store, locked
-RUN --mount=type=store,source=cache,target=a/ --mount=type=store,source=other-cache,target=b/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=cache --target=a/
+  MOUNT store --source=other-cache --target=b/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2806,7 +2849,11 @@ The fix: declare the store once.
 <!-- lint-clean -->
 ```wrapp
 STORE cache --retention=cache --key=com.example.scummvm.cache
-RUN --mount=type=store,source=cache,target=a/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=cache --target=a/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2827,7 +2874,12 @@ STORE scratch --retention=session
 # app.wap
 USE ./modules/temp.wap
 STORE scratch --retention=session
-RUN --mount=type=store,source=scratch,target=a/ --mount=type=store,source=temp::scratch,target=b/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=scratch --target=a/
+  MOUNT store --source=temp::scratch --target=b/
+END
 LAUNCH /usr/bin/true
 ```
 
@@ -2844,7 +2896,7 @@ Raised by: [`SIGNAL`](wrapp/instructions/signal.md).
 <!-- expect: missing-watcher -->
 ```wrapp
 SIGNAL copying   # no ON says what it watches
-  PARAM installer --kind=process
+  FIELD done --kind=number
 END
 RUN mkdir -p Resources
 LAUNCH /usr/bin/true
@@ -2854,35 +2906,7 @@ The fix: name the watcher with an `ON` statement.
 
 <!-- lint-clean -->
 ```wrapp
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying"
-END
-RUN mkdir -p Resources
-LAUNCH /usr/bin/true
-```
-
-### `manual-trigger-with-params`
-
-A `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm.
-
-Raised by: [`SIGNAL`](wrapp/instructions/signal.md).
-
-<!-- expect: manual-trigger-with-params -->
-```wrapp
-SIGNAL progress
-  PARAM installer --kind=process   # nothing arms a MANUAL TRIGGER signal
-  ON MANUAL TRIGGER
-END
-RUN mkdir -p Resources
-LAUNCH /usr/bin/true
-```
-
-The fix: drop the `PARAM`, so the signal is armed from its declaration.
-
-<!-- lint-clean -->
-```wrapp
-SIGNAL progress ON MANUAL TRIGGER
+SIGNAL copying ON MANUAL TRIGGER
 RUN mkdir -p Resources
 LAUNCH /usr/bin/true
 ```
@@ -2895,11 +2919,8 @@ Raised by: [`TRIGGER`](wrapp/instructions/trigger.md).
 
 <!-- expect: manual-trigger-only -->
 ```wrapp
-SIGNAL installed
-  PARAM installer --kind=process
-  ON PROCESS installer --end
-END
-RUN --monitor-process=installed /usr/bin/true
+SIGNAL installed ON PROCESS --named="Installer" --end
+RUN /usr/bin/true
 TRIGGER installed   # only its watcher triggers it
 LAUNCH /usr/bin/true
 ```
@@ -2911,63 +2932,6 @@ The fix: declare the signal with `MANUAL TRIGGER` as its watcher.
 SIGNAL installed ON MANUAL TRIGGER
 RUN /usr/bin/true
 TRIGGER installed
-LAUNCH /usr/bin/true
-```
-
-### `not-a-process-signal`
-
-A `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` given a signal whose parameters don't take the one process it gives (a first of kind `process`, and any after it with defaults), or a `--monitor-process` given a signal with no parameters, which is armed already ([wrapp/states-and-signals.md § "Arming a signal"](wrapp/states-and-signals.md#arming-a-signal)).
-
-Raised by: [`RUN`](wrapp/instructions/run.md), [`SIGNAL`](wrapp/instructions/signal.md) and [`START`](wrapp/instructions/start.md).
-
-<!-- expect: not-a-process-signal -->
-```wrapp
-SIGNAL done ON MANUAL TRIGGER
-RUN --monitor-process=done /usr/bin/true   # done takes no process
-LAUNCH /usr/bin/true
-```
-
-The fix: give the signal a parameter of kind `process`.
-
-<!-- lint-clean -->
-```wrapp
-SIGNAL done
-  PARAM installer --kind=process
-  ON PROCESS installer --end
-END
-RUN --monitor-process=done /usr/bin/true
-LAUNCH /usr/bin/true
-```
-
-### `armed-twice`
-
-A signal armed where it's armed already, naming both causes.
-
-Raised by: [`SIGNAL`](wrapp/instructions/signal.md) and [`START`](wrapp/instructions/start.md).
-
-<!-- expect: armed-twice -->
-```wrapp
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" CONTAINS "Copying"
-END
-START --monitor-process=copying /usr/bin/caffeinate -d AS awake
-RUN --monitor-process=copying /usr/bin/true   # the START has armed copying already
-STOP awake
-LAUNCH /usr/bin/true
-```
-
-The fix: arm the signal again only once the process that armed it has ended.
-
-<!-- lint-clean -->
-```wrapp
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" CONTAINS "Copying"
-END
-START --monitor-process=copying /usr/bin/caffeinate -d AS awake
-STOP awake
-RUN --monitor-process=copying /usr/bin/true
 LAUNCH /usr/bin/true
 ```
 
@@ -3055,7 +3019,7 @@ LAUNCH /usr/bin/true
 
 ### `top-level-watcher-reads-tree`
 
-A signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrapp/instructions/signal.md](wrapp/instructions/signal.md)).
+A signal declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrapp/instructions/signal.md](wrapp/instructions/signal.md)).
 
 Raised by: [`ON`](wrapp/instructions/on.md) and [`SIGNAL`](wrapp/instructions/signal.md).
 
@@ -3249,16 +3213,20 @@ END
 
 ### `mount-type-not-at-launch`
 
-A mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT`, `RUN --mount` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([LAUNCH § "The block form"](wrapp/instructions/launch.md#the-block-form)).
+A mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([LAUNCH § "The block form"](wrapp/instructions/launch.md#the-block-form)).
 
-Raised by: [`LAUNCH`](wrapp/instructions/launch.md), [`MOUNT`](wrapp/instructions/mount.md) and [`RUN`](wrapp/instructions/run.md).
+Raised by: [`LAUNCH`](wrapp/instructions/launch.md) and [`MOUNT`](wrapp/instructions/mount.md).
 
 <!-- expect: mount-type-not-at-launch -->
 ```wrapp
 STORE saves --key=com.example.scummvm.saves
 RUN /usr/bin/true
 LAUNCH
-  RUN --mount=type=store,source=saves,target=saves/ /usr/bin/true --savepath=saves   # in the app
+  RUN
+    /usr/bin/true --savepath=saves   # in the app
+  WITH
+    MOUNT store --source=saves --target=saves/
+  END
 END
 ```
 
@@ -3407,8 +3375,11 @@ WINE::INSTALL
 WINE::PREFIX --create
 EDIT --registry="HKCU\Software\Game\Volume=dword:00000005"   # the layer owns HKCU\Software\Game
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game" \
-      wine 'C:\Game\Game.exe'
+  RUN
+    wine 'C:\Game\Game.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\Game"
+  END
 END
 ```
 
@@ -3423,8 +3394,11 @@ WINE::INSTALL
 WINE::PREFIX --create
 EDIT --registry="HKCU\Software\Game\Volume=dword:00000005"
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\Game\Saves" \
-      wine 'C:\Game\Game.exe'
+  RUN
+    wine 'C:\Game\Game.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\Game\Saves"
+  END
 END
 ```
 

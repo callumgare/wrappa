@@ -52,7 +52,7 @@ saves kept between launches.
 | `COPY --from=stage /path dest` | `ADD stage://stage/path dest` | A stage's files are a path. |
 | `RUN command` | `RUN command` | Run by `/bin/sh`, starting in the app's `Contents/`. |
 | `RUN --network=…` | `RUN --network=default …` | A `RUN` has no network unless it asks. |
-| `RUN --mount=type=cache,…` | `STORE name --retention=cache`, then `RUN --mount=type=store,source=name,…` | A cache [store](../../wrapp/stores.md) is a folder kept between builds. |
+| `RUN --mount=type=cache,…` | `STORE name --retention=cache`, then `MOUNT store --source=name --target=…` in the `RUN`'s [`WITH`](../../wrapp/instructions/run.md) | A cache [store](../../wrapp/stores.md) is a folder kept between builds. |
 | `ARG name` | `INPUT name` | Given with `wrappa build --input name=value`. |
 | `ENV` | `env NAME=value` in a `RUN`, or a `CONST` | No instruction sets the environment for later steps. |
 | `CMD`, `ENTRYPOINT` | `LAUNCH` | What runs when someone opens the app. |

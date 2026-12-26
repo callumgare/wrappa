@@ -112,7 +112,7 @@ struct SessionApp {
   func aQuitEndsTheProgramAndShowsNoError() async throws {
     let app = try SessionApp(
       launchJSON: """
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/bin/sleep",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "/bin/sleep",
          "arguments": [{"value": "60"}]}}, "stores": [], "app": {}}
         """)
     defer { app.remove() }
@@ -132,7 +132,7 @@ struct SessionApp {
   func aQuitAsTheLaunchStartsIsLogged() async throws {
     let app = try SessionApp(
       launchJSON: """
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/bin/sleep",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "/bin/sleep",
          "arguments": [{"value": "60"}]}}, "stores": [], "app": {}}
         """)
     defer { app.remove() }
@@ -159,7 +159,7 @@ struct SessionApp {
 
     let ending = try SessionApp(
       launchJSON: """
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/bin/sh",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "/bin/sh",
          "arguments": [{"value": "-c"}, {"value": "exit 3"}]}}, "stores": [], "app": {}}
         """)
     defer { ending.remove() }

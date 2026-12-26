@@ -53,8 +53,8 @@ Some text names something, and is checked, and resolved, where it's given:
 
 | Kind | Is | Such as |
 | --- | --- | --- |
-| `app-relative-path` | a [path in the app](../glossary.md#app-relative-path), from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=` |
-| `host-relative-path` | [somewhere to read from](../glossary.md#host-relative-path): a path of the Mac's (a relative one in the `.wap` file's folder), a stage's (`stage://…`), a store's (`store://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
+| `app-relative-path` | a [path in the app](../glossary.md#app-relative-path), from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `--target` |
+| `host-relative-path` | [somewhere to read from](../glossary.md#host-relative-path): a path of the Mac's (a relative one in the `.wap` file's folder), a stage's (`stage://…`), a store's (`store://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `--source` |
 | `any-path` | [a path wherever it is](../glossary.md#any-path): a relative one in the app, an absolute one the Mac's, or a scheme's (`stage://…`, `store://…`, `wine://…`), but never a URL | `APP --icon`, a module's option naming a folder anywhere (a Wine drive's) |
 | `url` | an `http` or `https` URL, or one in a registered scheme that downloads | `INPUT --kind=url` |
 | `regex` | a regular expression | a `LOG` watcher's `MATCHES` |

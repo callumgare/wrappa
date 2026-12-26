@@ -1,0 +1,17 @@
+APP --default-id=com.example.launch-sig-monitor-process-reads-output
+RUN true
+LAUNCH
+  SIGNAL said
+    ON MANUAL TRIGGER
+    FIELD who --kind=text
+  END
+  ON SIGNAL said
+    RUN echo ${event.who} >> "$HOME/said.txt"
+  END
+  RUN
+    echo "hello world"
+  WITH
+    ON OUTPUT MATCHES "^hello (?<who>[a-z]+)$$" THEN TRIGGER said --who=${event.who}
+  END
+  RUN cp "$HOME/said.txt" "$HOME/seen.txt"
+END

@@ -20,7 +20,11 @@ USE ./modules/net.wap
 
 REGISTER INSTRUCTION server
   SIGNAL server-up ON NET::PORT-OPEN 8123
-  START --ready-when=server-up Resources/server/run --port=8123 AS server
+  START AS server
+    Resources/server/run --port=8123
+  WITH
+    ON SIGNAL server-up THEN READY
+  END
   RUN ./seed-database.sh
   RETURN --kind=process server
 END
@@ -43,7 +47,11 @@ END
 
 # putty.wap, using it
 WINE::DOWNLOAD-CACHE --key=com.example.putty.downloads AS downloads
-RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
+RUN
+  ./fetch.sh
+WITH
+  MOUNT store --source=downloads --target=downloads/
+END
 ```
 
 **Good to know**
@@ -73,7 +81,7 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
   (`RETURN FOLDERS::FOLDER-STUCK …`, worked out first, as nothing recurses).
   It's known without running the `.wap` file, so `lint`, the plan, an editor
   and generated docs show it as if it were declared, and check its uses
-  (a `--monitor-process` given a process is an error). A code instruction,
+  (a process named where a signal goes is an error). A code instruction,
   having no body, gives it in its `signature` answer, and says which of its
   steps makes it
   ([extensions/protocol/messages.md](../../extensions/protocol/messages.md)).

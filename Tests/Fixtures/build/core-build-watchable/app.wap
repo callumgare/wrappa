@@ -2,8 +2,15 @@ USE testcore
 APP --default-id=com.example.core-build-watch
 ADD --chmod=755 $HELPER MacOS/helper
 SIGNAL ticked
-  PARAM server --kind=process
-  ON TESTCORE::TICKS 2
+  ON MANUAL TRIGGER
+  FIELD tick --kind=number
 END
-RUN --done-when=ticked MacOS/helper --tag=core-watch-$RUN sleep 300
+RUN
+  MacOS/helper --tag=core-watch-$RUN sleep 300
+WITH
+  ON TESTCORE::TICKS 2
+    TRIGGER ticked --tick=${event.tick}
+    STOP
+  END
+END
 LAUNCH /usr/bin/true

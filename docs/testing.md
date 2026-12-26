@@ -49,8 +49,8 @@ any of them. The `launch/` fixtures run the launcher this way
   before ending something harder, so a test of a quit runs quickly. It's read by a debug
   launcher only (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is). It covers every such
   wait: the ten seconds before SIGKILL at a quit, the ten an `ON` body's step is given at
-  a quit, and the ten between SIGTERM and SIGKILL of a `STOP`, a `--timeout`, a
-  `--done-when` or `--fail-when`, and a failed launch.
+  a quit, and the ten between SIGTERM and SIGKILL of a `STOP`, a `--timeout` or a
+  `FAIL`, and a failed launch.
 - **`WRAPPA_TEST_HELLO_LIMIT`** (seconds), read by a debug launcher only, replaces the
   minute a handler the launch starts has to answer `hello`. The library's own tests do the
   same with `withHelloTimeLimit`. The tests give three minutes (`testHelloTimeLimit`): a

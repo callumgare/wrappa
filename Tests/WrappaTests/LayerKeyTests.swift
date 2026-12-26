@@ -23,11 +23,19 @@ import WrappaTestSupport
       APP --default-id=com.example.session
       STAGE writer
         RUN mkdir Resources && echo w > Resources/w.txt
-        RUN --mount=type=store,source=work,target=w echo hi > w/x
+        RUN
+          echo hi > w/x
+        WITH
+          MOUNT store --source=work --target=w
+        END
       END
       STAGE reader
         RUN mkdir Resources
-        RUN --mount=type=store,source=work,target=w,snapshot=true cp w/x Resources/x
+        RUN
+          cp w/x Resources/x
+        WITH
+          MOUNT store --source=work --target=w --snapshot
+        END
       END
       STAGE game
         ADD stage://writer/Resources/w.txt Resources/w.txt
@@ -41,7 +49,7 @@ import WrappaTestSupport
     #expect(second.outcomes[4] == "restored", "\(second.outcomes)")
     #expect(second.outcomes[5] == "ran", "the writer was restored: \(second.outcomes)")
     #expect(
-      second.outcomes[9] == "restored",
+      second.outcomes[13] == "restored",
       "the reader ran: \(second.outcomes)\n\(second.log.map(\.message).joined(separator: "\n"))")
     #expect(bench.built(2, "Resources/x") == "hi\n")
   }
@@ -365,31 +373,5 @@ import WrappaTestSupport
     #expect(
       misses.contains { $0.message.contains("the input disc") },
       "\(misses.map(\.message))")
-  }
-
-  /// The same project in another folder plans an ADD that unpacks with a program as a
-  /// candidate to the same key: the context it would be asked in names its folder as the
-  /// `.wap` file's, not where that is on the Mac.
-  /// @see docs/building/what-builds-keep.md § "Layers" - an ADD that unpacks holds every
-  /// registered unpacker that could unpack each level, a program by the context it's
-  /// asked in, its folder from the `.wap` file's
-  @Test func anUnpackingAddsKeyIsTheSameForTheProjectElsewhere() async throws {
-    var keys: [String] = []
-    for name in ["unpack-here", "unpack-there"] {
-      let bench = try Bench(name)
-      defer { bench.remove() }
-      try bench.write(
-        """
-        REGISTER UNPACKER tools/unpack
-        APP --default-id=com.example.elsewhere
-        ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --unpack https://example.com/data.cab Resources/data/
-        LAUNCH /usr/bin/true
-        """, to: "app.wap")
-      try bench.write("#!/bin/sh\nexit 1\n", to: "tools/unpack")
-      chmod(bench.project.appending(path: "tools/unpack").path(percentEncoded: false), 0o755)
-      let found = try await bench.keys(bench.request())
-      keys.append(try #require(found[3].flatMap { $0 == "none" ? nil : $0 }))
-    }
-    #expect(keys[0] == keys[1], "the project's folder is in the key")
   }
 }

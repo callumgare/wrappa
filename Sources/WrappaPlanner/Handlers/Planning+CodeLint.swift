@@ -72,12 +72,9 @@ extension Planning {
     let useName = node.syntax.keyword.uppercased()
     let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
     var options: [JSONValue] = []
-    var process = needsProcess(node, events: signature.events)
+    let process = needsProcess(node, events: signature.events)
     for option in node.options where option.declared {
-      if wrappas.contains(option.name) {
-        if option.name == "monitor-process" { process = true }
-        continue
-      }
+      if wrappas.contains(option.name) { continue }
       var json: [String: JSONValue] = ["name": .string(option.name)]
       if let value = option.value { json["value"] = Self.lintValue(value) }
       options.append(.object(json))

@@ -1,0 +1,2 @@
+[{"when": {"action": "resolve", "phase": "plan", "command": "wine setup.exe"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine setup.exe", "options": [{"name": "mount", "value": {"type": "bind", "source": "assets/setup.iss", "target": "setup.iss"}}]}, "answer": {"statements": [{"execute": {"install": "setup.exe", "answers": "setup.iss"}, "label": "install with answers", "needs": {}, "calls": []}]}, "times": 1}]

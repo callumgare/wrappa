@@ -70,7 +70,7 @@ struct TableStream {
 
   var plan: JSONValue {
     [
-      "format": "wrappa-plan/1", "target": target.map { .string($0) } ?? .null,
+      "format": "wrappa-plan/2", "target": target.map { .string($0) } ?? .null,
       "statements": .array(statements), "run-order": .array(runs), "build-end": [],
       "warnings": .array(warnings), "signals": .array(signals), "files": [:],
     ]

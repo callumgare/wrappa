@@ -6,7 +6,11 @@ STAGE game
   WINE::PREFIX --create
   ADD check SharedSupport/wine/lib/fake/check
   RUN : > SharedSupport/wine-calls.log
-  RUN --mount=type=wine::drive,letter=y,cdrom,source=disc-a,source=disc-b wine 'C:\runs.exe' check link:dosdevices/y: file:dosdevices/y:/both.txt file:dosdevices/y:/b-only.txt
+  RUN
+    wine 'C:\runs.exe' check link:dosdevices/y: file:dosdevices/y:/both.txt file:dosdevices/y:/b-only.txt
+  WITH
+    MOUNT wine::drive --letter=y --cdrom --source=disc-a --source=disc-b
+  END
   RUN rm -r SharedSupport/wine/lib/fake
   LAUNCH /usr/bin/true
 END

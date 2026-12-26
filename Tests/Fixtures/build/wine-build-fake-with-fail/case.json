@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md § \"Running programs\" - a WITH works as on any RUN, the Windows program being the process",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a FAIL ends the process and fails the statement"
+  ],
+  "about": "A Wine RUN with a FAIL in its WITH is run as a process: once the signal it listens to triggers, its program is ended and the step fails, giving the reason, with nothing of Wine's left running.",
+  "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game", "core-environment": {"WRAPPA_TEST_ROSETTA": "present", "WRAPPA_TEST_WINE_IMAGES": "folder", "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"}},
+  "after": {"not-running": ["wine-hang-$RUN"]}
+}

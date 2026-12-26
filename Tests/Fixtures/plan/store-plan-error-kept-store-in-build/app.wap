@@ -1,5 +1,9 @@
 STORE saves --key=com.example.drift.saves
 APP --default-id=com.example.drift
-RUN --mount=type=store,source=saves,target=saves/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=saves --target=saves/
+END
 ADD store://saves/slot1.sav Resources/
 LAUNCH /usr/bin/true

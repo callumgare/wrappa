@@ -1,0 +1,15 @@
+APP --default-id=com.example.launch-sig-start-fail-when-fails-launch
+RUN true
+LAUNCH
+  SIGNAL broke ON MANUAL TRIGGER
+  START AS server
+    $HELPER --tag=server-$RUN lines 0 0.2s /dev/stdout
+  WITH
+    ON OUTPUT CONTAINS "line 2"
+      TRIGGER broke
+      FAIL "the server broke"
+    END
+  END
+  RUN $HELPER --tag=main-$RUN sleep 300
+  RUN touch "$HOME/after.txt"
+END

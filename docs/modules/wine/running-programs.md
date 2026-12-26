@@ -158,8 +158,7 @@ program started, with no limit
 - **In a build, each Wine program runs in the step's sandbox**, which also lets
   it reach Wine's server and the window server, so it may show a window
   ([isolation.md § "`RUN`'s sandbox"](../../isolation.md#runs-sandbox)).
-- **`--monitor-process`, `--fail-when` and `--done-when` work** as on any
-  `RUN`, the Windows program being the process. A second run, after it found
+- **A `WITH` works as on any `RUN`**, the Windows program being the process. A second run, after it found
   no display, isn't a second process.
 - **A program that needs fewer colours** gets an `EDIT --registry` of its
   `ColorDepth`, which needs `color-depth`. Only that program sees the depth:

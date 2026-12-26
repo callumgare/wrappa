@@ -16,7 +16,7 @@ and those its core modules add. How a module or `.wap` file adds one is
   [host-relative path](../glossary.md#host-relative-path), a relative path
   is in the `.wap` file's folder** instead (a module's own folder, in a module), as a
   Dockerfile's sources are in its build context: `ADD`'s source, a `bind`
-  mount's `source=`, `USE`'s module ([types.md](types.md#text-with-a-meaning)).
+  mount's `--source`, `USE`'s module ([types.md](types.md#text-with-a-meaning)).
   Planning writes each in full. Unlike a build context, the folder isn't
   readable for being the `.wap` file's: a file in it is read only when it's
   allowed, as any path of the Mac's is, usually with `--allow-path`
@@ -132,7 +132,11 @@ which nothing registers:
 ```wrapp
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine
 ADD stage://wine::macfixes-11.23-build4/SharedSupport/wine SharedSupport/wine      # a module's stage
-RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
+RUN
+  ./convert in.ini
+WITH
+  MOUNT bind --source=stage://tools/MacOS/convert --target=convert
+END
 ```
 
 - **The stage's name ends at the first `/`**, as no stage's name has one, and
@@ -143,7 +147,7 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
   full, as a path in the app is.
 - **It's written wherever a path is read rather than written**: `ADD`'s
   source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
-  `source=`, `APP --icon`. As a destination, it's an error: a step only
+  `--source`, `APP --icon`. As a destination, it's an error: a step only
   writes its own tree.
 - **Only files come with it**, not the stage's declarations, as with
   Docker's `COPY --from` ([blocks-and-scope.md § "Inherited scope"](blocks-and-scope.md#inherited-scope)).
@@ -159,7 +163,11 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 
 ```wrapp
 ADD store://defaults/scummvm.ini Resources/scummvm.ini    # a cache store's file
-RUN --mount=type=store,source=store://sign-in/config,target=config ./sign-in.sh
+RUN
+  ./sign-in.sh
+WITH
+  MOUNT store --source=store://sign-in/config --target=config
+END
 LAUNCH
   WINE::DRIVE a store://saves                              # a module's instruction, at launch
 END
@@ -187,7 +195,7 @@ END
   ([stores.md § "What a build may reach"](stores.md#what-a-build-may-reach)).
   A launch may name any store.
 - **It's written where a path is read from**, as `stage://` is: `ADD`'s
-  source, a `store` or `bind` mount's `source=`, and an
+  source, a `store` or `bind` mount's `--source`, and an
   [executable handler](../glossary.md#executable-handler)'s options of a
   path's kind and its `stores` need
   ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
@@ -211,12 +219,12 @@ END
 ### `http` and `https`
 
 `http://…` and `https://…` are downloaded, wherever something is read from
-(`ADD`'s source, a `fetch` mount's `url=`, and a
-[mirror](../glossary.md#mirror) of either, `ADD --mirror` or `mirror=`).
+(`ADD`'s source, a `fetch` mount's `--url`, and a
+[mirror](../glossary.md#mirror) of either, `ADD --mirror` or `--mirror`).
 
 - **A pinned one is kept in the
   [download cache](../building/what-builds-keep.md#the-download-cache)**, and checked
-  against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`
+  against `ADD`'s `--checksum` or a `fetch` mount's `--sha256`
   ([ADD](instructions/add.md)).
 - **A request must be allowed or pinned**
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).

@@ -1,5 +1,9 @@
 REGISTER MOUNT-TYPE swap bin/swap
 APP --default-id=com.example.mount-type-set-aside
 RUN mkdir -p Resources/saves && echo original > Resources/saves/original.txt
-RUN --mount=type=swap,target=Resources/saves cat Resources/saves/swapped.txt > Resources/seen.txt
+RUN
+  cat Resources/saves/swapped.txt > Resources/seen.txt
+WITH
+  MOUNT swap --target=Resources/saves
+END
 LAUNCH /usr/bin/true

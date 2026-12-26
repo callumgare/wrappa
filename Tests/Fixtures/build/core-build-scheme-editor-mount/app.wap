@@ -2,5 +2,9 @@ USE testcore
 APP --default-id=com.example.core-build-points
 ADD tc://files/a.txt Resources/a.txt
 EDIT --shout Resources/a.txt
-RUN --mount=type=testcore::scratch,target=Resources/scratch cat Resources/scratch/scratch > Resources/seen.txt
+RUN
+  cat Resources/scratch/scratch > Resources/seen.txt
+WITH
+  MOUNT testcore::scratch --target=Resources/scratch
+END
 LAUNCH /usr/bin/true

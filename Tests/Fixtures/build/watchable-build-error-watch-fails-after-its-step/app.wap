@@ -2,9 +2,13 @@ USE ./modules/net.wap
 APP --default-id=com.example.watchable-build-error-watch-fails-after-its-step
 ADD --chmod=755 $HELPER MacOS/helper
 SIGNAL port-up
-  PARAM server --kind=process
-  ON NET::PORT-OPEN 8123
+  ON MANUAL TRIGGER
+  FIELD port --kind=integer
 END
-START --monitor-process=port-up MacOS/helper --tag=watchable-build-error-watch-fails-after-its-step-$RUN sleep 300 AS server
+START AS server
+  MacOS/helper --tag=watchable-build-error-watch-fails-after-its-step-$RUN sleep 300
+WITH
+  ON NET::PORT-OPEN 8123 THEN TRIGGER port-up --port=${event.port}
+END
 RUN /bin/sleep 20
 LAUNCH /usr/bin/true

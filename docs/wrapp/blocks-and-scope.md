@@ -24,7 +24,7 @@ Blocks are of two kinds:
   declarations are passed on to the stages built `FROM` it, a `REGISTER`
   block holds what its handler is given (a custom instruction's `PARAM`s,
   another handler's `${handler.…}`, and a command runner's `PARAM`s too),
-  and a `SIGNAL` block its `PARAM`s.
+  and a `SIGNAL` block its `FIELD`s.
 - **A plain block** is `IF` (with `ELSE IF` and `ELSE`), `FOR`,
   `REPEAT … UNTIL`, `WHILE`, `TRY … ELSE`, `LAUNCH`'s block form,
   `LAYER-HINT` or `ON`. It only groups [statements](../glossary.md#statement): what's declared in it
@@ -66,8 +66,8 @@ a list of exceptions:
 | A statement in… | May use… |
 | --- | --- |
 | the top level, a stage, a handler, a launch, an `ON`'s body | the build's and launch's instructions, as the table below says |
-| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | [`PARAM`](instructions/param.md) |
-| a signal (a `SIGNAL` block) | its signature's `PARAM`s, then `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions/field.md) (the data of a signal triggered by hand) |
+| a signature (the start of a `REGISTER INSTRUCTION` or `REGISTER COMMAND-RUNNER` block, or of a module's top level) | [`PARAM`](instructions/param.md) |
+| a signal (a `SIGNAL` block) | `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions/field.md) (the data of a signal triggered by hand) |
 | a kind (a `REGISTER KIND` block) | `FIELD` |
 
 | Body context | Opened by | Holds | Values known |
@@ -83,8 +83,8 @@ a list of exceptions:
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
 | a launch's `WITH` | the `WITH` of a `RUN`, a `START` or a code instruction's use in a launch | `ON`s and, for a `RUN`, `MOUNT`s | when reached |
 | a launch's `WITH`'s `ON` body | an `ON` in a launch's `WITH` | what a launch's `ON` body holds, and the statement's commands | when reached |
-| a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
-| a signal | [`SIGNAL`](instructions/signal.md)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
+| a signature | the start of a `REGISTER INSTRUCTION` or `REGISTER COMMAND-RUNNER` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
+| a signal | [`SIGNAL`](instructions/signal.md)'s block form | one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's declared |
 | a kind | [`REGISTER KIND`](instructions/register.md#register-kind) | `FIELD`s | when planned |
 
 When a value is known, and what may be computed then, is
@@ -131,7 +131,7 @@ When a value is known, and what may be computed then, is
 | --- | --- | --- |
 | A stage | [`STAGE <name> [FROM <stage or path>]`](instructions/stage.md) | A tree that can be built on, copied from or built as the target |
 | A handler | [`REGISTER <extension point> …`](../extensions/extension-points.md) | A custom instruction (`REGISTER INSTRUCTION <name>`), used by its name, with its `PARAM`s; or an unpacker's or path scheme's handler, with its `${handler.…}` |
-| A signal | [`SIGNAL <name>`](instructions/signal.md) | A watcher, named, with the `PARAM`s it's given where it's armed |
+| A signal | [`SIGNAL <name>`](instructions/signal.md) | A watcher, named, with the data its triggers carry |
 
 - **A `STAGE` is written only at the top level**, outside every other block,
   so whether a stage exists never depends on an `IF`.
@@ -308,7 +308,7 @@ block's `END`. It's never passed on, through `FROM` or anything else.
 
 These have it:
 
-- **`PARAM`** declares a parameter of a custom instruction, a signal or a
+- **`PARAM`** declares a parameter of a custom instruction or a
   command runner, in its signature ([Body contexts](#body-contexts),
   [PARAM](instructions/param.md)), which can be used only in that block.
   It also declares a parameter of a module, at the start of its top level,

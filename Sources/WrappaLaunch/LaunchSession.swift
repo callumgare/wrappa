@@ -98,7 +98,7 @@ package actor LaunchSession {
   var bodySteps: [(process: SpawnedProcess, step: Int)] {
     signals.strands.values.compactMap(\.step).sorted { $0.step < $1.step }
   }
-  /// What failed the launch beside its steps: an `ON`'s body, a `START`'s `--fail-when`, a
+  /// What failed the launch beside its steps: an `ON`'s body, a `START`'s `FAIL`, a
   /// watcher's data.
   var sideFailure: LaunchFailure?
   /// What a block's values read as it runs, as the strand running sees them:

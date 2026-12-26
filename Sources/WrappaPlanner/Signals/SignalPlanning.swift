@@ -1,37 +1,26 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A `SIGNAL` declared: its parameters, its watcher as written, and its data's fields
+/// A `SIGNAL` declared: its watcher as written, and its data's fields
 /// (docs/wrapp/instructions/signal.md § "SIGNAL").
 struct SignalDecl {
   var key: String
   var id: DeclID
   /// Its name as the plan and the builder's events name it.
   var name: String
-  var params: [SignalParam]
   /// Its watcher as written; nil for `MANUAL TRIGGER`.
   var watcher: WatcherWords?
   var fields: [SignalField]
-  /// Its watcher worked out at its line, for one with no parameters.
+  /// Its watcher worked out at its line.
   var planned: PlannedWatcher?
   var schema: JSONValue
   var fieldKinds: [String: JSONValue]
   var fieldDefaults: [String: JSONValue]
-  /// Where it's declared, to work its watcher out where it's armed.
-  var context: SignalContext
+  /// The instructions its line came through, for a launch's `SIGNAL` node.
+  var via: [String]
   /// Its line, and its `ON` line's in a block, for a launch's `SIGNAL` node.
   var at: SourceLocation
   var onAt: SourceLocation?
-}
-
-struct SignalParam {
-  var name: String
-  var isProcess: Bool
-  /// Its default, which an arming that gives only the process leaves it.
-  var value: Evaluated?
-  var at: SourceLocation?
-  /// Its line as written, for the statement reported where a step arms the signal.
-  var written: String = "PARAM"
 }
 
 struct SignalField {
@@ -41,8 +30,8 @@ struct SignalField {
   var at: SourceLocation?
 }
 
-/// The names and params where something is written, to plan it there later: a signal's
-/// watcher where it's armed, an `ON`'s body where it's heard, an end step at the build's end.
+/// The names and params where something is written, to plan it there later: an
+/// `ON`'s body where it's heard, an end step at the build's end.
 struct SignalContext {
   var names: NameTable
   var params: [String: Evaluated]
@@ -85,12 +74,6 @@ struct EndBlock {
   var topLevel = false
 }
 
-/// What's armed by a process a `START` started, for `armed-twice`.
-struct ArmedBy {
-  var cause: String
-  var process: String?
-}
-
 /// What planning keeps of signals along the run order.
 struct SignalPlanning {
   var decls: [String: SignalDecl] = [:]
@@ -108,8 +91,6 @@ struct SignalPlanning {
   var hearing: [SourceLocation] = []
   var draining = false
   var fired = 0
-  /// What the step being planned arms or waits for, for `recordStep`.
-  var nextStepSignals: [StepSignal] = []
   /// The `ON`s of the `WITH` of the step being planned, for `countStep`.
   var nextStepListeners: [WithListener] = []
   /// The top level's end blocks and armings, which a target's stages start from.
@@ -128,10 +109,9 @@ struct WithListener {
 /// without end.
 package let mostTriggers = 50_000
 
-/// A `SIGNAL`'s parts as written: its `PARAM`s, its `FIELD`s, its watcher, and whether it's
+/// A `SIGNAL`'s parts as written: its `FIELD`s, its watcher, and whether it's
 /// `MANUAL TRIGGER`.
 struct SignalParts {
-  var params: [SignalParam] = []
   var fields: [SignalField] = []
   var watcher: WatcherWords?
   var manual = false

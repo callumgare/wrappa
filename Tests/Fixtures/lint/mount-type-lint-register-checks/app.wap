@@ -6,8 +6,16 @@ REGISTER MOUNT-TYPE keyed bin/keyed
 APP --default-id=com.example.mount-type-register
 RUN /usr/bin/true
 STAGE game
-  RUN --mount=type=swap,target=Resources/x /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    MOUNT swap --target=Resources/x
+  END
 END
 LAUNCH
-  RUN --mount=type=drives::drive,letter=d,source=discs/disc-1 /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    MOUNT drives::drive --letter=d --source=discs/disc-1
+  END
 END

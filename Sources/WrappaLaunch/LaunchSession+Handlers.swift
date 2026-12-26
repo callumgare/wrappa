@@ -23,7 +23,7 @@ extension LaunchSession {
     if node.json["execute"] != nil {
       guard let handler else { throw failure(node, "its execute step names no handler") }
       // docs/extensions/executable-handlers.md § "As a process" - one run as a process arms
-      // what its WITH hears, and its --monitor-process names, with the process.
+      // what its WITH hears with the process.
       if node.json["process"]?.boolValue == true {
         try await runRunnerProcess(node, node, handler: handler, by: nil)
       } else {
@@ -67,7 +67,7 @@ extension LaunchSession {
       poll(final: .step(number))
       signals.watchers.disarm { $0.owner == .step(number) }
       await finishWith(number)
-      await waitForBodies(from: [], step: number)
+      await waitForBodies(step: number)
       _ = takeEnding(of: number)
     }
     if quitSignal == nil, let sideFailure { throw sideFailure }

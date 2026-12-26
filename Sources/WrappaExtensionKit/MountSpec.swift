@@ -1,11 +1,10 @@
 import Foundation
 
-/// A mount as a `RUN --mount` or a `MOUNT` writes it: its type and settings, read from a
-/// word (`type=bind,source=a.iss,target=a.iss`) or an object
-/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object). A `MOUNT`'s
-/// options are read into the object (`InstructionUse.mount`).
+/// A mount as a `MOUNT` writes it, its argument and options read into an object
+/// (`InstructionUse.mount`), or as a handler's answer gives one
+/// (docs/wrapp/instructions/mount.md § "MOUNT").
 package struct MountSpec: Sendable, Hashable {
-  /// wrappa's own types (docs/wrapp/instructions/run.md § "RUN").
+  /// wrappa's own types (docs/wrapp/instructions/mount.md § "MOUNT").
   package enum Kind: String, Sendable, Hashable {
     case store, bind, fetch
   }
@@ -24,7 +23,7 @@ package struct MountSpec: Sendable, Hashable {
   package var url: String?
   package var sha256: String?
   package var mirrors: [String] = []
-  /// `fetch`: `unpack=true` (nil path) or `unpack=<path in archive>`.
+  /// `fetch`: `--unpack` (nil path) or `--unpack=<path in archive>`.
   package var unpack: Unpack?
 
   package enum Unpack: Sendable, Hashable {
@@ -35,7 +34,7 @@ package struct MountSpec: Sendable, Hashable {
   /// The store a mount's source names, and the path in it: a `store` mount's `downloads`,
   /// or `store://sign-in/config`'s `sign-in` and `config`, for a `store` or a `bind`
   /// mount (docs/wrapp/paths.md § "`store://`" - written in a store or bind mount's
-  /// `source=`). A `bind`'s source without the scheme is a path of the Mac's.
+  /// `--source`). A `bind`'s source without the scheme is a path of the Mac's.
   package var storeSource: (store: String, path: String)? {
     guard let source else { return nil }
     switch kind {
@@ -45,38 +44,20 @@ package struct MountSpec: Sendable, Hashable {
     }
   }
 
-  /// A mount read from what's written: a word, its settings split at commas, a setting
-  /// given twice a list and one given bare `true`; or an object with a field for each.
+  /// A mount read from an object with a field for each setting, a list for one given twice.
   /// Throws a message saying what's wrong.
   package static func parse(_ value: JSONValue) throws(MountProblem) -> MountSpec {
-    var settings: [String: [JSONValue]] = [:]
-    switch value {
-    case .string(let word):
-      for part in word.split(separator: ",", omittingEmptySubsequences: false) {
-        guard !part.isEmpty else {
-          throw MountProblem("--mount=\(word): an empty setting between commas")
-        }
-        if let equals = part.firstIndex(of: "=") {
-          let name = String(part[..<equals])
-          settings[name, default: []].append(.string(String(part[part.index(after: equals)...])))
-        } else {
-          settings[String(part), default: []].append(.bool(true))
-        }
-      }
-    case .object(let fields):
-      for (name, field) in fields {
-        settings[name] = field.arrayValue ?? [field]
-      }
-    default:
-      throw MountProblem("a mount is a word (type=…,target=…) or an object, not \(value.jsonText)")
+    guard let fields = value.objectValue else {
+      throw MountProblem("a mount is an object, with its type and settings, not \(value.jsonText)")
     }
+    let settings = fields.mapValues { $0.arrayValue ?? [$0] }
     return try read(settings)
   }
 
   private static func read(_ given: [String: [JSONValue]]) throws(MountProblem) -> MountSpec {
     var settings = Settings(values: given)
     guard let type = try settings.one("type") else {
-      throw MountProblem("a mount says its type: type=store, type=bind or type=fetch")
+      throw MountProblem("a mount says its type: store, bind or fetch")
     }
     guard let kind = Kind(rawValue: type) else {
       if type.contains("::") {
@@ -86,7 +67,7 @@ package struct MountSpec: Sendable, Hashable {
     }
     guard let target = try settings.one("target"), !target.isEmpty else {
       throw MountProblem(
-        "a mount says where it's placed: target=<path in the app>", check: "missing-option")
+        "a mount says where it's placed: --target=<path in the app>", check: "missing-option")
     }
     var spec = MountSpec(kind: kind, target: target)
     // Read on every kind, so one whose source isn't a store is reported as such
@@ -99,13 +80,13 @@ package struct MountSpec: Sendable, Hashable {
       spec.snapshot = try settings.flag("snapshot", default: false)
       guard spec.source != nil else {
         throw MountProblem(
-          "a store mount names its store: source=<store>", check: "missing-option")
+          "a store mount names its store: --source=<store>", check: "missing-option")
       }
     case .bind:
       spec.source = try settings.one("source")
       guard spec.source != nil else {
         throw MountProblem(
-          "a bind mount names what it clones in: source=<path>", check: "missing-option")
+          "a bind mount names what it clones in: --source=<path>", check: "missing-option")
       }
     case .fetch:
       try readFetch(&settings, into: &spec)
@@ -139,7 +120,7 @@ package struct MountSpec: Sendable, Hashable {
     }
     guard spec.url != nil, let hash = spec.sha256 else {
       throw MountProblem(
-        "a fetch mount gives its url= and its sha256=", check: "missing-option")
+        "a fetch mount gives its --url and its --sha256", check: "missing-option")
     }
     guard hash.count == 64, hash.allSatisfy(\.isHexDigit) else {
       throw MountProblem("the mount's sha256=\(hash) isn't a SHA-256 in hex")

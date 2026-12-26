@@ -6,6 +6,6 @@
   {"check": "undeclared-name", "at": {"line": 9}},
   {"check": "wrong-kind", "at": {"line": 10}},
   {"check": "file-missing", "at": {"line": 11}},
-  {"check": "file-missing", "at": {"line": 12}},
-  {"check": "wrong-operand", "at": {"line": 13}}
+  {"check": "file-missing", "at": {"line": 15}},
+  {"check": "wrong-operand", "at": {"line": 17}}
 ]}

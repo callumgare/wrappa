@@ -151,9 +151,9 @@ in the app, the first time only.
   instructions that can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../../extensions/executable-handlers.md#where-it-can-be-used)).
   It also takes `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`,
-  `WHILE` and `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, `MOUNT`,
-  `UNMOUNT` and `RUN --mount` of a mount type usable at launch, and `IF`s
-  and custom instructions made only of these.
+  `WHILE` and `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, a
+  `MOUNT` of a mount type usable at launch (on its own or in a `RUN`'s
+  `WITH`), `UNMOUNT`, and `IF`s and custom instructions made only of these.
   - **The rest aren't taken there**: `ADD`, every record (`APP`, `LAUNCH`), the
     other declarations (`STORE`, `LOCK`, `INPUT`, …), a mount of wrappa's
     own types, `USE`, `STAGE` and `LAYER-HINT`. What a launch may reach,
@@ -218,10 +218,10 @@ in the app, the first time only.
   It must not write to the app, which is never written to once built: a
   step writes to a store, through its folder, `${store.<name>}`.
 - **A mount in it is of a module's mount type usable at launch**, by a
-  `RUN`'s `--mount` or a `MOUNT`, lasting until its step ends, its
+  `MOUNT`, in a `RUN`'s `WITH` or on its own, lasting until its step ends, its
   `UNMOUNT`, or the launch's end. Its target is outside the app, so it
   changes nothing signed, and it may name a kept store
-  (`source=store://saves`). wrappa's own types (`store`, `bind`, `fetch`)
+  (`--source=store://saves`). wrappa's own types (`store`, `bind`, `fetch`)
   fail the plan there: each places something in the app, and a `bind` or
   `fetch` mount reads what only the Mac that builds has
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../../extensions/extension-points.md#register-mount-type)).

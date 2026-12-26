@@ -8,10 +8,8 @@ public struct Run: WrappaInstruction {
 
   @Option(name: "network", kind: Schema.text.oneOf(["none", "default"])) var network = "none"
   @Option(name: "uses", repeating: .text) var uses: [String]
-  @Option(name: "mount", repeating: .any) var mounts: [JSONValue]
-  @Option(name: "monitor-process", repeating: .handle(.signal)) var monitorProcess: [String]
-  @Option(name: "fail-when", repeating: .handle(.signal)) var failWhen: [String]
-  @Option(name: "done-when", repeating: .handle(.signal)) var doneWhen: [String]
+  /// The `MOUNT`s of its `WITH`, or those a handler's answer gives.
+  @Option(name: "mount", answered: .any) var mounts: [JSONValue]
   @Option(name: "timeout", kind: .text(.duration)) var timeout: String?
   @RawCommandArgument var command: RawCommand
 
@@ -31,8 +29,8 @@ public struct Run: WrappaInstruction {
     if network == "default" {
       try await core.networkAccess()
     }
-    // docs/wrapp/instructions/run.md § "RUN" - `--mount`: placed before the shell starts
-    // and removed after, whatever happens.
+    // docs/wrapp/instructions/mount.md § "MOUNT" - its mounts are placed before the shell
+    // starts and removed after, whatever happens.
     let specs = try mounts.map { try Mount.spec($0, core) }
     for spec in specs { try await core.checkMount(spec) }
     let shellCommand = try command.shellText()

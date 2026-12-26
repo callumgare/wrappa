@@ -6,15 +6,20 @@ fails at once when an installer is stuck, in place of waiting forever.
 
 ```wrapp
 SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+  ON MANUAL TRIGGER
   FIELD done --kind=number
   FIELD total --kind=number
 END
 
 STAGE game
-  SIGNAL stuck ON STALLED "Resources/games" --for=10m   # nothing written for ten minutes
-  RUN --monitor-process=copying --fail-when=stuck ./install-data.sh
+  RUN
+    ./install-data.sh
+  WITH
+    ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+      TRIGGER copying --done=${event.done} --total=${event.total}
+    END
+    ON STALLED "Resources/games" --for=10m THEN FAIL "Nothing was written for ten minutes"
+  END
 END
 ```
 
@@ -185,12 +190,12 @@ signal.
 
 A signal triggers each time its [watcher](../glossary.md#watcher) finds
 something: a [watchable](../glossary.md#watchable), such as `LOG` or
-`PROCESS`, written with its arguments. An [`ON`](instructions/on.md) runs its
+`FILE`, written with its arguments. An [`ON`](instructions/on.md) runs its
 body each time what it names triggers:
 
 | `ON` … | Triggers when |
 | --- | --- |
-| `SIGNAL <signal>` | the named signal does, while it's armed: `ON SIGNAL copying`, its name written as a store's or a stage's is |
+| `SIGNAL <signal>` | the named signal does: `ON SIGNAL copying`, its name written as a store's or a stage's is |
 | `STATE CHANGE <state>` | the state's value changes: a `SET` to the value it already has isn't a change |
 | `CONDITION <expression>` (`ON CONDITION state.copied == state.total`), as [`IF`](instructions/if.md) takes one | the expression becomes true |
 | `LOG <path> MATCHES "<regex>"` or `CONTAINS "<text>"` | a line written to the file after the `ON` began listening has the text, or matches the regex |
@@ -203,7 +208,7 @@ body each time what it names triggers:
 | `PROCESS <process> --window` | a matching process puts a window on screen |
 
 A signal is declared with [`SIGNAL`](instructions/signal.md), which names a
-watcher and gives its parameters and the fields of its data. Its watcher may
+watcher and gives the fields of its data. Its watcher may
 also be `MANUAL TRIGGER`: it triggers only when a
 [`TRIGGER`](instructions/trigger.md) names the signal.
 
@@ -244,62 +249,26 @@ trigger as it ends.
 
 </details>
 
-### Arming a signal
+### When a signal listens
 
-A signal is [armed or unarmed](../glossary.md#armed). Armed, it can be
-triggered: its watcher watches, and each trigger reaches every `ON` listening
-to it once. Unarmed, it can't, until something arms it.
+A signal is [armed](../glossary.md#armed) while its watcher watches. Each
+trigger then reaches every `ON` listening to it, once.
 
-| Armed by | Given | Armed |
-| --- | --- | --- |
-| its declaration, for a signal with no `PARAM`s | nothing | until the end of its scope: in a launch, the launch's end; in a build, while anything that can see it is built (for a top-level one, the whole build; for one declared in a stage, while that stage and the stages built `FROM` it are) |
-| `RUN --monitor-process=<signal>` | the process the step runs | while the step runs |
-| `START --monitor-process=<signal>` | the started process | while it's alive |
-| `START --ready-when=<signal>` | the started process | until its first trigger |
-| `RUN` or `START` `--fail-when=<signal>`, `RUN --done-when=<signal>` | the process | as `--ready-when` ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)) |
-| a code instruction run as a process | the process | while it runs ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)) |
-| an `ON` with its watcher written in place | nothing | from its line: it's an unnamed signal with no parameters |
-| its signals, for one watching `QUIET` | nothing | while any of them is armed, not from its declaration ([`QUIET`](#quiet-nothing-for-a-while)) |
+| What | Watches |
+| --- | --- |
+| a signal declared at the top level of a build | for the whole build |
+| a signal declared in a stage | while that stage and the stages built `FROM` it are built |
+| a signal in a launch | until the launch ends |
+| an `ON` with its watcher written in place | from its line, for as long as the `ON` listens ([Where `ON` can be written](#where-on-can-be-written)) |
+| an `ON` in a `WITH` | while its statement's process is alive ([Events of a statement's own](#events-of-a-statements-own)) |
+| a signal, or an `ON` outside a `WITH`, watching `QUIET` | while any of the signals it names does ([`QUIET`](#quiet-nothing-for-a-while)) |
 
-- **A signal with no parameters is one signal**: every stage that can see it
-  hears the same triggers, and isn't given a copy. A stage built `FROM` the
-  stage it's declared in carries on with its watcher, in its own tree: a
-  `FILE` that has appeared doesn't trigger again, and a `LOG` goes on from
-  the line it had reached.
-- **A signal with parameters is unarmed until something arms it** with its
-  arguments, and disarmed when that thing ends. It may be armed again later,
-  with other arguments.
-- **Arming a signal while it's armed is an error**, naming both causes. Two
-  at once are two signals, each named, each given to its own `RUN` or
-  `START`.
-- **`--monitor-process` takes only a signal with parameters**, as it gives a
-  process to a signal that takes one: one with none is armed already, so
-  giving it one is an error `lint` explains. It gives one argument, of kind
-  `process`, as its name says: it fits a signal whose first positional
-  parameter is of kind `process` and any after it have defaults; a signal
-  can leave the process unused. One that asks for more, or another kind,
-  fails the plan, naming what it asks for and what the flag gives, and
-  `lint` reports it too. A code instruction that runs a process takes the
-  same flag
-  ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
-- **`--ready-when` given a signal with no parameters waits for its next
-  trigger**, as it's armed already; given one with parameters, it arms it
-  with the process until its first trigger.
-- **An `ON` only listens**: it hears a signal's triggers from its line on,
-  whenever the signal is armed, and never arms it
-  ([Where `ON` can be written](#where-on-can-be-written)).
-- **What a `START` arms with its process is armed while the process is
-  alive, at most**. Once it ends, however it ends (by itself, at its `STOP`
-  or `WAIT`, at its stage's end), its watchers are read a last time and
-  disarmed. From then on, its `--fail-when` doesn't fail the build. A `LOG` armed
-  with a process reads its output from its first line, as it's armed as
-  the process starts.
-- **What a step arms with its process is armed before the process runs
-  anything**: a watcher armed with it misses nothing it does
-  (a line it writes to another file at once, a folder it fills), and its
-  `--fail-when` or `--done-when` hears each trigger from then on.
-- **Parameters are what an arming is given; data is what a trigger finds**
-  ([A trigger's data](#a-triggers-data)).
+- **It's one signal**: every stage that can see it hears the same triggers,
+  and isn't given a copy. A stage built `FROM` the stage it's declared in
+  carries on with its watcher, in its own tree: a `FILE` that has appeared
+  doesn't trigger again, and a `LOG` goes on from the line it had reached.
+- **An `ON` listens from its line on**, so it hears nothing its signal
+  triggered before it.
 
 ### A trigger's data
 
@@ -372,25 +341,27 @@ making progress, by whatever its signals say progress is.
 ```wrapp
 SIGNAL log-line ON LOG "drive_c/setup.log" MATCHES "."
 SIGNAL growing ON GROWS "drive_c/Program Files/PuTTY"
-SIGNAL stuck ON QUIET log-line growing --for=10m
-RUN --fail-when=stuck wine 'D:\putty-installer.exe'
+RUN
+  wine 'D:\putty-installer.exe'
+WITH
+  ON QUIET log-line growing --for=10m THEN FAIL "The installer stopped making progress"
+END
 ```
 
 - **Each trigger of one of its signals restarts the count.**
 - **It triggers once a quiet spell**: once it has triggered, it triggers
   again only after one of its signals has triggered again, and that long
   has passed again.
-- **It's armed while any of its signals is**, and counts from when it's
-  armed. So a signal watching it isn't armed by its declaration, as other
-  signals with no parameters are ([Arming a signal](#arming-a-signal)): it's
-  armed when the first of its signals is, and disarmed when the last is.
-- **It only listens to its signals**, as an `ON` does, and never arms one.
-  Each is a named signal's handle, written by its name (`wine::busy` for a
-  module's).
+- **Outside a `WITH`, it listens while any of its signals does**, and counts
+  from when the first of them starts to
+  ([When a signal listens](#when-a-signal-listens)). In a `WITH`, it counts
+  from the process's start until the process ends, whether or not it names
+  signals ([Events of a statement's own](#events-of-a-statements-own)).
+- **Each of its signals** is a named signal's handle, written by its name
+  (`wine::busy` for a module's).
 - **It has no data.**
 - **In a `WITH`, it can name no signals** (`ON QUIET --for=10m`). It then
-  listens to every other event of that `WITH`, and counts from the process's
-  start ([Events of a statement's own](#events-of-a-statements-own)).
+  listens to every other event of that `WITH`.
 - **It's one watcher that reads several signals**, so a signal watching it
   still has one watcher ([SIGNAL](instructions/signal.md)).
 - **`STALLED` stays as it is**, watching one folder's size; `QUIET` is for
@@ -421,6 +392,8 @@ END
 Any other `ON` can be written there too: a named signal, a watcher such as
 `FILE`, or a module's watcher, which is given this process when it takes one.
 
+- **In a build, `ON STATE CHANGE` and `ON CONDITION` aren't taken there**
+  (`wrong-context`), as no state changes while a step runs.
 - **It listens while the process is alive**, and is armed before the process
   runs anything, so nothing it does is missed.
 - **`QUIET` naming no signals listens to every other event of the `WITH`.**
@@ -503,26 +476,25 @@ END
 
 ## Watching a process
 
-An `ON` hears triggers from its line on, so it has to be reached before the
-process it watches starts. The signal is declared, then listened to, then
-armed with the process by the statement that runs it:
+A process is watched by an `ON` in the `WITH` of the statement that runs it
+([Events of a statement's own](#events-of-a-statements-own)). It listens before
+the process runs anything:
 
 ```wrapp
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
-  FIELD done --kind=number
-  FIELD total --kind=number
+RUN
+  wine setup.exe      # with the wine module
+WITH
+  ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+    TRIGGER progress --done=${event.done} --total=${event.total}
+  END
 END
-ON SIGNAL copying
-  TRIGGER progress --done=${event.done} --total=${event.total}
-END
-RUN --monitor-process=copying wine setup.exe
 ```
 
-- **A process's fields** are read through a parameter of kind `process`
-  (`${param.<name>.…}`), or, for one started with `AS`, as
-  `${process.<name>.…}`, known once it has started:
+An `ON` after a `START` can watch a process started with `AS` too, by its name
+(`ON PROCESS server --end`).
+
+- **A started process's fields** are read as `${process.<name>.…}`, known
+  once it has started:
 
   | Field | What it is |
   | --- | --- |
@@ -539,25 +511,24 @@ RUN --monitor-process=copying wine setup.exe
   which program it started
   ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
 - **`PROCESS <name> --end`** triggers as it ends.
-- **A signal can end a step**: `--fail-when` and `--done-when` end the
-  process when the signal triggers, and `STALLED` watches for no progress
+- **An `ON` can end the process**, with `STOP` or `FAIL`, and `STALLED`
+  watches for no progress
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
-- **A step ends only once its signals' `ON`s are done**. After the process
+- **A step ends only once its `WITH`'s `ON`s are done**. After the process
   exits, wrappa reads each watcher a last time, so the output written just
-  before it exited isn't missed. Then the step waits for every trigger of
-  its signals still waiting, and every `ON` body running for one, to
-  finish, with what those bodies trigger or `SET` in turn. Only then does
+  before it exited isn't missed. Then the step waits for every trigger they've
+  still to handle, and every body running for one, to finish, with what those
+  bodies trigger or `SET` in turn. Only then does
   the next step start. A started process's `STOP` or `WAIT` waits the same
-  way. Its signals are those its options name (`--monitor-process` and the
-  like) and, for a started process, any whose watcher reads it: its output
+  way, and also for any signal whose watcher reads the process: its output
   (`ON LOG "${process.writer.output}" …`) or its end
   ([processes-and-mounts.md](processes-and-mounts.md)).
   - **In a launch, that's all it waits for**: another signal's bodies (an
-    `ON` of a watcher armed for the whole launch, which may trigger without
+    `ON` that listens for the whole launch, which may trigger without
     end), and triggers that come once the step has ended, aren't waited
     for.
   - **A step in an `ON`'s body doesn't wait**: bodies run one at a time,
-    so those its signals queue run after its own body.
+    so those it queues run after its own body.
   - **A body that waits for what only a later main step does never ends**
     (a `WAIT` of a process the main steps `STOP` after the step waiting
     for that body), nor does the step waiting for it, until the person
@@ -565,11 +536,12 @@ RUN --monitor-process=copying wine setup.exe
 
 ## Where `ON` can be written
 
-An `ON` takes effect from where it's reached, as every statement does. It
-only listens: it hears its signal's triggers from its line on, whenever the
-signal is armed, and never arms it. One with its watcher written in place is
-an unnamed signal with no parameters, armed from its line
-([Arming a signal](#arming-a-signal)).
+An `ON` takes effect from where it's reached, as every statement does: it hears
+its signal's triggers from its line on. One with its watcher written in place is
+an unnamed signal, which watches from its line
+([When a signal listens](#when-a-signal-listens)). One in a `WITH` is
+[an event of its statement's own](#events-of-a-statements-own), with rules of
+its own.
 
 - **`ON BUILD END` is the exception**: it isn't a trigger, but a fixed
   point at the end of the run order, so its body holds steps, and may
@@ -578,8 +550,8 @@ an unnamed signal with no parameters, armed from its line
   [`TRIGGER`](instructions/trigger.md) signals**, with `IF`s around its `TRIGGER`s,
   and nothing else; `--when=` and `--latest` work as anywhere. It can't
   `SET`, so nothing a step reads depends on when a trigger happens: this is
-  how a build reports progress. Ending or failing a step on a signal is a
-  `RUN` option instead
+  how a build reports progress. Ending or failing a step on something that
+  happens is for an `ON` in its `WITH`
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
   - **It listens from its line to the end of its stage, in the run order**,
     and hears whatever happens in that time, in any stage, as the run order
@@ -632,11 +604,10 @@ an unnamed signal with no parameters, armed from its line
     ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)).
   - **A signal declared outside the launch** (at the top level, in a
     stage, or in a module) **is the launch's own when the launch names it**
-    (`ON SIGNAL`, `--monitor-process` and the like, `TRIGGER`). The build
+    (`ON SIGNAL`, `TRIGGER`). The build
     records its declaration with the launch
     ([formats/plan.md § "Its schema"](../formats/plan.md#its-schema),
-    `launch.signals`). One with no parameters is armed afresh as the launch
-    starts, and nothing the build triggered reaches it.
+    `launch.signals`). It watches afresh from the launch's start, and nothing the build triggered reaches it.
   - **`ON STATE CHANGE <state>`'s body** hands it no data: it reads
     `${state.<name>}`, the value where the body is reached, not the previous
     one. A body that sets the state it listens to is allowed, and loops if

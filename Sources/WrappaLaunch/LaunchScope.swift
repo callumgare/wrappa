@@ -21,11 +21,9 @@ struct LaunchScope: Sendable {
   var stores: LaunchStores?
   /// The trigger an `ON`'s body is running for, for `${event.…}`: its data.
   var heard: JSONValue?
-  /// The processes `START … AS` named, for `${process.…}`; and a signal's parameters of
-  /// kind process as its watcher is armed, for `${param.…}`
+  /// The processes `START … AS` named, for `${process.…}`
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
   var processes: [String: MonitoredProcess] = [:]
-  var params: [String: MonitoredProcess] = [:]
 
   /// A read's namespace, and the name it's kept under: `state.mode` is `state` and
   /// `mode`, `engine::state.mode` is `state` and `engine::mode`.
@@ -45,11 +43,9 @@ struct LaunchScope: Sendable {
     case "const": return consts[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
     case "event": return heardData(key)
-    case "process", "param":
+    case "process":
       let (name, field) = Self.nameAndField(key)
-      guard let process = namespace == "param" ? params[name] : processes[name] else {
-        return nil
-      }
+      guard let process = processes[name] else { return nil }
       guard let field else { return process.name.map(JSONValue.string) ?? .null }
       return process.field(field).map(JSONValue.string)
     case "store":

@@ -6,4 +6,5 @@ MOUNT bind --target=a
 MOUNT store --source=games --target=a/ --sha256=0
 MOUNT store --source=games --target=a/ --snapshot=often
 MOUNT store,source=games,target=a/
+RUN --mount=type=bind,source=a,target=b /usr/bin/true
 LAUNCH /usr/bin/true

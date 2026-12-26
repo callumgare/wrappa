@@ -4,5 +4,9 @@ STAGE base
   RUN mkdir -p Resources
 END
 FROM base
-RUN --mount=type=store,source=downloads,target=Resources/downloads /bin/ls Resources/downloads
+RUN
+  /bin/ls Resources/downloads
+WITH
+  MOUNT store --source=downloads --target=Resources/downloads
+END
 LAUNCH /usr/bin/true

@@ -12,13 +12,12 @@ import WrappaValues
 extension LaunchSession {
   /// The watch of a watcher the plan recorded with its `handler`.
   func watchProbe(
-    _ watcher: JSONValue, params: [String: MonitoredProcess], step: Int?, at node: LaunchNode
+    _ watcher: JSONValue, own: MonitoredProcess?, step: Int?, at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
     guard let implementation = try launchHandler(watcher["handler"], at: node) else {
       throw failure(node, "its watcher's handler isn't in the app")
     }
-    var scope = self.scope
-    scope.params = params
+    let scope = self.scope
     var arguments: [JSONValue] = []
     for tagged in watcher["arguments"]?.arrayValue ?? [] {
       // docs/extensions/protocol/actions.md § "Watching" - worked out as the signal is
@@ -31,7 +30,7 @@ extension LaunchSession {
     }
     // docs/extensions/protocol/actions.md § "Watching" - its `path` left out while its
     // program isn't known.
-    let process = params.values.first.map { given -> JSONValue in
+    let process = own.map { given -> JSONValue in
       var sent: [String: JSONValue] = ["pid": .number(Double(given.pid))]
       if !given.path.isEmpty { sent["path"] = .string(given.path) }
       return .object(sent)
@@ -62,7 +61,7 @@ extension LaunchSession {
 
   /// docs/extensions/protocol/actions.md § "Watching" - a watch that fails while the
   /// step that armed its signal runs fails that step, which a `TRY` can catch: it's ended,
-  /// as its `--fail-when` would end it, and fails naming why. Once that step has finished
+  /// as a `FAIL` in its `WITH` would end it, and fails naming why. Once that step has finished
   /// (or for a signal no step armed), it fails the launch.
   func watchFailed(_ message: String, step: Int?, at: PlanLocation) {
     if let step, signals.watchFailures[step] == nil {

@@ -115,12 +115,17 @@
      0.0s |    START ./serve-music.sh AS server
           |    server | serving music/ on 127.0.0.1:8123
           |    SIGNAL copying
-          |      PARAM installer --kind=process
-          |      ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          |      ON MANUAL TRIGGER
           |      FIELD done --kind=number
           |      FIELD total --kind=number
           |    END
-          |    RUN --monitor-process=copying ./install-music.sh
+          |    RUN
+          |      |   ./install-music.sh
+          |      | WITH
+          |      |   ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          |      |     TRIGGER copying --done=${event.done} --total=${event.total}
+          |      |   END
+          |      | END
           |      | Installing the HD music pack
           |    server | GET /music/track01.ogg 200
           |    server | GET /music/track02.ogg 200

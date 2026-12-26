@@ -13,7 +13,7 @@ public struct AppInfo: Sendable, Hashable {
   /// that isn't signed.
   public var entitlements: [String]
   public var executable: Executable
-  /// The plan format of its launch (`wrappa-plan/1`), for one with wrappa's launcher.
+  /// The plan format of its launch (`wrappa-plan/2`), for one with wrappa's launcher.
   public var planFormat: String?
 
   /// An app's executable.

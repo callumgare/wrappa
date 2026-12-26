@@ -40,45 +40,50 @@ extension SignalBus {
 @Suite struct SignalBusTests {
   /// A `START`'s process that ends while the bus reads its watchers, writing its trigger
   /// last, still fails the build: the read that comes with its end finds the trigger.
-  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - START
-  /// --fail-when fails, naming the trigger; once the process has ended, its signal no
-  /// longer fails anything
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - once it ends, its
-  /// watchers are read a last time and disarmed
-  @Test func aStartsFailWhenWhoseProcessEndsDuringAReadStillFails() async throws {
+  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - a
+  /// START's FAIL fails the build
+  /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
+  /// exits, wrappa reads each watcher a last time
+  @Test func aStartsFailWhoseProcessEndsDuringAReadStillFails() async throws {
     let (wrappa, request, folder) = try building(
       """
       APP --default-id=com.example.events
-      SIGNAL broken
-        PARAM p --kind=process
-        ON LOG "Resources/log" CONTAINS "stopped-badly"
+      START AS server
+        /bin/sleep 30
+      WITH
+        ON LOG "Resources/log" CONTAINS "stopped-badly" THEN FAIL "it's broken"
       END
-      START --fail-when=broken /bin/sleep 30 AS server
       LAUNCH /usr/bin/true
       """)
     defer { try? FileManager.default.removeItem(at: folder) }
     let plan = try await wrappa.plan(request)
-    let signal = try #require(plan.signals.first { $0.name == "broken" })
+    let listener = try #require(plan.listeners.first { $0.step != nil })
     let bus = SignalBus(plan: plan, interval: 60, report: { _, _, _ in }, warn: { _, _ in })
     let ended = Locked(false)
     let process = MonitoredProcess(
       name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
     let step = BuildStep(
-      number: 1, stage: nil, keyword: "START",
-      at: SourceLocation(file: "app.wap", line: 6, column: 1))
-    await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
+      number: try #require(listener.step), stage: nil, keyword: "START",
+      at: SourceLocation(file: "app.wap", line: 2, column: 1))
+    let started = StartedProcess(
+      name: "server", stage: 0,
+      runner: RunnerProcess(
+        stopInput: nil, stopLimit: .seconds(1), container: nil, askStop: { _, _ in }))
+    await bus.attach(
+      AttachedStatement(step: step, process: process, started: started), contents: folder)
+    // Its watcher reads a log that never comes; this one finds the line as the process ends.
     await bus.add(
       BuildWatcher(
-        key: signal.key, owner: .once(UUID()), probe: EndsAfterFirstRead(ended: ended),
+        key: listener.key, owner: .process(process.pid), probe: EndsAfterFirstRead(ended: ended),
         endsWith: process,
-        at: WatcherPlace(at: SourceLocation(file: "app.wap", line: 4, column: 3), run: nil)))
+        at: WatcherPlace(at: SourceLocation(file: "app.wap", line: 5, column: 3), run: nil)))
     // A poll reads it while it's alive; it ends before the poll is done.
     await bus.poll()
     // Its end: its watchers read a last time.
     await bus.processEnded(process)
     let failure = try #require(await bus.failure)
-    #expect(failure.message.contains("broken"))
+    #expect(failure.message.contains("it's broken"))
     #expect(failure.step?.keyword == "START")
     await bus.close()
   }
@@ -113,7 +118,7 @@ extension SignalBus {
           reads: [])),
       arguments: [], fields: [:], needs: [:], context: [:])
     _ = try await bus.watchProbe(
-      registered, at: SourceLocation(file: "app.wap", line: 3, column: 3), params: [:],
+      registered, at: SourceLocation(file: "app.wap", line: 3, column: 3), own: nil,
       step: nil)
     let failure = try #require(await bus.failure)
     #expect(failure.message.contains("the build's access couldn't be worked out"))

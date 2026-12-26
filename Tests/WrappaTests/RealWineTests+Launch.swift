@@ -20,7 +20,11 @@ extension RealWineTests {
       WINE::INSTALL --version=real-1.0
       WINE::PREFIX --create
       LAUNCH
-        RUN --mount=type=wine::link,source=store://saves/Game,target="C:\\users\\wrappa\\Game" wine cmd /c 'echo wrappa-saved> C:\\users\\wrappa\\Game\\save.txt'
+        RUN
+          wine cmd /c 'echo wrappa-saved> C:\\users\\wrappa\\Game\\save.txt'
+        WITH
+          MOUNT wine::link --source=store://saves/Game --target="C:\\users\\wrappa\\Game"
+        END
         RUN wine cmd /c 'if not exist C:\\users\\wrappa\\kept.txt (echo kept> C:\\users\\wrappa\\kept.txt) else (echo seen> C:\\users\\wrappa\\seen.txt)'
       END
       """, id: "com.example.real-wine-launch")

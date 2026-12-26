@@ -99,7 +99,7 @@ Besides these, a `.wap` file can use the instructions it defines with
 
 | Instruction | Is | Does |
 | --- | --- | --- |
-| [`SIGNAL`](instructions/signal.md) | declaration, or block | Names a signal: its watcher, its parameters and its data. |
+| [`SIGNAL`](instructions/signal.md) | declaration, or block | Names a signal: its watcher and its data. |
 | [`ON`](instructions/on.md) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
 | [`TRIGGER`](instructions/trigger.md) | event | Triggers a signal by hand, with its data. |
 

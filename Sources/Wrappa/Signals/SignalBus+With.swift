@@ -66,7 +66,7 @@ extension SignalBus {
       add(
         listener.key, watcher,
         owner: started.map { .process($0.pid) } ?? .step(number),
-        contents: contents, params: statement.process.map { ["": $0] } ?? [:],
+        contents: contents, own: statement.process,
         endsWith: statement.isStart ? statement.process : nil, run: statement.step.run)
     }
   }

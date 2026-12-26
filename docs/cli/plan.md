@@ -49,7 +49,7 @@ needs at least what 1 step writes
 - **`# needs`** gives, as JSON, what an execute step's work needs. The step's
   calls follow it.
 - **`# run by`, `# unpacked by` and the like** name a handler that takes part in
-  a step.
+  a step. What's said of a command written as a block comes after its `END`.
 - **The last line** is the disk space the steps need at least.
 
 The plan is printed on stdout. Its warnings are printed on stderr, as

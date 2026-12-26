@@ -171,6 +171,27 @@ private func planFiles(_ files: [String: String]) throws -> (
       "\(text)")
   }
 
+  /// @see docs/cli/plan.md § "wrappa plan" - what's said of a command written as a block comes
+  /// after its END
+  @Test func whatHandlesABlocksCommandIsShownAfterIt() async throws {
+    let files = try planFiles([
+      "app.wap": """
+      REGISTER COMMAND-RUNNER --match=^wine\\s
+        RUN echo handled
+      END
+      APP --default-id=a.b
+      LAUNCH
+        RUN
+          wine setup.exe
+        END
+      END
+      """
+    ])
+    defer { try? FileManager.default.removeItem(at: files.folder) }
+    let text = try await files.wrappa.plan(files.request).text
+    #expect(text.contains("    wine setup.exe\n  END\n    # run by "), "\(text)")
+  }
+
   /// @see docs/swift-api.md § "Checking and planning" - a decoded plan is for reading: its
   /// text shows what's under each step as the plan's own does
   @Test func aDecodedPlansTextShowsWhatsUnderEachStep() async throws {

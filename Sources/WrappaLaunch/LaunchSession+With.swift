@@ -178,8 +178,7 @@ extension LaunchSession {
   func give(_ command: LaunchNode) throws(LaunchFailure) {
     guard let step = LaunchStrand.step(of: Self.strand), let statement = signals.statements[step]
     else { throw failure(command, "it's in no statement's WITH") }
-    guard statement.pid != nil, statement.ending == nil, !statement.isBeingEnded,
-      signals.endedBy[step] == nil
+    guard statement.pid != nil, statement.ending == nil, !statement.isBeingEnded
     else { return }
     switch command.keyword {
     case "READY":

@@ -1,6 +1,14 @@
 USE ./modules/caches.wap
 STORE game-cache --retention=cache --key=com.example.drift.cache
 APP --default-id=com.example.drift
-RUN --mount=type=store,source=game-cache,target=a/ /usr/bin/true
-RUN --mount=type=store,source=caches::shared-cache,target=b/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=game-cache --target=a/
+END
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=caches::shared-cache --target=b/
+END
 LAUNCH /usr/bin/true

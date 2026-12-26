@@ -23,6 +23,9 @@ END
 APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
 
 LAUNCH
-  RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
-      wine 'C:\Program Files\Notepad++\notepad++.exe'
+  RUN
+    wine 'C:\Program Files\Notepad++\notepad++.exe'
+  WITH
+    MOUNT wine::link --source=store://settings --target="C:\users\wrappa\AppData\Roaming\Notepad++"
+  END
 END

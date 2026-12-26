@@ -1,0 +1,24 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-launch-monitor-process
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL copying
+    ON MANUAL TRIGGER
+    FIELD done --kind=number
+  END
+  SIGNAL ended
+    ON MANUAL TRIGGER
+    FIELD code --kind=integer
+  END
+  ON SIGNAL copying
+    RUN echo "copying ${event.done}" >> "$HOME/copying.txt"
+  END
+  ON SIGNAL ended
+    RUN echo "ended ${event.code}" >> "$HOME/ended.txt"
+  END
+  RUN-INSTALLER WITH
+    ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+    ON EXIT THEN TRIGGER ended --code=${event.code}
+  END
+  RUN cat "$HOME/copying.txt" "$HOME/ended.txt" > "$HOME/seen.txt"
+END

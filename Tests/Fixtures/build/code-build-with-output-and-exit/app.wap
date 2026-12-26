@@ -1,0 +1,15 @@
+REGISTER INSTRUCTION run-installer bin/installer
+APP --default-id=com.example.code-monitor-process
+SIGNAL copying
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL ended
+  ON MANUAL TRIGGER
+  FIELD code --kind=integer
+END
+RUN-INSTALLER WITH
+  ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+  ON EXIT THEN TRIGGER ended --code=${event.code}
+END
+LAUNCH /usr/bin/true

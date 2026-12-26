@@ -15,7 +15,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
   @Test func oneProgramIsItsPathAndTaggedArguments() throws {
     let document = try decode(
       """
-      {"format": "wrappa-plan/1",
+      {"format": "wrappa-plan/2",
        "launch": {"program": {"path": "MacOS/tool", "arguments": [{"value": "a"},
          {"expression": {"read": "platform.arch"}}]}},
        "stores": [], "app": {"id": "com.example.x", "name": "X"}}
@@ -31,7 +31,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
   @Test func aBlockIsItsNodesStatesAndSignals() throws {
     let document = try decode(
       """
-      {"format": "wrappa-plan/1",
+      {"format": "wrappa-plan/2",
        "launch": {"statements": [{"keyword": "RUN"}], "states": {"n": 1}, "signals": []},
        "stores": [], "app": {}}
       """)
@@ -41,7 +41,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
   /// An app built with `APP --executable` records no launch.
   @Test func aNullLaunchIsNone() throws {
     let document = try decode(
-      #"{"format": "wrappa-plan/1", "launch": null, "stores": [], "app": {}}"#)
+      #"{"format": "wrappa-plan/2", "launch": null, "stores": [], "app": {}}"#)
     #expect(document.launch == nil)
   }
 
@@ -49,7 +49,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
   @Test func storesAreReadWithTheirLocksAndWhetherTheLaunchReadsThem() throws {
     let document = try decode(
       """
-      {"format": "wrappa-plan/1", "launch": null, "app": {}, "stores": [
+      {"format": "wrappa-plan/2", "launch": null, "app": {}, "stores": [
         {"names": ["saves"], "key": "com.example.saves", "retention": "keep",
          "shared-by": "app-bundle-id",
          "lock": {"key": "com.example.saves", "shared-by": "app-bundle-id"}, "launch": true},
@@ -66,9 +66,9 @@ private func decode(_ text: String) throws -> LaunchDocument {
   /// The launcher refuses a launch of a major it doesn't know, naming it.
   @Test func anotherMajorIsRefusedNamingIt() {
     #expect {
-      try decode(#"{"format": "wrappa-plan/2", "launch": null, "stores": [], "app": {}}"#)
+      try decode(#"{"format": "wrappa-plan/3", "launch": null, "stores": [], "app": {}}"#)
     } throws: { error in
-      (error as? LaunchFailure)?.message.contains("wrappa-plan/2") == true
+      (error as? LaunchFailure)?.message.contains("wrappa-plan/3") == true
     }
   }
 

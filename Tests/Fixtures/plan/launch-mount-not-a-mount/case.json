@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/wrapp/instructions/run.md § \"RUN\" - it's a word, or an object: `type=…,<setting>=<value>,…`",
-    "docs/wrapp/instructions/launch.md § \"The block form\" - `MOUNT`, `UNMOUNT` and `RUN --mount` of a mount type usable at launch",
+    "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - each `MOUNT` of a mount type usable at launch",
     "docs/cli.md § \"Check ids\""
   ],
-  "about": "A RUN --mount with no type= and a MOUNT of a type that's none in a LAUNCH block each fail the plan with wrong-kind, at their lines, rather than being planned silently.",
+  "about": "A MOUNT of a type that's none, in a RUN's WITH and on its own in a LAUNCH block, each fail the plan with wrong-kind, at their lines, rather than being planned silently.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

@@ -8,7 +8,7 @@ import WrappaValues
 /// can't link; a test keeps the two readers of one format in step.
 package struct LaunchDocument: Sendable, Equatable {
   /// The one major this launcher reads.
-  package static let format = "wrappa-plan/1"
+  package static let format = "wrappa-plan/2"
 
   package var format: String
   /// What the app runs; nil for an app built with `APP --executable`, which records none.

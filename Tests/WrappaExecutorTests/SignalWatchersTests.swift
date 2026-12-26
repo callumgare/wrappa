@@ -26,16 +26,6 @@ private struct LinesByRead: WatcherProbe {
 }
 
 @Suite struct SignalWatchersTests {
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal"
-  @Test func aWatcherArmedUntilItsFirstTriggerGivesOneMomentPerRead() {
-    var watchers = SignalWatchers<String, Int>()
-    watchers.add(
-      .init(key: "up", owner: "once", probe: GivenLines(pending: ["a", "b", "c"]), at: 1))
-    watchers.add(.init(key: "log", owner: "step", probe: GivenLines(pending: ["a", "b"]), at: 2))
-    let read = watchers.read(isFinal: { _ in false }, firstOnly: { $0.owner == "once" })
-    #expect(read.found.map(\.key) == ["up", "log", "log"])
-  }
-
   @Test func aTriggerBeforeItsWaitIsKeptForIt() async {
     var watchers = SignalWatchers<String, Int>()
     let id = watchers.expect(["up"])

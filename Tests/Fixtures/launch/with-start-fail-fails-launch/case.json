@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a WITH's ON body may give the statement FAIL",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a FAIL fails a started process's statement whatever step is running then",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
+  ],
+  "about": "A started server whose output shows line 2 is given FAIL by its WITH while the next step sleeps: the launch fails, its error window giving the reason, the running step and the server are ended, and the step after never runs.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["server-$RUN", "main-$RUN"]}
+}

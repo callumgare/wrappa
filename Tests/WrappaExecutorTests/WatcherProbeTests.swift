@@ -110,7 +110,7 @@ private final class LogFile {
       ])
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with no
+  /// @see docs/wrapp/states-and-signals.md § "When a signal listens" - a signal with no
   /// parameters is one signal: every stage that can see it hears the same triggers
   @Test func movedToAClonedTreeItCarriesOnFromWhereItWas() throws {
     let old = try LogFile()
@@ -124,7 +124,7 @@ private final class LogFile {
   }
 }
 
-/// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with no
+/// @see docs/wrapp/states-and-signals.md § "When a signal listens" - a signal with no
 /// parameters is one signal, and isn't given a copy
 @Suite struct FileProbeTests {
   @Test func aFileSeenInOneTreeIsntSeenAgainInItsClone() throws {

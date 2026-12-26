@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaExtensionKit
 import WrappaTestSupport
 
 @testable import WrappaPlanner
@@ -30,7 +31,30 @@ import WrappaTestSupport
   }
 
   static func options(_ keyword: Keyword) -> Set<String> {
-    Set(keyword.forms.flatMap(\.slots).filter { $0.role == .option }.map(\.name))
+    Set(keyword.forms.flatMap(\.slots).filter { $0.role == .option && $0.isWritten }.map(\.name))
+  }
+
+  /// Whether one of wrappa's own mount types has the setting: a `MOUNT`'s options are its
+  /// type's settings, so the keyword has none of its own.
+  static func isMountSetting(_ name: String) -> Bool {
+    let mounts: [[String: WrappaExtensionKit.JSONValue]] = [
+      ["type": "bind", "source": "a", "target": "b"],
+      ["type": "store", "source": "a", "target": "b"],
+      [
+        "type": "fetch", "url": "https://example.com/a", "target": "b",
+        "sha256": .string(String(repeating: "0", count: 64)),
+      ],
+    ]
+    return mounts.contains { mount in
+      let given = mount.merging([name: "true"]) { written, _ in written }
+      return (try? MountSpec.parse(.object(given))) != nil
+    }
+  }
+
+  @Test func aMountsSettingIsOneOfItsTypes() {
+    #expect(Self.isMountSetting("snapshot"))
+    #expect(Self.isMountSetting("mirror"))
+    #expect(!Self.isMountSetting("snapshots"))
   }
 
   /// Whether `text` writes `--<option>` as a whole option: `--key` isn't `--key-file`.
@@ -72,7 +96,8 @@ import WrappaTestSupport
       let firstWords = Set(entries.map { $0.keyword.words[0] })
       for option in section.synopsisOptions(onLinesStartingWith: firstWords).sorted() {
         #expect(
-          accepted.contains(option),
+          accepted.contains(option)
+            || (section.heading == "MOUNT" && Self.isMountSetting(option)),
           "§ \"\(section.heading)\" gives --\(option), which the parser doesn't take")
       }
     }

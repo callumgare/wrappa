@@ -32,7 +32,7 @@ extension Builder {
       do {
         specs.append(try MountSpec.parse(value))
       } catch {
-        throw ExecuteFailed("its --mount: \(error.message)")
+        throw ExecuteFailed("its mount: \(error.message)")
       }
     }
     // docs/extensions/extension-points.md § "Its forms" - the RUN's mounts are in place
@@ -58,11 +58,7 @@ extension Builder {
   private func runnerSteps(
     _ planned: PlannedStatement, _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
-    let isProcess =
-      planned.keyword == "START" || planned.with?.hears == true
-      || planned.options.contains {
-        ["monitor-process", "fail-when", "done-when"].contains($0.name)
-      }
+    let isProcess = planned.keyword == "START" || planned.with?.hears == true
     for node in handling.steps.flatMap(\.runnable) {
       let node = node.replacingStepTemp(with: place.stepTemp)
       guard let execute = node.execute else {
@@ -132,7 +128,7 @@ extension Builder {
 
   /// A `START` a runner runs: its work started, and left running; the `START` moves on
   /// once it has said which program it started, and once it's ready, when its step
-  /// declared `ready` and no `--ready-when` decides instead
+  /// declared `ready` and no `READY` in its `WITH` decides instead
   /// (docs/extensions/protocol/needs.md § "`ready`: the process is ready").
   private func startRunnerProcess(
     _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
@@ -199,7 +195,7 @@ extension Builder {
       ready: execute.ready, at: place)
   }
 
-  /// A runner's started process, added to what's alive, armed with its signals, and
+  /// A runner's started process, added to what's alive, its `WITH`'s `ON`s listening, and
   /// waited for until it's ready.
   private func register(
     _ planned: PlannedStatement, runner: RunnerProcess, pid: pid_t, path: String, folder: URL,
@@ -224,16 +220,11 @@ extension Builder {
     let table = session.processes
     if let signals {
       await signals.started(monitored)
-      await signals.stoppable(monitored, by: started) {
-        if await table.remove(started) { await started.stop() }
-      }
+      await signals.stoppable(monitored, by: started)
     }
     // Waiting until it's ready ends it when the build is cancelled, as a START's wait
     // does, so a cancel never waits on a process that won't be ready.
-    let readyWhen =
-      planned.with?.waitsForReady == true
-      || planned.options.contains { $0.name == "ready-when" }
-    if readyWhen, let signals {
+    if planned.with?.waitsForReady == true, let signals {
       let ready = await withTaskCancellationHandler {
         await signals.ready(monitored)
       } onCancel: {

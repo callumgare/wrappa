@@ -10,14 +10,13 @@ RUN --network=default echo "$HOME" ${const.n} $$x | wc
 #                                             ^^ constant.character.escape.wrapp
 
 RUN \
-    --mount={type: "bind", source: "a, b.iss", target: "c"} \
-#   ^^^^^^^^ variable.parameter.option.wrapp
-#            ^^^^ support.type.property-name.wrapp
-#                  ^^^^^^ string.quoted.double.wrapp
-    --mount=type=bind,target="C:\a b" \
-#   ^^^^^^^^ variable.parameter.option.wrapp
-#                            ^^^^^^^^ string.quoted.double.wrapp
-#                                     ^ constant.character.escape.line-continuation.wrapp
+    --uses=["git", "hg"] \
+#   ^^^^^^ variable.parameter.option.wrapp
+#           ^^^^^ string.quoted.double.wrapp
+    --timeout="2h" \
+#   ^^^^^^^^^ variable.parameter.option.wrapp
+#             ^^^^ string.quoted.double.wrapp
+#                  ^ constant.character.escape.line-continuation.wrapp
     make all
 #   ^^^^ meta.embedded.shell.wrapp
 
@@ -62,6 +61,10 @@ RUN --timeout=2h
 WITH   # what's attached
 # <--- keyword.control.wrapp
 #      ^ comment.line.number-sign.wrapp
+  MOUNT bind --source="a, b.iss" --target=c
+# ^^^^^ keyword.other.instruction.wrapp
+#            ^^^^^^^^ variable.parameter.option.wrapp
+#                     ^^^^^^^^^^ string.quoted.double.wrapp
   ON OUTPUT CONTAINS "done" THEN STOP
 # ^^ keyword.other.instruction.wrapp
 #                                ^^^^ keyword.other.instruction.wrapp

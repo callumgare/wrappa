@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in it is of a module's mount type usable at launch, by a RUN's --mount or a MOUNT, lasting until its step ends, its UNMOUNT, or the launch's end",
+    "docs/wrapp/instructions/launch.md § \"The block form\" - a mount in it is of a module's mount type usable at launch, by a MOUNT, in a RUN's WITH or on its own, lasting until its step ends, its UNMOUNT, or the launch's end",
     "docs/wrapp/instructions/mount.md § \"MOUNT\" - in a launch, only a mount of a type usable there, whose target is outside the app; it lasts until its UNMOUNT or the launch's end",
     "docs/extensions/protocol/actions.md § \"Mount types\" - the steps that place it run at its MOUNT, those that remove it at its UNMOUNT",
     "docs/extensions/protocol/actions.md § \"Mount types\" - in a launch, a setting known only when reached is {\"unknown\": …}, carried in its steps' input and filled in when the step runs",

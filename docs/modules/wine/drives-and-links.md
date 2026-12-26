@@ -24,12 +24,12 @@ RUN wine 'D:\setup.exe'                            # C:\discs\setup.exe
 - **It's a path in the app, so it's taken only where one is**
   ([extensions/extension-points.md § "Resolving"](../../extensions/extension-points.md#resolving)).
   Where something is read from (`ADD`'s source, a `bind` mount's
-  `source=`), it fails the plan rather than being read as a file of the
+  `--source`), it fails the plan rather than being read as a file of the
   Mac's. A file already in the prefix is copied with `RUN cp`. One in
   another stage's prefix is read with
   `stage://<stage>/SharedSupport/wine-prefix/drive_c/…`.
 - **In a `LAUNCH` block, only the module's own slots take one**: the runner's
-  command, its `--clear` and `--clean-exit-log`, `wine::link`'s `target=`, and
+  command, its `--clear` and `--clean-exit-log`, `wine::link`'s `--target`, and
   `WINE::DRIVE`'s folder and `--seed`.
   A launch is planned at build but runs when the prefix is the attached
   image, so they take the path as text and resolve it when it's used.
@@ -176,11 +176,14 @@ END
 ### A drive for some steps
 
 The [mount type](../../glossary.md#mount-type) `wine::drive` is a drive for as
-long as the mount lasts, by a `RUN --mount` or a `MOUNT … AS <name>`:
+long as the mount lasts, by a `MOUNT` in a `RUN`'s `WITH` or a `MOUNT … AS <name>`:
 
 ```wrapp
-RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1},source=${input.disc-2} \
-    wine 'D:\setup.exe' /s
+RUN
+  wine 'D:\setup.exe' /s
+WITH
+  MOUNT wine::drive --letter=d --cdrom --source=${input.disc-1} --source=${input.disc-2}
+END
 
 MOUNT wine::drive --letter=y --path=SharedSupport/installer AS lent-y
 RUN wine 'Y:\setup.exe'
@@ -262,23 +265,26 @@ STORE saves --key=com.example.game.saves
 STORE game-files --key=com.example.game.files
 
 LAUNCH
-  RUN --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" \
-      --mount=type=wine::link,source=store://game-files,target="C:\Game\*.ini" \
-      --mount=type=wine::link,source=store://game-files,target="C:\Game\*.sav" \
-      wine C:\Game\game.exe
+  RUN
+    wine C:\Game\game.exe
+  WITH
+    MOUNT wine::link --source=store://saves --target="C:\users\wrappa\Documents"
+    MOUNT wine::link --source=store://game-files --target="C:\Game\*.ini"
+    MOUNT wine::link --source=store://game-files --target="C:\Game\*.sav"
+  END
 END
 ```
 
-- **`source=`** is a store's folder (`store://saves`, or a folder in one,
+- **`--source`** is a store's folder (`store://saves`, or a folder in one,
   `store://sign-in/config`), which the link writes to, or a folder in the
   app.
-- **`target=`** is a Windows path, taken as text and resolved when the link is
+- **`--target`** is a Windows path, taken as text and resolved when the link is
   placed. It may exist: it's set aside while the link is in place, and put
   back after.
 - **A folder link** replaces the folder with a link to the store. What was
   in the folder seeds an empty store the first time, so defaults the build
   put there aren't lost.
-- **A file-pattern link** (`target="C:\Game\*.ini"`) links each matching
+- **A file-pattern link** (`--target="C:\Game\*.ini"`) links each matching
   file in the folder into the store. A pattern is the last segment only.
   New files that match are moved into the store when the link is removed: at
   its step's end, its `UNMOUNT`, or the launch's end.

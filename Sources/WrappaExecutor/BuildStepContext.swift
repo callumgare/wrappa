@@ -212,8 +212,8 @@ package actor BuildStepContext: CoreStepContext {
   package func runProgram(
     _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
   ) async throws -> Int32 {
-    // docs/wrapp/states-and-signals.md § "Watching a process" - what a signal
-    // armed with it reads of its output is written to files, as a started process's is.
+    // docs/wrapp/states-and-signals.md § "Watching a process" - what its WITH's
+    // ONs read of its output is written to files, as a started process's is.
     var files: ProcessOutputFiles?
     var outputFolder: URL?
     if let signals, signals.keepsOutput {
@@ -323,14 +323,12 @@ package actor BuildStepContext: CoreStepContext {
       }, onEnded: { startedEvents?.ended($0) })
     await session.processes.add(started)
     guard let signals else { return }
-    // docs/wrapp/states-and-signals.md § "Arming a signal" - what it arms is armed
-    // with it; --ready-when waits for its signal before the next step starts.
+    // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's
+    // ONs listen from its start, and a READY there is waited for before the next step.
     await signals.started(monitored)
     let table = session.processes
-    await signals.stoppable(monitored, by: started) {
-      if await table.remove(started) { await started.stop() }
-    }
-    // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
+    await signals.stoppable(monitored, by: started)
+    // docs/wrapp/states-and-signals.md § "When a signal listens" - what's armed with it is
     // armed as it starts: it was held until then, so a watcher misses nothing it writes.
     process.resume()
     let ready = await withTaskCancellationHandler {

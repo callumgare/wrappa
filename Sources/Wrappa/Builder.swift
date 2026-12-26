@@ -202,7 +202,7 @@ struct Builder {
         "CFBundleName": plan.app.name ?? app.deletingPathExtension().lastPathComponent,
         "CFBundleExecutable": executable,
         "CFBundleIconFile": icon.file,
-        "WrappaPlanFormat": "wrappa-plan/1",
+        "WrappaPlanFormat": "wrappa-plan/2",
       ].merging(icon.name.map { ["CFBundleIconName": $0] } ?? [:]) { $1 }
         .merging(launcherKeys) { $1 },
       removing: removedKeys + (icon.name == nil ? ["CFBundleIconName"] : []))

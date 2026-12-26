@@ -5,16 +5,18 @@ SIGNAL progress
   FIELD total --kind=number --min=1
   FIELD phase --one-of=copying,patching --default=copying
 END
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+): (?<file>.*)"
-  FIELD done --kind=number
-  FIELD total --kind=number
+STAGE game
+  SIGNAL copying
+    ON LOG "install.log" MATCHES "Copying (?<done>\d+) of (?<total>\d+): (?<file>.*)"
+    FIELD done --kind=number
+    FIELD total --kind=number
+  END
+  SIGNAL stuck ON QUIET copying --for=10m
+  ON SIGNAL copying
+    TRIGGER progress --done=${event.done} --total=${event.total}
+  END
+  RUN touch a.txt
 END
-SIGNAL stuck ON QUIET copying --for=10m
-ON SIGNAL copying
-  TRIGGER progress --done=${event.done} --total=${event.total}
-END
-RUN --monitor-process=copying /usr/bin/true
+ADD stage://game/a.txt Resources/
 TRIGGER progress --done=3 --total=12
 LAUNCH /usr/bin/true

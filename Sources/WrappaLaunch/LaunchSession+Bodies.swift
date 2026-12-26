@@ -83,18 +83,10 @@ extension LaunchSession {
   ///
   /// Nor does a main step go on before the bodies `step`'s own `WITH` heard triggers for,
   /// and those they trigger in turn, are done.
-  func waitForBodies(of keys: Set<String>, step: Int) async {
-    await waitForBodies(from: roots(of: keys), step: step)
-  }
-
-  /// The triggers of `keys` waiting or running, by their roots.
-  func roots(of keys: Set<String>) -> Set<Int> {
-    let heard = signals.strands.values.flatMap(\.waitingOrRunning)
-    return Set(heard.filter { keys.contains($0.key) }.map(\.root))
-  }
-
-  func waitForBodies(from roots: Set<Int>, step: Int) async {
+  func waitForBodies(of keys: Set<String> = [], step: Int) async {
     guard Self.strand == LaunchStrand.main else { return }
+    let heard = signals.strands.values.flatMap(\.waitingOrRunning)
+    let roots = Set(heard.filter { keys.contains($0.key) }.map(\.root))
     await waitWhilePending { roots.contains($0.root) || $0.origins.contains(step) }
   }
 
@@ -113,8 +105,8 @@ extension LaunchSession {
 
   // MARK: Failing and ending
 
-  /// Something beside the steps failed the launch: a body's step, a `--fail-when`, a
-  /// watcher's data.
+  /// Something beside the steps failed the launch: a body's step, the `FAIL`
+  /// of a `START`'s `WITH`, a watcher's data.
   func failLaunch(_ failure: LaunchFailure) {
     guard sideFailure == nil, quitSignal == nil else { return }
     log?.line("the launch failed beside its steps: \(failure.message)")

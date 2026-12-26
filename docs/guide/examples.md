@@ -98,8 +98,11 @@ ADD icon.icns Resources/icon.icns
 APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
 
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
-      wine 'C:\Program Files\PuTTY\putty.exe'
+  RUN
+    wine 'C:\Program Files\PuTTY\putty.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\SimonTatham"
+  END
 END
 ```
 
@@ -237,8 +240,11 @@ END
 APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
 
 LAUNCH
-  RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
-      wine 'C:\Program Files\Notepad++\notepad++.exe'
+  RUN
+    wine 'C:\Program Files\Notepad++\notepad++.exe'
+  WITH
+    MOUNT wine::link --source=store://settings --target="C:\users\wrappa\AppData\Roaming\Notepad++"
+  END
 END
 ```
 

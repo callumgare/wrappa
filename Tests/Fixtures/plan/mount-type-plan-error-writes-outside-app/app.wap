@@ -1,4 +1,8 @@
 REGISTER MOUNT-TYPE marker bin/marker
 APP --default-id=com.example.mount-type-writes-outside
-RUN --mount=type=marker,target=Resources/marker.txt /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT marker --target=Resources/marker.txt
+END
 LAUNCH /usr/bin/true

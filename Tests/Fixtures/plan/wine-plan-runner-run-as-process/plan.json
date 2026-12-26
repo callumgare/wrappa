@@ -1,14 +1,14 @@
 {
   "run-order": {
     "$includes": [
-      {"run": 47, "statement": 83, "stage": "game"},
+      {"run": 47, "statement": 87, "stage": "game"},
       {"run": 49, "statement": 43, "result": true},
       {"run": 50, "statement": 44, "result": false},
       {"run": 51, "statement": 45, "result": false},
       {"run": 52, "statement": 46, "result": false},
       {
         "run": 60,
-        "statement": 80,
+        "statement": 82,
         "handled-by": [
           {
             "point": "command-runner",
@@ -18,7 +18,7 @@
       },
       {
         "run": 62,
-        "statement": 81,
+        "statement": 85,
         "handled-by": [
           {
             "point": "command-runner",
@@ -54,12 +54,11 @@
       {"id": 51, "instruction": "ON"},
       {"id": 58, "instruction": "IF"},
       {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
-      {"id": 76, "instruction": "PARAM", "content": [{"text": "PARAM p --kind=process"}]},
       {"id": 78, "instruction": "SIGNAL"},
       {"id": 79, "instruction": "SIGNAL"},
-      {"id": 80, "instruction": "RUN", "content": [{"at": {"line": 11}}]},
-      {"id": 81, "instruction": "RUN", "content": [{"at": {"line": 12}}]},
-      {"id": 82, "instruction": "LAUNCH"}
+      {"id": 82, "instruction": "RUN"},
+      {"id": 85, "instruction": "RUN"},
+      {"id": 86, "instruction": "LAUNCH"}
     ]
   }
 }

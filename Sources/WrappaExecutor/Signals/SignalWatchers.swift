@@ -4,7 +4,7 @@ import WrappaValues
 
 /// A watcher armed: the signal it triggers, by its key, what armed it (`Owner`, which
 /// says what disarms it), what it reads, and where it's written (`Place`), as a build or a
-/// launch names it (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// launch names it (docs/wrapp/states-and-signals.md § "When a signal listens").
 package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package var key: String
   package var owner: Owner
@@ -36,9 +36,7 @@ package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendab
 /// bus (an actor), which decides what a trigger reaches: a build's `SignalBus` works its
 /// `ON`s out at once and follows stages; a launch's `LaunchSession` runs their bodies
 /// beside its steps, one trigger at a time, on a strand of their own (a task-local), with
-/// their own constants, `FOR` names and failures, the states shared. A watcher armed until
-/// its first trigger (`--ready-when`, `--fail-when`) gives no more than one moment a read,
-/// however many lines a stalled read finds.
+/// their own constants, `FOR` names and failures, the states shared.
 package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package typealias Watcher = ArmedWatcher<Owner, Place>
   package typealias Heard = (key: String, data: JSONValue)
@@ -124,12 +122,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   /// process has ended, which are then disarmed; then works out each `QUIET`, armed while
   /// any of its signals is, once a quiet spell.
   /// docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
-  ///
-  /// A watcher `firstOnly` picks (one armed until its first trigger) gives no more than its
-  /// first moment, however many a read finds.
-  package mutating func read(
-    now: Date = Date(), isFinal: (Watcher) -> Bool, firstOnly: (Watcher) -> Bool = { _ in false }
-  ) -> Read {
+  package mutating func read(now: Date = Date(), isFinal: (Watcher) -> Bool) -> Read {
     var read = Read()
     var ended: [Int] = []
     // Asked of each process once, before any is read: its watchers have their last read
@@ -143,9 +136,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
       let watcher = armed[index]
       let processEnded = watcher.endsWith.flatMap { finished[$0.pid] } ?? false
       let final = processEnded || isFinal(watcher)
-      var moments = armed[index].probe.readPlaced(now: now, final: final)
-      if firstOnly(watcher) { moments = Array(moments.prefix(1)) }
-      for moment in moments {
+      for moment in armed[index].probe.readPlaced(now: now, final: final) {
         read.found.append((watcher.key, moment.data, watcher.at))
         places.append((moment.file, moment.position))
       }

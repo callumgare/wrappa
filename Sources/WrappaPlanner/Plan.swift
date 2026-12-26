@@ -230,8 +230,6 @@ public struct PlannedStatement: Sendable, Hashable {
   /// What the run order reaches before the step: triggers reported there, watchers armed
   /// (docs/wrapp/states-and-signals.md § "Its signals").
   package var before: [PlannedPoint] = []
-  /// The signals its options arm or wait for.
-  package var signals: [StepSignal] = []
   /// What its `WITH` asks of its process; nil when it has none, or only mounts.
   package var with: PlannedWith?
   /// In a launch, a `RUN`'s or `START`'s `WITH`: its `ON`s, and its `MOUNT`s, whose steps

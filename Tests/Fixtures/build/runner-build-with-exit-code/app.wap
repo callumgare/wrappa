@@ -1,0 +1,12 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-end-code
+SIGNAL ended
+  ON MANUAL TRIGGER
+  FIELD code --kind=integer
+END
+RUN
+  wine setup.exe
+WITH
+  ON EXIT THEN TRIGGER ended --code=${event.code}
+END
+LAUNCH /usr/bin/true

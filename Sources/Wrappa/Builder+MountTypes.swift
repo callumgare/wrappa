@@ -26,17 +26,10 @@ extension Builder {
     var own = planned
     own.handledBy = planned.handledBy.filter { $0.point != .mountType }
     own.options = planned.options.filter { option in
-      guard option.name == "mount", let value = option.value else { return true }
-      let type: String? =
-        switch value {
-        case .string(let word):
-          word.split(separator: ",").first { $0.hasPrefix("type=") }.map {
-            String($0.dropFirst("type=".count))
-          }
-        case .object(let fields): fields["type"]?.stringValue
-        default: nil
-        }
-      return type.map { ["store", "bind", "fetch"].contains($0) } ?? true
+      guard option.name == "mount", let type = option.value?["type"]?.stringValue else {
+        return true
+      }
+      return ["store", "bind", "fetch"].contains(type)
     }
     return own
   }

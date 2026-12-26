@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - its handler is what wrappa runs to make a watcher work: while its signal is armed, it looks, and each thing it finds is a trigger",
+    "docs/extensions/protocol/actions.md § \"Watching\" - watch runs for as long as the signal is armed, in a build in the sandbox its needs make; each thing it finds it sends as a trigger, its data an object of its fields; wrappa answers each, and the signal is triggered with it; a watcher in a WITH is told its statement's process as process; unwatch ends it when that process has ended: the handler answers the unwatch, then the watch",
+    "docs/extensions/protocol/actions.md § \"Watching\" - what watch is sent: name, the keyword as registered without the importer's namespace; arguments worked out as the signal is armed; context with used-in, stage and folder only; process {pid, path}",
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a module's watcher is given this process when it takes one",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a STOP ends the process and lets the statement succeed"
+  ],
+  "about": "A RUN's WITH has a module's PORT-OPEN: watch is sent its name, arguments, context and the RUN's process; its trigger is checked against its fields, and the ON's body triggers a signal another ON hears (its TRIGGER carrying the data), then STOPs the RUN, which succeeds; the watcher is then disarmed, so unwatch is sent and answered before the watch is.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "after": {"not-running": ["watchable-build-done-when-on-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

@@ -30,13 +30,11 @@ instruction's arguments are its [parameters](#parameter) without
 
 ### Armed
 
-Of a [signal](#signal): able to be [triggered](#trigger). A signal with no
-parameters is armed from its declaration to the end of its scope. One with
-parameters is armed by something that gives it its arguments, such as
-`START --monitor-process`, until that thing ends. `ON` never arms a signal:
-it only listens
-([wrapp/states-and-signals.md § "Arming a signal"](wrapp/states-and-signals.md#arming-a-signal)).
-See [Unarmed](#unarmed).
+Of a [signal](#signal), or an `ON` with a watcher of its own: watching, so able
+to be [triggered](#trigger). A declared signal is armed from its declaration to
+the end of its scope, and an `ON` in a [`WITH`](#with) while its statement's
+[process](#process) is alive. After that it's **disarmed**
+([wrapp/states-and-signals.md § "When a signal listens"](wrapp/states-and-signals.md#when-a-signal-listens)).
 
 ### Block
 
@@ -174,8 +172,8 @@ one app by default, or across apps with `--shared-by=key` ([wrapp/instructions/l
 ### Mount
 
 Something placed in the [tree](#tree) for a while, a link to a store's
-folder or a file of the Mac's: for one step (`RUN --mount=…`), or until its
-`UNMOUNT` (`MOUNT`). Its type is wrappa's or a module's
+folder or a file of the Mac's: for one step (a `MOUNT` in a `RUN`'s
+[`WITH`](#with)), or until its `UNMOUNT`. Its type is wrappa's or a module's
 [mount type](#mount-type)
 ([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)).
 
@@ -245,7 +243,7 @@ Every instruction has one; a custom instruction's comes from its `PARAM`s
 
 ### Source
 
-Docker's meaning only: what `ADD` reads from, and a mount's `source=`. Its
+Docker's meaning only: what `ADD` reads from, and a mount's `--source`. Its
 [kind](#kind) is a [host-relative path](#host-relative-path).
 
 ### Stage
@@ -303,13 +301,6 @@ something, an `ON`'s own watcher does, or `TRIGGER` names it. It carries
 data, read in an `ON` as `${event.<field>}`. The verb is *trigger* too
 ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
 
-### Unarmed
-
-Of a [signal](#signal): unable to be [triggered](#trigger). A signal with
-parameters is unarmed until something arms it, and is **disarmed** when that
-thing ends; it may be armed again later, with other arguments. See
-[Armed](#armed).
-
 ### Value
 
 What a `${…}` reads and an [expression](#expression) works out. A value is
@@ -326,10 +317,17 @@ how to build an app, as a Dockerfile says how to build an image
 ### Watcher
 
 A [watchable](#watchable) written with its arguments
-(`LOG "${param.installer.output}" MATCHES "…"`, `PROCESS installer --end`),
+(`LOG setup.log MATCHES "…"`, `PROCESS server --end`),
 after an `ON` or a `SIGNAL`'s `ON`. Every [signal](#signal) has one, written
 the same way after either `ON`
 ([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
+
+### `WITH`
+
+What follows a [statement](#statement)'s command to attach things to it: the
+`ON`s that hear what its [process](#process) does, and the
+[mounts](#mount) it needs, for as long as it runs
+([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)).
 
 ### Word
 
@@ -402,7 +400,7 @@ build cache does ([building/what-builds-keep.md](building/what-builds-keep.md#la
 ### Mirror
 
 Another URL for the same download, given with `ADD --mirror` or a `fetch`
-mount's `mirror=`, and tried in order after the main URL fails. It's
+mount's `--mirror`, and tried in order after the main URL fails. It's
 allowed only with a checksum, which is what makes another URL safe
 ([wrapp/instructions/add.md](wrapp/instructions/add.md)).
 

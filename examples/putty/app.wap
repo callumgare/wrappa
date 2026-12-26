@@ -19,6 +19,9 @@ ADD icon.icns Resources/icon.icns
 APP --name=PuTTY --default-id=com.example.putty --icon=Resources/icon.icns
 
 LAUNCH
-  RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
-      wine 'C:\Program Files\PuTTY\putty.exe'
+  RUN
+    wine 'C:\Program Files\PuTTY\putty.exe'
+  WITH
+    MOUNT wine::registry --source=store://settings/registry.reg --owns="HKCU\Software\SimonTatham"
+  END
 END

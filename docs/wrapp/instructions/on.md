@@ -40,19 +40,21 @@ ON … THEN <statement>          # any of them, with a body of one statement
 | a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](../states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
 ```wrapp
-SIGNAL installed
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" CONTAINS "Installation complete"
-END
-
+STATE step = "starting"
+SIGNAL copied ON MANUAL TRIGGER
 SIGNAL phase
   ON MANUAL TRIGGER
   FIELD name --kind=text
 END
 
-ON SIGNAL installed THEN TRIGGER phase --name=installed
+ON STATE CHANGE step THEN TRIGGER phase --name=${state.step}
+ON SIGNAL copied THEN TRIGGER phase --name=copied
 
-RUN --monitor-process=installed wine setup.exe      # with the wine module
+RUN
+  wine setup.exe      # with the wine module
+WITH
+  ON OUTPUT CONTAINS "Installation complete" THEN TRIGGER phase --name=installed
+END
 ```
 
 **Good to know**
@@ -65,7 +67,6 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
   In a code instruction's, it may do the first two.
 - In a `LAUNCH` block, its body may hold anything the launch may run,
   except another `ON`.
-- It only listens: it never arms its signal.
 - What triggered it is read in its body as `${event.<field>}`:
   `ON LOG setup.log MATCHES "(?<done>\d+)%" THEN TRIGGER progress --done=${event.done}`.
 - To run the same thing for several watchers, give each its own `ON … THEN
@@ -79,12 +80,11 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 <details>
 <summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
 
-- **It only listens**: it hears its signal's triggers from its statement on,
-  whenever the signal is [armed](../../glossary.md#armed), and never arms it.
-  What arms a signal is in
-  [states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal).
-- **An `ON` with its watcher written in place** is an unnamed signal with
-  no parameters, armed from its statement.
+- **It hears its signal's triggers from its statement on.** For how long a
+  signal watches is in
+  [states-and-signals.md § "When a signal listens"](../states-and-signals.md#when-a-signal-listens).
+- **An `ON` with its watcher written in place** is an unnamed signal,
+  which watches from its statement.
 - **`ON … THEN <statement>`** is an `ON` whose body is that one statement,
   with no `END`
   ([syntax.md § "`THEN`: a body of one statement"](../syntax.md#then-a-body-of-one-statement)).
@@ -92,15 +92,14 @@ RUN --monitor-process=installed wine setup.exe      # with the wine module
 - **`ON` is always followed by a keyword naming its watchable**, so the
   forms never overlap. Its signal, state or watcher is written by its name,
   bare, as any handle is; a value is read with `${…}` ([syntax.md](../syntax.md)).
-  A `PARAM` of a handle's kind is written by its name too:
-  `ON PROCESS installer --end` ([PARAM](param.md)).
-- **A process** is a process's name: a signal's parameter of kind `process`,
-  or one started with `AS` (`ON PROCESS wineserver --end`)
+  A `PARAM` of a handle's kind is written by its name too ([PARAM](param.md)).
+- **A process** is the name of one started with `AS`
+  (`ON PROCESS wineserver --end`)
   ([states-and-signals.md § "Watching a process"](../states-and-signals.md#watching-a-process)).
   **`--named="<name>"`** in its place is any process on the Mac with exactly
   that name (`ON PROCESS --named="Steam" --start`).
-- **A process's output is a file**, watched with `LOG`:
-  `ON LOG "${param.installer.output}" MATCHES "…"`.
+- **A started process's output is a file** too, watched with `LOG`:
+  `ON LOG "${process.server.output}" MATCHES "…"`.
 - **Where it's written decides what its body may hold**: in a build, only
   [`TRIGGER`](trigger.md)s and `IF`s around them, except
   [`ON BUILD END`](#on-build-end)'s; in a `LAUNCH` block, anything the

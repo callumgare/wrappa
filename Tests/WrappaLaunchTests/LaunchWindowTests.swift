@@ -31,7 +31,7 @@ struct WindowedLaunch {
     let words = arguments.map { #"{"value": \#(JSONValue.string($0).jsonText)}"# }
     app = try SessionApp(
       launchJSON: """
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "\(program)",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "\(program)",
          "arguments": [\(words.joined(separator: ", "))]}}, "stores": [], "app": {}}
         """)
     var settings = app.settings

@@ -296,36 +296,31 @@ extension Planning {
     Add.isDownload(source) || StagePath.split(source) != nil || StorePath.split(source) != nil
   }
 
-  /// A `RUN`'s mounts, or a `MOUNT`'s one, those known without planning.
+  /// A `MOUNT`'s mount, when it's known without planning; one in a `WITH` is visited itself.
   private mutating func wholeFileMounts(_ node: BoundStatement, _ values: WholeFileValues)
     -> [JSONValue]
   {
-    if case .keyword(let keyword) = node.meaning, keyword.name == "MOUNT" {
-      var use = InstructionUse(options: [], arguments: [])
-      for argument in node.arguments {
-        guard let type = wholeFileValue(argument.value, schema: .text, slot: "type", values)
-        else { return [] }
-        use.arguments.append(type)
-      }
-      for option in node.options {
-        guard let value = option.value else {
-          use.options.append(.init(name: option.name, value: nil))
-          continue
-        }
-        // Only its source is checked here, so what else isn't known doesn't matter.
-        if let known = wholeFileValue(value, schema: .any, slot: "--\(option.name)", values) {
-          use.options.append(.init(name: option.name, value: known))
-        } else if option.name == "source" {
-          return []
-        } else if option.name == "target" {
-          use.options.append(.init(name: option.name, value: "unknown"))
-        }
-      }
-      return [use.mount]
+    guard case .keyword(let keyword) = node.meaning, keyword.name == "MOUNT" else { return [] }
+    var use = InstructionUse(options: [], arguments: [])
+    for argument in node.arguments {
+      guard let type = wholeFileValue(argument.value, schema: .text, slot: "type", values)
+      else { return [] }
+      use.arguments.append(type)
     }
-    let mounts = node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
-    var known = mounts.compactMap { wholeFileValue($0, schema: .any, slot: "--mount", values) }
-    for mount in Self.withMounts(of: node) { known += wholeFileMounts(mount, values) }
-    return known
+    for option in node.options {
+      guard let value = option.value else {
+        use.options.append(.init(name: option.name, value: nil))
+        continue
+      }
+      // Only its source is checked here, so what else isn't known doesn't matter.
+      if let known = wholeFileValue(value, schema: .any, slot: "--\(option.name)", values) {
+        use.options.append(.init(name: option.name, value: known))
+      } else if option.name == "source" {
+        return []
+      } else if option.name == "target" {
+        use.options.append(.init(name: option.name, value: "unknown"))
+      }
+    }
+    return [use.mount]
   }
 }

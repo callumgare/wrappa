@@ -99,7 +99,7 @@ modification time and size.
 - **"No display"** is the program's output holding `nodrv_CreateWindow`, whatever the
   version. Printed twice, what the `RUN` left is ended at once, not waited for. A started
   server and its session are left as they are.
-- **The program's first run is the process** for `--monitor-process`, so the second is part
+- **The program's first run is the process** a `WITH` hears, so the second is part
   of the step.
 - **Beside a server**, the system programs alive once the program has ended that weren't
   before it started are handed to the server (`belongs-to`).

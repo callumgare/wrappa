@@ -1,5 +1,9 @@
 STORE downloads --retention=cache --key=com.example.store.downloads
 APP --default-id=com.example.store
 RUN mkdir Resources
-RUN --mount=type=bind,source=store://downloads/config,target=config/ cp config/a.txt Resources/a.txt && echo changed > config/a.txt && echo new > config/b.txt
+RUN
+  cp config/a.txt Resources/a.txt && echo changed > config/a.txt && echo new > config/b.txt
+WITH
+  MOUNT bind --source=store://downloads/config --target=config/
+END
 LAUNCH /usr/bin/true

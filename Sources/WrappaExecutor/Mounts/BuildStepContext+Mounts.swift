@@ -219,7 +219,7 @@ extension BuildStepContext {
   /// (docs/wrapp/instructions/run.md § "RUN").
   private func placeFetch(_ spec: MountSpec, at target: URL) async throws {
     guard let url = spec.url, let hash = spec.sha256 else {
-      throw Refusal("a fetch mount gives its url= and sha256=")
+      throw Refusal("a fetch mount gives its --url and its --sha256")
     }
     let name = RequestURL.name(of: url) ?? "download"
     let file = try await download(

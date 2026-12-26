@@ -1,5 +1,9 @@
 STORE saves --key=com.example.mount-type-kept.saves
 REGISTER MOUNT-TYPE marker bin/marker
 APP --default-id=com.example.mount-type-kept
-RUN --mount=type=marker,source=store://saves/config,target=Resources/marker.txt /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT marker --source=store://saves/config --target=Resources/marker.txt
+END
 LAUNCH /usr/bin/true

@@ -101,10 +101,10 @@ every build of that target.
   first, and the run order carries on through them. A state one sets is
   read by those after it, and a `LAUNCH` starts from after the last of
   them, each state at its value there.
-- **Stages that set or read the same state, or arm, trigger or listen to the
+- **Stages that set or read the same state, or declare, trigger or listen to the
   same signal (a `QUIET` reading it included), run one after another**, in
   the run order. wrappa may build stages side by side, for speed, only where
-  they share none of these. So neither a step's values, an arming error, nor
+  they share none of these. So neither a step's values nor
   the order of the triggers that follow the run order depends on scheduling.
 
 ## When a value is known
@@ -178,8 +178,8 @@ limited is *when*, to keep three properties:
   person or a process ends them.
 - **`TRY … ELSE … END` is a launch's only.** It handles a step failing,
   which in a build would be the build steering what runs next, feeding
-  planning. A build ends a step on a signal with `RUN --fail-when=` or
-  `--done-when=` instead
+  planning. A build ends a step on an event with a `STOP` or `FAIL` in its
+  `WITH` instead
   ([wrapp/processes-and-mounts.md § "Ending a process early"](wrapp/processes-and-mounts.md#ending-a-process-early)).
 - **Custom instructions are macros**, expanded while planning, and never
   recursive, directly or through others: a cycle is one error, at the
@@ -216,7 +216,7 @@ target is given.
 - **Declarations follow the run order too**, as `ENV` does in a
   Dockerfile: something is usable from the line that declares it, at the
   top level as in a stage.
-- **A top-level signal with no parameters can't watch the tree**, whether or
+- **A top-level signal can't watch the tree**, whether or
   not a target is given ([SIGNAL](wrapp/instructions/signal.md)).
 - **A module's top level runs once, without a tree**, the first time the
   build reaches a `USE` of it ([USE](wrapp/instructions/use.md)).

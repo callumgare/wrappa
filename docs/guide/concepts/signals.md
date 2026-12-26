@@ -10,7 +10,7 @@ appearing, a line in a log, a process ending. Each time it happens is a
  what's watched                   signal      each trigger reaches
  TRIGGER phase …            ───▶ phase  ───▶ the build's output (wrappa build)
  FILE …/notepad++.exe       ───▶ copied ───▶ ON SIGNAL copied, the build's output
- STALLED …/drive_c --for=10m ──▶ stuck  ───▶ RUN --fail-when=stuck
+ STALLED …/drive_c --for=10m ──▶ stuck  ───▶ ON SIGNAL stuck THEN FAIL
 ```
 
 ## Reporting progress with `TRIGGER`
@@ -92,21 +92,25 @@ STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
     TRIGGER phase --name=copied
   END
 
-  RUN --fail-when=stuck wine 'C:\setup\npp-installer.exe' /S
+  RUN
+    wine 'C:\setup\npp-installer.exe' /S
+  WITH
+    ON SIGNAL stuck THEN FAIL "The installer has stopped making progress"
+  END
 END
 ```
 
 `ON SIGNAL copied` runs its body each time `copied` triggers, and passes the
-news on as a `phase`. `--fail-when=stuck` steers the build: if `C:\`
-stops growing for ten minutes, wrappa ends the installer and the step fails,
-in place of waiting for ever. `--done-when` is its partner, for an
-installer that finishes and never exits
+news on as a `phase`. The `ON` in the installer's `WITH` steers the build: if
+`C:\` stops growing for ten minutes, `FAIL` ends the installer and the step
+fails, in place of waiting for ever. `STOP` is its partner, for an installer
+that finishes and never exits
 ([Ending a process early](../../wrapp/processes-and-mounts.md#ending-a-process-early)).
 
 Other watchers find a line in a log (`LOG … MATCHES`), a folder growing
 (`GROWS`), or a process starting, ending or opening a window (`PROCESS`).
-A signal can also take the process a step runs, with
-`RUN --monitor-process`, and read what it writes. The full list is in
+In a step's own `WITH`, `ON OUTPUT` and `ON EXIT` hear that step's process
+alone. The full list is in
 [Signals](../../wrapp/states-and-signals.md#signals), and watching a
 process in [Watching a process](../../wrapp/states-and-signals.md#watching-a-process).
 
@@ -148,8 +152,8 @@ Trigger a signal there instead, and let whoever runs the build follow it.
 
 - [Show progress while an installer runs](../how-to/show-progress.md) and
   [Stop an installer that hangs](../how-to/stop-a-hanging-installer.md).
-- [States and signals](../../wrapp/states-and-signals.md): arming, a
-  trigger's data, `QUIET`, and the run order.
+- [States and signals](../../wrapp/states-and-signals.md): when a
+  signal listens, a trigger's data, `QUIET`, and the run order.
 - [SIGNAL](../../wrapp/instructions/signal.md),
   [ON](../../wrapp/instructions/on.md) and
   [TRIGGER](../../wrapp/instructions/trigger.md).

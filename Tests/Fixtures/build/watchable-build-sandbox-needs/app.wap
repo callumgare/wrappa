@@ -2,8 +2,15 @@ USE ./modules/net.wap
 APP --default-id=com.example.watchable-build-sandbox-needs
 ADD --chmod=755 $HELPER MacOS/helper
 SIGNAL port-up
-  PARAM server --kind=process
-  ON NET::PORT-OPEN 8123
+  ON MANUAL TRIGGER
+  FIELD port --kind=integer
 END
-RUN --done-when=port-up MacOS/helper --tag=watchable-build-sandbox-needs-$RUN sleep 300
+RUN
+  MacOS/helper --tag=watchable-build-sandbox-needs-$RUN sleep 300
+WITH
+  ON NET::PORT-OPEN 8123
+    TRIGGER port-up --port=${event.port}
+    STOP
+  END
+END
 LAUNCH /usr/bin/true

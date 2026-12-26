@@ -11,8 +11,8 @@ import WrappaSyntax
   }
 
   @Test func optionsBeforeTheCommandAreOptions() throws {
-    let parsed = try node("RUN --network --mount=type=cache make --jobs=4")
-    #expect(options(parsed).map(\.name) == ["network", "mount"])
+    let parsed = try node("RUN --network --uses=wine make --jobs=4")
+    #expect(options(parsed).map(\.name) == ["network", "uses"])
     #expect(rawText(parsed) == "make --jobs=4")
   }
 

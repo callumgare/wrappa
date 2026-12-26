@@ -5,7 +5,7 @@ Starts a process that runs beside the statements after it, until its
 ([processes-and-mounts.md](../processes-and-mounts.md)).
 
 ```wrapp
-START [--ready-when=<signal>] [--fail-when=<signal>]… [--monitor-process=<signal>]… [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
+START [--network=none|default] [--uses=<program>]… [--<runner option>[=<value>]]… <command> [AS <name>]
 
 START AS <name>   # with the same options
   <command>
@@ -30,9 +30,6 @@ STOP wineserver
 
 | Option | Does |
 | --- | --- |
-| `--ready-when=<signal>` | Moves on when the signal is next triggered, instead of once the process has started. |
-| `--fail-when=<signal>` | Ends the process and fails the build, or the launch, when the signal is triggered. Can be given more than once. |
-| `--monitor-process=<signal>` | Arms a signal with the process while it runs. Can be given more than once. |
 | `--network`, `--uses`, a runner's options | As a [`RUN`](run.md)'s. |
 
 A `WITH` reacts to what the process does while it's alive
@@ -68,19 +65,13 @@ END
   runs beside it. The process is run as a `RUN`'s command is: with a shell,
   its sandbox and environment built from its own options and the mounts in
   place as it starts, a command runner asked about it ([RUN](run.md)).
-- **`--ready-when=<signal>`** moves on when the signal is next triggered.
-  Given a signal with parameters, it arms it with the process until its
-  first trigger; given one with none, which is armed already, it waits for
-  its next trigger. Without it, a command runner that runs the command says
+- **With a [`READY`](ready.md) in its `WITH`**, the `START` waits for the
+  first. A process that ends before it's ready fails the `START`, unless its
+  own `STOP` ended it. Without one, a command runner that runs the command says
   when it's ready, and otherwise it's ready once started.
-- **A [`READY`](ready.md) in its `WITH`** does the same without a signal: the
-  `START` waits for the first. A process that ends before it's ready fails
-  the `START`, unless its own `STOP` ended it.
-- **`--fail-when=<signal>`**, as many as needed, ends the process and fails
-  the build, or the launch, when the signal is triggered, naming the trigger
+- **A `FAIL` in its `WITH`** ends the process and fails the build, or the
+  launch, whatever step is running then
   ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
-- **`--monitor-process=<signal>`**, as many as needed, arms a signal with
-  parameters with the process for as long as it runs, as a `RUN`'s does.
 - **`AS <name>` names it**, a handle with inherited scope, written bare
   where a process is named (`STOP wineserver`) and read as
   `${process.<name>.…}`: its program and its output as files. It's never a
@@ -105,8 +96,6 @@ END
 | [`runner-on-later-line`](../../check-ids.md#runner-on-later-line) | A line after the first of a command written as a block is one a command runner would take. |
 | [`started-twice`](../../check-ids.md#started-twice) | A name a process was started with already, in the stage or in what it inherits. |
 | [`lowercase-as`](../../check-ids.md#lowercase-as) | A warning: a lower-case `as` ending the command. |
-| [`not-a-process-signal`](../../check-ids.md#not-a-process-signal) | A signal whose parameters don't take the one process the option gives. |
-| [`armed-twice`](../../check-ids.md#armed-twice) | A signal armed where it's armed already. |
 | [`unexpected-with`](../../check-ids.md#unexpected-with) | A `WITH` after a command written on the statement's own line. |
 | [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `START` nor the command runner takes. |
 | [`program-not-found`](../../check-ids.md#program-not-found) | The command's program, or a `--uses`, isn't found. |

@@ -52,8 +52,7 @@ extension Planning {
 
   // MARK: SIGNAL
 
-  /// `SIGNAL`: its parameters, watcher and fields, its data's schema, and, for one with no
-  /// parameters, its watcher armed from here (docs/wrapp/instructions/signal.md § "SIGNAL").
+  /// `SIGNAL`: its watcher and fields, its data's schema, and its watcher armed from here (docs/wrapp/instructions/signal.md § "SIGNAL").
   mutating func planSignal(_ node: BoundStatement) async {
     let syntax = node.syntax
     guard let name = syntax.firstPlainWord?.literal else { return }
@@ -77,26 +76,22 @@ extension Planning {
     if declaresInLoop("SIGNAL", at: syntax.location) { return }
     let id = declID(syntax.location)
     let parts = signalParts(node)
-    let (params, fields, written, manual) = (
-      parts.params, parts.fields, parts.watcher, parts.manual
-    )
+    let (fields, written, manual) = (parts.fields, parts.watcher, parts.manual)
     guard manual || written != nil else { return }
     let key = Self.signalKey(id)
     var decl = SignalDecl(
-      key: key, id: id, name: signalPlanName(name), params: params, watcher: written,
+      key: key, id: id, name: signalPlanName(name), watcher: written,
       fields: fields, planned: nil, schema: [:], fieldKinds: [:], fieldDefaults: [:],
-      context: signalContext, at: syntax.location, onAt: parts.onAt)
-    // Its watcher worked out here: where it's armed for one with no parameters, and to
-    // check it, and find its own fields, for one with.
+      via: expansion.via, at: syntax.location, onAt: parts.onAt)
     var own: [(String, Schema)] = []
     if let written {
-      if let planned = await armedWatcher(decl, written: written) {
+      if let planned = await armedWatcher(written) {
         decl.planned = planned
         own = Self.ownFields(planned)
         // docs/wrapp/instructions/signal.md § "SIGNAL" - one armed at the
         // top level whose watcher reads the tree can't exist there.
         // A launch's is armed in the launch, which has no tree.
-        if params.isEmpty && stage == nil && planned.readsTree && !flow.inLaunch {
+        if stage == nil && planned.readsTree && !flow.inLaunch {
           problems.append(topLevelReadsTree(at: syntax.location))
         }
       }
@@ -109,12 +104,12 @@ extension Planning {
     if flow.inLaunch { return }
     if !signals.order.contains(key) { signals.order.append(key) }
     if manual { signals.lasting[key] = signals.lasting[key] ?? [] }
-    if params.isEmpty, let planned = decl.planned {
+    if let planned = decl.planned {
       arm(PlannedArming(key: key, name: decl.name, watcher: planned, wholeBuild: stage == nil))
     }
   }
 
-  /// A `SIGNAL`'s parts: its `PARAM`s, its `FIELD`s, its watcher as written, and whether
+  /// A `SIGNAL`'s parts: its `FIELD`s, its watcher as written, and whether
   /// it's `MANUAL TRIGGER`, from its block or its one line.
   mutating func signalParts(_ node: BoundStatement) -> SignalParts {
     guard let body = node.body else {
@@ -123,14 +118,12 @@ extension Planning {
       return written?.isManual == true
         ? SignalParts(manual: true) : SignalParts(watcher: written)
     }
-    var params: [SignalParam] = []
     var fields: [SignalField] = []
     var written: WatcherWords?
     var manual = false
     var onAt: SourceLocation?
     for child in body where child.isWellFormed {
       switch child.syntax.keyword.uppercased() {
-      case "PARAM": params.append(signalParam(child.syntax))
       case "FIELD": if let field = signalField(child.syntax) { fields.append(field) }
       case "ON MANUAL TRIGGER":
         manual = true
@@ -142,12 +135,12 @@ extension Planning {
       }
     }
     return SignalParts(
-      params: params, fields: fields, watcher: written, manual: manual, onAt: onAt)
+      fields: fields, watcher: written, manual: manual, onAt: onAt)
   }
 
   /// A watcher armed where the run order reaches it, in the tree of the stage it's in, and
   /// again in each stage built `FROM` it, while those are built.
-  /// See docs/wrapp/states-and-signals.md § "Arming a signal".
+  /// See docs/wrapp/states-and-signals.md § "When a signal listens".
   mutating func arm(_ arming: PlannedArming) {
     var arming = arming
     arming.stage = stageDisplay
@@ -159,53 +152,18 @@ extension Planning {
     Problem(
       check: "top-level-watcher-reads-tree",
       message: "this watcher reads the tree, and is armed at the top level, which has none with "
-        + "a target: declare it in a stage, or give it a parameter so a step arms it",
+        + "a target: declare it in a stage",
       location: location)
   }
 
-  /// A signal's watcher worked out where it's armed: with its parameter of kind `process`
-  /// read as `param.<name>`, known as the step runs, and the others their defaults.
-  mutating func armedWatcher(_ decl: SignalDecl, written: WatcherWords? = nil) async
-    -> PlannedWatcher?
-  {
-    guard let written = written ?? decl.watcher else { return nil }
-    var params = decl.context.params
-    var processParams: Set<String> = []
-    for param in decl.params {
-      if param.isProcess { processParams.insert(param.name) }
-      // One with no default can't be given by a step, which gives only a process, and is
-      // reported there.
-      params[param.name] =
-        param.isProcess || param.value == nil
-        ? .reached(["read": .string("param.\(param.name)")]) : param.value!
-    }
-    // As `within` does, with names and params as they are where it was written: its path
-    // may be resolved, which is asked.
-    let saved = (scope.names, scope.params, scope.file, expansion, scope.reachedAllowed)
-    scope.names = decl.context.names
-    scope.params = params
-    scope.file = decl.context.file
-    expansion = decl.context.expansion
+  /// A signal's watcher worked out where it's armed, where what's known only as the build or
+  /// the launch runs may be read.
+  mutating func armedWatcher(_ written: WatcherWords) async -> PlannedWatcher? {
+    let saved = scope.reachedAllowed
     scope.reachedAllowed = true
-    let planned = await watcher(written, WatcherScope(processParams: processParams))
-    (scope.names, scope.params, scope.file, expansion, scope.reachedAllowed) = saved
+    let planned = await watcher(written, WatcherScope())
+    scope.reachedAllowed = saved
     return planned
-  }
-
-  mutating func signalParam(_ node: Node) -> SignalParam {
-    let line = ParamLine(node)
-    let kind = line.options["kind"].flatMap { $0 }
-    if kind == Schema.HandleKind.process.rawValue {
-      return SignalParam(
-        name: line.name ?? "", isProcess: true, value: nil, at: node.location,
-        written: writtenLine(node))
-    }
-    let (_, defaultValue) =
-      kind.flatMap(Schema.HandleKind.init(rawValue:)) == nil
-      ? self.kind(of: node, "PARAM", value: nil) : (nil, nil)
-    return SignalParam(
-      name: line.name ?? "", isProcess: false, value: defaultValue, at: node.location,
-      written: writtenLine(node))
   }
 
   mutating func signalField(_ node: Node) -> SignalField? {

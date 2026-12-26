@@ -45,7 +45,10 @@ import WrappaTestSupport
       mounts: mounts
     ) { _, _ in }
     let spec = try MountSpec.parse(
-      .string("type=bind,source=\(source.path(percentEncoded: false)),target=dir/made/m"))
+      [
+        "type": "bind", "source": .string(source.path(percentEncoded: false)),
+        "target": "dir/made/m",
+      ])
     try await context.keepMount(spec)
     #expect(FileManager.default.fileExists(atPath: contents.appending(path: "dir/made/m").path))
 
@@ -88,7 +91,10 @@ import WrappaTestSupport
     ) { _, _ in }
     try await context.keepMount(
       try MountSpec.parse(
-        .string("type=bind,source=\(source.path(percentEncoded: false)),target=dir/made/m")))
+        [
+          "type": "bind", "source": .string(source.path(percentEncoded: false)),
+          "target": "dir/made/m",
+        ]))
     await endAlive(stage: 0, processes: ProcessTable(), mounts: mounts)
     #expect(!FileManager.default.fileExists(atPath: contents.appending(path: "dir").path))
   }
@@ -131,7 +137,7 @@ import WrappaTestSupport
       ) { _, _ in }
     }
     try await context(1, "cache").keepMount(
-      try MountSpec.parse(.string("type=store,source=cache,target=cache/")))
+      try MountSpec.parse(["type": "store", "source": "cache", "target": "cache/"]))
     #expect(StoreLock.state(of: location)?.held == true)
     try await context(2, "server").startProcess(
       "/bin/sleep", arguments: ["30"], environment: ["PATH": "/usr/bin:/bin"])

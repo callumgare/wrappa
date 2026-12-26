@@ -3,10 +3,14 @@ APP --default-id=com.example.watchable-launch-error-watch-fails-after-its-step
 RUN /usr/bin/true
 LAUNCH
   SIGNAL up
-    PARAM p --kind=process
-    ON NET::PORT-OPEN 8123
+    ON MANUAL TRIGGER
+    FIELD port --kind=integer
   END
-  START --monitor-process=up $HELPER --tag=server-$RUN sleep 300 AS server
+  START AS server
+    $HELPER --tag=server-$RUN sleep 300
+  WITH
+    ON NET::PORT-OPEN 8123 THEN TRIGGER up --port=${event.port}
+  END
   TRY
     RUN $HELPER --tag=main-$RUN sleep 300
   ELSE

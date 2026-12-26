@@ -1,4 +1,8 @@
 STORE downloads --retention=cache --key=com.example.drift.downloads --exclusive
 APP --default-id=com.example.drift
-RUN --mount=type=bind,source=store://downloads/setup.exe,target=setup.exe /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT bind --source=store://downloads/setup.exe --target=setup.exe
+END
 LAUNCH /usr/bin/true

@@ -6,4 +6,4 @@
    {"check": "wrong-kind", "at": {"file": "app.wap", "line": 7}},
    {"check": "kept-store-in-build", "at": {"file": "app.wap", "line": 8}}
  ],
- "message-contains": ["nothere", "/etc", "sha256="]}
+ "message-contains": ["nothere", "/etc", "--sha256"]}

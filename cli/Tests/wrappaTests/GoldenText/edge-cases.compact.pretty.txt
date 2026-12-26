@@ -21,8 +21,8 @@
           \e[2m│\e[0m    \e[2m│\e[0m GET /music/track03.ogg 200
           \e[2m│\e[0m    \e[2m│\e[0m fatal: out of file descriptors
           \e[2m│\e[0m    \e[2m╰─\e[0m
-     6.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m \e[36m--monitor-process=\e[0mcopying ./install-music.sh
-     0.8s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m \e[36m--mount=\e[0mtype=store,source=scratch,target=scratch/ ./prepare-music.sh
+     6.0s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m ./install-music.sh
+     0.8s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m ./prepare-music.sh
      1.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m fc-cache --cache-dir=Resources/font-cache Resources/fonts
           \e[2m│\e[0m
      2.2s \e[2m│\e[0m  Signed (ad hoc)

@@ -86,7 +86,11 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
       END
       APP --default-id=a.b
       CACHE AS c
-      RUN --mount=type=store,source=c,target=Resources/c /usr/bin/true
+      RUN
+        /usr/bin/true
+      WITH
+        MOUNT store --source=c --target=Resources/c
+      END
       RUN /usr/bin/true
       LAUNCH
         RUN echo ${store.c}
@@ -266,7 +270,11 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
         + """
         APP --default-id=a.b
         OUTER AS c
-        RUN --mount=type=store,source=c,target=Resources/c /usr/bin/true
+        RUN
+          /usr/bin/true
+        WITH
+          MOUNT store --source=c --target=Resources/c
+        END
         RUN /usr/bin/true
         LAUNCH
           RUN echo ${store.c}

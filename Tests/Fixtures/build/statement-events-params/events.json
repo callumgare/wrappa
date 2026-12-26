@@ -1,6 +1,6 @@
 [
   {"$inOrder": [
-    {"kind": "build-planned", "plan": {"run-order": {"$includes": [{"run": 1, "result": "standard"}, {"run": 4, "result": "us", "in": 3}, {"run": 5, "result": "us", "in": 3}, {"run": 9, "result": "world", "in": 8}, {"run": 10, "result": "hello", "in": 8}, {"run": 14, "result": null, "in": 13}]}}}
+    {"kind": "build-planned", "plan": {"run-order": {"$includes": [{"run": 1, "result": "standard"}, {"run": 4, "result": "us", "in": 3}, {"run": 5, "result": "us", "in": 3}, {"run": 9, "result": "world", "in": 8}, {"run": 10, "result": "hello", "in": 8}]}}}
   ]},
   {"$inOrder": [
     {"kind": "statement-reached", "run": 1, "ends": false},
@@ -14,15 +14,13 @@
     {"kind": "statement-reached", "run": 9, "ends": false},
     {"kind": "statement-reached", "run": 10, "ends": false},
     {"kind": "statement-reached", "run": 11, "ends": true},
-    {"kind": "statement-reached", "run": 12, "ends": false},
-    {"kind": "statement-reached", "run": 13, "ends": true},
-    {"kind": "statement-reached", "run": 14, "ends": false},
-    {"kind": "statement-reached", "run": 15, "ends": false}
+    {"kind": "statement-reached", "run": 12, "ends": true},
+    {"kind": "statement-reached", "run": 13, "ends": false}
   ], "$only": {"kind": "statement-reached"}},
   {"$inOrder": [
     {"kind": "statement-ended", "run": 3, "outcome": "ran"},
     {"kind": "statement-ended", "run": 11, "outcome": "ran"},
     {"kind": "statement-ended", "run": 8, "outcome": "ran"},
-    {"kind": "statement-ended", "run": 13, "outcome": "ran"}
+    {"kind": "statement-ended", "run": 12, "outcome": "ran"}
   ], "$only": {"kind": "statement-ended"}}
 ]

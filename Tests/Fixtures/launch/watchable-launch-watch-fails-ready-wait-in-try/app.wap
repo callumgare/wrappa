@@ -3,11 +3,18 @@ APP --default-id=com.example.watchable-launch-watch-fails-ready-wait-in-try
 RUN /usr/bin/true
 LAUNCH
   SIGNAL up
-    PARAM p --kind=process
-    ON NET::PORT-OPEN 8123
+    ON MANUAL TRIGGER
+    FIELD port --kind=integer
   END
   TRY
-    START --ready-when=up $HELPER --tag=server-$RUN sleep 300 AS server
+    START AS server
+      $HELPER --tag=server-$RUN sleep 300
+    WITH
+      ON NET::PORT-OPEN 8123
+        TRIGGER up --port=${event.port}
+        READY
+      END
+    END
     RUN touch "$HOME/skipped.txt"
   ELSE
     RUN printf '%s\n%s' "${error.step}" "${error.message}" > "$HOME/error.txt"

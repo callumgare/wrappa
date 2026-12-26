@@ -45,7 +45,7 @@ import WrappaTestSupport
   func aQuitWhileALockIsWaitedForEndsTheLaunch() async throws {
     let app = try SessionApp(
       launchJSON: """
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/usr/bin/true",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "/usr/bin/true",
          "arguments": []}}, "stores": [{"names": ["saves"], "key": "com.example.session.saves",
          "retention": "keep", "shared-by": "app-bundle-id", "lock": {"key":
          "com.example.session.saves", "shared-by": "app-bundle-id"}, "launch": true}],
@@ -101,7 +101,7 @@ import WrappaTestSupport
   func aFailedLaunchHoldsItsLocksAndSessionWhileTheErrorWindowIsUp() async throws {
     let app = try SessionApp(
       launchJSON: #"""
-        {"format": "wrappa-plan/1", "launch": {"program": {"path": "no-such-program",
+        {"format": "wrappa-plan/2", "launch": {"program": {"path": "no-such-program",
          "arguments": []}}, "stores": [{"names": ["saves"], "key": "com.example.session.saves",
          "retention": "keep", "shared-by": "app-bundle-id", "lock": {"key":
          "com.example.session.saves", "shared-by": "app-bundle-id"}, "launch": true}],

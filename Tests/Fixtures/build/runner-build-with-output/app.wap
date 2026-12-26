@@ -1,0 +1,12 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-monitor-output
+SIGNAL copying
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+RUN
+  wine setup.exe
+WITH
+  ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+END
+LAUNCH /usr/bin/true

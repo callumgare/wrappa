@@ -68,7 +68,7 @@ import WrappaExtensionKit
   /// @see docs/cli/build.md § "Reporters" - a wait is written when it starts and when it ends, compact too
   @Test func plainWritesAWaitAtEveryDetailLevel() {
     var stream = TableStream()
-    stream.statement(1, "RUN", ["RUN --mount=store:saves make"])
+    stream.statement(1, "RUN", ["RUN make"])
     stream.run(1, 1)
     stream.target = nil
     stream.start()
@@ -83,7 +83,7 @@ import WrappaExtensionKit
     stream.event("lock-taken", after: 2.5, ["run": 1, "lock": lock])
     #expect(
       stream.drawn(.plain, .compact).map(TableStream.content).suffix(3) == [
-        "RUN --mount=store:saves make", "  │ Waiting for Sky (pid 3870) to close store saves",
+        "RUN make", "  │ Waiting for Sky (pid 3870) to close store saves",
         "  │ (Waited 2.5s for store saves)",
       ])
   }

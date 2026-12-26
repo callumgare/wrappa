@@ -15,6 +15,9 @@ package struct Binder {
   /// Whether a module the `.wap` file imports wasn't read, so a name with `::` nothing
   /// else has may be one of its instructions, unchecked.
   let usesModules: Bool
+  /// Whether what's bound is a handler's answer, whose options may be ones no `.wap` file
+  /// writes (`SlotDeclaration.isWritten`).
+  var bindsAnswer = false
   /// The handles the `REGISTER INSTRUCTION` body being bound declares, by name: a `RETURN`
   /// naming one returns it, rather than using an instruction of that name.
   var bodyHandles: [Set<String>] = []
@@ -143,16 +146,7 @@ package struct Binder {
       return false
     }
     if keyword.name != "PARAM" { frame.signatureOpen = false }
-    if frame.context == .signal && keyword.name == "PARAM" { frame.paramsSeen = true }
-    if frame.context == .signal && keyword.words[0] == "ON" {
-      frame.watcherSeen = true
-      // docs/wrapp/instructions/signal.md § "SIGNAL" - nothing would arm it.
-      if keyword.name == "ON MANUAL TRIGGER" && frame.paramsSeen {
-        report(
-          "manual-trigger-with-params",
-          "A MANUAL TRIGGER signal takes no PARAMs: nothing would arm it.", at: node.location)
-      }
-    }
+    if frame.context == .signal && keyword.words[0] == "ON" { frame.watcherSeen = true }
     return true
   }
 

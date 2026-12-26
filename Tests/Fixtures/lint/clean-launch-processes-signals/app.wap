@@ -6,14 +6,8 @@ END
 APP --default-id=com.example.drift
 RUN /usr/bin/true
 LAUNCH
-  SIGNAL said
-    PARAM p --kind=process
-    ON LOG "${param.p.output}" CONTAINS "ready"
-  END
-  SIGNAL finished
-    PARAM p --kind=process
-    ON LOG "${param.p.output}" CONTAINS "done"
-  END
+  SIGNAL said ON MANUAL TRIGGER
+  SIGNAL finished ON MANUAL TRIGGER
   STATE phase = "starting"
   ON SIGNAL tick --when=${event.n >= 2} --latest
     SET phase = "ticked"
@@ -24,11 +18,22 @@ LAUNCH
   ON STATE CHANGE phase
     RUN echo ${state.phase}
   END
-  START --monitor-process=said /bin/sleep 5 AS server
+  START AS server
+    /bin/sleep 5
+  WITH
+    ON OUTPUT CONTAINS "ready" THEN TRIGGER said
+  END
   ON LOG "${process.server.output}" CONTAINS "ready"
     TRIGGER tick --n=2
   END
-  RUN --done-when=finished /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    ON OUTPUT CONTAINS "done"
+      TRIGGER finished
+      STOP
+    END
+  END
   EDIT ${store.saves}/drift.ini --ini=Video.Width=1280 --create
   EDIT store://saves/drift.ini --ini=Video.Height=960
   STOP server

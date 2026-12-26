@@ -1,5 +1,5 @@
 {
-  "format": "wrappa-plan/1",
+  "format": "wrappa-plan/2",
   "launch": {"program": {"path": "MacOS/tool", "arguments": []}},
   "stores": [
     {"names": ["scratch"], "key": "com.example.store-launch-session.scratch", "retention": "session", "shared-by": "app-bundle-id", "lock": {"key": "com.example.store-launch-session.scratch", "shared-by": "app-bundle-id"}, "launch": true}

@@ -5,5 +5,9 @@ ADD tc://files/a.txt Resources/a.txt
 EDIT --shout Resources/a.txt
 TESTCORE::STAMP --text=hi Resources/stamp.txt
 RUN tc /bin/echo hi
-RUN --mount=type=testcore::scratch,target=Resources/scratch ls Resources/scratch
+RUN
+  ls Resources/scratch
+WITH
+  MOUNT testcore::scratch --target=Resources/scratch
+END
 LAUNCH /usr/bin/true

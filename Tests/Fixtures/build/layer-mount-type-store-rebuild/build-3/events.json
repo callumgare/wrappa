@@ -2,6 +2,6 @@
   {"$inOrder": [
     {"kind": "statement-ended", "run": 4, "outcome": "restored"},
     {"kind": "statement-ended", "run": 5, "outcome": "ran"},
-    {"kind": "statement-ended", "run": 6, "outcome": "ran"}
+    {"kind": "statement-ended", "run": 7, "outcome": "ran"}
   ], "$only": {"kind": "statement-ended"}}
 ]

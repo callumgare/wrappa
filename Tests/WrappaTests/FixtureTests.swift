@@ -292,7 +292,7 @@ extension WrappaTestSupport.JSONValue {
       let document = try WrappaExtensionKit.JSONValue(
         json: String(contentsOf: launch, encoding: .utf8))
       let problem = try PlanSchema.load().problem(withLaunchDocument: document)
-      #expect(problem == nil, "launch.json doesn't fit wrappa-plan/1: \(problem!)")
+      #expect(problem == nil, "launch.json doesn't fit wrappa-plan/2: \(problem!)")
     }
   }
 

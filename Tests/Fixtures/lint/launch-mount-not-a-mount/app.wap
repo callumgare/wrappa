@@ -1,6 +1,10 @@
 APP --default-id=com.example.drift
 RUN /usr/bin/true
 LAUNCH
-  RUN --mount=source=downloads,target=more/ /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    MOUNT nothing --source=downloads --target=more/
+  END
   MOUNT bogus --target=more/
 END

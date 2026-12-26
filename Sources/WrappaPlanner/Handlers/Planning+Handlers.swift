@@ -14,8 +14,8 @@ extension Planning {
       Problem(
         check: "not-one-process-step",
         message:
-          "\(useName) is run as a process, which its WITH or its --monitor-process needs, so it answers with one "
-          + "execute step marked as the process: it answered with \(executes.count) execute "
+          "\(useName) is run as a process, which its WITH needs, so it answers with "
+          + "one execute step marked as the process: it answered with \(executes.count) execute "
           + "step\(executes.count == 1 ? "" : "s"), \(executes.count { $0.process }) marked",
         location: at))
   }

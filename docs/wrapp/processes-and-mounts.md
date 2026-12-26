@@ -37,9 +37,9 @@ STOP wineserver
   # the server is stopped at the stage's end
   ```
 
-- **`RUN --mount` is the one-step form**: a `MOUNT` before the step and an
-  `UNMOUNT` after it, written in one
-  ([RUN](instructions/run.md)).
+- **For one `RUN`, a `MOUNT` goes in its `WITH`**: it's placed before the
+  command and removed after it, with no `UNMOUNT`
+  ([MOUNT](instructions/mount.md)).
 - **A mount's type is wrappa's or a module's**: `store`, `bind` and
   `fetch`, or one a module registers, such as the wine module's drives
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
@@ -51,10 +51,9 @@ STOP wineserver
   process's server socket, a mount's files
   ([MOUNT](instructions/mount.md) says which mounts a
   sandbox allows).
-- **A process is watched through signals**: `--monitor-process` and
-  `--ready-when` arm a signal with it
+- **A process is watched by the `ON`s in its statement's `WITH`**
   ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
-  and `--fail-when` and `--done-when` end it when one triggers
+  which can end it too
   ([Ending a process early](#ending-a-process-early)).
 
 ## Known when planning
@@ -70,8 +69,7 @@ mounted, or already stopped, waited for or unmounted) fails the plan.
 
 ## Layers
 
-A `RUN`'s mounts in its `WITH` are its own, as a `--mount` is, so a layer is
-kept after it.
+A `RUN`'s mounts in its `WITH` are its own, so a layer is kept after it.
 
 - **No layer is kept while a process is alive or a mount is in place.** A
   running server may hold changes it hasn't written yet (Wine's registry),
@@ -106,7 +104,7 @@ kept after it.
 
 ## Ending a process early
 
-A signal, or a time limit, can end a process before it ends by itself, for
+Something that happens, or a time limit, can end a process before it ends by itself, for
 a program that's finished but won't exit, or one that's stopped making
 progress. An `ON` in the statement's `WITH` ends it on something it does or
 that happens beside it, with [`STOP`](instructions/stop.md) or
@@ -127,28 +125,16 @@ END
 - **The process is ended as a [`STOP <name>`](instructions/stop.md) ends one.**
   In a build a `RUN`'s, and what it started, gets `SIGTERM`, then `SIGKILL`
   ten seconds later.
-- **`RUN --fail-when=<signal>`** ends the process when the signal triggers,
-  and fails the step, naming the trigger.
-- **`RUN --done-when=<signal>`** ends it and lets the step succeed: an
-  installer that has finished but never exits.
-- **`START --fail-when=<signal>`** ends a started process when the signal
-  triggers, and fails, naming the trigger, whatever step is running then,
-  or none (a trigger its watchers' last read finds as its stage's end stops
-  it). Once the process has ended, its signal no longer fails anything.
-- **A signal found in a `RUN`'s last read**, after its process has exited
+- **What's found in a `RUN`'s last read**, after its process has exited
   ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
-  ends the step as one found before would: `--fail-when`'s fails it, and
-  `--done-when`'s lets it succeed, whatever its exit status.
-- **Each arms its signal as `--ready-when` does**: one with parameters is
-  armed with the process, and one without is armed already, so its next
-  trigger is waited for
-  ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
+  ends the step as it would have before: a `FAIL` fails it, and a `STOP` lets it
+  succeed, whatever its exit status.
 - **`STALLED <path> --for=<duration>`** is a watcher that triggers when the
   folder's size hasn't changed for that long, a
-  [duration](types.md#text-with-a-meaning) such as `10m`, so `--fail-when`
-  given a signal watching it fails a step that's stopped making progress.
+  [duration](types.md#text-with-a-meaning) such as `10m`: a step that's stopped
+  making progress.
   Where progress shows in several ways (a log, a folder growing), `QUIET`
-  over the signals watching each does the same
+  covers them all: every other `ON` of the `WITH`, or the signals it names
   ([states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)).
 - **`RUN --timeout=<duration>`** ends the process and fails the step once
   it has run that long in all, progress or not, a duration such as `2h`.
@@ -157,12 +143,12 @@ END
 ```wrapp
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
-  SIGNAL install-stalled ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
-  SIGNAL install-finished
-    PARAM installer --kind=process
-    ON LOG "${param.installer.output}" CONTAINS "Installation complete"
+  RUN --timeout=2h
+    wine setup.exe
+  WITH
+    ON OUTPUT CONTAINS "Installation complete" THEN STOP
+    ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m THEN FAIL "It's stuck"
   END
-  RUN --fail-when=install-stalled --done-when=install-finished --timeout=2h wine setup.exe
 END
 ```
 
@@ -241,8 +227,8 @@ END
     started process (a command runner's `belongs-to`) is left to it, as in
     a build.
   - **A step ended early is ended whole**: its `--timeout`, counted
-    against its command alone as in a build, a `--fail-when` or a
-    `--done-when` ends its command and what the command started, with
+    against its command alone as in a build, or a `STOP` or `FAIL` in its
+    `WITH` ends its command and what the command started, with
     `SIGTERM`, then `SIGKILL` ten seconds later.
   - **The one program of a one-program `LAUNCH` is the same**: the launch
     ends when it and everything it started have ended
@@ -252,8 +238,7 @@ END
   and when a step fails, as a build's failed step stops what's alive
   ([What ends them](#what-ends-them)). An unnamed process or mount lasts
   until then. An `ON` body still running at the launch's end is left to
-  finish first, its signals still working for it (`--ready-when`,
-  `--done-when`), and the triggers still waiting are dropped. When the
+  finish first, its steps' own `WITH`s still working, and the triggers still waiting are dropped. When the
   launch failed, the steps running (the main one and the body's) are
   ended whole first, and the body's next step doesn't run.
   - **When the person quits**, every process of the launch is sent the
@@ -268,7 +253,7 @@ A command runner that takes a `START`'s command runs it as it would a
 `RUN`'s, one of its steps marked as the process, and can also say
 ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)):
 
-- **when it's ready**, used when `--ready-when` isn't given (Wine: the
+- **when it's ready**, used when its `WITH` has no `READY` (Wine: the
   server answers);
 - **how to stop it gracefully**, which every `STOP`, and every stop wrappa
   makes, asks for first; wrappa ends what's left only if it fails;

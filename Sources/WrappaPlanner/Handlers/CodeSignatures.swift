@@ -35,7 +35,7 @@ enum CodeRegistration: Sendable {
 /// § "Signatures").
 struct CodeSignature: Sendable {
   /// Its options and arguments, as binding reads a use's words into them; wrappa's own
-  /// options (`--monitor-process` and the others a step run as a process takes) among them.
+  /// option (`--timeout`) among them.
   var slots: [SlotDeclaration]
   var usedIn: Set<Use>
   var returns: Schema?
@@ -47,19 +47,7 @@ struct CodeSignature: Sendable {
   /// (docs/extensions/protocol/actions.md § "The actions" - a use's options).
   static let wrappasOptions: [SlotDeclaration] = [
     SlotDeclaration(
-      role: .option, name: "monitor-process", schema: .list(of: .handle(.signal)),
-      required: false, repeats: true),
-    SlotDeclaration(
-      role: .option, name: "ready-when", schema: .list(of: .handle(.signal)), required: false,
-      repeats: true),
-    SlotDeclaration(
-      role: .option, name: "fail-when", schema: .list(of: .handle(.signal)), required: false,
-      repeats: true),
-    SlotDeclaration(
-      role: .option, name: "done-when", schema: .list(of: .handle(.signal)), required: false,
-      repeats: true),
-    SlotDeclaration(
-      role: .option, name: "timeout", schema: .text(.duration), required: false),
+      role: .option, name: "timeout", schema: .text(.duration), required: false)
   ]
 
   /// Reads a `signature` answer; what it can't read is said, as the handler's mistake.

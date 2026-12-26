@@ -65,9 +65,9 @@ extension Planning {
     var json: [String: JSONValue] = ["signal": .string(signals.decls[key]?.name ?? "")]
     guard !following.contains(key) else { return .object(json) }
     let next = following.union([key])
-    let watcher =
-      signals.decls[key]?.planned ?? signals.nextStepSignals.first { $0.key == key }?.watcher
-    if let watcher { json["watcher"] = heard(watcher, among: all, following: next) }
+    if let watcher = signals.decls[key]?.planned {
+      json["watcher"] = heard(watcher, among: all, following: next)
+    }
     let causes = all.filter { Self.triggers(in: $0.body).contains(key) }
     if !causes.isEmpty {
       json["triggered-by"] = .array(causes.map { keyed($0, among: all, following: next) })

@@ -30,7 +30,7 @@ A path with no scheme is the Mac's ordinary file system
 - **Where a step reads a file of the Mac building it**, a relative path is in
   the `.wap` file's folder instead, as a Dockerfile's sources are in its build
   context: `ADD`'s local [source](glossary.md#source), a `bind` [mount](glossary.md#mount)'s
-  `source=`.
+  `--source`.
 
 **Inside the app** means the [stage](glossary.md#stage)'s [tree](glossary.md#tree): its `Contents/` and the app's top
 level. A build step may read and write anything there. **Outside the app** is
@@ -352,7 +352,7 @@ A request is made only when one of these allows it:
 1. **Whoever runs the build allowed it** with an allowed request
    ([Allowed requests](#allowed-requests)).
 2. **What it fetches is pinned by a checksum** (`ADD --checksum`, a
-   `fetch` mount's `sha256=`). The `.wap` file already says what it expects to
+   `fetch` mount's `--sha256`). The `.wap` file already says what it expects to
    get, and the build fails if it gets anything else, so it needs no allowing.
 3. **Its URL is at or beneath a URL an input gives**, once resolved. If an
    input is `https://example.com/a/b`, then `https://example.com/a/b/c` and
@@ -361,7 +361,7 @@ A request is made only when one of these allows it:
 
 A `fetch` mount always has a hash, so it's always pinned. An `ADD` of a URL
 without `--checksum` must be allowed by the first or third rule. A
-[mirror](glossary.md#mirror) (`ADD --mirror`, a `fetch` mount's `mirror=`)
+[mirror](glossary.md#mirror) (`ADD --mirror`, a `fetch` mount's `--mirror`)
 is pinned by the same checksum, which it can't be given without, so it
 needs no allowing either
 ([ADD](wrapp/instructions/add.md)).

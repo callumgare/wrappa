@@ -20,21 +20,23 @@ A duration is written as Docker writes one, such as `90s`, `30m` or
 ## Fail when it stops making progress
 
 A slow installer can take longer than you'd guess, so a limit on progress
-is often better than a limit on time. Watch a folder the installer fills
-with a `STALLED` signal, and give the signal to `--fail-when`:
+is often better than a limit on time. Write the installer's command on a
+line of its own, and watch a folder it fills with `STALLED` in its `WITH`:
 
 ```wrapp
-SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
-RUN --fail-when=stuck wine 'C:\setup\npp-installer.exe' /S
+RUN
+  wine 'C:\setup\npp-installer.exe' /S
+WITH
+  ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
+    FAIL "The installer has stopped making progress"
+  END
+END
 ```
 
-`stuck` triggers when the folder's size hasn't changed for ten minutes.
-wrappa then ends the installer, and the step fails, naming the trigger.
-Declare the signal in a stage, above the `RUN`. It's armed while that
-stage, and any stage built `FROM` it, is built. It can't go at the top
-level, even one with a `FROM`: built with a target, the top level has no
-tree to watch
-([`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree)).
+`STALLED` triggers when the folder's size hasn't changed for ten minutes.
+[`FAIL`](../../wrapp/instructions/fail.md) then ends the installer, and the
+step fails with your message. An `ON` in a `WITH` listens only while its step
+runs, so later steps that write nothing to the folder never set it off.
 
 If progress shows in more than one way, such as a log and a folder, name a
 signal for each, and watch them together with `QUIET`. It triggers once
@@ -46,7 +48,7 @@ none of them has triggered for that long
 An installer run through the wine module may stop to ask a question that
 nobody will answer. `WINE::CPU-IDLE` triggers once Wine has used no CPU for a
 while ([Signals](../../modules/wine/running-programs.md#signals)). Listen for it
-in the `RUN`'s `WITH`, with the command on a line of its own:
+in the `RUN`'s `WITH`:
 
 ```wrapp
 RUN
@@ -58,21 +60,22 @@ END
 
 ## Move on when it finishes but never exits
 
-Some installers finish their work, then never exit. Give `--done-when` a
-signal that triggers once the work is done. wrappa ends the installer and
-the step succeeds. For an installer that writes a line when it's finished,
+Some installers finish their work, then never exit. In place of `FAIL`,
+give [`STOP`](../../wrapp/instructions/stop.md) once the work is done.
+wrappa ends the installer and the step succeeds. For an installer that writes a line when it's finished,
 match that line in its output. Here `./install-data.sh` stands for your own
 installer:
 
 ```wrapp
-SIGNAL finished
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" CONTAINS "Installation complete"   # the line your installer writes
+RUN
+  ./install-data.sh
+WITH
+  # the line your installer writes
+  ON OUTPUT CONTAINS "Installation complete" THEN STOP
 END
-RUN --done-when=finished ./install-data.sh
 ```
 
-`START` takes `--fail-when` too, for a process that runs beside other steps
+`START` takes a `WITH` too, for a process that runs beside other steps
 ([START](../../wrapp/instructions/start.md)).
 
 ## A complete example
@@ -91,12 +94,13 @@ STAGE notepad-plus-plus FROM wine::macfixes-11.23-build4
       https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe \
       "C:\setup\npp-installer.exe"
 
-  # Triggers when Program Files hasn't grown for ten minutes.
-  SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
-
-  RUN --fail-when=stuck --timeout=30m
+  RUN --timeout=30m
     wine 'C:\setup\npp-installer.exe' /S
   WITH
+    # Program Files hasn't grown for ten minutes.
+    ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
+      FAIL "The installer has stopped making progress"
+    END
     # No CPU used for a minute: a dialog waiting for an answer.
     ON WINE::CPU-IDLE 1m THEN FAIL "The installer is waiting for something"
   END
@@ -113,27 +117,25 @@ FROM notepad-plus-plus
 
 ## A common mistake
 
-`--monitor-process` gives a signal the step's process. A `STALLED` signal
-takes none, as it's watching already, so giving it one is an error:
+`FAIL` and `STOP` act on the step whose `WITH` they're in. An `ON` written
+after the step belongs to no step, so there's nothing for them to end:
 
 ```wrapp
-SIGNAL stuck ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
-RUN --monitor-process=stuck wine 'C:\setup\npp-installer.exe' /S
+RUN wine 'C:\setup\npp-installer.exe' /S
+ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
+  FAIL "The installer has stopped making progress"
+END
 ```
 
 ```text
-app.wap:6:3: error[not-a-process-signal]: RUN --monitor-process=stuck: the flag gives stuck one process, and stuck takes none, being armed already
+app.wap:3:3: error[wrong-context]: FAIL isn't taken in a build's ON body: it's taken in an ON's body in a build's WITH, an ON's body in a launch's WITH.
 ```
 
-`lint` reports it only once it plans the stage. It does by default when
-the top level's `FROM` names the stage, as in the complete example; check
-another stage with `wrappa lint app.wap --target <stage>`. Give the signal
-to `--fail-when` instead.
+Move the `ON` into the `RUN`'s `WITH`, with the command on a line of its own.
 
 ## See also
 
 - [Show progress while an installer runs](show-progress.md)
 - [Signals](../concepts/signals.md): what a signal and a trigger are
-- [RUN](../../wrapp/instructions/run.md): `--fail-when`, `--done-when` and
-  `--timeout`
-- [Arming a signal](../../wrapp/states-and-signals.md#arming-a-signal)
+- [RUN](../../wrapp/instructions/run.md): its `WITH`, and `--timeout`
+- [When a signal listens](../../wrapp/states-and-signals.md#when-a-signal-listens)

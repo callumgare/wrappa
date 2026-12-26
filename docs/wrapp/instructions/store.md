@@ -32,7 +32,7 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
 
 > **Familiar with Docker?** A store is like a named volume: data kept apart from
 > the image, which survives a rebuild. A `cache` store mounted in a `RUN` does
-> the job of `RUN --mount=type=cache`.
+> the job of Docker's `RUN --mount=type=cache`.
 
 <details>
 <summary>Full rules: retention, sharing, keys, names, locks and two declarations</summary>

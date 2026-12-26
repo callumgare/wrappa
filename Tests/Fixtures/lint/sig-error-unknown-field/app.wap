@@ -1,25 +1,27 @@
 APP --default-id=com.example.sig
-SIGNAL copying
-  PARAM installer --kind=process
-  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
-  FIELD done --kind=number
+STAGE game
+  SIGNAL copying
+    ON LOG "install.log" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+    FIELD done --kind=number
+  END
+  SIGNAL stuck ON QUIET copying --for=1m
+  SIGNAL note
+    ON MANUAL TRIGGER
+    FIELD text --kind=text
+  END
+  ON SIGNAL copying
+    TRIGGER note --text=${event.flie}
+  END
+  ON SIGNAL copying
+    TRIGGER note --text=${event.total}
+  END
+  ON SIGNAL stuck
+    TRIGGER note --text=${event.done}
+  END
+  ON SIGNAL note
+    TRIGGER note --text=${event.txt}
+  END
+  RUN /usr/bin/true
 END
-SIGNAL stuck ON QUIET copying --for=1m
-SIGNAL note
-  ON MANUAL TRIGGER
-  FIELD text --kind=text
-END
-ON SIGNAL copying
-  TRIGGER note --text=${event.flie}
-END
-ON SIGNAL copying
-  TRIGGER note --text=${event.total}
-END
-ON SIGNAL stuck
-  TRIGGER note --text=${event.done}
-END
-ON SIGNAL note
-  TRIGGER note --text=${event.txt}
-END
-RUN --monitor-process=copying /usr/bin/true
+FROM game
 LAUNCH /usr/bin/true

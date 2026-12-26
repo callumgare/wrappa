@@ -145,7 +145,7 @@ A warning doesn't stop a build. One is given for:
   stage's replaces ([`overridden-by-from`](../check-ids.md#overridden-by-from));
 - a named process or mount still alive at its stage's end
   ([`alive-at-stage-end`](../check-ids.md#alive-at-stage-end)), and a
-  `RUN --mount` while a process is alive
+  `RUN` with a `MOUNT` in its `WITH` while a process is alive
   ([`run-mount-while-alive`](../check-ids.md#run-mount-while-alive));
 - whatever an executable handler warns of
   ([`handler-warning`](../check-ids.md#handler-warning)), such as a build's

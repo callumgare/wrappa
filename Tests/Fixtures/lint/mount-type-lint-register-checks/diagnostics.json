@@ -2,6 +2,6 @@
   {"check": "declared-twice", "at": {"file": "app.wap", "line": 2}},
   {"check": "declared-twice", "at": {"file": "app.wap", "line": 4}},
   {"check": "reserved-option", "at": {"file": "app.wap", "line": 5}},
-  {"check": "wrong-context", "at": {"file": "app.wap", "line": 9}},
-  {"check": "wrong-context", "at": {"file": "app.wap", "line": 12}}
+  {"check": "wrong-context", "at": {"file": "app.wap", "line": 12}},
+  {"check": "wrong-context", "at": {"file": "app.wap", "line": 19}}
 ]}

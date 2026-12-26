@@ -25,8 +25,8 @@ END
 
 **Good to know**
 
-- **`TRY` is for a launch only.** In a build, `RUN --fail-when` or
-  `--done-when` ends a step early instead.
+- **`TRY` is for a launch only.** In a build, a `STOP` or
+  `FAIL` in a statement's `WITH` ends a step early instead.
 - `ELSE` reads what failed as `${error.step}`, `${error.exit-code}` and
   `${error.message}`.
 - The person quitting the app isn't a failure, and never runs an `ELSE`.
@@ -37,8 +37,8 @@ END
 - **At launch only**: in a build, a failure steering what runs next would be
   the build feeding planning
   ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
-  A build ends a step early with `RUN --fail-when` or `--done-when`
-  ([RUN](run.md)).
+  A build ends a step early with a `STOP` or `FAIL` in a statement's `WITH`
+  ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
 - **`ELSE` reads the failure as `${error.<field>}`**, readable only there:
   `step` (the statement that failed, `app.wap:12`), `exit-code` (a command's
   exit status, or `null` for a failure that isn't a command's) and `message`

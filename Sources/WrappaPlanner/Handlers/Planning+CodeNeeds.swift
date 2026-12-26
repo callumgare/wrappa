@@ -214,7 +214,7 @@ extension Planning {
     return full
   }
 
-  /// `mounts`: each as a `RUN`'s `--mount` is, written as an object: a store declared and
+  /// `mounts`: each an object, as a `RUN`'s mounts are kept: a store declared and
   /// one a build may reach, a `bind`'s source allowed, a `fetch` pinned (its `sha256`). In
   /// a launch, wrappa's own mounts place something in the signed app, so none is taken
   /// (docs/wrapp/instructions/launch.md § "The block form").
@@ -222,7 +222,7 @@ extension Planning {
     _ item: JSONValue, useName: String, at location: SourceLocation, checked: inout CheckedNeeds
   ) async -> JSONValue? {
     if flow.inLaunch {
-      let type = Self.mountType(item) ?? "?"
+      let type = item["type"]?.stringValue ?? "?"
       problems.append(
         Problem(
           check: "mount-type-not-at-launch",
@@ -296,7 +296,7 @@ extension Planning {
     guard let full = hostPathAllowed(source, item: [:], useName: useName, at: location) else {
       return nil
     }
-    // docs/wrapp/instructions/run.md § "RUN" - a bind's source is checked as an `ADD`'s
+    // docs/wrapp/instructions/mount.md § "MOUNT" - a bind's source is checked as an `ADD`'s
     // is: there, when the build is planned.
     guard FileManager.default.fileExists(atPath: full) else {
       problems.append(

@@ -380,6 +380,7 @@ extension Binder {
     BoundStatement, [Problem]
   ) {
     var binder = Binder(custom: instructions, usesModules: false)
+    binder.bindsAnswer = true
     var frame = Frame(context: .handler)
     let bound = binder.bindNode(node, in: &frame, depth: 0)
     return (bound, binder.problems)

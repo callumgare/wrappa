@@ -1,0 +1,20 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-start-monitor
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL copying
+    ON MANUAL TRIGGER
+    FIELD done --kind=number
+  END
+  ON SIGNAL copying
+    RUN echo "copying ${event.done}" > "$HOME/copying.txt"
+  END
+  START AS wineserver
+    wine server
+  WITH
+    ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+  END
+  RUN for i in $(seq 12000); do [ -e "$HOME/copying.txt" ] && break; sleep 0.05; done
+  STOP wineserver
+  RUN cp "$HOME/copying.txt" "$HOME/seen.txt"
+END

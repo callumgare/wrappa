@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/instructions/mount.md § \"MOUNT\" - its type is its argument, and each setting an option"
   ],
-  "about": "A MOUNT of a type that isn't one, without its target or its source, with a setting its type doesn't have, with a setting of another kind, and written as RUN --mount's word, each fail lint at their line.",
+  "about": "A MOUNT of a type that isn't one, without its target or its source, with a setting its type doesn't have, with a setting of another kind, and with its settings written in its type's word, and a RUN given --mount, each fail lint at their line.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

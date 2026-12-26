@@ -116,12 +116,17 @@
      0.0s │    START ./serve-music.sh AS server
           │    server │ serving music/ on 127.0.0.1:8123
           │    SIGNAL copying
-          │      PARAM installer --kind=process
-          │      ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │      ON MANUAL TRIGGER
           │      FIELD done --kind=number
           │      FIELD total --kind=number
           │    END
-          │    RUN --monitor-process=copying ./install-music.sh
+          │    RUN
+          │      │   ./install-music.sh
+          │      │ WITH
+          │      │   ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+          │      │     TRIGGER copying --done=${event.done} --total=${event.total}
+          │      │   END
+          │      │ END
           │      │ Installing the HD music pack
           │    server │ GET /music/track01.ogg 200
           │    server │ GET /music/track02.ogg 200
@@ -137,7 +142,11 @@
      6.0s │      ╰─
      0.2s │    STOP server
           │    SIGNAL stalled ON STALLED Resources --for=5s
-          │    RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
+          │    RUN
+          │      │   ./prepare-music.sh
+          │      │ WITH
+          │      │   MOUNT store --source=scratch --target=scratch/
+          │      │ END
           │      │ Converting 17 tracks into scratch/
      0.8s │      ╰─
           │    MOUNT store --source=font-cache --target=Resources/font-cache AS font-cache

@@ -14,8 +14,8 @@
       "triggers": [
         {
           "data": {"done": 3, "total": 12, "phase": "copying"},
-          "after-step": 6,
-          "at": {"file": "app.wap", "line": 19}
+          "after-step": 3,
+          "at": {"file": "app.wap", "line": 21}
         }
       ]
     },

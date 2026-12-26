@@ -100,7 +100,7 @@ struct FakeApp {
 }
 
 /// A one-program `launch.json`.
-func launchJSON(path: String, arguments: String = "[]", format: String = "wrappa-plan/1")
+func launchJSON(path: String, arguments: String = "[]", format: String = "wrappa-plan/2")
   -> String
 {
   """
@@ -179,12 +179,12 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   /// @see docs/formats/plan.md § "Its schema" - the launcher refuses a launch of a
   /// major it doesn't know, naming it.
   @Test func aFormatOfAnUnknownMajorIsRefusedNamingIt() async throws {
-    let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool", format: "wrappa-plan/2"))
+    let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool", format: "wrappa-plan/3"))
     defer { app.remove() }
     try app.writeTool(recordingTool)
     let result = try await app.run()
     #expect(result.status == 1)
-    #expect(app.errorShown()?.contains("wrappa-plan/2") == true)
+    #expect(app.errorShown()?.contains("wrappa-plan/3") == true)
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
   }
 
@@ -193,7 +193,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   @Test func aLaunchOfNoStepsEndsWithZero() async throws {
     let app = try FakeApp(
       launchJSON:
-        #"{"format": "wrappa-plan/1", "launch": {"statements": []}, "stores": [], "app": {}}"#)
+        #"{"format": "wrappa-plan/2", "launch": {"statements": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try await app.run()
     #expect(result.status == 0)
@@ -202,7 +202,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
 
   @Test func anAppWithNoLaunchFails() async throws {
     let app = try FakeApp(
-      launchJSON: #"{"format": "wrappa-plan/1", "launch": null, "stores": [], "app": {}}"#)
+      launchJSON: #"{"format": "wrappa-plan/2", "launch": null, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try await app.run()
     #expect(result.status == 1)

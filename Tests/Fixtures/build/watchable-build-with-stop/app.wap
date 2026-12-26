@@ -1,0 +1,23 @@
+USE ./modules/net.wap
+APP --default-id=com.example.watchable-build-done-when-on
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL port-up
+  ON MANUAL TRIGGER
+  FIELD port --kind=integer
+END
+SIGNAL heard
+  ON MANUAL TRIGGER
+  FIELD port --kind=number
+END
+ON SIGNAL port-up
+  TRIGGER heard --port=${event.port}
+END
+RUN
+  MacOS/helper --tag=watchable-build-done-when-on-$RUN sleep 300
+WITH
+  ON NET::PORT-OPEN 8123
+    TRIGGER port-up --port=${event.port}
+    STOP
+  END
+END
+LAUNCH /usr/bin/true

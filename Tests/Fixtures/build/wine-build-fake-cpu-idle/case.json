@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine/running-programs.md § \"Signals\"",
-    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - --done-when ends the process when the signal is triggered, and the step succeeds"
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a STOP ends the process and lets the statement succeed"
   ],
   "about": "A Wine RUN whose WITH holds ON WINE::CPU-IDLE THEN STOP: once Wine's processes have used no CPU for its duration, the program is ended, and the step succeeds.",
   "mac": {

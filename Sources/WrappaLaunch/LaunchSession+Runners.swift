@@ -27,11 +27,7 @@ extension LaunchSession {
     async throws(LaunchFailure) -> Flow
   {
     let handler = handling["handler"].flatMap { $0 == .null ? nil : $0 }
-    let isProcess =
-      node.keyword == "START" || node.hearsItsProcess
-      || node.allOptions.contains {
-        ["monitor-process", "fail-when", "done-when"].contains($0.name)
-      }
+    let isProcess = node.keyword == "START" || node.hearsItsProcess
     for json in handling["statements"]?.arrayValue ?? [] {
       if quitSignal != nil { return .quit }
       if let sideFailure { throw sideFailure }
@@ -123,16 +119,14 @@ extension LaunchSession {
     return nil
   }
 
-  /// A runner's work for a `RUN` given a signal that takes its process: the program it
-  /// says it started is the process its signals watch, and a `--done-when` or
-  /// `--fail-when` ends it. With no runner (`by` nil), a code instruction's execute step run
+  /// A runner's work for a `RUN` whose `WITH` hears its process: the program it says it
+  /// started is the process its `ON`s hear, and a `STOP` or `FAIL` there ends. With no runner (`by` nil), a code instruction's execute step run
   /// as a process: the same, its work its own, whose events its `WITH` hears from its start.
   /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   /// - docs/extensions/executable-handlers.md § "As a process"
   func runRunnerProcess(
     _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, by: String?
   ) async throws(LaunchFailure) {
-    let options = try stepSignals(node)
     let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
@@ -155,8 +149,8 @@ extension LaunchSession {
           name: nil, pid: pid, path: path, folder: folder,
           exitStatus: { runner.exitStatus })
         await Self.$strand.withValue(strand) {
-          let failed = await self.armRunnerStep(
-            options, number: number, monitored: monitored, at: node)
+          let failed = await self.attachRunnerStep(
+            node, number: number, monitored: monitored)
           unarmed.set(failed)
         }
         return nil
@@ -192,10 +186,8 @@ extension LaunchSession {
     handed.seal()
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
-    signals.endings[number] = nil
-    let roots = roots(of: Set(options.map(\.1.key)))
     await finishWith(number)
-    await waitForBodies(from: roots, step: number)
+    await waitForBodies(step: number)
     let own = takeEnding(of: number)
     if quitSignal != nil { return }
     if let sideFailure { throw sideFailure }
@@ -204,10 +196,6 @@ extension LaunchSession {
     if let message = signals.watchFailures.removeValue(forKey: number) {
       throw failure(node, message)
     }
-    if let (done, signal) = signals.endedBy.removeValue(forKey: number) {
-      if done { return }
-      throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
-    }
     if let own {
       _ = try flow(node, endedBy: own)
       return
@@ -215,14 +203,12 @@ extension LaunchSession {
     if let failed { throw failed }
   }
 
-  /// What a runner's `RUN` process's signals are armed with, once its work says which
-  /// program it started; one that can't be armed ends it, and is why its step fails.
-  private func armRunnerStep(
-    _ options: [(String, LaunchSignalDecl)], number: Int, monitored: MonitoredProcess,
-    at node: LaunchNode
-  ) -> LaunchFailure? {
+  /// A runner's `RUN` process heard by its `WITH`, once its work says which program it
+  /// started; an `ON` whose watcher can't be armed ends it, and is why its step fails.
+  private func attachRunnerStep(_ node: LaunchNode, number: Int, monitored: MonitoredProcess)
+    -> LaunchFailure?
+  {
     do throws(LaunchFailure) {
-      try armStep(options, step: number, process: monitored, at: node)
       try attach(AttachedProcess(node: node, step: number, process: monitored))
       return nil
     } catch {
@@ -234,11 +220,10 @@ extension LaunchSession {
 
   /// A `START` a runner runs: its work started, and left running; the `START` moves on
   /// once it has said which program it started, and once it's ready, when its step
-  /// declared `ready` and no `--ready-when` decides instead.
+  /// declared `ready` and no `READY` in its `WITH` decides instead.
   private func startRunner(_ node: LaunchNode, _ step: LaunchNode, handler: JSONValue)
     async throws(LaunchFailure)
   {
-    let options = try stepSignals(node)
     let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     let stop = step.json["stop"].flatMap { $0 == .null ? nil : $0 }
@@ -292,7 +277,7 @@ extension LaunchSession {
     alive.append(
       AliveProcess(
         name: node.asName, runner: runner, pid: pid, step: number, monitored: monitored,
-        node: node, signals: Set(options.map(\.1.key))))
+        node: node))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(pid)), run by its command runner")
     Task {
@@ -300,7 +285,7 @@ extension LaunchSession {
       while runner.isAlive { await pause(0.1) }
       self.processEnded(pid)
     }
-    let ready = try armStart(options, pid: pid, monitored: monitored, step: number, at: node)
+    let ready = try attachStart(node, step: number, process: monitored)
     if let ready {
       try await waitUntilReady(node, ready, step: number) { _ = await runner.wait() }
     } else if step.json["ready"]?.boolValue == true {

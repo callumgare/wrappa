@@ -90,7 +90,7 @@ tree.
     no app id.
   - **A fingerprint of what it holds is too**, as an input's path is
     fingerprinted, so a step that reads a cache store runs again when the
-    store changes. `rebuild-on-contents-change=false` leaves the fingerprint
+    store changes. `--rebuild-on-contents-change=false` leaves the fingerprint
     out. It's an option of the mount (a module's mount type's included), of
     `ADD`, and of the handler's need
     ([extensions/protocol/needs.md § "What it needs"](../extensions/protocol/needs.md#what-it-needs)).
@@ -99,7 +99,7 @@ tree.
   - **A step that writes a cache store it mounts runs again on every build**,
     as its own write changes what the store holds. When what the step writes
     in the tree doesn't depend on what the store held,
-    `rebuild-on-contents-change=false` is the way out.
+    `--rebuild-on-contents-change=false` is the way out.
   - **A step that writes a [session store](../wrapp/stores.md#where-each-lives)
     is never restored**, whatever its options. That's one that mounts it
     writable, or runs beside a `MOUNT` that does. The store is new with each
@@ -233,7 +233,7 @@ looking for a layer to restore, below.
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
 | A download without one that a registered scheme's handler makes | Nothing before the step runs: it's got only then, so the step's key isn't known, and no layer is restored or kept for it or the steps after it in its stage |
 | `stage://<stage>/<path>` | The key of that stage's last step |
-| `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
+| `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `--rebuild-on-contents-change=false`, as a mounted store's are |
 | A session store an earlier step of the build wrote | A hash of what it holds, not a fingerprint |
 | An input's [value](../glossary.md#value) that isn't a path | The value |
 
@@ -367,7 +367,7 @@ The download cache holds the downloads that are pinned by their SHA-256, so
 each is fetched once per Mac:
 
 - an [`ADD --checksum`](../wrapp/instructions/add.md) of a URL;
-- a `RUN`'s `fetch` [mount](../glossary.md#mount) (`sha256=`);
+- a `RUN`'s `fetch` [mount](../glossary.md#mount) (`--sha256`);
 - an [executable handler](../glossary.md#executable-handler)'s download, declared
   or asked for with a `checksum`
   ([extensions/protocol/needs.md § "`download`: getting a file"](../extensions/protocol/needs.md#download-getting-a-file)).
@@ -386,7 +386,7 @@ adds that file.
   can't be used safely.
 - **Whichever URL filled it, any later build finds it**: a download's main
   URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
-  `fetch` mount's `mirror=`), tried in order when the one before fails.
+  `fetch` mount's `--mirror`), tried in order when the one before fails.
 - **A build looks in the cache before downloading.** A file already there is
   used without touching the network. A [caller](../glossary.md#caller) of
   the [Swift API](../swift-api.md) can give providers that are asked first, by the checksum,

@@ -4,5 +4,6 @@
   {"check": "missing-option", "at": {"line": 5}},
   {"check": "unknown-option", "at": {"line": 6}},
   {"check": "wrong-kind", "at": {"line": 7}},
-  {"check": "wrong-kind", "at": {"line": 8}}
+  {"check": "wrong-kind", "at": {"line": 8}},
+  {"check": "unknown-option", "at": {"line": 9}, "message": {"$matches": "a MOUNT in the WITH"}}
 ]}

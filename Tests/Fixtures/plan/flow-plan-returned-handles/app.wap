@@ -9,10 +9,7 @@ REGISTER INSTRUCTION files
   RETURN MOUNT bind --source=assets --target=assets
 END
 REGISTER INSTRUCTION ended
-  RETURN SIGNAL
-    PARAM p --kind=process
-    ON PROCESS p --end
-  END
+  RETURN SIGNAL ON MANUAL TRIGGER
 END
 APP --default-id=com.example.returns
 SERVER AS api
@@ -20,7 +17,11 @@ SERVER AS admin
 WORKER AS one
 ENDED AS one-ended
 FILES AS assets
-START --monitor-process=one-ended /bin/sleep 10 AS two
+START AS two
+  /bin/sleep 10
+WITH
+  ON EXIT THEN TRIGGER one-ended
+END
 RUN /usr/bin/true
 STOP api
 STOP admin

@@ -3,5 +3,9 @@ REGISTER MOUNT-TYPE swap bin/swap
 APP --default-id=com.example.mount-type-launch-writes
 RUN /usr/bin/true
 LAUNCH
-  RUN --mount=type=swap,folder=${store.saves}/config /usr/bin/true
+  RUN
+    /usr/bin/true
+  WITH
+    MOUNT swap --folder=${store.saves}/config
+  END
 END

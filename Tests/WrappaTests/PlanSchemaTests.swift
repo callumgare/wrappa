@@ -8,7 +8,7 @@ import WrappaTestSupport
 /// @see docs/formats/plan.md § "Its schema"
 @Suite struct PlanSchemaTests {
   static let empty: WrappaExtensionKit.JSONValue = [
-    "format": "wrappa-plan/1", "wrappa": "0.4.0", "target": nil,
+    "format": "wrappa-plan/2", "wrappa": "0.4.0", "target": nil,
     "app": [
       "id": nil, "name": nil, "icon": nil, "executable": ["launcher": "r"], "entitlements": [],
     ],
@@ -31,7 +31,7 @@ import WrappaTestSupport
     var missing = try #require(Self.empty.objectValue)
     missing["run-order"] = nil
     #expect(open.problem(withPlan: .object(missing)) != nil)
-    #expect(open.problem(withPlan: Self.empty.setting("format", "wrappa-plan/2")) != nil)
+    #expect(open.problem(withPlan: Self.empty.setting("format", "wrappa-plan/3")) != nil)
   }
 
   /// Every whole plan docs/formats/plan.md gives fits.
@@ -41,7 +41,7 @@ import WrappaTestSupport
     var plans = 0
     for block in text.components(separatedBy: "```json\n").dropFirst() {
       let json = block.components(separatedBy: "\n```")[0]
-      guard json.contains(#""format": "wrappa-plan/1""#) else { continue }
+      guard json.contains(#""format": "wrappa-plan/2""#) else { continue }
       plans += 1
       let plan = try WrappaExtensionKit.JSONValue(json: json)
       if let problem = schema.problem(withPlan: plan) { Issue.record("plan \(plans): \(problem)") }
@@ -52,7 +52,7 @@ import WrappaTestSupport
   /// A field or a listed value is in a format's schema and on its page, or in neither: each
   /// name the schema holds is on the page, in code or in an example.
   @Test(arguments: [
-    ("formats/wrappa-plan-1.schema.json", "formats/plan.md"),
+    ("formats/wrappa-plan-2.schema.json", "formats/plan.md"),
     ("building/wrappa-events-1.schema.json", "formats/events.md"),
   ])
   func everyFieldIsOnThePage(schema: String, page: String) throws {

@@ -77,7 +77,7 @@ a code instruction's work
 
 - **Sent once, by a `START`'s execute step that declared `ready`**, after
   `started`, when the process is ready, so the `START` moves on. It's
-  ignored when the `START` has `--ready-when`, which decides instead.
+  ignored when the `START`'s `WITH` has a `READY`, which decides instead.
 - **A process that ends before it's sent** fails the `START`. Sent by a step
   that didn't declare `ready`, or twice, it's answered with an `error`.
 
@@ -295,7 +295,7 @@ word.
 | `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../../isolation.md#requests-wrappa-makes) allow it: an allowed request, or beneath an input's URL. A `checksum` doesn't allow it, as wrappa never sees what the handler fetches, so can't check it |
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"?, "headers"? }`. `headers` is an object of header name to text, sent with each request wrappa makes for it ([A download's headers](#a-downloads-headers)) | As for an `ADD` of the path. `headers` only on an `http` or `https` URL wrappa downloads itself |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
-| `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
+| `mounts` | Mounts placed in its tree before it starts and removed after, as those in a `RUN`'s `WITH` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `MOUNT` of these types there isn't (`mount-type-not-at-launch`): each places something in the signed app |
 | `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../../wrapp/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md § "What a build may reach"](../../wrapp/stores.md#what-a-build-may-reach)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
 
 - **Each need is written as the table says, or the plan fails**

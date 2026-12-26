@@ -1,8 +1,8 @@
 {"errors": [
-  {"check": "unknown-option", "at": {"line": 3}},
-  {"check": "wrong-kind", "at": {"line": 4}},
-  {"check": "missing-option", "at": {"line": 5}},
-  {"check": "wrong-kind", "at": {"line": 6}},
-  {"check": "rebuild-without-store", "at": {"line": 7}},
-  {"check": "wrong-kind", "at": {"line": 8}}
+  {"check": "unknown-option", "at": {"line": 6}},
+  {"check": "wrong-kind", "at": {"line": 11}},
+  {"check": "missing-option", "at": {"line": 16}},
+  {"check": "wrong-kind", "at": {"line": 21}},
+  {"check": "rebuild-without-store", "at": {"line": 26}},
+  {"check": "wrong-kind", "at": {"line": 31}}
 ]}

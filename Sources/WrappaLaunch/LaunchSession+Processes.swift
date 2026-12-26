@@ -4,10 +4,9 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-// A launch's processes: `START`, `STOP` and `WAIT`, what's alive when it ends, and the
-// signals a `RUN` or `START` arms or waits for.
+// A launch's processes: `START`, `STOP` and `WAIT`, and what's alive when it ends.
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrapp/states-and-signals.md § "Arming a signal"
+// - docs/wrapp/states-and-signals.md § "When a signal listens"
 // - docs/wrapp/states-and-signals.md § "Watching a process"
 extension LaunchSession {
   // MARK: START
@@ -18,29 +17,26 @@ extension LaunchSession {
   func start(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     let command = try commandText(node)
     try checkPrograms(node, command: command)
-    let options = try stepSignals(node)
     if quitSignal != nil { return .quit }
     let step = nextStep()
     let (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
     started.append(process)
     alive.append(
       AliveProcess(
-        name: node.asName, process: process, step: step, monitored: monitored, node: node,
-        signals: Set(options.map(\.1.key))))
+        name: node.asName, process: process, step: step, monitored: monitored, node: node))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
     let ready: UUID?
     do throws(LaunchFailure) {
-      ready = try armStart(
-        options, pid: process.pid, monitored: monitored, step: step, at: node)
+      ready = try attachStart(node, step: step, process: monitored)
     } catch {
       // It was held, and never ran.
       endWhole(process, step: step)
       disarmStep(step, pid: process.pid)
       throw error
     }
-    // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
-    // armed before it runs anything.
+    // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's ONs
+    // listen before it runs anything.
     process.resume()
     Task {
       _ = await process.exit()
@@ -56,51 +52,19 @@ extension LaunchSession {
     return quitSignal != nil ? .quit : .next
   }
 
-  /// Arms what a `START`'s options name with its process: `--monitor-process` while it's
-  /// alive, `--fail-when` and `--ready-when` until their first trigger; the
-  /// `--ready-when` to wait for, if any.
-  func armStart(
-    _ options: [(String, LaunchSignalDecl)], pid: pid_t, monitored: MonitoredProcess,
-    step: Int, at node: LaunchNode
-  ) throws(LaunchFailure) -> UUID? {
-    // What it's ready at, whichever comes first; its own STOP ends the wait too.
-    var readyKeys = Set(options.filter { $0.0 == "ready-when" }.map(\.1.key))
-    if node.waitsForItsReady || (node.hearsItsProcess && !readyKeys.isEmpty) {
-      readyKeys.insert(LaunchStatement.readyKey(step))
-    }
-    let ready = readyKeys.isEmpty ? nil : signals.watchers.expect(readyKeys)
-    for (role, decl) in options {
-      let params = decl.processParam.map { [$0: monitored] } ?? [:]
-      switch role {
-      case "monitor-process":
-        if let watcher = decl.watcher {
-          try arm(
-            decl.key, watcher, owner: .process(pid), params: params, endsWith: monitored,
-            step: step, at: node)
-        }
-      case "fail-when":
-        let id = UUID()
-        if decl.processParam != nil, let watcher = decl.watcher {
-          try arm(
-            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored,
-            step: step, at: node)
-        }
-        signals.failWhens[id] = FailWhen(key: decl.key, signal: decl.name, node: node, pid: pid)
-      case "ready-when":
-        if decl.processParam != nil, let watcher = decl.watcher {
-          try arm(
-            decl.key, watcher, owner: .once(UUID()), params: params, endsWith: monitored,
-            step: step, at: node)
-        }
-      default: continue
-      }
-    }
-    try attach(AttachedProcess(node: node, step: step, process: monitored))
+  /// A `START`'s process has started, held: its `WITH`'s `ON`s listen; what waits for their
+  /// first `READY`, when one of them holds one.
+  func attachStart(_ node: LaunchNode, step: Int, process: MonitoredProcess)
+    throws(LaunchFailure) -> UUID?
+  {
+    let ready =
+      node.waitsForItsReady ? signals.watchers.expect([LaunchStatement.readyKey(step)]) : nil
+    try attach(AttachedProcess(node: node, step: step, process: process))
     return ready
   }
 
-  /// docs/wrapp/instructions/start.md § "START" - `--ready-when`, or a `READY` in its
-  /// `WITH`: the step ends at the signal's first trigger, or the first `READY`; one whose
+  /// docs/wrapp/instructions/start.md § "START" - a `READY` in its `WITH`: the
+  /// step ends at the first; one whose
   /// process ends first fails, unless its own `STOP` ended it.
   func waitUntilReady(
     _ node: LaunchNode, _ id: UUID, step: Int, ended: @escaping @Sendable () async -> Void
@@ -141,23 +105,21 @@ extension LaunchSession {
   func cancelWait(_ id: UUID) { signals.watchers.cancelWait(id) }
 
   /// A started process has ended, and what it wrote has been read: its watchers are read
-  /// a last time, and its `--fail-when` no longer fails the launch.
+  /// a last time.
   func processEnded(_ pid: pid_t) {
     poll(final: .process(pid))
     signals.watchers.disarm { $0.owner == .process(pid) || $0.endsWith?.pid == pid }
-    signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
     for (step, statement) in signals.statements where statement.isStart && statement.pid == pid {
       stopListening(step)
     }
   }
 
-  /// A step whose signals couldn't all be armed never runs: those that were are disarmed.
+  /// A step whose `WITH`'s watchers couldn't all be armed never runs: those that were are
+  /// disarmed.
   func disarmStep(_ step: Int, pid: pid_t) {
     signals.watchers.disarm {
       $0.owner == .step(step) || $0.owner == .process(pid) || $0.endsWith?.pid == pid
     }
-    signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
-    signals.endings[step] = nil
     stopListening(step)
     signals.statements[step] = nil
   }
@@ -177,7 +139,7 @@ extension LaunchSession {
   }
 
   /// Starts a step's command with its output kept, as a started process's always is and a
-  /// `RUN`'s is when a signal is armed with it: written to `stdout`, `stderr` and `output`
+  /// `RUN`'s is when its `WITH` hears it: written to `stdout`, `stderr` and `output`
   /// in the session folder, and to the log
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
   func spawnKeepingOutput(_ node: LaunchNode, command: String, step: Int)
@@ -211,50 +173,14 @@ extension LaunchSession {
     return (process, monitored)
   }
 
-  /// The signals a `RUN`'s or `START`'s options name, each by its role, in order.
-  func stepSignals(_ node: LaunchNode) throws(LaunchFailure) -> [(String, LaunchSignalDecl)] {
-    var found: [(String, LaunchSignalDecl)] = []
-    for (name, tagged) in node.allOptions
-    where ["monitor-process", "ready-when", "fail-when", "done-when"].contains(name) {
-      guard let signal = tagged?["value"]?.stringValue,
-        let decl = signals.decls[LaunchSignalDecl.key(signal)]
-      else { throw failure(node, "--\(name) names a signal the launch doesn't know") }
-      found.append((name, decl))
-    }
-    return found
-  }
-
-  // MARK: A RUN's signals
-
-  /// Arms what a `RUN`'s options name for its step: `--monitor-process`'s watcher with its
-  /// process, while the step runs; `--done-when` and `--fail-when`, which end it whole.
-  func armStep(
-    _ options: [(String, LaunchSignalDecl)], step: Int, process: MonitoredProcess,
-    at node: LaunchNode
-  ) throws(LaunchFailure) {
-    for (role, decl) in options {
-      let params = decl.processParam.map { [$0: process] } ?? [:]
-      if decl.processParam != nil, let watcher = decl.watcher {
-        try arm(decl.key, watcher, owner: .step(step), params: params, at: node)
-      }
-      if role == "done-when" || role == "fail-when" {
-        signals.endings[step, default: [:]][decl.key] = role == "done-when"
-      }
-    }
-  }
-
-  /// A `RUN` with signals has ended: its watchers are read a last time, once what it wrote
-  /// is all read, then disarmed, and the step waits for its signals' `ON`s' bodies.
-  func stepEnded(_ step: Int, _ process: SpawnedProcess, signals keys: Set<String>) async {
+  /// A `RUN` whose `WITH` hears it has ended: its watchers are read a last time, once what
+  /// it wrote is all read, then disarmed, and the step waits for its `WITH`'s bodies.
+  func stepEnded(_ step: Int, _ process: SpawnedProcess) async {
     await process.waitForOutput(SpawnedProcess.outputGrace)
     poll(final: .step(step))
     signals.watchers.disarm { $0.owner == .step(step) }
-    signals.endings[step] = nil
-    // Taken before its WITH's bodies are waited for, as a signal's body may be done, and
-    // what it triggered still waiting, once they are.
-    let roots = roots(of: keys)
     await finishWith(step)
-    await waitForBodies(from: roots, step: step)
+    await waitForBodies(step: step)
   }
 
   // MARK: STOP and WAIT

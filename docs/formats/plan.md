@@ -1,6 +1,6 @@
 # The plan as JSON
 
-A [plan](../glossary.md#plan) as one JSON document, `wrappa-plan/1`, for tools to
+A [plan](../glossary.md#plan) as one JSON document, `wrappa-plan/2`, for tools to
 read. It's what planning worked out ([building/planning.md](../building/planning.md)),
 as the Swift API's plan value encoded, so a Swift [caller](../glossary.md#caller) and a
 tool reading the JSON see the same thing.
@@ -61,7 +61,7 @@ there's nothing):
 
 ```json
 {
-  "format": "wrappa-plan/1",
+  "format": "wrappa-plan/2",
   "wrappa": "<the version of wrappa that planned it>",
   "target": "game",
   "app": {
@@ -82,7 +82,7 @@ there's nothing):
 }
 ```
 
-A [JSON Schema](wrappa-plan-1.schema.json) describes it, and an app's
+A [JSON Schema](wrappa-plan-2.schema.json) describes it, and an app's
 `launch.json`, for a program to check one with. It's open: a reader ignores
 a field it doesn't know, as below.
 
@@ -195,17 +195,16 @@ a field it doesn't know, as below.
   - **A block's `states`** hold each state the target has at the build's
     end, with its value there, which the launch starts from.
   - **A block's `signals`** are the `SIGNAL`s declared outside the launch
-    that it names (in an `ON SIGNAL`, a `--monitor-process` and the like,
-    or a `TRIGGER`): a top-level one, a stage's, or a module's. Each is a
-    planned `SIGNAL` node, its `PARAM`s, `ON` and `FIELD`s in its
+    that it names (in an `ON SIGNAL`, a `QUIET` or a `TRIGGER`): a top-level one, a stage's, or a module's. Each is a
+    planned `SIGNAL` node, its `ON` and `FIELD`s in its
     `body`, in that order, so the
     launch can watch it without reading the `.wap` file. They're in the
     order each was first named in the launch; `[]` with none. Each is the
-    launch's own: one with no parameters is armed afresh as the launch
+    launch's own, armed afresh as the launch
     starts, and nothing the build triggered reaches it
     ([wrapp/states-and-signals.md § "Where `ON` can be written"](../wrapp/states-and-signals.md#where-on-can-be-written)).
 - **Every app keeps its launch** as
-  `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
+  `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/2",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
   launcher reads. An app with `APP --executable` has one too, with
   `"launch": null`, so its program can find its stores by name: those the
@@ -326,9 +325,7 @@ reaches them, as one flat list:
   a `LAYER-HINT`, or a custom or code instruction's use. A `USE` holds the
   runs of its module's statements the build reaches on its first use. A
   stage another needs partway through (`ADD stage://builder/…`) runs `in`
-  the step that needs it, the step's run numbered before the stage's, and
-  a `SIGNAL`'s `PARAM`s `in` the step that
-  arms it. A reader never works nesting out from the order.
+  the step that needs it, the step's run numbered before the stage's. A reader never works nesting out from the order.
 - **`round`** is on a run directly in a `FOR`: the index of its round,
   from 0.
 - **`stage`** is on a `STAGE`'s run: the stage's name in the run order,
@@ -374,16 +371,14 @@ alike, what it records (`APP`, `LAUNCH`), its declarations (`INPUT`,
   its default. A custom instruction's run `in` each use, before its body's
   statements. A module's run `in` its first `USE`, as all its statements
   the build reaches then do, with the value the `USE` gives or its
-  default. A `SIGNAL`'s run `in` each step that arms
-  it, first, its `result` the handle's name, or `null` for a `RUN`'s own
-  process. A `PARAM` given no value has its default.
+  default. A `PARAM` given no value has its default.
 - **A custom instruction's use** is a run, its body's statements runs `in`
   it. So is **a code instruction's use**, its statements' runs `in` it,
   an execute step's included.
 - **Downloads made while planning** (a module, a handler, an archive read
   to match its unpacker) are no run's.
 - A step's `alive` lists what's alive as it starts, not its own
-  `RUN --mount`, which is the step's ([A step's run](#a-steps-run)).
+  mounts, which are the step's ([A step's run](#a-steps-run)).
 
 ### Values
 
@@ -473,7 +468,7 @@ Its `statements` are those its `describe` answered, or its block holds,
 part of this step; a command runner's block's, in a build its `PARAM`s
 first, each with the value the `RUN` gave it as its `result`. A mount
 type's has `place` and `remove` in place of `statements`, on the `RUN` whose
-`--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
+`WITH` it's in, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
 none). It also has `writes`, `replaces-target`, `name`
 (the type's, as registered), `as` (a `MOUNT`'s name), `target` (its
 `target` setting, when known when planned) and, in a launch,
@@ -587,7 +582,7 @@ fields ([A step's run](#a-steps-run)):
 
 ```json
 {
-  "format": "wrappa-plan/1",
+  "format": "wrappa-plan/2",
   "wrappa": "0.4.0",
   "target": "game",
   "app": {
@@ -1408,10 +1403,7 @@ calls and a handler's statements in `handled-by`:
   - **an execute step** is `{"execute": <its input>, "label", "needs",
     "calls", "process", "ready", "stop", "unknowns", "name", "declared",
     "events", "key": null, "at": <at>}`, its fields an execute step's
-    `work` ([A step's run](#a-steps-run)). The step that's the
-    process a use given `--monitor-process` runs also has `"options"`: one
-    `{"name": "monitor-process", "value": {"value": <signal>}}` for each
-    signal it arms with the process;
+    `work` ([A step's run](#a-steps-run));
   - **`unknowns`** pair each `{"unknown": "<source text>"}`
     its `input` holds with the value it stands for:
     `[{"unknown": "${store.settings}/scummvm.ini", "expression": <expression>}]`,
@@ -1452,17 +1444,14 @@ calls and a handler's statements in `handled-by`:
   value. It's absent for one of any kind.
 - **A `SIGNAL` node** (one the launch declares, or one of a
   block's `signals`) has its name as its one argument and its data's
-  `schema`, as the plan's `signals` give one. Its `body` holds a `PARAM`
-  node for each parameter, an `ON` node, and a `FIELD` node for each field.
-  A `PARAM` node has its name as its argument, with `schema`
-  `{"wrappa:handle": "process"}` for one of kind process and its default as
-  `value`. The `ON` node has `"watcher"`, its watcher as the launcher reads
+  `schema`, as the plan's `signals` give one. Its `body` holds an
+  `ON` node, and a `FIELD` node for each field. The `ON` node has `"watcher"`, its watcher as the launcher reads
   it. A `LOG` watcher is
   `{"watchable": "LOG", "path": <value>, "contains" | "matches": <text>}`.
   `FILE`, `GROWS` and `STALLED` have `path`, `STALLED` and `QUIET` have
   `"for"` in seconds, and `QUIET` has `"signals"`, the names it listens
   to. `PROCESS` has `"event"` and the process it watches as read,
-  `"process": "param.p"`, or `"named"`. `{"watchable": "MANUAL TRIGGER"}`
+  `"process": "process.server"`, or `"named"`. `{"watchable": "MANUAL TRIGGER"}`
   is for one with none. A registered watchable's is
   `{"watchable": "NET::PORT-OPEN", "name": "PORT-OPEN", "handler": <its
   implementation, as a code instruction's>, "arguments": [ <value>, … ],
@@ -1474,7 +1463,7 @@ calls and a handler's statements in `handled-by`:
 - **A `RUN`, `START` or code instruction's node with a `WITH` has `"with"`**, the nodes of its
   `ON`s and `MOUNT`s, in order
   ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](../wrapp/syntax.md#with-whats-attached-to-a-statement)).
-  A `MOUNT` in it is placed by the `RUN`'s `handled-by`, as a `--mount` is.
+  A `MOUNT` in it is placed by the `RUN`'s `handled-by`.
   Its `ON`s' watchers may also be
   `{"watchable": "OUTPUT", "of": "output" | "stdout" | "stderr", "contains" | "matches": <text>}`,
   `{"watchable": "EXIT"}` and `{"watchable": "WINDOW"}`. A `QUIET` that

@@ -6,9 +6,8 @@ import WrappaPlanner
 // - docs/extensions/executable-handlers.md § "As a process"
 extension Builder {
   /// A handler's work run as its step's process, contained: a code instruction's use's, or a
-  /// command runner's for a `RUN`. The program it says it started is the process the
-  /// step's signals and its `WITH` watch, and which a `--done-when`, a `--fail-when`, a
-  /// `STOP` or a `FAIL` ends.
+  /// command runner's for a `RUN`. The program it says it started is the process its
+  /// `WITH` watches, and which a `STOP` or a `FAIL` there ends.
   /// - docs/extensions/executable-handlers.md § "As a process"
   /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   func runWorkProcess(
@@ -76,8 +75,7 @@ extension Builder {
       await ending.value
     }
     switch endedBy.get() {
-    case .done?, .stoppedByOwn?: break
-    case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case .stoppedByOwn?: break
     case .failedByOwn(let reason)?: throw FailedByOwn(reason)
     case nil: if let failure { throw failure }
     }

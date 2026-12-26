@@ -272,6 +272,9 @@ How much of the build the table shows is its
   restored steps share one row (`cached │ 1 step`). A warning has a row saying
   where its statement is written. A step that fails is shown as full shows it,
   except in `plain` once it has written a line.
+- **Of a command written as [a block](../wrapp/syntax.md#a-command-as-a-block)**,
+  compact shows the first line, with `…` when there are more, and leaves out
+  its `WITH`. full shows all of it.
 - **full and debug say why a step ran** rather than being restored, such as
   `(Changed: icon.icns)`
   ([building/what-builds-keep.md § "Why a step ran"](../building/what-builds-keep.md#why-a-step-ran)).

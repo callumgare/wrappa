@@ -64,10 +64,6 @@ extension Builder {
       return WrappaError(
         code: .lockTimedOut, step: step, failed: timedOut,
         lock: .init(lock: lock, stores: stores, holder: timedOut.holder))
-    case let ended as EndedBySignal:
-      return WrappaError(
-        code: .stepFailed, step: step, failed: ended,
-        lastLines: lastLines)
     case let own as FailedByOwn:
       return WrappaError(
         code: .stepFailed, step: step, failed: own,

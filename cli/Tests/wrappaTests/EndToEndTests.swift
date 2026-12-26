@@ -30,7 +30,7 @@ private func fixture(_ path: String) -> URL {
       ["plan", "app.wap", "--allow-path", ".", "--format", "json"], in: folder)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let plan = try JSONSerialization.jsonObject(with: Data(ran.output.utf8)) as? [String: Any]
-    #expect(plan?["format"] as? String == "wrappa-plan/1")
+    #expect(plan?["format"] as? String == "wrappa-plan/2")
     // Each run's statement's instruction, in the run order.
     let statements = (plan?["statements"] as? [[String: Any]]) ?? []
     let instructions = Dictionary(

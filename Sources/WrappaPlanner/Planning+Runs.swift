@@ -190,7 +190,7 @@ extension Planning {
   }
 
   /// The run of a statement by where it's written, for a statement planning reaches apart
-  /// from its node (a `PARAM` given its value, a `SIGNAL`'s `PARAM` where it's armed).
+  /// from its node (a `PARAM` given its value).
   @discardableResult
   mutating func recordRun(at location: SourceLocation, result: JSONValue?) -> Int? {
     guard recordsRuns else { return nil }

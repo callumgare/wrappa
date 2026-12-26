@@ -39,7 +39,7 @@ private func lint(_ text: String) async throws -> [String] {
 
 /// What's alive beside a step, as lint warns of it.
 @Suite struct LintAliveTests {
-  /// @see docs/cli/lint.md § "What it checks" - a `RUN --mount` while a process is alive
+  /// @see docs/cli/lint.md § "What it checks" - a `RUN` with a `MOUNT` while a process is alive
   @Test func aRunMountWhileAProcessIsAliveIsWarnedOf() async throws {
     let folder = try temporaryFolder("lint")
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -47,9 +47,17 @@ private func lint(_ text: String) async throws -> [String] {
     try """
     APP --default-id=com.example.lint
     START /bin/sleep 5 AS server
-    RUN --mount=type=bind,source=x,target=y /usr/bin/true
+    RUN
+      /usr/bin/true
+    WITH
+      MOUNT bind --source=x --target=y
+    END
     STOP server
-    RUN --mount=type=bind,source=x,target=y /usr/bin/true
+    RUN
+      /usr/bin/true
+    WITH
+      MOUNT bind --source=x --target=y
+    END
     LAUNCH /usr/bin/true
     """.write(to: file, atomically: true, encoding: .utf8)
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
@@ -66,47 +74,44 @@ private func lint(_ text: String) async throws -> [String] {
 /// @see docs/check-ids.md § "`manual-trigger-only`"
 @Suite struct LintTriggerTests {
   private let watched = """
-    SIGNAL installed
-      PARAM installer --kind=process
-      ON PROCESS installer --end
-    END
+    SIGNAL installed ON FILE "installed"
     """
 
   @Test func inAStageNotBuilt() async throws {
     let text = """
       \(watched)
       STAGE other
-        RUN --monitor-process=installed /usr/bin/true
+        RUN /usr/bin/true
         TRIGGER installed
       END
       RUN /usr/bin/true
       LAUNCH /usr/bin/true
       """
-    #expect(try await lint(text) == ["manual-trigger-only@7"])
+    #expect(try await lint(text) == ["manual-trigger-only@4"])
   }
 
   @Test func inABranchNotTaken() async throws {
     let text = """
       INPUT online --kind=bool --default=false
       \(watched)
-      RUN --monitor-process=installed /usr/bin/true
+      RUN /usr/bin/true
       IF input.online
         TRIGGER installed
       END
       LAUNCH /usr/bin/true
       """
-    #expect(try await lint(text) == ["manual-trigger-only@8"])
+    #expect(try await lint(text) == ["manual-trigger-only@5"])
   }
 
   /// Planned too, where it's reached: reported once.
   @Test func reachedByThePlanIsReportedOnce() async throws {
     let text = """
       \(watched)
-      RUN --monitor-process=installed /usr/bin/true
+      RUN /usr/bin/true
       TRIGGER installed
       LAUNCH /usr/bin/true
       """
-    #expect(try await lint(text) == ["manual-trigger-only@6"])
+    #expect(try await lint(text) == ["manual-trigger-only@3"])
   }
 
   @Test func aManualSignalIsFine() async throws {

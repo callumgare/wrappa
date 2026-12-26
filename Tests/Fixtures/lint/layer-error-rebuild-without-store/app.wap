@@ -2,8 +2,24 @@ STORE defaults --retention=cache --key=com.example.layer.defaults
 APP --default-id=com.example.layer
 ADD --rebuild-on-contents-change=false a.txt Resources/a.txt
 ADD --rebuild-on-contents-change=false store://defaults/a.txt Resources/b.txt
-RUN --mount=type=bind,source=a.txt,target=a.txt,rebuild-on-contents-change=false cat a.txt
-RUN --mount=type=fetch,url=https://example.com/a.zip,sha256=0000000000000000000000000000000000000000000000000000000000000000,target=a.zip,rebuild-on-contents-change=false ls
-RUN --mount=type=bind,source=store://defaults/a.txt,target=c.txt,rebuild-on-contents-change=false cat c.txt
-RUN --mount=type=store,source=defaults,target=defaults/,rebuild-on-contents-change=false ls defaults
+RUN
+  cat a.txt
+WITH
+  MOUNT bind --source=a.txt --target=a.txt --rebuild-on-contents-change=false
+END
+RUN
+  ls
+WITH
+  MOUNT fetch --url=https://example.com/a.zip --sha256=0000000000000000000000000000000000000000000000000000000000000000 --target=a.zip --rebuild-on-contents-change=false
+END
+RUN
+  cat c.txt
+WITH
+  MOUNT bind --source=store://defaults/a.txt --target=c.txt --rebuild-on-contents-change=false
+END
+RUN
+  ls defaults
+WITH
+  MOUNT store --source=defaults --target=defaults/ --rebuild-on-contents-change=false
+END
 LAUNCH /usr/bin/true

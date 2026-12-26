@@ -53,8 +53,11 @@ If you copied the disc to a folder, lend it to the installer as drive
 ```wrapp
 INPUT disc --kind=host-relative-path
 
-RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc} \
-    wine 'D:\setup.exe'
+RUN
+  wine 'D:\setup.exe'
+WITH
+  MOUNT wine::drive --letter=d --cdrom --source=${input.disc}
+END
 ```
 
 If you have a disc image (`.iso`) instead, unpack it into the prefix and
@@ -126,8 +129,11 @@ END
 APP --name=Notepad++ --default-id=com.example.notepad-plus-plus
 
 LAUNCH
-  RUN --mount=type=wine::link,source=store://settings,target="C:\users\wrappa\AppData\Roaming\Notepad++" \
-      wine 'C:\Program Files\Notepad++\notepad++.exe'
+  RUN
+    wine 'C:\Program Files\Notepad++\notepad++.exe'
+  WITH
+    MOUNT wine::link --source=store://settings --target="C:\users\wrappa\AppData\Roaming\Notepad++"
+  END
 END
 ```
 

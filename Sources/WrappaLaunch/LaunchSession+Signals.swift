@@ -5,11 +5,11 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-// A launch's signals: each `SIGNAL` it declares or names, armed as it's reached; its
+// A launch's signals: each `SIGNAL` it declares or names, listening from where it's reached; its
 // `ON`s, each listening from its line until the launch ends, their bodies run beside the
-// steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger ends or fails.
+// steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger fails.
 // - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
-// - docs/wrapp/states-and-signals.md § "Arming a signal"
+// - docs/wrapp/states-and-signals.md § "When a signal listens"
 // - docs/wrapp/instructions/on.md § "ON", docs/wrapp/instructions/trigger.md § "TRIGGER"
 extension LaunchSession {
   /// How often the watchers are read: once a second
@@ -19,21 +19,22 @@ extension LaunchSession {
   // MARK: Declaring and arming
 
   /// A `SIGNAL`, the launch's own or one declared outside it that it names: known from
-  /// here, and, with no parameters, its watcher armed until the launch ends.
+  /// here, its watcher armed until the launch ends.
   func declareSignal(_ node: LaunchNode) throws(LaunchFailure) {
     guard let decl = LaunchSignalDecl(node) else { throw failure(node, "it names no signal") }
     signals.decls[decl.key] = decl
-    guard decl.params.isEmpty, let watcher = decl.watcher else { return }
+    guard let watcher = decl.watcher else { return }
     try arm(decl.key, watcher, owner: .launch, at: node)
   }
 
-  /// Arms a watcher for `key`, its paths worked out now with `params` given; a `QUIET`
+  /// Arms a watcher for `key`, its paths worked out now; a `QUIET`
   /// listens to its signals by their names.
-  /// `step` is the step arming it, if one does: a `RUN`'s or a `START`'s; `others`, what a
+  /// For one in a `WITH`, `own` is its statement's process, `endsWith` the one whose end
+  /// disarms it, a `START`'s, `step` its statement's step, and `others` what a
   /// `QUIET` naming no signals listens to: its `WITH`'s other events.
   func arm(
     _ key: String, _ watcher: JSONValue, owner: LaunchArmOwner,
-    params: [String: MonitoredProcess] = [:], endsWith: MonitoredProcess? = nil,
+    own: MonitoredProcess? = nil, endsWith: MonitoredProcess? = nil,
     step: Int? = nil, others: Set<String> = [], at node: LaunchNode
   ) throws(LaunchFailure) {
     if watcher["watchable"]?.stringValue == "QUIET" {
@@ -46,7 +47,7 @@ extension LaunchSession {
     }
     var arming = step
     if case .step(let number) = owner { arming = number }
-    let probe = try makeProbe(watcher, key: key, params: params, step: arming, at: node)
+    let probe = try makeProbe(watcher, key: key, own: own, step: arming, at: node)
     signals.watchers.add(
       .init(key: key, owner: owner, probe: probe, endsWith: endsWith, at: node.at))
   }
@@ -57,7 +58,7 @@ extension LaunchSession {
   /// that process's, whose bodies its `STOP` or `WAIT` waits for
   /// (docs/wrapp/states-and-signals.md § "Watching a process").
   private func makeProbe(
-    _ watcher: JSONValue, key: String, params: [String: MonitoredProcess], step: Int?,
+    _ watcher: JSONValue, key: String, own: MonitoredProcess?, step: Int?,
     at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
     func reads(_ process: (AliveProcess) -> Bool) {
@@ -65,8 +66,7 @@ extension LaunchSession {
         alive[index].signals.insert(key)
       }
     }
-    var scope = self.scope
-    scope.params = params
+    let scope = self.scope
     func path() throws(LaunchFailure) -> (url: URL, written: String) {
       let value: JSONValue
       do throws(ValueProblem) {
@@ -105,7 +105,7 @@ extension LaunchSession {
       // output is read from its first line.
       reads { $0.monitored.isOwnOutput(written) }
       let ownOutput =
-        params.values.contains { $0.isOwnOutput(written) }
+        own?.isOwnOutput(written) == true
         || alive.contains { $0.monitored.isOwnOutput(written) }
       if let pattern = watcher["matches"]?.stringValue {
         return LogProbe(
@@ -127,9 +127,8 @@ extension LaunchSession {
         return ProcessProbe(target: .named(name), event: event)
       }
       let read = watcher["process"]?.stringValue ?? ""
-      let (namespace, name) = LaunchScope.nameAndField(read)
-      guard let process = namespace == "param" ? params[name ?? ""] : startedByName[name ?? ""]
-      else {
+      let (_, name) = LaunchScope.nameAndField(read)
+      guard let process = startedByName[name ?? ""] else {
         throw failure(node, "\(read) isn't a process the launch has started")
       }
       reads { $0.pid == process.pid }
@@ -137,11 +136,11 @@ extension LaunchSession {
     // docs/wrapp/states-and-signals.md § "Events of a statement's own" - of the process of
     // the statement whose `WITH` it's in.
     case "OUTPUT", "EXIT", "WINDOW":
-      guard let process = params[""] else { throw failure(node, "there's no process to watch") }
-      return Self.ownProbe(watcher, process)
+      guard let own else { throw failure(node, "there's no process to watch") }
+      return Self.ownProbe(watcher, own)
     default:
       if watcher["handler"] != nil {
-        return try watchProbe(watcher, params: params, step: step, at: node)
+        return try watchProbe(watcher, own: own, step: step, at: node)
       }
       throw failure(node, "its watcher can't be read: \(watcher.jsonText)")
     }
@@ -182,11 +181,7 @@ extension LaunchSession {
   /// Reads every watcher armed, a last time for those `final` names, and each `QUIET`.
   func poll(final owner: LaunchArmOwner? = nil) {
     guard !signals.ended else { return }
-    let read = signals.watchers.read {
-      $0.owner == owner
-    } firstOnly: { watcher in
-      if case .once = watcher.owner { true } else { false }
-    }
+    let read = signals.watchers.read { $0.owner == owner }
     for (key, found, at) in read.found { moment(key, found, at: at) }
     for key in read.quiet { deliver(key, [:]) }
   }
@@ -247,8 +242,8 @@ extension LaunchSession {
       if let statement {
         try arm(
           listener.key, watcher, owner: statement.owner,
-          params: statement.process.map { ["": $0] } ?? [:],
-          endsWith: statement.isStart ? statement.process : nil, step: statement.step,
+          own: statement.process, endsWith: statement.isStart ? statement.process : nil,
+          step: statement.step,
           others: statement.events, at: node)
       } else {
         try arm(listener.key, watcher, owner: .launch, at: node)
@@ -315,42 +310,13 @@ extension LaunchSession {
   /// the main steps.
   private var bodyTrigger: QueuedTrigger? { signals.strands[Self.strand]?.current }
 
-  /// A trigger: what waits for it ends, a `--fail-when`'s fails the launch, a step it ends
-  /// is ended, and each `ON` hearing it queues its body, while the launch's steps run.
+  /// A trigger: what waits for it ends, and each `ON` hearing it queues its body, while the launch's steps run.
   /// After a quit or the launch's end, a trigger still reaches what waits for it, as the
-  /// body's step left to finish may (`--ready-when`, `--done-when`, a `WITH`'s commands),
+  /// body's step left to finish may (a `WITH`'s commands),
   /// but queues no body.
   func deliver(_ key: String, _ data: JSONValue, from cause: QueuedTrigger? = nil) {
     guard !signals.ended else { return }
     signals.watchers.heard(key, data)
-    // --ready-when and --fail-when arm it until its first trigger.
-    signals.watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
-    for (id, failWhen) in signals.failWhens where failWhen.key == key {
-      signals.failWhens[id] = nil
-      // docs/wrapp/processes-and-mounts.md § "Ending a process early" - it ends the
-      // started process, then fails the launch, whose end waits for it in its turn.
-      // The first to end it decides how it ended.
-      let statement = signals.statements.values.first { $0.isStart && $0.pid == failWhen.pid }
-      if statement?.ending != nil { continue }
-      if let entry = alive.first(where: { $0.pid == failWhen.pid }) {
-        if let process = entry.process {
-          endWhole(process, step: entry.step)
-        } else if let runner = entry.runner {
-          Task { await runner.end(gracefully: true) }
-        }
-      }
-      failLaunch(
-        LaunchFailure(
-          "\(failWhen.node.named) failed: its --fail-when signal \(failWhen.signal) triggered",
-          step: failWhen.node.at))
-    }
-    for (step, endings) in signals.endings {
-      guard let done = endings[key], signals.endedBy[step] == nil,
-        signals.statements[step]?.ending == nil
-      else { continue }
-      signals.endedBy[step] = (done, signals.decls[key]?.name ?? key)
-      endRunningStep(step)
-    }
     let hearing = signals.listeners.values.filter { $0.key == key }.sorted { $0.id < $1.id }
     for listener in hearing where listener.onlyCommands { command(listener, hearing: data) }
     guard quitSignal == nil, sideFailure == nil else { return }

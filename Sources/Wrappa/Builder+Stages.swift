@@ -131,8 +131,8 @@ extension Builder {
         log: { level, message in host.logLine(level, message) }))
   }
 
-  /// Fails the build if its signals have, while no step was running: a `START`'s
-  /// `--fail-when` triggering between steps, or as a stage's end stops its process
+  /// Fails the build if its signals have, while no step was running: the `FAIL` of a
+  /// `START`'s `WITH` between steps
   /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func checkSignals(_ bus: SignalBus) async throws {
     guard let failure = await bus.failure else { return }
@@ -140,7 +140,7 @@ extension Builder {
   }
 
   /// What the build fails with when its signals fail it: naming the `START` whose
-  /// `--fail-when` triggered, or else the step running then, if any.
+  /// `WITH` failed it, or else the step running then, if any.
   func signalError(_ failure: SignalFailure, running: BuildStep?) -> WrappaError {
     guard !failure.ofTheBuild, let step = failure.step ?? running else {
       return WrappaError(code: .stepFailed, summary: failure.message)
@@ -160,9 +160,9 @@ extension Builder {
     cursor.reach(through: step.run, unchanged: false, fields: fields)
   }
 
-  /// Runs one step, numbered, between its `statement-reached` and `statement-ended`; a
-  /// `START`'s `--fail-when` failing the build while it runs ends it, and fails the build
-  /// naming the signal (docs/wrapp/processes-and-mounts.md § "Ending a process early").
+  /// Runs one step, numbered, between its `statement-reached` and `statement-ended`; the
+  /// `FAIL` of a `START`'s `WITH` while it runs ends it, and fails the build naming the
+  /// `START` (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func runStep(
     _ given: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages
@@ -200,9 +200,6 @@ extension Builder {
     }
     reachStep(planned, step: step, built: built)
     held.release()
-    // docs/formats/events.md § "Runs reached and ended" - a SIGNAL's PARAMs come after the
-    // statement-reached of the step that arms it.
-    for param in given.signals.flatMap(\.params) { cursor.reach(through: param.run) }
     try await checkSignals(bus)
     await bus.stepStarted(step.number)
     events.onStepStarted()
@@ -215,7 +212,7 @@ extension Builder {
         handledBy: planned.handledBy.map(\.by) + handledAsItRan.get(), error: error)
     }
     let hooks =
-      planned.keyword == "START" || !planned.signals.isEmpty || planned.with?.hears == true
+      planned.keyword == "START" || planned.with?.hears == true
       ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
     if planned.execute != nil { await hooks?.useStarted() }
     let stages = built.byName(plan)
@@ -236,7 +233,7 @@ extension Builder {
         }
       }
     }
-    // A START's --fail-when, or another failure of the signals, while the step runs
+    // The FAIL of a START's WITH, or another failure of the signals, while the step runs
     // cancels it.
     await bus.running { running.cancel() }
     var caught: (any Error)?

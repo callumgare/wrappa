@@ -1,5 +1,5 @@
 {"errors": [
   {"check": "rebuild-without-store", "at": {"line": 3}},
   {"check": "rebuild-without-store", "at": {"line": 5}},
-  {"check": "rebuild-without-store", "at": {"line": 6}}
+  {"check": "rebuild-without-store", "at": {"line": 10}}
 ]}

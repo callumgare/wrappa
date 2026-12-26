@@ -9,12 +9,12 @@ import WrappaValues
 // hearing them (docs/wrapp/states-and-signals.md § "Signals").
 extension SignalBus {
   func makeProbe(
-    _ watcher: PlannedWatcher, key: String, contents: URL?, params: [String: MonitoredProcess],
+    _ watcher: PlannedWatcher, key: String, contents: URL?, own: MonitoredProcess? = nil,
     step: Int? = nil
   ) throws(Problem) -> any WatcherProbe {
     func path(_ tagged: JSONValue) throws(Problem) -> (URL, String) {
       let value = try ReachedValues.evaluate(tagged, at: watcher.at) { name in
-        self.resolve(name, params: params, states: [:], data: nil)
+        self.resolve(name, states: [:], data: nil)
       }
       guard let text = value.stringValue else {
         throw Problem(check: "wrong-kind", message: "a path is text, not \(value)", location: nil)
@@ -43,9 +43,9 @@ extension SignalBus {
     switch watcher.kind {
     case .log(let file, let pattern, let isRegex):
       let (url, written) = try path(file)
-      // docs/wrapp/states-and-signals.md § "Watching a process" - a signal armed with
-      // a process as it starts reads all it writes, its first lines included.
-      let ownOutput = params.values.contains { $0.isOwnOutput(written) }
+      // docs/wrapp/states-and-signals.md § "Watching a process" - one in the
+      // process's own WITH reads all it writes, its first lines included.
+      let ownOutput = own?.isOwnOutput(written) == true
       return LogProbe(
         file: url, match: isRegex ? .regex(pattern) : .contains(pattern),
         groups: isRegex ? RegexGroups.names(in: pattern) : [], fromStart: ownOutput)
@@ -62,10 +62,10 @@ extension SignalBus {
       case .named(let name):
         return ProcessProbe(target: .named(name), event: probeEvent)
       case .handle(let read):
-        let parts = read.split(separator: ".", maxSplits: 1).map(String.init)
-        let process =
-          parts.count == 2 ? (parts[0] == "param" ? params[parts[1]] : processes[parts[1]]) : nil
-        guard let process else {
+        // `process.server`.
+        guard let name = read.split(separator: ".", maxSplits: 1).last,
+          let process = processes[String(name)]
+        else {
           throw Problem(check: "not-alive", message: "\(read) isn't a process here", location: nil)
         }
         return ProcessProbe(target: .started(process), event: probeEvent)
@@ -75,28 +75,28 @@ extension SignalBus {
         check: "wrong-kind", message: "nothing's watched for this event", location: watcher.at)
     case .output(let which, let pattern, let isRegex):
       return LogProbe(
-        outputOf: try own(params, at: watcher.at),
+        outputOf: try given(own, at: watcher.at),
         match: isRegex ? .regex(pattern) : .contains(pattern),
         groups: isRegex ? RegexGroups.names(in: pattern) : [],
         stream: OutputStream(rawValue: which.rawValue))
     case .exit:
-      return ExitProbe(process: try own(params, at: watcher.at))
+      return ExitProbe(process: try given(own, at: watcher.at))
     case .window:
-      return ProcessProbe(target: .started(try own(params, at: watcher.at)), event: .window)
+      return ProcessProbe(target: .started(try given(own, at: watcher.at)), event: .window)
     case .registered(let registered):
-      return try watchProbe(registered, at: watcher.at, params: params, step: step)
+      return try watchProbe(registered, at: watcher.at, own: own, step: step)
     }
   }
 
   /// The process of the statement whose `WITH` a watcher is in.
-  private func own(_ params: [String: MonitoredProcess], at location: SourceLocation)
-    throws(Problem) -> MonitoredProcess
+  private func given(_ own: MonitoredProcess?, at location: SourceLocation) throws(Problem)
+    -> MonitoredProcess
   {
-    guard let process = params[""] else {
+    guard let own else {
       throw Problem(
         check: "not-alive", message: "there's no process here to watch", location: location)
     }
-    return process
+    return own
   }
 
   /// A moment a watcher found: its data, each field of its kind, checked against the
@@ -142,7 +142,7 @@ extension SignalBus {
   /// heard (docs/formats/events.md § "Triggers").
   func hear(_ listener: PlannedListener, _ data: JSONValue, cause: TriggerCause?) {
     let states = listener.states.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
-    let resolve = { (name: String) in self.resolve(name, params: [:], states: states, data: data) }
+    let resolve = { (name: String) in self.resolve(name, states: states, data: data) }
     do {
       if let when = listener.when {
         guard try holds(when, at: listener.at, resolve: resolve) else { return }
@@ -219,10 +219,9 @@ extension SignalBus {
   }
 
   /// A read as the build runs: a trigger's data, a state's value where the `ON` hears it,
-  /// a process's field, a signal's parameter of kind `process`.
+  /// a process's field.
   func resolve(
-    _ name: String, params: [String: MonitoredProcess], states: [String: JSONValue],
-    data: JSONValue?
+    _ name: String, states: [String: JSONValue], data: JSONValue?
   ) -> JSONValue? {
     if let value = states[name] { return value }
     let parts = name.components(separatedBy: ".")
@@ -233,11 +232,8 @@ extension SignalBus {
       // A field of a record a field holds is read through it (`s.drives`).
       // One an optional group left out is `null`, as in a launch.
       return parts.dropFirst().reduce(data) { $0[$1] ?? .null }
-    case "param", "process":
-      guard parts.count >= 2 else { return nil }
-      let process =
-        namespace == "param" ? params[parts[1]] : processes[parts[1]]
-      guard let process else { return nil }
+    case "process":
+      guard parts.count >= 2, let process = processes[parts[1]] else { return nil }
       guard parts.count >= 3 else { return process.name.map(JSONValue.string) ?? .null }
       return process.field(parts[2]).map(JSONValue.string)
     default:

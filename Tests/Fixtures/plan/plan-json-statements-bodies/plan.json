@@ -1,5 +1,5 @@
 {
-  "format": "wrappa-plan/1",
+  "format": "wrappa-plan/2",
   "files": {"app.wap": [1, 4, 6, 8, 10, 13, 14, 15, 17]},
   "statements": [
     {"id": 1, "instruction": "APP", "bodies": {"$absent": true}, "keyword": {"$absent": true}, "written": {"$absent": true}},

@@ -76,14 +76,11 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       ON SIGNAL again
         TRIGGER again
       END
-      SIGNAL said
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" CONTAINS "go"
+      RUN
+        echo go
+      WITH
+        ON OUTPUT CONTAINS "go" THEN TRIGGER again
       END
-      ON SIGNAL said
-        TRIGGER again
-      END
-      RUN --monitor-process=said echo go
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
@@ -95,8 +92,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
 
   /// @see docs/execution-model.md § "The run order" - with --target, the top
   /// level runs first, without a tree
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a top-level signal
-  /// with no parameters is armed for the whole build
+  /// @see docs/wrapp/states-and-signals.md § "When a signal listens" - a top-level
+  /// signal listens for the whole build
   @Test func aTopLevelWatcherIsArmedWithATarget() async throws {
     let written = Flag()
     let (events, error) = try await buildWatching(
@@ -130,76 +127,75 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "said").count == 1)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - --fail-when arms its
-  /// signal as --ready-when does, with the process, and a signal with parameters is
-  /// disarmed when what armed it ends
-  @Test func aStartsFailWhenEndsWithItsProcess() async throws {
-    // `seen` watches the same line, armed by the process that writes it: the build moves
-    // on only once it's triggered, then gives `broken` as long again, so `broken` had
-    // every chance to trigger, had it still been armed, however slow a loaded Mac is.
-    let (events, error) = try await buildWatching(
+  /// @see docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - its ONs listen
+  /// only while the statement's process is alive
+  @Test func aStartsOnsEndWithItsProcess() async throws {
+    // `control` watches the same line: the build moves on only once it's found, then gives
+    // `quick`'s ON as long again, so it had every chance to fail the build, had it still
+    // listened, however slow a loaded Mac is.
+    let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
-      SIGNAL broken
-        PARAM p --kind=process
-        ON LOG "Resources/log" CONTAINS "bad"
+      START AS quick
+        /usr/bin/true
+      WITH
+        ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "it's broken"
       END
-      SIGNAL seen
-        PARAM p --kind=process
-        ON LOG "Resources/log" CONTAINS "bad"
-      END
-      START --fail-when=broken /usr/bin/true AS quick
       WAIT quick
-      START --ready-when=seen echo bad >> Resources/log && sleep 120 AS control
+      START AS control
+        echo bad >> Resources/log && sleep 120
+      WITH
+        ON LOG "Resources/log" CONTAINS "bad" THEN READY
+      END
       RUN sleep 0.5
       STOP control
       LAUNCH /usr/bin/true
       """)
     #expect(error == nil, "\(String(describing: error))")
-    #expect(triggers(events, of: "seen").count == 1)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with
-  /// parameters may be armed again later, with other arguments
-  @Test func aSignalArmedByTwoStartsInTurnFailsTheLater() async throws {
+  /// @see docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - the failure is
+  /// of the statement it's attached to
+  @Test func theLaterOfTwoStartsAlikeFails() async throws {
     let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
-      SIGNAL broken
-        PARAM p --kind=process
-        ON LOG "Resources/log" CONTAINS "bad"
+      START AS first
+        /usr/bin/true
+      WITH
+        ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "the first is broken"
       END
-      START --fail-when=broken /usr/bin/true AS first
       WAIT first
-      START --fail-when=broken sleep 120 AS second
+      START AS second
+        sleep 120
+      WITH
+        ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "the second is broken"
+      END
       RUN echo bad >> Resources/log && sleep 120
       STOP second
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    // The second START, on line 9.
     #expect(failure.at?.line == 9)
-    #expect(failure.summary.contains("broken"))
+    #expect(failure.summary.contains("the second is broken"))
   }
 
-  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - START
-  /// --fail-when fails when the signal triggers, whatever is running then
-  /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
-  /// exits, wrappa reads each watcher a last time
-  @Test func aStartsFailWhenFailsTheBuildWithNoStepRunning() async throws {
+  /// @see docs/wrapp/states-and-signals.md § "Events of a statement's own" - a STOP or a FAIL
+  /// does nothing once something else is ending the process, its stage's end here
+  @Test func aStartsFailDoesNothingOnceItsStageIsEndingIt() async throws {
     let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       ADD --chmod=755 HELPER MacOS/helper
       RUN mkdir Resources && touch Resources/log
-      SIGNAL broken
-        PARAM p --kind=process
-        ON LOG "Resources/log" CONTAINS "stopped-badly"
+      START AS server
+        MacOS/helper --tag=stopped-badly --on-term=Resources/log --ready=ready sleep 30
+      WITH
+        ON LOG "Resources/log" CONTAINS "stopped-badly" THEN FAIL "it's broken"
       END
-      START --fail-when=broken MacOS/helper --tag=stopped-badly --on-term=Resources/log --ready=ready sleep 30 AS server
-      RUN until [ -e ready ]; do sleep 0.05; done
+      RUN until [ -e ready ]; do sleep 0.05; done; rm ready
       LAUNCH /usr/bin/true
       """,
       configure: { request, _ in
@@ -208,62 +204,62 @@ private func helper(_ request: inout BuildRequest) throws -> String {
           .replacingOccurrences(of: "HELPER", with: path)
         try wapFile.write(to: request.file, atomically: true, encoding: .utf8)
       })
-    let failure = try #require(error)
-    // The START, on line 8.
-    #expect(failure.at?.line == 8)
-    #expect(failure.summary.contains("broken"))
-    #expect(buildOutcome(events) == "failed")
-    #expect(!events.contains { $0.kind == .signingStarted })
+    #expect(error == nil, "\(error?.summary ?? "")")
+    #expect(buildOutcome(events) == "succeeded")
   }
 
-  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - RUN
-  /// --fail-when fails the step, naming the trigger
+  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - FAIL
+  /// fails the step, with its reason
   /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
   /// exits, wrappa reads each watcher a last time, so the output written just before it
   /// exited isn't missed
-  @Test func aRunsFailWhenFoundInItsLastReadFailsIt() async throws {
+  @Test func aRunsFailFoundInItsLastReadFailsIt() async throws {
     let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
-      SIGNAL bad
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" CONTAINS "bad"
+      RUN
+        echo bad
+      WITH
+        ON OUTPUT CONTAINS "bad" THEN FAIL "it said so"
       END
-      RUN --fail-when=bad echo bad
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.at?.line == 6)
-    #expect(failure.summary.contains("--fail-when signal bad"))
+    #expect(failure.at?.line == 2)
+    #expect(failure.summary.contains("it said so"))
   }
 
-  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - RUN
-  /// --done-when lets the step succeed
-  @Test func aRunsDoneWhenFoundInItsLastReadLetsItSucceed() async throws {
+  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - STOP
+  /// lets the step succeed
+  @Test func aRunsStopFoundInItsLastReadLetsItSucceed() async throws {
     let (_, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
-      SIGNAL finished
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" CONTAINS "finished"
+      RUN
+        echo finished && exit 3
+      WITH
+        ON OUTPUT CONTAINS "finished" THEN STOP
       END
-      RUN --done-when=finished echo finished && exit 3
       LAUNCH /usr/bin/true
       """)
     #expect(error == nil)
   }
 
-  /// @see docs/wrapp/instructions/start.md § "START" - --ready-when moves on when the signal
-  /// is next triggered; given a signal with parameters, it arms it with the process
+  /// @see docs/wrapp/instructions/start.md § "START" - with a READY in its
+  /// WITH, the build moves on once it's reached
   @Test func aReadyLineWrittenAsItExitsIsHeard() async throws {
     let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
-      SIGNAL up
-        PARAM p --kind=process
-        ON LOG "${param.p.output}" CONTAINS "up"
+      SIGNAL up ON MANUAL TRIGGER
+      START AS quick
+        echo up
+      WITH
+        ON OUTPUT CONTAINS "up"
+          TRIGGER up
+          READY
+        END
       END
-      START --ready-when=up echo up AS quick
       WAIT quick
       LAUNCH /usr/bin/true
       """)
@@ -271,8 +267,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "up").count == 1)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with no
-  /// parameters is one signal: every stage that can see it hears the same triggers, and
+  /// @see docs/wrapp/states-and-signals.md § "When a signal listens" - it's one signal:
+  /// every stage that can see it hears the same triggers, and
   /// isn't given a copy
   @Test func aFileSignalTriggersOnceThroughFrom() async throws {
     let (events, error) = try await buildWatching(

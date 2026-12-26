@@ -14,7 +14,7 @@
      0.2s │  game › ADD /Users/you/beneath-a-steel-sky/font…
      2.4s │  game › RUN fc-cache Resources/fonts
      0.3s │  game › RUN ./verify.sh Resources/bass-cd-1.2
-     6.0s │  game › RUN --monitor-process=copying ./install…
+     6.0s │  game › RUN ./install-music.sh
      6.3s │  server › ./serve-music.sh (Stopped)
           │
      2.2s │  Signed (ad hoc)

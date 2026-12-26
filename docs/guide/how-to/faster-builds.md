@@ -37,26 +37,31 @@ mount, in place of letting the command download it. The file comes from
 the download cache, and the `RUN` needs no network:
 
 ```wrapp
-RUN --mount=type=fetch,url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip,sha256=928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846,target=opengfx.zip \
-    unzip -q opengfx.zip -x '__MACOSX/*' -d Resources/baseset
+RUN
+  unzip -q opengfx.zip -x '__MACOSX/*' -d Resources/baseset
+WITH
+  MOUNT fetch --url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip --sha256=928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 --target=opengfx.zip
+END
 ```
 
 ## Keep what a `RUN` downloads in a cache store
 
 If a program downloads files itself, keep them in a cache store, so the
-next time the step runs it finds them. Mount the store in the `RUN`, and
-add `rebuild-on-contents-change=false`. Without it, the step's own writes
+next time the step runs it finds them. Mount the store in the `RUN`'s
+`WITH`, and add `--rebuild-on-contents-change=false`. Without it, the step's own writes
 change the store, and the step runs again on every build. Here `curl`
 stands in for such a program:
 
 ```wrapp
 STORE downloads --retention=cache --key=com.example.openttd.downloads
 
-RUN --network=default \
-    --mount=type=store,source=downloads,target=downloads,rebuild-on-contents-change=false \
-    curl -fsSLz downloads/opengfx.zip -o downloads/opengfx.zip \
-    https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
-    && unzip -q downloads/opengfx.zip -x '__MACOSX/*' -d Resources/baseset
+RUN --network=default
+  curl -fsSLz downloads/opengfx.zip -o downloads/opengfx.zip \
+    https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip
+  unzip -q downloads/opengfx.zip -x '__MACOSX/*' -d Resources/baseset
+WITH
+  MOUNT store --source=downloads --target=downloads --rebuild-on-contents-change=false
+END
 ```
 
 A `RUN` with the network is cached on its text, not on what it downloaded.
@@ -80,7 +85,7 @@ A step runs again when anything in its key changes:
 - a file it reads from your Mac;
 - the step before it, or a stage it copies from;
 - a process started, or a mount in place, beside it;
-- a store it reads, unless it says `rebuild-on-contents-change=false`;
+- a store it reads, unless it says `--rebuild-on-contents-change=false`;
 - a program it uses, or wrappa's own version of its instruction.
 
 ## A complete example

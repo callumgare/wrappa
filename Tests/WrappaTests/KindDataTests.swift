@@ -14,8 +14,11 @@ private let session = """
   """
 
 /// A build's events, and the error it failed with, if it did.
-private func built(_ text: String) async throws -> (events: [BuildEvent], error: WrappaError?) {
-  let (wrappa, request, folder) = try building(text)
+private func built(
+  _ text: String, target: String? = nil
+) async throws -> (events: [BuildEvent], error: WrappaError?) {
+  var (wrappa, request, folder) = try building(text)
+  request.target = target
   defer { try? FileManager.default.removeItem(at: folder) }
   let build = wrappa.startBuild(request)
   var events: [BuildEvent] = []
@@ -64,18 +67,15 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     let (events, error) = try await built(
       session + """
         APP --default-id=com.example.kinds
-        SIGNAL found
-          PARAM p --kind=process
-          ON LOG "${param.p.output}" MATCHES "(?<word>\\S+)"
-        END
         SIGNAL got
           ON MANUAL TRIGGER
           FIELD s --kind=session
         END
-        ON SIGNAL found
-          TRIGGER got --s={prefix: event.word}
+        RUN
+          echo abc
+        WITH
+          ON OUTPUT MATCHES "(?<word>\\S+)" THEN TRIGGER got --s={prefix: event.word}
         END
-        RUN --monitor-process=found echo abc
         LAUNCH /usr/bin/true
         """)
     #expect(error == nil, "\(error?.summary ?? "")")
@@ -87,14 +87,16 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     let (events, error) = try await built(
       session + """
         APP --default-id=com.example.kinds
-        SIGNAL found
-          PARAM p --kind=process
-          ON LOG "${param.p.output}" MATCHES "(?<word>\\S+)"
-          FIELD s --kind=session --default={prefix: "p"}
-        END
-        RUN --monitor-process=found echo abc
         LAUNCH /usr/bin/true
-        """)
+        STAGE game
+          RUN mkdir Resources && touch Resources/log
+          SIGNAL found
+            ON LOG "Resources/log" MATCHES "(?<word>\\S+)"
+            FIELD s --kind=session --default={prefix: "p"}
+          END
+          RUN echo abc >> Resources/log
+        END
+        """, target: "game")
     #expect(error == nil, "\(error?.summary ?? "")")
     #expect(
       data(events, of: "found") == [["word": "abc", "s": ["prefix": "p", "drives": ["C:"]]]])

@@ -5,30 +5,21 @@ import WrappaExtensionKit
 import WrappaValues
 
 /// What arms a watcher at launch, and so what disarms it
-/// (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "When a signal listens").
 enum LaunchArmOwner: Hashable, Sendable {
-  /// A signal with no parameters, by its declaration, or an `ON`'s watcher written in
+  /// A signal's, by its declaration, or an `ON`'s watcher written in
   /// place: until the launch's end.
   case launch
   /// A `RUN`'s: while the step runs.
   case step(Int)
   /// A started process's: while it's alive.
   case process(pid_t)
-  /// `--ready-when`'s, and a `START`'s `--fail-when`: until its first trigger.
-  case once(UUID)
 }
 
-/// A `SIGNAL` as the launch reads it from its node: its parameters, its watcher (nil for
+/// A `SIGNAL` as the launch reads it from its node: its watcher (nil for
 /// `MANUAL TRIGGER`), and its data's fields (docs/wrapp/instructions/signal.md § "SIGNAL").
 struct LaunchSignalDecl: Sendable {
-  struct Param: Sendable {
-    var name: String
-    var isProcess: Bool
-    var value: JSONValue?
-  }
-
   var name: String
-  var params: [Param]
   var watcher: JSONValue?
   var kinds: [String: JSONValue]
   var defaults: [String: JSONValue]
@@ -45,17 +36,10 @@ struct LaunchSignalDecl: Sendable {
     self.name = name
     at = node.at
     schema = node.json["schema"] ?? ["type": "object"]
-    params = []
     kinds = [:]
     defaults = [:]
     for child in node.body {
       switch child.keyword {
-      case "PARAM":
-        params.append(
-          Param(
-            name: child.declaredName ?? "",
-            isProcess: child.json["schema"]?["wrappa:handle"]?.stringValue == "process",
-            value: child.value?["value"]))
       case "ON":
         let watcher = child.json["watcher"]
         if watcher?["watchable"]?.stringValue != "MANUAL TRIGGER" { self.watcher = watcher }
@@ -66,11 +50,6 @@ struct LaunchSignalDecl: Sendable {
       default: continue
       }
     }
-  }
-
-  /// The parameter a step gives its process: the first, of kind `process`.
-  var processParam: String? {
-    params.first.flatMap { $0.isProcess ? $0.name : nil }
   }
 }
 
@@ -175,14 +154,6 @@ struct QueuedTrigger: Sendable {
   var origins: Set<Int> = []
 }
 
-/// A `START`'s `--fail-when`, while its process is alive.
-struct FailWhen: Sendable {
-  var key: String
-  var signal: String
-  var node: LaunchNode
-  var pid: pid_t
-}
-
 /// A launch's signals as it runs: the watchers armed, the signals declared, the `ON`s
 /// reached, the triggers waiting and what's waiting for them.
 struct LaunchSignalState: Sendable {
@@ -203,20 +174,13 @@ struct LaunchSignalState: Sendable {
   var closing = false
   /// Once the launch has ended: triggers are dropped, nothing new is heard.
   var ended = false
-  /// The steps a signal can end, by number: the signals that end each, and whether
-  /// it's `--done-when`'s (true) or `--fail-when`'s.
-  var endings: [Int: [String: Bool]] = [:]
-  /// How each step a signal ended was ended: by its `--done-when` (true), its
-  /// `--fail-when`, and which signal.
-  var endedBy: [Int: (done: Bool, signal: String)] = [:]
   /// Each step a registered watchable's watch failed while it ran, by number: why. The
   /// step is ended, and fails with it (docs/extensions/protocol/actions.md § "Watching").
   var watchFailures: [Int: String] = [:]
-  /// The `START`s waiting for their `--ready-when`, by step: what each waits on.
+  /// The `START`s waiting for their `READY`, by step: what each waits on.
   var readyWaits: [Int: UUID] = [:]
-  /// The `START`s waiting for their process to be ready, by a signal or by their runner.
+  /// The `START`s waiting for their process to be ready, by their `WITH` or their runner.
   var startsWaiting: Set<Int> = []
-  var failWhens: [UUID: FailWhen] = [:]
 }
 
 /// A process a `START` started, alive until its `STOP`, its `WAIT`, or the launch's end:
@@ -230,24 +194,24 @@ struct AliveProcess: Sendable {
   var step: Int
   var monitored: MonitoredProcess
   var node: LaunchNode
-  /// The signals its `START`'s options name, whose `ON`s' bodies its `STOP` or `WAIT`
-  /// waits for.
+  /// The signals whose watchers read it, whose `ON`s' bodies its `STOP` or `WAIT` waits
+  /// for.
   var signals: Set<String> = []
 
   init(
     name: String?, process: SpawnedProcess, step: Int, monitored: MonitoredProcess,
-    node: LaunchNode, signals: Set<String>
+    node: LaunchNode
   ) {
     (self.name, self.process, self.pid, self.step) = (name, process, process.pid, step)
-    (self.monitored, self.node, self.signals) = (monitored, node, signals)
+    (self.monitored, self.node) = (monitored, node)
   }
 
   init(
     name: String?, runner: RunnerProcess, pid: pid_t, step: Int, monitored: MonitoredProcess,
-    node: LaunchNode, signals: Set<String>
+    node: LaunchNode
   ) {
     (self.name, self.runner, self.pid, self.step) = (name, runner, pid, step)
-    (self.monitored, self.node, self.signals) = (monitored, node, signals)
+    (self.monitored, self.node) = (monitored, node)
   }
 }
 

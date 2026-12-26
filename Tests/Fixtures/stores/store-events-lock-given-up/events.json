@@ -7,8 +7,8 @@
    "lock": {"kind": "store", "key": "com.example.platform.sign-in", "shared-by": "key", "stores": ["sign-in"]},
    "reason": "timed-out"},
   {"kind": "statement-ended", "run": 3, "outcome": "failed",
-   "error": {"code": "lock-timed-out", "run": 3, "statement": 3, "at": {"file": "app.wap", "line": 3, "column": 1},
+   "error": {"code": "lock-timed-out", "run": 3, "statement": 4, "at": {"file": "app.wap", "line": 3, "column": 1},
              "lock": {"kind": "store", "key": "com.example.platform.sign-in"}, "holder": {"kind": "app", "app": "com.example.game2"}}},
   {"kind": "build-finished", "outcome": "failed", "steps": {"ran": 0, "restored": 0, "failed": 1, "cancelled": 0},
-   "error": {"code": "lock-timed-out", "run": 3, "statement": 3}}
+   "error": {"code": "lock-timed-out", "run": 3, "statement": 4}}
 ]

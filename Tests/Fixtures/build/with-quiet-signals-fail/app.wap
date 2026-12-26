@@ -1,0 +1,14 @@
+APP --default-id=com.example.sig
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir -p Resources/work && touch Resources/install.log
+  SIGNAL logged ON LOG "Resources/install.log" MATCHES "."
+  SIGNAL growing ON GROWS "Resources/work"
+  SIGNAL stuck ON QUIET logged growing --for=2s
+  RUN --timeout=60s
+    echo started >> Resources/install.log && echo data > Resources/work/a && exec sleep 30
+  WITH
+    ON SIGNAL stuck THEN FAIL "it got stuck"
+  END
+END

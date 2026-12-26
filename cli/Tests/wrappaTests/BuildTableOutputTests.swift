@@ -117,7 +117,7 @@ import WrappaExtensionKit
 
   static func triggering() -> TableStream {
     var stream = TableStream()
-    stream.statement(1, "RUN", ["RUN --monitor-process=copying ./install.sh"])
+    stream.statement(1, "RUN", ["RUN ./install.sh"])
     stream.statement(2, "TRIGGER", ["TRIGGER done"])
     stream.run(1, 1)
     stream.run(2, 2)
@@ -145,7 +145,7 @@ import WrappaExtensionKit
     }
     #expect(
       live == [
-        "RUN --monitor-process=copying ./install.sh", "  │ Installing",
+        "RUN ./install.sh", "  │ Installing",
         "  ├ copying signal triggered ×3 (total = 9, done = 3)", "  │ Verifying",
         "  ├ copying signal triggered (total = 9, done = 9)", "  ╰─",
       ])
@@ -156,7 +156,7 @@ import WrappaExtensionKit
     var stream = Self.triggering()
     #expect(
       stream.drawn().map(TableStream.content).suffix(4) == [
-        "RUN --monitor-process=copying ./install.sh", "  │ Installing",
+        "RUN ./install.sh", "  │ Installing",
         "  ├ copying signal triggered ×3 (total = 9, done = 3)", "  │ Verifying",
       ])
     stream.ended(1)

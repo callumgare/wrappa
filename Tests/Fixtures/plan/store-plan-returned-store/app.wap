@@ -1,5 +1,9 @@
 USE ./modules/caches.wap
 CACHES::DOWNLOAD-CACHE --key=com.example.Drift.Downloads AS downloads
 APP --default-id=com.example.drift
-RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+RUN
+  /usr/bin/true
+WITH
+  MOUNT store --source=downloads --target=downloads/
+END
 LAUNCH /usr/bin/true

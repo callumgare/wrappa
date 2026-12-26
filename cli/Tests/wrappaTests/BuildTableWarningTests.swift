@@ -36,6 +36,37 @@ import WrappaExtensionKit
       })
   }
 
+  /// What a step's `WITH` holds has no row, so what's said of it is the step's.
+  /// @see docs/cli/build.md § "Detail levels" - the value of each `${…}` beneath it
+  @Test func aWithsWarningsAndValuesAreShownWithItsStep() {
+    var stream = TableStream()
+    stream.statement(
+      1, "MOUNT", ["MOUNT drive --source=${input.disc}"], spans: [[(21, 34, "expression")]],
+      line: 4)
+    stream.statement(
+      2, "RUN", ["RUN\n  ./install.sh", "WITH", "END"], bodies: [[], [1], nil], line: 1)
+    stream.run(1, 2)
+    stream.run(2, 1, in: 1, values: ["/Users/you/disc"])
+    stream.warnings = [
+      [
+        "message": "the disc is scratched", "statement": 1,
+        "at": ["file": "app.wap", "line": 4, "column": 1],
+      ]
+    ]
+    stream.target = nil
+    stream.start()
+    stream.reached(1)
+    stream.reached(2, ends: false)
+    stream.ended(1)
+    stream.finish(ran: 1)
+    let full = stream.drawn(.plain, .full)
+    let mount = full.firstIndex { $0.contains("MOUNT drive --source=${input.disc}") }
+    #expect(mount.map { full[$0 + 1].contains("└ \"/Users/you/disc\"") } == true, "\(full)")
+    for rows in [full, stream.drawn(.plain, .compact)] {
+      #expect(rows.count { $0.contains("the disc is scratched") } == 1, "\(rows)")
+    }
+  }
+
   /// docs/cli/build.md § "Progress" - a warning the build came across ends with its check id
   /// when a check found it, whether it's about a run or none.
   @Test func aWarningTheBuildCameAcrossEndsWithItsCheckID() {

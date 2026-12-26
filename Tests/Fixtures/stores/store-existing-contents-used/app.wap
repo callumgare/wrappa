@@ -1,5 +1,9 @@
 STORE downloads --retention=cache --key=com.example.store.downloads
 APP --default-id=com.example.store
 RUN mkdir Resources
-RUN --mount=type=store,source=downloads,target=downloads/ cp downloads/old.txt Resources/old.txt && echo new > downloads/new.txt
+RUN
+  cp downloads/old.txt Resources/old.txt && echo new > downloads/new.txt
+WITH
+  MOUNT store --source=downloads --target=downloads/
+END
 LAUNCH /usr/bin/true

@@ -66,7 +66,7 @@ public struct PlannedTrigger: Sendable, Hashable {
 }
 
 /// A watcher as planned: a watchable and its arguments, each a tagged value
-/// (`{"value": …}`, or `{"read": "param.installer.output"}`, worked out where it's armed)
+/// (`{"value": …}`, or `{"read": "process.installer.output"}`, worked out where it's armed)
 /// (docs/wrapp/states-and-signals.md § "Signals").
 package struct PlannedWatcher: Sendable, Hashable {
   package enum Kind: Sendable, Hashable {
@@ -93,7 +93,7 @@ package struct PlannedWatcher: Sendable, Hashable {
 
   /// Which process a `PROCESS` watches.
   package enum ProcessTarget: Sendable, Hashable {
-    /// A process handle: `{"read": "param.installer"}` or `{"read": "process.server"}`.
+    /// A process handle: `process.server`.
     case handle(String)
     /// `--named=<name>`: any process on the Mac with exactly that name.
     case named(String)
@@ -138,9 +138,8 @@ package enum PlannedPoint: Sendable, Hashable {
   }
 }
 
-/// A watcher armed where the run order reaches it: a signal with no parameters, armed by
-/// its declaration, or an `ON`'s watcher written in place, armed from its line
-/// (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// A watcher armed where the run order reaches it: a signal's, armed by its declaration, or an `ON`'s watcher written in place, armed from its line
+/// (docs/wrapp/states-and-signals.md § "When a signal listens").
 package struct PlannedArming: Sendable, Hashable {
   /// The signal's declaration, or the `ON`'s, for one written in place.
   package var key: String
@@ -152,31 +151,6 @@ package struct PlannedArming: Sendable, Hashable {
   package var wholeBuild: Bool
   /// The stage whose tree it's armed in, as the plan names it; nil for a top level's.
   package var stage: String?
-}
-
-/// A signal a step arms or waits for, by its option: `--monitor-process`,
-/// `--ready-when`, `--fail-when` or `--done-when`
-/// (docs/wrapp/states-and-signals.md § "Arming a signal").
-package struct StepSignal: Sendable, Hashable {
-  package enum Role: String, Sendable, Hashable {
-    case monitor = "monitor-process"
-    case ready = "ready-when"
-    case fail = "fail-when"
-    case done = "done-when"
-  }
-
-  package var role: Role
-  package var key: String
-  package var name: String
-  /// Its watcher, its parameter of kind `process` read as `param.<name>`, for a signal
-  /// with parameters, which the step arms; nil for one armed already.
-  package var watcher: PlannedWatcher?
-  /// The parameter given the process.
-  package var processParam: String?
-  /// The signal's `PARAM`s, worked out while planning, each with what it was given, which
-  /// are reported just before the step arming it starts, when it runs
-  /// (docs/formats/events.md § "The builder's events").
-  package var params: [PlannedStatement] = []
 }
 
 /// An `ON` that hears moments as the build runs: what it listens to, the steps it listens

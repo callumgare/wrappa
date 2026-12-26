@@ -12,7 +12,7 @@ eight extension points:
 | [`EDITOR`](#register-editor) | A kind of change `EDIT` makes, by the options it takes | The options an `EDIT` is given | Its target, and its options (an executable handler only) |
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
 | [`TOOL`](#register-tool) | A command a module offers outside any build, run as `wrappa module <module> <tool>` | Its name, where a module's tool is run | Its arguments and options (an executable handler only) |
-| [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, where a mount's type is given | Its settings, and what's alive (an executable handler only) |
+| [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `MOUNT` (a Wine drive) | Its name, where a mount's type is given | Its settings, and what's alive (an executable handler only) |
 | [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | The arguments it's written with (an executable handler only) |
 
 wrappa's own support is registered the same way, before anything in a
@@ -209,7 +209,7 @@ REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha25
 
 A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 `ADD --unpack` ([ADD](../wrapp/instructions/add.md)) and a `fetch` mount's
-`unpack=true` ([RUN](../wrapp/instructions/run.md)).
+`--unpack` ([MOUNT](../wrapp/instructions/mount.md)).
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
   it, ignoring case: `.tar.zst`. The name is the one the source is written
@@ -399,7 +399,7 @@ ADD --checksum=sha256:… ftp://files.example.com/openttd/patch.zip Resources/
   scheme**, saying when it resolves them what it will reach and call
   ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
 - **What's downloaded is then wrappa's**, as for an `https://` URL: checked
-  against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`, kept in the
+  against `ADD`'s `--checksum` or a `fetch` mount's `--sha256`, kept in the
   [download cache](../building/what-builds-keep.md#the-download-cache) when it's
   pinned, and unpacked if asked. It's named by its path's last segment, as
   a URL's download is (`patch.zip`). A folder is checked by its folder
@@ -590,7 +590,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   quotes what it hands on.
 - **A `START`'s command that a runner handles itself is a process its
   handler runs**, as is a command a runner handles itself for a `RUN`
-  given a signal that takes its process (`--monitor-process`, `--fail-when`, `--done-when`). The handler
+  with a `WITH` that hears its process. The handler
   says which program it started, and, for a `START`, can say when it's
   ready and how to stop it
   ([executable-handlers.md § "As a process"](executable-handlers.md#as-a-process)).
@@ -634,8 +634,8 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
   `--<name>=<value>`, never a value as the next word, so wrappa can tell
   where the command starts before it knows which runner takes it.
 - **A runner can't declare an option `RUN` or `START` has**
-  (`--network`, `--uses`, `--mount`, `--monitor-process`, `--ready-when`,
-  `--fail-when`, `--done-when`, `--timeout`),
+  (`--network`, `--uses`, `--timeout`), nor one named `mount`, which holds
+  its `WITH`'s mounts where a handler is given its options,
   and registering one that does is an error. So an option `RUN` gains in a
   later wrappa makes a runner declaring it an error until its module
   renames it, rather than meaning one thing on one line and another on the
@@ -649,8 +649,8 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 ```
 
 A kind of [mount](../glossary.md#mount), beside wrappa's own `store`,
-`bind` and `fetch`: something a module places for some steps, given by a
-`RUN`'s `--mount` or a `MOUNT` as any mount is. So it has a mount's
+`bind` and `fetch`: something a module places for some steps, by a `MOUNT`
+as any mount is. So it has a mount's
 lifetime, handle, place in the plan and in each step's key, with nothing
 written for it:
 
@@ -661,13 +661,16 @@ REGISTER MOUNT-TYPE drive ./Handlers/
 
 ```wrapp
 USE wine
-RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
-    wine "D:\setup.exe" /s
+RUN
+  wine "D:\setup.exe" /s
+WITH
+  MOUNT wine::drive --letter=d --cdrom --source=${input.disc-1}
+END
 ```
 
 - **`<name>` registers a name**, as an `INSTRUCTION` does
   ([Which one is used](#which-one-is-used)), written through the module's
-  namespace: `MOUNT wine::drive`, or `type=wine::drive` in a `--mount`. wrappa's own types
+  namespace: `MOUNT wine::drive`. wrappa's own types
   are registered before anything, and can't be replaced.
   A file's own type, and a module's within the module, is written bare
   (`MOUNT drive`). Registering `store`, `bind` or `fetch`, or a name the
@@ -678,9 +681,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   for each, as a code instruction's options are, so `lint` checks a
   mount's settings before anything runs. A setting given more than once is a
   list, and one given bare is `true`. On a `MOUNT` each is an option
-  ([MOUNT](../wrapp/instructions/mount.md)). In a `--mount` each is part of its
-  word, beside `type=`, which is wrappa's, or a field of its object
-  ([RUN](../wrapp/instructions/run.md)).
+  ([MOUNT](../wrapp/instructions/mount.md)).
   `rebuild-on-contents-change` is wrappa's too, and can't be one of a
   type's settings: given on a mount of a type whose source is a store, it
   says whether the store's contents are in the step's key, as on a `store`
@@ -709,10 +710,10 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   and a kept store only at launch
   ([wrapp/stores.md § "What a build may reach"](../wrapp/stores.md#what-a-build-may-reach)). Two mounts writing the
   same path collide, which fails the plan: a type says where it writes,
-  its `target=` or what it writes instead (a drive's link, and its entry
+  its `--target` or what it writes instead (a drive's link, and its entry
   in the registry). Two mounts collide when both are in place at
-  once (two `--mount`s of one `RUN`, a `MOUNT` in place beside a `RUN`'s
-  `--mount` or another `MOUNT`) and a path one writes is the same as one
+  once (two `MOUNT`s of one `WITH`, a `MOUNT` in place beside a `WITH`'s
+  or another `MOUNT`) and a path one writes is the same as one
   the other writes, or inside it. What a type writes is its `writes`;
   what wrappa's own write is their `target`. It's `mounts-collide`, at
   the line that places the second; two mounts one after the other never
@@ -819,7 +820,11 @@ REGISTER WATCHABLE PORT-OPEN tools/port-open
 # server.wap
 USE ./modules/net.wap
 SIGNAL server-up ON NET::PORT-OPEN 8123
-START --ready-when=server-up Resources/server/run --port=8123 AS server
+START AS server
+  Resources/server/run --port=8123
+WITH
+  ON SIGNAL server-up THEN READY
+END
 ```
 
 - **`<keyword>` registers a name**, as an `INSTRUCTION` does

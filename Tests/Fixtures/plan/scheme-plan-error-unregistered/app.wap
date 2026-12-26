@@ -1,5 +1,9 @@
 APP --default-id=com.example.scheme
 ADD foo://bar.txt Resources/bar.txt
 ADD x.txt foo://x.txt
-RUN --mount=type=bind,source=foo://y.txt,target=y.txt cat y.txt
+RUN
+  cat y.txt
+WITH
+  MOUNT bind --source=foo://y.txt --target=y.txt
+END
 LAUNCH /usr/bin/true

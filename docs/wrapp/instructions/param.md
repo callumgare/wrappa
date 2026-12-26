@@ -9,17 +9,15 @@ an error (`wrong-context`). Its name is reserved everywhere, as `RETURN`'s is
 ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
 
 A parameter of a signature, used at the start of a
-[`REGISTER INSTRUCTION`](register.md#register-instruction), `REGISTER COMMAND-RUNNER` or
-[`SIGNAL`](signal.md) block, or of a module's top level. It's read
+[`REGISTER INSTRUCTION`](register.md#register-instruction) or
+`REGISTER COMMAND-RUNNER` block, or of a module's top level. It's read
 there as `${param.<name>}`, or `param.<name>` in an expression. It has
 lexical scope: it ends at the body's
 `END`, or a module's at the end of its file, and is never passed on
 ([Lexical scope](../blocks-and-scope.md#lexical-scope)); within it, the
 closest `PARAM` of a name is the one read, so an instruction's own hides
 its module's.
-It works the same in each; a signal's arguments are given by what arms it
-([states-and-signals.md § "Arming a signal"](../states-and-signals.md#arming-a-signal)),
-and a module's by its `USE` ([USE](use.md)).
+It works the same in each; a module's are given by its `USE` ([USE](use.md)).
 
 ```wrapp
 REGISTER INSTRUCTION add-icon
@@ -42,8 +40,8 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   ([formats/events.md § "The builder's events"](../../formats/events.md)).
   The built file's own is reported as its top level starts, a custom
   instruction's at each use, after the use's own events, and a module's at
-  its first `USE`. A signal's is reported where a step arms it, and a
-  command runner's first among its statements in the `RUN`'s `handled-by`.
+  its first `USE`. A command
+  runner's is reported first among its statements in the `RUN`'s `handled-by`.
 - **Without `--option`, it's an argument**, given by position. The
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.

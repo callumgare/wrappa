@@ -170,11 +170,9 @@ struct RunnerOutcome {
 // - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER"
 // - docs/extensions/protocol/actions.md § "Running a command"
 extension Planning {
-  /// The `RUN` and `START` options a runner's `describe` is given, beside its own: the
-  /// rest are wrappa's alone (docs/extensions/protocol/actions.md § "Running a command").
+  /// The `RUN` and `START` options a runner's `describe` is given, beside its own, and a
+  /// `WITH`'s mounts: the rest are wrappa's alone (docs/extensions/protocol/actions.md § "Running a command").
   static let runnerGivenOptions: Set<String> = ["uses", "network", "mount"]
-  /// The options that make a `RUN`'s command a process its runner runs.
-  static let processOptions: Set<String> = ["monitor-process", "fail-when", "done-when"]
 
   /// The command a build's `RUN` or `START` runs, as asked about: text, every value known.
   static func buildCommand(_ argument: JSONValue) -> RunnerCommand? {

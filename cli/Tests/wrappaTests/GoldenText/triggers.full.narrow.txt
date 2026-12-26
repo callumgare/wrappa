@@ -100,12 +100,17 @@
      0.3s │      RUN ./verify.sh Resources/bass-cd-1.2
      0.0s │    START ./serve-music.sh AS server
           │    SIGNAL copying
-          │      PARAM installer --kind=process
-          │      ON LOG "${param.installer.output}" MATCHES…
+          │      ON MANUAL TRIGGER
           │      FIELD done --kind=number
           │      FIELD total --kind=number
           │    END
-     6.0s │    RUN --monitor-process=copying ./install-musi…
+     6.0s │    RUN
+          │      ./install-music.sh
+          │    WITH
+          │      ON OUTPUT MATCHES "Copying (?<done>\d+) of…
+          │        TRIGGER copying --done=${event.done} --t…
+          │      END
+          │    END
      6.3s │    server › ./serve-music.sh (Stopped)
      0.2s │    STOP server
     22.0s │  END (of stage game)

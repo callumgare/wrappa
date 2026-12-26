@@ -12,12 +12,11 @@ enum MountSettingValue {
 
 /// A mount's settings as written, read before anything is worked out, so each setting's
 /// value is worked out, or marked unknown, on its own
-/// (docs/wrapp/instructions/run.md § "RUN" - it's a word, or an object;
-/// docs/wrapp/instructions/mount.md § "MOUNT").
+/// (docs/wrapp/instructions/mount.md § "MOUNT").
 struct WrittenMount {
   var settings: [(name: String, value: MountSettingValue)]
 
-  /// Its `type=`, when it's written out.
+  /// Its type, when it's written out.
   var type: String? {
     guard let first = settings.first(where: { $0.name == "type" }) else { return nil }
     switch first.value {
@@ -29,58 +28,12 @@ struct WrittenMount {
     }
   }
 
-  /// A word's settings, split at the commas of its text; nil for one whose setting's name
-  /// isn't written out, or that has an empty setting.
-  static func split(_ word: Word) -> WrittenMount? {
-    var groups: [[Piece]] = [[]]
-    for piece in word.pieces {
-      guard case .text(let text) = piece else {
-        groups[groups.count - 1].append(piece)
-        continue
-      }
-      for (index, part) in text.split(separator: ",", omittingEmptySubsequences: false)
-        .enumerated()
-      {
-        if index > 0 { groups.append([]) }
-        if !part.isEmpty { groups[groups.count - 1].append(.text(String(part))) }
-      }
-    }
-    var settings: [(String, MountSettingValue)] = []
-    for group in groups {
-      guard case .text(let first)? = group.first else { return nil }
-      guard let equals = first.firstIndex(of: "=") else {
-        guard group.count == 1 else { return nil }
-        settings.append((first, .bare))
-        continue
-      }
-      let name = String(first[..<equals])
-      let rest = String(first[first.index(after: equals)...])
-      let pieces = (rest.isEmpty ? [] : [Piece.text(rest)]) + group.dropFirst()
-      settings.append(
-        (
-          name,
-          .written(.word(Word(pieces: pieces, text: Self.source(pieces), location: word.location)))
-        ))
-    }
-    return WrittenMount(settings: settings)
-  }
-
   /// An object's settings, each field one, in name order; a list, each item given.
   static func fields(_ object: [String: JSONValue]) -> WrittenMount {
     WrittenMount(
       settings: object.keys.sorted().flatMap { name in
         (object[name]!.arrayValue ?? [object[name]!]).map { (name, .value($0)) }
       })
-  }
-
-  /// Text as written, `${…}` and all: what an unknown setting is sent as.
-  static func source(_ pieces: [Piece]) -> String {
-    pieces.map { piece in
-      switch piece {
-      case .text(let text): text
-      case .value(let expression): "${\(expression.text)}"
-      }
-    }.joined()
   }
 }
 
@@ -98,7 +51,7 @@ struct CheckedMountSettings {
 
 extension Planning {
   /// A mount type found by its name as written where the mount is: bare for the file's
-  /// own, through the module's namespace for a module's (`type=drives::drive`).
+  /// own, through the module's namespace for a module's (`drives::drive`).
   func mountTypeRegistration(_ written: String) -> Registration? {
     let parts = written.components(separatedBy: "::")
     let key = NameKey.value(Array(parts.dropLast()), "mount-type", parts.last!)

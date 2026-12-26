@@ -15,8 +15,9 @@ import WrappaExtensionKit
   /// A build of one `RUN` that mounts a store, reached and waiting for its lock, held as given.
   static func waiting(holder: JSONValue) -> TableStream {
     var stream = TableStream()
-    stream.statement(1, "RUN", ["RUN --mount=type=store,source=saves,target=saves/ make"])
-    stream.run(1, 1)
+    stream.statement(2, "MOUNT", ["MOUNT store --source=saves --target=saves/"])
+    stream.statement(3, "RUN", ["RUN\n  make", "WITH", "END"], bodies: [[], [2], nil])
+    stream.run(1, 3)
     stream.target = nil
     stream.start()
     stream.reached(1)
@@ -60,7 +61,7 @@ import WrappaExtensionKit
       1, "failed", duration: 0.1, error: ["code": "lock-timed-out", "message": .string(message)])
     stream.finish("failed")
     let lines = stream.drawn(.pretty, .compact)
-    #expect(lines.contains("   failed │  RUN --mount=type=store,source=saves,target=saves/ make"))
+    #expect(lines.contains("   failed │  RUN"))
     #expect(lines.contains("          │    ╰─ \(message)"))
     #expect(!lines.contains { $0.contains("Waited") })
   }
@@ -249,31 +250,46 @@ import WrappaExtensionKit
 
   // MARK: Nesting
 
-  /// A step that arms a signal runs the signal's `PARAM`s inside it, and is still a step: its
-  /// status, spinner and output (the M3a review's item 1)
+  /// A step written as a block, whose `WITH`'s statements run inside it, is still a step: its
+  /// status, spinner and output
   /// @see docs/cli/build.md § "Progress" - what a step writes is shown under it while it runs, its last few lines
-  @Test func aStepThatArmsASignalKeepsItsLiveRow() {
+  @Test func aStepWithAWithKeepsItsLiveRow() {
     var stream = TableStream()
-    stream.statement(1, "RUN", ["RUN --monitor-process=copying ./install.sh"])
-    stream.statement(2, "PARAM", ["PARAM installer --kind=process"])
-    stream.statement(3, "SIGNAL", ["SIGNAL copying", "END"], bodies: [[2], nil])
-    stream.run(1, 3)
-    stream.run(2, 1)
-    stream.run(3, 2, in: 2)
+    stream.statement(1, "SIGNAL", ["SIGNAL copying ON MANUAL TRIGGER"])
+    stream.statement(2, "TRIGGER", ["TRIGGER copying"])
+    stream.statement(3, "ON", ["ON OUTPUT CONTAINS \"Copying\" THEN"], bodies: [[2]])
+    stream.statement(
+      4, "RUN", ["RUN\n  ./install.sh\n  ./tidy.sh", "WITH", "END"], bodies: [[], [3], nil])
+    stream.run(1, 1)
+    stream.run(2, 4)
+    stream.run(3, 3, in: 2)
     stream.target = nil
     stream.start()
     stream.reached(1, ends: false)
     stream.reached(2)
     stream.reached(3, ends: false)
     stream.output(2, "Installing")
-    let live = stream.table(.pretty).liveRows().map {
+    let live = stream.table(.pretty, .compact).liveRows().map {
       $0.drawn(TableDrawing(), now: stream.time(after: 0))
     }
     #expect(
       live.map(TableStream.content) == [
-        "RUN --monitor-process=copying ./install.sh", "  │ Installing", "  ╰─",
+        "RUN ./install.sh …", "  │ Installing", "  ╰─",
       ])
+    let ascii = stream.table(.pretty, .compact).liveRows().map {
+      $0.drawn(TableDrawing(ascii: true), now: stream.time(after: 0))
+    }
+    #expect(ascii.allSatisfy { $0.allSatisfy(\.isASCII) }, "\(ascii)")
     #expect(!TableStream.status(live[0]).isEmpty)
+    // full shows all of it, and nothing twice.
+    stream.ended(2)
+    stream.finish()
+    #expect(
+      Array(stream.drawn(.pretty, .full).map(TableStream.content).drop { $0 != "RUN" }.prefix(7))
+        == [
+          "RUN", "  ./install.sh", "  ./tidy.sh", "WITH",
+          "  ON OUTPUT CONTAINS \"Copying\" THEN TRIGGER copying", "END", "",
+        ])
   }
 
   /// @see docs/cli/build.md § "Progress" - escape sequences are removed

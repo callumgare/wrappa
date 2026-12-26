@@ -19,8 +19,9 @@ extension Planning {
   /// wrappa's own mount types' names.
   static let ownMountTypeNames: Set<String> = ["store", "bind", "fetch"]
 
-  /// Each mount a `RUN`'s `--mount`s or a `MOUNT` writes, its settings as written, with
-  /// what says its type (a `--mount`'s whole value, a `MOUNT`'s argument); nil settings
+  /// Each mount a `RUN`'s `mount` options, given only by a handler's answer, or a `MOUNT`
+  /// writes, its settings as written, with what says its type (the option's whole value, a
+  /// `MOUNT`'s argument); nil settings
   /// for one that can't be read so, left to wrappa's own types' reading.
   mutating func writtenMounts(
     _ node: BoundStatement, _ keyword: String, _ reading: MountReading
@@ -47,13 +48,13 @@ extension Planning {
     }
   }
 
-  /// A `--mount`'s settings as written; nil for one that can't be read so, left to wrappa's
+  /// The settings of a `RUN`'s mount a handler's answer gives; nil for one that can't be read so, left to wrappa's
   /// own types' reading.
   private mutating func writtenMount(_ value: BoundValue, _ reading: MountReading) -> WrittenMount?
   {
     let worked: JSONValue?
     switch value {
-    case .word(let word): return WrittenMount.split(word)
+    case .word: return nil
     case .literal(let literal): worked = literal
     case .expression:
       if reading == .lint {
@@ -64,13 +65,7 @@ extension Planning {
         worked = nil
       }
     }
-    switch worked {
-    case .string(let text)?:
-      return WrittenMount.split(
-        Word(pieces: [.text(text)], text: text, location: .init(file: "", line: 0, column: 0)))
-    case .object(let fields)?: return WrittenMount.fields(fields)
-    default: return nil
-    }
+    return worked?.objectValue.map(WrittenMount.fields)
   }
 
   /// Each of a step's mounts of a registered type, planned; nil when one fails, which is

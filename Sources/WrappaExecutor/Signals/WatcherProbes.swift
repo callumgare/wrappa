@@ -40,8 +40,8 @@ package protocol WatcherProbe: Sendable {
   /// The same, each with where in a file it was found, for one that reads a file's lines.
   mutating func readPlaced(now: Date, final: Bool) -> [PlacedFound]
   /// Watches the same path in a tree cloned from the one it watched, keeping what it has
-  /// found so far: a signal with no parameters is one signal in every stage built `FROM`
-  /// its own (docs/wrapp/states-and-signals.md § "Arming a signal").
+  /// found so far: a signal is one signal in every stage built `FROM` its own
+  /// (docs/wrapp/states-and-signals.md § "When a signal listens").
   mutating func rebase(from old: URL, to new: URL)
   /// It's disarmed: a registered watchable's watch is sent `unwatch`.
   func disarmed()
@@ -311,14 +311,12 @@ package struct MonitoredProcess: Sendable {
   }
 }
 
-/// How a step whose process a signal can end ended: `--done-when`'s signal, which
-/// succeeds, or `--fail-when`'s, which fails it
+/// How a command of its `WITH` ended a step's process
 /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
 package enum StepEnding: Sendable, Hashable {
-  case done(String)
-  case failed(String)
-  /// Its `WITH`'s `STOP`, which succeeds, or its `FAIL`, which fails it for this reason.
+  /// `STOP`, which succeeds.
   case stoppedByOwn
+  /// `FAIL`, which fails it for this reason.
   case failedByOwn(String)
 }
 
@@ -335,42 +333,27 @@ package struct FailedByOwn: Error, CustomStringConvertible {
   }
 }
 
-/// A step's process ended by its `--fail-when` signal, which fails the step, naming it.
-package struct EndedBySignal: Error, CustomStringConvertible {
-  package var signal: String
-
-  package init(signal: String) { self.signal = signal }
-
-  package var description: String {
-    "its --fail-when signal \(signal) triggered, so its process was ended"
-  }
-}
-
 /// What a step's processes tell the build's signals, and wait for from them: a process
-/// started (which a watcher may watch, or a value read from), a step's `--fail-when` or
-/// `--done-when` signal triggering, a `START`'s `--ready-when`
-/// (docs/wrapp/states-and-signals.md § "Arming a signal").
+/// started (which a watcher may watch, or a value read from), its `WITH`'s `STOP` or
+/// `FAIL`, a `START`'s `READY`
+/// (docs/wrapp/states-and-signals.md § "When a signal listens").
 package protocol StepSignals: Sendable {
-  /// Whether the step's own process's output is written to files, for a watcher reading
-  /// `${param.<name>.output}`.
+  /// Whether the step's own process's output is written to files, for its `WITH`'s
+  /// watchers.
   var keepsOutput: Bool { get }
   /// The step's process has started: what it arms is armed with it.
   func started(_ process: MonitoredProcess) async
-  /// Waits until a signal ends the step's process; nil once cancelled, or when nothing can.
+  /// Waits until its `WITH` ends the step's process; nil once cancelled, or when nothing can.
   func ending() async -> StepEnding?
-  /// Waits until a `START`'s `--ready-when` signal triggers, or its process ends; true
-  /// once it's ready.
+  /// Waits until a `START`'s `WITH` says it's `READY`, or its process ends; true once it's
+  /// ready, at once for one with no `READY`.
   func ready(_ process: MonitoredProcess) async -> Bool
-  /// A started process can be ended by its `--fail-when`, or by its `WITH`'s commands: how
-  /// to stop it.
-  func stoppable(
-    _ process: MonitoredProcess, by started: StartedProcess,
-    stop: @escaping @Sendable () async -> Void) async
+  /// A started process its `WITH`'s commands can end: its `ON`s listen from here.
+  func stoppable(_ process: MonitoredProcess, by started: StartedProcess) async
   /// The step's process has ended: its watchers read a last time, and what it armed
   /// disarmed.
   func ended(_ process: MonitoredProcess) async
   /// A process a `START` started has ended, however it ended (by itself, `STOP`, `WAIT`,
-  /// its stage's end): its watchers read a last time, then disarmed, and its
-  /// `--fail-when` no longer fails the build.
+  /// its stage's end): its watchers read a last time, then disarmed.
   func processEnded(_ process: MonitoredProcess) async
 }

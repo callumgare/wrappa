@@ -2,9 +2,9 @@ import Foundation
 import WrappaExecutor
 import WrappaExtensionKit
 
-// What waits for a build's signals: a step waiting for a trigger, a `START`'s
-// `--fail-when`, and what fails the build (docs/wrapp/states-and-signals.md
-// § "Arming a signal").
+// What waits for a build's signals: a step waiting for its `WITH`'s
+// commands, and what fails the build (docs/wrapp/states-and-signals.md
+// § "When a signal listens").
 extension SignalBus {
   /// Starts waiting for the next trigger of any of these signals, from now: a trigger
   /// before `wait` is called is kept for it.
@@ -26,18 +26,6 @@ extension SignalBus {
 
   func cancelWait(_ id: UUID) {
     watchers.cancelWait(id)
-  }
-
-  /// A `START`'s `--fail-when` signal: once it triggers, while its process is alive, the
-  /// process is ended and the build fails, naming it, whatever step is running then
-  /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
-  func failOnTrigger(
-    _ key: String, signal: String, step: BuildStep, process: MonitoredProcess,
-    stop: @escaping @Sendable () async -> Void
-  ) {
-    guard !closed else { return }
-    failHandlers[UUID()] = FailHandler(
-      key: key, signal: signal, step: step, process: process, stop: stop)
   }
 
   /// What cancels the step running, which a failure does.

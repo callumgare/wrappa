@@ -38,9 +38,7 @@ extension Planning {
       }
       return foreign.isEmpty ? outcome : nil
     }
-    let process =
-      keyword == "START" || hearsProcess
-      || given.contains { $0.wrappas && Self.processOptions.contains($0.name) }
+    let process = keyword == "START" || hearsProcess
     if registration.implementation == nil {
       guard
         let handling = await blockHandling(

@@ -2,5 +2,9 @@ STORE work --retention=session
 REGISTER INSTRUCTION install-fonts bin/fonts
 APP --default-id=com.example.code-build-layer-key-call-session
 INSTALL-FONTS
-RUN --mount=type=store,source=work,target=w mkdir Resources && cp w/x Resources/x
+RUN
+  mkdir Resources && cp w/x Resources/x
+WITH
+  MOUNT store --source=work --target=w
+END
 LAUNCH /usr/bin/true

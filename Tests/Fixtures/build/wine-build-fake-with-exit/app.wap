@@ -1,0 +1,18 @@
+USE wine
+APP --default-id=com.example.wine-build-monitor
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  SIGNAL ended
+    ON MANUAL TRIGGER
+    FIELD code --kind=integer
+  END
+  RUN
+    wine 'C:\setup.exe' /s
+  WITH
+    ON EXIT THEN TRIGGER ended --code=${event.code}
+  END
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

@@ -14,8 +14,6 @@ struct AliveState {
   /// Whether an `IF` nothing decided came before, so what's alive isn't known (in `lint`,
   /// without an input it reads): nothing's reported as not alive after it.
   var unknown = false
-  /// The signals armed by a started process, by their declarations, while it's alive.
-  var armed: [String: ArmedBy] = [:]
   /// Each `MOUNT` of a registered type's removal, by its id, until it's described.
   var removals: [Int: MountRemoval] = [:]
   var nextRemoval = 0
@@ -33,7 +31,6 @@ extension Planning {
   mutating func track(_ step: inout PlannedStatement, asName written: String?) {
     step.alive = processes.alive
     let asName = planNames(&step, asName: written)
-    checkArming(step, asName: asName)
     switch step.keyword {
     case "START":
       step.asName = asName
@@ -53,7 +50,6 @@ extension Planning {
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .process && $0.name == name }) {
         processes.alive.remove(at: index)
-        processes.armed = processes.armed.filter { $0.value.process != name }
       } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended = processes.started.contains(name) ? "it has already ended" : "it wasn't started"
         problems.append(
@@ -99,7 +95,7 @@ extension Planning {
     }
   }
 
-  /// docs/cli/lint.md § "What it checks" - lint warns of a `RUN --mount` while a process is
+  /// docs/cli/lint.md § "What it checks" - lint warns of a `RUN` with mounts while a process is
   /// alive, as the process can reach a `bind` or `fetch` mount while it's in place
   /// (docs/wrapp/instructions/run.md § "RUN").
   mutating func warnRunMount(_ use: InstructionUse, at location: SourceLocation) {

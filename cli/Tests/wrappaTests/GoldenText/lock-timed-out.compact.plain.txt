@@ -4,7 +4,7 @@
           │
    cached │  scummvm › 1 step
    cached │  game › 12 steps
-          │  game › RUN --mount=type=store,source=scratch,target=scratch/ ./prepare-music.sh
+          │  game › RUN ./prepare-music.sh
           │    │ Converting 17 tracks into scratch/
      0.8s │    ╰─
           │  Waiting for Beneath a Steel Sky (pid 3870) to close store font-cache

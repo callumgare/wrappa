@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a line the process writes is matched from its first line on",
+    "docs/wrapp/states-and-signals.md § \"Watching a process\" - a step ends only once its signals' ONs are done: after the process exits, each watcher is read a last time, and the step waits for every ON body running to finish"
+  ],
+  "about": "An ON OUTPUT in a launch's RUN's WITH passes the matched group on by a signal; that signal's ON's body writes it, and the next step, run only once that body is done, sees it.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}
