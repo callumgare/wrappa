@@ -335,7 +335,7 @@ extension Planning {
   mutating func launchFor(_ node: BoundStatement) async -> PlannedStatement? {
     guard let name = node.syntax.firstPlainWord?.literal, let expression = node.syntax.expression
     else { return nil }
-    let key = NameKey.value([], "const", name)
+    let key = NameKey.value([], "loop", name)
     guard scope.names[key] == nil else {
       problems.append(forClash(name, at: node.syntax.location))
       return nil
@@ -351,7 +351,7 @@ extension Planning {
     }
     let id = declID(node.syntax.location)
     scope.names[key] = NameEntry(id: id)
-    scope.consts[id] = .reached(["read": .string(scope.readPrefix + "const.\(name)")])
+    scope.consts[id] = .reached(["read": .string(scope.readPrefix + "loop.\(name)")])
     flow.launchBlocks += 1
     flow.loops.append((expansion.via.count, "FOR"))
     let body = await launchNodes(node.body ?? [])

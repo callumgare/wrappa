@@ -216,9 +216,9 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
         ADD icon-other.icns Resources/icon.icns
       END
       FOR patch IN ${input.patches}
-        ADD patches/${const.patch}.diff Resources/patches/
+        ADD patches/${loop.patch}.diff Resources/patches/
         RUN patch -d Resources/bass-cd-1.2 -p1 \\
-            -i ../patches/${const.patch}.diff
+            -i ../patches/${loop.patch}.diff
       END
     END
 
@@ -276,16 +276,16 @@ private func span(_ start: Int, _ end: Int, _ kind: DisplaySpan.Kind) -> Display
     #expect(
       at(18, 5) == [
         DisplayChunk(
-          text: "ADD patches/${const.patch}.diff Resources/patches/",
-          spans: [span(4, 31, .path), span(12, 26, .expression), span(32, 50, .path)])
+          text: "ADD patches/${loop.patch}.diff Resources/patches/",
+          spans: [span(4, 30, .path), span(12, 25, .expression), span(31, 49, .path)])
       ])
     // docs/formats/plan.md § "Content and spans" - a raw command's words aren't
     // paths; its continuation line is indented as fmt indents it.
     #expect(
       at(19, 5) == [
         DisplayChunk(
-          text: "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${const.patch}.diff",
-          spans: [span(59, 73, .expression)])
+          text: "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${loop.patch}.diff",
+          spans: [span(59, 72, .expression)])
       ])
   }
 

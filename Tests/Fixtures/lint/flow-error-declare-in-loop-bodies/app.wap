@@ -1,9 +1,9 @@
 STATE count = 0
 APP --default-id=com.example.hello
 FOR item IN ["a", "b"]
-  CONST copy = const.item
+  CONST copy = loop.item
   SET count = state.count + 1
-  RUN echo ${const.item}
+  RUN echo ${loop.item}
 END
 LAUNCH
   WHILE state.count < 3

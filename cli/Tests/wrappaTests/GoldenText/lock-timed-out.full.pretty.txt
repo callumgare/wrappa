@@ -57,28 +57,28 @@
           \e[2m│\e[0m    \e[2mFOR patch IN ${input.patches}\e[0m
           \e[2m│\e[0m                 \e[3;2m└ ["subtitles", "music-fix", "widescreen"]\e[0m
           \e[2m│\e[0m      \e[3;2m(Loop 1/3, patch = "subtitles")\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${loop.patch}.diff Resources/patches/\e[0m
           \e[2m│\e[0m                  \e[3;2m└ "subtitles"\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
-          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${loop.patch}.diff\e[0m
           \e[2m│\e[0m                        \e[3;2m└ "subtitles"\e[0m
-          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${loop.patch}\e[0m
           \e[2m│\e[0m                              \e[3;2m└ "subtitles"\e[0m
           \e[2m│\e[0m      \e[3;2m(Loop 2/3, patch = "music-fix")\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${loop.patch}.diff Resources/patches/\e[0m
           \e[2m│\e[0m                  \e[3;2m└ "music-fix"\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
-          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${loop.patch}.diff\e[0m
           \e[2m│\e[0m                        \e[3;2m└ "music-fix"\e[0m
-          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${loop.patch}\e[0m
           \e[2m│\e[0m                              \e[3;2m└ "music-fix"\e[0m
           \e[2m│\e[0m      \e[3;2m(Loop 3/3, patch = "widescreen")\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${const.patch}.diff Resources/patches/\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m      \e[2mADD patches/${loop.patch}.diff Resources/patches/\e[0m
           \e[2m│\e[0m                  \e[3;2m└ "widescreen"\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN patch -d Resources/bass-cd-1.2 -p1 \\e[0m
-          \e[2m│\e[0m          \e[2m-i ../patches/${const.patch}.diff\e[0m
+          \e[2m│\e[0m          \e[2m-i ../patches/${loop.patch}.diff\e[0m
           \e[2m│\e[0m                        \e[3;2m└ "widescreen"\e[0m
-          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${const.patch}\e[0m
+          \e[2m│\e[0m      \e[2mTRIGGER patched --patch=${loop.patch}\e[0m
           \e[2m│\e[0m                              \e[3;2m└ "widescreen"\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m    \e[2mEND\e[0m\e[3;2m (of FOR patch)\e[0m
           \e[2m│\e[0m    \e[2mFONTS::INSTALL-FONTS fonts/\e[0m

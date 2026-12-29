@@ -127,34 +127,34 @@ $ wrappa build app.wap --target game --input edition=cd --out ~/Games/"Beneath a
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen"]
           │      (Loop 1/3, patch = "subtitles")
-     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+     0.1s │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "subtitles"
      1.4s │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "subtitles"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "subtitles"
           │        ├ patched signal triggered (patch = "subtitles")
           │        ├ announced signal triggered (patch = "subtitles")
           │        ╰─
           │      (Loop 2/3, patch = "music-fix")
-     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+     0.1s │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "music-fix"
      1.4s │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "music-fix"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "music-fix"
           │        ├ patched signal triggered (patch = "music-fix")
           │        ├ announced signal triggered (patch = "music-fix")
           │        ╰─
           │      (Loop 3/3, patch = "widescreen")
-     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+     0.1s │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "widescreen"
      1.4s │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "widescreen"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "widescreen"
           │        ├ patched signal triggered (patch = "widescreen")
           │        ├ announced signal triggered (patch = "widescreen")
@@ -305,7 +305,7 @@ table's last row.**
 
 ```text
    failed │  game › RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │    │ -i ../patches/${const.patch}.diff
+          │    │ -i ../patches/${loop.patch}.diff
           │    │               └ "widescreen"
           │    │ patching file sky.dnr
           │    │ Hunk #1 FAILED at 214.

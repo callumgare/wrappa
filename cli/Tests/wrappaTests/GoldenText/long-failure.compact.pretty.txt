@@ -7,7 +7,7 @@
      0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m icon.icns Resources/icon.icns
      0.1s \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mADD\e[0m patches/subtitles.diff Resources/patches/
    \e[1;31mfailed\e[0m \e[2m│\e[0m  \e[2mgame › \e[0m\e[1;34mRUN\e[0m patch -d Resources/bass-cd-1.2 -p1 \e[90m\\e[0m
-          \e[2m│\e[0m    \e[2m│\e[0m -i ../patches/\e[35m${\e[0m\e[36mconst\e[0m.patch\e[35m}\e[0m.diff
+          \e[2m│\e[0m    \e[2m│\e[0m -i ../patches/\e[35m${\e[0m\e[36mloop\e[0m.patch\e[35m}\e[0m.diff
           \e[2m│\e[0m    \e[2m│\e[0m               \e[3;2;36m└ "subtitles"\e[0m
           \e[2m│\e[0m    \e[2m│\e[0m \e[3;2;36m… 42 earlier lines\e[0m
           \e[2m│\e[0m    \e[2m│\e[0m patching file data/sky043.dnr

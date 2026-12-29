@@ -6,6 +6,6 @@ IF ${input.edition} == "cd"
   RUN echo ${const.greeting} > Resources/a.txt
 END
 FOR n IN ["1", "2"]
-  RUN echo ${const.n} > Resources/n${const.n}.txt
+  RUN echo ${loop.n} > Resources/n${loop.n}.txt
 END
 LAUNCH /usr/bin/true

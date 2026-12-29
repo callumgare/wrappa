@@ -108,6 +108,7 @@ package actor LaunchSession {
       let frame = frames[Self.strand] ?? LaunchFrame()
       var scope = LaunchScope(states: states, stores: stores)
       scope.consts = frame.consts
+      scope.items = frame.items
       scope.failures = frame.failures
       scope.heard = frame.heard
       scope.processes = startedByName
@@ -116,7 +117,8 @@ package actor LaunchSession {
     set {
       states = newValue.states
       frames[Self.strand] = LaunchFrame(
-        consts: newValue.consts, failures: newValue.failures, heard: newValue.heard)
+        consts: newValue.consts, items: newValue.items, failures: newValue.failures,
+        heard: newValue.heard)
     }
   }
   /// How many steps of the block have started a command, the last one's number naming it

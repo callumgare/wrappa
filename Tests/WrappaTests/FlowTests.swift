@@ -96,24 +96,41 @@ struct FlowCase {
 
 /// @see docs/wrapp/instructions/for.md § "FOR"
 @Suite struct ForTests {
-  /// @see docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name ends at its END
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its item ends at its END
   @Test func itsNameEndsAtItsEnd() async throws {
     let flow = try FlowCase(
       """
       APP --default-id=a.b
       FOR x IN [1]
-        RUN echo ${const.x}
+        RUN echo ${loop.x}
       END
-      RUN echo ${const.x}
+      RUN echo ${loop.x}
       LAUNCH /usr/bin/true
       """)
     defer { flow.remove() }
     #expect(try await flow.plan().problems == ["undeclared-name@5"])
   }
 
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its item is read as
+  /// `${loop.<name>}`, apart from a CONST of the same name
+  @Test func aConstMayHaveItsName() async throws {
+    let flow = try FlowCase(
+      """
+      APP --default-id=a.b
+      CONST x = "one"
+      FOR x IN ["two"]
+        RUN echo ${const.x} ${loop.x}
+      END
+      LAUNCH /usr/bin/true
+      """)
+    defer { flow.remove() }
+    let commands = try await flow.commands()
+    #expect(commands == ["RUN echo 'one' 'two'"])
+  }
+
   @Test func itGoesThroughAListOnly() async throws {
     let flow = try FlowCase(
-      "APP --default-id=a.b\nFOR x IN \"ab\"\n  RUN echo ${const.x}\nEND\nLAUNCH /usr/bin/true")
+      "APP --default-id=a.b\nFOR x IN \"ab\"\n  RUN echo ${loop.x}\nEND\nLAUNCH /usr/bin/true")
     defer { flow.remove() }
     #expect(try await flow.plan().problems == ["wrong-kind@2"])
   }

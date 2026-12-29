@@ -16,7 +16,7 @@
       "instruction": "RUN",
       "content": [
         {
-          "display": "RUN make-icon ${const.size}",
+          "display": "RUN make-icon ${loop.size}",
           "at": {"file": "app.wap", "line": 3, "column": 3}
         }
       ]

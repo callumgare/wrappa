@@ -11,7 +11,7 @@
      1.4s |  game > RUN patch -d Resources/bass-cd-1.2 -p1 -i ../patches/musi...
      0.1s |  game > ADD patches/widescreen.diff Resources/patches/
    failed |  game > RUN patch -d Resources/bass-cd-1.2 -p1 \
-          |    | -i ../patches/${const.patch}.diff
+          |    | -i ../patches/${loop.patch}.diff
           |    |               ^ "widescreen"
           |    | patching file sky.dnr
           |    | Hunk #1 FAILED at 214.

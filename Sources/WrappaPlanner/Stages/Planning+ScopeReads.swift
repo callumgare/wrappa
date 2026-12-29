@@ -46,12 +46,12 @@ extension Planning {
   }
 
   /// Checks the names an expression reads: inputs, consts and states, a module's through
-  /// its name, and params. Other namespaces are read where they're planned.
+  /// its name, `FOR`s' items and params. Other namespaces are read where they're planned.
   mutating func checkReads(_ expression: Expression, names: NameTable, params: Set<String>) {
     guard let parsed = parsed(expression) else { return }
     for (lookup, location) in parsed.located {
       switch lookup.namespace {
-      case "input", "const", "state":
+      case "input", "const", "state", "loop":
         let key = NameKey.value(lookup.modules, lookup.namespace, lookup.name)
         if names[key] == nil, !Self.throughUnread(lookup.modules, in: names) {
           problems.append(undeclared(lookup, file: file(of: location), at: location))

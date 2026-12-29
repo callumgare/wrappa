@@ -215,10 +215,11 @@ struct AliveProcess: Sendable {
   }
 }
 
-/// The frame of what the main steps, or an `ON`'s body, run: its constants and `FOR`
-/// names, the failures its `ELSE`s read, and the trigger a body hears.
+/// The frame of what the main steps, or an `ON`'s body, run: its constants, its
+/// `FOR`s' items, the failures its `ELSE`s read, and the trigger a body hears.
 struct LaunchFrame: Sendable {
   var consts: [String: JSONValue] = [:]
+  var items: [String: JSONValue] = [:]
   var failures: [LaunchFailure] = []
   var heard: JSONValue?
 }

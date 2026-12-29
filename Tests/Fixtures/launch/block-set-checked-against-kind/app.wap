@@ -4,8 +4,8 @@ LAUNCH
   STATE mode --one-of=alpha,beta = "alpha"
   STATE modes = ["beta", "gamma"]
   FOR next IN state.modes
-    RUN echo ${const.next} >> "$HOME/modes.txt"
-    SET mode = const.next
+    RUN echo ${loop.next} >> "$HOME/modes.txt"
+    SET mode = loop.next
   END
   RUN touch "$HOME/after.txt"
 END

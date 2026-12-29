@@ -56,50 +56,50 @@
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen", "hd-music"]
           │      (Loop 1/4, patch = "subtitles")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "subtitles"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "subtitles"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "subtitles"
           │        ├ patched signal triggered (patch = "subtitles")
           │        ├ announced signal triggered (patch = "subtitles")
           │        ╰─
           │      (Loop 2/4, patch = "music-fix")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "music-fix"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "music-fix"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "music-fix"
           │        ├ patched signal triggered (patch = "music-fix")
           │        ├ announced signal triggered (patch = "music-fix")
           │        ╰─
           │      (Loop 3/4, patch = "widescreen")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "widescreen"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "widescreen"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "widescreen"
           │        ├ patched signal triggered (patch = "widescreen")
           │        ├ announced signal triggered (patch = "widescreen")
           │        ╰─
           │      (Loop 4/4, patch = "hd-music")
-     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+     0.1s │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "hd-music"
           │          (New: no earlier build had a step here)
           │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │        │ -i ../patches/${const.patch}.diff
+          │        │ -i ../patches/${loop.patch}.diff
           │        │               └ "hd-music"
           │        │ patching file sky.dnr
           │        │ patching file sky.cpt
           │        │ (Kept a layer of 35.7 MB in 0.9s)
      1.4s │        ╰─
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "hd-music"
           │        ├ patched signal triggered (patch = "hd-music")
           │        ├ announced signal triggered (patch = "hd-music")

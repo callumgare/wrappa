@@ -5,6 +5,6 @@ IF ${platform.arch} == "nothing"
 END
 RUN echo ${const.greeting}
 FOR item IN []
-  RUN echo ${const.item}
+  RUN echo ${loop.item}
 END
 LAUNCH /usr/bin/true

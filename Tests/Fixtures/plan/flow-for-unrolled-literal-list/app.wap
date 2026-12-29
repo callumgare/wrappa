@@ -1,6 +1,6 @@
 APP --default-id=com.example.hello
 FOR size IN ["small", "large"]
-  RUN make-icon ${const.size}
+  RUN make-icon ${loop.size}
   RUN echo done
 END
 RUN echo after

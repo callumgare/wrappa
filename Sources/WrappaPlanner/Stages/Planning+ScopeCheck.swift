@@ -293,10 +293,10 @@ extension Planning {
       if let list = syntax.expression { checkReads(list, names: names, params: params) }
       var inner = names
       if let name = syntax.firstPlainWord?.literal {
-        // docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name is a CONST's, lexically.
+        // docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name has lexical scope.
         declare(
-          NameKey.value([], "const", name), file: file, at: syntax.location, names: &inner,
-          what: "const.\(name)")
+          NameKey.value([], "loop", name), file: file, at: syntax.location, names: &inner,
+          what: "loop.\(name)")
       }
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params, topLevel: moduleTopLevel)

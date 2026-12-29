@@ -39,6 +39,7 @@ final class Scope: ValueEnvironment {
   /// than failing (docs/cli/lint.md § "What it checks" - checked but not planned).
   let lint: Bool
   var inputs: [DeclID: InputSlot] = [:]
+  /// Each `CONST`'s value, and each `FOR`'s item in the pass being planned.
   var consts: [DeclID: Evaluated] = [:]
   var states: [DeclID: StateSlot] = [:]
   /// Each `REGISTER KIND`'s record, by its declaration: its schema, the kinds its fields
@@ -134,7 +135,7 @@ final class Scope: ValueEnvironment {
     if let first = lookup.modules.first, names[NameKey.unread(first)] != nil { return .unknown }
     switch lookup.namespace {
     case "input": return try readInput(lookup, at: location)
-    case "const":
+    case "const", "loop":
       let id = try declared(lookup, at: location)
       guard let value = consts[id] else { throw undeclared(lookup, at: location) }
       return value
@@ -326,7 +327,7 @@ final class Scope: ValueEnvironment {
 
   /// A name read that isn't declared above it: one declared below says so.
   func undeclared(_ lookup: Lookup, at location: SourceLocation) -> Problem {
-    let known = ["input", "const", "state", "param", "handler", "error"]
+    let known = ["input", "const", "state", "loop", "param", "handler", "error"]
     guard known.contains(lookup.namespace) else {
       return Problem(
         check: "undeclared-name",

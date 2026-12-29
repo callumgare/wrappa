@@ -58,34 +58,34 @@
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen"]
           │      (Loop 1/3, patch = "subtitles")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "subtitles"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "subtitles"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "subtitles"
           │        ├ patched signal triggered (patch = "subtitles")
           │        ├ announced signal triggered (patch = "subtitles")
           │        ╰─
           │      (Loop 2/3, patch = "music-fix")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "music-fix"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "music-fix"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "music-fix"
           │        ├ patched signal triggered (patch = "music-fix")
           │        ├ announced signal triggered (patch = "music-fix")
           │        ╰─
           │      (Loop 3/3, patch = "widescreen")
-   cached │      ADD patches/${const.patch}.diff Resources/patches/
+   cached │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "widescreen"
    cached │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │          -i ../patches/${const.patch}.diff
+          │          -i ../patches/${loop.patch}.diff
           │                        └ "widescreen"
-          │      TRIGGER patched --patch=${const.patch}
+          │      TRIGGER patched --patch=${loop.patch}
           │        │                     └ "widescreen"
           │        ├ patched signal triggered (patch = "widescreen")
           │        ├ announced signal triggered (patch = "widescreen")

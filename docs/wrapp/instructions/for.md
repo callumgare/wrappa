@@ -1,7 +1,7 @@
 # FOR
 
 Runs its body once for each item of `<list>`, in order, with the item read
-as `${const.<name>}`.
+as `${loop.<name>}`.
 
 ```wrapp
 FOR <name> IN <list>
@@ -11,7 +11,7 @@ END
 
 ```wrapp
 FOR patch IN input.patches
-  ADD patches/${const.patch}.diff Resources/game/patches/   # one ADD per patch given
+  ADD patches/${loop.patch}.diff Resources/game/patches/   # one ADD per patch given
 END
 ```
 
@@ -21,8 +21,8 @@ END
   known when planned, in a build, so the plan holds each pass; known when
   reached, at launch
   ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
-- **Its name is read as `${const.<name>}`, ending at its `END`.** A name an
-  outer `CONST` already has is an error.
+- **Its item is read as `${loop.<name>}`, ending at its `END`.** A name an
+  outer `FOR` already has is an error.
 - **Its body may not declare anything** (`CONST`, `STATE`, `SIGNAL`, …), an
   error, as a declaration there would be made again on each pass. It may
   [`SET`](set.md) a state, which changes one rather than declaring it.
@@ -34,7 +34,7 @@ END
 | Check id | When |
 | --- | --- |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | `<list>` isn't a list. |
-| [`declared-twice`](../../check-ids.md#declared-twice) | Its name is one an outer `CONST` already has. |
+| [`declared-twice`](../../check-ids.md#declared-twice) | Its name is one an outer `FOR` already has. |
 | [`wrong-context`](../../check-ids.md#wrong-context) | Its body declares something. |
 
 </details>

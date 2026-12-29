@@ -6,7 +6,7 @@ RUN echo zero
             RUN echo other
   END
 	FOR size IN [640, 800]
-	RUN echo ${const.size}
+	RUN echo ${loop.size}
 	END
     LAYER-HINT
     RUN echo one

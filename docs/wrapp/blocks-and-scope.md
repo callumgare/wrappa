@@ -260,13 +260,13 @@ way:
 
 ```wrapp
 FOR patch IN input.patches
-  RUN ./patch.sh "${const.patch}"
+  RUN ./patch.sh "${loop.patch}"
 END
 ```
 
-- **Its name is read as `${const.<name>}`**, the item of the pass being run,
+- **Its item is read as `${loop.<name>}`**, that of the pass being run,
   from its line to its `END`, where it ends: it has lexical scope. A name an
-  outer `CONST` already has is an error, as nothing is shadowed
+  outer `FOR` already has is an error, as nothing is shadowed
   ([Finding a name](#finding-a-name)).
 - **Its body may not declare anything** ([FOR](instructions/for.md)).
 
@@ -322,7 +322,7 @@ These have it:
   ([extensions/extension-points.md](../extensions/extension-points.md)), which
   can be used only in that handler's block. Nothing declares it: the extension
   point says what it holds.
-- **A `FOR`'s name**, read as `${const.<name>}` until its `END`
+- **A `FOR`'s name**, read as `${loop.<name>}` until its `END`
   ([In a `FOR`](#in-a-for)).
 - **A returned handle's name in the body that returns it**
   ([RETURN](instructions/return.md)).
@@ -443,7 +443,7 @@ using it, and its steps change that stage's tree.
   `FROM`, or the top level's, is an error, so nothing is ever shadowed. A state
   is changed with `SET`, not declared again. Two stages that don't build on each
   other may each declare the same name. A `FOR`'s name follows the same rule:
-  one a `CONST` around it already has is an error.
+  one a `FOR` around it already has is an error.
 - **An unpacker or command runner, or a path scheme's short form, declares no
   name**, so registering several that match the same thing isn't declaring
   anything twice: the newest that matches is used

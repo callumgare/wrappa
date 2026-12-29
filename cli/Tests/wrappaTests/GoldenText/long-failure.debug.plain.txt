@@ -58,10 +58,10 @@
           │    FOR patch IN ${input.patches}
           │                 └ ["subtitles", "music-fix", "widescreen"]
           │      (Loop 1/3, patch = "subtitles")
-     0.1s │      ADD patches/${const.patch}.diff Resources/patches/
+     0.1s │      ADD patches/${loop.patch}.diff Resources/patches/
           │                  └ "subtitles"
           │      RUN patch -d Resources/bass-cd-1.2 -p1 \
-          │        │ -i ../patches/${const.patch}.diff
+          │        │ -i ../patches/${loop.patch}.diff
           │        │               └ "subtitles"
           │        │ patching file data/sky001.dnr
           │        │ patching file data/sky002.dnr

@@ -9,7 +9,7 @@ IF ${input.edition} == "standard"
   RUN echo ${const.greeting}
 END
 FOR n IN ["1", "2"]
-  RUN echo ${const.n}
+  RUN echo ${loop.n}
 END
 SET phase = "v${const.greeting}"
 LAUNCH /usr/bin/true

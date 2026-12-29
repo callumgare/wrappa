@@ -18,7 +18,7 @@
       "instruction": "RUN",
       "content": [
         {
-          "display": "RUN echo ${const.size}",
+          "display": "RUN echo ${loop.size}",
           "at": {"file": "app.wap", "line": 5, "column": 5}
         }
       ]

@@ -22,8 +22,6 @@ RUN mkdir -p ${const.games}
   match it**, an error naming both otherwise. `null` has no kind of its own,
   so needs `--kind`, and so does an empty list, or one whose items differ in
   kind ([types.md](../types.md#a-states-or-constants-kind)).
-- **A [`FOR`](for.md)'s name is read as a `CONST`** too, ending at the `FOR`'s
-  `END`.
 
 <details>
 <summary>Errors</summary>

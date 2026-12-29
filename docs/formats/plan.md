@@ -276,9 +276,9 @@ statements, in order. Each statement is:
 A chunk is a piece of a statement's text:
 
 ```json
-{ "text": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n        -i ../patches/${const.patch}.diff",
+{ "text": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n        -i ../patches/${loop.patch}.diff",
   "at": { "file": "app.wap", "line": 46, "column": 5 },
-  "display": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${const.patch}.diff",
+  "display": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${loop.patch}.diff",
   "spans": [ { "start": 59, "end": 73, "kind": "expression" } ] }
 ```
 
@@ -548,10 +548,10 @@ STAGE game FROM scummvm
     TRIGGER announced --patch=${event.patch}
   END
   FOR patch IN ${input.patches}
-    ADD patches/${const.patch}.diff Resources/patches/
+    ADD patches/${loop.patch}.diff Resources/patches/
     RUN patch -d Resources/bass-cd-1.2 -p1 \
-        -i ../patches/${const.patch}.diff
-    TRIGGER patched --patch=${const.patch}
+        -i ../patches/${loop.patch}.diff
+    TRIGGER patched --patch=${loop.patch}
   END
   FONTS::INSTALL-FONTS fonts/
   VERIFY Resources/bass-cd-1.2
@@ -1051,9 +1051,9 @@ fields ([A step's run](#a-steps-run)):
       "instruction": "ADD",
       "content": [
         {
-          "text": "ADD patches/${const.patch}.diff Resources/patches/",
+          "text": "ADD patches/${loop.patch}.diff Resources/patches/",
           "at": {"file": "app.wap", "line": 45, "column": 5},
-          "display": "ADD patches/${const.patch}.diff Resources/patches/",
+          "display": "ADD patches/${loop.patch}.diff Resources/patches/",
           "spans": [
             {"start": 4, "end": 31, "kind": "path"},
             {"start": 12, "end": 26, "kind": "expression"},
@@ -1067,9 +1067,9 @@ fields ([A step's run](#a-steps-run)):
       "instruction": "RUN",
       "content": [
         {
-          "text": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n        -i ../patches/${const.patch}.diff",
+          "text": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n        -i ../patches/${loop.patch}.diff",
           "at": {"file": "app.wap", "line": 46, "column": 5},
-          "display": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${const.patch}.diff",
+          "display": "RUN patch -d Resources/bass-cd-1.2 -p1 \\\n    -i ../patches/${loop.patch}.diff",
           "spans": [{"start": 59, "end": 73, "kind": "expression"}]
         }
       ]
@@ -1079,9 +1079,9 @@ fields ([A step's run](#a-steps-run)):
       "instruction": "TRIGGER",
       "content": [
         {
-          "text": "TRIGGER patched --patch=${const.patch}",
+          "text": "TRIGGER patched --patch=${loop.patch}",
           "at": {"file": "app.wap", "line": 48, "column": 5},
-          "display": "TRIGGER patched --patch=${const.patch}",
+          "display": "TRIGGER patched --patch=${loop.patch}",
           "spans": [{"start": 24, "end": 38, "kind": "expression"}]
         }
       ]
@@ -1513,8 +1513,9 @@ fills in only what's known when it's reached.
 
 A launch's own `CONST` is filled in where it's read when its value is known
 when planned and it's declared at the launch's top. One declared in a block
-(an `IF`, a `TRY`), which may not run, and a `FOR`'s name, are read as
-`{"read": "const.<name>"}`, the launch running the node that declares them.
+(an `IF`, a `TRY`), which may not run, is read as `{"read": "const.<name>"}`,
+and a `FOR`'s item as `{"read": "loop.<name>"}`, the launch running the node that
+declares them.
 
 <details>
 <summary>Full rules: paths and params in a value known only when reached</summary>

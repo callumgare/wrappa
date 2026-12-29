@@ -159,7 +159,7 @@ extension Planning {
   }
 
   /// A `FOR` over a list known when planned, unrolled: its body planned once for each
-  /// item, the item read as `${const.<name>}` until its `END`. A name a `CONST` around it
+  /// item, the item read as `${loop.<name>}` until its `END`. A name a `FOR` around it
   /// already has is declared twice.
   /// See docs/wrapp/instructions/for.md § "FOR", docs/wrapp/blocks-and-scope.md
   /// § "In a `FOR`".
@@ -167,7 +167,7 @@ extension Planning {
     guard let name = node.syntax.firstPlainWord?.literal, let list = node.syntax.expression else {
       return
     }
-    let key = NameKey.value([], "const", name)
+    let key = NameKey.value([], "loop", name)
     guard scope.names[key] == nil else {
       problems.append(forClash(name, at: node.syntax.location))
       return
@@ -211,7 +211,7 @@ extension Planning {
   func forClash(_ name: String, at location: SourceLocation) -> Problem {
     Problem(
       check: "declared-twice",
-      message: "const.\(name) is declared already: a FOR's name is one no CONST around it has, "
+      message: "loop.\(name) is declared already: a FOR's name is one no FOR around it has, "
         + "as nothing is shadowed", location: location)
   }
 

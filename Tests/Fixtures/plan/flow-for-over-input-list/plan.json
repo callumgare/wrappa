@@ -15,7 +15,7 @@
       "instruction": "RUN",
       "content": [
         {
-          "display": "RUN ./patch.sh \"${const.patch}\"",
+          "display": "RUN ./patch.sh \"${loop.patch}\"",
           "at": {"file": "app.wap", "line": 4, "column": 3}
         }
       ]

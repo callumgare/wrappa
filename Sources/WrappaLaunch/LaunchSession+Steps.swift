@@ -199,12 +199,12 @@ extension LaunchSession {
       throw failure(
         node, "FOR goes through a list, not \(list.kindName.withArticle) \(list.jsonText)")
     }
-    let before = scope.consts[name]
-    defer { scope.consts[name] = before }
+    let before = scope.items[name]
+    defer { scope.items[name] = before }
     for item in items {
       await Task.yield()
       if quitSignal != nil { return .quit }
-      scope.consts[name] = item
+      scope.items[name] = item
       switch try await run(node.body) {
       case .quit: return .quit
       case .breaking: return .next

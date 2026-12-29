@@ -8,6 +8,6 @@ LAUNCH
     BREAK
   END
   FOR disc IN state.discs
-    RUN echo ${const.disc}
+    RUN echo ${loop.disc}
   END
 END

@@ -9,7 +9,7 @@ STAGE game
     RUN echo unknown
   END
   FOR size IN const.sizes
-    RUN echo ${const.size}
+    RUN echo ${loop.size}
   END
   LAYER-HINT
     RUN echo one

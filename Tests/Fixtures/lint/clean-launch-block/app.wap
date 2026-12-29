@@ -22,7 +22,7 @@ STAGE game
       BREAK
     END
     FOR size IN [640, 800]
-      RUN echo ${const.size}
+      RUN echo ${loop.size}
     END
   END
 END

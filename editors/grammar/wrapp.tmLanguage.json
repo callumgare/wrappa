@@ -727,7 +727,7 @@
           "name": "variable.other.wrapp"
         },
         {
-          "match": "(?i:input|param|handler|const|state|event|process|store|error|platform)(?=\\.)",
+          "match": "(?i:input|param|handler|const|state|loop|event|process|store|error|platform)(?=\\.)",
           "name": "variable.language.wrapp"
         },
         {

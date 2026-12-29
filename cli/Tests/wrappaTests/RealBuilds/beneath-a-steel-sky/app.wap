@@ -34,10 +34,10 @@ STAGE game FROM scummvm
     TRIGGER announced --patch=${event.patch}
   END
   FOR patch IN ${input.patches}
-    ADD patches/${const.patch}.diff Resources/patches/
+    ADD patches/${loop.patch}.diff Resources/patches/
     RUN patch -d Resources/bass-cd-1.2 -p1 \
-        -i ../patches/${const.patch}.diff
-    TRIGGER patched --patch=${const.patch}
+        -i ../patches/${loop.patch}.diff
+    TRIGGER patched --patch=${loop.patch}
   END
   FONTS::INSTALL-FONTS fonts/
 END

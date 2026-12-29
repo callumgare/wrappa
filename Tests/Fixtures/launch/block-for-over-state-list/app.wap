@@ -3,8 +3,11 @@ APP --default-id=com.example.launch-block-for-over-state-list
 RUN true
 SET discs = ["one", "two words"]
 LAUNCH
-  FOR disc IN state.discs
-    RUN printf '[%s]\n' ${const.disc} >> "$HOME/discs.txt"
+  TRY
+    CONST disc = "disc"
+    FOR disc IN state.discs
+      RUN printf '%s [%s]\n' ${const.disc} ${loop.disc} >> "$HOME/discs.txt"
+    END
   END
   SET discs = []
   FOR disc IN state.discs

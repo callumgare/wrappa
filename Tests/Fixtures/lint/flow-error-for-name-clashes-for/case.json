@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/for.md § \"FOR\" - a name an outer FOR already has is an error",
+    "docs/wrapp/blocks-and-scope.md § \"Finding a name\" - a FOR's name follows the same rule: one a FOR around it already has is an error"
+  ],
+  "about": "A FOR's name that a FOR around it already has is an error, as nothing is shadowed. A CONST may share it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -182,8 +182,8 @@ import WrappaExtensionKit
   /// @see docs/cli/build.md § "Detail levels" - compact's statement is on one row, each `${…}` replaced by its value
   @Test func compactPutsEachValueInPlaceOnOneRow() {
     var stream = TableStream.stage(
-      "RUN patch -p1 \\\n    -i ../${const.patch}.diff ${const.n}",
-      spans: [(26, 40, "expression"), (46, 56, "expression")], values: ["subtitles", 3])
+      "RUN patch -p1 \\\n    -i ../${loop.patch}.diff ${const.n}",
+      spans: [(26, 39, "expression"), (45, 55, "expression")], values: ["subtitles", 3])
     stream.start()
     stream.reached(1)
     stream.step(2)

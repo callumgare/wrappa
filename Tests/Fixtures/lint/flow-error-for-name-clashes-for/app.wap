@@ -1,6 +1,9 @@
 CONST size = "big"
 APP --default-id=com.example.hello
 FOR size IN ["a", "b"]
-  RUN echo ${const.size}
+  RUN echo ${loop.size} ${const.size}
+  FOR size IN ["c"]
+    RUN echo ${loop.size}
+  END
 END
 LAUNCH /usr/bin/true

@@ -9,6 +9,6 @@
    "name": "disc",
    "list": {"expression": {"read": "state.discs"}},
    "body": [
-     {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": {"expression": {"read": "const.disc"}}, "quoted": "none"}]}], "at": {"file": "app.wap", "line": 11, "column": 5}}
+     {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": {"expression": {"read": "loop.disc"}}, "quoted": "none"}]}], "at": {"file": "app.wap", "line": 11, "column": 5}}
    ]}
 ]}}

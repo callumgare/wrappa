@@ -31,7 +31,7 @@ package struct ExpressionParser {
 
   /// The namespaces a value is read through (docs/wrapp/value-expressions.md).
   package static let namespaces: Set<String> = [
-    "input", "param", "handler", "const", "state", "event", "process", "store", "error",
+    "input", "param", "handler", "const", "state", "loop", "event", "process", "store", "error",
     "platform",
   ]
 

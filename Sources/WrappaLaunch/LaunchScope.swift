@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaValues
 
 /// What a launch's values read, known when reached: its states, starting from their values
-/// at the build's end; the `CONST`s and `FOR` names it declares; the failure a `TRY`'s
+/// at the build's end; the `CONST`s it declares; its `FOR`s' items; the failure a `TRY`'s
 /// `ELSE` reads; the Mac it's opened on; and its stores' folders
 /// (docs/execution-model.md § "When a value is known";
 /// docs/wrapp/value-expressions.md).
@@ -13,8 +13,10 @@ struct LaunchScope: Sendable {
   /// Each state by its name with the module names it's read through (`mode`,
   /// `engine::mode`), as `launch.states` records them.
   var states: [String: JSONValue]
-  /// Each `CONST` and `FOR` name the launch has declared, named as states are.
+  /// Each `CONST` the launch has declared, named as states are.
   var consts: [String: JSONValue] = [:]
+  /// The item of each `FOR` being run, by the `FOR`'s name, named as states are.
+  var items: [String: JSONValue] = [:]
   /// The failures the `ELSE`s being run read, innermost last.
   var failures: [LaunchFailure] = []
   /// The launch's stores, for `${store.…}`.
@@ -41,6 +43,7 @@ struct LaunchScope: Sendable {
     switch namespace {
     case "state": return states[key]
     case "const": return consts[key]
+    case "loop": return items[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
     case "event": return heardData(key)
     case "process":
