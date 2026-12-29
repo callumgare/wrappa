@@ -92,7 +92,7 @@ extension Planning {
       return nil
     }
     if let alias = declaredHandle(text, kind) {
-      if [.state, .signal, .store, .lock].contains(kind) {
+      if [.var, .signal, .store, .lock].contains(kind) {
         let parts = text.components(separatedBy: "::")
         checkThroughFrom(
           NameKey.value(Array(parts.dropLast()), kind.rawValue, parts.last!), at: location)
@@ -152,11 +152,11 @@ extension Planning {
         kind: kind, name: text,
         entry: NameEntry(id: DeclID(key.file, info.node.syntax.location), stage: key),
         isParam: true)
-    case .state, .signal, .store, .lock:
+    case .var, .signal, .store, .lock:
       guard let entry = scope.names[NameKey.value(modules, kind.rawValue, parts.last!)] else {
         return nil
       }
-      // A state is read in a launch by the name it's declared under where it's given.
+      // A variable is read in a launch by the name it's declared under where it's given.
       return HandleAlias(
         kind: kind,
         name: scope.readPrefix + modules.map { $0.lowercased() + "::" }.joined()
@@ -231,13 +231,13 @@ extension Planning {
     return true
   }
 
-  /// The name a launch knows a state by that a body names by its name: one it's given or
-  /// returns is the caller's (`mode`, `tools::mode`), as are its own declared states.
-  func stateLaunchName(_ written: String) -> String {
-    if let alias = scope.handles[written], alias.kind == .state, let name = alias.name {
+  /// The name a launch knows a variable by that a body names by its name: one it's given or
+  /// returns is the caller's (`mode`, `tools::mode`), as are its own declared variables.
+  func varLaunchName(_ written: String) -> String {
+    if let alias = scope.handles[written], alias.kind == .var, let name = alias.name {
       return name
     }
-    if let id = scope.declaration([], "state", written), let name = scope.launchNames[id] {
+    if let id = scope.declaration([], "var", written), let name = scope.launchNames[id] {
       return name
     }
     return scope.readPrefix + written
@@ -298,8 +298,8 @@ extension Planning {
       // Only the returned node's kind: another kind's of the same name is declared as the
       // body's other declarations are.
       let kinds: [Schema.HandleKind] =
-        kind.map { [.signal, .state, .lock, .store].contains($0) ? [$0] : [] }
-        ?? [.signal, .state, .lock, .store]
+        kind.map { [.signal, .var, .lock, .store].contains($0) ? [$0] : [] }
+        ?? [.signal, .var, .lock, .store]
       for kind in kinds {
         let key = NameKey.value([], kind.rawValue, returned)
         guard let entry = declared[key] else { continue }
@@ -316,14 +316,14 @@ extension Planning {
           continue
         }
         // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a
-        // state are never named alike, a returned one's AS name as a declared one's.
-        let other = kind == .signal ? "state" : kind == .state ? "signal" : nil
-        if let other, isDeclared(other, asName) {
+        // variable are never named alike, a returned one's AS name as a declared one's.
+        let other: Schema.HandleKind? = kind == .signal ? .var : kind == .var ? .signal : nil
+        if let other, isDeclared(other.rawValue, asName) {
           problems.append(
             Problem(
-              check: "signal-and-state-share-name",
-              message: "\(frame.name) AS \(asName): it returns a \(kind.rawValue), and a "
-                + "\(other) is named \(asName) here already: a signal and a state are never "
+              check: "signal-and-var-share-name",
+              message: "\(frame.name) AS \(asName): it returns a \(kind.word), and a "
+                + "\(other.word) is named \(asName) here already: a signal and a variable are never "
                 + "named alike", location: frame.at))
         }
         scope.names[callerKey] = entry

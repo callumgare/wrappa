@@ -129,8 +129,8 @@ extension DriveMount {
       named: named)
     try drive.check(step)
     if step.phase == .plan {
-      _ = try WineState.requireInstalled(step.states, for: named)
-      try WineState.requireMade(step.states, for: named)
+      _ = try WineState.requireInstalled(step.vars, for: named)
+      try WineState.requireMade(step.vars, for: named)
       try WineState.refuseAlive(step, "placing a wine::drive mount")
     }
     try await WineLaunch.declareNeeds(step)

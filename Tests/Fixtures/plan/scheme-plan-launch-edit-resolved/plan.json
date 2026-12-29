@@ -1,7 +1,7 @@
 {"launch": {"statements": [
-  {"keyword": "STATE"},
+  {"keyword": "VAR"},
   {"keyword": "EDIT", "arguments": [{"value": "store://saves/a.ini"}], "path-schemes": {"$absent": true}},
-  {"keyword": "EDIT", "arguments": [{"expression": {"read": "state.file"}}], "path-schemes": [
+  {"keyword": "EDIT", "arguments": [{"expression": {"read": "var.file"}}], "path-schemes": [
     {"scheme": "prog", "by": "app.wap:3", "short": null, "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/prog$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}, "context": {"used-in": "launch"}},
     {"scheme": "cfg", "by": "app.wap:2", "short": null, "match": "^(.*)$", "to": "store://saves/$1"}
   ]}

@@ -27,7 +27,7 @@ the instruction or topic it belongs to, and each problem's
 | Each line parses | [wrapp/syntax.md](../wrapp/syntax.md) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
 | Each statement's instruction exists, takes the [options](../glossary.md#option) and [arguments](../glossary.md#argument) it's given, and may be used where it is | [wrapp/instructions.md](../wrapp/instructions.md), [Body contexts](../wrapp/blocks-and-scope.md#body-contexts), [What may be computed when](../execution-model.md#what-may-be-computed-when) | [Statements and syntax](../check-ids.md#statements-and-syntax) |
 | Each value is of the [kind](../glossary.md#kind) its place takes | [wrapp/types.md](../wrapp/types.md), [wrapp/value-expressions.md](../wrapp/value-expressions.md) | [Values and expressions](../check-ids.md#values-and-expressions) |
-| Each name used is declared where it can be used, and declared once | [Scope](../wrapp/blocks-and-scope.md#scope), [The top level](../wrapp/blocks-and-scope.md#the-top-level) | [Declarations, states and inputs](../check-ids.md#declarations-states-and-inputs) |
+| Each name used is declared where it can be used, and declared once | [Scope](../wrapp/blocks-and-scope.md#scope), [The top level](../wrapp/blocks-and-scope.md#the-top-level) | [Declarations, variables and inputs](../check-ids.md#declarations-variables-and-inputs) |
 | Each file named is there and may be read | [Paths outside the app](../isolation.md#paths-outside-the-app) | [Files and paths](../check-ids.md#files-and-paths) |
 | Stages and `FROM` | [STAGE](../wrapp/instructions/stage.md), [FROM](../wrapp/instructions/from.md) | [Stages and FROM](../check-ids.md#stages-and-from) |
 | Modules, and the params a `USE` gives | [modules/overview.md](../modules/overview.md), [USE](../wrapp/instructions/use.md) | [Modules](../check-ids.md#modules) |
@@ -35,13 +35,13 @@ the instruction or topic it belongs to, and each problem's
 | Downloads | [ADD](../wrapp/instructions/add.md), [Network access](../isolation.md#network-access) | [Downloads and ADD](../check-ids.md#downloads-and-add) |
 | Programs, processes and mounts | [Programs a step uses](../isolation.md#programs-a-step-uses), [wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md) | [Programs, processes and mounts](../check-ids.md#programs-processes-and-mounts) |
 | Stores and locks, and their keys | [STORE](../wrapp/instructions/store.md), [LOCK](../wrapp/instructions/lock.md) | [Stores and locks](../check-ids.md#stores-and-locks) |
-| Signals, their watchers and their data | [wrapp/states-and-signals.md](../wrapp/states-and-signals.md) | [Signals](../check-ids.md#signals) |
+| Signals, their watchers and their data | [wrapp/variables-and-signals.md](../wrapp/variables-and-signals.md) | [Signals](../check-ids.md#signals) |
 | The app and its launch | [APP](../wrapp/instructions/app.md), [LAUNCH](../wrapp/instructions/launch.md) | [The app](../check-ids.md#the-app), [Launch](../check-ids.md#launch) |
 
 Checking the whole file leaves out what only a plan can know:
 
 - **What isn't known without planning isn't checked.** That's the value of an
-  input, a state or a param, and `${platform.arch}` and `${platform.macos}`. A
+  input, a variable or a param, and `${platform.arch}` and `${platform.macos}`. A
   statement that reads one has the rest of it checked: in
   `ADD notes.txt Resources/${platform.arch}/`, `notes.txt` must be there.
 - **A constant an `IF`'s condition reads isn't known in its branches**, as the
@@ -86,7 +86,7 @@ it accepts each use of it: a
   plan wouldn't take too, with what only a plan knows marked unknown
   ([extensions/protocol/actions.md § "The `lint` phase"](../extensions/protocol/actions.md#the-lint-phase)).
 - **Where it plans, it asks again in the `plan` phase**, with the
-  [states](../glossary.md#state) as they stand at each use. That covers code
+  [variables](../glossary.md#variable) as they stand at each use. That covers code
   instructions, command runners, editors and a launch's mount types. So a Wine
   `RUN` with no `WINE::INSTALL` before it in the target's stages fails the
   check (`wine-not-installed`), as it fails a plan. A build's `RUN` or `START`
@@ -113,7 +113,7 @@ A warning doesn't stop a build. One is given for:
   named like one of wrappa's own from another body context
   ([`name-of-another-context`](../check-ids.md#name-of-another-context)). Using
   it where wrappa's own is taken is an error;
-- where the target is planned, an `INPUT`, `CONST` or `STATE` nothing reads
+- where the target is planned, an `INPUT`, `CONST` or `VAR` nothing reads
   ([`unused-declaration`](../check-ids.md#unused-declaration)), and an input
   given with `--input` that the target never reads
   ([`unread-input`](../check-ids.md#unread-input));
@@ -123,9 +123,9 @@ A warning doesn't stop a build. One is given for:
   ([`dash-between-names`](../check-ids.md#dash-between-names)), and a lower-case
   `as` ending a `START`'s raw command
   ([`lowercase-as`](../check-ids.md#lowercase-as));
-- in a `LAUNCH` block, an `ON` that reads a state set by an `ON` written below it
-  for the same signal or state
-  ([`on-reads-state-set-below`](../check-ids.md#on-reads-state-set-below));
+- in a `LAUNCH` block, an `ON` that reads a variable set by an `ON` written below it
+  for the same signal or variable
+  ([`on-reads-var-set-below`](../check-ids.md#on-reads-var-set-below));
 - an `APP --icon` outside the app that isn't an `.icns`
   ([`icon-not-icns`](../check-ids.md#icon-not-icns));
 - `*` given as an allowed path or request

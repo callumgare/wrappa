@@ -35,8 +35,8 @@ struct RegistryEditor: WrappaEditor {
       }
     }
     if step.phase == .plan {
-      _ = try WineState.requireInstalled(step.states, for: "EDIT --registry")
-      try WineState.requireCreated(step.states, for: "EDIT --registry")
+      _ = try WineState.requireInstalled(step.vars, for: "EDIT --registry")
+      try WineState.requireCreated(step.vars, for: "EDIT --registry")
       if Self.isThePrefix(edit.target) { try await Self.record(written, step) }
     }
     let target = edit.target
@@ -84,7 +84,7 @@ struct RegistryEditor: WrappaEditor {
   /// (docs/modules/wine/registry.md § "Registry layers" - a build's edit under a key a launch's
   /// layer owns). An import's keys aren't known until its file is read, in the work.
   static func record(_ written: [Written], _ step: any StepContext) async throws {
-    var edits = step.states[WineState.registryEdits]?.arrayValue ?? []
+    var edits = step.vars[WineState.registryEdits]?.arrayValue ?? []
     let at = WineState.written(step)
     for item in written {
       // The change as a layer's owner is written (`wine::registry`'s `owns`): a key, or
@@ -149,7 +149,7 @@ struct RegistryEditor: WrappaEditor {
     guard case .set(let key, let name, _) = edit, name?.lowercased() == "colordepth",
       key.lowercased().hasSuffix("\\mac driver")
     else { return }
-    let version = try WineState.requireInstalled(step.states, for: "EDIT --registry")
+    let version = try WineState.requireInstalled(step.vars, for: "EDIT --registry")
     guard version.has.contains(.colorDepth) else {
       throw CoreRefusal(
         "feature-missing",

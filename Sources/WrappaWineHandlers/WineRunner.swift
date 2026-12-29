@@ -55,14 +55,14 @@ struct WineRunner: WrappaCommandRunner {
     }
     let what = isStart ? "START \(text)" : "RUN \(text)"
     if step.phase == .plan, let plan = step as? any CorePlanContext {
-      let version = try WineState.requireInstalled(step.states, for: text)
+      let version = try WineState.requireInstalled(step.vars, for: text)
       if step.usedIn == .launch {
-        try WineState.requireMade(step.states, for: what)
+        try WineState.requireMade(step.vars, for: what)
       } else {
-        try WineState.requireCreated(step.states, for: what)
+        try WineState.requireCreated(step.vars, for: what)
       }
       plan.carry("version", WineState.json(version))
-      plan.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
+      plan.carry("mac-drives", step.vars[WineState.macDrives] ?? [:])
       if let server = Self.startedServer(plan.requestContext) {
         plan.carry("server", .number(Double(server)))
       }

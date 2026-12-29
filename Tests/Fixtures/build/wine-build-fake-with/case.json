@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - OUTPUT hears what a command runner's program writes too",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - OUTPUT hears what a command runner's program writes too",
     "docs/modules/wine/running-programs.md § \"Running programs\""
   ],
   "about": "A wine command written as a block with a WITH: what it writes is heard, and the FAIL it leads to fails its step.",

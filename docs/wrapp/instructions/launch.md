@@ -51,12 +51,12 @@ END
   boolean is written as JSON writes it, a list is one argument for each
   item, and an object is an error.
 - **What it reads is known when planned**, except for `${platform.…}` in an
-  argument, worked out on the Mac the app is opened on. A state, in its
+  argument, worked out on the Mac the app is opened on. A variable, in its
   program or its arguments, is read at its value at the build's end. Its
   program's path reading anything known only when reached
   (`LAUNCH Resources/${platform.arch}/dosbox`) fails the plan
   (`known-when-reached`), as a launch that works its program out is a block
-  ([states-and-signals.md § "Known when planning"](../states-and-signals.md#known-when-planning)).
+  ([variables-and-signals.md § "Known when planning"](../variables-and-signals.md#known-when-planning)).
   So does an argument reading anything known only when reached except
   `${platform.…}`, `${store.…}` among them, as it takes no stores (below).
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
@@ -132,7 +132,7 @@ in the app, the first time only.
 
 - **It takes only what can run when the app is opened**: steps such as
   `RUN`, `START`, `STOP`, `WAIT` and `EDIT` of a file in a store, `IF`,
-  `TRY` and loops, its own `CONST`, `STATE` and `SIGNAL`, and mounts and
+  `TRY` and loops, its own `CONST`, `VAR` and `SIGNAL`, and mounts and
   code instructions usable at launch. `ADD`, `APP`, `STORE`, `LOCK`,
   `INPUT` and `USE` aren't taken.
 - Its steps run in order, and a step that fails fails the launch, unless
@@ -151,7 +151,7 @@ in the app, the first time only.
   instructions that can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../../extensions/executable-handlers.md#where-it-can-be-used)).
   It also takes `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`,
-  `WHILE` and `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, a
+  `WHILE` and `BREAK`), the declarations `CONST`, `VAR` and `SIGNAL`, a
   `MOUNT` of a mount type usable at launch (on its own or in a `RUN`'s
   `WITH`), `UNMOUNT`, and `IF`s and custom instructions made only of these.
   - **The rest aren't taken there**: `ADD`, every record (`APP`, `LAUNCH`), the
@@ -170,7 +170,7 @@ in the app, the first time only.
   build records it, planned, so the app runs it without reading the
   `.wap` file
   ([formats/plan.md § "The plan as JSON"](../../formats/plan.md)).
-  What's known only when reached (a `${state.…}`, `${event.…}`,
+  What's known only when reached (a `${var.…}`, `${event.…}`,
   `${process.…}`, `${store.…}`, `${platform.…}` or `${error.…}`, an `IF`, a
   loop) is left for the app
   ([execution-model.md § "When a value is known"](../../execution-model.md#when-a-value-is-known)).
@@ -179,17 +179,17 @@ in the app, the first time only.
   program for the Mac it runs on.
 - **It runs after the whole build, so it starts from the build's end**, as if
   it were written there: with everything the target has at its end, each
-  state at its value there, not at the `LAUNCH` statement. What it declares is the
+  variable at its value there, not at the `LAUNCH` statement. What it declares is the
   launch's own, read below it in the launch; the build never sees it. A
   process the build started can't be named in it: it was stopped by its
   stage's end
   ([processes-and-mounts.md](../processes-and-mounts.md#what-ends-them)).
 
   ```wrapp
-  STATE mode = "a"
+  VAR mode = "a"
   STAGE base
     LAUNCH
-      RUN echo ${state.mode}   # "b" when the target is game: the launch starts from game's end
+      RUN echo ${var.mode}   # "b" when the target is game: the launch starts from game's end
     END
   END
   STAGE game FROM base
@@ -208,7 +208,7 @@ in the app, the first time only.
   when its last step does
   ([app-runtime.md § "Launching"](../../app-runtime.md#launching)).
 - **Its `ON`s react as the app runs**, their bodies beside its steps
-  ([states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)).
+  ([variables-and-signals.md § "Where `ON` can be written"](../variables-and-signals.md#where-on-can-be-written)).
 - **A `RUN` in it starts in the app's `Contents/`**, so its paths mean what
   they do when the app is built, and runs with the launcher's environment, as
   the program does, plus `WRAPPA_LAUNCH`

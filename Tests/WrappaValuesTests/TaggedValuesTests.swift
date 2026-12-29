@@ -34,8 +34,8 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
   @Test func textIndexesListsAndObjectsAreWorkedOut() throws {
     let text: JSONValue = ["text": ["exited ", ["read": "event.code"]]]
     #expect(try evaluate(text, ["event.code": 3]) == "exited 3")
-    let index: JSONValue = ["index": ["read": "state.list"], "key": ["value": 1]]
-    #expect(try evaluate(index, ["state.list": ["a", "b"]]) == "b")
+    let index: JSONValue = ["index": ["read": "var.list"], "key": ["value": 1]]
+    #expect(try evaluate(index, ["var.list": ["a", "b"]]) == "b")
     let list: JSONValue = ["list": [["read": "platform.arch"], ["value": 1]]]
     #expect(try evaluate(list, ["platform.arch": "arm64"]) == ["arm64", 1])
     let object: JSONValue = ["object": ["arch": ["read": "platform.arch"], "n": ["value": 2]]]
@@ -43,11 +43,11 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
   }
 
   @Test func aReadsFieldsIndexItsValue() throws {
-    #expect(try evaluate(["read": "state.settings.mode"], ["state.settings": ["mode": "a"]]) == "a")
-    #expect(try evaluate(["read": "m::state.s.k"], ["m::state.s": ["k": 1]]) == 1)
-    #expect(TaggedValues.split("m::n::state.s.k.l") == ("m::n::state.s", ["k", "l"]))
+    #expect(try evaluate(["read": "var.settings.mode"], ["var.settings": ["mode": "a"]]) == "a")
+    #expect(try evaluate(["read": "m::var.s.k"], ["m::var.s": ["k": 1]]) == 1)
+    #expect(TaggedValues.split("m::n::var.s.k.l") == ("m::n::var.s", ["k", "l"]))
     #expect {
-      try evaluate(["read": "state.settings.other"], ["state.settings": ["mode": "a"]])
+      try evaluate(["read": "var.settings.other"], ["var.settings": ["mode": "a"]])
     } throws: { error in
       (error as? ValueProblem)?.check == "missing-key"
     }

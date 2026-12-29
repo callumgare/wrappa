@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a WITH's ON body may give the statement FAIL",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - a WITH's ON body may give the statement FAIL",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a FAIL fails a started process's statement whatever step is running then",
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
   ],

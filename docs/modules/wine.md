@@ -197,7 +197,7 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
   version `WINE::INSTALL` laid in: a step that needs a feature the version
   lacks fails the plan, naming it, such as an `EDIT --registry` of
   `ColorDepth` without `color-depth` (`feature-missing`). The version and
-  its features are the module's own states, which `WINE::INSTALL` sets as
+  its features are the module's own variables, which `WINE::INSTALL` sets as
   it's planned; a Wine step with no `WINE::INSTALL` before it fails the
   plan, saying so (`wine-not-installed`).
 - **An update moves an app only to another Wine of the same major

@@ -40,7 +40,7 @@ struct AttachedProcess: Sendable {
       }.map { on in
         let listens = on.json["listens"]
         if let signal = listens?["signal"]?.stringValue { return LaunchSignalDecl.key(signal) }
-        if let state = listens?["state"]?.stringValue { return "state:\(state)" }
+        if let variable = listens?["var"]?.stringValue { return "variable:\(variable)" }
         return self.key(of: on)
       })
   }
@@ -49,7 +49,7 @@ struct AttachedProcess: Sendable {
 // What's attached to a statement in a launch: its `WITH`'s `ON`s, armed with its
 // process, and the commands they give it.
 // - docs/wrapp/syntax.md § "`WITH`: what's attached to a statement"
-// - docs/wrapp/states-and-signals.md § "Events of a statement's own"
+// - docs/wrapp/variables-and-signals.md § "Events of a statement's own"
 extension LaunchSession {
   static func ownProbe(_ watcher: JSONValue, _ process: MonitoredProcess) -> any WatcherProbe {
     switch watcher["watchable"]?.stringValue {

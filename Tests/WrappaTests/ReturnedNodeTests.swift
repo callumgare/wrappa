@@ -14,16 +14,16 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
 /// named
 @Suite struct ReturnedDeclarationTests {
   @Test(arguments: [false, true])
-  func aDeclaredStateReturnedIsTheCallers(inLaunch: Bool) async throws {
+  func aDeclaredVariableReturnedIsTheCallers(inLaunch: Bool) async throws {
     let uses = """
       MODE AS mode
       SET mode = "b"
-      RUN echo ${state.mode}
+      RUN echo ${var.mode}
       """
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION mode
-        STATE m = "a"
+        VAR m = "a"
         RETURN m
       END
       APP --default-id=a.b
@@ -36,7 +36,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     let plan = try #require(planned.plan, "\(planned.problems)")
     if inLaunch {
       let steps = launchSteps(plan)
-      #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
+      #expect(steps.map { $0["keyword"] } == ["VAR", "SET", "RUN"])
       #expect(steps[0]["arguments"] == [["value": "mode"]])
       #expect(steps[1]["arguments"] == [["value": "mode"]])
     } else {
@@ -152,7 +152,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION serve
-        STATE server = "up"
+        VAR server = "up"
         START /bin/sleep 5 AS server
         RETURN server
       END
@@ -170,14 +170,14 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION serve
-        STATE server = "up"
+        VAR server = "up"
         START /bin/sleep 5 AS server
         RETURN --kind=process server
       END
       APP --default-id=a.b
       SERVE AS api
       STOP api
-      RUN echo ${state.server}
+      RUN echo ${var.server}
       LAUNCH /usr/bin/true
       """)
     defer { flow.remove() }
@@ -213,14 +213,14 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
   }
 
   @Test(arguments: [false, true])
-  func aStateReturnedThroughTwoLevelsIsTheCallers(inLaunch: Bool) async throws {
+  func aVariableReturnedThroughTwoLevelsIsTheCallers(inLaunch: Bool) async throws {
     let uses = """
       OUTER AS y
       SET y = "c"
-      RUN echo ${state.y}
+      RUN echo ${var.y}
       """
     let flow = try FlowCase(
-      Self.pair("STATE m = \"a\"") + "APP --default-id=a.b\n"
+      Self.pair("VAR m = \"a\"") + "APP --default-id=a.b\n"
         + (inLaunch
           ? "RUN /usr/bin/true\nLAUNCH\n" + uses + "\nEND" : uses + "\nLAUNCH /usr/bin/true"))
     defer { flow.remove() }
@@ -230,7 +230,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     let plan = try #require(planned.plan, "\(planned.problems)")
     if inLaunch {
       let steps = launchSteps(plan)
-      #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
+      #expect(steps.map { $0["keyword"] } == ["VAR", "SET", "RUN"])
       #expect(steps[0]["arguments"] == [["value": "y"]])
       #expect(steps[1]["arguments"] == [["value": "y"]])
     } else {
@@ -313,7 +313,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION inner
-        STATE m = "a"
+        VAR m = "a"
         RETURN m
       END
       REGISTER INSTRUCTION outer

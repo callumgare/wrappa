@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/fail.md § \"FAIL\" - a failure of a START's fails the build, whatever step is running then",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - ON EXIT THEN FAIL in a START fails for a server that ends by itself"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - ON EXIT THEN FAIL in a START fails for a server that ends by itself"
   ],
   "about": "A started process that ends by itself while a later step runs fails the build at once, with its FAIL's reason.",
   "mac": {

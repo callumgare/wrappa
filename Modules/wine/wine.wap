@@ -9,21 +9,21 @@ CONST user = "wrappa"
 # (docs/modules/wine/registry.md § "Editing the registry").
 CONST prefix = "SharedSupport/wine-prefix"
 
-# The module's own states, set only by its handlers (docs/modules/wine.md).
+# The module's own variables, set only by its handlers (docs/modules/wine.md).
 # none, created or packed (§ "The prefix").
-STATE prefix = "none"
+VAR prefix = "none"
 # Where the prefix was packed, which a later path into C: names.
-STATE packed-at = ""
+VAR packed-at = ""
 # The version WINE::INSTALL laid in, and its features (§ "Versions and their features").
-STATE version = ""
-STATE has --kind=list --of=text = []
+VAR version = ""
+VAR has --kind=list --of=text = []
 # Each letter WINE::DRIVE gave, to its folder in the app (§ "Drives").
-STATE drives --kind=object = {}
+VAR drives --kind=object = {}
 # Each drive at a path of the Mac's, by its letter, as the prefix's record lists it.
-STATE mac-drives --kind=object = {}
+VAR mac-drives --kind=object = {}
 # Each change a build's EDIT --registry made to the prefix, and where, which a launch's
 # wine::registry mount that owns it warns of (§ "Registry layers").
-STATE registry-edits --kind=list --of=object = []
+VAR registry-edits --kind=list --of=object = []
 
 # docs/modules/wine.md § "Its stores"
 STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
@@ -72,7 +72,7 @@ REGISTER INSTRUCTION prefix
   IF param.create
     PREFIX-CREATE
     ON BUILD END
-      IF state.prefix == "created"
+      IF var.prefix == "created"
         PREFIX-PACK --at-build-end
       END
     END
@@ -83,7 +83,7 @@ REGISTER INSTRUCTION prefix
     # runs none of that app's ON BUILD ENDs.
     PREFIX-UNPACK
     ON BUILD END
-      IF state.prefix == "created"
+      IF var.prefix == "created"
         PREFIX-PACK --at-build-end
       END
     END

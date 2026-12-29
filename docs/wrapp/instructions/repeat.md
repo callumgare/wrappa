@@ -11,15 +11,15 @@ UNTIL <condition>
 
 ```wrapp
 LAUNCH
-  STATE attempt = 0
-  STATE launched = false
+  VAR attempt = 0
+  VAR launched = false
   REPEAT
-    SET attempt = state.attempt + 1
+    SET attempt = var.attempt + 1
     TRY
       RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
       SET launched = true
     END
-  UNTIL state.launched OR state.attempt >= 3     # up to three tries
+  UNTIL var.launched OR var.attempt >= 3     # up to three tries
 END
 ```
 
@@ -28,7 +28,7 @@ END
 - **At launch only**: a build's loops always end, and `REPEAT` doesn't have
   to, as a person or a process ends it
   ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
-- **Its body may not declare anything** (`CONST`, `STATE`, `SIGNAL`, …), an
+- **Its body may not declare anything** (`CONST`, `VAR`, `SIGNAL`, …), an
   error, as a declaration there would be made again on each pass, as in a
   [`FOR`](for.md).
 - **[`BREAK`](break.md) leaves it** before its condition holds.

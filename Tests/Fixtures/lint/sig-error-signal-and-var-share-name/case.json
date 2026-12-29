@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/signal.md § \"SIGNAL\" - it has inherited scope, as any declaration, and shares its names with variables: a signal and a variable are never named alike",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A signal named as a variable declared above it, and a variable in a stage named as a top-level signal it inherits, are each an error at the second declaration.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game"}
+}

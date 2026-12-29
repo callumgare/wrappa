@@ -1,0 +1,15 @@
+APP --default-id=com.example.sig
+VAR phase = "starting"
+SIGNAL phase-changed
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+ON VAR CHANGE phase
+  TRIGGER phase-changed --name=${var.phase}
+END
+RUN /usr/bin/true
+SET phase = "installing"
+SET phase = "installing"
+RUN /usr/bin/true
+SET phase = "done"
+LAUNCH /usr/bin/true

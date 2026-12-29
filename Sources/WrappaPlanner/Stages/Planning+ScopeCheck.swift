@@ -318,19 +318,18 @@ extension Planning {
           message: "a module declares no INPUT: it's given values by its importer, as PARAMs "
             + "given on its USE", location: syntax.location))
     }
-    if ["INPUT", "CONST", "STATE"].contains(keyword.name), let name = syntax.firstPlainWord?.literal
-    {
+    if ["INPUT", "CONST", "VAR"].contains(keyword.name), let name = syntax.firstPlainWord?.literal {
       let namespace = keyword.name.lowercased()
       declare(
         NameKey.value([], namespace, name), file: file, at: syntax.location, names: &names,
         what: "\(namespace).\(name)")
     }
     if keyword.name == "SET", let name = syntax.firstPlainWord?.literal, !params.contains(name) {
-      let key = NameKey.value([], "state", name)
+      let key = NameKey.value([], "var", name)
       if names[key] == nil {
         problems.append(
           undeclared(
-            Lookup(modules: [], namespace: "state", name: name, path: []), file: file,
+            Lookup(modules: [], namespace: "var", name: name, path: []), file: file,
             at: syntax.location))
       } else if checked.fromOnly.contains(key) {
         problems.append(readOnlyThroughFrom(key, at: syntax.location))

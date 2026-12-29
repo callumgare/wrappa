@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/formats/plan.md § \"Its schema\" - a signal's triggers are those that follow the run order, in order, each its data, the run of the last step the build starts before it (null before the first) and where its TRIGGER is written",
-    "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it",
+    "docs/wrapp/variables-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it",
     "docs/execution-model.md § \"The run order\" - a stage it adds from runs at the step that adds from it",
     "docs/formats/events.md § \"The builder's events\" - a TRIGGER isn't counted among the steps"
   ],

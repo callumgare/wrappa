@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - in a launch, a step in an ON's body can have a WITH",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - an ON holding only commands acts as the trigger comes, ahead of any body that's waiting or running"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - in a launch, a step in an ON's body can have a WITH",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - an ON holding only commands acts as the trigger comes, ahead of any body that's waiting or running"
   ],
   "about": "A RUN in an ON's body is stopped by its own WITH while that body is the one running, and the body goes on.",
   "mac": {

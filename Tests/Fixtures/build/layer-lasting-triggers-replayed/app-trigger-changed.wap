@@ -1,6 +1,6 @@
 APP --default-id=com.example.layer
 ADD --chmod=755 $HELPER MacOS/helper
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL progress
   ON MANUAL TRIGGER
   FIELD name --kind=text
@@ -9,8 +9,8 @@ SIGNAL ended
   ON MANUAL TRIGGER
   FIELD code --kind=integer
 END
-ON STATE CHANGE phase
-  TRIGGER progress --name=${state.phase}
+ON VAR CHANGE phase
+  TRIGGER progress --name=${var.phase}
 END
 RUN mkdir Resources
 TRIGGER progress --name=made

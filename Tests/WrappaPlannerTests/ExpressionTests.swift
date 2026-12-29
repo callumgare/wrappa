@@ -81,7 +81,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(
       value("{bar: 4, \"two words\": [], taffy-sort: {url: \"u\"},}")
         == ["bar": 4, "two words": [], "taffy-sort": ["url": "u"]])
-    #expect(value("{bar: state.x}", ["state.x": 3]) == ["bar": 3])
+    #expect(value("{bar: var.x}", ["var.x": 3]) == ["bar": 3])
     #expect(value("[\n  1,\n  2,\n]") == [1, 2])
   }
 
@@ -91,7 +91,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(value(#""C:\Games\""#) == #"C:\Games\"#)
     #expect(value(#""line\n""#) == #"line\n"#)
     #expect(value(#""$$5""#) == "$5")
-    #expect(value(#""${state.n} of 3""#, ["state.n": 2]) == "2 of 3")
+    #expect(value(#""${var.n} of 3""#, ["var.n": 2]) == "2 of 3")
     #expect(value(#""${const.t + "!"}""#, ["const.t": "a"]) == "a!")
   }
 
@@ -113,13 +113,13 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
 
   /// A `-` between two names is part of a name without spaces, and lint warns.
   @Test func namesKeepTheirDashes() throws {
-    #expect(value("state.total - state.done", ["state.total": 5, "state.done": 2]) == 3)
-    #expect(value("state.running-jobs", ["state.running-jobs": 2]) == 2)
+    #expect(value("var.total - var.done", ["var.total": 5, "var.done": 2]) == 3)
+    #expect(value("var.running-jobs", ["var.running-jobs": 2]) == 2)
     let (_, warnings) = try ExpressionParser.parse(
-      Expression(text: "state.total-state.done", location: start))
+      Expression(text: "var.total-var.done", location: start))
     #expect(warnings.map(\.check) == ["dash-between-names"])
     let (_, none) = try ExpressionParser.parse(
-      Expression(text: "state.running-jobs", location: start))
+      Expression(text: "var.running-jobs", location: start))
     #expect(none.isEmpty)
   }
 
@@ -231,7 +231,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
 /// tagged
 @Suite struct ReachedValueTests {
   private func tagged(_ text: String, _ values: [String: JSONValue] = [:]) throws -> JSONValue? {
-    let environment = Values(values, reached: ["state.mode", "event.done"])
+    let environment = Values(values, reached: ["var.mode", "event.done"])
     guard case .reached(let json) = try Evaluator(environment).evaluate(try parse(text)) else {
       return nil
     }
@@ -239,33 +239,33 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
   }
 
   @Test func aReadKnownWhenReachedStaysAnExpression() throws {
-    #expect(try tagged("state.mode") == ["read": "state.mode"])
+    #expect(try tagged("var.mode") == ["read": "var.mode"])
     #expect(try tagged("event.done") == ["read": "event.done"])
     #expect(
-      try tagged("state.mode == \"a\"")
-        == ["op": "==", "args": [["read": "state.mode"], ["value": "a"]]])
+      try tagged("var.mode == \"a\"")
+        == ["op": "==", "args": [["read": "var.mode"], ["value": "a"]]])
     #expect(
-      try tagged("NOT state.mode") == ["op": "NOT", "args": [["read": "state.mode"]]])
+      try tagged("NOT var.mode") == ["op": "NOT", "args": [["read": "var.mode"]]])
     #expect(
-      try tagged("\"Resources/${state.mode}/x\"")
-        == ["text": ["Resources/", ["read": "state.mode"], "/x"]])
+      try tagged("\"Resources/${var.mode}/x\"")
+        == ["text": ["Resources/", ["read": "var.mode"], "/x"]])
     #expect(
-      try tagged("[state.mode, 1]") == ["list": [["read": "state.mode"], ["value": 1]]])
+      try tagged("[var.mode, 1]") == ["list": [["read": "var.mode"], ["value": 1]]])
     #expect(
-      try tagged("state.mode[const.k]", ["const.k": "a"])
-        == ["index": ["read": "state.mode"], "key": ["value": "a"]])
+      try tagged("var.mode[const.k]", ["const.k": "a"])
+        == ["index": ["read": "var.mode"], "key": ["value": "a"]])
   }
 
   @Test func anObjectKeepsItsKeys() throws {
     #expect(
-      try tagged("{\"a\": state.mode, \"b\": 1}")
-        == ["object": ["a": ["read": "state.mode"], "b": ["value": 1]]])
+      try tagged("{\"a\": var.mode, \"b\": 1}")
+        == ["object": ["a": ["read": "var.mode"], "b": ["value": 1]]])
   }
 
   @Test func whatsKnownIsWorkedOutBesideIt() throws {
     #expect(
-      try tagged("state.mode == 1 + 2")
-        == ["op": "==", "args": [["read": "state.mode"], ["value": 3]]])
+      try tagged("var.mode == 1 + 2")
+        == ["op": "==", "args": [["read": "var.mode"], ["value": 3]]])
   }
 }
 
@@ -291,22 +291,22 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
 /// @see docs/execution-model.md § "When a value is known"
 @Suite struct BothEvaluatorsAgreeTests {
   static let reads: [String: JSONValue] = [
-    "state.n": 3, "state.mode": "fast", "state.list": ["a", "b", "c"],
-    "state.on": true, "state.object": ["k": 2], "platform.arch": "arm64",
+    "var.n": 3, "var.mode": "fast", "var.list": ["a", "b", "c"],
+    "var.on": true, "var.object": ["k": 2], "platform.arch": "arm64",
   ]
 
   static let expressions = [
-    "state.n + 1", "state.n * 2 - 1", "state.n / 2", "state.n % 2", "-state.n",
-    "state.n > 2 AND state.on", "NOT state.on OR state.n == 3", "state.mode != \"slow\"",
-    "\"b\" IN state.list", "state.list HAS \"z\"", "state.mode HAS \"as\"",
-    "\"k\" IN state.object", "state.list[1]", "state.object.k", "state.object[\"k\"] + 1",
-    "\"${platform.arch}-${state.n}\"", "[state.n, state.mode]", "{\"x\": state.n}",
-    "state.list + [\"d\"]", "state.mode + \"er\"",
+    "var.n + 1", "var.n * 2 - 1", "var.n / 2", "var.n % 2", "-var.n",
+    "var.n > 2 AND var.on", "NOT var.on OR var.n == 3", "var.mode != \"slow\"",
+    "\"b\" IN var.list", "var.list HAS \"z\"", "var.mode HAS \"as\"",
+    "\"k\" IN var.object", "var.list[1]", "var.object.k", "var.object[\"k\"] + 1",
+    "\"${platform.arch}-${var.n}\"", "[var.n, var.mode]", "{\"x\": var.n}",
+    "var.list + [\"d\"]", "var.mode + \"er\"",
   ]
 
   static let failing = [
-    "state.n + state.mode", "state.list[7]", "state.object.missing", "state.n / 0",
-    "NOT state.n", "\"${state.list}\"",
+    "var.n + var.mode", "var.list[7]", "var.object.missing", "var.n / 0",
+    "NOT var.n", "\"${var.list}\"",
   ]
 
   @Test(arguments: expressions + failing)

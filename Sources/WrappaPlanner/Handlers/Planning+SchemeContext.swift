@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 extension Planning {
-  /// What `resolve` may depend on, in the plan's phase: where it's used, and the states and
+  /// What `resolve` may depend on, in the plan's phase: where it's used, and the variables and
   /// what's alive as they stand (docs/extensions/protocol/actions.md § "The actions").
   func resolveContext(_ registration: Registration) -> [String: JSONValue] {
     var context: [String: JSONValue] = [
@@ -13,14 +13,14 @@ extension Planning {
       context["platform"] = [
         "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
       ]
-      context["states"] = .object(codeStates(file: registration.file))
+      context["vars"] = .object(codeVars(file: registration.file))
       context["alive"] = .array(codeAlive(""))
     } else if program.files.indices.contains(registration.file),
       program.files[registration.file].isModule
     {
-      // A module's own states, which only its handlers set, are known when planned, in a
+      // A module's own variables, which only its handlers set, are known when planned, in a
       // launch too (docs/extensions/protocol/actions.md § "The actions" - context).
-      context["states"] = .object(codeStates(file: registration.file))
+      context["vars"] = .object(codeVars(file: registration.file))
     }
     return context
   }

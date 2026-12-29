@@ -42,7 +42,7 @@ extension SignalBus {
   /// last, still fails the build: the read that comes with its end finds the trigger.
   /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - a
   /// START's FAIL fails the build
-  /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
+  /// @see docs/wrapp/variables-and-signals.md § "Watching a process" - after the process
   /// exits, wrappa reads each watcher a last time
   @Test func aStartsFailWhoseProcessEndsDuringAReadStillFails() async throws {
     let (wrappa, request, folder) = try building(

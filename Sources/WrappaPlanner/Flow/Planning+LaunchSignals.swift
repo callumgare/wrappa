@@ -5,7 +5,7 @@ import WrappaSyntax
 // A launch's processes, signals, `ON`s and `EDIT`s, planned as nodes the launcher runs:
 // - docs/wrapp/instructions/launch.md § "The block form"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/variables-and-signals.md § "Where `ON` can be written"
 // - docs/formats/plan.md § "A launch's nodes"
 extension Planning {
   /// A launch's `RUN`, process, signal or `EDIT` node, planned; nil for another keyword.
@@ -25,7 +25,7 @@ extension Planning {
     case "STOP", "WAIT", "UNMOUNT":
       return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
     case "SIGNAL": return [await launchSignal(node)].compactMap { $0 }
-    case "ON SIGNAL", "ON STATE CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
+    case "ON SIGNAL", "ON VAR CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
       return await [launchOn(node, keyword)].compactMap { $0 }
     case "TRIGGER": return [launchTrigger(node)].compactMap { $0 }
     case "EDIT": return await [launchEdit(node)].compactMap { $0 }
@@ -187,19 +187,19 @@ extension Planning {
       else { return nil }
       listens = ["signal": .string(decl.name)]
       heard = event(of: decl)
-    case "ON STATE CHANGE":
+    case "ON VAR CHANGE":
       guard let word = syntax.firstPlainWord, let name = word.literal else { return nil }
       let parts = name.components(separatedBy: "::")
-      guard scope.declaration(Array(parts.dropLast()), "state", parts.last!) != nil else {
+      guard scope.declaration(Array(parts.dropLast()), "var", parts.last!) != nil else {
         problems.append(
           scope.undeclared(
             Lookup(
-              modules: Array(parts.dropLast()), namespace: "state", name: parts.last!, path: []),
+              modules: Array(parts.dropLast()), namespace: "var", name: parts.last!, path: []),
             at: word.location))
         return nil
       }
-      listens = ["state": .string(stateLaunchName(name))]
-      heard = .stateChange
+      listens = ["var": .string(varLaunchName(name))]
+      heard = .varChange
     case "ON CONDITION":
       guard let expression = syntax.expression, let condition = condition(expression) else {
         return nil
@@ -211,7 +211,7 @@ extension Planning {
         Problem(
           check: "wrong-context",
           message: "MANUAL TRIGGER is a SIGNAL block's watcher: an ON listens to a signal, "
-            + "a state, a condition or a watcher", location: syntax.location))
+            + "a variable, a condition or a watcher", location: syntax.location))
       return nil
     default:
       guard
@@ -238,7 +238,7 @@ extension Planning {
   /// `ON` in a launch: what it listens to, its `--when` and `--latest`, and its body,
   /// which may hold anything a launch runs but an `ON`, planned as the launch's nodes; it
   /// listens from its line until the launch ends
-  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written"), or, in a `WITH`,
+  /// (docs/wrapp/variables-and-signals.md § "Where `ON` can be written"), or, in a `WITH`,
   /// while its statement's process is alive.
   mutating func launchOn(
     _ node: BoundStatement, _ keyword: Keyword, _ watcherScope: WatcherScope = WatcherScope()

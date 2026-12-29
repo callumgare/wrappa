@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\"",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\"",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\"",
     "docs/wrapp/instructions/stop.md § \"STOP\"",
     "docs/wrapp/instructions/fail.md § \"FAIL\"",
     "docs/wrapp/instructions/ready.md § \"READY\""

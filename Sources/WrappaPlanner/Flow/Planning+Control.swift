@@ -97,7 +97,7 @@ extension Planning {
         switch keyword {
         case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
         case "CONST": scope.consts[id] = .unknown
-        default: scope.states[id] = Scope.StateSlot(value: .unknown)
+        default: scope.vars[id] = Scope.VarSlot(value: .unknown)
         }
       }
     }
@@ -140,7 +140,7 @@ extension Planning {
       }
       guard case .keyword(let keyword) = node.meaning else { continue }
       switch keyword.name {
-      case "INPUT", "CONST", "STATE":
+      case "INPUT", "CONST", "VAR":
         guard let name = Self.name(of: node.syntax) else { continue }
         found.append(
           (

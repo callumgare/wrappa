@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// What a watcher found on one read: each trigger's data, its fields as found (a regex
 /// group's text, a file's path, a folder's size, an exit code)
-/// (docs/wrapp/states-and-signals.md § "A trigger's data").
+/// (docs/wrapp/variables-and-signals.md § "A trigger's data").
 package typealias Found = [String: JSONFound]
 
 /// A field's value as a watcher finds it, before its `FIELD` converts it.
@@ -31,7 +31,7 @@ extension Found {
 }
 
 /// One of wrappa's own watchables, read each time it's polled: what it found since the
-/// last read (docs/wrapp/states-and-signals.md § "Signals"). Each read is quick and
+/// last read (docs/wrapp/variables-and-signals.md § "Signals"). Each read is quick and
 /// bounded: a file's new lines, a folder's size, a process list.
 package protocol WatcherProbe: Sendable {
   /// Reads what's new; `final` is the last read, after the process it watches has ended,
@@ -41,7 +41,7 @@ package protocol WatcherProbe: Sendable {
   mutating func readPlaced(now: Date, final: Bool) -> [PlacedFound]
   /// Watches the same path in a tree cloned from the one it watched, keeping what it has
   /// found so far: a signal is one signal in every stage built `FROM` its own
-  /// (docs/wrapp/states-and-signals.md § "When a signal listens").
+  /// (docs/wrapp/variables-and-signals.md § "When a signal listens").
   mutating func rebase(from old: URL, to new: URL)
   /// It's disarmed: a registered watchable's watch is sent `unwatch`.
   func disarmed()
@@ -243,7 +243,7 @@ package struct ProcessProbe: WatcherProbe {
 
 /// `EXIT`, in a `WITH`: its statement's process has ended, found on its last read, once
 /// all it wrote has been read
-/// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+/// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
 package struct ExitProbe: WatcherProbe {
   let process: MonitoredProcess
   private var done = false
@@ -258,7 +258,7 @@ package struct ExitProbe: WatcherProbe {
 }
 
 /// A process a step started, for what watches it and reads its fields
-/// (docs/wrapp/states-and-signals.md § "Watching a process").
+/// (docs/wrapp/variables-and-signals.md § "Watching a process").
 package struct MonitoredProcess: Sendable {
   /// Its `AS` name, for a `START`'s.
   package var name: String?
@@ -336,7 +336,7 @@ package struct FailedByOwn: Error, CustomStringConvertible {
 /// What a step's processes tell the build's signals, and wait for from them: a process
 /// started (which a watcher may watch, or a value read from), its `WITH`'s `STOP` or
 /// `FAIL`, a `START`'s `READY`
-/// (docs/wrapp/states-and-signals.md § "When a signal listens").
+/// (docs/wrapp/variables-and-signals.md § "When a signal listens").
 package protocol StepSignals: Sendable {
   /// Whether the step's own process's output is written to files, for its `WITH`'s
   /// watchers.

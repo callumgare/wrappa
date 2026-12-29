@@ -19,12 +19,12 @@ func expectLaunchReadersAgree(_ plan: Plan, _ name: String) throws {
   case (.program(let path, let arguments)?, .program(let planned, let plannedArguments)?):
     #expect(path == planned, "\(name): the program")
     #expect(arguments == plannedArguments, "\(name): the arguments")
-  case (.steps(let steps, let states, _)?, .steps(let planned, let plannedStates)?):
+  case (.steps(let steps, let vars, _)?, .steps(let planned, let plannedVars)?):
     #expect(steps.count == planned.count, "\(name): the steps")
     #expect(
       steps.compactMap { $0["keyword"]?.stringValue } == planned.map(\.keyword),
       "\(name): the steps' keywords")
-    #expect(states == plannedStates, "\(name): the states")
+    #expect(vars == plannedVars, "\(name): the variables")
   default:
     let read = String(describing: document.launch)
     Issue.record(

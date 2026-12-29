@@ -64,8 +64,8 @@ package actor LaunchSession {
   /// The launch's session folder and the stores it locked, held until the launch has
   /// ended, its error window dismissed included, whichever way it failed.
   var sessionFolder: LaunchSessionFolder?
-  /// The launch's states, which its steps and its `ON`s' bodies share.
-  var states: [String: JSONValue] = [:]
+  /// The launch's variables, which its steps and its `ON`s' bodies share.
+  var vars: [String: JSONValue] = [:]
   /// The constants, `FOR` names and failures of the main steps, and of each body running,
   /// by strand.
   var frames: [Int: LaunchFrame] = [:]
@@ -106,7 +106,7 @@ package actor LaunchSession {
   var scope: LaunchScope {
     get {
       let frame = frames[Self.strand] ?? LaunchFrame()
-      var scope = LaunchScope(states: states, stores: stores)
+      var scope = LaunchScope(vars: vars, stores: stores)
       scope.consts = frame.consts
       scope.items = frame.items
       scope.failures = frame.failures
@@ -115,7 +115,7 @@ package actor LaunchSession {
       return scope
     }
     set {
-      states = newValue.states
+      vars = newValue.vars
       frames[Self.strand] = LaunchFrame(
         consts: newValue.consts, items: newValue.items, failures: newValue.failures,
         heard: newValue.heard)
@@ -238,8 +238,8 @@ package actor LaunchSession {
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
-    case .steps(let steps, let states, let signals):
-      return try await runSteps(steps, states: states, signals: signals)
+    case .steps(let steps, let vars, let signals):
+      return try await runSteps(steps, vars: vars, signals: signals)
     }
   }
 

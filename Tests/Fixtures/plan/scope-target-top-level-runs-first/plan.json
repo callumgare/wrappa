@@ -13,7 +13,7 @@
       {
         "id": 6,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${state.mode}", "at": {"file": "app.wap", "line": 8}}]
+        "content": [{"display": "RUN echo ${var.mode}", "at": {"file": "app.wap", "line": 8}}]
       }
     ]
   }

@@ -375,7 +375,7 @@ struct LineWriter {
   }
 
   /// A word of a watcher written in place: its watchable's keyword, and the connecting
-  /// words of wrappa's own (`STATE CHANGE`, `MANUAL TRIGGER`, a `LOG`'s and an
+  /// words of wrappa's own (`VAR CHANGE`, `MANUAL TRIGGER`, a `LOG`'s and an
   /// `OUTPUT`'s `MATCHES` and `CONTAINS`).
   ///
   /// docs/extensions/extension-points.md § "REGISTER WATCHABLE" - wrappa's own
@@ -387,7 +387,7 @@ struct LineWriter {
     switch index {
     case 0: return word.uppercased()
     case 1
-    where (keyword == "STATE" && lower == "change") || (keyword == "MANUAL" && lower == "trigger"):
+    where (keyword == "VAR" && lower == "change") || (keyword == "MANUAL" && lower == "trigger"):
       return word.uppercased()
     case 1 where keyword == "OUTPUT" && (lower == "matches" || lower == "contains"):
       return word.uppercased()

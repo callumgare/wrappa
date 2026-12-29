@@ -1,7 +1,7 @@
 APP --default-id=com.example.sig
-STATE copied = 3
+VAR copied = 3
 SIGNAL enough ON MANUAL TRIGGER
-ON CONDITION state.copied >= 2
+ON CONDITION var.copied >= 2
   TRIGGER enough
 END
 RUN /usr/bin/true

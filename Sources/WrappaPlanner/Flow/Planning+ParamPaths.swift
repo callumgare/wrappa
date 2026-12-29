@@ -30,7 +30,7 @@ extension Planning {
     return kinds
   }
 
-  /// A value given where a declaration's kind takes it (a `CONST`'s, `STATE`'s or `SET`'s,
+  /// A value given where a declaration's kind takes it (a `CONST`'s, `VAR`'s or `SET`'s,
   /// a default, a module's param, a `TRIGGER`'s field): checked against its kind, then its
   /// paths written in full, in the folder of the file whose line gives it
   /// (docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's

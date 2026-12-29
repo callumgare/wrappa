@@ -1,13 +1,13 @@
 {"launch": {"statements": [
   {"keyword": "WHILE", "at": {"file": "app.wap", "line": 6, "column": 3},
-   "condition": {"expression": {"op": "<", "args": [{"read": "state.tries"}, {"value": 3}]}},
+   "condition": {"expression": {"op": "<", "args": [{"read": "var.tries"}, {"value": 3}]}},
    "body": [
      {"keyword": "RUN", "arguments": [{"command": ["Resources/game/drift"]}], "at": {"file": "app.wap", "line": 7, "column": 5}},
      {"keyword": "BREAK", "arguments": [], "at": {"file": "app.wap", "line": 8, "column": 5}}
    ]},
   {"keyword": "FOR", "at": {"file": "app.wap", "line": 10, "column": 3},
    "name": "disc",
-   "list": {"expression": {"read": "state.discs"}},
+   "list": {"expression": {"read": "var.discs"}},
    "body": [
      {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": {"expression": {"read": "loop.disc"}}, "quoted": "none"}]}], "at": {"file": "app.wap", "line": 11, "column": 5}}
    ]}

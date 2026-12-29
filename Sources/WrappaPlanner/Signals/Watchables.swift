@@ -5,7 +5,7 @@ import WrappaSyntax
 import WrappaValues
 
 /// A watcher as written, before its values are worked out where it's armed: its watchable,
-/// the words after it, and its options (docs/wrapp/states-and-signals.md § "Signals").
+/// the words after it, and its options (docs/wrapp/variables-and-signals.md § "Signals").
 struct WatcherWords {
   /// The watchable, upper case: `LOG`, `FILE`, `GROWS`, `STALLED`, `QUIET`, `PROCESS`,
   /// `MANUAL`.
@@ -36,15 +36,15 @@ struct WatcherWords {
   /// Whether it's `MANUAL TRIGGER`.
   var isManual: Bool { watchable == "MANUAL" }
 
-  /// wrappa's own watchables (docs/wrapp/states-and-signals.md § "Signals").
+  /// wrappa's own watchables (docs/wrapp/variables-and-signals.md § "Signals").
   static let watchables = ["LOG", "FILE", "GROWS", "STALLED", "QUIET", "PROCESS"]
   /// Those heard only in a `WITH`, of its statement's own process
-  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   static let ownWatchables = ["OUTPUT", "EXIT", "WINDOW"]
   /// The words an `ON` of wrappa's own starts with, and those its line ends with, which no instruction's event is named.
   static let reserved = Set(
     watchables + ownWatchables + [
-      "SIGNAL", "STATE", "CONDITION", "BUILD", "MANUAL", "THEN", "WITH", "AS",
+      "SIGNAL", "VAR", "CONDITION", "BUILD", "MANUAL", "THEN", "WITH", "AS",
     ])
 }
 
@@ -57,9 +57,9 @@ struct WatcherScope {
 }
 
 // Watchers: their words checked, and their values worked out where they're armed.
-// - docs/wrapp/states-and-signals.md § "Signals"
+// - docs/wrapp/variables-and-signals.md § "Signals"
 // - docs/wrapp/instructions/signal.md § "SIGNAL"
-// - docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
+// - docs/wrapp/variables-and-signals.md § "`QUIET`: nothing for a while"
 extension Planning {
   /// A watcher's words worked out: nil when they're wrong, which is reported.
   mutating func watcher(_ written: WatcherWords, _ watcherScope: WatcherScope) async
@@ -163,7 +163,7 @@ extension Planning {
   }
 
   /// `OUTPUT`, `EXIT` or `WINDOW`: an event of the process of the statement whose `WITH`
-  /// it's in (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// it's in (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   private mutating func ownWatcher(_ written: WatcherWords, _ watcherScope: WatcherScope)
     -> PlannedWatcher?
   {

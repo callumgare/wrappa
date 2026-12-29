@@ -293,7 +293,7 @@
       "properties": {
         "signal": {"type": "string"},
         "event": {"type": "string"},
-        "state": {"type": "string"},
+        "var": {"type": "string"},
         "condition": {},
         "watcher": {"$ref": "#/$defs/watcher"}
       }
@@ -370,7 +370,7 @@
           "required": ["path", "arguments"]
         },
         "statements": {"type": "array", "items": {"$ref": "#/$defs/node"}},
-        "states": {"type": "object"},
+        "vars": {"type": "object"},
         "signals": {"type": "array", "items": {"$ref": "#/$defs/node"}}
       }
     },

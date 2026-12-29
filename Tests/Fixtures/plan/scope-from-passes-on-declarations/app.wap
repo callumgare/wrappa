@@ -3,11 +3,11 @@ APP --default-id=com.example.hello
 STAGE base
   INPUT edition --default=gold
   CONST dir = "Resources/game"
-  STATE mode = "direct"
+  VAR mode = "direct"
   SET mode = "patched"
 END
 
 STAGE game FROM base
-  RUN echo ${input.edition} ${const.dir} ${state.mode}
+  RUN echo ${input.edition} ${const.dir} ${var.mode}
   LAUNCH /usr/bin/true
 END

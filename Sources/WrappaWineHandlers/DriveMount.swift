@@ -49,13 +49,13 @@ struct DriveMount: WrappaMountType {
       }
     }
     if step.phase == .plan {
-      _ = try WineState.requireInstalled(step.states, for: "a wine::drive mount")
-      try WineState.requireCreated(step.states, for: "a wine::drive mount")
+      _ = try WineState.requireInstalled(step.vars, for: "a wine::drive mount")
+      try WineState.requireCreated(step.vars, for: "a wine::drive mount")
       try WineState.refuseAlive(step, "placing a wine::drive mount")
       // docs/modules/wine/drives-and-links.md § "A drive for some steps" - exactly: never a letter the
       // prefix has already, which its removal would take with it.
-      for state in [WineState.drives, WineState.macDrives]
-      where step.states[state]?[letter] != nil {
+      for variable in [WineState.drives, WineState.macDrives]
+      where step.vars[variable]?[letter] != nil {
         throw step.refuse(
           "a wine::drive mount on \(letter.uppercased()): can't be placed, as WINE::DRIVE "
             + "gave the prefix that letter already, and removing the mount would remove that "

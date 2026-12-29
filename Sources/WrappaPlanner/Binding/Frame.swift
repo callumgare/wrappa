@@ -96,9 +96,10 @@ struct Frame {
         + "\(withOf)'s process"
     case "ON MANUAL TRIGGER" where BodyContext.withs.contains(context):
       return "MANUAL TRIGGER is a SIGNAL block's watcher"
-    case "ON STATE CHANGE", "ON CONDITION":
+    case "ON VAR CHANGE", "ON CONDITION":
       guard context == .buildWith else { return nil }
-      return "\(keyword.name) hears nothing in a build's WITH: no state changes while a step runs"
+      return
+        "\(keyword.name) hears nothing in a build's WITH: no variable changes while a step runs"
     default: return nil
     }
   }

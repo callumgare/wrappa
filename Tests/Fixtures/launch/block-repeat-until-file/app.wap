@@ -1,7 +1,7 @@
 APP --default-id=com.example.launch-block-repeat-until-file
 RUN true
 LAUNCH
-  STATE found = false
+  VAR found = false
   REPEAT
     RUN echo try >> "$HOME/tries.txt"
     RUN if [ $(wc -l < "$HOME/tries.txt") -ge 3 ]; then touch "$HOME/flag"; fi
@@ -9,7 +9,7 @@ LAUNCH
       RUN test -e "$HOME/flag"
       SET found = true
     END
-  UNTIL state.found
+  UNTIL var.found
   REPEAT
     RUN echo once >> "$HOME/once.txt"
   UNTIL true

@@ -1,15 +1,15 @@
 # SYNTAX TEST "source.wrapp" "expressions after =, and the statements that take one"
 # docs/wrapp/value-expressions.md § "Expressions"
 
-CONST n = state.count + 2 == 3 AND NOT false
+CONST n = var.count + 2 == 3 AND NOT false
 #       ^ keyword.operator.assignment.wrapp
-#         ^^^^^ variable.language.wrapp
-#               ^^^^^ variable.other.wrapp
-#                     ^ keyword.operator.wrapp
-#                       ^ constant.numeric.wrapp
-#                         ^^ keyword.operator.wrapp
-#                              ^^^ keyword.operator.wrapp
-#                                      ^^^^^ constant.language.wrapp
+#         ^^^ variable.language.wrapp
+#             ^^^^^ variable.other.wrapp
+#                   ^ keyword.operator.wrapp
+#                     ^ constant.numeric.wrapp
+#                       ^^ keyword.operator.wrapp
+#                            ^^^ keyword.operator.wrapp
+#                                    ^^^^^ constant.language.wrapp
 
 CONST o = {name: "x", list: [1, 2]} AS y
 #          ^^^^ support.type.property-name.wrapp

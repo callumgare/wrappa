@@ -177,7 +177,7 @@ extension Planning {
     }
   }
 
-  /// What's worth knowing once the target is planned: an `INPUT`, `CONST` or `STATE`
+  /// What's worth knowing once the target is planned: an `INPUT`, `CONST` or `VAR`
   /// nothing reads, and an input given that the target never reads, which is only that.
   /// See:
   /// - docs/wrapp/value-expressions.md § "Value expressions"

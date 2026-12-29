@@ -34,9 +34,9 @@ struct LinkMount: WrappaMountType {
   func place(_ step: any StepContext) async throws {
     if step.phase == .plan {
       if step.usedIn == .launch {
-        try WineState.requireMade(step.states, for: "a wine::link mount")
+        try WineState.requireMade(step.vars, for: "a wine::link mount")
       } else {
-        try WineState.requireCreated(step.states, for: "a wine::link mount")
+        try WineState.requireCreated(step.vars, for: "a wine::link mount")
       }
       // docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: never out of the prefix.
       do {
@@ -127,10 +127,10 @@ struct RegistryMount: WrappaMountType {
     let owners = try owners(step)
     if step.phase == .plan {
       if step.usedIn == .launch {
-        try WineState.requireMade(step.states, for: "a wine::registry mount")
+        try WineState.requireMade(step.vars, for: "a wine::registry mount")
         warnOfBuildEdits(owners, step)
       } else {
-        try WineState.requireCreated(step.states, for: "a wine::registry mount")
+        try WineState.requireCreated(step.vars, for: "a wine::registry mount")
       }
       try WineState.refuseAlive(step, "placing a wine::registry mount")
     }
@@ -184,7 +184,7 @@ struct RegistryMount: WrappaMountType {
   func warnOfBuildEdits(_ owners: [RegistryOwner], _ step: any StepContext) {
     let layer = RegistryLayer(
       file: URL(fileURLWithPath: "/"), owns: owners, includes32Bit: include32Bit)
-    let owned = (step.states[WineState.registryEdits]?.arrayValue ?? []).compactMap {
+    let owned = (step.vars[WineState.registryEdits]?.arrayValue ?? []).compactMap {
       edit -> String? in
       guard let json = edit["change"],
         let change = try? JSONDecoder().decode(RegistryOwner.self, from: Data(json.jsonText.utf8)),

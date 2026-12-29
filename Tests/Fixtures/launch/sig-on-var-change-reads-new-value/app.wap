@@ -1,0 +1,13 @@
+APP --default-id=com.example.launch-sig-on-var-change-reads-new-value
+RUN true
+LAUNCH
+  VAR phase = "starting"
+  ON VAR CHANGE phase
+    RUN echo ${var.phase} >> "$HOME/phases.txt"
+  END
+  SET phase = "loading"
+  RUN for i in $(seq 12000); do grep -qx loading "$HOME/phases.txt" 2>/dev/null && break; sleep 0.05; done
+  SET phase = "loading"
+  SET phase = "playing"
+  RUN for i in $(seq 12000); do grep -qx playing "$HOME/phases.txt" 2>/dev/null && break; sleep 0.05; done
+END

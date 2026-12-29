@@ -4,18 +4,18 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-/// What a launch's values read, known when reached: its states, starting from their values
+/// What a launch's values read, known when reached: its variables, starting from their values
 /// at the build's end; the `CONST`s it declares; its `FOR`s' items; the failure a `TRY`'s
 /// `ELSE` reads; the Mac it's opened on; and its stores' folders
 /// (docs/execution-model.md § "When a value is known";
 /// docs/wrapp/value-expressions.md).
 struct LaunchScope: Sendable {
-  /// Each state by its name with the module names it's read through (`mode`,
-  /// `engine::mode`), as `launch.states` records them.
-  var states: [String: JSONValue]
-  /// Each `CONST` the launch has declared, named as states are.
+  /// Each variable by its name with the module names it's read through (`mode`,
+  /// `engine::mode`), as `launch.vars` records them.
+  var vars: [String: JSONValue]
+  /// Each `CONST` the launch has declared, named as variables are.
   var consts: [String: JSONValue] = [:]
-  /// The item of each `FOR` being run, by the `FOR`'s name, named as states are.
+  /// The item of each `FOR` being run, by the `FOR`'s name, named as variables are.
   var items: [String: JSONValue] = [:]
   /// The failures the `ELSE`s being run read, innermost last.
   var failures: [LaunchFailure] = []
@@ -24,11 +24,11 @@ struct LaunchScope: Sendable {
   /// The trigger an `ON`'s body is running for, for `${event.…}`: its data.
   var heard: JSONValue?
   /// The processes `START … AS` named, for `${process.…}`
-  /// (docs/wrapp/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   var processes: [String: MonitoredProcess] = [:]
 
-  /// A read's namespace, and the name it's kept under: `state.mode` is `state` and
-  /// `mode`, `engine::state.mode` is `state` and `engine::mode`.
+  /// A read's namespace, and the name it's kept under: `var.mode` is `var` and
+  /// `mode`, `engine::var.mode` is `var` and `engine::mode`.
   static func split(read: String) -> (namespace: String, key: String)? {
     let modules = read.range(of: "::", options: .backwards).map { read[..<$0.upperBound] } ?? ""
     let rest = read.dropFirst(modules.count)
@@ -41,7 +41,7 @@ struct LaunchScope: Sendable {
     if let platform = LaunchSession.read(read) { return platform }
     guard let (namespace, key) = Self.split(read: read) else { return nil }
     switch namespace {
-    case "state": return states[key]
+    case "var": return vars[key]
     case "const": return consts[key]
     case "loop": return items[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
@@ -63,7 +63,7 @@ struct LaunchScope: Sendable {
   }
 
   /// `${event.<field>}`: the data of the trigger an `ON`'s body is running for, read only
-  /// there (docs/wrapp/states-and-signals.md § "A trigger's data"); a field of a record
+  /// there (docs/wrapp/variables-and-signals.md § "A trigger's data"); a field of a record
   /// a field holds is read through it (`event.s.drives`).
   private func heardData(_ key: String) -> JSONValue? {
     guard let heard else { return nil }

@@ -2,7 +2,7 @@
   "launch": {
     "statements": [
       {
-        "keyword": "STATE",
+        "keyword": "VAR",
         "value": {"value": {"prefix": "Resources/other", "drives": []}},
         "schema": {
           "$ref": "#/$defs/win::session",

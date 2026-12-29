@@ -23,7 +23,7 @@ fails on one that isn't:
 
 - instructions in upper case, their [keyword](../glossary.md#keyword) alone (`ELSE IF` as two words),
   and a signature's connecting words with them (`FROM`, `IN`, `MATCHES`,
-  `STATE CHANGE`),
+  `VAR CHANGE`),
   a custom one's included where it's used. Its name is in lower case where
   `REGISTER INSTRUCTION` defines it. `AS`, an `ON`'s `THEN` and the operators
   (`AND`, `OR`, `NOT`, `IN`, `HAS`) are in upper case too, inside a `${…}`

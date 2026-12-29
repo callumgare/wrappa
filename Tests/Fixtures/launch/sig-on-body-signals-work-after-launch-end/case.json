@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running: when the launch ends by itself, a body that's running finishes, and the triggers still waiting are dropped",
+    "docs/wrapp/variables-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running: when the launch ends by itself, a body that's running finishes, and the triggers still waiting are dropped",
     "docs/wrapp/instructions/start.md § \"START\" - with a READY in its WITH, what follows waits for it",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a STOP ends the process and lets the statement succeed"
   ],

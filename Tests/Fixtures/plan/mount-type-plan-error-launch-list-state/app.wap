@@ -1,7 +1,0 @@
-REGISTER MOUNT-TYPE swap bin/swap
-APP --default-id=com.example.mount-type-plan-error-launch-list-state
-LAUNCH
-  STATE folders --kind=list --of=text = ["a"]
-  MOUNT swap --folders=${state.folders} AS config
-  UNMOUNT config
-END

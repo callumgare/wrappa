@@ -9,9 +9,9 @@ answer to `signature`. How a value is written is in
 [execution-model.md](../execution-model.md#when-a-value-is-known).
 
 ```wrapp
-STATE attempt = 0                                # a number
-STATE renderer --one-of=metal,opengl = "metal"   # text, one of two
-STATE answer --kind=text = null                  # text or null: null says nothing, so --kind is needed
+VAR attempt = 0                                # a number
+VAR renderer --one-of=metal,opengl = "metal"   # text, one of two
+VAR answer --kind=text = null                  # text or null: null says nothing, so --kind is needed
 CONST window = {width: 800, height: 600}         # an object with exactly these fields
 
 REGISTER INSTRUCTION install-patches
@@ -27,13 +27,13 @@ SET attempt = "three"                            # an error: attempt is a number
 
 **A value is JSON**: text, a number, `true` or `false`, `null`, a list or an
 object. It's what the extension protocol carries, what a launch is recorded
-as, and what a state, `CONST`, input or trigger's data holds.
+as, and what a variable, `CONST`, input or trigger's data holds.
 
 - **Comparison is by value**, so `"0" == 0` is false, and a boolean is
   `true`, not `"true"`.
 - **Nothing is converted for you**: `+` adds numbers, or joins text or
   lists, never a mix ([value-expressions.md](value-expressions.md)). Text
-  is built by reading values into it: `"${state.attempt} of 3"`.
+  is built by reading values into it: `"${var.attempt} of 3"`.
 - **A number is a double**, as JSON numbers are in most readers, so a
   whole number of ±2^53 (9007199254740992) or beyond can't be kept exactly. One
   written in a `.wap` file, or given as an input, is an error
@@ -73,12 +73,12 @@ Where a value is given, and so which folder a relative path in it is in,
 is the line that writes it:
 
 - **A value written on a line is given there**, in that `.wap` file's
-  folder, in a build and in a launch alike. That's a `CONST`'s, `STATE`'s
+  folder, in a build and in a launch alike. That's a `CONST`'s, `VAR`'s
   or `SET`'s value, a `TRIGGER`'s fields, a use's options and arguments (a
   custom or code instruction's, in the caller's folder, not the folder of
   the module defining it), and a module's params on its `USE` (the
   importer's folder). **One a launch works out only when it reaches it** (a
-  launch's `CONST`, `STATE` or `SET` reading a state, a `TRIGGER`'s field,
+  launch's `CONST`, `VAR` or `SET` reading a variable, a `TRIGGER`'s field,
   a custom instruction's option or argument) is checked against its kind
   and resolved there too, once worked out. The plan records the folder of
   the `.wap` file whose line gives it with its expression, a path of the
@@ -121,12 +121,12 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
     fraction (`640`, never `640.5`), as JSON Schema's `integer` is;
   - **`app-relative-path`**, **`host-relative-path`**, **`any-path`**, **`url`**, **`regex`**, **`checksum`**,
     **`duration`**: text with a meaning ([Text with a meaning](#text-with-a-meaning));
-  - **`state`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
+  - **`var`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
     **`stage`**, **`mount`**: a handle of that kind;
   - **`<module>::<name>`**: a kind a module declares
     ([`REGISTER KIND`](instructions/register.md#register-kind)).
 - **An `INPUT`, `PARAM` or `FIELD` without `--kind` takes text**, as a
-  regex group is ([states-and-signals.md § "A trigger's data"](states-and-signals.md#a-triggers-data)).
+  regex group is ([variables-and-signals.md § "A trigger's data"](variables-and-signals.md#a-triggers-data)).
 - **`--of=<kind>`** is the kind of each item of a `list`, or each value of
   an `object` used as a map from text.
 - **`--one-of=<value>,<value>…`** allows only those values. It takes a
@@ -209,9 +209,9 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--min=1 --max=5` | `"minimum"`, `"maximum"` (a list's `"minItems"`, `"maxItems"`) | a number, or a list's length, in range |
 | `--default=<value>` | `"default"`, and its absence from `"required"` | its value when none is given; with no default, it's required (a bool is `false` instead) |
 | `--kind=app-relative-path`, `host-relative-path`, `any-path`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:app-relative-path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
-| `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
+| `--kind=var`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
 | `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
-| `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
+| `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A variable's or constant's kind](#a-variables-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
 | `--kind=wine::session`, with `null` as its value or default | `{"anyOf": [{"$ref": "#/$defs/wine::session"}, {"type": "null"}]}` | a kind a `REGISTER KIND` declares, or `null`: as a `$ref` has no `type` to add `"null"` to, `anyOf` is taken in this one form, a `$ref` (with any keywords beside it) and `{"type": "null"}`, beside nothing but a `default` |
 
 - **Each keyword taken means what JSON Schema 2020-12 says it means**, so a
@@ -262,11 +262,11 @@ having a default. `null` means having `null` as a value or default: a `type`
 list that only adds `"null"`, or for a kind a `$ref` names, `anyOf` it and
 `null`.
 
-## A state's or constant's kind
+## A variable's or constant's kind
 
-A `STATE` or `CONST` needn't say its kind:
+A `VAR` or `CONST` needn't say its kind:
 
-- **With no `--kind`, it takes its value's kind**: `STATE attempt = 0` is a
+- **With no `--kind`, it takes its value's kind**: `VAR attempt = 0` is a
   number, and a later `SET attempt = "three"` is an error.
 - **A list's kind is a list of its items' kind**: `CONST sizes = [640, 800]`
   is a list of numbers. An empty list, or one whose items differ in kind,
@@ -275,24 +275,24 @@ A `STATE` or `CONST` needn't say its kind:
 - **An object takes exactly its fields**, each of its value's kind, so a
   later `SET window = {widht: 900, height: 600}` is an error, catching the
   typo. `--kind=object` widens it to any object.
-- **`null` has no kind of its own**, so a state or constant starting as
-  `null` needs `--kind`: `STATE answer --kind=text = null`.
+- **`null` has no kind of its own**, so a variable or constant starting as
+  `null` needs `--kind`: `VAR answer --kind=text = null`.
 - **A declared kind admits `null` only when the declaration's value or
-  default is `null`**: `answer` above is text or `null`, and a state
+  default is `null`**: `answer` above is text or `null`, and a variable
   declared `--kind=text = "none"` can't later be `SET` to `null`. In the
   JSON form, its `type` is a list: `["string", "null"]`; for a kind a
   `REGISTER KIND` declares, `anyOf` its `$ref` and `{"type": "null"}`
   ([The JSON form](#the-json-form)).
-- **A `STATE` with neither a value nor `--kind` is an error**, as there's
-  nothing to take its kind from: `STATE answer`.
+- **A `VAR` with neither a value nor `--kind` is an error**, as there's
+  nothing to take its kind from: `VAR answer`.
 
 ## A value in a word
 
 - **A word that's exactly one `${…}` keeps its value's kind**:
-  `--attempt=${state.attempt}` gives a number, and `--sizes=${const.sizes}`
+  `--attempt=${var.attempt}` gives a number, and `--sizes=${const.sizes}`
   a list.
 - **A word with `${…}` and anything else in it is text**:
-  `"${state.attempt} of 3"`, `Resources/${const.dir}`. A number, a boolean
+  `"${var.attempt} of 3"`, `Resources/${const.dir}`. A number, a boolean
   or `null` read into one is written as JSON writes it (`8 / 2` as `4`,
   `false` as `false`). A list or object read into one is an error, as it
   has no text of its own.

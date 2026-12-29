@@ -4,7 +4,7 @@
     "/drift --edition=",
     {"read": {"value": "gold"}, "quoted": "none"},
     " --mode=\"",
-    {"read": {"expression": {"read": "state.mode"}}, "quoted": "double"},
+    {"read": {"expression": {"read": "var.mode"}}, "quoted": "double"},
     "\" --arch=",
     {"read": {"expression": {"read": "platform.arch"}}, "quoted": "none"}
   ]}], "at": {"file": "app.wap", "line": 7, "column": 3}}

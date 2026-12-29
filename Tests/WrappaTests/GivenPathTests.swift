@@ -88,13 +88,13 @@ private func echoed(_ command: String?) -> String? {
     #expect(!disc.contains("\"assets/y\""), "\(disc)")
   }
 
-  /// @see docs/wrapp/instructions/state.md § "STATE"
+  /// @see docs/wrapp/instructions/var.md § "VAR"
   @Test(arguments: [
-    "STATE st --kind=media", "CONST st --kind=media", "STATE st --kind=list --of=media",
+    "VAR st --kind=media", "CONST st --kind=media", "VAR st --kind=list --of=media",
   ])
   func aDeclarationsValueHasItsPathsInFull(declaration: String) async throws {
     let list = declaration.contains("list")
-    let namespace = declaration.hasPrefix("CONST") ? "const" : "state"
+    let namespace = declaration.hasPrefix("CONST") ? "const" : "var"
     let flow = try FlowCase(
       media + """
         APP --default-id=a.b
@@ -112,9 +112,9 @@ private func echoed(_ command: String?) -> String? {
     let flow = try FlowCase(
       media + """
         APP --default-id=a.b
-        STATE st --kind=media = {disc: "assets/z"}
+        VAR st --kind=media = {disc: "assets/z"}
         SET st = {disc: "assets/w"}
-        RUN echo ${state.st.disc}
+        RUN echo ${var.st.disc}
         LAUNCH /usr/bin/true
         """)
     defer { flow.remove() }
@@ -122,21 +122,21 @@ private func echoed(_ command: String?) -> String? {
     #expect(standard(echoed(commands.first)) == full(flow.folder, "assets/w"), "\(commands)")
   }
 
-  @Test func aLaunchsStateHasItsPathsInFull() async throws {
+  @Test func aLaunchsVariableHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
         APP --default-id=a.b
         RUN /usr/bin/true
         LAUNCH
-          STATE st --kind=media = {disc: "assets/z"}
+          VAR st --kind=media = {disc: "assets/z"}
         END
         """)
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let state = try #require(plan.json["launch"]?["statements"]?.arrayValue?.first).jsonText
-    #expect(!state.contains("\"assets/z\""), "\(state)")
-    #expect(state.contains("/assets/z\""), "\(state)")
+    let variable = try #require(plan.json["launch"]?["statements"]?.arrayValue?.first).jsonText
+    #expect(!variable.contains("\"assets/z\""), "\(variable)")
+    #expect(variable.contains("/assets/z\""), "\(variable)")
   }
 
   /// A default is written where its declaration is: a record's paths in that file's folder.
@@ -164,15 +164,15 @@ private func echoed(_ command: String?) -> String? {
       """
       USE ./mods/m.wap
       APP --default-id=a.b
-      STATE st --kind=m::media = {disc: "assets/z"}
-      STATE left --kind=m::media = {}
+      VAR st --kind=m::media = {disc: "assets/z"}
+      VAR left --kind=m::media = {}
       SIGNAL got
         ON MANUAL TRIGGER
         FIELD s --kind=m::media
       END
       TRIGGER got --s={disc: "assets/y"}
-      RUN echo ${state.st.disc}
-      RUN echo ${state.left.disc}
+      RUN echo ${var.st.disc}
+      RUN echo ${var.left.disc}
       M::SHOW {}
       LAUNCH /usr/bin/true
       """,
@@ -272,12 +272,12 @@ private func echoed(_ command: String?) -> String? {
     """
 
   @Test(arguments: [
-    "CONST t --kind=app-relative-path", "STATE t --kind=app-relative-path",
+    "CONST t --kind=app-relative-path", "VAR t --kind=app-relative-path",
     "CONST t --kind=list --of=app-relative-path",
   ])
   func aDeclarationsValueKeepsItsScheme(declaration: String) async throws {
     let list = declaration.contains("list")
-    let namespace = declaration.hasPrefix("CONST") ? "const" : "state"
+    let namespace = declaration.hasPrefix("CONST") ? "const" : "var"
     let flow = try FlowCase(
       """
       APP --default-id=a.b

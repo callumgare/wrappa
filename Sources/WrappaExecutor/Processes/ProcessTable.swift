@@ -3,7 +3,7 @@ import Synchronization
 
 /// A process a `START` started, in a sandbox of its own, and what it writes, kept in the
 /// build's session folder as `stdout`, `stderr` and `output`, both streams merged in the
-/// order they're read (docs/wrapp/states-and-signals.md § "Watching a process").
+/// order they're read (docs/wrapp/variables-and-signals.md § "Watching a process").
 package final class StartedProcess: Sendable {
   /// Its `AS` name; nil for an unnamed one.
   package let name: String?

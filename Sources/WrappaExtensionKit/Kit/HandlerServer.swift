@@ -271,7 +271,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     let recorder = KitRecordingContext(
       phase: linting ? .lint : .plan, usedIn: usedIn, folder: folder,
       isProcess: request.properties["process"] != nil,
-      states: context?["states"]?.objectValue ?? [:], context: context ?? [:],
+      vars: context?["vars"]?.objectValue ?? [:], context: context ?? [:],
       environment: (peer as? any HostingPeer)?.host.environment ?? [:])
     let reads = UnknownReads()
     // A task of its own, which reading a value not known yet cancels.

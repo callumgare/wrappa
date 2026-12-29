@@ -38,7 +38,7 @@ END
   `STOP <name>` or `WAIT <name>` of its process finds it ended, and succeeds.
 - **It does nothing once the statement has been ended** by an earlier `STOP`
   or `FAIL` of its own, or while something else is ending its process
-  ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)).
+  ([variables-and-signals.md § "Events of a statement's own"](../variables-and-signals.md#events-of-a-statements-own)).
   To react to a process being ready to go, not done, see [`READY`](ready.md).
 
 <details>

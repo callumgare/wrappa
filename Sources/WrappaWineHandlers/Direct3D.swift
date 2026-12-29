@@ -49,7 +49,7 @@ enum Direct3D {
   /// as the module can't know whether a caller's launcher uses host mode.
   static func plan(_ step: any StepContext, _ what: String) throws {
     guard step.phase == .plan else { return }
-    let version = try WineState.requireInstalled(step.states, for: what)
+    let version = try WineState.requireInstalled(step.vars, for: what)
     guard !version.has.contains(.viewLayer) else { return }
     (step as? any CorePlanContext)?.warn(
       "\(what) draws into a Metal layer, and Wine \(version.id) lacks view-layer: with host "
@@ -113,8 +113,8 @@ struct DXVK: WrappaInstruction {
 
   func body(_ step: any StepContext) async throws {
     try Direct3D.plan(step, "WINE::DXVK")
-    if step.phase == .plan { try WineState.requireCreated(step.states, for: "WINE::DXVK") }
-    guard let folder = try WineScheme.inTree(into, states: step.states) else {
+    if step.phase == .plan { try WineState.requireCreated(step.vars, for: "WINE::DXVK") }
+    guard let folder = try WineScheme.inTree(into, vars: step.vars) else {
       throw step.refuse(
         "WINE::DXVK --into=\(into) isn't a Windows path: it's the program's folder, as "
           + "C:\\Program Files\\<program>")

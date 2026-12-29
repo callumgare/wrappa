@@ -84,7 +84,7 @@ saves kept between launches.
 - The app runs on the Mac itself, not in a container. Its launch runs as
   the person who opened it, and keeps their data in
   [stores](../../wrapp/stores.md) outside the app.
-- A `.wap` file can compute. It has typed values (`CONST`, `STATE`,
+- A `.wap` file can compute. It has typed values (`CONST`, `VAR`,
   `INPUT`), `IF` and `FOR`, and signals for following a build's progress
   ([Values and expressions](../../wrapp/value-expressions.md)).
 

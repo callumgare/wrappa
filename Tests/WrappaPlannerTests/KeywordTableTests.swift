@@ -51,7 +51,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
   /// @see docs/wrapp/instructions/on.md § "ON"
   @Test func onTakesItsLongestKeyword() {
     #expect(
-      KeywordTable.keyword(startingWith: ["on", "state", "change", "x"])?.name == "ON STATE CHANGE")
+      KeywordTable.keyword(startingWith: ["on", "var", "change", "x"])?.name == "ON VAR CHANGE")
     #expect(KeywordTable.keyword(startingWith: ["ON", "BUILD", "END"])?.name == "ON BUILD END")
     #expect(KeywordTable.keyword(startingWith: ["ON", "LOG", "x"])?.name == "ON")
   }
@@ -115,7 +115,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(shape("RUN echo")?.rest == .raw)
     #expect(shape("START say hi")?.rawEndsAtAS == true)
     #expect(shape("RUN say hi")?.rawEndsAtAS == false)
-    #expect(shape("STATE x = 1")?.rest == .words)
+    #expect(shape("VAR x = 1")?.rest == .words)
   }
 
   /// @see docs/wrapp/syntax.md § "Case"

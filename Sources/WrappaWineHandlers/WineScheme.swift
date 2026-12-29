@@ -10,7 +10,7 @@ struct WineScheme: WrappaPathScheme {
   func resolve(_ path: String, use: PathUse, context: RequestContext) async throws
     -> PathResolution
   {
-    guard let resolved = try Self.inTree(path, states: context.states) else { return .notMine }
+    guard let resolved = try Self.inTree(path, vars: context.vars) else { return .notMine }
     // docs/modules/wine/drives-and-links.md § "Windows paths" - a path in the app, so taken only where a
     // path in the app is: never read from as the Mac's, which a plain path would be read
     // as there (docs/extensions/protocol/actions.md § "Resolving"). A drive at a path
@@ -26,7 +26,7 @@ struct WineScheme: WrappaPathScheme {
   }
 
   /// A Windows path's place in the tree, from `Contents/`, or nil when it isn't one.
-  static func inTree(_ path: String, states: [String: JSONValue]) throws -> String? {
+  static func inTree(_ path: String, vars: [String: JSONValue]) throws -> String? {
     let written = path.hasPrefix("wine://") ? String(path.dropFirst("wine://".count)) : path
     // docs/modules/wine/drives-and-links.md § "Windows paths" - exactly: one whose `..` leads out of its
     // drive, so out of the prefix or its drive's folder, is refused.
@@ -42,8 +42,8 @@ struct WineScheme: WrappaPathScheme {
     var resolved: String
     if letter == "c" {
       resolved = Self.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest)
-    } else if let folder = states[WineState.drives]?[letter]?.stringValue
-      ?? states[WineState.drives]?[letter.uppercased()]?.stringValue
+    } else if let folder = vars[WineState.drives]?[letter]?.stringValue
+      ?? vars[WineState.drives]?[letter.uppercased()]?.stringValue
     {
       let base = folder.hasSuffix("/") ? String(folder.dropLast()) : folder
       resolved = rest.isEmpty ? base : base + "/" + rest
@@ -59,8 +59,8 @@ struct WineScheme: WrappaPathScheme {
     }
     // docs/modules/wine/drives-and-links.md § "Windows paths" - once it's packed, a path into the prefix
     // fails; another letter's folder elsewhere in the app is reached as ever.
-    if resolved.hasPrefix(Self.prefixFolder), states[WineState.prefix]?.stringValue == "packed" {
-      let place = WineState.packedPlace(states[WineState.packedAt]?.stringValue)
+    if resolved.hasPrefix(Self.prefixFolder), vars[WineState.prefix]?.stringValue == "packed" {
+      let place = WineState.packedPlace(vars[WineState.packedAt]?.stringValue)
       throw CoreRefusal(
         "prefix-not-created",
         "\(written) is a path in the prefix, which was packed into its disk image by "

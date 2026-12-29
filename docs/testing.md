@@ -132,7 +132,7 @@ both installed the same way.
     planning;
   - the runner's reading of a command (`start /wait /unix`, Windows paths) and the
     environment it gives;
-  - `WINE::PREFIX`'s states and its `ON BUILD END`;
+  - `WINE::PREFIX`'s variables and its `ON BUILD END`;
   - the shutdown sequence, against a fake `wineserver` (`-k`, `-k9`, `-w`) and
     `wrappa-test-helper` processes in a folder;
   - packing's registry clean-up on fixture `.reg` text, the record's JSON and the shadow's

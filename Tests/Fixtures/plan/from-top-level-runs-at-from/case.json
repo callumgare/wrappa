@@ -2,9 +2,9 @@
   "cites": [
     "docs/wrapp/instructions/from.md § \"FROM\" - the stage runs where FROM is reached, and sees the top level as it stands there",
     "docs/execution-model.md § \"The run order\" - its FROM stage running where FROM is written",
-    "docs/wrapp/instructions/state.md § \"STATE\" - it has one value along the build's run order"
+    "docs/wrapp/instructions/var.md § \"VAR\" - it has one value along the build's run order"
   ],
-  "about": "The FROM stage runs where FROM is written: it reads a state as the top level set it above FROM, and a top-level step below reads what the stage's SET left.",
+  "about": "The FROM stage runs where FROM is written: it reads a variable as the top level set it above FROM, and a top-level step below reads what the stage's SET left.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

@@ -56,7 +56,7 @@ app.wap:21:1: error[missing-option]: ADD-GAME needs --checksum
 
 ## 3. Return a handle, if callers need one
 
-An instruction can hand back a store, a signal, a state, a process, a lock
+An instruction can hand back a store, a signal, a variable, a process, a lock
 or a mount, which the caller names with `AS`. Make it with `RETURN`, the
 last statement of the body. A returned store must give its `--key`:
 

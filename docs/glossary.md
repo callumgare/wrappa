@@ -34,7 +34,7 @@ Of a [signal](#signal), or an `ON` with a watcher of its own: watching, so able
 to be [triggered](#trigger). A declared signal is armed from its declaration to
 the end of its scope, and an `ON` in a [`WITH`](#with) while its statement's
 [process](#process) is alive. After that it's **disarmed**
-([wrapp/states-and-signals.md § "When a signal listens"](wrapp/states-and-signals.md#when-a-signal-listens)).
+([wrapp/variables-and-signals.md § "When a signal listens"](wrapp/variables-and-signals.md#when-a-signal-listens)).
 
 ### Block
 
@@ -89,7 +89,7 @@ declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
 
 ### Handle
 
-A declared thing, written by its **name**: a state, signal, process, store,
+A declared thing, written by its **name**: a variable, signal, process, store,
 lock, stage or mount (`SET mode`, `STOP wineserver`). A handle isn't a
 [value](#value), though its fields are read as values
 (`${process.wineserver.output}`)
@@ -151,7 +151,7 @@ every build of the plan. A build's steps take only values known when planned
 
 Of a [value](#value): worked out once, when the line reading it is reached,
 during a build (in an `ON`'s body) or a launch: a trigger's data, a started
-process's fields, a store's folder at launch, a state or `${platform.…}` at launch
+process's fields, a store's folder at launch, a variable or `${platform.…}` at launch
 ([execution-model.md](execution-model.md#when-a-value-is-known)).
 
 ### Lexical scope
@@ -232,7 +232,7 @@ is its [key](#store-key)'s to say, not its scope's
 Something happening, that an `ON` hears: a [watcher](#watcher), named
 (`SIGNAL <name>`) or written in place after an `ON`. Each time it happens is
 a [trigger](#trigger)
-([wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)).
+([wrapp/variables-and-signals.md § "Signals"](wrapp/variables-and-signals.md#signals)).
 
 ### Signature
 
@@ -252,13 +252,6 @@ A named [tree](#tree) a `.wap` file can build, as in a multi-stage Dockerfile:
 a `STAGE <name> [FROM <stage or path>]` block. A stage can be built on
 (`FROM <stage>`), added from (`ADD stage://<stage>/<path>`), or built as the
 [target](#target) ([wrapp/instructions/stage.md](wrapp/instructions/stage.md)).
-
-### State
-
-A value that can change, declared with `STATE` and changed with `SET`: one
-[handle](#handle), with one value along the [run order](#run-order), as a
-variable in a script has
-([wrapp/states-and-signals.md § "States"](wrapp/states-and-signals.md#states)).
 
 ### Statement
 
@@ -299,7 +292,7 @@ it's the [default build](#default-build)
 Each time a [signal](#signal) happens: an armed signal's watcher finds
 something, an `ON`'s own watcher does, or `TRIGGER` names it. It carries
 data, read in an `ON` as `${event.<field>}`. The verb is *trigger* too
-([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
+([wrapp/variables-and-signals.md § "A trigger's data"](wrapp/variables-and-signals.md#a-triggers-data)).
 
 ### Value
 
@@ -307,6 +300,13 @@ What a `${…}` reads and an [expression](#expression) works out. A value is
 JSON: text, a number, `true` or `false`, `null`, a list or an object. A
 [handle](#handle) isn't a value, though its fields are
 ([wrapp/types.md § "Values"](wrapp/types.md#values)).
+
+### Variable
+
+A value that can change, declared with `VAR` and changed with `SET`: one
+[handle](#handle), with one value along the [run order](#run-order), as a
+shell script's variable has
+([wrapp/variables-and-signals.md § "Variables"](wrapp/variables-and-signals.md#variables)).
 
 ### `.wap` file
 
@@ -320,7 +320,7 @@ A [watchable](#watchable) written with its arguments
 (`LOG setup.log MATCHES "…"`, `PROCESS server --end`),
 after an `ON` or a `SIGNAL`'s `ON`. Every [signal](#signal) has one, written
 the same way after either `ON`
-([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
+([wrapp/variables-and-signals.md](wrapp/variables-and-signals.md)).
 
 ### `WITH`
 
@@ -355,8 +355,8 @@ carries it out
 
 Whoever runs a build: the person running `wrappa build`, or a program using
 the Swift API. A caller follows a build through its [events](#event) and
-its signals' [triggers](#trigger), never its states
-([wrapp/states-and-signals.md § "Following a build"](wrapp/states-and-signals.md#following-a-build)).
+its signals' [triggers](#trigger), never its variables
+([wrapp/variables-and-signals.md § "Following a build"](wrapp/variables-and-signals.md#following-a-build)).
 
 ### Default build
 
@@ -382,7 +382,7 @@ and `wrappa build` draws its table from them alone
 
 In a `.wap` file, an event is something an `ON` in a statement's `WITH` hears:
 a line its process writes, its end, or one a code instruction's work reports
-([wrapp/states-and-signals.md § "Events of a statement's own"](wrapp/states-and-signals.md#events-of-a-statements-own)).
+([wrapp/variables-and-signals.md § "Events of a statement's own"](wrapp/variables-and-signals.md#events-of-a-statements-own)).
 
 ### Host
 
@@ -531,7 +531,7 @@ adds a [handler](#handler) to: `INSTRUCTION`
 
 What a request to an [executable handler](#executable-handler) says about the
 place it's asked about: whether that's in a build or a launch, its stage and
-folder, and the states and processes there. It's the request's `context`.
+folder, and the variables and processes there. It's the request's `context`.
 Whether a request has one, and what's in it, depends on its action and phase.
 On a page about extensions, it's called the request context. The kind of body
 a statement is in is another thing, its [body context](#body-context)
@@ -574,7 +574,7 @@ where something is unpacked: one of the
 ### Watchable
 
 A kind of thing that can be watched (`LOG`, `FILE`, `PROCESS`,
-`STATE CHANGE`, `MANUAL TRIGGER`), registered with
+`VAR CHANGE`, `MANUAL TRIGGER`), registered with
 `REGISTER WATCHABLE <keyword>`, one of the
 [extension points](#extension-point). Its handler is what wrappa runs to
 make a [watcher](#watcher) work

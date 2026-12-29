@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - its events are known from its signature, so lint checks what a WITH hears without the inputs"
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - its events are known from its signature, so lint checks what a WITH hears without the inputs"
   ],
   "about": "Without the input a use reads, lint still finds a misspelt event in its WITH.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

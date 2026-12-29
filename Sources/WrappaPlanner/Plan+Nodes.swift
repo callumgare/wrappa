@@ -353,15 +353,15 @@ extension PlannedStatement {
 
 extension PlannedLaunch {
   /// In a launch, every value is tagged: `{"value": …}` for one known when planned,
-  /// `{"expression": …}` for one known when reached; a block's states as the build's end
+  /// `{"expression": …}` for one known when reached; a block's variables as the build's end
   /// leaves them (docs/formats/plan.md § "Its schema").
   var json: JSONValue {
     switch form {
     case .program(let path, let arguments):
       return ["program": ["path": .string(path), "arguments": .array(arguments)]]
-    case .steps(let steps, let states):
+    case .steps(let steps, let vars):
       return [
-        "statements": .array(steps.map(\.json)), "states": .object(states),
+        "statements": .array(steps.map(\.json)), "vars": .object(vars),
         "signals": .array(signals.map(\.json)),
       ]
     }

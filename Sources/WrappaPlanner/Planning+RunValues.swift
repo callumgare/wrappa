@@ -65,12 +65,12 @@ extension Planning {
   func quietly<T>(_ read: () -> T) -> T {
     let saved = (
       scope.inputs, scope.inputsRead, scope.inputsReached, scope.readsUngiven, scope.storesRead,
-      scope.stateReads
+      scope.varReads
     )
     defer {
       (
         scope.inputs, scope.inputsRead, scope.inputsReached, scope.readsUngiven,
-        scope.storesRead, scope.stateReads
+        scope.storesRead, scope.varReads
       ) = saved
     }
     return read()

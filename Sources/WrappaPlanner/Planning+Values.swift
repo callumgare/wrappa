@@ -124,7 +124,7 @@ extension Planning {
         problems.append(
           Problem(
             check: "wrong-kind",
-            message: "\(slot) takes a \(handle.rawValue), written by its name, bare: a ${…} reads "
+            message: "\(slot) takes a \(handle.word), written by its name, bare: a ${…} reads "
               + "a value", location: word.location))
         return nil
       }

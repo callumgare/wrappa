@@ -112,8 +112,8 @@ extension Drive {
       named: "WINE::DRIVE")
     try drive.check(step)
     if step.phase == .plan {
-      _ = try WineState.requireInstalled(step.states, for: "WINE::DRIVE")
-      try WineState.requireMade(step.states, for: "WINE::DRIVE")
+      _ = try WineState.requireInstalled(step.vars, for: "WINE::DRIVE")
+      try WineState.requireMade(step.vars, for: "WINE::DRIVE")
     }
     try await WineLaunch.declareNeeds(step)
     _ = try await drive.storeFolder(step)

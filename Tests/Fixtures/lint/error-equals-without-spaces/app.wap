@@ -1,10 +1,10 @@
 STAGE game
-  STATE foo={bar: 4}
+  VAR foo={bar: 4}
   CONST width=800
-  STATE ok = {bar: 4}
+  VAR ok = {bar: 4}
   CONST fine = 800
   APP --name=Drift=Two
-  RUN echo ${state.ok.bar} ${const.fine}
+  RUN echo ${var.ok.bar} ${const.fine}
 END
 
 RUN echo hi

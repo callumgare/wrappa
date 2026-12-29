@@ -1,9 +1,9 @@
-STATE mode = "a"
+VAR mode = "a"
 APP --default-id=com.example.hello
-RUN echo ${state.mode}
+RUN echo ${var.mode}
 SET mode = "b"
 LAUNCH /usr/bin/true
 
 STAGE s
-  RUN echo ${state.mode}
+  RUN echo ${var.mode}
 END

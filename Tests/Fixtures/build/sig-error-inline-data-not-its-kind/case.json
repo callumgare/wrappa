@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - text that can't be read as the kind is an error when it's reached, naming the line"
+    "docs/wrapp/variables-and-signals.md § \"Text a watcher found\" - text that can't be read as the kind is an error when it's reached, naming the line"
   ],
   "about": "A named group that isn't a number, given to a number field, fails the build at the TRIGGER's line.",
   "mac": {

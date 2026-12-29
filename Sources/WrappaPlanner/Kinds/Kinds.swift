@@ -42,9 +42,9 @@ package enum Kinds {
     WordText.read(text, as: schema)
   }
 
-  /// The kind a `STATE` or `CONST` without `--kind` takes from its value, or nil when the
+  /// The kind a `VAR` or `CONST` without `--kind` takes from its value, or nil when the
   /// value says nothing: `null`, an empty list, or one whose items differ in kind, and
-  /// any value holding one (docs/wrapp/types.md § "A state's or constant's kind").
+  /// any value holding one (docs/wrapp/types.md § "A variable's or constant's kind").
   package static func inferred(from value: JSONValue) -> Schema? {
     switch value {
     case .null: return nil
@@ -69,4 +69,9 @@ package enum Kinds {
       ])
     }
   }
+}
+
+extension Schema.HandleKind {
+  /// What a handle of it is called in a message: `a variable`, where its kind is `var`.
+  var word: String { self == .var ? "variable" : rawValue }
 }

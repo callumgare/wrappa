@@ -12,7 +12,7 @@ REGISTER INSTRUCTION tell
   TRIGGER s --step=told
 END
 REGISTER INSTRUCTION mark
-  PARAM s --kind=state
+  PARAM s --kind=var
   SET s = "marked"
   RUN echo ${param.s}
 END
@@ -21,7 +21,7 @@ REGISTER INSTRUCTION drop
   UNMOUNT m
 END
 APP --default-id=com.example.params
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL progress
   ON MANUAL TRIGGER
   FIELD step
@@ -32,5 +32,5 @@ STOP-LATER server
 TELL progress
 MARK phase
 DROP files
-RUN echo ${state.phase}
+RUN echo ${var.phase}
 LAUNCH /usr/bin/true

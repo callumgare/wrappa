@@ -47,20 +47,20 @@ struct PrefixForm: WrappaInstruction {
   }
 }
 
-/// What every form checks when it's planned: Wine laid in, the prefix in the state the
+/// What every form checks when it's planned: Wine laid in, the prefix in the variable the
 /// form needs, and, but for `--create`, no Wine process alive.
 private func checkForm(
   _ step: any StepContext, form: String, needs wanted: String, aliveMatters: Bool
 ) throws -> WineVersion? {
   guard step.phase == .plan else { return nil }
-  let version = try WineState.requireInstalled(step.states, for: "WINE::PREFIX --\(form)")
-  let state = step.states[WineState.prefix]?.stringValue ?? "none"
-  if state != wanted {
+  let version = try WineState.requireInstalled(step.vars, for: "WINE::PREFIX --\(form)")
+  let variable = step.vars[WineState.prefix]?.stringValue ?? "none"
+  if variable != wanted {
     let why =
       switch wanted {
-      case "none": "the prefix is already \(state)"
-      case "packed": "the prefix isn't packed (it's \(state))"
-      default: "the prefix isn't created (it's \(state))"
+      case "none": "the prefix is already \(variable)"
+      case "packed": "the prefix isn't packed (it's \(variable))"
+      default: "the prefix isn't created (it's \(variable))"
       }
     throw CoreRefusal(
       "prefix-not-created",
@@ -123,7 +123,7 @@ struct PrefixPack: WrappaInstruction {
   func body(_ step: any StepContext) async throws {
     if let version = try checkForm(step, form: "pack", needs: "created", aliveMatters: true) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
-      (step as? any CorePlanContext)?.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
+      (step as? any CorePlanContext)?.carry("mac-drives", step.vars[WineState.macDrives] ?? [:])
     }
     try await step.setWhenPlanned(WineState.prefix, to: "packed")
     let place = atBuildEnd ? WineState.endOfBuild : WineState.written(step)

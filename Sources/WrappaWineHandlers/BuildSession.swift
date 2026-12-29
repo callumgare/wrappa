@@ -102,7 +102,7 @@ struct BuildSession: Sendable {
     try manager.removeItem(at: folder)
   }
 
-  /// The drives at a path of the Mac's, from the `mac-drives` state as carried.
+  /// The drives at a path of the Mac's, from the `mac-drives` variable as carried.
   static func macDrives(_ json: JSONValue?) -> [PrefixRecord.Drive] {
     (json?.objectValue ?? [:]).keys.sorted().compactMap { letter in
       guard let drive = json?[letter], let path = drive["path"]?.stringValue else { return nil }

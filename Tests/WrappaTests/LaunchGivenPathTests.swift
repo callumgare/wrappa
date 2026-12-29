@@ -28,7 +28,7 @@ import WrappaExtensionKit
       RUN /usr/bin/true
       LAUNCH
         CONST q --kind=host-relative-path = "rel/${platform.arch}"
-        STATE m --kind=media = {disc: "d/${platform.arch}"}
+        VAR m --kind=media = {disc: "d/${platform.arch}"}
         CONST t = "rel/${platform.arch}"
         CONST k --kind=host-relative-path = "rel/k"
         SIGNAL got

@@ -18,7 +18,7 @@ extension PlannedStatement {
     head.index(head.startIndex, offsetBy: keyword.count)
   }
 
-  /// What an `ON` listens to: a signal, an instruction's event, a state, a condition or a
+  /// What an `ON` listens to: a signal, an instruction's event, a variable, a condition or a
   /// watcher
   /// (docs/formats/plan.md § "A launch's nodes" - An `ON` node has `listens`).
   private var listensText: String? {
@@ -26,7 +26,7 @@ extension PlannedStatement {
     guard let listens = launchFields["listens"] else { return nil }
     if let signal = listens["signal"]?.stringValue { return "SIGNAL " + signal }
     if let event = listens["event"]?.stringValue { return event }
-    if let state = listens["state"]?.stringValue { return "STATE \(state) CHANGE" }
+    if let variable = listens["var"]?.stringValue { return "VAR \(variable) CHANGE" }
     if let condition = listens["condition"] { return Self.conditionText(condition) }
     return listens["watcher"].map(Self.watcherText)
   }

@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// A command as command runners are asked about it: text, and, in a launch, each value
-/// known only when reached, by its source text (`${state.exe}`) and its part as planned
+/// known only when reached, by its source text (`${var.exe}`) and its part as planned
 /// (docs/extensions/protocol/actions.md § "Running a command").
 struct RunnerCommand: Equatable {
   enum Piece: Equatable {
@@ -340,7 +340,7 @@ extension Planning {
   }
 
   /// What a runner's `resolve` and `describe` may depend on: where it's used, and, in a
-  /// build, the platform, the states and what's alive, each process saying whether this
+  /// build, the platform, the variables and what's alive, each process saying whether this
   /// runner runs it (docs/extensions/protocol/actions.md § "The actions").
   func runnerContext(_ registration: Registration) -> [String: JSONValue] {
     var context: [String: JSONValue] = [
@@ -352,14 +352,14 @@ extension Planning {
       context["platform"] = [
         "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
       ]
-      context["states"] = .object(codeStates(file: registration.file))
+      context["vars"] = .object(codeVars(file: registration.file))
       context["alive"] = .array(codeAlive("", runner: registration.by))
     } else if program.files.indices.contains(registration.file),
       program.files[registration.file].isModule
     {
-      // A module's own states are known when its launch use is planned
+      // A module's own variables are known when its launch use is planned
       // (docs/extensions/protocol/actions.md § "The actions" - the exceptions).
-      context["states"] = .object(codeStates(file: registration.file))
+      context["vars"] = .object(codeVars(file: registration.file))
     }
     return context
   }

@@ -31,7 +31,7 @@ package struct ExpressionParser {
 
   /// The namespaces a value is read through (docs/wrapp/value-expressions.md).
   package static let namespaces: Set<String> = [
-    "input", "param", "handler", "const", "state", "loop", "event", "process", "store", "error",
+    "input", "param", "handler", "const", "var", "loop", "event", "process", "store", "error",
     "platform",
   ]
 
@@ -273,7 +273,7 @@ package struct ExpressionParser {
         throw Problem(
           check: "undeclared-name",
           message: "`\(name)` names nothing: a value is read through its namespace, as "
-            + "`const.\(name)` or `state.\(name)`", location: location)
+            + "`const.\(name)` or `var.\(name)`", location: location)
       }
     }
     return ValueExpression(.lookup(try lookup()), at: location)

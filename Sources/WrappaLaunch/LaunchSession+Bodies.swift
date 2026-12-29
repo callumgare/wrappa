@@ -5,13 +5,13 @@ import WrappaValues
 
 // A launch's `ON` bodies, run beside the steps one trigger at a time, and how a launch
 // fails beside its steps and ends (split from LaunchSession+Signals.swift).
-// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/variables-and-signals.md § "Where `ON` can be written"
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 extension LaunchSession {
   // MARK: Bodies
 
   /// Runs the bodies of a strand's `ON`s that heard a trigger, one at a time, in order,
-  /// beside the steps (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+  /// beside the steps (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
   func runBodies(on strand: Int) {
     guard let waiting = signals.strands[strand], waiting.runner == nil, !waiting.queue.isEmpty,
       quitSignal == nil, sideFailure == nil
@@ -46,7 +46,7 @@ extension LaunchSession {
   /// Each body yields once it's done, so a body that runs nothing that waits (a `TRIGGER`
   /// of its own signal, which loops, as a launch allows) never holds the launch: a quit,
   /// the watchers and the main steps get their turn between its passes.
-  /// docs/wrapp/states-and-signals.md § "Signals" - neither limit applies to a launch
+  /// docs/wrapp/variables-and-signals.md § "Signals" - neither limit applies to a launch
   func drainBodies(on strand: Int) async {
     while quitSignal == nil, sideFailure == nil,
       let next = signals.strands[strand]?.queue.first
@@ -69,7 +69,7 @@ extension LaunchSession {
       log?.line("\(listener.node.named) heard its trigger: running its body")
       _ = try await run(listener.node.body)
     } catch {
-      // docs/wrapp/states-and-signals.md § "Where `ON` can be written" - a step that
+      // docs/wrapp/variables-and-signals.md § "Where `ON` can be written" - a step that
       // fails in a body fails the launch, unless it's in a TRY in the body.
       if quitSignal == nil { failLaunch(error) }
     }
@@ -79,7 +79,7 @@ extension LaunchSession {
   /// running as it ends, and what their bodies trigger in turn. Triggers after that, and
   /// other signals', aren't waited for. A step in a body doesn't wait: bodies run one at
   /// a time, so those come after its own
-  /// (docs/wrapp/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   ///
   /// Nor does a main step go on before the bodies `step`'s own `WITH` heard triggers for,
   /// and those they trigger in turn, are done.

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - it's read as ${event.<field>}, and only in an ON: in its body, and in its --when; read anywhere else, it fails the plan",
-    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a custom instruction's block doesn't see it"
+    "docs/wrapp/variables-and-signals.md § \"A trigger's data\" - it's read as ${event.<field>}, and only in an ON: in its body, and in its --when; read anywhere else, it fails the plan",
+    "docs/wrapp/variables-and-signals.md § \"A trigger's data\" - a custom instruction's block doesn't see it"
   ],
   "about": "A trigger's data read by a step, by a TRIGGER between steps, or in a custom instruction's block is an error; read in an ON's body or its --when, it isn't.",
   "mac": {

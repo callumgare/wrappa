@@ -9,7 +9,7 @@ END
 
 # The game, installed
 STAGE game
-  STATE mode = "direct"
+  VAR mode = "direct"
   IF platform.arch == "arm64" AND NOT input.disc HAS "demo"
     SET mode = "native"
   ELSE IF platform.arch IN ["x86_64"]
@@ -27,15 +27,15 @@ STAGE game
   TRIGGER progress --percent=50
   STOP sleeper
   LAUNCH
-    STATE attempt = 0
+    VAR attempt = 0
     REPEAT
-      SET attempt = state.attempt + 1
+      SET attempt = var.attempt + 1
       TRY
         RUN Resources/game/drift
       ELSE
         RUN echo "${error.message}"
       END
-    UNTIL state.attempt >= 3
+    UNTIL var.attempt >= 3
   END
 END
 

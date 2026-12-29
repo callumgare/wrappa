@@ -22,7 +22,7 @@ package struct Require: WrappaInstruction {
 
   package init() {}
 
-  /// The module's state saying a build's use has put the helper in the app, which a
+  /// The module's variable saying a build's use has put the helper in the app, which a
   /// launch's use reads when it's planned.
   static let helperAdded = "helper-added"
 
@@ -40,7 +40,7 @@ package struct Require: WrappaInstruction {
       case .launch:
         // docs/modules/rosetta.md § "ROSETTA::REQUIRE" - used in a launch whose app has
         // no helper, it fails the plan.
-        guard step.states[Self.helperAdded] == .bool(true) else {
+        guard step.vars[Self.helperAdded] == .bool(true) else {
           throw CoreRefusal(
             "rosetta-helper-missing",
             "ROSETTA::REQUIRE in a launch needs the Rosetta helper in the app, and no "

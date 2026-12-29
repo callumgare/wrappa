@@ -173,7 +173,7 @@ extension LaunchSession {
       failed = error
     }
     runner.workEnded(failure: failed?.message)
-    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - QUIET counts until
+    // docs/wrapp/variables-and-signals.md § "Events of a statement's own" - QUIET counts until
     // the process ends, not while what it left is waited for.
     let quiet = Task {
       while runner.exitStatus == nil {

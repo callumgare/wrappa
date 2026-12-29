@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/extensions/protocol/needs.md § \"`trigger`: an instruction's event\" - sent by an execute step at any point while its work runs, naming one of the events its signature lists; the ONs of it in the use's WITH hear it",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - an ON of the event in the use's WITH hears it, its data read as event",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - the event itself isn't reported to a follower: what its ON triggers is",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - an ON of the event in the use's WITH hears it, its data read as event",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - the event itself isn't reported to a follower: what its ON triggers is",
     "docs/formats/events.md § \"The builder's events\" - trigger: signal, data, replayed"
   ],
   "about": "The step's work triggers its instruction's event INSTALLED twice while it runs: the ON of it in the use's WITH hears each and triggers percent from its data, before the step finishes; only percent's triggers are events of the build's.",

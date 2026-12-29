@@ -12,13 +12,13 @@
   ],
   "statements": [
     {"id": 1, "instruction": "APP"},
-    {"id": 2, "instruction": "STATE"},
+    {"id": 2, "instruction": "VAR"},
     {"id": 3, "instruction": "SET"},
-    {"id": 4, "instruction": "RUN", "content": [{"display": "RUN echo ${state.mode}"}]},
+    {"id": 4, "instruction": "RUN", "content": [{"display": "RUN echo ${var.mode}"}]},
     {"id": 5, "instruction": "SET"},
     {"id": 6, "instruction": "STAGE", "bodies": [[4, 5], null]},
     {"id": 7, "instruction": "FROM"},
-    {"id": 8, "instruction": "RUN", "content": [{"display": "RUN echo ${state.mode}"}]},
+    {"id": 8, "instruction": "RUN", "content": [{"display": "RUN echo ${var.mode}"}]},
     {"id": 9, "instruction": "LAUNCH"}
   ]
 }

@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrapp/syntax.md § \"A command as a block\" - its lines are one command, run by one shell, so a cd or a variable lasts to the last of them"
   ],
-  "about": "A LAUNCH block's RUN takes a command as a block too, with a state filled in when the launch reaches it.",
+  "about": "A LAUNCH block's RUN takes a command as a block too, with a variable filled in when the launch reaches it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

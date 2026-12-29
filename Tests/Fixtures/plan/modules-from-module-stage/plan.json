@@ -15,7 +15,7 @@
   "statements": {
     "$includes": [
       {"id": 2, "instruction": "CONST"},
-      {"id": 3, "instruction": "STATE"},
+      {"id": 3, "instruction": "VAR"},
       {
         "id": 4,
         "instruction": "RUN",
@@ -27,7 +27,7 @@
         "instruction": "RUN",
         "content": [
           {
-            "display": "RUN echo ${engine::const.dir} ${engine::state.mode}",
+            "display": "RUN echo ${engine::const.dir} ${engine::var.mode}",
             "at": {"file": "app.wap", "line": 5}
           }
         ]

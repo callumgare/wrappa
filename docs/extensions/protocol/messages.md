@@ -192,7 +192,7 @@ from the start:
 - **Steps may run in parallel, but never in one process.** wrappa may one
   day run steps side by side: in a multi-stage build, a stage's steps before
   an `ADD stage://…` while the stage it adds from is built, where the two
-  share no state or signal
+  share no variable or signal
   ([execution-model.md](../../execution-model.md)). Two uses of a
   handler may then run at once, each in a process of its own. Those
   processes may share a cache that only saves time, outside the tree and
@@ -229,12 +229,12 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   input, needs and calls, unchanged. Only what's known at launch alone is
   filled in: `tree`, `temp`, and the values below.
 - **A value only a launch knows is filled in.** When the use was planned,
-  an option or argument reading a state, a store's folder, a trigger's
+  an option or argument reading a variable, a store's folder, a trigger's
   data or a process was sent as `{ "unknown": "<its source text>" }`, as in
   [the `lint` phase](actions.md#the-lint-phase). Wherever the planned `input` holds
   one, the launcher replaces it with the value as it stands when the app
   reaches the step, so the handler's work sees `"Resources/game/settings/scummvm.ini"`
-  where it planned with `{ "unknown": "${state.settings-file}" }`. Its
+  where it planned with `{ "unknown": "${var.settings-file}" }`. Its
   statements, needs and calls were fixed when it was planned, and can't
   depend on it; an instruction statement or call holding an unknown fails
   the plan. Only a launch's use is sent unknowns: in a build every value is
@@ -265,8 +265,8 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   downloads (a launch can't declare `unlisted-downloads`), and triggers of the
   events its signature lists.
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
-  launch knows, one read from a state a launch's `ON` sets. (In a build,
-  every state is known when planned, as a build's `ON` only triggers
+  launch knows, one read from a variable a launch's `ON` sets. (In a build,
+  every variable is known when planned, as a build's `ON` only triggers
   signals.) The app's copy of its program is asked, as for `download`, a
   process of its own for the one request, with the `context` the plan
   would have sent there (`used-in` `launch`, its `folder`). The plan

@@ -2,8 +2,8 @@
 
 Runs its body each time what it names is
 [triggered](../../glossary.md#trigger)
-([states-and-signals.md § "Signals"](../states-and-signals.md#signals)): a
-signal, a state changing, a condition becoming true, or something a watcher
+([variables-and-signals.md § "Signals"](../variables-and-signals.md#signals)): a
+signal, a variable changing, a condition becoming true, or something a watcher
 watches for, such as a line in a log.
 
 ```wrapp
@@ -11,7 +11,7 @@ ON SIGNAL <signal> [--when=<condition>] [--latest]
   …
 END
 
-ON STATE CHANGE <state> [--when=<condition>] [--latest]
+ON VAR CHANGE <variable> [--when=<condition>] [--latest]
   …
 END
 
@@ -33,21 +33,21 @@ ON … THEN <statement>          # any of them, with a body of one statement
 | `ON` … | Is triggered when |
 | --- | --- |
 | `SIGNAL <signal>` | the [signal](../../glossary.md#signal), declared with [`SIGNAL`](signal.md), is: `ON SIGNAL copying`, `ON SIGNAL wine::busy` |
-| `STATE CHANGE <state>` | the state's value changes |
-| `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION state.copied == state.total` |
-| `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s or `START`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)) |
-| an event of a code instruction's | in that instruction's use's `WITH`, its work says so: `ON INSTALLED` ([states-and-signals.md § "A code instruction's events"](../states-and-signals.md#a-code-instructions-events)) |
-| a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](../states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
+| `VAR CHANGE <variable>` | the variable's value changes |
+| `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION var.copied == var.total` |
+| `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s or `START`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([variables-and-signals.md § "Events of a statement's own"](../variables-and-signals.md#events-of-a-statements-own)) |
+| an event of a code instruction's | in that instruction's use's `WITH`, its work says so: `ON INSTALLED` ([variables-and-signals.md § "A code instruction's events"](../variables-and-signals.md#a-code-instructions-events)) |
+| a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [variables-and-signals.md § "`QUIET`: nothing for a while"](../variables-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
 ```wrapp
-STATE step = "starting"
+VAR step = "starting"
 SIGNAL copied ON MANUAL TRIGGER
 SIGNAL phase
   ON MANUAL TRIGGER
   FIELD name --kind=text
 END
 
-ON STATE CHANGE step THEN TRIGGER phase --name=${state.step}
+ON VAR CHANGE step THEN TRIGGER phase --name=${var.step}
 ON SIGNAL copied THEN TRIGGER phase --name=copied
 
 RUN
@@ -75,14 +75,14 @@ END
 > **Not yet supported:** a process named by a pattern (a glob or regex), as
 > well as by `--named`'s exact name; and a guard that stops a launch whose
 > `ON`s trigger one another without end, as a build's limits do
-> ([states-and-signals.md § "Signals"](../states-and-signals.md#signals)).
+> ([variables-and-signals.md § "Signals"](../variables-and-signals.md#signals)).
 
 <details>
 <summary>Full rules: listening, where it's written, data, <code>--when</code> and <code>--latest</code>, order</summary>
 
 - **It hears its signal's triggers from its statement on.** For how long a
   signal watches is in
-  [states-and-signals.md § "When a signal listens"](../states-and-signals.md#when-a-signal-listens).
+  [variables-and-signals.md § "When a signal listens"](../variables-and-signals.md#when-a-signal-listens).
 - **An `ON` with its watcher written in place** is an unnamed signal,
   which watches from its statement.
 - **`ON … THEN <statement>`** is an `ON` whose body is that one statement,
@@ -90,12 +90,12 @@ END
   ([syntax.md § "`THEN`: a body of one statement"](../syntax.md#then-a-body-of-one-statement)).
   The body follows the same rules as a block's.
 - **`ON` is always followed by a keyword naming its watchable**, so the
-  forms never overlap. Its signal, state or watcher is written by its name,
+  forms never overlap. Its signal, variable or watcher is written by its name,
   bare, as any handle is; a value is read with `${…}` ([syntax.md](../syntax.md)).
   A `PARAM` of a handle's kind is written by its name too ([PARAM](param.md)).
 - **A process** is the name of one started with `AS`
   (`ON PROCESS wineserver --end`)
-  ([states-and-signals.md § "Watching a process"](../states-and-signals.md#watching-a-process)).
+  ([variables-and-signals.md § "Watching a process"](../variables-and-signals.md#watching-a-process)).
   **`--named="<name>"`** in its place is any process on the Mac with exactly
   that name (`ON PROCESS --named="Steam" --start`).
 - **A started process's output is a file** too, watched with `LOG`:
@@ -104,11 +104,11 @@ END
   [`TRIGGER`](trigger.md)s and `IF`s around them, except
   [`ON BUILD END`](#on-build-end)'s; in a `LAUNCH` block, anything the
   launch may run except an `ON`, its body running beside the launch's
-  steps. When each listens, and when a build's `ON STATE CHANGE` and
+  steps. When each listens, and when a build's `ON VAR CHANGE` and
   `ON CONDITION` run their bodies, are
-  [states-and-signals.md § "Where `ON` can be written"](../states-and-signals.md#where-on-can-be-written)'s.
-- **An `ON STATE CHANGE`'s body is handed no data**: it reads the state as
-  `${state.<name>}`, its value where the body is reached, not the one
+  [variables-and-signals.md § "Where `ON` can be written"](../variables-and-signals.md#where-on-can-be-written)'s.
+- **An `ON VAR CHANGE`'s body is handed no data**: it reads the variable as
+  `${var.<name>}`, its value where the body is reached, not the one
   before.
 - **Its body never holds an `ON`**, in a build or a launch
   ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
@@ -116,21 +116,21 @@ END
   and no `END`: it names the signal's watcher.
 - **The trigger's data** is read in its body, and in its `--when`, as
   `${event.<field>}`, whether it listens to a named signal or has its watcher
-  written in place. A state changing, a condition becoming true and a `QUIET`
+  written in place. A variable changing, a condition becoming true and a `QUIET`
   have no fields
-  ([states-and-signals.md § "A trigger's data"](../states-and-signals.md#a-triggers-data)).
+  ([variables-and-signals.md § "A trigger's data"](../variables-and-signals.md#a-triggers-data)).
 - **`--when=<condition>`** runs it only for the triggers for which the
   condition holds, a condition as [`IF`](if.md) takes one. An option's value is
   a word, so its condition is written in `${…}`:
-  `--when=${state.phase != "done"}`.
+  `--when=${var.phase != "done"}`.
 - **Triggers queue**: each is handled by every `ON` listening to it before
   the next. **`--latest`** keeps at most one trigger waiting for it, the
   newest, for a watcher that triggers faster than its `ON` keeps up.
 - **For one trigger, `ON`s run in the order they're written**, each finishing
-  before the next starts. So at launch an `ON` that sets states another
-  reads comes first, and `lint` warns when one that reads a state is
-  written above the one that sets it, for the same signal or state
-  (`on-reads-state-set-below`).
+  before the next starts. So at launch an `ON` that sets variables another
+  reads comes first, and `lint` warns when one that reads a variable is
+  written above the one that sets it, for the same signal or variable
+  (`on-reads-var-set-below`).
 - **`ON BUILD END` isn't a trigger**, but steps run at the end of the
   build ([below](#on-build-end)).
 
@@ -194,10 +194,10 @@ END
   processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
   `APP`, `LAUNCH`, `LAYER-HINT`, an `ON`, or a declaration
   ([blocks-and-scope.md § "Body contexts"](../blocks-and-scope.md#body-contexts)).
-- **It may change states**, by `SET` or a code instruction's, as the
+- **It may change variables**, by `SET` or a code instruction's, as the
   [run order](../../glossary.md#run-order) carries on through the end steps.
-  One end step's state is read by those after it, and a `LAUNCH` starts
-  from after the last, so it sees the states they leave
+  One end step's variable is read by those after it, and a `LAUNCH` starts
+  from after the last, so it sees the variables they leave
   ([execution-model.md § "The run order"](../../execution-model.md#the-run-order)).
 - **It's planned like any step**, and the plan lists the end steps after
   the stages', in the order they'll run
@@ -228,7 +228,7 @@ END
 | [`then-without-statement`](../../check-ids.md#then-without-statement) | A `THEN` with no statement after it on its line. |
 | [`then-opens-block`](../../check-ids.md#then-opens-block) | The statement after a `THEN` opens a block. |
 | [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level `ON` with its watcher written in place reads the tree. |
-| [`on-reads-state-set-below`](../../check-ids.md#on-reads-state-set-below) | A warning: in a `LAUNCH` block, an `ON` reads a state that one below it, listening to the same signal or state, sets. |
+| [`on-reads-var-set-below`](../../check-ids.md#on-reads-var-set-below) | A warning: in a `LAUNCH` block, an `ON` reads a variable that one below it, listening to the same signal or variable, sets. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A `--when` condition, or an `ON CONDITION`'s, isn't `true` or `false`. |
 
 </details>

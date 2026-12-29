@@ -44,7 +44,7 @@ END
 A signal watching a folder or a file needs no `WITH`. Give it its watcher
 where you declare it, inside the stage and above the step. It watches while
 that stage, and any stage built `FROM` it, is built
-([When a signal listens](../../wrapp/states-and-signals.md#when-a-signal-listens)).
+([When a signal listens](../../wrapp/variables-and-signals.md#when-a-signal-listens)).
 For an installer run through the wine module, watch the prefix's
 `Program Files`:
 
@@ -72,7 +72,7 @@ END
 ```
 
 In a build, an `ON` body may only trigger signals
-([Where `ON` can be written](../../wrapp/states-and-signals.md#where-on-can-be-written)).
+([Where `ON` can be written](../../wrapp/variables-and-signals.md#where-on-can-be-written)).
 `--one-of` lists the phases, so a program following the build can check
 them before it starts.
 
@@ -108,7 +108,7 @@ you can follow, with its data's schema.
 A step restored from a layer runs nothing, so its watchers find nothing.
 Only the triggers that follow the run order, such as a `TRIGGER` between
 steps, are reported again
-([Its signals](../../wrapp/states-and-signals.md#its-signals)).
+([Its signals](../../wrapp/variables-and-signals.md#its-signals)).
 
 ## A complete example
 
@@ -150,7 +150,7 @@ END
 
 - [Signals](../concepts/signals.md): what a signal and a trigger are
 - [Stop an installer that hangs](stop-a-hanging-installer.md)
-- [States and signals](../../wrapp/states-and-signals.md): every watcher,
+- [Variables and signals](../../wrapp/variables-and-signals.md): every watcher,
   when a signal listens, and a trigger's data
 - [Progress](../../cli/build.md#progress): every reporter and detail level of
   `wrappa build`

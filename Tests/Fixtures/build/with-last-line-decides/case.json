@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - the first STOP or FAIL decides how the statement ends; one found in the last read after the process has exited decides whatever the exit status was"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - the first STOP or FAIL decides how the statement ends; one found in the last read after the process has exited decides whatever the exit status was"
   ],
   "about": "The last line is found before the exit is, whichever ON is written first, so its FAIL decides.",
   "mac": {

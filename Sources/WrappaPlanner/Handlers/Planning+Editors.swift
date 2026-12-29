@@ -158,7 +158,7 @@ extension Planning {
     }
     planned.foreign = []
     // docs/cli/lint.md § "What it checks" - where lint plans, its editors are asked in the plan
-    // phase too, with the states as they stand: every option's value is known here.
+    // phase too, with the variables as they stand: every option's value is known here.
     guard let implementation = registration.implementation else {
       return .some(PlannedHandling(point: .editor, by: registration.by, handler: nil, steps: []))
     }

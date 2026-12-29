@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - on its own as a condition, it's read as true or false",
-    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - a number may have zeros or a + before it, as a FIELD reads one",
-    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a field an optional group left out is null"
+    "docs/wrapp/variables-and-signals.md § \"Text a watcher found\" - on its own as a condition, it's read as true or false",
+    "docs/wrapp/variables-and-signals.md § \"Text a watcher found\" - a number may have zeros or a + before it, as a FIELD reads one",
+    "docs/wrapp/variables-and-signals.md § \"A trigger's data\" - a field an optional group left out is null"
   ],
   "about": "A build's ON runs only for the line whose group is true, reads 05 as 5, and reads a group that didn't match as null.",
   "mac": {

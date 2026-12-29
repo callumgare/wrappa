@@ -4,7 +4,7 @@ import WrappaValues
 
 /// A watcher armed: the signal it triggers, by its key, what armed it (`Owner`, which
 /// says what disarms it), what it reads, and where it's written (`Place`), as a build or a
-/// launch names it (docs/wrapp/states-and-signals.md § "When a signal listens").
+/// launch names it (docs/wrapp/variables-and-signals.md § "When a signal listens").
 package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package var key: String
   package var owner: Owner
@@ -32,11 +32,11 @@ package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendab
 /// What a build's and a launch's signals share: the watchers armed, read each time
 /// they're polled, each `QUIET` worked out from the signals it listens to, the steps
 /// waiting for a trigger, and a watcher's data converted by its signal's fields
-/// (docs/wrapp/states-and-signals.md § "Signals"). It's a value, held by each one's
+/// (docs/wrapp/variables-and-signals.md § "Signals"). It's a value, held by each one's
 /// bus (an actor), which decides what a trigger reaches: a build's `SignalBus` works its
 /// `ON`s out at once and follows stages; a launch's `LaunchSession` runs their bodies
 /// beside its steps, one trigger at a time, on a strand of their own (a task-local), with
-/// their own constants, `FOR` names and failures, the states shared.
+/// their own constants, `FOR` names and failures, the variables shared.
 package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package typealias Watcher = ArmedWatcher<Owner, Place>
   package typealias Heard = (key: String, data: JSONValue)
@@ -72,7 +72,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
     /// Puts what was found in one file's lines, by whichever watchers, in the lines' own
     /// order, which decides what triggers first: each stays among the moments of that file.
-    /// - docs/wrapp/states-and-signals.md § "Events of a statement's own"
+    /// - docs/wrapp/variables-and-signals.md § "Events of a statement's own"
     fileprivate mutating func order(by places: [(file: String?, position: UInt64)]) {
       let files = Dictionary(
         grouping: places.indices.filter { places[$0].file != nil }, by: { places[$0].file })
@@ -96,7 +96,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   /// A `QUIET` signal armed where it's reached, as a launch arms its own; or, for one in
   /// a `WITH` (`alwaysCounts`), counting from now until it's removed
-  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   package mutating func addQuiet(
     _ key: String, members: Set<String>, seconds: Double, alwaysCounts: Bool = false,
     now: Date = Date()
@@ -121,7 +121,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   /// Reads every watcher armed, a last time for each `isFinal` picks and each whose
   /// process has ended, which are then disarmed; then works out each `QUIET`, armed while
   /// any of its signals is, once a quiet spell.
-  /// docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
+  /// docs/wrapp/variables-and-signals.md § "`QUIET`: nothing for a while"
   package mutating func read(now: Date = Date(), isFinal: (Watcher) -> Bool) -> Read {
     var read = Read()
     var ended: [Int] = []
@@ -171,7 +171,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   /// A signal triggered: each `QUIET` listening to it starts counting again, and each
   /// wait for it ends with it.
-  /// docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each trigger of one of its signals restarts the count
+  /// docs/wrapp/variables-and-signals.md § "`QUIET`: nothing for a while" - each trigger of one of its signals restarts the count
   package mutating func heard(_ key: String, _ data: JSONValue, now: Date = Date()) {
     for (quietKey, quiet) in quiet where quiet.members.contains(key) {
       quietSince[quietKey] = now

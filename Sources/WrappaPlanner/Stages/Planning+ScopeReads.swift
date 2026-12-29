@@ -45,13 +45,13 @@ extension Planning {
     for expression in expressions { checkReads(expression, names: names, params: params) }
   }
 
-  /// Checks the names an expression reads: inputs, consts and states, a module's through
+  /// Checks the names an expression reads: inputs, consts and variables, a module's through
   /// its name, `FOR`s' items and params. Other namespaces are read where they're planned.
   mutating func checkReads(_ expression: Expression, names: NameTable, params: Set<String>) {
     guard let parsed = parsed(expression) else { return }
     for (lookup, location) in parsed.located {
       switch lookup.namespace {
-      case "input", "const", "state", "loop":
+      case "input", "const", "var", "loop":
         let key = NameKey.value(lookup.modules, lookup.namespace, lookup.name)
         if names[key] == nil, !Self.throughUnread(lookup.modules, in: names) {
           problems.append(undeclared(lookup, file: file(of: location), at: location))
@@ -124,13 +124,13 @@ extension Planning {
       check: "undeclared-name", message: "\(lookup.base) isn't declared here", location: location)
   }
 
-  /// The line each `INPUT`, `CONST` and `STATE` of a file is first declared on.
+  /// The line each `INPUT`, `CONST` and `VAR` of a file is first declared on.
   static func declarationLines(_ nodes: [Node], depth: Int = 0) -> [String: Int] {
     guard depth <= Binder.deepest else { return [:] }
     var lines: [String: Int] = [:]
     for node in nodes {
       let keyword = node.keyword.uppercased()
-      if ["INPUT", "CONST", "STATE"].contains(keyword), let name = node.firstPlainWord?.literal {
+      if ["INPUT", "CONST", "VAR"].contains(keyword), let name = node.firstPlainWord?.literal {
         let key = NameKey.value([], keyword.lowercased(), name)
         lines[key] = min(lines[key] ?? Int.max, node.location.line)
       }

@@ -22,7 +22,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 @Suite struct ReturnedNameClashTests {
   static let returners = """
     REGISTER INSTRUCTION mode
-      RETURN STATE = "b"
+      RETURN VAR = "b"
     END
     REGISTER INSTRUCTION serve
       RETURN START /bin/sleep 5
@@ -40,8 +40,8 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
   @Test(arguments: [
     ("START /bin/sleep 5 AS m2", "MODE AS m2"),
     ("MODE AS m2", "START /bin/sleep 5 AS m2"),
-    ("STATE m2 = \"a\"", "SERVE AS m2"),
-    ("SERVE AS m2", "STATE m2 = \"a\""),
+    ("VAR m2 = \"a\"", "SERVE AS m2"),
+    ("SERVE AS m2", "VAR m2 = \"a\""),
     ("SERVE AS m2", "MODE AS m2"),
     ("READY AS m2", "SERVE AS m2"),
   ])
@@ -66,12 +66,12 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
   @Test(arguments: [
     ("START /bin/sleep 5 AS p", "SERVE AS p", "declared-twice", false),
     ("SERVE AS p", "SERVE AS p", "declared-twice", false),
-    ("STATE p = \"a\"", "MODE AS p", "declared-twice", true),
+    ("VAR p = \"a\"", "MODE AS p", "declared-twice", true),
     ("MODE AS p", "MODE AS p", "declared-twice", true),
     ("START /bin/sleep 5 AS p", "START /bin/sleep 5 AS p", "started-twice", false),
-    ("STATE p = \"a\"", "STATE p = \"b\"", "declared-twice", true),
-    ("STATE p = \"a\"", "READY AS p", "signal-and-state-share-name", true),
-    ("READY AS p", "MODE AS p", "signal-and-state-share-name", true),
+    ("VAR p = \"a\"", "VAR p = \"b\"", "declared-twice", true),
+    ("VAR p = \"a\"", "READY AS p", "signal-and-var-share-name", true),
+    ("READY AS p", "MODE AS p", "signal-and-var-share-name", true),
   ])
   func aUseNamedAsANodeOfItsKindIsDeclaredTwice(
     first: String, second: String, check: String, inLaunchToo: Bool
@@ -87,7 +87,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
       let line = inLaunch ? 16 : 14
       let problems = try await flow.plan().problems
       #expect(problems.contains("\(check)@\(line)"), "\(inLaunch) \(problems)")
-      // The scope check tracks states, processes and mounts; the plan, signals too.
+      // The scope check tracks variables, processes and mounts; the plan, signals too.
       if !check.hasPrefix("signal") {
         let linted = try await flow.lint()
         #expect(linted.contains("\(check)@\(line)"), "\(inLaunch) \(linted)")
@@ -115,16 +115,16 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     #expect(problems.contains("declared-twice@8"), "\(problems)")
   }
 
-  @Test func aReturnedStateNamedAsOneDeclaredIsDeclaredTwice() async throws {
+  @Test func aReturnedVariableNamedAsOneDeclaredIsDeclaredTwice() async throws {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION mode
-        RETURN STATE = "b"
+        RETURN VAR = "b"
       END
       APP --default-id=a.b
-      STATE mode = "a"
+      VAR mode = "a"
       MODE AS mode
-      RUN echo ${state.mode}
+      RUN echo ${var.mode}
       LAUNCH /usr/bin/true
       """)
     defer { flow.remove() }
@@ -134,18 +134,18 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     #expect(problems.contains("declared-twice@6"), "\(problems)")
   }
 
-  @Test func aReturnedStateNamedAsOneALaunchDeclaredIsDeclaredTwice() async throws {
+  @Test func aReturnedVariableNamedAsOneALaunchDeclaredIsDeclaredTwice() async throws {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION mode
-        RETURN STATE = "b"
+        RETURN VAR = "b"
       END
       APP --default-id=a.b
       RUN /usr/bin/true
       LAUNCH
-        STATE mode = "a"
+        VAR mode = "a"
         MODE AS mode
-        RUN echo ${state.mode}
+        RUN echo ${var.mode}
       END
       """)
     defer { flow.remove() }
@@ -163,24 +163,24 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 @Suite struct ReturnedParamTests {
   static let pass = """
     REGISTER INSTRUCTION pass
-      PARAM s --kind=state
+      PARAM s --kind=var
       RETURN s
     END
 
     """
 
   @Test(arguments: [false, true])
-  func aStateParamReturnedInALaunchIsTheStateItWasGiven(throughModule: Bool) async throws {
+  func aVariableParamReturnedInALaunchIsTheStateItWasGiven(throughModule: Bool) async throws {
     let flow = try FlowCase(
       (throughModule ? "USE ./m.wap\n" : Self.pass)
         + """
         APP --default-id=a.b
         RUN /usr/bin/true
         LAUNCH
-          STATE phase = "a"
+          VAR phase = "a"
           \(throughModule ? "M::PASS" : "PASS") phase AS other
           SET other = "b"
-          RUN echo ${state.other}
+          RUN echo ${var.other}
         END
         """,
       files: ["m.wap": Self.pass])
@@ -188,9 +188,9 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
     let steps = launchSteps(plan)
-    #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
+    #expect(steps.map { $0["keyword"] } == ["VAR", "SET", "RUN"])
     #expect(steps[1]["arguments"] == [["value": "phase"]])
-    #expect(reads(steps[2]) == [["expression": ["read": "state.phase"]]])
+    #expect(reads(steps[2]) == [["expression": ["read": "var.phase"]]])
   }
 
   @Test func aStoreParamReturnedIsReadInALaunchAsTheStoreItWasGiven() async throws {

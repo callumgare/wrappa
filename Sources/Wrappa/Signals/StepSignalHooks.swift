@@ -4,7 +4,7 @@ import WrappaPlanner
 
 /// One step's `WITH` as it runs: its `ON`s, listening while its process is alive, and the
 /// `STOP`, `FAIL` and `READY` they give it
-/// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+/// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
 actor StepSignalHooks: StepSignals {
   let bus: SignalBus
   let keyword: String

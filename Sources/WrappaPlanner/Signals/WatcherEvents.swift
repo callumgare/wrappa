@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 // What a watcher finds, and the events of a code instruction's own.
-// - docs/wrapp/states-and-signals.md § "A trigger's data", § "A code instruction's events"
+// - docs/wrapp/variables-and-signals.md § "A trigger's data", § "A code instruction's events"
 extension Planning {
   /// An event of the code instruction whose use's `WITH` it's in, written alone.
   mutating func eventWatcher(_ written: WatcherWords, schema: JSONValue) -> PlannedWatcher? {
@@ -39,7 +39,7 @@ extension Planning {
 
   /// The fields a watcher finds, each with its kind: a `MATCHES`'s named groups, text; a
   /// `FILE`'s `path`, text; a `GROWS`'s `size` and a `PROCESS … --end`'s `code`, integers
-  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
+  /// (docs/wrapp/variables-and-signals.md § "A trigger's data").
   static func ownFields(_ watcher: PlannedWatcher) -> [(String, Schema)] {
     switch watcher.kind {
     case .log(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }

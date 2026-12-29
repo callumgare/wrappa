@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one; STOP ends it, and the statement succeeds",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - its events are heard from the start of its work"
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one; STOP ends it, and the statement succeeds",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - its events are heard from the start of its work"
   ],
   "about": "A code instruction whose WITH listens to OUTPUT is asked to run as a process: an event it triggers before its process starts is heard, then a line it writes leads to a STOP, which ends the process, and the next step runs.",
   "mac": {

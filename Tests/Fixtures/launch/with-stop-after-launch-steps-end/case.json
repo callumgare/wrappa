@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\"",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a RUN ends only once its own bodies are done"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - a RUN ends only once its own bodies are done"
   ],
   "about": "A body still running as the launch's steps end is left to finish, and what the WITH of its RUN hears still runs, so its STOP ends the RUN.",
   "mac": {

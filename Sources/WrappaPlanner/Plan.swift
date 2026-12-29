@@ -165,7 +165,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// A `FOR`'s name, and its list, tagged.
   public var loopName: String?
   public var list: JSONValue?
-  /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
+  /// What follows `=`, tagged: a launch's `CONST`, `VAR` and `SET`.
   public var value: JSONValue?
   /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own; nil, with
   /// `candidates`, when it's decided when built (docs/formats/plan.md § "A step's run").
@@ -215,7 +215,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// app holds, as it does the handlers of `handled-by`
   /// (docs/extensions/protocol/messages.md § "At launch").
   package var launchHandlers: [PlannedHandler] = []
-  /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
+  /// In a launch, a `CONST`'s, `VAR`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
   /// docs/formats/plan.md § "A launch's nodes".
   package var schema: JSONValue?
@@ -228,7 +228,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// built first (docs/wrapp/paths.md § "`stage://`").
   package var stageSources: [String: String] = [:]
   /// What the run order reaches before the step: triggers reported there, watchers armed
-  /// (docs/wrapp/states-and-signals.md § "Its signals").
+  /// (docs/wrapp/variables-and-signals.md § "Its signals").
   package var before: [PlannedPoint] = []
   /// What its `WITH` asks of its process; nil when it has none, or only mounts.
   package var with: PlannedWith?
@@ -299,9 +299,9 @@ public struct PlannedLaunch: Sendable, Hashable {
     /// A path in the app, from `Contents/`, or an absolute path of the Mac's, and its
     /// arguments, each tagged.
     case program(path: String, arguments: [JSONValue])
-    /// A block's nodes, and each state the target has at the build's end, which the
+    /// A block's nodes, and each variable the target has at the build's end, which the
     /// launch starts from.
-    case steps([PlannedStatement], states: [String: JSONValue])
+    case steps([PlannedStatement], vars: [String: JSONValue])
   }
 
   public var form: Form

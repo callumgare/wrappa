@@ -45,7 +45,7 @@ import WrappaSyntax
   }
 
   @Test func anAssignmentMayEndWithAName() throws {
-    let parsed = try node("STATE x = {a: 1} AS y")
+    let parsed = try node("VAR x = {a: 1} AS y")
     #expect(parsed.assignment?.text == "{a: 1}")
     #expect(parsed.asName?.text == "y")
   }

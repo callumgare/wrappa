@@ -10,6 +10,6 @@ LAUNCH
     ON MANUAL TRIGGER
     FIELD s --kind=object
   END
-  STATE count = 0
+  VAR count = 0
   ON LOG "x.log" MATCHES "(?<done>\d+)" THEN SET count = event.done
 END

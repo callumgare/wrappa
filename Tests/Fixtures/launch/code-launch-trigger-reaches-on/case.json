@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/messages.md § \"At launch\" - the launcher answers triggers of its signature's events",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - heard while the use's work runs, whose step ends once their bodies are done",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - heard while the use's work runs, whose step ends once their bodies are done",
     "docs/extensions/protocol/needs.md § \"`trigger`: an instruction's event\""
   ],
   "about": "At launch, a code instruction's work triggers its event FITTED: each ON of it in the use's WITH whose --when holds runs its body with the event's data, done before the next step.",

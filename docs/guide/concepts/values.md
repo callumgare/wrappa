@@ -1,4 +1,4 @@
-# Values: inputs, constants and states
+# Values: inputs, constants and variables
 
 A `.wap` file works with values: text, numbers, `true` and `false`, lists.
 Each one comes from somewhere, and each is known at a particular moment.
@@ -11,7 +11,7 @@ cares so much about *when* a value is known.
 | --- | --- | --- |
 | `INPUT` | `${input.<name>}` | given by whoever runs the build, with `--input` |
 | `CONST` | `${const.<name>}` | fixed where it's written |
-| `STATE` | `${state.<name>}` | a value that `SET` can change |
+| `VAR` | `${var.<name>}` | a value that `SET` can change |
 
 This version of Stay Awake uses all three:
 
@@ -20,11 +20,11 @@ This version of Stay Awake uses all three:
 APP --name="Stay Awake" --default-id=com.example.stay-awake
 INPUT keep-display-on --kind=bool --default=true
 CONST tool = "/usr/bin/caffeinate"
-STATE flag = "-i"                # keep the Mac awake; the display may sleep
+VAR flag = "-i"                # keep the Mac awake; the display may sleep
 IF input.keep-display-on
   SET flag = "-d"                # keep the display awake too
 END
-LAUNCH ${const.tool} ${state.flag}
+LAUNCH ${const.tool} ${var.flag}
 ```
 
 `${…}` reads a value into a word. After `=` and after `IF`, you write the
@@ -33,7 +33,7 @@ expression without it: `IF input.keep-display-on`.
 An input is how one `.wap` file makes different apps. It's like a Docker
 build argument: `--input keep-display-on=false` builds the other variant.
 A constant names a value once, so a path written in five places is changed
-in one. A state is a variable: it holds one value at a time, and a step
+in one. A variable holds one value at a time, and a step
 reads whatever the last `SET` before it left.
 
 `wrappa plan` shows every value worked out. Here is its output for each
@@ -52,9 +52,9 @@ LAUNCH /usr/bin/caffeinate -i
 Every value is known at one of two moments:
 
 - *Known when planned*: worked out once, before the build runs anything. An
-  input, a `CONST`, and a state during a build are all known then.
+  input, a `CONST`, and a variable during a build are all known then.
 - *Known when reached*: worked out only when the statement reading it runs. A
-  store's folder at launch, or a state that changes while the app runs,
+  store's folder at launch, or a variable that changes while the app runs,
   is known only then.
 
 ```text
@@ -62,7 +62,7 @@ Every value is known at one of two moments:
  ──────────────────▶ ──────────────────────▶ ──────────────────────────────▶
  known when planned:                         known when reached:
    inputs, CONSTs,                             ${store.saves},
-   states in a build,                          states in a LAUNCH block,
+   variables in a build,                       variables in a LAUNCH block,
    ${platform.arch} (the building Mac)         ${platform.arch} (the opening Mac)
 ```
 
@@ -91,7 +91,7 @@ along with `REPEAT`, `WHILE` and `TRY` ([What may be computed when](../../execut
 
 ## A common mistake
 
-A constant can't change. Declare the flag with `CONST` instead of `STATE`,
+A constant can't change. Declare the flag with `CONST` instead of `VAR`,
 and the `SET` has nothing to change:
 
 <!-- expect: undeclared-name -->
@@ -107,11 +107,11 @@ LAUNCH ${const.tool} ${const.flag}
 ```
 
 ```text
-app.wap:6:3: error[undeclared-name]: state.flag isn't declared here
+app.wap:6:3: error[undeclared-name]: var.flag isn't declared here
 ```
 
-`SET` changes only a state, so it looks for `state.flag` and finds none.
-Declare the flag with `STATE`, as the example above does
+`SET` changes only a variable, so it looks for `var.flag` and finds none.
+Declare the flag with `VAR`, as the example above does
 ([SET](../../wrapp/instructions/set.md)).
 
 ## Where to go next
@@ -119,7 +119,7 @@ Declare the flag with `STATE`, as the example above does
 - [Inputs](../../wrapp/instructions/input.md): declaring and giving one, and its kinds.
 - [Value expressions](../../wrapp/value-expressions.md): every namespace and
   operator.
-- [States and signals](../../wrapp/states-and-signals.md#states): states in
+- [Variables and signals](../../wrapp/variables-and-signals.md#variables): variables in
   full.
 - [When a value is known](../../execution-model.md#when-a-value-is-known):
   the full rules.

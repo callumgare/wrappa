@@ -450,7 +450,7 @@ on them.
 | Processes, mounts or a step's containment | [`WrappaExecutor`](../Sources/WrappaExecutor/) (`Processes/`, `Mounts/`, `Containment/`) | [wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md) |
 | Talking to executable handlers | [`WrappaExecutor/Handlers/`](../Sources/WrappaExecutor/Handlers/), [`WrappaExtensionKit`](../Sources/WrappaExtensionKit/) | [extensions/protocol/messages.md](extensions/protocol/messages.md), [extensions/executable-handlers.md](extensions/executable-handlers.md) |
 | Stores and their locks | [`WrappaRuntime`](../Sources/WrappaRuntime/) | [wrapp/stores.md](wrapp/stores.md) |
-| Signals and states | [`Wrappa/Signals/`](../Sources/Wrappa/Signals/), [`WrappaExecutor/Signals/`](../Sources/WrappaExecutor/Signals/) | [wrapp/states-and-signals.md](wrapp/states-and-signals.md) |
+| Signals and variables | [`Wrappa/Signals/`](../Sources/Wrappa/Signals/), [`WrappaExecutor/Signals/`](../Sources/WrappaExecutor/Signals/) | [wrapp/variables-and-signals.md](wrapp/variables-and-signals.md) |
 | Staging, signing or installing | [`Wrappa`](../Sources/Wrappa/) (`Staging.swift`, `Signing.swift`, `Installing.swift`) | [swift-api.md § "Staging"](swift-api.md#staging), [cli.md](cli.md) |
 | What an app does when it's opened | [`WrappaLaunch`](../Sources/WrappaLaunch/), and [`wrappa-launcher`](../Sources/wrappa-launcher/) for its windows | [app-runtime.md](app-runtime.md) |
 | The public Swift API | [`Wrappa`](../Sources/Wrappa/), and the other public products | [swift-api.md](swift-api.md), the product's DocC |

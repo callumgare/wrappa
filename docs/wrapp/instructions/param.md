@@ -58,7 +58,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   step: `text` by default, any kind [types.md](../types.md) lists, or one a
   [`REGISTER KIND`](register.md#register-kind) declares (`--kind=wine::session`). A
   default must be of its kind.
-- **A `PARAM` of a handle's kind** (`process`, `signal`, `state`, `store`,
+- **A `PARAM` of a handle's kind** (`process`, `signal`, `var`, `store`,
   …) **is a handle in the body, under its name**: written bare where a
   handle is named (`ON PROCESS installer --end`), and its fields read as
   `${param.installer.output}`. It's given by a handle's name, and has no
@@ -69,7 +69,7 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   for a process) `wrong-kind`, both at the use, and a `--default` is
   `wrong-kind` at the `PARAM`. `${param.<name>…}` reads what the handle
   it was given has to read, as its own namespace would: a process's fields
-  (`process.<name>…`), a state's or store's value; a signal, a lock, a
+  (`process.<name>…`), a variable's or store's value; a signal, a lock, a
   stage and a mount have none, so reading one is `wrong-kind`. A stage
   given is named in the body's `stage://<name>/…` paths, where it hides a
   stage of the same name, as the closest `PARAM` is the one read, and the

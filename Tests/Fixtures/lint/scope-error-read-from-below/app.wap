@@ -4,7 +4,7 @@ CONST late = "x"
 LAUNCH /usr/bin/true
 
 STAGE s
-  RUN echo ${state.mode}
-  STATE mode = "m"
+  RUN echo ${var.mode}
+  VAR mode = "m"
   RUN echo ${const.late}
 END

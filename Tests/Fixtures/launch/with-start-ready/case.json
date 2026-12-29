@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/ready.md § \"READY\" - a START whose WITH holds a READY waits for the first",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - ON EXIT THEN FAIL never fails for one that's stopped"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - ON EXIT THEN FAIL never fails for one that's stopped"
   ],
   "about": "A launch's START waits for its READY; its STOP doesn't reach its FAIL.",
   "mac": {

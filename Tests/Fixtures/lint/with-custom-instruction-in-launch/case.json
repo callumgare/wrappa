@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/syntax.md § \"`WITH`: what's attached to a statement\"",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - in a launch, a WITH's ON can hold any step"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - in a launch, a WITH's ON can hold any step"
   ],
   "about": "A custom instruction whose WITH holds a step, as a launch allows, used in a launch.",
   "mac": {

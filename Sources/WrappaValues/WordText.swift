@@ -19,7 +19,7 @@ package enum WordText {
 
   /// Text a watcher found, for a slot of a kind: a number as a `FIELD` of that kind reads
   /// one (`05`, `+5`), and otherwise as a word written there
-  /// (docs/wrapp/states-and-signals.md § "Text a watcher found").
+  /// (docs/wrapp/variables-and-signals.md § "Text a watcher found").
   package static func found(_ text: String, as schema: Schema) -> JSONValue {
     if ["number", "integer"].contains(schema.dereferenced.type), let number = number(text) {
       return .number(number)

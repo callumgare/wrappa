@@ -1,5 +1,5 @@
 APP --default-id=com.example.sig
-STATE foo = "top"
+VAR foo = "top"
 SIGNAL foo-changed
   ON MANUAL TRIGGER
   FIELD by --kind=text
@@ -8,8 +8,8 @@ END
 LAUNCH /usr/bin/true
 
 STAGE base
-  ON STATE CHANGE foo
-    TRIGGER foo-changed --by=base --value=${state.foo}
+  ON VAR CHANGE foo
+    TRIGGER foo-changed --by=base --value=${var.foo}
   END
   SET foo = "base"
 END
@@ -20,8 +20,8 @@ STAGE builder
 END
 
 STAGE main FROM base
-  ON STATE CHANGE foo
-    TRIGGER foo-changed --by=main --value=${state.foo}
+  ON VAR CHANGE foo
+    TRIGGER foo-changed --by=main --value=${var.foo}
   END
   ADD stage://builder/some/file Resources/
   SET foo = "main"

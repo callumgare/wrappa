@@ -46,7 +46,7 @@ REGISTER INSTRUCTION patch            # a scope block
 END
 
 STAGE base                            # a scope block
-  STATE mode = "direct"               # base's, and passed on through FROM
+  VAR mode = "direct"               # base's, and passed on through FROM
   IF input.patches HAS "taffy-sort"   # a plain block: no scope of its own
     SET mode = "patched"
     PATCH taffy-sort
@@ -54,7 +54,7 @@ STAGE base                            # a scope block
 END
 
 STAGE game FROM base
-  RUN echo ${state.mode}              # base's mode, passed on through FROM
+  RUN echo ${var.mode}              # base's mode, passed on through FROM
 END
 ```
 
@@ -155,11 +155,11 @@ When a value is known, and what may be computed then, is
 | [`TRY` … `ELSE`](instructions/try.md) | Statements whose failure runs the `ELSE` branch: in a launch only |
 | [`LAUNCH`](instructions/launch.md#the-block-form), as a block | Steps run when the app is opened, not by the build |
 | [`LAYER-HINT`](instructions/layer-hint.md) | Steps, with a layer kept after the last of them and none inside |
-| [`ON`](instructions/on.md) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
+| [`ON`](instructions/on.md) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([variables-and-signals.md § "Where `ON` can be written"](variables-and-signals.md#where-on-can-be-written)) |
 | [`ON BUILD END`](instructions/on.md#on-build-end) | Steps run once the target's last step has run |
 
 - **What's declared in a plain block belongs to the stage, or top level,
-  around it**: an `INPUT`, `CONST` or `STATE` declared in an `IF` branch or a
+  around it**: an `INPUT`, `CONST` or `VAR` declared in an `IF` branch or a
   `LAYER-HINT` can be used after the block's `END`
   ([In an `IF`](#in-an-if)).
 - **`ELSE IF` and `ELSE` close the branch before them and open the next one**,
@@ -174,7 +174,7 @@ declares it:
 
 | Scope | Declared by |
 | --- | --- |
-| [Inherited scope](#inherited-scope) | Every declaration not listed below: `INPUT`, `CONST`, `STATE` (and `SET`), `STORE`, `LOCK`, `SIGNAL`, `REGISTER`, `USE`, the names of a started process and a mount (`START … AS <name>`, `MOUNT … AS <name>`), and the name a custom instruction's returned handle is given where it's used (`<instruction> … AS <name>`) |
+| [Inherited scope](#inherited-scope) | Every declaration not listed below: `INPUT`, `CONST`, `VAR` (and `SET`), `STORE`, `LOCK`, `SIGNAL`, `REGISTER`, `USE`, the names of a started process and a mount (`START … AS <name>`, `MOUNT … AS <name>`), and the name a custom instruction's returned handle is given where it's used (`<instruction> … AS <name>`) |
 | [Lexical scope](#lexical-scope) | `PARAM`; what a handler is given, `${handler.…}`; a `FOR`'s name; a returned handle's name in the body that returns it; a failure, `${error.…}`, in a `TRY`'s `ELSE` |
 
 Where a declaration is written never changes its type of scope. A `CONST`
@@ -207,9 +207,9 @@ way:
     `COPY --from` does. None of that stage's declarations come with them.
   - **`FROM <path>` passes on no declarations**, as the folder it names
     isn't a `.wap` file's stage.
-- **A state's name is scoped as any declaration's is, but its value isn't**:
+- **A variable's name is scoped as any declaration's is, but its value isn't**:
   it has one value along the build's run order, whichever stage sets or reads
-  it ([STATE](instructions/state.md)).
+  it ([VAR](instructions/var.md)).
 - **A stage starts from the top level as it stands where the stage runs**,
   a difference from Docker: it's as if each stage were built `FROM` the top
   level's declarations, but not its tree. With a `--target`, the top level
@@ -232,7 +232,7 @@ way:
   ```
 
 - **The top level's own steps are a sequence too**: one sees only the
-  top-level declarations above it, and a state as it stands there.
+  top-level declarations above it, and a variable as it stands there.
 - **The order stages are written in never matters.** What a stage has comes
   from its `FROM` chain and the top level where it runs, not from the stages
   written above it. A stage can be named anywhere in the file, built on or
@@ -244,8 +244,8 @@ way:
   ([execution-model.md § "The run order"](../execution-model.md#the-run-order)).
 - **Every value a build's steps read is known when planned**
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)),
-  as a build's `ON` may only trigger signals, never `SET` a state
-  ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)).
+  as a build's `ON` may only trigger signals, never `SET` a variable
+  ([variables-and-signals.md § "Where `ON` can be written"](variables-and-signals.md#where-on-can-be-written)).
 
 #### In an `IF`
 
@@ -253,7 +253,7 @@ way:
   branch is taken: `IF platform.arch == "arm64"`, `CONST wine = "wine-arm64"`,
   `ELSE`, `CONST wine = "wine-x86"`. That isn't declaring it twice.
 - **One declared only in a branch that isn't taken** has no value, so using
-  it is an error when the build is planned, as reading a state before
+  it is an error when the build is planned, as reading a variable before
   anything has set it is.
 
 #### In a `FOR`
@@ -288,7 +288,7 @@ set before it *ran*, so:
   reading from below is the build's ([The top level](#the-top-level)), not the
   launch's.
 - **What it declares is the launch's own** (it may declare a `CONST`,
-  `STATE` or `SIGNAL`), read below it in the launch. The build never sees
+  `VAR` or `SIGNAL`), read below it in the launch. The build never sees
   it, and a stage built `FROM` this one doesn't inherit it.
 - **One in a custom instruction's body finds names where the instruction is
   defined**, as the body does, never the using stage's own, with their values
@@ -399,21 +399,21 @@ where it's used:
 - **Never the using stage's own.** A stage that uses `PATCH` can't hand it a
   value by declaring one with the same name. It gives it as a parameter.
 
-A state is the one difference between a name and its value. The name is
-found where the instruction is defined, as above, but a state has one value
+A variable is the one difference between a name and its value. The name is
+found where the instruction is defined, as above, but a variable has one value
 along the build's run order ([Inherited scope](#inherited-scope)), and the
 body reads it as it stands where the instruction is used:
 
 ```wrapp
-STATE mode = "a"
+VAR mode = "a"
 
 REGISTER INSTRUCTION show-mode
-  RUN echo ${state.mode}
+  RUN echo ${var.mode}
 END
 
 STAGE game
   SET mode = "b"
-  SHOW-MODE                 # "b": the state's value where SHOW-MODE is used
+  SHOW-MODE                 # "b": the variable's value where SHOW-MODE is used
 END
 ```
 
@@ -440,7 +440,7 @@ using it, and its steps change that stage's tree.
   stage started, and its own declarations above.
 - **A name with inherited scope is declared once in what a stage has.**
   Declaring a name the stage already has, whether its own, inherited through
-  `FROM`, or the top level's, is an error, so nothing is ever shadowed. A state
+  `FROM`, or the top level's, is an error, so nothing is ever shadowed. A variable
   is changed with `SET`, not declared again. Two stages that don't build on each
   other may each declare the same name. A `FOR`'s name follows the same rule:
   one a `FOR` around it already has is an error.
@@ -463,8 +463,8 @@ using it, and its steps change that stage's tree.
 - **A stage built `FROM` a module's stage inherits what that stage
   declares and registers under the module's name**, as the importer already
   names the module's things: `STAGE game FROM wine::macfixes-11.23-build4` has
-  `${wine::state.drives}`, `WINE::INSTALL` and `wine::prefix-data`, never
-  `${state.drives}`. Its handlers, being the module's, still name them by
+  `${wine::var.drives}`, `WINE::INSTALL` and `wine::prefix-data`, never
+  `${var.drives}`. Its handlers, being the module's, still name them by
   their short names. A module imported `DIRECTLY` has no name, so a stage
   built from one of its stages inherits its things as its own.
 
@@ -485,7 +485,7 @@ When a file with no top-level step can be built is [STAGE](instructions/stage.md
 What the top level means for scope is here:
 
 - **Its statements are a sequence**, wherever they are among the stages: one
-  sees only the top-level declarations above it, and a state as it stands
+  sees only the top-level declarations above it, and a variable as it stands
   there ([Inherited scope](#inherited-scope)).
 - **Reading a top-level declaration from below where it's declared is an
   error `wrappa lint` reports, whether or not a target is given**, as the

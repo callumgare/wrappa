@@ -44,8 +44,8 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
         "control ELSE", "control END",
       ])
     #expect(
-      parts("REPEAT\nUNTIL state.done") == [
-        "instruction REPEAT", "control UNTIL", "valueNamespace state", "name done",
+      parts("REPEAT\nUNTIL var.done") == [
+        "instruction REPEAT", "control UNTIL", "valueNamespace var", "name done",
       ])
   }
 
@@ -57,8 +57,8 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
         "interpolationEnd }",
       ])
     #expect(
-      parts("ON CONDITION state.a THEN RUN x") == [
-        "instruction ON", "instruction CONDITION", "valueNamespace state", "name a",
+      parts("ON CONDITION var.a THEN RUN x") == [
+        "instruction ON", "instruction CONDITION", "valueNamespace var", "name a",
         "control THEN", "instruction RUN", "shellCommand x",
       ])
   }
@@ -77,8 +77,8 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
 
   @Test func aLoneEqualsAndAnExpressionsParts() {
     #expect(
-      parts("CONST n = state.count + 2 == 3 AND NOT false") == [
-        "instruction CONST", "assignment =", "valueNamespace state", "name count", "operator +",
+      parts("CONST n = var.count + 2 == 3 AND NOT false") == [
+        "instruction CONST", "assignment =", "valueNamespace var", "name count", "operator +",
         "number 2", "operator ==", "number 3", "operator AND", "operator NOT", "constant false",
       ])
   }
@@ -222,7 +222,7 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
   }
 
   @Test func spansNeverOverlapAndStayOnTheirLine() {
-    let text = "RUN a \"${x\" \\\n  b\nCONST y = {\"a\": [1, ${state.z}]}\nADD \"open"
+    let text = "RUN a \"${x\" \\\n  b\nCONST y = {\"a\": [1, ${var.z}]}\nADD \"open"
     let spans = Highlighter.highlight(text, as: .file)
     let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
     for (one, next) in zip(spans, spans.dropFirst()) where one.line == next.line {

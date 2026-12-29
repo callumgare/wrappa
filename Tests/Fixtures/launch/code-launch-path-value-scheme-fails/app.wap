@@ -3,7 +3,7 @@ REGISTER INSTRUCTION place bin/place
 APP --default-id=com.example.code-launch-path-scheme
 RUN true
 LAUNCH
-  STATE where = ""
+  VAR where = ""
   SET where = "flags://x.txt"
-  PLACE ${state.where}
+  PLACE ${var.where}
 END

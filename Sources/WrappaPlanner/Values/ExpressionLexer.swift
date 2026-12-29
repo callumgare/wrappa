@@ -105,7 +105,7 @@ struct ExpressionLexer {
   }
 
   /// A name keeps its dashes: a `-` followed by a letter, digit or `_` is part of it
-  /// (docs/wrapp/value-expressions.md § "Expressions" - `state.running-jobs`).
+  /// (docs/wrapp/value-expressions.md § "Expressions" - `var.running-jobs`).
   private mutating func name() -> String {
     var name = ""
     while index < characters.count {

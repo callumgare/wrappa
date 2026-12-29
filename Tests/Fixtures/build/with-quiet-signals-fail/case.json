@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\" - it triggers once that long passes with no trigger of any of the signals it names; each trigger restarts the count; it has no data",
+    "docs/wrapp/variables-and-signals.md § \"`QUIET`: nothing for a while\" - it triggers once that long passes with no trigger of any of the signals it names; each trigger restarts the count; it has no data",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a FAIL ends the process and fails the statement",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - where progress shows in several ways, QUIET over the signals watching each does the same"
   ],

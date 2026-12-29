@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - an event the signature doesn't list, and a field its schema doesn't have, are errors",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - it's heard only in the use's WITH"
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - an event the signature doesn't list, and a field its schema doesn't have, are errors",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - it's heard only in the use's WITH"
   ],
   "about": "A misspelt event, a field the event doesn't have, and an ON of the event outside the use's WITH each fail the plan where they're written.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

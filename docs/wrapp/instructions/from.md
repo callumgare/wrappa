@@ -78,8 +78,8 @@ END
 - **It passes on what `STAGE … FROM` does**: the stage's tree, what it
   declares and registers, its records (`APP`, `LAUNCH`) and its
   `ON BUILD END` blocks ([Inherited scope](../blocks-and-scope.md#inherited-scope)).
-  A state is one [handle](../../glossary.md#handle) along the run order, so a
-  top-level step below `FROM` reads a state as the stage's last `SET` left
+  A variable is one [handle](../../glossary.md#handle) along the run order, so a
+  top-level step below `FROM` reads a variable as the stage's last `SET` left
   it. A path passes on its folder's files only.
 - **It passes them on to the top level alone.** Another stage starts from
   the top level's own declarations, never from what `FROM` passes on, so

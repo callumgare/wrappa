@@ -7,7 +7,7 @@ import WrappaSyntax
 /// - docs/wrapp/syntax.md § "What a signature tells the parser"
 /// - docs/wrapp/blocks-and-scope.md § "Body contexts"
 package struct Keyword: Sendable {
-  /// Its words, upper-case, joined by a space: `RUN`, `ON STATE CHANGE`, `REGISTER KIND`.
+  /// Its words, upper-case, joined by a space: `RUN`, `ON VAR CHANGE`, `REGISTER KIND`.
   package var name: String
   /// The body contexts it may be written in. A few rules narrow them further, as the binder
   /// checks (`STAGE` only outside every block, `REGISTER` and `USE` outside an `IF` or a

@@ -3,9 +3,9 @@ APP --default-id=com.example.hello
 
 STAGE base
   CONST dir = "a"
-  STATE mode = "x"
-  STATE mode = "y"
-  RUN echo ${const.dir} ${state.mode}
+  VAR mode = "x"
+  VAR mode = "y"
+  RUN echo ${const.dir} ${var.mode}
 END
 
 STAGE game FROM base

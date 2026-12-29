@@ -1,7 +1,7 @@
 INPUT level --kind=number
 REGISTER INSTRUCTION patch bin/patcher
 APP --default-id=com.example.code
-STATE mode = "plain"
+VAR mode = "plain"
 STAGE game
   PATCH --level=${input.level}
 END

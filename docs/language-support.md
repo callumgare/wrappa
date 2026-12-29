@@ -36,8 +36,8 @@ equivalent, by its type.
 | `""` in quotes, and `$$` | `constant.character.escape.wrapp` | `string` |
 | `${` and `}` around a [value](glossary.md#value) read into a word | `punctuation.section.interpolation.begin.wrapp`, `….end.wrapp` | `operator` |
 | A number, and `true`, `false` and `null` in any case | `constant.numeric.wrapp`, `constant.language.wrapp` | `number`; `keyword` |
-| A namespace of values: `const`, `state`, `input`, `param` and the rest, before their `.` | `variable.language.wrapp` | `variable` with `defaultLibrary` |
-| A name read in an expression: `attempt` in `state.attempt` | `variable.other.wrapp` | `variable` |
+| A namespace of values: `const`, `var`, `input`, `param` and the rest, before their `.` | `variable.language.wrapp` | `variable` with `defaultLibrary` |
+| A name read in an expression: `attempt` in `var.attempt` | `variable.other.wrapp` | `variable` |
 | An object's key: `width` in `{width: 800}` | `support.type.property-name.wrapp` | `property` |
 | A `$` that starts no value, outside a raw command | `invalid.illegal.wrapp` | (a problem instead) |
 | A `RUN`'s or `START`'s command, the shell's ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)) | `meta.embedded.shell.wrapp` | (the grammar's colours) |

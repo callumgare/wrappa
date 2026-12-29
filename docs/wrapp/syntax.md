@@ -10,7 +10,7 @@ is in [instructions.md](instructions.md); what a value can be, in
 ```wrapp
 # A comment, on a line of its own
 INPUT disc --kind=host-relative-path
-STATE renderer --one-of=metal,opengl = "metal"     # options before the =
+VAR renderer --one-of=metal,opengl = "metal"     # options before the =
 CONST window = {width: 800, height: 600}
 USE wine                                            # for wine::macfixes-11.23-build4, and its command runner
 
@@ -45,7 +45,7 @@ closing   := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
   `wrong-context` ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=`, `AS` and an `ON`'s `THEN` are the only infix words the grammar
   reserves.** Every other connecting word stays where it reads naturally (`FROM`, `MATCHES`,
-  `DIRECTLY`, `STATE CHANGE`, `MANUAL TRIGGER`), as a word the signature
+  `DIRECTLY`, `VAR CHANGE`, `MANUAL TRIGGER`), as a word the signature
   expects, as Docker's `HEALTHCHECK CMD` is: `STAGE game FROM base`,
   `ON LOG "setup.log" MATCHES "(\d+)%"`.
 - **One statement a line**, with its continuations
@@ -121,13 +121,13 @@ one line, with `THEN` before the statement and no `END`:
 
 ```wrapp
 SIGNAL mounted ON MANUAL TRIGGER
-ON STATE CHANGE phase THEN TRIGGER mounted
+ON VAR CHANGE phase THEN TRIGGER mounted
 ```
 
 It means the same as the block:
 
 ```wrapp
-ON STATE CHANGE phase
+ON VAR CHANGE phase
   TRIGGER mounted
 END
 ```
@@ -181,7 +181,7 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   `\` that's part of a word, in case a continuation was meant.
 - **`${…}` reads a value** into a word, on one line
   ([Handles and values](#handles-and-values)): `${const.install-dir}`,
-  `"${state.attempt} of 3"`. A word that's exactly one `${…}` keeps its
+  `"${var.attempt} of 3"`. A word that's exactly one `${…}` keeps its
   value's kind; one with `${…}` and anything else in it is text; and one
   with no `${…}`, given to a slot whose kind isn't text, is read as JSON
   ([Options](#options), [types.md](types.md#a-value-in-a-word)).
@@ -220,7 +220,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **Options may be written anywhere among a line's words, as long as
   they come**:
   - **before `=`**, as what follows it is an expression to the end of the
-    line: `STATE foo --kind=object = {bar: 4}`;
+    line: `VAR foo --kind=object = {bar: 4}`;
   - **before a raw command**, or a `LAUNCH`'s program: the first word that
     isn't an option starts it, and everything after it is the command, or
     the program's arguments.
@@ -230,8 +230,8 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **A value after `=` is an [expression](../glossary.md#expression)**, not
   words, running to the end of the line, or to an `AS <name>` or a comment
   ([value-expressions.md](value-expressions.md)). `${…}` isn't needed
-  around it: `SET attempt = state.attempt + 1`.
-- **`=` needs a space on each side**: the words of `STATE foo={bar: 4}`
+  around it: `SET attempt = var.attempt + 1`.
+- **`=` needs a space on each side**: the words of `VAR foo={bar: 4}`
   are `foo={bar:` and `4}`, none of them an `=` alone, so it has no value.
   `wrappa lint` explains it where a declaration's name has an `=` in it, and
   `wrappa fmt` doesn't guess.
@@ -249,7 +249,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
   list   := "[" [ expression ( "," expression )* [","] ] "]"
   ```
 
-  A bare key is a key by where it is, so `{bar: state.x}` reads `state.x`
+  A bare key is a key by where it is, so `{bar: var.x}` reads `var.x`
   into the key `bar`. A trailing comma is allowed.
 - **An expression continues onto the next line while a bracket is open**,
   with no `\`:
@@ -265,7 +265,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
   conditions of `IF`, `ELSE IF`, `WHILE` and `UNTIL`, and a `FOR`'s list
   (`IF platform.arch == "arm64"`, `FOR patch IN input.patches`). Inside a
   word, an expression is written in `${…}`:
-  `--when=${state.phase != "done"}`. Writing `${…}` where it could be left
+  `--when=${var.phase != "done"}`. Writing `${…}` where it could be left
   out means the same.
 
 ### A raw command
@@ -427,7 +427,7 @@ END
 
 | In a `WITH` | Does |
 | --- | --- |
-| [`ON`](instructions/on.md) | Hears the process's own events, and any other `ON`'s ([states-and-signals.md § "Events of a statement's own"](states-and-signals.md#events-of-a-statements-own)). |
+| [`ON`](instructions/on.md) | Hears the process's own events, and any other `ON`'s ([variables-and-signals.md § "Events of a statement's own"](variables-and-signals.md#events-of-a-statements-own)). |
 | [`MOUNT`](instructions/mount.md), for a `RUN` | Puts a mount in the app before the command starts, and removes it after it ends. |
 
 An `ON`'s body in a `WITH` can give its own statement three commands:
@@ -469,7 +469,7 @@ END
   `AS <name>`. To give an instruction the word itself last, quote it
   (`"WITH"`).
 - **It holds `ON`s**: the instruction's own events, and any other `ON`
-  ([states-and-signals.md § "A code instruction's events"](states-and-signals.md#a-code-instructions-events)).
+  ([variables-and-signals.md § "A code instruction's events"](variables-and-signals.md#a-code-instructions-events)).
 - **Only a code instruction's use takes one.** One of wrappa's own
   instructions, or a custom one written as a block, is an error with it
   (`unexpected-with`): give a `WITH` to the statements in the block that need
@@ -480,7 +480,7 @@ END
 Where a line's name goes depends on what it names:
 
 - **A name that's the identity of what's defined comes first**:
-  `STAGE <name>`, `STORE`, `LOCK`, `SIGNAL`, `INPUT`, `CONST`, `STATE`,
+  `STAGE <name>`, `STORE`, `LOCK`, `SIGNAL`, `INPUT`, `CONST`, `VAR`,
   `PARAM`, `FIELD`, `REGISTER INSTRUCTION`, `REGISTER PATH-SCHEME`,
   `REGISTER WATCHABLE`, `REGISTER KIND`.
 - **A name that labels the result of something a line does comes after
@@ -507,13 +507,13 @@ The slot decides how a word is read, never the word:
 
 | A slot that takes… | Is written | Such as |
 | --- | --- | --- |
-| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `TRIGGER copying`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
-| a value | words, with `${…}` reading a value into them | `ADD ${input.disc} Resources/game/`, `--title="${state.players} online"` |
-| an expression | the expression, `${…}` optional | `IF platform.arch == "arm64"`, `SET n = state.total` |
+| a [handle](../glossary.md#handle): a variable, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `TRIGGER copying`, `ON SIGNAL copying`, `ON VAR CHANGE renderer` |
+| a value | words, with `${…}` reading a value into them | `ADD ${input.disc} Resources/game/`, `--title="${var.players} online"` |
+| an expression | the expression, `${…}` optional | `IF platform.arch == "arm64"`, `SET n = var.total` |
 
 - **A handle's fields are values**, read with `${…}`:
   `${process.wineserver.output}`, `${store.saves}`.
-- **A handle can't be a value**: it isn't stored in a state or written in a
+- **A handle can't be a value**: it isn't stored in a variable or written in a
   `CONST` ([types.md](types.md)).
 - **A `PARAM` of a handle's kind is a handle in its body, under its name**:
   written bare in a handle slot (`ON PROCESS installer --end`), its fields read as
@@ -522,7 +522,7 @@ The slot decides how a word is read, never the word:
   process filter is a started process's name, bare (`ON PROCESS wineserver
   --end`), or any process on the Mac by name with `--named=`
   (`ON PROCESS --named="Steam" --start`).
-- **`ON` is always followed by a keyword** (`ON SIGNAL`, `ON STATE CHANGE`,
+- **`ON` is always followed by a keyword** (`ON SIGNAL`, `ON VAR CHANGE`,
   `ON CONDITION`, `ON LOG`, `ON MANUAL TRIGGER`), so what it listens to is
   never told apart by a word's case.
 
@@ -555,7 +555,7 @@ The slot decides how a word is read, never the word:
   ([REGISTER INSTRUCTION](instructions/register.md#register-instruction)).
 - **A module's name follows the rule for stage names**, and can't be `app`
   ([modules/overview.md](../modules/overview.md)).
-- **A value's, store's or signal's name** (`CONST`, `INPUT`, `STATE`, `PARAM`,
+- **A value's, store's or signal's name** (`CONST`, `INPUT`, `VAR`, `PARAM`,
   `STORE`, `SIGNAL`) is case-sensitive: `${const.Dir}` doesn't find
   `CONST dir`.
 - **A letter in a name is an ASCII one** (`a` to `z`, `A` to `Z`), and a
@@ -566,9 +566,9 @@ The slot decides how a word is read, never the word:
   as a namespace is in C++ or Rust: `STAGE game FROM wine::macfixes-11.23-build4`,
   `WINE::INSTALL`, `${wine::const.bin}`, `--kind=wine::session`; through a
   module of a module, `b::c::helper` ([modules/overview.md](../modules/overview.md)).
-- **Names keep their dashes** (`state.running-jobs`), so in an expression a
+- **Names keep their dashes** (`var.running-jobs`), so in an expression a
   `-` between two names is subtraction only with spaces around it
-  (`state.total - state.done`). `wrappa lint` warns about one without.
+  (`var.total - var.done`). `wrappa lint` warns about one without.
 
 ## Paths
 

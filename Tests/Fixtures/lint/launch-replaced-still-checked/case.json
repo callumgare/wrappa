@@ -5,7 +5,7 @@
     "docs/wrapp/instructions/launch.md § \"LAUNCH\" - an object is an error",
     "docs/cli.md § \"Check ids\""
   ],
-  "about": "One-program LAUNCHes a later LAUNCH replaces are still checked, each at its line and in line order: a path known only when reached, a path that leaves the app, an object argument. One reading a state, set later, is fine.",
+  "about": "One-program LAUNCHes a later LAUNCH replaces are still checked, each at its line and in line order: a path known only when reached, a path that leaves the app, an object argument. One reading a variable, set later, is fine.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

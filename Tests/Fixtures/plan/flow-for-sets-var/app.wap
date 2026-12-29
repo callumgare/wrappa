@@ -1,0 +1,8 @@
+VAR trail = ""
+APP --default-id=com.example.hello
+FOR item IN ["a", "b"]
+  SET trail = "${var.trail}${loop.item}"
+  RUN echo ${var.trail}
+END
+RUN echo final ${var.trail}
+LAUNCH /usr/bin/true

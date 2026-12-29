@@ -1,0 +1,6 @@
+USE ./lib/modes.wap
+REGISTER INSTRUCTION choose bin/choose
+APP --default-id=com.example.code
+CHOOSE
+RUN echo ${modes::var.mode}
+LAUNCH /usr/bin/true

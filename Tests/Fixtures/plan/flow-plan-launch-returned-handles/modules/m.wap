@@ -1,5 +1,5 @@
 REGISTER INSTRUCTION mark
-  PARAM s --kind=state
+  PARAM s --kind=var
   SET s = "marked"
 END
 REGISTER INSTRUCTION ready

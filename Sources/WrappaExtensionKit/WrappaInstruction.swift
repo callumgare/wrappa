@@ -15,7 +15,7 @@ public protocol WrappaInstruction: WrappaHandler {
   /// (`START … AS server`), or nil when it makes none.
   static var returns: Schema? { get }
   /// The events its work may trigger, which a use hears with an `ON` in its `WITH`
-  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   static var events: [InstructionEvent] { get }
 
   init()
@@ -154,22 +154,22 @@ public protocol StepContext: Sendable {
   /// (docs/extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside").
   func setAside(_ path: String) async throws
 
-  /// The states as they stand at the use, by the names its handler gives them, when it's
-  /// planned (`context.states`); empty when it's linted or built
-  /// (docs/extensions/swift-handlers.md § "States").
-  var states: [String: JSONValue] { get }
+  /// The variables as they stand at the use, by the names its handler gives them, when it's
+  /// planned (`context.vars`); empty when it's linted or built
+  /// (docs/extensions/swift-handlers.md § "Variables").
+  var vars: [String: JSONValue] { get }
 
-  /// Sets a state when the use is planned, as if a `SET` were written after its steps,
+  /// Sets a variable when the use is planned, as if a `SET` were written after its steps,
   /// answered as `sets`; refused outside the plan
   /// (docs/extensions/executable-handlers.md § "When the build is planned").
-  func set(_ state: String, to value: JSONValue) async throws
+  func set(_ variable: String, to value: JSONValue) async throws
 }
 
 extension StepContext {
-  public var states: [String: JSONValue] { [:] }
+  public var vars: [String: JSONValue] { [:] }
 
-  public func set(_ state: String, to value: JSONValue) async throws {
-    throw Refusal("a state is set only when the use is planned, not when it's \(phase.rawValue)")
+  public func set(_ variable: String, to value: JSONValue) async throws {
+    throw Refusal("a variable is set only when the use is planned, not when it's \(phase.rawValue)")
   }
 }
 

@@ -9,7 +9,7 @@ extension Planning {
     let beside = signals.active.compactMap { active -> PlannedListener? in
       guard let index = active.runtime else { return nil }
       var listener = signals.listeners[index]
-      listener.states = [0: stateValues(active.stateReads)]
+      listener.vars = [0: varValues(active.varReads)]
       return listener
     }
     let all = listeners.map(\.planned) + beside
@@ -17,7 +17,7 @@ extension Planning {
       .map { keyed($0, among: all, following: []) }
   }
 
-  /// What an `ON` listens to, its condition, its body and the states they read.
+  /// What an `ON` listens to, its condition, its body and the variables they read.
   /// `following` are the signals followed to it, each followed once.
   private func keyed(
     _ listener: PlannedListener, among all: [PlannedListener], following: Set<String>
@@ -27,8 +27,8 @@ extension Planning {
       "body": .array(listener.body.compactMap(Self.keyed)),
     ]
     json["when"] = listener.when
-    let states = listener.states.values.first ?? [:]
-    if !states.isEmpty { json["states"] = .object(states) }
+    let vars = listener.vars.values.first ?? [:]
+    if !vars.isEmpty { json["vars"] = .object(vars) }
     return .object(json)
   }
 

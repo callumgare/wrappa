@@ -263,7 +263,7 @@ private struct PlanTextWriter {
     let before = String(String.UnicodeScalarView(scalars[..<span.start]))
     let bare =
       ["IF", "ELSE", "FOR", "WHILE", "UNTIL"].contains(keyword)
-      || before.range(of: " = ") != nil && ["CONST", "STATE", "SET", "INPUT"].contains(keyword)
+      || before.range(of: " = ") != nil && ["CONST", "VAR", "SET", "INPUT"].contains(keyword)
     // In a string an expression holds, its text.
     let inString = before.filter { $0 == "\"" }.count % 2 == 1
     if bare && span.kind == "expression" && !inString { return value.jsonText }

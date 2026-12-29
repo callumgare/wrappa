@@ -61,7 +61,7 @@ so a change to any input runs the step, and every step after it.
 | A step's input | What's in its key |
 | --- | --- |
 | Its text as planned | Its keyword, options and arguments, with every value worked out. Where it's written isn't in it, nor its [stage](../glossary.md#stage)'s name, so a comment added above it keeps its layer |
-| What's in its [`WITH`](../wrapp/syntax.md#with-whats-attached-to-a-statement) | Each `MOUNT`, and each `ON` whose body holds a `STOP`, `FAIL` or `READY`: what it listens to, its conditions, those commands, and the states they read, as they are at the statement. When it listens to a signal, what triggers that signal is in it too: its watcher, and any `ON` that triggers it. An `ON` that leads to no such command isn't in it, as it changes nothing the step makes. A code instruction's step also has whether it's [run as a process](../extensions/executable-handlers.md#as-a-process), which an `ON` can decide |
+| What's in its [`WITH`](../wrapp/syntax.md#with-whats-attached-to-a-statement) | Each `MOUNT`, and each `ON` whose body holds a `STOP`, `FAIL` or `READY`: what it listens to, its conditions, those commands, and the variables they read, as they are at the statement. When it listens to a signal, what triggers that signal is in it too: its watcher, and any `ON` that triggers it. An `ON` that leads to no such command isn't in it, as it changes nothing the step makes. A code instruction's step also has whether it's [run as a process](../extensions/executable-handlers.md#as-a-process), which an `ON` can decide |
 | What's beside it | Each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place, as planned ([wrapp/processes-and-mounts.md § "Layers"](../wrapp/processes-and-mounts.md#layers)) |
 | Each [source](../glossary.md#source) it reads from outside the tree | Its hash, its checksum or a fingerprint ([What a source adds to a key](#what-a-source-adds-to-a-key)) |
 | A stage it copies from | The key of that stage's last step |
@@ -182,10 +182,10 @@ The next is then kept at the first point after where nothing is.
 - **[Triggers](../glossary.md#trigger) that follow the
   [run order](../glossary.md#run-order) are reported again**, in order, for the
   steps a restored layer covers: a `TRIGGER` between steps, a
-  [state](../glossary.md#state) changing, an `ON CONDITION`'s condition becoming
+  [variable](../glossary.md#variable) changing, an `ON CONDITION`'s condition becoming
   true. They come from the [plan](../glossary.md#plan) being built. Those that
   follow a process (a log, a file) aren't, as a restored layer never ran it
-  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals)).
+  ([wrapp/variables-and-signals.md § "Its signals"](../wrapp/variables-and-signals.md#its-signals)).
 - **A layer is put in place whole**, so none is ever taken half made.
 - **Restoring costs nothing until a file changes**, as the layer is cloned.
   Across volumes it's copied, and the log says so.

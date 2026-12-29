@@ -39,7 +39,7 @@ RUN ./configure.sh
 - **A caller follows it**: `wrappa build` and the [Swift API](../../swift-api.md) report a build's
   triggers and their data. In `wrappa build`'s table, a run of one
   signal's triggers is one line holding the latest trigger's data
-  ([states-and-signals.md § "Following a build"](../states-and-signals.md#following-a-build),
+  ([variables-and-signals.md § "Following a build"](../variables-and-signals.md#following-a-build),
   [cli/build.md § "Progress"](../../cli/build.md#progress)).
 - **It isn't a step**, and changes nothing in the tree. A `TRIGGER` between
   steps follows the run order, so it's replayed when a layer after it is

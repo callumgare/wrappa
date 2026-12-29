@@ -14,8 +14,8 @@ public struct RequestContext: Sendable {
   public let stage: String?
   /// The folder a relative path of the Mac's is in: the use's file's.
   public let folder: URL?
-  /// The states as they stand at that step, in a build's `plan` phase.
-  public let states: [String: JSONValue]
+  /// The variables as they stand at that step, in a build's `plan` phase.
+  public let vars: [String: JSONValue]
   /// All of it, as sent: `platform` and `alive` too.
   public let json: JSONValue
 
@@ -25,7 +25,7 @@ public struct RequestContext: Sendable {
     usedIn = json["used-in"]?.stringValue.flatMap(Use.init(rawValue:)) ?? .build
     stage = json["stage"]?.stringValue
     folder = json["folder"]?.stringValue.map { URL(fileURLWithPath: $0) }
-    states = json["states"]?.objectValue ?? [:]
+    vars = json["vars"]?.objectValue ?? [:]
   }
 }
 

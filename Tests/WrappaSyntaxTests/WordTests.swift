@@ -37,7 +37,7 @@ import WrappaSyntax
   }
 
   @Test func aValueIsAPieceOfItsWord() throws {
-    let parsed = try node(#"ADD ${input.disc}/Data "${state.attempt} of 3""#)
+    let parsed = try node(#"ADD ${input.disc}/Data "${var.attempt} of 3""#)
     guard case .word(let first) = parsed.items[0], case .word(let second) = parsed.items[1]
     else {
       Issue.record("not words")
@@ -49,7 +49,7 @@ import WrappaSyntax
       ])
     #expect(
       second.pieces == [
-        .value(Expression(text: "state.attempt", location: location(1, 27))), .text(" of 3"),
+        .value(Expression(text: "var.attempt", location: location(1, 27))), .text(" of 3"),
       ])
   }
 

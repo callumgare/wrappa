@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a RUN ends only once its own bodies are done"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - a RUN ends only once its own bodies are done"
   ],
   "about": "A FAIL after a step in a body, reached once the command has already exited, still fails the RUN.",
   "mac": {

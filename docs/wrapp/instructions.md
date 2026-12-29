@@ -17,7 +17,7 @@ What the "Is" column means:
 - **declaration**: names something the statements after it use, such as a
   value, a store, or a process or mount that lasts until it's ended.
 - **block**: holds a body of statements ([block](../glossary.md#block)).
-- **control**: decides where a body goes next. **change**: gives a `STATE` a
+- **control**: decides where a body goes next. **change**: gives a `VAR` a
   new value. **event**: triggers a signal. **import**: brings in a module.
   **base**: what the top level's tree starts from.
 
@@ -74,8 +74,8 @@ Besides these, a `.wap` file can use the instructions it defines with
 | --- | --- | --- |
 | [`CONST`](instructions/const.md) | declaration | A fixed value. |
 | [`INPUT`](instructions/input.md) | declaration | A value from outside. |
-| [`STATE`](instructions/state.md) | declaration | A value that can change. |
-| [`SET`](instructions/set.md) | change | A new value for a `STATE`. |
+| [`VAR`](instructions/var.md) | declaration | A value that can change. |
+| [`SET`](instructions/set.md) | change | A new value for a `VAR`. |
 
 ## Stores and locks
 
@@ -100,7 +100,7 @@ Besides these, a `.wap` file can use the instructions it defines with
 | Instruction | Is | Does |
 | --- | --- | --- |
 | [`SIGNAL`](instructions/signal.md) | declaration, or block | Names a signal: its watcher and its data. |
-| [`ON`](instructions/on.md) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
+| [`ON`](instructions/on.md) | block | Listens for a signal, a variable changing, a condition or a watcher, and runs its body each time it's triggered. |
 | [`TRIGGER`](instructions/trigger.md) | event | Triggers a signal by hand, with its data. |
 
 ## Extending wrappa

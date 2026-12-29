@@ -114,7 +114,7 @@ What a module defines is named `<module>::<name>`:
 | a signal `busy` | `ON SIGNAL scummvm::busy`, its data `${event.<field>}` in it |
 | a store `saves` | `MOUNT store --source=scummvm::saves …` |
 | a lock `client` | `STORE … --exclusive=scummvm::client` |
-| a `CONST` or `STATE` `games` | `${scummvm::const.games}`, `${scummvm::state.games}`, or `scummvm::const.games` where a statement expects a whole expression (the importer's `SET` can't change one) |
+| a `CONST` or `VAR` `games` | `${scummvm::const.games}`, `${scummvm::var.games}`, or `scummvm::const.games` where a statement expects a whole expression (the importer's `SET` can't change one) |
 
 - **Inside the module, its own things have their short names**: the module
   above writes `${const.games}`, not `${scummvm::const.games}`.
@@ -161,7 +161,7 @@ USE ./modules/platform.wap --account=${input.account} AS platform
   unless they're passed on.
 - **Each value is known when the build is planned**: written out, an
   input, a const, or a param whose value is (a `USE` in a `REGISTER` block,
-  or a module passing its own on to one it imports), never a state. A
+  or a module passing its own on to one it imports), never a variable. A
   value for a param the module doesn't declare, or a param with no default
   left out, fails `lint`.
 - **A module has one instance in a build**, so two `USE`s of it with

@@ -220,12 +220,12 @@ extension Planning {
     }
   }
 
-  /// Whether an expression reads a state that's a list, whole.
+  /// Whether an expression reads a variable that's a list, whole.
   private func readsAList(_ expression: JSONValue) -> Bool {
-    guard let read = expression["read"]?.stringValue, read.hasPrefix("state."),
-      let id = scope.declaration([], "state", String(read.dropFirst("state.".count)))
+    guard let read = expression["read"]?.stringValue, read.hasPrefix("var."),
+      let id = scope.declaration([], "var", String(read.dropFirst("var.".count)))
     else { return false }
-    return scope.states[id]?.schema?.json["type"] == "array"
+    return scope.vars[id]?.schema?.json["type"] == "array"
   }
 
   /// `rebuild-on-contents-change`, wrappa's: given once, true or false, on a mount with a

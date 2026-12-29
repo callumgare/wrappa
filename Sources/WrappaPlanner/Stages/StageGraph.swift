@@ -35,7 +35,7 @@ struct NameEntry: Hashable {
 }
 
 /// The names a stage, or the top level, has at a point in the run order, by key:
-/// `const.dir`, `engine::state.mode`, `instruction.PATCH`, `tools::instruction.INSTALL`,
+/// `const.dir`, `engine::var.mode`, `instruction.PATCH`, `tools::instruction.INSTALL`,
 /// `module.engine`, `engine::stage.base`. A module's are under its name, `::` and their
 /// own key.
 /// See docs/wrapp/blocks-and-scope.md § "Finding a name".

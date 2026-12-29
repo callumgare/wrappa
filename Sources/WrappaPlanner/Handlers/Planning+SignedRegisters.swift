@@ -11,7 +11,7 @@ import WrappaSyntax
 extension Planning {
   /// wrappa's own watchables' keywords, and `BUILD`, which a registration can't have.
   static let ownWatchables: Set<String> = Set(
-    WatcherWords.watchables + ["STATE", "MANUAL", "BUILD"])
+    WatcherWords.watchables + ["VAR", "MANUAL", "BUILD"])
 
   /// The name a registration declares: `mount-type.<name>`, `watchable.<KEYWORD>`.
   static func signedKey(_ keyword: String, _ name: String) -> String {

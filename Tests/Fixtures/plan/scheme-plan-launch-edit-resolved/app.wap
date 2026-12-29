@@ -4,7 +4,7 @@ REGISTER PATH-SCHEME prog bin/prog
 APP --default-id=com.example.scheme-plan-launch-edit
 RUN /usr/bin/true
 LAUNCH
-  STATE file = "prog://b.ini"
+  VAR file = "prog://b.ini"
   EDIT cfg://a.ini --create --ini=Video.Width=1280
-  EDIT ${state.file} --create --ini=Video.Width=800
+  EDIT ${var.file} --create --ini=Video.Width=800
 END

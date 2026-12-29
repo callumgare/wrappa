@@ -64,7 +64,7 @@ in [what a handler asks for](needs.md).
     as if written at the use. A relative path in the app needs nothing:
     it's from the tree's `Contents/`, as everywhere.
   - **`platform`**: the Mac's facts, as `${platform.…}` gives them.
-  - **`states`**: the states as they stand at that step.
+  - **`vars`**: the variables as they stand at that step.
   - **`alive`**: a list of the processes started and alive at that step,
     and of the mounts in place, in the order they were started or mounted
     ([wrapp/processes-and-mounts.md](../../wrapp/processes-and-mounts.md)).
@@ -74,13 +74,13 @@ in [what a handler asks for](needs.md).
     written in the app at build, and, for a module's type, its `target`
     setting, or `null` for a type with none. A runner uses `alive` to allow
     what a step needs to reach a process it runs.
-- **`platform`, `states` and `alive` are sent in a build's `plan` phase
+- **`platform`, `vars` and `alive` are sent in a build's `plan` phase
   only**, as a launch's are known only when it's reached. These are the
   exceptions:
-  - **A module's handler is sent `states` in a launch's `plan` phase**: its own
-    module's states, at their values where the launch starts, the build's end.
+  - **A module's handler is sent `vars` in a launch's `plan` phase**: its own
+    module's variables, at their values where the launch starts, the build's end.
     Only the module's own handlers set them, so they're known when planned
-    ([wrapp/states-and-signals.md § "Known when planning"](../../wrapp/states-and-signals.md#known-when-planning)).
+    ([wrapp/variables-and-signals.md § "Known when planning"](../../wrapp/variables-and-signals.md#known-when-planning)).
     So a module's launch use reads what its build use set, as
     `ROSETTA::REQUIRE` does. Its path scheme's `resolve` in the `launch` phase
     is sent the same.
@@ -101,11 +101,11 @@ in [what a handler asks for](needs.md).
   ([`started`](needs.md#started-the-processs-program)). **`arguments`** are as
   written. `${…}` is already substituted in both.
 - **`sets`**, from an instruction's or an editor's `describe` in `plan`, is the new values
-  of states, as if a `SET` for each were written after its statements: each a
-  state declared where it's used, by its name alone. A module's state
+  of variables, as if a `SET` for each were written after its statements: each a
+  variable declared where it's used, by its name alone. A module's variable
   (`steam::mode`) is set only by its own module's handlers, as a `SET`
   can't change one
-  ([wrapp/states-and-signals.md § "States"](../../wrapp/states-and-signals.md#states)).
+  ([wrapp/variables-and-signals.md § "Variables"](../../wrapp/variables-and-signals.md#variables)).
   Where there's no tree, a use with an execute step is skipped, and its
   `sets` with it
   ([execution-model.md § "The top level and the tree"](../../execution-model.md#the-top-level-and-the-tree)).
@@ -130,8 +130,8 @@ in [what a handler asks for](needs.md).
   a handle of the kind the signature gives; the line using it names the
   handle with `AS`
   ([extension-points.md § "REGISTER INSTRUCTION"](../extension-points.md#register-instruction)).
-- **A state is named as it is where the handler was registered**,
-  in `context.states` and `sets`: a module's handler names its own
+- **A variable is named as it is where the handler was registered**,
+  in `context.vars` and `sets`: a module's handler names its own
   module's by their short names
   ([executable-handlers.md § "When the build is planned"](../executable-handlers.md#when-the-build-is-planned)).
 
@@ -265,7 +265,7 @@ When the build is planned:
 → { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
     "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/windows-game",
-                 "platform": { "arch": "arm64", "macos": "15.7" }, "states": {}, "alive": [] } }
+                 "platform": { "arch": "arm64", "macos": "15.7" }, "vars": {}, "alive": [] } }
 ← { "type": "response", "id": "f1",
     "statements": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
                  "needs": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ],
@@ -373,13 +373,13 @@ program, the one place it's written, before any of its uses is checked:
 - **`returns`**, if it returns a handle, is that handle's kind, as a schema:
   `"returns": { "wrappa:handle": "process" }`. Each use's `describe` then
   answers which of its statements makes it ([The actions](#the-actions)).
-- **`events`**, if its work has [events](../../wrapp/states-and-signals.md#a-code-instructions-events)
+- **`events`**, if its work has [events](../../wrapp/variables-and-signals.md#a-code-instructions-events)
   to report, is each one's name and its data's schema, an object with a
   property for each field, as a watchable's `fields` are
   ([Watching](#watching)): `"events": { "INSTALLED": { "type": "object",
   "properties": { "count": { "type": "integer" } } } }`. A name is a capital
   letter, then capital letters, digits and `-`, and never one an `ON` or
-  `SIGNAL` of wrappa's own uses (`OUTPUT`, `EXIT`, `LOG`, `SIGNAL`, `STATE`
+  `SIGNAL` of wrappa's own uses (`OUTPUT`, `EXIT`, `LOG`, `SIGNAL`, `VAR`
   and the like). Anything else makes the signature unreadable. Its work
   triggers one with [`trigger`](needs.md#trigger-an-instructions-event).
 - **wrappa checks every use against it** before sending `describe`: each
@@ -403,11 +403,11 @@ editor's or a mount type's) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
 plan, and in `IF` branches a plan wouldn't take. It then plans the
 target too, as `wrappa plan` does, asking each instruction, command
-runner and editor, and a launch's mount types, in the `plan` phase, with the states as they stand there, and each
+runner and editor, and a launch's mount types, in the `plan` phase, with the variables as they stand there, and each
 path scheme in the `lint` phase. A build's `RUN` or `START` given an option
 read from an input `lint` isn't given is asked in the `lint` phase instead,
 as that value isn't known. So a mistake is found even where no plan
-reaches, and one only the states show is found where the target reaches
+reaches, and one only the variables show is found where the target reaches
 it.
 
 ```json
@@ -420,11 +420,11 @@ it.
 ```
 
 - **What isn't known yet is marked, not left out.** An argument, option
-  value or path that reads an input, a state or anything else only a plan
+  value or path that reads an input, a variable or anything else only a plan
   knows is `{ "unknown": "<its source text>" }`. One with a value known
   without planning (a `CONST`, literal text) is given as usual.
 - **`context` has only what's known without planning**: `used-in`, `stage`
-  and `folder`. No `states`, and no `platform`, as `lint` checks for either
+  and `folder`. No `vars`, and no `platform`, as `lint` checks for either
   kind of Mac.
 - **The answer is a check's, not statements**:
   - nothing: it found nothing wrong;
@@ -506,7 +506,7 @@ What wrappa does with the path depends on its scheme:
   each time a step reads it
   ([building/what-builds-keep.md § "The download cache"](../../building/what-builds-keep.md#the-download-cache)).
 
-### Example: a path scheme that resolves from a state
+### Example: a path scheme that resolves from a variable
 
 ```wrapp
 USE wine
@@ -518,25 +518,25 @@ END
 ```
 
 `WINE::DRIVE` links a drive to its folder, never copying it, and records it
-in the module's `drives` state, which the scheme's `resolve` reads, so
+in the module's `drives` variable, which the scheme's `resolve` reads, so
 `D:\…` resolves from the next line. Both are the module's handlers, so both
-name the state `drives`, though the importer reads it as
-`${wine::state.drives}`, as a stage built `FROM wine::macfixes-11.23-build4` inherits the
-module stage's states under the module's name
+name the variable `drives`, though the importer reads it as
+`${wine::var.drives}`, as a stage built `FROM wine::macfixes-11.23-build4` inherits the
+module stage's variables under the module's name
 ([wrapp/blocks-and-scope.md § "Finding a name"](../../wrapp/blocks-and-scope.md#finding-a-name)).
 
 ```json
 → { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",
     "name": "DRIVE", "instruction": "WINE::DRIVE", "options": [], "arguments": ["d", "SharedSupport/patches"],
     "context": { "used-in": "build", "stage": "game",
-                 "states": { "drives": {} }, … } }
+                 "vars": { "drives": {} }, … } }
 ← { "type": "response", "id": "r1",
     "statements": [ { "execute": { "letter": "d", "folder": "SharedSupport/patches" }, "label": "record drive D:" } ],
     "sets": { "drives": { "d": "SharedSupport/patches" } } }
 
 → { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine",
     "path": "wine://D:\\patch.exe", "use": "app",
-    "context": { "states": { "drives": { "d": "SharedSupport/patches" } }, … } }
+    "context": { "vars": { "drives": { "d": "SharedSupport/patches" } }, … } }
 ← { "type": "response", "id": "r2", "path": "SharedSupport/patches/patch.exe" }
 ```
 
@@ -597,7 +597,7 @@ given, and the launcher fills them in when it reaches the step. Every
 other command, a build's all included, is text, so a runner that reads
 only text sees a list only for a launch's command that reads such a
 value, or, in [the `lint` phase](#the-lint-phase), one that reads what
-`lint` doesn't know (an input, a state). A runner's
+`lint` doesn't know (an input, a variable). A runner's
 `--match` is matched against the command with each unknown as its source
 text.
 
@@ -733,7 +733,7 @@ mount of it is described, when it's linted and planned:
   carry it, filled in when the step runs ([At launch](messages.md#at-launch)).
   In a list, each item is known or unknown by itself: `["first", store.saves]`
   is `["first", { "unknown": "[\"first\", store.saves][1]" }]`. A
-  [state](../../glossary.md#state) that is a whole list is refused
+  [variable](../../glossary.md#variable) that is a whole list is refused
   (`wrong-kind`), as how many items it will hold isn't known.
 - **wrappa checks each mount against the signature first**, as it does a
   code instruction's use: a setting the schema doesn't have, one of
@@ -758,7 +758,7 @@ mount of it is described, when it's linted and planned:
 - **A `MOUNT`'s removal is described again where it's removed**, as what's
   alive there may differ from where it was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
   end. wrappa sends `describe` once more, with the same `settings`,
-  `"part": "remove"`, and the `context` as it stands there: the states
+  `"part": "remove"`, and the `context` as it stands there: the variables
   then, and `alive` without the mount itself; at a stage's end, only what's
   older than the mount, as what's in place is stopped or removed newest
   first. The handler describes only the removal, answering `place: []`;
@@ -855,7 +855,7 @@ then, each time a signal it's the watcher of is
 - **What `watch` is sent**: `name`, `arguments`, `context` and `process`.
   `name` is the keyword as registered, in upper case, without the
   importer's namespace (`PORT-OPEN`). `arguments` are the watcher's,
-  worked out as the signal is armed (a `${state.…}` as it stands then), so every one is known, at launch too, and none is
+  worked out as the signal is armed (a `${var.…}` as it stands then), so every one is known, at launch too, and none is
   `{ "unknown": … }`. `context` has `used-in`, `stage` and `folder` only.
   `process`, `{ "pid", "path" }`, is for a watcher in a `WITH`. The `watch`
   is sent once that process's pid is known, and its `path` is left out if

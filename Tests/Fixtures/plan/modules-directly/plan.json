@@ -14,7 +14,7 @@
   "statements": {
     "$includes": [
       {"id": 2, "instruction": "CONST"},
-      {"id": 3, "instruction": "STATE"},
+      {"id": 3, "instruction": "VAR"},
       {
         "id": 4,
         "instruction": "RUN",
@@ -24,7 +24,7 @@
       {
         "id": 8,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${const.dir} ${state.mode}"}]
+        "content": [{"display": "RUN echo ${const.dir} ${var.mode}"}]
       }
     ]
   }

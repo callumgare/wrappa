@@ -5,7 +5,7 @@ import WrappaSyntax
 /// for the checks that hold of the file rather than of a plan
 /// (docs/cli/lint.md § "What it checks" - every stage and branch).
 struct FileValues {
-  /// A declaration of a value: `INPUT`, `CONST` or `STATE`.
+  /// A declaration of a value: `INPUT`, `CONST` or `VAR`.
   struct Declaration {
     var namespace: String
     var name: String
@@ -34,16 +34,16 @@ extension Planning {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
       let keyword = node.keyword.uppercased()
-      if recording, ["INPUT", "CONST", "STATE"].contains(keyword), let name = Self.name(of: node) {
+      if recording, ["INPUT", "CONST", "VAR"].contains(keyword), let name = Self.name(of: node) {
         let namespace = keyword.lowercased()
         file.declarations.append(
           FileValues.Declaration(
             namespace: namespace, name: name, location: node.location, topLevel: topLevel))
         if keyword == "INPUT", file.inputs[name] == nil { file.inputs[name] = node.location }
       }
-      // An ON STATE CHANGE follows its state, so it reads it.
-      if keyword == "ON STATE CHANGE", let name = Self.name(of: node) {
-        file.reads.insert("state.\(name)")
+      // An ON VAR CHANGE follows its variable, so it reads it.
+      if keyword == "ON VAR CHANGE", let name = Self.name(of: node) {
+        file.reads.insert("var.\(name)")
       }
       readItems(node.items)
       for expression in [node.assignment, node.expression].compactMap({ $0 }) {

@@ -90,7 +90,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
 - **When planned, or, for a path only a launch knows, when reached.** A
-  launch's path read from a state its `ON` sets, known only when reached,
+  launch's path read from a variable its `ON` sets, known only when reached,
   is resolved when the launch reaches it, through the schemes visible where
   it's written. That's as the plan resolves one it knows: a `--match` and
   `--to` by the launcher, a program by the app's copy of it, sent `resolve`
@@ -105,7 +105,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   ([`store://`](#store)). That's `EDIT`'s file, the slot of a
   `LAUNCH` block that takes a path in the app and reads one known when
   reached. Any other path known only when reached (a watcher's, read from
-  a state) isn't resolved: one with a scheme fails the step, as it's never
+  a variable) isn't resolved: one with a scheme fails the step, as it's never
   read as a relative path. So does a code instruction's option or argument
   of a path's kind known only when a launch reaches it, any path with a
   scheme in it failing the step before its handler is sent `execute`,
@@ -203,9 +203,9 @@ END
   store://flags/done.flag`), each making the store the launch's
   ([stores.md § "At launch"](stores.md#at-launch)).
 - **A value may come after the store's name**
-  (`store://saves/${state.file}`), never be it: `store://${state.s}/x` fails
+  (`store://saves/${var.file}`), never be it: `store://${var.s}/x` fails
   the plan (`known-when-reached`). A whole path from a value
-  (`${state.target}`) works only with a store the launch has for another
+  (`${var.target}`) works only with a store the launch has for another
   reason, and otherwise fails the step.
 - **Its slot says whether it's read or written**: `ADD` and a `bind` mount
   read it, and a `store` mount and a launch's `EDIT` write it. As `ADD`'s

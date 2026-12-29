@@ -11,7 +11,7 @@ import WrappaTestSupport
     #expect(LaunchStores.storeName(read: "store.saves") == "saves")
     #expect(LaunchStores.storeName(read: "platform::store.sign-in") == "platform::sign-in")
     #expect(LaunchStores.storeName(read: "a::b::store.x") == "a::b::x")
-    #expect(LaunchStores.storeName(read: "state.mode") == nil)
+    #expect(LaunchStores.storeName(read: "var.mode") == nil)
   }
 
   /// @see docs/wrapp/stores.md § "How a lock is held" - the locks a step takes at once are taken in their keys' order, as are a launch's before its first step (by key, then sharing, `app-bundle-id` first)

@@ -66,7 +66,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
 
 /// What the build's signals do as it runs: what's armed when, what fails the build.
 @Suite struct BuildSignalsTests {
-  /// @see docs/wrapp/states-and-signals.md § "Signals" - triggers without end, from
+  /// @see docs/wrapp/variables-and-signals.md § "Signals" - triggers without end, from
   /// one trigger as the build runs, fail the build, naming the signals
   @Test func anOnTriggeringWhatItHearsFailsTheBuild() async throws {
     let (events, error) = try await buildWatching(
@@ -92,7 +92,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
 
   /// @see docs/execution-model.md § "The run order" - with --target, the top
   /// level runs first, without a tree
-  /// @see docs/wrapp/states-and-signals.md § "When a signal listens" - a top-level
+  /// @see docs/wrapp/variables-and-signals.md § "When a signal listens" - a top-level
   /// signal listens for the whole build
   @Test func aTopLevelWatcherIsArmedWithATarget() async throws {
     let written = Flag()
@@ -182,7 +182,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(failure.summary.contains("the second is broken"))
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "Events of a statement's own" - a STOP or a FAIL
+  /// @see docs/wrapp/variables-and-signals.md § "Events of a statement's own" - a STOP or a FAIL
   /// does nothing once something else is ending the process, its stage's end here
   @Test func aStartsFailDoesNothingOnceItsStageIsEndingIt() async throws {
     let (events, error) = try await buildWatching(
@@ -210,7 +210,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
 
   /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - FAIL
   /// fails the step, with its reason
-  /// @see docs/wrapp/states-and-signals.md § "Watching a process" - after the process
+  /// @see docs/wrapp/variables-and-signals.md § "Watching a process" - after the process
   /// exits, wrappa reads each watcher a last time, so the output written just before it
   /// exited isn't missed
   @Test func aRunsFailFoundInItsLastReadFailsIt() async throws {
@@ -267,7 +267,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(triggers(events, of: "up").count == 1)
   }
 
-  /// @see docs/wrapp/states-and-signals.md § "When a signal listens" - it's one signal:
+  /// @see docs/wrapp/variables-and-signals.md § "When a signal listens" - it's one signal:
   /// every stage that can see it hears the same triggers, and
   /// isn't given a copy
   @Test func aFileSignalTriggersOnceThroughFrom() async throws {

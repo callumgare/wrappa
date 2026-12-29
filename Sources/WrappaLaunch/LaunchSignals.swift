@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaValues
 
 /// What arms a watcher at launch, and so what disarms it
-/// (docs/wrapp/states-and-signals.md § "When a signal listens").
+/// (docs/wrapp/variables-and-signals.md § "When a signal listens").
 enum LaunchArmOwner: Hashable, Sendable {
   /// A signal's, by its declaration, or an `ON`'s watcher written in
   /// place: until the launch's end.
@@ -54,13 +54,13 @@ struct LaunchSignalDecl: Sendable {
 }
 
 /// An `ON` the launch has reached: what it listens to, its `--when` and `--latest`, and
-/// its body (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+/// its body (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
 struct LaunchListener: Sendable {
   /// Its place among the `ON`s reached.
   var id: Int
   enum Listens: Sendable {
     case signal(String)
-    case state(String)
+    case `var`(String)
     case condition(JSONValue)
     case watcher
     /// An event of the code instruction whose use's `WITH` it's in, by its name.
@@ -89,7 +89,7 @@ struct LaunchListener: Sendable {
   var strand: Int { step.map(LaunchStrand.of(step:)) ?? LaunchStrand.ons }
   /// Whether it only gives its statement commands (with `IF`s around them), which act as
   /// the trigger comes, ahead of any queue
-  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   var onlyCommands: Bool {
     step != nil && !node.body.isEmpty && node.body.allSatisfy(\.isOwnCommand)
   }

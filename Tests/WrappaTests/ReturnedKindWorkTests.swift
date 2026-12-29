@@ -43,7 +43,7 @@ import Testing
     var text = """
       APP --default-id=a.b
       REGISTER INSTRUCTION i0
-        STATE m = "a"
+        VAR m = "a"
         RETURN m
       END
 
@@ -64,7 +64,7 @@ import Testing
     text += """
       I30 AS mode
       SET mode = "b"
-      RUN echo ${state.mode}
+      RUN echo ${var.mode}
       LAUNCH /usr/bin/true
       """
     let flow = try FlowCase(text)

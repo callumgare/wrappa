@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/protocol/actions.md § \"Example: a path scheme that resolves from a state\" - a drive it doesn't have is answered with an error",
+    "docs/extensions/protocol/actions.md § \"Example: a path scheme that resolves from a variable\" - a drive it doesn't have is answered with an error",
     "docs/extensions/protocol/messages.md § \"Requests and responses\" - error in a response refuses or fails the request, its text shown at the .wap file's line"
   ],
   "about": "A scheme's handler refuses E:\\x.txt with an error: the plan fails at the ADD (refused), showing the handler's text.",

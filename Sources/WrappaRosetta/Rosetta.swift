@@ -6,7 +6,7 @@ import WrappaRosettaHandlers
 public enum Rosetta: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "rosetta", fileText: fileText, revision: "142fe135e2fce5c1",
+    name: "rosetta", fileText: fileText, revision: "c5912476fbd64abf",
     handlers: RosettaHandlers.handlers,
     uses: [])
 
@@ -16,7 +16,7 @@ public enum Rosetta: CoreModule {
 
     # Whether a build's ROSETTA::REQUIRE has put the helper in the app, which a launch's reads
     # when it's planned: the module's own, set only by its handlers.
-    STATE helper-added = false
+    VAR helper-added = false
 
     REGISTER INSTRUCTION require ./Handlers/
     """#

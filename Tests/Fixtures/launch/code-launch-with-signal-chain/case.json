@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - its events, and named signals and states, are heard from the start of its work"
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - its events, and named signals and variables, are heard from the start of its work"
   ],
   "about": "An event leads to a named signal, whose slow body in the same WITH is done before the next step, though the work itself ended at once.",
   "mac": {

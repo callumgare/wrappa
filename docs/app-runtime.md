@@ -100,8 +100,8 @@ Its `ON`s react while it runs, beside its steps, but don't keep it running: when
 itself, an `ON` [body](glossary.md#body) that's running finishes and the
 [triggers](glossary.md#trigger) still waiting are dropped; a quit gives a
 body's running step ten seconds ([Quitting](#quitting)).
-Its [states](glossary.md#state) and [signals](glossary.md#signal) are its own: nothing outside the app follows them
-([wrapp/states-and-signals.md § "Where `ON` can be written"](wrapp/states-and-signals.md#where-on-can-be-written)).
+Its [variables](glossary.md#variable) and [signals](glossary.md#signal) are its own: nothing outside the app follows them
+([wrapp/variables-and-signals.md § "Where `ON` can be written"](wrapp/variables-and-signals.md#where-on-can-be-written)).
 
 None of these waits has a time limit. A launch that may still work is waited
 for until it does, or until the person gives up. A wait ends early only when
@@ -153,7 +153,7 @@ Before it starts the program, or a block's first step, the launcher:
   launch makes or installs is looked for before that step has run. So,
   reached whatever happens, it fails the launch: put the step that uses
   it in a `TRY` (or an `IF`), or name it by a value known only when
-  reached (`RUN ${state.tool}`), and it's looked for as it's reached.
+  reached (`RUN ${var.tool}`), and it's looked for as it's reached.
 
 ### The launch's processes
 

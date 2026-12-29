@@ -130,19 +130,19 @@ extension Planning {
       watcher = planned
     }
     let (when, body, reads) = compile(active, event: event)
-    active.stateReads = reads
+    active.varReads = reads
     let number = signals.counter + 1
     var planned = PlannedListener(
       key: key, from: signals.counter, to: number, when: when,
       latest: Self.option("latest", of: syntax) != nil, body: body,
-      states: [number: stateValues(reads)], at: syntax.location)
+      vars: [number: varValues(reads)], at: syntax.location)
     planned.step = number
     planned.watcher = watcher
     return WithListener(active: active, planned: planned)
   }
 
   /// A `QUIET` naming no signals listens to every other event of its `WITH`
-  /// (docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while").
+  /// (docs/wrapp/variables-and-signals.md § "`QUIET`: nothing for a while").
   private mutating func fillQuiet(_ listeners: inout [WithListener]) {
     let quiet = listeners.indices.filter {
       if case .quiet(let named, _)? = listeners[$0].planned.watcher?.kind { return named.isEmpty }
@@ -166,7 +166,7 @@ extension Planning {
   }
 
   /// The step counted has started: its `WITH`'s `ON`s are the plan's, and, for a `START`,
-  /// whose process lasts, given each later step's states.
+  /// whose process lasts, given each later step's variables.
   mutating func listenWithStep(isStart: Bool) {
     for var listener in signals.nextStepListeners {
       listener.active.runtime = signals.listeners.count

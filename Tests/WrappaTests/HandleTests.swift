@@ -52,9 +52,9 @@ import WrappaExtensionKit
     #expect(plan.steps[1].arguments.first == "server")
   }
 
-  /// @see docs/wrapp/blocks-and-scope.md § "Lexical scope" - a returned state is
+  /// @see docs/wrapp/blocks-and-scope.md § "Lexical scope" - a returned variable is
   /// the caller's, by its AS name, set and read as one declared there
-  @Test func aReturnedStateInALaunchIsTheCallers() async throws {
+  @Test func aReturnedVariableInALaunchIsTheCallers() async throws {
     let flow = try FlowCase(
       """
       USE ./m.wap
@@ -63,19 +63,19 @@ import WrappaExtensionKit
       LAUNCH
         M::MODE AS mode
         SET mode = "b"
-        RUN echo ${state.mode}
+        RUN echo ${var.mode}
       END
       """,
-      files: ["m.wap": "REGISTER INSTRUCTION mode\n  RETURN STATE = \"a\"\nEND\n"])
+      files: ["m.wap": "REGISTER INSTRUCTION mode\n  RETURN VAR = \"a\"\nEND\n"])
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
     let steps = plan.json["launch"]?["statements"]?.arrayValue ?? []
-    #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
+    #expect(steps.map { $0["keyword"] } == ["VAR", "SET", "RUN"])
     #expect(steps[0]["arguments"] == [["value": "mode"]])
     #expect(steps[1]["arguments"] == [["value": "mode"]])
     let command = steps[2]["arguments"]?.arrayValue?.first?["command"]?.arrayValue
-    #expect(command?.last?["read"] == ["expression": ["read": "state.mode"]])
+    #expect(command?.last?["read"] == ["expression": ["read": "var.mode"]])
   }
 
   /// @see docs/wrapp/instructions/return.md § "RETURN" - a returned LOCK made by the RETURN must give --key, as its key would otherwise be its name

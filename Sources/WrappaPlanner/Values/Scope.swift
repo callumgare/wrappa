@@ -2,9 +2,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// The event an `ON` hears, as its body reads it
-/// (docs/wrapp/states-and-signals.md § "A trigger's data").
+/// (docs/wrapp/variables-and-signals.md § "A trigger's data").
 struct HeardEvent {
-  /// What it is, for a message: `the signal copying`, `STATE CHANGE`, `LOG`.
+  /// What it is, for a message: `the signal copying`, `VAR CHANGE`, `LOG`.
   var what: String
   /// Its data's fields.
   var fields: [String] = []
@@ -18,7 +18,7 @@ struct HeardEvent {
 /// The values declared so far along the run order, and what's read of them
 /// (docs/wrapp/blocks-and-scope.md § "Inherited scope": a declaration is used below
 /// it). Each value is kept by its declaration, and found through the names the stage being
-/// planned has, so a state is one value along the run order whichever stage names it.
+/// planned has, so a variable is one value along the run order whichever stage names it.
 final class Scope: ValueEnvironment {
   /// An `INPUT` declared: its kind, and its value, given or its default.
   struct InputSlot {
@@ -28,8 +28,8 @@ final class Scope: ValueEnvironment {
     var missingReported = false
   }
 
-  /// A `STATE` declared: its kind, and its value as it stands; nil before anything sets it.
-  struct StateSlot {
+  /// A `VAR` declared: its kind, and its value as it stands; nil before anything sets it.
+  struct VarSlot {
     var schema: Schema?
     var value: Evaluated?
   }
@@ -41,7 +41,7 @@ final class Scope: ValueEnvironment {
   var inputs: [DeclID: InputSlot] = [:]
   /// Each `CONST`'s value, and each `FOR`'s item in the pass being planned.
   var consts: [DeclID: Evaluated] = [:]
-  var states: [DeclID: StateSlot] = [:]
+  var vars: [DeclID: VarSlot] = [:]
   /// Each `REGISTER KIND`'s record, by its declaration: its schema, the kinds its fields
   /// name under its `$defs`, by their names where it's declared
   /// (docs/wrapp/instructions/register.md § "REGISTER KIND").
@@ -58,7 +58,7 @@ final class Scope: ValueEnvironment {
   var inputsRead: [String: JSONValue] = [:]
   /// The names of the inputs read, known or not.
   var inputsReached: Set<String> = []
-  /// Whether a launch's values are being read, where a state and `${platform.…}` are
+  /// Whether a launch's values are being read, where a variable and `${platform.…}` are
   /// known only when the app is opened (docs/execution-model.md § "When a value is known").
   var inLaunch = false
   /// Whether a one-program launch is being read, and when: its program and arguments take
@@ -68,11 +68,11 @@ final class Scope: ValueEnvironment {
 
   /// When a one-program launch is read.
   enum OneProgramLaunch {
-    /// Checked where it's written, as every one reached is: a state is unknown there, as
+    /// Checked where it's written, as every one reached is: a variable is unknown there, as
     /// the launch reads its value at the build's end.
     case atItsLine
-    /// The one that won, planned at the build's end: a state is read at its value there,
-    /// known when planned (docs/wrapp/states-and-signals.md § "Known when planning").
+    /// The one that won, planned at the build's end: a variable is read at its value there,
+    /// known when planned (docs/wrapp/variables-and-signals.md § "Known when planning").
     case atBuildEnd
   }
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
@@ -86,34 +86,34 @@ final class Scope: ValueEnvironment {
   /// How many `TRY` `ELSE`s of a launch the values being read are in, where `${error.…}` is
   /// read (docs/wrapp/instructions/try.md § "TRY").
   var tryElses = 0
-  /// What a state read in a launch is written in front of: the module names the bodies
+  /// What a variable read in a launch is written in front of: the module names the bodies
   /// being expanded are reached through (docs/formats/plan.md § "Its schema").
   var readPrefix = ""
   /// The handles the body being expanded names by names of its own, by those names
   /// (docs/wrapp/blocks-and-scope.md § "Lexical scope").
   var handles: [String: HandleAlias] = [:]
-  /// The name the plan and a launch know a state, store or signal by, by its declaration,
+  /// The name the plan and a launch know a variable, store or signal by, by its declaration,
   /// for one a use returned, which the caller names otherwise (`PASS phase AS other` is
-  /// `phase`; `MODE AS mode`'s body's state is `mode`)
+  /// `phase`; `MODE AS mode`'s body's variable is `mode`)
   /// (docs/wrapp/instructions/return.md § "RETURN").
   var launchNames: [DeclID: String] = [:]
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
   var storesRead: [(DeclID, String)] = []
   /// The event the `ON` whose body is being planned hears; nil outside one
-  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
+  /// (docs/wrapp/variables-and-signals.md § "A trigger's data").
   var event: HeardEvent?
   /// Whether values known only when reached may be read: a watcher's, and a build's `ON`
   /// body's (docs/execution-model.md § "When a value is known").
   var reachedAllowed = false
-  /// While a build's `ON` body heard as the build runs is planned: the states it reads,
+  /// While a build's `ON` body heard as the build runs is planned: the variables it reads,
   /// each read when it's reached, by the name it's read as; nil otherwise.
-  var stateReads: [String: DeclID]?
+  var varReads: [String: DeclID]?
   /// What a registered handler's block is given, `${handler.…}`, while its steps are
   /// planned where it's used; nil elsewhere (docs/extensions/extension-points.md
   /// § "REGISTER" - what the handler is given has lexical scope).
   /// A runner's in a launch may be known only when reached, its command reading a
-  /// state (docs/extensions/extension-points.md § "Its forms").
+  /// variable (docs/extensions/extension-points.md § "Its forms").
   var handler: [String: Evaluated]?
   /// The names only the built `.wap` file's top-level `FROM` gave it, while a top-level
   /// statement that takes effect with a target is planned: it may not use one, as `FROM` is
@@ -139,8 +139,8 @@ final class Scope: ValueEnvironment {
       let id = try declared(lookup, at: location)
       guard let value = consts[id] else { throw undeclared(lookup, at: location) }
       return value
-    case "state":
-      return try readState(lookup, at: location)
+    case "var":
+      return try readVar(lookup, at: location)
     case "param" where lookup.modules.isEmpty && handles[lookup.name]?.isParam == true:
       return try readHandleParam(lookup, at: location)
     case "param" where lookup.modules.isEmpty, "handler" where lookup.modules.isEmpty:
@@ -173,7 +173,7 @@ final class Scope: ValueEnvironment {
   }
 
   /// `${param.<name>…}` for a `PARAM` of a handle's kind: what the handle it was given
-  /// has to read, a process's fields or a state's or store's value, as read through its
+  /// has to read, a process's fields or a variable's or store's value, as read through its
   /// own namespace; a signal, lock, stage or mount has none
   /// (docs/wrapp/instructions/param.md § "PARAM").
   private func readHandleParam(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
@@ -181,44 +181,44 @@ final class Scope: ValueEnvironment {
   {
     let alias = handles[lookup.name]!
     let kind = alias.kind ?? .process
-    guard [.process, .state, .store].contains(kind) else {
+    guard [.process, .var, .store].contains(kind) else {
       throw Problem(
         check: "wrong-kind",
-        message: "\(lookup.base) is a \(kind.rawValue), a handle with no value to read: it's "
-          + "named bare where a \(kind.rawValue) is", location: location)
+        message: "\(lookup.base) is a \(kind.word), a handle with no value to read: it's "
+          + "named bare where a \(kind.word) is", location: location)
     }
     var read = lookup
     read.namespace = kind.rawValue
     return try self.read(read, at: location)
   }
 
-  /// docs/wrapp/instructions/state.md § "STATE" - reading it before a SET is an error; in a
+  /// docs/wrapp/instructions/var.md § "VAR" - reading it before a SET is an error; in a
   /// launch it's known when reached.
-  private func readState(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+  private func readVar(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
     let id = try declared(lookup, at: location)
-    guard let state = states[id] else { throw undeclared(lookup, at: location) }
+    guard let variable = vars[id] else { throw undeclared(lookup, at: location) }
     switch oneProgramLaunch {
     case .atItsLine?: return .unknown
     case .atBuildEnd?: break
     case nil:
       if inLaunch { return .reached(["read": .string(launchRead(lookup))]) }
     }
-    if stateReads != nil {
-      stateReads?[lookup.base] = id
+    if varReads != nil {
+      varReads?[lookup.base] = id
       return .reached(["read": .string(lookup.base)])
     }
-    guard let value = state.value else {
+    guard let value = variable.value else {
       throw Problem(
-        check: "state-not-set",
+        check: "var-not-set",
         message: "\(lookup.base) has no value here: nothing has set it yet", location: location)
     }
     return value
   }
 
   /// `${event.<field>}`: the data of the trigger being handled, only in an `ON`, and only a
-  /// field that `ON`'s event has (docs/wrapp/states-and-signals.md § "A trigger's data").
+  /// field that `ON`'s event has (docs/wrapp/variables-and-signals.md § "A trigger's data").
   private func readEvent(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
@@ -327,7 +327,7 @@ final class Scope: ValueEnvironment {
 
   /// A name read that isn't declared above it: one declared below says so.
   func undeclared(_ lookup: Lookup, at location: SourceLocation) -> Problem {
-    let known = ["input", "const", "state", "loop", "param", "handler", "error"]
+    let known = ["input", "const", "var", "loop", "param", "handler", "error"]
     guard known.contains(lookup.namespace) else {
       return Problem(
         check: "undeclared-name",

@@ -10,7 +10,7 @@ package struct ValueExpression: Sendable, Hashable {
     case literal(JSONValue)
     /// A quoted text, which may read values into itself with `${…}`.
     case text([TextPart])
-    /// A value read by its name: `state.attempt`, `wine::const.bin`, `const.patches[x].url`.
+    /// A value read by its name: `var.attempt`, `wine::const.bin`, `const.patches[x].url`.
     case lookup(Lookup)
     /// A list, each item an expression.
     case list([ValueExpression])
@@ -52,7 +52,7 @@ package struct ObjectEntry: Sendable, Hashable {
 package struct Lookup: Sendable, Hashable, CustomStringConvertible {
   /// The modules it's read through, outermost first; empty for the file's own.
   package var modules: [String]
-  /// `input`, `const`, `state`, `param`, `platform`, …
+  /// `input`, `const`, `var`, `param`, `platform`, …
   package var namespace: String
   /// The name declared in the namespace.
   package var name: String

@@ -1,10 +1,10 @@
 APP --default-id=com.example.hello
-STATE mode = "top"
+VAR mode = "top"
 SET mode = "above-from"
 STAGE base
-  RUN echo ${state.mode}
+  RUN echo ${var.mode}
   SET mode = "base"
 END
 FROM base
-RUN echo ${state.mode}
+RUN echo ${var.mode}
 LAUNCH /usr/bin/true

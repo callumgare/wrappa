@@ -34,7 +34,7 @@ published releases.
 
 - **Its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, then the module's step that lays
   the folder in. The `APP` giving the entitlements comes between the last two, and is no
-  step of the plan. The version and its features go into the module's states as it's planned.
+  step of the plan. The version and its features go into the module's variables as it's planned.
 - **The archive holds one folder**, `wine-<id>-macos-x86_64/`, with `bin/`, `lib/` and
   `share/`. It's unpacked into `SharedSupport/.wine-unpacked/`, and the module's step moves
   that one folder to `SharedSupport/wine`.
@@ -294,7 +294,7 @@ the server has ended by itself and Wine's processes are gone.
   [module's own links](../modules/wine/drives-and-links.md#the-modules-own-links) go to
   (`temp/windows` and `temp/user`). It's removed as the session closes, so it's never in a
   layer: none is kept while a server lives, and a `RUN`'s session closes before its step ends.
-- **It places the drives at a path of the Mac's**, from the `mac-drives` state, replacing only
+- **It places the drives at a path of the Mac's**, from the `mac-drives` variable, replacing only
   the letter's blocked link, or one to its own path that a crash left. The letter is blocked
   again when it closes.
 - **A link out of the tree is allowed while it's open**, as a mount's is.
@@ -311,8 +311,8 @@ and its type in the registry: for a CD-ROM, the value `<letter>:`, `cdrom`, in
 - **A store's folder** is a relative link too, as it's at a fixed depth under the home folder
   ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)).
 - **A path of the Mac's** can't be reached by a relative link. So it's kept in the module's
-  `mac-drives` state, packed into the prefix's record, and linked as a session opens.
-- **The `drives` state** maps each letter to its folder, at build only, for `D:\…` to resolve
+  `mac-drives` variable, packed into the prefix's record, and linked as a session opens.
+- **The `drives` variable** maps each letter to its folder, at build only, for `D:\…` to resolve
   through.
 - **A `wine::drive` mount's `source`s at build** are `bind` mounts at
   `SharedSupport/.wine-drives/<letter>-<n>`. Its place step merges them into
@@ -356,7 +356,7 @@ through wrappa's `set-aside`, as a file-pattern target is several files.
   record they share or the prefix's `.reg` files. So two layers on one step don't collide
   (`mounts-collide`).
 - **The warning of a build's edit that a layer overrides** comes from the module's
-  `registry-edits` state, which each set or remove is added to as it's planned.
+  `registry-edits` variable, which each set or remove is added to as it's planned.
 - **`identity.reg`'s `MachineGuid`** is a new random GUID, lower-case with its dashes.
 
 ### The tools

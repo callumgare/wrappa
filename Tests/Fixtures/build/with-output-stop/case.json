@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - OUTPUT CONTAINS triggers for a line the process writes",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - OUTPUT CONTAINS triggers for a line the process writes",
     "docs/wrapp/instructions/stop.md § \"STOP\" - with no name, it stops the statement whose WITH it's in, which succeeds, whatever the exit status",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a STOP lets the statement succeed"
   ],

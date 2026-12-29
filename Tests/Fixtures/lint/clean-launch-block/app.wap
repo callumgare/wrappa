@@ -1,24 +1,24 @@
 STAGE game
   STORE saves --key=com.example.x.saves
   LAUNCH
-    STATE attempt = 0
-    STATE launched = false
-    ON STATE CHANGE attempt
-      RUN echo "attempt ${state.attempt}"
+    VAR attempt = 0
+    VAR launched = false
+    ON VAR CHANGE attempt
+      RUN echo "attempt ${var.attempt}"
     END
     REPEAT
-      SET attempt = state.attempt + 1
+      SET attempt = var.attempt + 1
       TRY
         RUN /usr/bin/true --saves="${store.saves}"
         SET launched = true
       ELSE
         RUN echo "${error.message}"
       END
-      IF state.attempt >= 3
+      IF var.attempt >= 3
         BREAK
       END
-    UNTIL state.launched
-    WHILE NOT state.launched
+    UNTIL var.launched
+    WHILE NOT var.launched
       BREAK
     END
     FOR size IN [640, 800]

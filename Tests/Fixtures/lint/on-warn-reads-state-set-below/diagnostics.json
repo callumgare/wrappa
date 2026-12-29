@@ -1,1 +1,0 @@
-{"errors": [], "warnings": [{"check": "on-reads-state-set-below", "at": {"line": 9}}, {"check": "on-reads-state-set-below", "at": {"line": 12}}]}

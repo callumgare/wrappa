@@ -87,7 +87,7 @@ usable in a build and a launch, doing different things in each.
 
   Used in a launch whose app has no helper (no `ROSETTA::REQUIRE` in its
   build), it fails the plan (`rosetta-helper-missing`). The build's use
-  sets a state of the module's, which the launch's use reads when it's
+  sets a variable of the module's, which the launch's use reads when it's
   planned, so the helper counts as in the app once a
   build's use comes before the launch in the run order. Without Rosetta,
   an app whose helper is gone when it's opened (one taken out of it, or a use in a stage

@@ -13,7 +13,7 @@
   "statements": [
     {"id": 1, "instruction": "USE"},
     {"id": 2, "instruction": "CONST"},
-    {"id": 3, "instruction": "STATE"},
+    {"id": 3, "instruction": "VAR"},
     {"id": 4, "instruction": "USE"},
     {"id": 5, "instruction": "CONST"},
     {"id": 6, "instruction": "APP"},
@@ -23,7 +23,7 @@
       "instruction": "RUN",
       "content": [
         {
-          "display": "RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}",
+          "display": "RUN echo ${tools::const.bin} ${tools::var.mode} ${const.copied}",
           "at": {"file": "app.wap", "line": 5}
         }
       ]

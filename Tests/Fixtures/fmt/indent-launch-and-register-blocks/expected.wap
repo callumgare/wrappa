@@ -8,19 +8,19 @@ END
 
 STAGE game
   LAUNCH
-    STATE attempt = 0
-    ON STATE CHANGE attempt
+    VAR attempt = 0
+    ON VAR CHANGE attempt
       RUN echo again
     END
     REPEAT
-      SET attempt = state.attempt + 1
+      SET attempt = var.attempt + 1
       TRY
         RUN /usr/bin/true
       ELSE
         RUN echo failed
       END
-    UNTIL state.attempt >= 3
-    WHILE state.attempt < 5
+    UNTIL var.attempt >= 3
+    WHILE var.attempt < 5
       BREAK
     END
   END

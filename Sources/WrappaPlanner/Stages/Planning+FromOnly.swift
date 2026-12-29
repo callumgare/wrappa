@@ -30,7 +30,7 @@ extension Planning {
     return result
   }
 
-  /// A signal, store, lock or state named by its key that stands for what only the top
+  /// A signal, store, lock or variable named by its key that stands for what only the top
   /// level's `FROM` gave it, named by a statement that takes effect with a target: reported.
   /// It's the declaration that's restricted: a module's own, or a body's, of the same name
   /// isn't.

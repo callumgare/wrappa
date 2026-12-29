@@ -234,7 +234,7 @@ private func bound(_ text: String) -> [String] {
 
   /// @see docs/wrapp/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
   @Test func aLoopsBodyMaySet() {
-    #expect(bound("LAUNCH\n  STATE n = 0\n  WHILE true\n    SET n = 1\n  END\nEND") == [])
+    #expect(bound("LAUNCH\n  VAR n = 0\n  WHILE true\n    SET n = 1\n  END\nEND") == [])
     #expect(bound("FOR x IN [1]\n  SET n = 1\nEND") == [])
   }
 

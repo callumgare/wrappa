@@ -34,7 +34,7 @@ package enum TaggedValues {
         try inner(expression), Schema(json: schema), tagged, at: location, paths: paths)
     }
     if let expression = tagged["word"], let schema = tagged["schema"] {
-      // docs/wrapp/states-and-signals.md § "Text a watcher found" - it's read by the kind of
+      // docs/wrapp/variables-and-signals.md § "Text a watcher found" - it's read by the kind of
       // the slot it's given to.
       let found = try inner(expression)
       return found.stringValue.map { WordText.found($0, as: Schema(json: schema)) } ?? found
@@ -104,7 +104,7 @@ package enum TaggedValues {
   }
 
   /// A read: its value, or, for a read with fields after its name
-  /// (`state.settings.mode`), its name's value indexed as brackets are.
+  /// (`var.settings.mode`), its name's value indexed as brackets are.
   private static func read(
     _ name: String, at location: PlanLocation, resolve: (String) -> JSONValue?
   ) throws(ValueProblem) -> JSONValue {

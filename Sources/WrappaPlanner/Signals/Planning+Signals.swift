@@ -2,9 +2,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Signals, `ON`, `TRIGGER` and `ON BUILD END` along the run order:
-// - docs/wrapp/states-and-signals.md § "Signals"
-// - docs/wrapp/states-and-signals.md § "Its signals"
-// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/variables-and-signals.md § "Signals"
+// - docs/wrapp/variables-and-signals.md § "Its signals"
+// - docs/wrapp/variables-and-signals.md § "Where `ON` can be written"
 // - docs/formats/plan.md § "Its schema" - `signals`, `build-end`
 extension Planning {
   var signalContext: SignalContext {
@@ -64,14 +64,14 @@ extension Planning {
           location: syntax.location))
       return
     }
-    // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a state
+    // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a variable
     // are never named alike.
-    if isDeclared("state", name) {
+    if isDeclared("var", name) {
       problems.append(
         Problem(
-          check: "signal-and-state-share-name",
-          message: "SIGNAL \(name): a state is named \(name) here already, and a signal and a "
-            + "state are never named alike", location: syntax.location))
+          check: "signal-and-var-share-name",
+          message: "SIGNAL \(name): a variable is named \(name) here already, and a signal and a "
+            + "variable are never named alike", location: syntax.location))
     }
     if declaresInLoop("SIGNAL", at: syntax.location) { return }
     let id = declID(syntax.location)
@@ -99,7 +99,7 @@ extension Planning {
     (decl.schema, decl.fieldKinds, decl.fieldDefaults) = Self.dataSchema(own: own, fields: fields)
     scope.names[NameKey.value([], "signal", name)] = NameEntry(id: id)
     signals.decls[key] = decl
-    // docs/wrapp/states-and-signals.md § "Where `ON` can be written" - a launch's own
+    // docs/wrapp/variables-and-signals.md § "Where `ON` can be written" - a launch's own
     // signals are armed as the launch runs, never by the build.
     if flow.inLaunch { return }
     if !signals.order.contains(key) { signals.order.append(key) }
@@ -140,7 +140,7 @@ extension Planning {
 
   /// A watcher armed where the run order reaches it, in the tree of the stage it's in, and
   /// again in each stage built `FROM` it, while those are built.
-  /// See docs/wrapp/states-and-signals.md § "When a signal listens".
+  /// See docs/wrapp/variables-and-signals.md § "When a signal listens".
   mutating func arm(_ arming: PlannedArming) {
     var arming = arming
     arming.stage = stageDisplay

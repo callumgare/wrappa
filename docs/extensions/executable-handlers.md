@@ -158,7 +158,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 - **`${…}` is substituted before it sees them**, as for any instruction.
 - **A `WITH` after it holds `ON`s** that hear its events, and what its process
   does while it runs
-  ([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)).
+  ([wrapp/variables-and-signals.md § "A code instruction's events"](../wrapp/variables-and-signals.md#a-code-instructions-events)).
   Hearing the process needs a use with one execute step marked as the
   process ([As a process](#as-a-process)); on any other, it fails the plan.
 - **It may return a [handle](../glossary.md#handle)**, which the line
@@ -208,7 +208,7 @@ written, with the protocol's `signature` action:
   options and arguments in the [schema language](../wrapp/types.md),
   where it may be used, `build` and/or `launch` (`used-in`, as the kit's
   `usableIn` declares it), the kind of handle it returns, if any, and the
-  [events](../wrapp/states-and-signals.md#a-code-instructions-events) its work
+  [events](../wrapp/variables-and-signals.md#a-code-instructions-events) its work
   reports, if any.
   wrappa expands `used-in` to the [body contexts](../glossary.md#body-context) it may be
   written in: `build` to the top level, a stage, a handler and a build's end,
@@ -261,17 +261,17 @@ SharedSupport/fonts/`), in order.
 - **Its statements can't depend on the tree**, which doesn't exist yet when
   the build is planned. Its work, when it's built, can read the tree; which
   statements it has and which instructions it calls can't change because of it.
-- **It may set states**: the new values of states declared where it's used,
+- **It may set variables**: the new values of variables declared where it's used,
   as if a `SET` for each were written after its statements. As for any `SET` in a
   build, each value is known when planning. This is how an instruction tells
   a path scheme about a new drive
-  ([wrapp/states-and-signals.md](../wrapp/states-and-signals.md)).
+  ([wrapp/variables-and-signals.md](../wrapp/variables-and-signals.md)).
   A use whose execute step is skipped, where there's no tree (a target's
   top level, a module's), sets nothing, as what it sets is what its step
   did
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-- **It names states as they're named where it was registered**, in what it's
-  told and what it sets: a module's handler names its module's states by
+- **It names variables as they're named where it was registered**, in what it's
+  told and what it sets: a module's handler names its module's variables by
   their short names (`drives`, not `wine::drives`), whatever the importer
   called the module. A handler the `.wap` file registered names a module's
   as the `.wap` file does (`wine::drives`). So with the stores its
@@ -279,9 +279,9 @@ SharedSupport/fonts/`), in order.
   names (`store://gstreamer-build`), wherever it's used, and a store its
   module doesn't have by its name where it's used, as a store an
   importer's mount gives its type in a setting (`--source=store://saves`) is.
-  A module's handler may set its own module's states, even used in an
-  importer's stage, as the module's instructions are how its states
-  change; another's handler may only set the states it could `SET`
+  A module's handler may set its own module's variables, even used in an
+  importer's stage, as the module's instructions are how its variables
+  change; another's handler may only set the variables it could `SET`
   ([SET](../wrapp/instructions/set.md)).
 - **One whose statements are all instruction statements is expanded** into
   them, as a custom instruction's block is: each its own statement, layered as that
@@ -350,7 +350,7 @@ written out; an execute step asks the handler to do its work in the stage's tree
 `wrappa lint` asks every use of a code instruction whether it's right,
 including those in stages it can't plan and `IF` branches a plan wouldn't
 take, before planning what it can. A value only a plan knows (an input, a
-state) is marked unknown. wrappa checks the use against the instruction's
+variable) is marked unknown. wrappa checks the use against the instruction's
 signature first (each option's name, the number of arguments, each value's
 kind), and the instruction checks what else it can. It answers that
 it found nothing wrong, an error, warnings, or that it can't check this
@@ -361,12 +361,12 @@ use without planning, which `lint` reports without failing
 
 A use run as a process is the handler's to run: a code instruction's use
 whose `WITH` needs a process
-([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `START`
+([wrapp/variables-and-signals.md § "A code instruction's events"](../wrapp/variables-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `START`
 or in a `RUN` with a `WITH` that hears its process
 ([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
 The `ON`s in its `WITH` listen from before its program starts until it ends.
 A code instruction's own events are heard from the start of its work
-([wrapp/states-and-signals.md § "Events of a statement's own"](../wrapp/states-and-signals.md#events-of-a-statements-own)).
+([wrapp/variables-and-signals.md § "Events of a statement's own"](../wrapp/variables-and-signals.md#events-of-a-statements-own)).
 
 - **It's told so when it's planned**, with the name a `START` gives it with
   `AS`, if any, and
@@ -375,7 +375,7 @@ A code instruction's own events are heard from the start of its work
   process.
 - **Its work says which program it started**, its path and process id, as
   soon as it has, which fills in the process's `path`, `dir` and `name`
-  ([wrapp/states-and-signals.md § "Watching a process"](../wrapp/states-and-signals.md#watching-a-process)).
+  ([wrapp/variables-and-signals.md § "Watching a process"](../wrapp/variables-and-signals.md#watching-a-process)).
   Work that ends without saying so fails the step.
 - **Its standard output and standard error are the process's `stdout` and
   `stderr`**, and so its `output`
@@ -501,7 +501,7 @@ The same for its statements and its calls:
   options ([protocol/actions.md § "Statements"](protocol/actions.md#statements)).
 - **Not** declarations or blocks (`LAUNCH`, `STORE`, `IF`, a `REGISTER`):
   what they say is settled when the build is planned.
-- **Not `SET`**: a code instruction sets states with its plan's answer
+- **Not `SET`**: a code instruction sets variables with its plan's answer
   instead.
 
 ## In a launch

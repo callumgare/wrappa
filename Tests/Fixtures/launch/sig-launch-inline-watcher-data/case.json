@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - a field of an object and an item of a list are read by their own kinds"
+    "docs/wrapp/variables-and-signals.md § \"Text a watcher found\" - a field of an object and an item of a list are read by their own kinds"
   ],
-  "about": "In a launch, an ON with a LOG written in place sets a state of a record kind from its named groups: the number field is a number, which arithmetic on the state then takes, and the list's item text.",
+  "about": "In a launch, an ON with a LOG written in place sets a variable of a record kind from its named groups: the number field is a number, which arithmetic on the variable then takes, and the list's item text.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

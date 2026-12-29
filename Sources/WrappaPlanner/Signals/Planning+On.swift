@@ -17,19 +17,19 @@ extension Planning {
       else { return }
       listener.hears = .signal(key: decl.key, id: decl.id)
       record(&listener, key: decl.key, event: event(of: decl))
-    case "ON STATE CHANGE":
+    case "ON VAR CHANGE":
       guard let word = syntax.firstPlainWord, let name = word.literal else { return }
       let parts = name.components(separatedBy: "::")
-      guard let id = scope.declaration(Array(parts.dropLast()), "state", parts.last!) else {
+      guard let id = scope.declaration(Array(parts.dropLast()), "var", parts.last!) else {
         problems.append(
           scope.undeclared(
             Lookup(
-              modules: Array(parts.dropLast()), namespace: "state", name: parts.last!, path: []),
+              modules: Array(parts.dropLast()), namespace: "var", name: parts.last!, path: []),
             at: word.location))
         return
       }
-      listener.hears = .stateChange(id)
-      _ = compile(listener, event: .stateChange)
+      listener.hears = .varChange(id)
+      _ = compile(listener, event: .varChange)
     case "ON CONDITION":
       guard let condition = syntax.expression else { return }
       // One already true at its line doesn't trigger there.
@@ -41,7 +41,7 @@ extension Planning {
         Problem(
           check: "wrong-context",
           message: "MANUAL TRIGGER is a SIGNAL block's watcher: an ON listens to a signal, "
-            + "a state, a condition or a watcher", location: syntax.location))
+            + "a variable, a condition or a watcher", location: syntax.location))
       return
     default:
       guard await planInlineWatcher(&listener) else { return }
@@ -50,7 +50,7 @@ extension Planning {
   }
 
   /// An `ON` with its watcher written in place: an unnamed signal, armed from its line
-  /// (docs/wrapp/states-and-signals.md § "When a signal listens").
+  /// (docs/wrapp/variables-and-signals.md § "When a signal listens").
   mutating func planInlineWatcher(_ listener: inout ActiveListener) async -> Bool {
     let syntax = listener.node.syntax
     guard
@@ -72,17 +72,17 @@ extension Planning {
   }
 
   /// The record of an `ON` that hears moments as the build runs: its body with what's
-  /// known when planned worked out, the trigger's data and the states it reads read
+  /// known when planned worked out, the trigger's data and the variables it reads read
   /// when it's heard.
   mutating func record(_ listener: inout ActiveListener, key: String, event: HeardEvent) {
     let (when, body, reads) = compile(listener, event: event)
-    listener.stateReads = reads
+    listener.varReads = reads
     listener.runtime = signals.listeners.count
     signals.listeners.append(
       PlannedListener(
         key: key, from: signals.counter, to: signals.counter, when: when,
         latest: Self.option("latest", of: listener.node.syntax) != nil, body: body,
-        states: [signals.counter: stateValues(reads)], at: listener.node.syntax.location))
+        vars: [signals.counter: varValues(reads)], at: listener.node.syntax.location))
   }
 
   /// An `ON`'s body as one heard as the build runs: checked where it's written, whatever it
@@ -91,13 +91,13 @@ extension Planning {
     JSONValue?, [ListenerNode], [String: DeclID]
   ) {
     within(listener.context) { planning in
-      let saved = (planning.scope.event, planning.scope.reachedAllowed, planning.scope.stateReads)
+      let saved = (planning.scope.event, planning.scope.reachedAllowed, planning.scope.varReads)
       defer {
-        (planning.scope.event, planning.scope.reachedAllowed, planning.scope.stateReads) = saved
+        (planning.scope.event, planning.scope.reachedAllowed, planning.scope.varReads) = saved
       }
       planning.scope.event = event
       planning.scope.reachedAllowed = true
-      planning.scope.stateReads = [:]
+      planning.scope.varReads = [:]
       var when: JSONValue?
       if let option = Self.option("when", of: listener.node.syntax),
         case .word(let word)? = option.value
@@ -105,7 +105,7 @@ extension Planning {
         when = planning.condition(word)?.tagged
       }
       let body = planning.compiledNodes(listener.node.body ?? [])
-      return (when, body, planning.scope.stateReads ?? [:])
+      return (when, body, planning.scope.varReads ?? [:])
     }
   }
 
@@ -189,17 +189,17 @@ extension Planning {
     return compiled
   }
 
-  /// The states a body reads, at their values here.
-  func stateValues(_ reads: [String: DeclID]) -> [String: JSONValue] {
+  /// The variables a body reads, at their values here.
+  func varValues(_ reads: [String: DeclID]) -> [String: JSONValue] {
     var values: [String: JSONValue] = [:]
     for (name, id) in reads {
-      if case .value(let value)? = scope.states[id]?.value { values[name] = value }
+      if case .value(let value)? = scope.vars[id]?.value { values[name] = value }
     }
     return values
   }
 
   /// The listeners of a stage, or of the top levels (nil), stop listening at its end
-  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+  /// (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
   mutating func endListeners(of owner: StageKey?, all: Bool = false) {
     signals.active.removeAll { listener in
       guard all || listener.owner == owner else { return false }
@@ -208,7 +208,7 @@ extension Planning {
     }
   }
 
-  /// A step reached: counted, given what the run order reached before it, and the states
+  /// A step reached: counted, given what the run order reached before it, and the variables
   /// each `ON` hearing moments reads, at their values while it runs.
   mutating func countStep(_ step: inout PlannedStatement) {
     signals.counter += 1
@@ -217,23 +217,23 @@ extension Planning {
     step.before = signals.pending
     signals.pending = []
     listenWithStep(isStart: step.keyword == "START")
-    for listener in signals.active where !listener.stateReads.isEmpty {
+    for listener in signals.active where !listener.varReads.isEmpty {
       guard let index = listener.runtime else { continue }
-      signals.listeners[index].states[signals.counter] = stateValues(listener.stateReads)
+      signals.listeners[index].vars[signals.counter] = varValues(listener.varReads)
     }
   }
 }
 
 extension HeardEvent {
-  /// docs/wrapp/instructions/on.md § "ON" - an `ON STATE CHANGE`'s body is handed no data.
-  static let stateChange = HeardEvent(what: "STATE CHANGE")
+  /// docs/wrapp/instructions/on.md § "ON" - an `ON VAR CHANGE`'s body is handed no data.
+  static let varChange = HeardEvent(what: "VAR CHANGE")
   static let condition = HeardEvent(what: "CONDITION")
 }
 
 // What an `ON`'s body reads as `${event.…}`.
 extension Planning {
   /// A named signal's trigger: its fields, those its watcher's regex finds that no `FIELD`
-  /// gives a kind being text (docs/wrapp/states-and-signals.md § "A trigger's data").
+  /// gives a kind being text (docs/wrapp/variables-and-signals.md § "A trigger's data").
   func event(of decl: SignalDecl, data: JSONValue? = nil) -> HeardEvent {
     let given = Set(decl.fields.map(\.name))
     let own = decl.planned.map { Self.event(of: $0, named: "") }
@@ -269,7 +269,7 @@ extension Planning {
 
   /// A value known only when reached, given to a slot of a kind: any text a regex found in
   /// it, alone or as an object's field or a list's item, is read by the kind of its place,
-  /// as a word written there is (docs/wrapp/states-and-signals.md § "A trigger's data";
+  /// as a word written there is (docs/wrapp/variables-and-signals.md § "A trigger's data";
   /// docs/formats/plan.md § "A launch's nodes" - `word`).
   func slotted(_ value: Evaluated, _ schema: Schema?) -> Evaluated {
     guard scope.event?.found.isEmpty == false, let schema, case .reached(let expression) = value

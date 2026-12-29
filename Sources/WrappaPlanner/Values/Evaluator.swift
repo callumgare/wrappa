@@ -30,7 +30,7 @@ package enum Evaluated: Sendable, Hashable {
 /// read (docs/wrapp/value-expressions.md).
 package protocol ValueEnvironment: AnyObject {
   /// A lookup's base, `namespace.name`, without its path: its value, or a problem
-  /// (`undeclared-name`, `missing-input`, `state-not-set`, …).
+  /// (`undeclared-name`, `missing-input`, `var-not-set`, …).
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated
 
   /// Whether a read known only when reached (`event.done`) is text a regex found, with no
@@ -118,7 +118,7 @@ package struct Evaluator {
 
   /// Text a regex found is text in an operator, so one that takes numbers, or compares it to
   /// something that isn't text, can never work: it's an error when planned, not left for
-  /// when the line is found (docs/wrapp/states-and-signals.md § "A trigger's data").
+  /// when the line is found (docs/wrapp/variables-and-signals.md § "A trigger's data").
   private func checkFoundText(
     _ values: [Evaluated], of name: String, takesText: Bool, at location: SourceLocation
   ) throws(Problem) {

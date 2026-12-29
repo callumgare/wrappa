@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - OUTPUT MATCHES triggers for a line the process writes, or a piece of one a carriage return ends",
-    "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\""
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - OUTPUT MATCHES triggers for a line the process writes, or a piece of one a carriage return ends",
+    "docs/wrapp/variables-and-signals.md § \"`QUIET`: nothing for a while\""
   ],
   "about": "A progress line redrawn with carriage returns is heard as it's drawn, so its command isn't quiet.",
   "mac": {

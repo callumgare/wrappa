@@ -22,8 +22,8 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   private let isProcess: Bool
   private var sendsReady = false
   private var stopInput: JSONValue?
-  /// `context.states`, in `plan`.
-  let states: [String: JSONValue]
+  /// `context.vars`, in `plan`.
+  let vars: [String: JSONValue]
   private var sets: [String: JSONValue] = [:]
   /// The request's whole `context`, as sent: a core module's body reads it.
   let requestContext: JSONValue
@@ -37,14 +37,14 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
-    states: [String: JSONValue] = [:], context: JSONValue = [:],
+    vars: [String: JSONValue] = [:], context: JSONValue = [:],
     environment: [String: String] = [:]
   ) {
     self.phase = phase
     self.usedIn = usedIn
     self.folder = folder
     self.isProcess = isProcess
-    self.states = phase == .plan ? states : [:]
+    self.vars = phase == .plan ? vars : [:]
     self.requestContext = context
     self.environment = environment
   }
@@ -74,9 +74,9 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
     }
   }
 
-  func set(_ state: String, to value: JSONValue) async throws {
+  func set(_ variable: String, to value: JSONValue) async throws {
     try Task.checkCancellation()
-    lock.withLock { sets[state] = value }
+    lock.withLock { sets[variable] = value }
   }
 
   func tree() throws -> URL {

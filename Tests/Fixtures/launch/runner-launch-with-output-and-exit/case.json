@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"As a process\" - a command a runner runs itself in a RUN with a WITH that hears its process is a process; its work says which program it started; its standard output and standard error are the process's stdout and stderr, and so its output",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - an ON in a RUN's WITH hears what the step's process does, while it runs",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - an ON in a RUN's WITH hears what the step's process does, while it runs",
     "docs/extensions/protocol/needs.md § \"`started`: the process's program\" - its exit status is its work's: 0 once the program has ended and its work has answered"
   ],
   "about": "In a LAUNCH block, a RUN the wine runner runs as a process, with an ON OUTPUT and an ON EXIT in its WITH: the first hears the work's line, the second triggers with code 0, and what both trigger has run before the next step.",

@@ -8,12 +8,12 @@ import WrappaValues
 // A launch's signals: each `SIGNAL` it declares or names, listening from where it's reached; its
 // `ON`s, each listening from its line until the launch ends, their bodies run beside the
 // steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger fails.
-// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
-// - docs/wrapp/states-and-signals.md § "When a signal listens"
+// - docs/wrapp/variables-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/variables-and-signals.md § "When a signal listens"
 // - docs/wrapp/instructions/on.md § "ON", docs/wrapp/instructions/trigger.md § "TRIGGER"
 extension LaunchSession {
   /// How often the watchers are read: once a second
-  /// (docs/wrapp/states-and-signals.md § "Signals").
+  /// (docs/wrapp/variables-and-signals.md § "Signals").
   static let watchInterval = 1.0
 
   // MARK: Declaring and arming
@@ -56,7 +56,7 @@ extension LaunchSession {
   /// stores (`store://`), or on the Mac.
   /// A watcher that reads a started process (its output, its end) makes its signal one of
   /// that process's, whose bodies its `STOP` or `WAIT` waits for
-  /// (docs/wrapp/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   private func makeProbe(
     _ watcher: JSONValue, key: String, own: MonitoredProcess?, step: Int?,
     at node: LaunchNode
@@ -101,7 +101,7 @@ extension LaunchSession {
     switch watcher["watchable"]?.stringValue {
     case "LOG":
       let (url, written) = try path()
-      // docs/wrapp/states-and-signals.md § "Watching a process" - a process's own
+      // docs/wrapp/variables-and-signals.md § "Watching a process" - a process's own
       // output is read from its first line.
       reads { $0.monitored.isOwnOutput(written) }
       let ownOutput =
@@ -133,7 +133,7 @@ extension LaunchSession {
       }
       reads { $0.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
-    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - of the process of
+    // docs/wrapp/variables-and-signals.md § "Events of a statement's own" - of the process of
     // the statement whose `WITH` it's in.
     case "OUTPUT", "EXIT", "WINDOW":
       guard let own else { throw failure(node, "there's no process to watch") }
@@ -229,9 +229,9 @@ extension LaunchSession {
       }
       listener.listens = .signal(name)
       listener.key = LaunchSignalDecl.key(name)
-    } else if let name = listens["state"]?.stringValue {
-      listener.listens = .state(name)
-      listener.key = "state:\(name)"
+    } else if let name = listens["var"]?.stringValue {
+      listener.listens = .var(name)
+      listener.key = "variable:\(name)"
     } else if let condition = listens["condition"] {
       listener.listens = .condition(condition)
       // It triggers when the condition comes to hold at a SET, not where it already does.
@@ -254,12 +254,12 @@ extension LaunchSession {
     signals.listeners[id] = listener
   }
 
-  /// docs/wrapp/states-and-signals.md § "Signals" - a `SET` that changes a state is heard by each
-  /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
-  func stateSet(_ name: String, from before: JSONValue?) {
-    guard states[name] != before else { return }
+  /// docs/wrapp/variables-and-signals.md § "Signals" - a `SET` that changes a variable is heard by each
+  /// `ON VAR CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
+  func varSet(_ name: String, from before: JSONValue?) {
+    guard vars[name] != before else { return }
     let cause = bodyTrigger
-    deliver("state:\(name)", [:], from: cause)
+    deliver("variable:\(name)", [:], from: cause)
     for (id, listener) in signals.listeners.sorted(by: { $0.key < $1.key }) {
       guard case .condition(let condition) = listener.listens else { continue }
       let now = inFrame(listener.frame) { (try? holds(condition, at: listener.node)) ?? false }

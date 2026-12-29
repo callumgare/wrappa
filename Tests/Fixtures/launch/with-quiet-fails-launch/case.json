@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH"
   ],
   "about": "A launch's command that goes quiet fails it.",
   "mac": {

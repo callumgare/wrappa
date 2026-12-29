@@ -6,7 +6,7 @@ import WrappaSyntax
 import WrappaValues
 
 // A build's watchers worked out where they're armed, the moments they find, and the `ON`s
-// hearing them (docs/wrapp/states-and-signals.md § "Signals").
+// hearing them (docs/wrapp/variables-and-signals.md § "Signals").
 extension SignalBus {
   func makeProbe(
     _ watcher: PlannedWatcher, key: String, contents: URL?, own: MonitoredProcess? = nil,
@@ -14,7 +14,7 @@ extension SignalBus {
   ) throws(Problem) -> any WatcherProbe {
     func path(_ tagged: JSONValue) throws(Problem) -> (URL, String) {
       let value = try ReachedValues.evaluate(tagged, at: watcher.at) { name in
-        self.resolve(name, states: [:], data: nil)
+        self.resolve(name, vars: [:], data: nil)
       }
       guard let text = value.stringValue else {
         throw Problem(check: "wrong-kind", message: "a path is text, not \(value)", location: nil)
@@ -43,7 +43,7 @@ extension SignalBus {
     switch watcher.kind {
     case .log(let file, let pattern, let isRegex):
       let (url, written) = try path(file)
-      // docs/wrapp/states-and-signals.md § "Watching a process" - one in the
+      // docs/wrapp/variables-and-signals.md § "Watching a process" - one in the
       // process's own WITH reads all it writes, its first lines included.
       let ownOutput = own?.isOwnOutput(written) == true
       return LogProbe(
@@ -135,14 +135,14 @@ extension SignalBus {
   // MARK: `ON`s
 
   /// An `ON` hearing a moment: its `--when`, then its body's `IF`s decided and its
-  /// `TRIGGER`s queued (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+  /// `TRIGGER`s queued (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
   /// One that can't run (a value of the wrong kind, a `TRIGGER`'s data that doesn't fit its
   /// signal) fails the build, naming its line, as it would have failed the plan.
   /// What it triggers is caused by it and the `TRIGGER` in its body, in the run of what it
   /// heard (docs/formats/events.md § "Triggers").
   func hear(_ listener: PlannedListener, _ data: JSONValue, cause: TriggerCause?) {
-    let states = listener.states.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
-    let resolve = { (name: String) in self.resolve(name, states: states, data: data) }
+    let vars = listener.vars.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
+    let resolve = { (name: String) in self.resolve(name, vars: vars, data: data) }
     do {
       if let when = listener.when {
         guard try holds(when, at: listener.at, resolve: resolve) else { return }
@@ -218,12 +218,12 @@ extension SignalBus {
     }
   }
 
-  /// A read as the build runs: a trigger's data, a state's value where the `ON` hears it,
+  /// A read as the build runs: a trigger's data, a variable's value where the `ON` hears it,
   /// a process's field.
   func resolve(
-    _ name: String, states: [String: JSONValue], data: JSONValue?
+    _ name: String, vars: [String: JSONValue], data: JSONValue?
   ) -> JSONValue? {
-    if let value = states[name] { return value }
+    if let value = vars[name] { return value }
     let parts = name.components(separatedBy: ".")
     let namespace = parts[0].components(separatedBy: "::").last ?? parts[0]
     switch namespace {

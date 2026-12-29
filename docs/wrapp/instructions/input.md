@@ -33,7 +33,7 @@ END
   ([blocks-and-scope.md § "Inherited scope"](../blocks-and-scope.md#inherited-scope)),
   declared at the top level or in a stage. A step may come before it, but
   reading it there is an error. By convention, though nothing checks it, a
-  stage's inputs come before its `CONST`s and `STATE`s: what it's given,
+  stage's inputs come before its `CONST`s and `VAR`s: what it's given,
   then what it works out.
 - **It's given by whoever runs the build**, even when declared in a
   `REGISTER` block, where it's declared in the stage using it. An

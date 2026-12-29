@@ -30,7 +30,7 @@ A build that fails so says `The disk is full`, with the step it was.
   that fails, which in a launch a `TRY` around it can catch.
 - **It does nothing once the statement has been ended** by an earlier `STOP` or
   `FAIL` of its own, or while something else is ending its process
-  ([states-and-signals.md § "Events of a statement's own"](../states-and-signals.md#events-of-a-statements-own)).
+  ([variables-and-signals.md § "Events of a statement's own"](../variables-and-signals.md#events-of-a-statements-own)).
 
 <details>
 <summary>Errors</summary>

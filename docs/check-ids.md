@@ -16,7 +16,7 @@ statement, value or handler can raise it.
 | --- | --- |
 | [Statements and syntax](#statements-and-syntax) | [`unknown-instruction`](#unknown-instruction), [`unknown-option`](#unknown-option), [`missing-option`](#missing-option), [`repeated-option`](#repeated-option), [`wrong-argument-count`](#wrong-argument-count), [`unexpected-as`](#unexpected-as), [`unexpected-assignment`](#unexpected-assignment), [`missing-assignment`](#missing-assignment), [`wrong-context`](#wrong-context), [`unclosed-body`](#unclosed-body), [`unexpected-end`](#unexpected-end), [`unexpected-with`](#unexpected-with), [`words-after-end`](#words-after-end), [`words-after-closing`](#words-after-closing), [`missing-until`](#missing-until), [`unclosed-quote`](#unclosed-quote), [`unclosed-bracket`](#unclosed-bracket), [`bad-dollar`](#bad-dollar), [`too-deep`](#too-deep), [`bad-name`](#bad-name), [`uppercase-name`](#uppercase-name), [`equals-without-spaces`](#equals-without-spaces), [`backslash-ends-word`](#backslash-ends-word), [`lowercase-as`](#lowercase-as), [`dash-between-names`](#dash-between-names), [`then-without-statement`](#then-without-statement), [`then-opens-block`](#then-opens-block) |
 | [Values and expressions](#values-and-expressions) | [`wrong-kind`](#wrong-kind), [`bad-expression`](#bad-expression), [`escaped-quote`](#escaped-quote), [`number-too-large`](#number-too-large), [`wrong-operand`](#wrong-operand), [`divide-by-zero`](#divide-by-zero), [`missing-key`](#missing-key), [`value-not-text`](#value-not-text), [`value-not-quotable`](#value-not-quotable), [`escaped-value`](#escaped-value), [`value-in-unsupported-quoting`](#value-in-unsupported-quoting), [`value-in-comment`](#value-in-comment), [`bad-pattern`](#bad-pattern), [`known-when-reached`](#known-when-reached) |
-| [Declarations, states and inputs](#declarations-states-and-inputs) | [`undeclared-name`](#undeclared-name), [`declared-twice`](#declared-twice), [`declared-in-branch-not-taken`](#declared-in-branch-not-taken), [`kind-needed`](#kind-needed), [`unknown-kind`](#unknown-kind), [`state-not-set`](#state-not-set), [`unused-declaration`](#unused-declaration), [`missing-input`](#missing-input), [`undeclared-input`](#undeclared-input), [`unread-input`](#unread-input) |
+| [Declarations, variables and inputs](#declarations-variables-and-inputs) | [`undeclared-name`](#undeclared-name), [`declared-twice`](#declared-twice), [`declared-in-branch-not-taken`](#declared-in-branch-not-taken), [`kind-needed`](#kind-needed), [`unknown-kind`](#unknown-kind), [`var-not-set`](#var-not-set), [`unused-declaration`](#unused-declaration), [`missing-input`](#missing-input), [`undeclared-input`](#undeclared-input), [`unread-input`](#unread-input) |
 | [Files and paths](#files-and-paths) | [`file-missing`](#file-missing), [`not-a-file`](#not-a-file), [`not-a-wap-file`](#not-a-wap-file), [`path-not-allowed`](#path-not-allowed), [`any-path-allowed`](#any-path-allowed), [`two-editors`](#two-editors), [`create-with-glob`](#create-with-glob) |
 | [Stages and FROM](#stages-and-from) | [`stage-cycle`](#stage-cycle), [`nothing-to-build`](#nothing-to-build), [`unknown-target`](#unknown-target), [`from-twice`](#from-twice), [`from-below-step`](#from-below-step), [`read-only-through-from`](#read-only-through-from), [`overridden-by-from`](#overridden-by-from) |
 | [Modules](#modules) | [`unknown-module`](#unknown-module), [`module-cycle`](#module-cycle), [`module-name-needed`](#module-name-needed), [`input-in-module`](#input-in-module), [`module-values-differ`](#module-values-differ), [`module-under-two-names`](#module-under-two-names), [`module-top-level-step`](#module-top-level-step), [`checksum-mismatch`](#checksum-mismatch) |
@@ -26,7 +26,7 @@ statement, value or handler can raise it.
 | [Downloads and ADD](#downloads-and-add) | [`request-not-allowed`](#request-not-allowed), [`any-request-allowed`](#any-request-allowed), [`mirror-without-checksum`](#mirror-without-checksum), [`mirror-not-a-download`](#mirror-not-a-download), [`download-needs-a-name`](#download-needs-a-name), [`unpack-not-a-file`](#unpack-not-a-file), [`accept-license-without-unpack`](#accept-license-without-unpack) |
 | [Programs, processes and mounts](#programs-processes-and-mounts) | [`program-not-found`](#program-not-found), [`needs-command-line-tools`](#needs-command-line-tools), [`developer-tool-by-path`](#developer-tool-by-path), [`not-alive`](#not-alive), [`started-twice`](#started-twice), [`alive-at-stage-end`](#alive-at-stage-end), [`run-mount-while-alive`](#run-mount-while-alive), [`mounts-collide`](#mounts-collide) |
 | [Stores and locks](#stores-and-locks) | [`kept-store-in-build`](#kept-store-in-build), [`rebuild-without-store`](#rebuild-without-store), [`store-key-needed`](#store-key-needed), [`bad-store-key`](#bad-store-key), [`store-key-no-dot`](#store-key-no-dot), [`store-no-key`](#store-no-key), [`session-shared-by-key`](#session-shared-by-key), [`lock-shared-differently`](#lock-shared-differently), [`store-declared-differently`](#store-declared-differently), [`store-in-two-files`](#store-in-two-files) |
-| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-only`](#manual-trigger-only), [`event-outside-on`](#event-outside-on), [`unknown-field`](#unknown-field), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-state-share-name`](#signal-and-state-share-name), [`on-reads-state-set-below`](#on-reads-state-set-below) |
+| [Signals](#signals) | [`missing-watcher`](#missing-watcher), [`manual-trigger-only`](#manual-trigger-only), [`event-outside-on`](#event-outside-on), [`unknown-field`](#unknown-field), [`top-level-watcher-reads-tree`](#top-level-watcher-reads-tree), [`signal-and-var-share-name`](#signal-and-var-share-name), [`on-reads-var-set-below`](#on-reads-var-set-below) |
 | [Launch](#launch) | [`no-launch`](#no-launch), [`launch-and-executable`](#launch-and-executable), [`launch-writes-app`](#launch-writes-app), [`launch-edit-outside-stores`](#launch-edit-outside-stores), [`mount-type-not-at-launch`](#mount-type-not-at-launch) |
 | [Wine and Rosetta](#wine-and-rosetta) | [`wine-not-installed`](#wine-not-installed), [`feature-missing`](#feature-missing), [`prefix-not-created`](#prefix-not-created), [`wine-alive`](#wine-alive), [`registry-edit-owned-at-launch`](#registry-edit-owned-at-launch), [`rosetta-helper-missing`](#rosetta-helper-missing) |
 | [Formatting and unfinished features](#formatting-and-unfinished-features) | [`signature-unknown`](#signature-unknown), [`not-yet-supported`](#not-yet-supported) |
@@ -352,9 +352,9 @@ Raised by: [`REPEAT`](wrapp/instructions/repeat.md).
 APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
 RUN mkdir -p Resources
 LAUNCH
-  STATE attempt = 0
+  VAR attempt = 0
   REPEAT
-    SET attempt = state.attempt + 1
+    SET attempt = var.attempt + 1
     RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
   END   # REPEAT closes with UNTIL
 END
@@ -367,11 +367,11 @@ The fix: close the `REPEAT` with `UNTIL` and a condition.
 APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
 RUN mkdir -p Resources
 LAUNCH
-  STATE attempt = 0
+  VAR attempt = 0
   REPEAT
-    SET attempt = state.attempt + 1
+    SET attempt = var.attempt + 1
     RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
-  UNTIL state.attempt >= 3
+  UNTIL var.attempt >= 3
 END
 ```
 
@@ -499,13 +499,13 @@ LAUNCH /usr/bin/true
 
 ### `equals-without-spaces`
 
-A word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`).
+A word with an `=` in it where an `=` alone was likely meant (`VAR foo={bar: 4}`).
 
-Raised by: [`STATE`](wrapp/instructions/state.md).
+Raised by: [`VAR`](wrapp/instructions/var.md).
 
 <!-- expect: equals-without-spaces -->
 ```wrapp
-STATE volume={music: 4}   # one word, so no value
+VAR volume={music: 4}   # one word, so no value
 RUN mkdir -p Resources
 LAUNCH MacOS/openttd
 ```
@@ -514,7 +514,7 @@ The fix: put a space on each side of the `=`.
 
 <!-- lint-clean -->
 ```wrapp
-STATE volume = {music: 4}
+VAR volume = {music: 4}
 RUN mkdir -p Resources
 LAUNCH MacOS/openttd
 ```
@@ -565,13 +565,13 @@ LAUNCH MacOS/stay-awake
 
 ### `dash-between-names`
 
-A warning: a `-` between two names without a space on each side, which is part of a name rather than subtraction (`state.total-state.done`).
+A warning: a `-` between two names without a space on each side, which is part of a name rather than subtraction (`var.total-var.done`).
 
 <!-- expect: dash-between-names -->
 ```wrapp
-STATE total = 5
-STATE done = 2
-CONST left = state.total-state.done   # one name, total-state
+VAR total = 5
+VAR done = 2
+CONST left = var.total-var.done   # one name, total-var
 RUN echo ${const.left}
 LAUNCH MacOS/openttd
 ```
@@ -580,9 +580,9 @@ The fix: put a space on each side of the `-`.
 
 <!-- lint-clean -->
 ```wrapp
-STATE total = 5
-STATE done = 2
-CONST left = state.total - state.done
+VAR total = 5
+VAR done = 2
+CONST left = var.total - var.done
 RUN echo ${const.left}
 LAUNCH MacOS/openttd
 ```
@@ -596,8 +596,8 @@ Raised by: [`ON`](wrapp/instructions/on.md).
 <!-- expect: then-without-statement -->
 ```wrapp
 SIGNAL changed ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase THEN   # the statement is on the next line
+VAR phase = "copying"
+ON VAR CHANGE phase THEN   # the statement is on the next line
   TRIGGER changed
 SET phase = "done"
 RUN /usr/bin/true
@@ -609,8 +609,8 @@ The fix: write the statement after the `THEN`, or leave `THEN` out and close the
 <!-- lint-clean -->
 ```wrapp
 SIGNAL changed ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase THEN TRIGGER changed
+VAR phase = "copying"
+ON VAR CHANGE phase THEN TRIGGER changed
 SET phase = "done"
 RUN /usr/bin/true
 LAUNCH /usr/bin/true
@@ -625,8 +625,8 @@ Raised by: [`ON`](wrapp/instructions/on.md).
 <!-- expect: then-opens-block -->
 ```wrapp
 SIGNAL finished ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase THEN IF state.phase == "done"   # an IF is a block
+VAR phase = "copying"
+ON VAR CHANGE phase THEN IF var.phase == "done"   # an IF is a block
   TRIGGER finished
 END
 SET phase = "done"
@@ -639,8 +639,8 @@ The fix: write the `ON` as a block, or its condition as `--when`.
 <!-- lint-clean -->
 ```wrapp
 SIGNAL finished ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase --when=${state.phase == "done"} THEN TRIGGER finished
+VAR phase = "copying"
+ON VAR CHANGE phase --when=${var.phase == "done"} THEN TRIGGER finished
 SET phase = "done"
 RUN /usr/bin/true
 LAUNCH /usr/bin/true
@@ -654,7 +654,7 @@ Expressions, kinds, and values read into text or a raw command.
 
 A value that isn't of its slot's kind: a condition that isn't `true` or `false`, or a `FOR`'s list that isn't a list. It's also a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), or a `RETURN` of another kind of handle than its `--kind` or its other branches'. It's a mount of a type that's no mount type, or a launch's watched `store://` path whose `..` leaves its store's folder. It's a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character. It's a path a registered scheme resolves to a download where a path in the app is taken, or a path in the app that leaves it. It's a declarative scheme's plain path where something is read from, as the wine module's Windows paths are refused there too ([modules/wine/drives-and-links.md § "Windows paths"](modules/wine/drives-and-links.md#windows-paths)). It's a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
 
-Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`MOUNT`](wrapp/instructions/mount.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`RUN`](wrapp/instructions/run.md), [`SET`](wrapp/instructions/set.md), [`STATE`](wrapp/instructions/state.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
+Raised by: [`ADD`](wrapp/instructions/add.md), [`CONST`](wrapp/instructions/const.md), [`FIELD`](wrapp/instructions/field.md), [`FOR`](wrapp/instructions/for.md), [`IF`](wrapp/instructions/if.md), [`INPUT`](wrapp/instructions/input.md), [`MOUNT`](wrapp/instructions/mount.md), [`ON`](wrapp/instructions/on.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`REPEAT`](wrapp/instructions/repeat.md), [`RETURN`](wrapp/instructions/return.md), [`RUN`](wrapp/instructions/run.md), [`SET`](wrapp/instructions/set.md), [`VAR`](wrapp/instructions/var.md), [`TRIGGER`](wrapp/instructions/trigger.md), [`WHILE`](wrapp/instructions/while.md) and [Wine: paths, drives and links](modules/wine/drives-and-links.md).
 
 <!-- expect: wrong-kind -->
 ```wrapp
@@ -746,7 +746,7 @@ LAUNCH /usr/bin/true
 
 ### `wrong-operand`
 
-An operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted. [Text a watcher found](wrapp/states-and-signals.md#text-a-watcher-found) is text here too, until a signal's `FIELD` gives it a kind.
+An operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted. [Text a watcher found](wrapp/variables-and-signals.md#text-a-watcher-found) is text here too, until a signal's `FIELD` gives it a kind.
 
 <!-- expect: wrong-operand -->
 ```wrapp
@@ -934,7 +934,7 @@ LAUNCH /usr/bin/true
 
 ### `known-when-reached`
 
-A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)). The slot may be a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)). It may be a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached except `${platform.…}`. It may be a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)). It may be a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/protocol/messages.md § "At launch"](extensions/protocol/messages.md#at-launch)). It may be a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
+A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/variables-and-signals.md § "Known when planning"](wrapp/variables-and-signals.md#known-when-planning)). The slot may be a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)). It may be a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached except `${platform.…}`. It may be a launch's `store://` path whose store's name is read from a value (`store://${var.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)). It may be a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/protocol/messages.md § "At launch"](extensions/protocol/messages.md#at-launch)). It may be a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
 
 Raised by: [`LAUNCH`](wrapp/instructions/launch.md) and [`SET`](wrapp/instructions/set.md).
 
@@ -954,13 +954,13 @@ LAUNCH
 END
 ```
 
-## Declarations, states and inputs
+## Declarations, variables and inputs
 
-Names declared and read, states, and the inputs a build is given.
+Names declared and read, variables, and the inputs a build is given.
 
 ### `undeclared-name`
 
-A value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state. It's also a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give, or a path whose scheme no registration names ([wrapp/paths.md § "Paths with a scheme"](wrapp/paths.md#paths-with-a-scheme)).
+A value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a variable. It's also a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give, or a path whose scheme no registration names ([wrapp/paths.md § "Paths with a scheme"](wrapp/paths.md#paths-with-a-scheme)).
 
 Raised by: [`APP`](wrapp/instructions/app.md), [`PARAM`](wrapp/instructions/param.md) and [`SET`](wrapp/instructions/set.md).
 
@@ -983,7 +983,7 @@ LAUNCH MacOS/scummvm
 
 A name declared where it's declared already ([wrapp/blocks-and-scope.md § "Inherited scope"](wrapp/blocks-and-scope.md#inherited-scope)).
 
-Raised by: [`CONST`](wrapp/instructions/const.md), [`FOR`](wrapp/instructions/for.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`RETURN`](wrapp/instructions/return.md), [`SIGNAL`](wrapp/instructions/signal.md) and [`STATE`](wrapp/instructions/state.md).
+Raised by: [`CONST`](wrapp/instructions/const.md), [`FOR`](wrapp/instructions/for.md), [`PARAM`](wrapp/instructions/param.md), [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-instruction), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind), [`RETURN`](wrapp/instructions/return.md), [`SIGNAL`](wrapp/instructions/signal.md) and [`VAR`](wrapp/instructions/var.md).
 
 <!-- expect: declared-twice -->
 ```wrapp
@@ -1035,9 +1035,9 @@ LAUNCH MacOS/openttd
 
 ### `kind-needed`
 
-A `STATE` or `CONST` whose kind its value can't say (`null`, an empty list, items of differing kinds) given no `--kind`, or a `STATE` with neither ([wrapp/types.md § "A state's or constant's kind"](wrapp/types.md#a-states-or-constants-kind)).
+A `VAR` or `CONST` whose kind its value can't say (`null`, an empty list, items of differing kinds) given no `--kind`, or a `VAR` with neither ([wrapp/types.md § "A variable's or constant's kind"](wrapp/types.md#a-variables-or-constants-kind)).
 
-Raised by: [`CONST`](wrapp/instructions/const.md) and [`STATE`](wrapp/instructions/state.md).
+Raised by: [`CONST`](wrapp/instructions/const.md) and [`VAR`](wrapp/instructions/var.md).
 
 <!-- expect: kind-needed -->
 ```wrapp
@@ -1059,7 +1059,7 @@ LAUNCH MacOS/scummvm
 
 A `--kind` or `--of` naming no kind.
 
-Raised by: [`FIELD`](wrapp/instructions/field.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind) and [`STATE`](wrapp/instructions/state.md).
+Raised by: [`FIELD`](wrapp/instructions/field.md), [`REGISTER KIND`](wrapp/instructions/register.md#register-kind) and [`VAR`](wrapp/instructions/var.md).
 
 <!-- expect: unknown-kind -->
 ```wrapp
@@ -1077,16 +1077,16 @@ RUN echo ${input.fullscreen}
 LAUNCH MacOS/dosbox
 ```
 
-### `state-not-set`
+### `var-not-set`
 
-A state read before anything has set it.
+A variable read before anything has set it.
 
-Raised by: [`STATE`](wrapp/instructions/state.md).
+Raised by: [`VAR`](wrapp/instructions/var.md).
 
-<!-- expect: state-not-set -->
+<!-- expect: var-not-set -->
 ```wrapp
-STATE volume --kind=number
-RUN echo ${state.volume}   # nothing has set it
+VAR volume --kind=number
+RUN echo ${var.volume}   # nothing has set it
 LAUNCH MacOS/openttd
 ```
 
@@ -1094,16 +1094,16 @@ The fix: give it a value before it's read.
 
 <!-- lint-clean -->
 ```wrapp
-STATE volume = 80
-RUN echo ${state.volume}
+VAR volume = 80
+RUN echo ${var.volume}
 LAUNCH MacOS/openttd
 ```
 
 ### `unused-declaration`
 
-A warning: an `INPUT`, `CONST` or `STATE` nothing in the file reads.
+A warning: an `INPUT`, `CONST` or `VAR` nothing in the file reads.
 
-Raised by: [`STATE`](wrapp/instructions/state.md).
+Raised by: [`VAR`](wrapp/instructions/var.md).
 
 <!-- expect: unused-declaration -->
 ```wrapp
@@ -1811,16 +1811,16 @@ LAUNCH MacOS/openttd
 
 ### `ambiguous-return`
 
-A `RETURN <name>` whose body declares the name as more than one kind of handle (`STATE server` and `START … AS server`), with no `--kind` saying which ([RETURN](wrapp/instructions/return.md)).
+A `RETURN <name>` whose body declares the name as more than one kind of handle (`VAR server` and `START … AS server`), with no `--kind` saying which ([RETURN](wrapp/instructions/return.md)).
 
 Raised by: [`RETURN`](wrapp/instructions/return.md).
 
 <!-- expect: ambiguous-return -->
 ```wrapp
 REGISTER INSTRUCTION server
-  STATE server = "starting"
+  VAR server = "starting"
   START Resources/openttd/openttd -D AS server
-  RETURN server   # the state or the process?
+  RETURN server   # the variable or the process?
 END
 SERVER AS game
 STOP game
@@ -1832,7 +1832,7 @@ The fix: say which with `--kind`.
 <!-- lint-clean -->
 ```wrapp
 REGISTER INSTRUCTION server
-  STATE server = "starting"
+  VAR server = "starting"
   START Resources/openttd/openttd -D AS server
   RETURN server --kind=process
 END
@@ -1843,7 +1843,7 @@ LAUNCH MacOS/openttd
 
 ### `too-many-steps`
 
-A plan holding more than 50,000 statements, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes. wrappa doesn't plan that many (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)).
+A plan holding more than 50,000 statements, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes. wrappa doesn't plan that many (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrapp/variables-and-signals.md § "Signals"](wrapp/variables-and-signals.md#signals)).
 
 <!-- expect: too-many-steps -->
 ```wrapp
@@ -2937,7 +2937,7 @@ LAUNCH /usr/bin/true
 
 ### `event-outside-on`
 
-A trigger's data (`${event.<field>}`) read anywhere except in an `ON`'s body or its `--when` ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
+A trigger's data (`${event.<field>}`) read anywhere except in an `ON`'s body or its `--when` ([wrapp/variables-and-signals.md § "A trigger's data"](wrapp/variables-and-signals.md#a-triggers-data)).
 
 Raised by: [`ON`](wrapp/instructions/on.md).
 
@@ -3044,17 +3044,17 @@ STAGE stay-awake
 END
 ```
 
-### `signal-and-state-share-name`
+### `signal-and-var-share-name`
 
-A signal and a state named alike where both can be named.
+A signal and a variable named alike where both can be named.
 
-Raised by: [`RETURN`](wrapp/instructions/return.md), [`SIGNAL`](wrapp/instructions/signal.md) and [`STATE`](wrapp/instructions/state.md).
+Raised by: [`RETURN`](wrapp/instructions/return.md), [`SIGNAL`](wrapp/instructions/signal.md) and [`VAR`](wrapp/instructions/var.md).
 
-<!-- expect: signal-and-state-share-name -->
+<!-- expect: signal-and-var-share-name -->
 ```wrapp
-STATE phase = "starting"
-SIGNAL phase ON MANUAL TRIGGER   # a state is named phase
-RUN echo ${state.phase}
+VAR phase = "starting"
+SIGNAL phase ON MANUAL TRIGGER   # a variable is named phase
+RUN echo ${var.phase}
 LAUNCH /usr/bin/true
 ```
 
@@ -3062,27 +3062,27 @@ The fix: give the signal a name of its own.
 
 <!-- lint-clean -->
 ```wrapp
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL phase-changed ON MANUAL TRIGGER
-RUN echo ${state.phase}
+RUN echo ${var.phase}
 LAUNCH /usr/bin/true
 ```
 
-### `on-reads-state-set-below`
+### `on-reads-var-set-below`
 
-A warning: in a `LAUNCH` block, an `ON` reads a state that an `ON` written below it, listening to the same signal or state, sets. For one trigger, `ON`s run in the order they're written, so the first reads the value from before.
+A warning: in a `LAUNCH` block, an `ON` reads a variable that an `ON` written below it, listening to the same signal or variable, sets. For one trigger, `ON`s run in the order they're written, so the first reads the value from before.
 
 Raised by: [`ON`](wrapp/instructions/on.md).
 
-<!-- expect: on-reads-state-set-below -->
+<!-- expect: on-reads-var-set-below -->
 ```wrapp
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL ready
   ON MANUAL TRIGGER
 END
 LAUNCH
   ON SIGNAL ready
-    RUN echo ${state.phase}   # "starting"
+    RUN echo ${var.phase}   # "starting"
   END
   ON SIGNAL ready
     SET phase = "ready"
@@ -3092,11 +3092,11 @@ LAUNCH
 END
 ```
 
-The fix: write the `ON` that sets the state first.
+The fix: write the `ON` that sets the variable first.
 
 <!-- lint-clean -->
 ```wrapp
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL ready
   ON MANUAL TRIGGER
 END
@@ -3105,7 +3105,7 @@ LAUNCH
     SET phase = "ready"
   END
   ON SIGNAL ready
-    RUN echo ${state.phase}   # "ready"
+    RUN echo ${var.phase}   # "ready"
   END
   TRIGGER ready
   RUN /usr/bin/caffeinate -d

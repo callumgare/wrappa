@@ -35,7 +35,7 @@ wrappa plan app.wap --target game --format json
   can follow, each with its data's schema, for a caller to check against the
   shape it expects. Those a [watcher](../glossary.md#watcher) triggers are among
   them, and those a code instruction's `describe` declares, with the schema it gave
-  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals)).
+  ([wrapp/variables-and-signals.md § "Its signals"](../wrapp/variables-and-signals.md#its-signals)).
 - **An [executable handler](../glossary.md#executable-handler)'s statements are under its use**: in `statements`, each
   with the use it came from, and in `run-order`, `in` the use's run. An
   execute step has its needs, calls and downloads on its run
@@ -77,7 +77,7 @@ there's nothing):
   "run-order": [ { "run": 1, "statement": 1, "stage": "game", "from": null } ],
   "build-end": [],
   "space": { "volumes": [ { "volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 2400000000 } ], "unknown": [ { "run": 4, "stage": "game", "keyword": "RUN" } ] },
-  "launch": { "statements": [], "states": {}, "signals": [] },
+  "launch": { "statements": [], "vars": {}, "signals": [] },
   "warnings": [ { "check": "any-path-allowed", "message": "any path outside the app may be read: paths aren't being checked", "at": null, "statement": null } ]
 }
 ```
@@ -127,11 +127,11 @@ a field it doesn't know, as below.
   unnamed, and isn't among them. A signal's `schema` is
   `{"type": "object", "properties": {…}, "required": […]}`: each field of
   its data in the JSON form, its `FIELD`s' and its watcher's own
-  ([wrapp/states-and-signals.md § "A trigger's data"](../wrapp/states-and-signals.md#a-triggers-data)),
+  ([wrapp/variables-and-signals.md § "A trigger's data"](../wrapp/variables-and-signals.md#a-triggers-data)),
   and in `required`, in the order they're declared, the `FIELD`s with no
   `--default`. A signal's `triggers`
   are those that follow the run order (a `TRIGGER` between steps, a
-  [state](../glossary.md#state) changing at its `SET`), in the order they'll be
+  [variable](../glossary.md#variable) changing at its `SET`), in the order they'll be
   reported among themselves, each
   `{"data": {…}, "after-step": <id>, "at": <at>}`. Triggers known only as the build
   runs can come between them. Its `data` is its data,
@@ -180,7 +180,7 @@ a field it doesn't know, as below.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, its arguments tagged values, as everything in a launch
-  is; `{"statements": [ <node>, … ], "states": {"<name>": <value>, …}, "signals": [ <node>, … ]}`
+  is; `{"statements": [ <node>, … ], "vars": {"<name>": <value>, …}, "signals": [ <node>, … ]}`
   for a block, its statements [nodes](#a-launchs-nodes); or `null` for
   an app with `APP --executable`, which records none.
   - **One program's path is known when planned**, a path in the app or an
@@ -189,10 +189,10 @@ a field it doesn't know, as below.
     (`known-when-reached`), as a launch that works its program out is a
     block. **Its arguments** are known when planned too, but for those that
     read `${platform.…}`, which is the Mac the app is opened on, and are
-    recorded as expressions. A state, in either, is read at its value at
+    recorded as expressions. A variable, in either, is read at its value at
     the build's end, recorded as a `{"value": …}`
-    ([wrapp/states-and-signals.md § "Known when planning"](../wrapp/states-and-signals.md#known-when-planning)).
-  - **A block's `states`** hold each state the target has at the build's
+    ([wrapp/variables-and-signals.md § "Known when planning"](../wrapp/variables-and-signals.md#known-when-planning)).
+  - **A block's `vars`** hold each variable the target has at the build's
     end, with its value there, which the launch starts from.
   - **A block's `signals`** are the `SIGNAL`s declared outside the launch
     that it names (in an `ON SIGNAL`, a `QUIET` or a `TRIGGER`): a top-level one, a stage's, or a module's. Each is a
@@ -202,7 +202,7 @@ a field it doesn't know, as below.
     order each was first named in the launch; `[]` with none. Each is the
     launch's own, armed afresh as the launch
     starts, and nothing the build triggered reaches it
-    ([wrapp/states-and-signals.md § "Where `ON` can be written"](../wrapp/states-and-signals.md#where-on-can-be-written)).
+    ([wrapp/variables-and-signals.md § "Where `ON` can be written"](../wrapp/variables-and-signals.md#where-on-can-be-written)).
 - **Every app keeps its launch** as
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/2",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
@@ -354,7 +354,7 @@ Without a target, the top level is the default build's stage, its runs at
 the top level, with no `STAGE` run. Every statement the run order reaches
 has a run: the steps the build runs and those worked out while planning
 alike, what it records (`APP`, `LAUNCH`), its declarations (`INPUT`,
-`CONST`, `STATE`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a
+`CONST`, `VAR`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a
 `TRIGGER`, an `ON`.
 
 - **An `IF`'s taken branch** has runs, `in` the `IF`'s; a branch not taken
@@ -392,7 +392,7 @@ alike, what it records (`APP`, `LAUNCH`), its declarations (`INPUT`,
   span in a chunk after `branch-taken` wasn't worked out, and its value
   is `null`; with no branch taken, every condition was. A run of a statement with no spans has no `values`.
 - **`result`** is what a declaration or `SET` came to: an `INPUT`'s
-  value, a `CONST`'s, a `STATE`'s or a `SET`'s, a `PARAM`'s. It's absent
+  value, a `CONST`'s, a `VAR`'s or a `SET`'s, a `PARAM`'s. It's absent
   where it doesn't apply.
 
 ### A step's run
@@ -1307,7 +1307,7 @@ fields ([A step's run](#a-steps-run)):
         ]
       }
     ],
-    "states": {},
+    "vars": {},
     "signals": []
   },
   "warnings": []
@@ -1358,7 +1358,7 @@ calls and a handler's statements in `handled-by`:
   instructions it was expanded from, outermost first, `[]` for a node
   written where it is (one an `IF` or `FOR` came to included). **`value`**
   is what follows `=`, for a node that has one (a launch's `CONST`,
-  `STATE` and `SET`), or absent. A `MOUNT`'s argument is its type, and its
+  `VAR` and `SET`), or absent. A `MOUNT`'s argument is its type, and its
   options are its settings as written, as only its type gives them kinds. What
   they came to is in its `handled-by`.
 - **`body`** is a block's nodes, or `null`. A node whose block has
@@ -1437,8 +1437,8 @@ calls and a handler's statements in `handled-by`:
   interpreter isn't among them, as it's read from the script on the Mac
   that opens the app
   ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
-- **A `CONST`, `STATE` or `SET` node has `schema`**: the
-  kind of the constant or state it declares or sets, as a schema
+- **A `CONST`, `VAR` or `SET` node has `schema`**: the
+  kind of the constant or variable it declares or sets, as a schema
   ([wrapp/types.md](../wrapp/types.md)), which the launcher checks
   the value it works out when reached against, failing the step naming the
   value. It's absent for one of any kind.
@@ -1472,7 +1472,7 @@ calls and a handler's statements in `handled-by`:
   statement's commands.
 - **An `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"event": <name>}` for an event of the code instruction whose `WITH` it's in,
-  `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
+  `{"var": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
   watcher written in place, in the `SIGNAL` node's form; its `--when`, a
   tagged value, and `--latest` are among its `options`, and its `body` is
   its nodes. **A `TRIGGER` node** has its signal's name as its argument and
@@ -1499,13 +1499,13 @@ reached, worked out as the launcher reaches it:
 
 | Expression | Is |
 | --- | --- |
-| `{"read": "state.mode"}` | a value read by its name, as in `${…}` (`event.done`, `store.saves`, `platform.arch`) |
-| `{"text": [ "Resources/", {"read": "state.dir"}, "/x" ]}` | a word with `${…}` and anything else in it, joined as text |
+| `{"read": "var.mode"}` | a value read by its name, as in `${…}` (`event.done`, `store.saves`, `platform.arch`) |
+| `{"text": [ "Resources/", {"read": "var.dir"}, "/x" ]}` | a word with `${…}` and anything else in it, joined as text |
 | `{"op": "==", "args": [ <expression>, <expression> ]}` | an operator, as [wrapp/value-expressions.md](../wrapp/value-expressions.md) defines it, with its operands |
 | `{"index": <expression>, "key": <expression>}` | brackets: a key worked out from another value |
 | `{"value": <JSON value>}` | a value written in it |
 | `{"list": [ … ]}`, `{"object": { "<key>": … }}` | a list or object with expressions in it |
-| `{"word": <expression>, "schema": <schema>}` | [text a watcher found](../wrapp/states-and-signals.md#text-a-watcher-found), read by the kind of the slot it's given to, as a word written there is |
+| `{"word": <expression>, "schema": <schema>}` | [text a watcher found](../wrapp/variables-and-signals.md#text-a-watcher-found), read by the kind of the slot it's given to, as a word written there is |
 | `{"given": <expression>, "schema": <schema>, "param": "<INSTRUCTION> <name>", "folder": "<folder>"}` | a value given a custom instruction's `PARAM`, below |
 
 So a launch is complete as recorded: the launcher reads no `.wap` file, and
@@ -1521,7 +1521,7 @@ declares them.
 <summary>Full rules: paths and params in a value known only when reached</summary>
 
 **A value given for a kind that holds a path**, known only when reached
-(a launch's `CONST`, `STATE` or `SET` with a `schema` holding one, a
+(a launch's `CONST`, `VAR` or `SET` with a `schema` holding one, a
 `TRIGGER`'s field), is tagged
 `{"expression": <expression>, "folder": "<folder>"}`. Its `folder` is the
 folder of the `.wap` file whose statement gives it, an absolute path on the Mac

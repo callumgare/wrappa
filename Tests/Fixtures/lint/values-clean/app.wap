@@ -1,7 +1,7 @@
 INPUT mode --one-of=direct,steam --default=direct
-STATE total = 5
-STATE done = 2
-CONST left = state.total - state.done
+VAR total = 5
+VAR done = 2
+CONST left = var.total - var.done
 APP --default-id=com.example.hello --name="${input.mode} ${const.left}"
 RUN true
 LAUNCH /usr/bin/true

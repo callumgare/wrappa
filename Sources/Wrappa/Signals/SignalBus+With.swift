@@ -22,7 +22,7 @@ struct AttachedStatement: Sendable {
 }
 
 // The `ON`s of a `WITH`, armed with their statement's process, and the commands they give it
-// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
 extension SignalBus {
   /// What a `RUN`'s step waits for to be ended by its own command, and a `START`'s to be
   /// ready: heard as a signal is, but by nothing else.

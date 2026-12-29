@@ -4,20 +4,20 @@ import WrappaSyntax
 /// @see docs/wrapp/syntax.md § "After `=`"
 @Suite struct AssignmentTests {
   @Test func aLoneEqualsStartsAnExpressionToTheLinesEnd() throws {
-    let parsed = try node("STATE foo --kind=object = {bar: 4}   # comment")
+    let parsed = try node("VAR foo --kind=object = {bar: 4}   # comment")
     #expect(words(parsed) == ["foo"])
     #expect(options(parsed).map(\.name) == ["kind"])
-    #expect(parsed.assignment == Expression(text: "{bar: 4}", location: location(1, 27)))
+    #expect(parsed.assignment == Expression(text: "{bar: 4}", location: location(1, 25)))
     #expect(parsed.comment == "# comment")
   }
 
   @Test func anExpressionNeedsNoValueBraces() throws {
-    let parsed = try node("SET attempt = state.attempt + 1")
-    #expect(parsed.assignment?.text == "state.attempt + 1")
+    let parsed = try node("SET attempt = var.attempt + 1")
+    #expect(parsed.assignment?.text == "var.attempt + 1")
   }
 
   @Test func anEqualsWithoutSpacesIsPartOfAWord() throws {
-    let parsed = try node("STATE foo={bar: 4}")
+    let parsed = try node("VAR foo={bar: 4}")
     #expect(parsed.assignment == nil)
     #expect(words(parsed) == ["foo={bar:", "4}"])
   }
@@ -50,8 +50,8 @@ import WrappaSyntax
   }
 
   @Test func aLoneBackslashContinuesAnExpression() throws {
-    let parsed = try node("SET n = state.total \\\n  - state.done")
-    #expect(parsed.assignment?.text == "state.total - state.done")
+    let parsed = try node("SET n = var.total \\\n  - var.done")
+    #expect(parsed.assignment?.text == "var.total - var.done")
   }
 
   @Test func anUnclosedBracketIsReportedAtItsOpening() throws {
@@ -104,9 +104,9 @@ import WrappaSyntax
   }
 
   @Test func anExpressionRestContinuesWhileABracketIsOpen() throws {
-    let tree = parse("IF state.x IN [\n  1, 2]\n  ADD a\nEND")
+    let tree = parse("IF var.x IN [\n  1, 2]\n  ADD a\nEND")
     #expect(tree.problems == [])
-    #expect(try #require(tree.nodes[safe: 0]).expression?.text == "state.x IN [\n  1, 2]")
+    #expect(try #require(tree.nodes[safe: 0]).expression?.text == "var.x IN [\n  1, 2]")
     #expect(try #require(tree.nodes[safe: 0]).body?.map(\.keyword) == ["ADD"])
   }
 

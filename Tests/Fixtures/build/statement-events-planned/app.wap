@@ -1,7 +1,7 @@
 APP --default-id=com.example.planned --name=Planned
 INPUT edition --default=standard
 CONST greeting = "hello"
-STATE phase = "start"
+VAR phase = "start"
 IF ${input.edition} == "deluxe"
   RUN echo deluxe
 END

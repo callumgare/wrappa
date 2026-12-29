@@ -6,22 +6,22 @@ import WrappaExtensionKit
 
 /// @see docs/wrapp/instructions/launch.md § "The block form"
 @Suite struct LaunchBlockTests {
-  /// @see docs/formats/plan.md § "Its schema" - `states` holding each state the target
+  /// @see docs/formats/plan.md § "Its schema" - `vars` holding each variable the target
   /// has at the build's end, with its value there
-  @Test func itRecordsTheStatesAtTheBuildsEnd() async throws {
+  @Test func itRecordsTheVariablesAtTheBuildsEnd() async throws {
     let flow = try FlowCase(
       """
-      STATE mode = "a"
+      VAR mode = "a"
       APP --default-id=a.b
       RUN true
       LAUNCH
-        RUN echo ${state.mode}
+        RUN echo ${var.mode}
       END
       SET mode = "b"
       """)
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
-    #expect(plan.json["launch"]?["states"] == ["mode": "b"])
+    #expect(plan.json["launch"]?["vars"] == ["mode": "b"])
     #expect(plan.launchJSON["launch"]?["statements"]?.arrayValue?.count == 1)
   }
 
@@ -34,22 +34,22 @@ import WrappaExtensionKit
       RUN true
       LAUNCH
         CONST top = "t"
-        STATE tries = 0
+        VAR tries = 0
         TRY
           CONST inner = "i"
           RUN echo ${const.top} ${const.inner}
         END
-        SET tries = state.tries + 1
+        SET tries = var.tries + 1
       END
       """)
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
     let steps = try #require(plan.launch?.steps)
-    #expect(steps.map(\.keyword) == ["CONST", "STATE", "TRY", "SET"])
+    #expect(steps.map(\.keyword) == ["CONST", "VAR", "TRY", "SET"])
     #expect(steps[0].value == ["value": "t"])
     #expect(
       steps[3].value == [
-        "expression": ["op": "+", "args": [["read": "state.tries"], ["value": 1]]]
+        "expression": ["op": "+", "args": [["read": "var.tries"], ["value": 1]]]
       ])
     let run = try #require(steps[2].branches?[0].body.last)
     // A launch's own CONST at its top is known when planned; one in a block when reached.
@@ -131,18 +131,18 @@ import WrappaExtensionKit
     #expect(text.components(separatedBy: "LAUNCH").count == 2, "\(text)")
   }
 
-  /// @see docs/formats/plan.md § "A launch's nodes" - in a launch, a CONST, STATE or SET
+  /// @see docs/formats/plan.md § "A launch's nodes" - in a launch, a CONST, VAR or SET
   /// node has schema: the kind its value is checked against when reached
   @Test func itsDeclarationsRecordTheKindTheLauncherChecks() async throws {
     let flow = try FlowCase(
       """
-      STATE mode --one-of=alpha,beta = "alpha"
+      VAR mode --one-of=alpha,beta = "alpha"
       APP --default-id=a.b
       RUN true
       LAUNCH
-        STATE count = 0
+        VAR count = 0
         SET mode = platform.arch
-        SET count = state.count + 1
+        SET count = var.count + 1
       END
       """)
     defer { flow.remove() }
@@ -162,13 +162,13 @@ import WrappaExtensionKit
     let flow = try FlowCase(
       """
       CONST game = "Resources/game"
-      STATE tool = "MacOS/tool"
+      VAR tool = "MacOS/tool"
       APP --default-id=a.b
       RUN true
       LAUNCH
-        RUN ${state.tool} --x
+        RUN ${var.tool} --x
         RUN ${const.game}/drift
-        RUN --uses=${state.tool} echo
+        RUN --uses=${var.tool} echo
       END
       """)
     defer { flow.remove() }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A value, as JSON: what a state, a constant, an input or a trigger's data holds, and
+/// A value, as JSON: what a variable, a constant, an input or a trigger's data holds, and
 /// what the extension protocol carries.
 ///
 /// See docs/wrapp/types.md § "Values".

@@ -48,7 +48,7 @@ extension Planning {
     return failed ? nil : options
   }
 
-  /// A launch's `CONST`, `STATE` or `SET`: a node the app runs, with its `value`; what it
+  /// A launch's `CONST`, `VAR` or `SET`: a node the app runs, with its `value`; what it
   /// declares is the launch's own, read below it in the launch, known when planned at the
   /// launch's top, read when reached in a block.
   mutating func launchDeclaration(_ node: BoundStatement, _ keyword: String) -> PlannedStatement? {
@@ -61,18 +61,18 @@ extension Planning {
     // checked against, as the launcher can't read the declaration.
     var declaredSchema: Schema?
     if keyword == "SET" {
-      guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {
-        let lookup = Lookup(modules: [], namespace: "state", name: name, path: [])
+      guard let id = scope.declaration([], "var", name), let variable = scope.vars[id] else {
+        let lookup = Lookup(modules: [], namespace: "var", name: name, path: [])
         problems.append(scope.undeclared(lookup, at: location))
         return nil
       }
       if let given = value {
-        value = self.given(given, state.schema, "SET \(name)", at: location)
+        value = self.given(given, variable.schema, "SET \(name)", at: location)
       }
       if value == .unknown {
         return nil
       }
-      declaredSchema = state.schema
+      declaredSchema = variable.schema
     } else {
       if declaresInLoop(keyword, at: location) { return nil }
       let namespace = keyword.lowercased()
@@ -97,13 +97,13 @@ extension Planning {
         scope.consts[id] =
           known ? value! : .reached(["read": .string(scope.readPrefix + "const.\(name)")])
       } else {
-        scope.states[id] = Scope.StateSlot(schema: schema, value: .reached(["read": "launch"]))
+        scope.vars[id] = Scope.VarSlot(schema: schema, value: .reached(["read": "launch"]))
       }
     }
     var planned = PlannedStatement(
       keyword: keyword, options: options,
       arguments: [
-        ["value": .string(keyword == "CONST" ? scope.readPrefix + name : stateLaunchName(name))]
+        ["value": .string(keyword == "CONST" ? scope.readPrefix + name : varLaunchName(name))]
       ],
       at: location,
       via: expansion.via)

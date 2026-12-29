@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/formats/plan.md § \"Its schema\" - a variable, in a one-program launch's path or arguments, is read at its value at the build's end, recorded as a {\"value\": …}",
+    "docs/wrapp/instructions/launch.md § \"LAUNCH\" - a variable, in its program or its arguments, is read at its value at the build's end",
+    "docs/wrapp/variables-and-signals.md § \"Known when planning\""
+  ],
+  "about": "A one-program LAUNCH may read a variable in its path and its arguments: each is the variable's value at the build's end (set after the LAUNCH line), known when planned.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

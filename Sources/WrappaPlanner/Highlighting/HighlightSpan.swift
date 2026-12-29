@@ -57,9 +57,9 @@ public enum HighlightScope: String, Sendable, Hashable, Codable, CaseIterable {
   case constant = "constant.language.wrapp"
   /// An expression's operator: `==`, `+`, `AND`, `IN`, ….
   case `operator` = "keyword.operator.wrapp"
-  /// A namespace of values, before its `.`: `const`, `state`, `input`, ….
+  /// A namespace of values, before its `.`: `const`, `var`, `input`, ….
   case valueNamespace = "variable.language.wrapp"
-  /// A name read in an expression: `attempt` in `state.attempt`.
+  /// A name read in an expression: `attempt` in `var.attempt`.
   case name = "variable.other.wrapp"
   /// An object's key in an expression.
   case property = "support.type.property-name.wrapp"

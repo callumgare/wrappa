@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one",
     "docs/wrapp/instructions/fail.md § \"FAIL\" - its reason is the failure's message"
   ],
   "about": "A line a code instruction's process writes leads to a FAIL in its WITH: the process is ended and the step fails with its reason.",

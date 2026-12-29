@@ -1,22 +1,22 @@
-STATE count = 0
+VAR count = 0
 APP --default-id=com.example.hello
 FOR item IN ["a", "b"]
   CONST copy = loop.item
-  SET count = state.count + 1
+  SET count = var.count + 1
   RUN echo ${loop.item}
 END
 LAUNCH
-  WHILE state.count < 3
-    STATE again = true
+  WHILE var.count < 3
+    VAR again = true
   END
   REPEAT
     CONST tick = 1
-  UNTIL state.count > 2
+  UNTIL var.count > 2
   TRY
     CONST ok = "yes"
     RUN echo ${const.ok}
   ELSE
-    STATE failed = true
-    RUN echo ${state.failed}
+    VAR failed = true
+    RUN echo ${var.failed}
   END
 END

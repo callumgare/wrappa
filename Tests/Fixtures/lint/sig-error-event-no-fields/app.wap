@@ -1,8 +1,8 @@
 APP --default-id=com.example.sig
 SIGNAL other ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase --when=${event.phase == "a"} THEN TRIGGER other
-ON CONDITION state.phase == "done"
+VAR phase = "copying"
+ON VAR CHANGE phase --when=${event.phase == "a"} THEN TRIGGER other
+ON CONDITION var.phase == "done"
   IF event.phase == "a"
     TRIGGER other
   END

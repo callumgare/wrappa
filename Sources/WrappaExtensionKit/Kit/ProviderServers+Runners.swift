@@ -23,7 +23,7 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       let linting = Recording.linting(request)
       let recorder = KitRecordingContext(
         phase: linting ? .lint : .plan, usedIn: context.usedIn, folder: context.folder,
-        isProcess: run.process != nil, states: context.states, context: context.json,
+        isProcess: run.process != nil, vars: context.vars, context: context.json,
         environment: (peer as? any HostingPeer)?.host.environment ?? [:])
       let runner = Runner()
       let (unknown, failure) = await Recording.run {

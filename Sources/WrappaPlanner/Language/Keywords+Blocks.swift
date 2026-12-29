@@ -85,10 +85,10 @@ extension Keyword {
     name: "ON SIGNAL", contexts: onContexts,
     forms: [onForm([.argument("signal", .handle(.signal))])], body: .on)
 
-  /// `ON STATE CHANGE <state> [--when=<condition>] [--latest]`.
-  static let onStateChange = Keyword(
-    name: "ON STATE CHANGE", contexts: onContexts,
-    forms: [onForm([.argument("state", .handle(.state))])], body: .on)
+  /// `ON VAR CHANGE <variable> [--when=<condition>] [--latest]`.
+  static let onVarChange = Keyword(
+    name: "ON VAR CHANGE", contexts: onContexts,
+    forms: [onForm([.argument("variable", .handle(.var))])], body: .on)
 
   /// `ON CONDITION <expression>`.
   static let onCondition = Keyword(

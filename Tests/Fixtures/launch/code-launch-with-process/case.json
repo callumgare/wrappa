@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one; STOP ends it, and the statement succeeds",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - a use is run as a process when its WITH needs one; STOP ends it, and the statement succeeds",
     "docs/wrapp/instructions/fail.md § \"FAIL\" - in a launch, a TRY's ELSE reads its reason"
   ],
   "about": "In a launch, a code instruction's WITH hears its event and its process's output: a STOP ends one use, which succeeds, and a FAIL another, which a TRY catches.",

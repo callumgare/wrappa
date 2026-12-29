@@ -68,7 +68,7 @@ STORE profile --key=com.example.bass.profile --exclusive      # one user at a ti
   - **It's case-insensitive**, and lower-cased for everything on disk, so
     `Saves` and `saves` are one store, in `saves/`.
   - **It must be known when the build is planned**: written out, or an input,
-    a const, or a param whose value is, never a state
+    a const, or a param whose value is, never a variable
     ([execution-model.md](../../execution-model.md)). It decides the store's
     folder, its lock and the key of every step that reaches it.
 - **A store is named in a `.wap` file by its name**, as anything is: its short

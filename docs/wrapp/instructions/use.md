@@ -48,7 +48,7 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
 - **`--<param>=<value>` gives the module's params**, the `PARAM`s at its top
   level, all options ([PARAM](param.md)), as an instruction's options are
   given. Each value is known when the build is planned (written out, an
-  input, a const, or a param whose value is), never a state. One the
+  input, a const, or a param whose value is), never a variable. One the
   module doesn't declare, or a param without a default left out, fails
   `lint` ([modules/overview.md § "Its params"](../../modules/overview.md#its-params)).
 - **A module has one instance in a build**, so it's imported with one set
@@ -60,7 +60,7 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
   copies of one file are two modules.
 - **The module's top level runs once, without a
   [tree](../../glossary.md#tree)**, the first time the build reaches a `USE`
-  of it, so a second `USE` doesn't set its states again. Its declarations and
+  of it, so a second `USE` doesn't set its variables again. Its declarations and
   `SET`s take effect, in its own order. What needs a tree (`ADD`, `RUN`, `EDIT`, `START`, `STOP`,
   `WAIT`, `MOUNT` and `UNMOUNT`, and its `FROM`) never runs, and `lint` warns
   of each. So a code instruction's use with an execute

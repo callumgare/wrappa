@@ -52,19 +52,19 @@ import WrappaTestSupport
 
   /// @see docs/modules/wine/drives-and-links.md § "Windows paths" - a trailing \ or / is kept, as a / on the path it resolves to
   @Test func aTrailingSeparatorIsKept() throws {
-    let states: [String: WrappaExtensionKit.JSONValue] = [
+    let vars: [String: WrappaExtensionKit.JSONValue] = [
       "drives": ["d": "SharedSupport/discs/disc-1"]
     ]
     #expect(
-      try WineScheme.inTree(#"C:\Tools\"#, states: states)
+      try WineScheme.inTree(#"C:\Tools\"#, vars: vars)
         == "SharedSupport/wine-prefix/drive_c/Tools/")
     #expect(
-      try WineScheme.inTree("C:/Tools/", states: states)
+      try WineScheme.inTree("C:/Tools/", vars: vars)
         == "SharedSupport/wine-prefix/drive_c/Tools/")
-    #expect(try WineScheme.inTree(#"C:\"#, states: states) == "SharedSupport/wine-prefix/drive_c/")
-    #expect(try WineScheme.inTree(#"D:\"#, states: states) == "SharedSupport/discs/disc-1/")
+    #expect(try WineScheme.inTree(#"C:\"#, vars: vars) == "SharedSupport/wine-prefix/drive_c/")
+    #expect(try WineScheme.inTree(#"D:\"#, vars: vars) == "SharedSupport/discs/disc-1/")
     #expect(
-      try WineScheme.inTree(#"C:\Tools\a.exe"#, states: states)
+      try WineScheme.inTree(#"C:\Tools\a.exe"#, vars: vars)
         == "SharedSupport/wine-prefix/drive_c/Tools/a.exe")
   }
 
@@ -74,7 +74,7 @@ import WrappaTestSupport
   @Test func onlyAPathIntoThePrefixIsRefusedOncePacked() async throws {
     let context = RequestContext(
       [
-        "states": [
+        "vars": [
           "prefix": "packed", "packed-at": "the build's end",
           "drives": [
             "d": "SharedSupport/discs/disc-1", "e": "SharedSupport/wine-prefix/drive_c/disc",
@@ -103,7 +103,7 @@ import WrappaTestSupport
   @Test func aWindowsPathInTheAppIsRefusedWhereSomethingIsReadFrom() async throws {
     let context = RequestContext(
       [
-        "states": [
+        "vars": [
           "prefix": "created",
           "drives": ["d": "SharedSupport/discs/disc-1", "e": "/Volumes/Installer"],
         ]

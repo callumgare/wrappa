@@ -36,7 +36,7 @@ as the [extension protocol](extensions/protocol/messages.md) names them:
 | **May read** | the `.wap` file, its modules, and what they name; nothing a plan would need (inputs it isn't given, the Mac's facts) | the inputs and the Mac's facts (`${platform.…}`); it records the files the steps read, for layers to hash | what the plan gives each step, and what it's allowed outside the app ([isolation.md](isolation.md)) | the app, its stores, and what the launch's steps are allowed |
 | **May do** | nothing: it changes no file | nothing outside its sandbox: a handler is only asked, never does work | write the tree, run processes, download | what the launch's steps do, as the person's app |
 | **Its values are** | known when planned, or marked unknown | [known when planned](#when-a-value-is-known) | known when planned, apart from what a build's `ON` hands its `TRIGGER`s | known when reached |
-| **A caller follows** | each problem, at its line | the plan, as text or JSON ([building/planning.md](building/planning.md)) | the builder's events and the build's signals' triggers, never its states ([wrapp/states-and-signals.md § "Following a build"](wrapp/states-and-signals.md#following-a-build)) | nothing outside the app; it keeps a log ([app-runtime.md](app-runtime.md)) |
+| **A caller follows** | each problem, at its line | the plan, as text or JSON ([building/planning.md](building/planning.md)) | the builder's events and the build's signals' triggers, never its variables ([wrapp/variables-and-signals.md § "Following a build"](wrapp/variables-and-signals.md#following-a-build)) | nothing outside the app; it keeps a log ([app-runtime.md](app-runtime.md)) |
 
 - **Planning is deterministic.** The same `.wap` file, inputs, Mac and target
   give the same plan: the same steps, in the same order, reading the same
@@ -49,9 +49,9 @@ as the [extension protocol](extensions/protocol/messages.md) names them:
   the clock) is its own, which is why a step's [layer](glossary.md#layer) is keyed by what
   it reads, and a download is better pinned by a checksum.
 - **A build never feeds a value back into planning.** Nothing a step makes
-  is read while planning, and a build's `ON` can't `SET` a state, only
+  is read while planning, and a build's `ON` can't `SET` a variable, only
   trigger a signal
-  ([wrapp/states-and-signals.md § "Where `ON` can be written"](wrapp/states-and-signals.md#where-on-can-be-written)).
+  ([wrapp/variables-and-signals.md § "Where `ON` can be written"](wrapp/variables-and-signals.md#where-on-can-be-written)).
 - **A launch isn't deterministic**, and needn't be: it follows the person,
   the clock and its processes. It's planned when the app is built, as a
   build's steps are, and what's left for when the app runs is read as the
@@ -80,28 +80,28 @@ every build of that target.
   ([The top level and the tree](#the-top-level-and-the-tree)).
 
   ```wrapp
-  STATE foo = "top level"
+  VAR foo = "top level"
   STAGE base
     SET foo = "base"
   END
   STAGE builder
-    RUN mkdir -p some && echo ${state.foo} > some/file    # "main body"
+    RUN mkdir -p some && echo ${var.foo} > some/file    # "main body"
     SET foo = "builder"
   END
   STAGE main FROM base
     SET foo = "main body"
     ADD stage://builder/some/file Resources/
-    RUN echo ${state.foo}                # "builder"
+    RUN echo ${var.foo}                # "builder"
   END
   # the target main runs: base, main's body to its ADD, builder, the rest of main
   ```
 
 - **The end steps come last**: once the target's last step has run, its
   [`ON BUILD END`](wrapp/instructions/on.md#on-build-end) steps run, last-registered
-  first, and the run order carries on through them. A state one sets is
+  first, and the run order carries on through them. A variable one sets is
   read by those after it, and a `LAUNCH` starts from after the last of
-  them, each state at its value there.
-- **Stages that set or read the same state, or declare, trigger or listen to the
+  them, each variable at its value there.
+- **Stages that set or read the same variable, or declare, trigger or listen to the
   same signal (a `QUIET` reading it included), run one after another**, in
   the run order. wrappa may build stages side by side, for speed, only where
   they share none of these. So neither a step's values nor
@@ -115,8 +115,8 @@ out.
 
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
-| **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a state in a build: every argument of a build's step, an `IF` in a stage |
-| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${event.…}`), a started process's fields, a store's folder at launch, a state in a `LAUNCH` block, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
+| **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a variable in a build: every argument of a build's step, an `IF` in a stage |
+| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${event.…}`), a started process's fields, a store's folder at launch, a variable in a `LAUNCH` block, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
 
 - **An expression is known when the last of what it reads is known**: one
   reading an input and a trigger's data is known when reached.
@@ -125,12 +125,11 @@ out.
   planned; a build's `ON` body, and a launch's step, one known when reached.
   A value known later than its slot accepts is an error, naming what made
   it so.
-- **A state in a build is known when planned.** Its `SET`s are in the run
-  order, and a build's `ON` can't `SET` one, so a state is a plain variable
-  there. In a `LAUNCH` block, a state is read as it stands when the line
+- **A variable in a build is known when planned.** Its `SET`s are in the run
+  order, and a build's `ON` can't `SET` one. In a `LAUNCH` block, a variable is read as it stands when the line
   reading it is reached; a one-program `LAUNCH` reads it at its value at the
   build's end
-  ([wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)).
+  ([wrapp/variables-and-signals.md § "Known when planning"](wrapp/variables-and-signals.md#known-when-planning)).
 - **An `IF` is decided when its context's values are known**: while
   planning, so a branch a build doesn't take is dropped from the plan; or
   when it's reached, in a launch or an `ON`'s body. It's one `IF`, with
@@ -205,7 +204,7 @@ target is given.
   `UNMOUNT`. Where there's no tree, they're skipped, and so is the top
   level's [`FROM`](wrapp/instructions/from.md), which gives it one. So is a
   [code instruction](glossary.md#code-instruction)'s use with an execute
-  step, which sets no state either: its `sets` say what its step did, and
+  step, which sets no variable either: its `sets` say what its step did, and
   it doesn't run. One whose steps are all
   instruction steps is expanded, each skipped or taken as written there.
 - **Everything else takes effect, in the run order**: declarations, `SET`,
@@ -234,13 +233,13 @@ target is given.
   given.
 
 ```wrapp
-STATE arch = "x86_64"
+VAR arch = "x86_64"
 IF platform.arch == "arm64"
   SET arch = "arm64"
 END
 
 STAGE prefix
-  RUN mkdir -p drive_c && echo ${state.arch} > drive_c/arch.txt   # "arm64" on an Apple silicon Mac
+  RUN mkdir -p drive_c && echo ${var.arch} > drive_c/arch.txt   # "arm64" on an Apple silicon Mac
 END
 
 ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: no tree

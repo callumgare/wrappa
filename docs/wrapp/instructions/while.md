@@ -11,9 +11,9 @@ END
 
 ```wrapp
 LAUNCH
-  STATE tries = 0
-  WHILE state.tries < 3
-    SET tries = state.tries + 1
+  VAR tries = 0
+  WHILE var.tries < 3
+    SET tries = var.tries + 1
     TRY
       RUN Resources/check-disc.sh
       BREAK                         # the disc is in: stop asking

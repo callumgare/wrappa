@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - a watcher's fields are its watchable's to give, so lint checks every ${event.<field>} read of its data before anything runs: its data's fields are its signature's fields, so a read of any other is unknown-field",
-    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a field is checked when planning",
+    "docs/wrapp/variables-and-signals.md § \"A trigger's data\" - a field is checked when planning",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A signal watched by a module's PORT-OPEN has the field its signature's fields give: ${event.port} is read in an ON, and ${event.prt} fails lint at its line with unknown-field.",

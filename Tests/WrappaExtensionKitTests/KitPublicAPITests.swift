@@ -82,7 +82,7 @@ import WrappaTestSupport
       func resolve(_ path: String, use: PathUse, context: RequestContext) async throws
         -> PathResolution
       {
-        _ = (context.usedIn, context.states, context.folder, context.json)
+        _ = (context.usedIn, context.vars, context.folder, context.json)
         return use == .source ? .download : .notMine
       }
       func download(_ path: String, into temp: URL, _ step: any StepContext) async throws -> URL {

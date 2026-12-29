@@ -1,6 +1,6 @@
 {"launch": {"statements": [
   {"keyword": "REPEAT", "at": {"file": "app.wap", "line": 5, "column": 3},
-   "condition": {"expression": {"read": "state.launched"}},
+   "condition": {"expression": {"read": "var.launched"}},
    "body": [
      {"keyword": "TRY", "at": {"file": "app.wap", "line": 6, "column": 5}, "branches": [
        {"condition": null, "body": [

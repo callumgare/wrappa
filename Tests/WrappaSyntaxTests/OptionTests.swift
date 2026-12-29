@@ -4,11 +4,11 @@ import WrappaSyntax
 /// @see docs/wrapp/syntax.md § "Options"
 @Suite struct OptionTests {
   @Test func anOptionIsANameWithOrWithoutAValue() throws {
-    let parsed = try node("STATE x --create --kind=object --name=\"a b\"")
+    let parsed = try node("VAR x --create --kind=object --name=\"a b\"")
     let found = options(parsed)
     #expect(found.map(\.name) == ["create", "kind", "name"])
     #expect(found[0].value == nil)
-    #expect(found[0].location == location(1, 9))
+    #expect(found[0].location == location(1, 7))
     guard case .word(let kind)? = found[1].value, case .word(let name)? = found[2].value else {
       Issue.record("not words")
       return

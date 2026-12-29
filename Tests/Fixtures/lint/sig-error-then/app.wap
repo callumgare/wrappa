@@ -1,11 +1,11 @@
 APP --default-id=com.example.sig
 SIGNAL other ON MANUAL TRIGGER
-STATE phase = "copying"
-ON STATE CHANGE phase THEN
-ON STATE CHANGE phase THEN IF state.phase == "done"
+VAR phase = "copying"
+ON VAR CHANGE phase THEN
+ON VAR CHANGE phase THEN IF var.phase == "done"
   TRIGGER other
 END
-ON STATE CHANGE phase THEN ON SIGNAL other THEN TRIGGER other
-ON STATE CHANGE phase THEN RUN echo hi
+ON VAR CHANGE phase THEN ON SIGNAL other THEN TRIGGER other
+ON VAR CHANGE phase THEN RUN echo hi
 RUN /usr/bin/true
 LAUNCH /usr/bin/true

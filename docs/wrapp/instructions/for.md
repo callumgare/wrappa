@@ -23,9 +23,9 @@ END
   ([execution-model.md § "What may be computed when"](../../execution-model.md#what-may-be-computed-when)).
 - **Its item is read as `${loop.<name>}`, ending at its `END`.** A name an
   outer `FOR` already has is an error.
-- **Its body may not declare anything** (`CONST`, `STATE`, `SIGNAL`, …), an
+- **Its body may not declare anything** (`CONST`, `VAR`, `SIGNAL`, …), an
   error, as a declaration there would be made again on each pass. It may
-  [`SET`](set.md) a state, which changes one rather than declaring it.
+  [`SET`](set.md) a variable, which changes one rather than declaring it.
 - **At launch, [`BREAK`](break.md) leaves it** before its list's end.
 
 <details>

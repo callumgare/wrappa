@@ -1,0 +1,40 @@
+{
+  "run-order": [
+    {"run": 1, "statement": 1},
+    {"run": 2, "statement": 2},
+    {"run": 3, "statement": 5},
+    {"run": 4, "statement": 3},
+    {"run": 5, "statement": 4, "values": ["a"]},
+    {"run": 6, "statement": 3},
+    {"run": 7, "statement": 4, "values": ["ab"]},
+    {"run": 8, "statement": 6, "values": ["ab"]},
+    {"run": 9, "statement": 7}
+  ],
+  "statements": [
+    {"id": 1, "instruction": "VAR"},
+    {"id": 2, "instruction": "APP"},
+    {"id": 3, "instruction": "SET"},
+    {
+      "id": 4,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo ${var.trail}",
+          "at": {"file": "app.wap", "line": 5, "column": 3}
+        }
+      ]
+    },
+    {"id": 5, "instruction": "FOR"},
+    {
+      "id": 6,
+      "instruction": "RUN",
+      "content": [
+        {
+          "display": "RUN echo final ${var.trail}",
+          "at": {"file": "app.wap", "line": 7, "column": 1}
+        }
+      ]
+    },
+    {"id": 7, "instruction": "LAUNCH"}
+  ]
+}

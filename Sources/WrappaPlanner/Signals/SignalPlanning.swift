@@ -40,11 +40,11 @@ struct SignalContext {
 }
 
 /// An `ON` listening along the run order, from its line to its stage's end
-/// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
+/// (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
 struct ActiveListener {
   enum Hears {
     case signal(key: String, id: DeclID)
-    case stateChange(DeclID)
+    case varChange(DeclID)
     case condition(Expression, holds: Bool)
     /// A watcher written in place: it hears only moments, as the build runs.
     case inline
@@ -57,8 +57,8 @@ struct ActiveListener {
   var context: SignalContext
   /// Its record among the plan's listeners, for one that hears moments.
   var runtime: Int?
-  /// The states its body reads when it's heard as the build runs.
-  var stateReads: [String: DeclID] = [:]
+  /// The variables its body reads when it's heard as the build runs.
+  var varReads: [String: DeclID] = [:]
 }
 
 /// An `ON BUILD END` reached: its body, planned at the build's end

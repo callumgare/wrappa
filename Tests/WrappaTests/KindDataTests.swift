@@ -155,14 +155,14 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(problems == ["wrong-kind@5"])
   }
 
-  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
+  /// @see docs/wrapp/types.md § "A variable's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
   @Test func aRecordsKindAdmitsNullWhenItsValueIs() async throws {
     let flow = try FlowCase(
       session + """
-        STATE current --kind=session = null
+        VAR current --kind=session = null
         APP --default-id=a.b
         SET current = {prefix: "p"}
-        RUN echo ${state.current.drives[0]}
+        RUN echo ${var.current.drives[0]}
         RUN /usr/bin/true
         LAUNCH
           SET current = null
@@ -180,7 +180,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(Schema(json: set).problem(with: .null) == nil)
     let refused = try FlowCase(
       session + """
-        STATE current --kind=session = {prefix: "p"}
+        VAR current --kind=session = {prefix: "p"}
         APP --default-id=a.b
         SET current = null
         RUN /usr/bin/true

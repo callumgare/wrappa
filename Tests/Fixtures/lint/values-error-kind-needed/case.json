@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/wrapp/types.md § \"A state's or constant's kind\"",
-    "docs/wrapp/instructions/state.md § \"STATE\"",
+    "docs/wrapp/types.md § \"A variable's or constant's kind\"",
+    "docs/wrapp/instructions/var.md § \"VAR\"",
     "docs/wrapp/instructions/const.md § \"CONST\""
   ],
-  "about": "A STATE with neither value nor --kind, and a null, an empty list or a list of mixed kinds with no --kind, are errors; with --kind each is fine.",
+  "about": "A VAR with neither value nor --kind, and a null, an empty list or a list of mixed kinds with no --kind, are errors; with --kind each is fine.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

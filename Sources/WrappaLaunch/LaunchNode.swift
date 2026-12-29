@@ -92,10 +92,10 @@ struct LaunchNode: Sendable {
   /// A `FOR`'s list, tagged.
   var list: JSONValue? { json["list"] }
 
-  /// What follows `=`, tagged: a `CONST`'s, `STATE`'s or `SET`'s.
+  /// What follows `=`, tagged: a `CONST`'s, `VAR`'s or `SET`'s.
   var value: JSONValue? { json["value"] }
 
-  /// The name a `CONST`, `STATE` or `SET` declares or sets, with the module names it's read
+  /// The name a `CONST`, `VAR` or `SET` declares or sets, with the module names it's read
   /// through (`mode`, `engine::mode`).
   var declaredName: String? { arguments.first?["value"]?.stringValue }
 

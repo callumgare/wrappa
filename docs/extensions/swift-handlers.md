@@ -102,22 +102,22 @@ import WrappaExtensionKit
 }
 ```
 
-## States
+## Variables
 
-- **States** are read with `step.states`, the states as they stand at the
-  use (`context.states`, by the names its handler gives them), and set with
+- **Variables** are read with `step.vars`, the variables as they stand at the
+  use (`context.vars`, by the names its handler gives them), and set with
   `step.set(_:to:)`, answered as `sets`
   ([When the build is planned](executable-handlers.md#when-the-build-is-planned)). Both are the
-  plan's: `step.states` is empty when it's linted or built. A set is
+  plan's: `step.vars` is empty when it's linted or built. A set is
   ignored when it's linted, so a body shares its plan's code with its
   check, and refused when it's built or launched, before its work or in
-  it, so a body that sets a state does so only when `step.phase` is
+  it, so a body that sets a variable does so only when `step.phase` is
   `.plan`.
 
 ## Events
 
 An instruction can say what its work is doing, for an `ON` in its use's `WITH`
-([wrapp/states-and-signals.md § "A code instruction's events"](../wrapp/states-and-signals.md#a-code-instructions-events)).
+([wrapp/variables-and-signals.md § "A code instruction's events"](../wrapp/variables-and-signals.md#a-code-instructions-events)).
 It declares its events, each with its data's fields, and triggers them from
 its work:
 

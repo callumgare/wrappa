@@ -5,7 +5,7 @@ END
 APP --default-id=com.example.launch-params-error-reached-wrong-kind
 RUN true
 LAUNCH
-  STATE mode = "gamma"
-  PICK "${state.mode}"
+  VAR mode = "gamma"
+  PICK "${var.mode}"
   RUN touch "$HOME/after.txt"
 END

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a QUIET counts only while the process runs"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - a QUIET counts only while the process runs"
   ],
   "about": "A started process that has ended is no longer quiet: the build goes on.",
   "mac": {

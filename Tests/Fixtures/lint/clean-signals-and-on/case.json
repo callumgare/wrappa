@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/signal.md § \"SIGNAL\"",
-    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\"",
+    "docs/wrapp/variables-and-signals.md § \"Where `ON` can be written\"",
     "docs/wrapp/syntax.md § \"What a signature tells the parser\""
   ],
   "about": "A SIGNAL block (a one-line ON, FIELDs), a one-line SIGNAL, and ON SIGNAL bodies in a stage holding TRIGGERs and an IF around one, bind with no errors: the ON in a SIGNAL block opens no body.",

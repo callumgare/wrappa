@@ -2,5 +2,5 @@
  {"when": {"action": "describe", "phase": "lint", "name": "PATCH", "instruction": "PATCH",
            "options": [{"name": "level", "value": {"unknown": "${input.level}"}}], "arguments": [],
            "context": {"used-in": "build", "stage": "game", "folder": {"$matches": "/code-lint-describe-marks-unknowns/?$"},
-                       "states": {"$absent": true}, "platform": {"$absent": true}}},
+                       "vars": {"$absent": true}, "platform": {"$absent": true}}},
   "answer": {"unchecked": true}}]

@@ -57,12 +57,12 @@ import WrappaSyntax
   }
 
   @Test func untilClosesARepeat() throws {
-    let tree = parse("REPEAT\n  ADD x\nUNTIL state.done\nADD y")
+    let tree = parse("REPEAT\n  ADD x\nUNTIL var.done\nADD y")
     #expect(tree.problems == [])
     let repeatNode = try #require(tree.nodes[safe: 0])
     #expect(repeatNode.body?.count == 1)
     #expect(repeatNode.branches.map(\.keyword) == ["UNTIL"])
-    #expect(repeatNode.branches[0].expression?.text == "state.done")
+    #expect(repeatNode.branches[0].expression?.text == "var.done")
     #expect(repeatNode.branches[0].body.isEmpty)
     #expect(repeatNode.endLocation == location(3, 1))
     #expect(tree.nodes.count == 2)

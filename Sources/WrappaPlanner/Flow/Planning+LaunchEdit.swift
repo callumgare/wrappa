@@ -131,7 +131,7 @@ extension Planning {
   /// A `store://` path in a launch worked out only when reached: the store written at its
   /// start is made the launch's, as one known when planned is. Its store's name never
   /// comes from a value (`store://${…}/…`), which is reported: a store is a handle, known
-  /// when planned. One whose whole path is a value (`${state.file}`) names no store the
+  /// when planned. One whose whole path is a value (`${var.file}`) names no store the
   /// plan can see, and works only with a store the launch has for another reason
   /// (docs/wrapp/paths.md § "`store://`").
   mutating func markReachedStore(_ given: JSONValue, at location: SourceLocation) -> Bool {

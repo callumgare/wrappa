@@ -57,9 +57,9 @@ struct HandleAlias: Equatable {
   /// Its kind; nil for what a use another instruction returns gives, known once it's planned.
   var kind: Schema.HandleKind?
   /// The name the plan knows it by: a process's or mount's (nil for an unnamed one), or a
-  /// state's as a launch reads it (`state.mode`, `tools::state.mode`).
+  /// variable's as a launch reads it (`var.mode`, `tools::var.mode`).
   var name: String?
-  /// Its declaration, for a state, signal, store, lock or stage.
+  /// Its declaration, for a variable, signal, store, lock or stage.
   var entry: NameEntry?
   /// Whether it's a `PARAM`, read as `${param.<name>…}`, rather than a returned handle.
   var isParam: Bool

@@ -155,7 +155,7 @@ END
 
 - **`${store.<name>}` is the store's folder** (its `contents/`), an absolute
   path on the Mac the app is opened on ([Where each lives](#where-each-lives)). It's read
-  only in a `LAUNCH` block, when the app reaches it, as a state is; read in a
+  only in a `LAUNCH` block, when the app reaches it, as a variable is; read in a
   build, it fails the plan, as a build step mounts a store instead. A
   module's is `${wine::store.<name>}`.
 - **A store a launch reads is the launch's**, whether by `${store.…}`, a
@@ -221,7 +221,7 @@ reaches: the store's lock and the declaration it was made with
 `$TMPDIR/<app id>/sessions/<session>/`, is new each time the app is opened. It
 holds the launch's session stores, and its processes' output files
 (`${process.<name>.stdout}` and the rest,
-[states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)).
+[variables-and-signals.md § "Watching a process"](variables-and-signals.md#watching-a-process)).
 It's removed when the launch ends, however it ends: by itself, by a failure,
 or by a quit. One a launch couldn't remove (the launcher was killed, or the
 Mac lost power) is removed by the app's next launch.

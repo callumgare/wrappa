@@ -1,0 +1,16 @@
+VAR discs = ["one"]
+APP --default-id=com.example.launch-block-for-over-var-list
+RUN true
+SET discs = ["one", "two words"]
+LAUNCH
+  TRY
+    CONST disc = "disc"
+    FOR disc IN var.discs
+      RUN printf '%s [%s]\n' ${const.disc} ${loop.disc} >> "$HOME/discs.txt"
+    END
+  END
+  SET discs = []
+  FOR disc IN var.discs
+    RUN echo never >> "$HOME/discs.txt"
+  END
+END

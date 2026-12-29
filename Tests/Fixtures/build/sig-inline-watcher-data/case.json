@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - event is the trigger the ON is running for, whether the ON listens to a named signal or has its watcher written in place",
-    "docs/wrapp/states-and-signals.md § \"Text a watcher found\" - given to a slot that takes another kind, it's read as that kind",
+    "docs/wrapp/variables-and-signals.md § \"A trigger's data\" - event is the trigger the ON is running for, whether the ON listens to a named signal or has its watcher written in place",
+    "docs/wrapp/variables-and-signals.md § \"Text a watcher found\" - given to a slot that takes another kind, it's read as that kind",
     "docs/wrapp/syntax.md § \"`THEN`: a body of one statement\" - it means the same as the block"
   ],
   "about": "An ON with a LOG written in place reads its named groups: one given to a number field is a number in the signal's data, one given to a text field text.",

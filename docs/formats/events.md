@@ -223,7 +223,7 @@ block that failed because a run in it did carries none: that run's
 ## Triggers
 
 `signal-triggered` is a [signal](../glossary.md#signal) triggered
-([wrapp/states-and-signals.md § "Following a build"](../wrapp/states-and-signals.md#following-a-build)):
+([wrapp/variables-and-signals.md § "Following a build"](../wrapp/variables-and-signals.md#following-a-build)):
 
 - **`signal`** is its name as the target's `.wap` file names it, a module's
   with its namespace (`wine::busy`). **`data`** is an object of its fields.
@@ -234,7 +234,7 @@ block that failed because a run in it did carries none: that run's
 - **`by`** says what caused it:
   - `{"trigger": <id>}`, a `TRIGGER`, by its statement's id;
   - `{"on": <id>, "trigger": <id>}`, an `ON` that heard another trigger or
-    a state's change (a `SET`), and the `TRIGGER` in its body;
+    a variable's change (a `SET`), and the `TRIGGER` in its body;
   - `{"watcher": <id>}`, a watcher: the `SIGNAL` it's declared in, or the
     `ON` it's written in place in.
 - **`replayed`** is `true` for a lasting trigger reported again for a

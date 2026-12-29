@@ -4,11 +4,11 @@ END
 APP --default-id=com.example.launch-kinds-reached-paths-resolved
 RUN true
 LAUNCH
-  STATE dir = "rel"
-  CONST q --kind=host-relative-path = "${state.dir}/q"
-  STATE m --kind=media = {disc: "${state.dir}/m"}
-  CONST w --kind=app-relative-path = "Resources/./${state.dir}/../w"
-  CONST s --kind=app-relative-path = "stage://${state.dir}/s"
+  VAR dir = "rel"
+  CONST q --kind=host-relative-path = "${var.dir}/q"
+  VAR m --kind=media = {disc: "${var.dir}/m"}
+  CONST w --kind=app-relative-path = "Resources/./${var.dir}/../w"
+  CONST s --kind=app-relative-path = "stage://${var.dir}/s"
   SIGNAL got
     ON MANUAL TRIGGER
     FIELD p --kind=list --of=host-relative-path
@@ -16,9 +16,9 @@ LAUNCH
   ON SIGNAL got
     RUN echo "${event.p[0]}" > "$HOME/got.txt"
   END
-  RUN echo "${const.q} ${state.m.disc} ${const.w} ${const.s}" > "$HOME/out.txt"
-  SET m = {disc: "${state.dir}/set"}
-  RUN echo "${state.m.disc}" > "$HOME/set.txt"
-  TRIGGER got --p=["${state.dir}/t"]
+  RUN echo "${const.q} ${var.m.disc} ${const.w} ${const.s}" > "$HOME/out.txt"
+  SET m = {disc: "${var.dir}/set"}
+  RUN echo "${var.m.disc}" > "$HOME/set.txt"
+  TRIGGER got --p=["${var.dir}/t"]
   RUN for i in $(seq 12000); do [ -e "$HOME/got.txt" ] && break; sleep 0.05; done
 END

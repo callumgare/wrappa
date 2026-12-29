@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - a variable has one value along the build's run order, and the body reads it as it stands where the instruction is used",
+    "docs/wrapp/blocks-and-scope.md § \"In a `REGISTER` block\" - a variable it reads has its value where the instruction is used"
+  ],
+  "about": "A custom instruction's body finds names where it's defined, and reads a variable's value where it's used: each use sees the variable as the SETs above that use left it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

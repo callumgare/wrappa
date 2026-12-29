@@ -13,13 +13,13 @@ extension LaunchSession {
     case next, breaking, quit
   }
 
-  /// Runs a block's steps from the states the target had at the build's end, once the
+  /// Runs a block's steps from the variables the target had at the build's end, once the
   /// programs it's sure to use are found on this Mac, with the signals declared outside
   /// it that it names.
-  func runSteps(_ steps: [JSONValue], states: [String: JSONValue], signals declared: [JSONValue])
+  func runSteps(_ steps: [JSONValue], vars: [String: JSONValue], signals declared: [JSONValue])
     async throws(LaunchFailure) -> LaunchOutcome
   {
-    self.states = states
+    self.vars = vars
     let nodes = steps.map(LaunchNode.init)
     try checkUnconditionalPrograms(nodes)
     let flow: Flow
@@ -125,7 +125,7 @@ extension LaunchSession {
   /// false for any other.
   private func runInPlace(_ node: LaunchNode) async throws(LaunchFailure) -> Bool {
     switch node.keyword {
-    case "CONST", "STATE", "SET": try declare(node)
+    case "CONST", "VAR", "SET": try declare(node)
     case "SIGNAL": try declareSignal(node)
     case "ON": try listen(node)
     case "TRIGGER": try trigger(node)
@@ -214,13 +214,13 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrapp/instructions/const.md § "CONST", docs/wrapp/instructions/state.md § "STATE", docs/wrapp/instructions/set.md § "SET" - its value worked out
+  /// docs/wrapp/instructions/const.md § "CONST", docs/wrapp/instructions/var.md § "VAR", docs/wrapp/instructions/set.md § "SET" - its value worked out
   /// when reached, of its kind, or the step fails naming the value.
   private func declare(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName else { throw failure(node, "it names nothing") }
     guard let tagged = node.value else {
-      // A state declared with no value has none until it's set.
-      if node.keyword == "STATE" { scope.states[name] = nil }
+      // A variable declared with no value has none until it's set.
+      if node.keyword == "VAR" { scope.vars[name] = nil }
       return
     }
     var value = try value(tagged, at: node)
@@ -236,9 +236,9 @@ extension LaunchSession {
     if node.keyword == "CONST" {
       scope.consts[name] = value
     } else {
-      let before = states[name]
-      states[name] = value
-      if node.keyword == "SET" { stateSet(name, from: before) }
+      let before = vars[name]
+      vars[name] = value
+      if node.keyword == "SET" { varSet(name, from: before) }
     }
   }
 

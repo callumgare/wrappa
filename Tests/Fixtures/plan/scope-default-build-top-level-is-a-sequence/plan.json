@@ -9,12 +9,12 @@
   ],
   "statements": {
     "$includes": [
-      {"id": 1, "instruction": "STATE"},
+      {"id": 1, "instruction": "VAR"},
       {"id": 2, "instruction": "APP"},
       {
         "id": 3,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${state.mode}", "at": {"file": "app.wap", "line": 3}}]
+        "content": [{"display": "RUN echo ${var.mode}", "at": {"file": "app.wap", "line": 3}}]
       },
       {"id": 4, "instruction": "SET"},
       {"id": 5, "instruction": "LAUNCH"}

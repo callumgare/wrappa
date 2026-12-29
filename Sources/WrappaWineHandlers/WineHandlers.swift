@@ -17,16 +17,16 @@ package enum WineHandlers: WrappaHandlerProgram {
 }
 
 extension StepContext {
-  /// Sets a state when the use is planned, and does nothing otherwise: a set is refused
+  /// Sets a variable when the use is planned, and does nothing otherwise: a set is refused
   /// when it's built, so a body that also runs when built sets only when planned
-  /// (docs/extensions/swift-handlers.md § "States").
-  func setWhenPlanned(_ state: String, to value: JSONValue) async throws {
+  /// (docs/extensions/swift-handlers.md § "Variables").
+  func setWhenPlanned(_ variable: String, to value: JSONValue) async throws {
     guard phase == .plan else { return }
-    try await set(state, to: value)
+    try await set(variable, to: value)
   }
 }
 
-/// The module's own states, by their short names (docs/modules/wine.md).
+/// The module's own variables, by their short names (docs/modules/wine.md).
 enum WineState {
   /// `none`, `created` or `packed` (docs/modules/wine/prefix.md § "The prefix").
   static let prefix = "prefix"
@@ -45,11 +45,11 @@ enum WineState {
   /// a build's edit under a key a launch's layer owns).
   static let registryEdits = "registry-edits"
 
-  /// The version laid in, from the states as they stand, or nil before any
+  /// The version laid in, from the variables as they stand, or nil before any
   /// `WINE::INSTALL`.
-  static func installed(_ states: [String: JSONValue]) -> WineVersion? {
-    guard let id = states[version]?.stringValue, !id.isEmpty else { return nil }
-    let features = (states[has]?.arrayValue ?? []).compactMap {
+  static func installed(_ vars: [String: JSONValue]) -> WineVersion? {
+    guard let id = vars[version]?.stringValue, !id.isEmpty else { return nil }
+    let features = (vars[has]?.arrayValue ?? []).compactMap {
       $0.stringValue.flatMap(WineFeature.init(rawValue:))
     }
     return WineVersion(id: id, has: Set(features))
@@ -57,10 +57,10 @@ enum WineState {
 
   /// The version laid in, or the plan fails: a Wine step with no `WINE::INSTALL` before
   /// it (docs/modules/wine.md § "Versions and their features").
-  static func requireInstalled(_ states: [String: JSONValue], for what: String) throws
+  static func requireInstalled(_ vars: [String: JSONValue], for what: String) throws
     -> WineVersion
   {
-    guard let version = installed(states) else {
+    guard let version = installed(vars) else {
       throw CoreRefusal(
         "wine-not-installed",
         "\(what) needs Wine, and no WINE::INSTALL comes before it to lay Wine in: add one, "
@@ -71,13 +71,13 @@ enum WineState {
 
   /// The prefix made and not packed, or the plan fails: a Wine `RUN` or `START` runs
   /// in the prefix (docs/modules/wine/running-programs.md § "Running programs" - the prefix is created).
-  static func requireCreated(_ states: [String: JSONValue], for what: String) throws {
-    let state = states[prefix]?.stringValue ?? "none"
-    guard state != "created" else { return }
+  static func requireCreated(_ vars: [String: JSONValue], for what: String) throws {
+    let current = vars[prefix]?.stringValue ?? "none"
+    guard current != "created" else { return }
     let why =
-      state == "packed"
+      current == "packed"
       ? "it was packed into its disk image by "
-        + packedPlace(states[packedAt]?.stringValue) + ", and isn't a folder to run in"
+        + packedPlace(vars[packedAt]?.stringValue) + ", and isn't a folder to run in"
       : "there's none: add WINE::PREFIX --create before it"
     throw CoreRefusal(
       "prefix-not-created", "\(what) runs in Wine's prefix, which isn't created: \(why)")
@@ -85,9 +85,9 @@ enum WineState {
 
   /// The prefix made, or the plan fails: at launch, a Wine `RUN` or `START` runs in the
   /// app's packed prefix, attached (docs/modules/wine/prefix.md § "At launch").
-  static func requireMade(_ states: [String: JSONValue], for what: String) throws {
-    let state = states[prefix]?.stringValue ?? "none"
-    guard state == "none" else { return }
+  static func requireMade(_ vars: [String: JSONValue], for what: String) throws {
+    let current = vars[prefix]?.stringValue ?? "none"
+    guard current == "none" else { return }
     throw CoreRefusal(
       "prefix-not-created",
       "\(what) runs in Wine's prefix, and the app has none: add WINE::PREFIX --create to its "

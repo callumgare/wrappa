@@ -92,8 +92,8 @@ extension Planning {
     switch keyword {
     case "INPUT": return scope.declaration([], "input", name).flatMap { scope.inputs[$0]?.value }
     case "CONST": return scope.declaration([], "const", name).flatMap { scope.consts[$0] }
-    case "STATE", "SET":
-      return scope.declaration([], "state", name).flatMap { scope.states[$0]?.value }
+    case "VAR", "SET":
+      return scope.declaration([], "var", name).flatMap { scope.vars[$0]?.value }
     default: return nil
     }
   }

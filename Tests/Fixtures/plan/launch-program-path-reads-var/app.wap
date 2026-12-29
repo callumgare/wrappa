@@ -1,0 +1,5 @@
+APP --default-id=com.example.hello
+VAR dir = "Resources"
+RUN true
+LAUNCH ${var.dir}/tool ${var.dir}
+SET dir = "MacOS"

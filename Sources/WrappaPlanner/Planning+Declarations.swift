@@ -2,10 +2,10 @@ import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
-// `INPUT`, `CONST`, `STATE` and `SET` along the run order:
+// `INPUT`, `CONST`, `VAR` and `SET` along the run order:
 // - docs/wrapp/instructions/input.md § "INPUT"
 // - docs/wrapp/instructions/const.md § "CONST"
-// - docs/wrapp/instructions/state.md § "STATE"
+// - docs/wrapp/instructions/var.md § "VAR"
 // - docs/wrapp/instructions/set.md § "SET"
 // - docs/wrapp/types.md § "Kinds"
 extension Planning {
@@ -13,7 +13,7 @@ extension Planning {
   /// (docs/formats/plan.md § "The run order" - declarations aren't steps).
   mutating func planDeclaration(_ keyword: String, _ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
-    let namespace = keyword == "SET" ? "state" : keyword.lowercased()
+    let namespace = keyword == "SET" ? "var" : keyword.lowercased()
     if keyword != "SET", isDeclared(namespace, name) {
       // docs/wrapp/blocks-and-scope.md § "Inherited scope" - never declared twice.
       problems.append(
@@ -32,21 +32,21 @@ extension Planning {
       let value = node.syntax.assignment.map { evaluate($0) } ?? .unknown
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.consts[id] = given(value, schema, "CONST \(name)", at: node.syntax.location)
-    case "STATE":
-      // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a state
+    case "VAR":
+      // docs/wrapp/instructions/signal.md § "SIGNAL" - a signal and a variable
       // are never named alike.
       if isDeclared("signal", name) {
         problems.append(
           Problem(
-            check: "signal-and-state-share-name",
-            message: "STATE \(name): a signal is named \(name) here already, and a signal and a "
-              + "state are never named alike", location: node.syntax.location))
+            check: "signal-and-var-share-name",
+            message: "VAR \(name): a signal is named \(name) here already, and a signal and a "
+              + "variable are never named alike", location: node.syntax.location))
       }
       let value = node.syntax.assignment.map { evaluate($0) }
       let schema = kind(of: node.syntax, keyword, value: value).schema
-      scope.states[id] = Scope.StateSlot(
+      scope.vars[id] = Scope.VarSlot(
         schema: schema,
-        value: value.map { given($0, schema, "STATE \(name)", at: node.syntax.location) })
+        value: value.map { given($0, schema, "VAR \(name)", at: node.syntax.location) })
     default:
       planSet(name, node.syntax)
       return
@@ -61,17 +61,19 @@ extension Planning {
     let keyword = node.syntax.keyword.uppercased()
     let id = declID(node.syntax.location)
     switch keyword {
-    case "INPUT", "CONST", "STATE":
+    case "INPUT", "CONST", "VAR":
       let key = NameKey.value([], keyword.lowercased(), name)
       guard scope.names[key] == nil else { return }
       scope.names[key] = NameEntry(id: id)
       switch keyword {
       case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
       case "CONST": scope.consts[id] = .unknown
-      default: scope.states[id] = Scope.StateSlot(value: .unknown)
+      default: scope.vars[id] = Scope.VarSlot(value: .unknown)
       }
     case "SET":
-      if let state = scope.declaration([], "state", name) { scope.states[state]?.value = .unknown }
+      if let variable = scope.declaration([], "var", name) {
+        scope.vars[variable]?.value = .unknown
+      }
     case "REGISTER INSTRUCTION":
       // Its uses aren't reported again: it's registered, with no body to expand.
       let key = NameKey.instruction(name)
@@ -91,7 +93,7 @@ extension Planning {
   }
 
   /// A value checked against its declaration's kind; one that isn't of it is reported,
-  /// naming both (docs/wrapp/types.md § "A state's or constant's kind"), and unknown.
+  /// naming both (docs/wrapp/types.md § "A variable's or constant's kind"), and unknown.
   mutating func checked(
     _ value: Evaluated, _ schema: Schema?, _ declaration: String, at location: SourceLocation
   ) -> Evaluated {
@@ -105,18 +107,18 @@ extension Planning {
     return .value(schema.filled(known))
   }
 
-  /// `SET <name> = <expression>`: the state's next value along the run order, of its kind
+  /// `SET <name> = <expression>`: the variable's next value along the run order, of its kind
   /// (docs/wrapp/instructions/set.md § "SET").
   mutating func planSet(_ name: String, _ node: Node) {
     let value = node.assignment.map { evaluate($0) } ?? .unknown
-    guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {
-      let lookup = Lookup(modules: [], namespace: "state", name: name, path: [])
+    guard let id = scope.declaration([], "var", name), let variable = scope.vars[id] else {
+      let lookup = Lookup(modules: [], namespace: "var", name: name, path: [])
       problems.append(scope.undeclared(lookup, at: node.location))
       return
     }
-    let old = state.value
-    scope.states[id]?.value = given(value, state.schema, "SET \(name)", at: node.location)
-    stateSet(id, from: old)
+    let old = variable.value
+    scope.vars[id]?.value = given(value, variable.schema, "SET \(name)", at: node.location)
+    varSet(id, from: old)
   }
 
   /// `INPUT`: its kind and default, and its value, given or its default
@@ -149,7 +151,7 @@ extension Planning {
     subscript(name: String) -> OptionItem? { options[name] }
   }
 
-  /// A declaration's kind, from `--kind` and the options beside it, or, for a `STATE` or
+  /// A declaration's kind, from `--kind` and the options beside it, or, for a `VAR` or
   /// `CONST` without one, from its value; with an `INPUT`'s default. Nil when it can't be
   /// told, which is reported unless its value is unknown.
   mutating func kind(of node: Node, _ keyword: String, value: Evaluated?) -> (
@@ -158,7 +160,7 @@ extension Planning {
     let options = KindOptions(node)
     guard let base = baseKind(node, keyword, options, value: value) else { return (nil, nil) }
     var schema = constrained(base, options, keyword)
-    // docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits
+    // docs/wrapp/types.md § "A variable's or constant's kind" - a declared kind admits
     // null only when the declaration's value or default is null.
     var defaultValue: Evaluated?
     if let option = options["default"] {
@@ -220,7 +222,7 @@ extension Planning {
     return schema
   }
 
-  /// The kind `--kind` names; text for an `INPUT` without one; a `STATE`'s or `CONST`'s
+  /// The kind `--kind` names; text for an `INPUT` without one; a `VAR`'s or `CONST`'s
   /// value's otherwise.
   private mutating func baseKind(
     _ node: Node, _ keyword: String, _ options: KindOptions, value: Evaluated?
@@ -234,7 +236,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "kind-needed",
-          message: "STATE \(Self.name(of: node) ?? "") needs a value or a --kind: there's "
+          message: "VAR \(Self.name(of: node) ?? "") needs a value or a --kind: there's "
             + "nothing to take its kind from", location: node.location))
       return nil
     }
@@ -263,7 +265,7 @@ extension Planning {
     switch Kinds.named(name) {
     case .schema(let schema):
       if let handle = schema.handleKind {
-        report(option, "a \(handle.rawValue) is a handle, never a value, so not a \(keyword)'s")
+        report(option, "a \(handle.word) is a handle, never a value, so not a \(keyword)'s")
         return nil
       }
       return schema

@@ -9,7 +9,7 @@
   "statements": [
     {"id": 1, "instruction": "REGISTER"},
     {"id": 2, "instruction": "APP"},
-    {"id": 3, "instruction": "STATE"},
+    {"id": 3, "instruction": "VAR"},
     {"id": 4, "instruction": "ADD", "content": [{"display": "ADD x.txt C:\\x.txt"}]},
     {"id": 5, "instruction": "LAUNCH"}
   ]

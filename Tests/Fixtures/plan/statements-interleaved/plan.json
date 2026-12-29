@@ -30,7 +30,7 @@
       },
       {"id": 2, "instruction": "INPUT", "content": [{"at": {"line": 2}}]},
       {"id": 3, "instruction": "CONST", "content": [{"at": {"line": 3}}]},
-      {"id": 4, "instruction": "STATE", "content": [{"at": {"line": 4}}]},
+      {"id": 4, "instruction": "VAR", "content": [{"at": {"line": 4}}]},
       {
         "id": 6,
         "instruction": "IF",

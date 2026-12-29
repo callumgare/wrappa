@@ -1,5 +1,5 @@
 {
-  "launch": {"states": {"phase": "packed"}},
+  "launch": {"vars": {"phase": "packed"}},
   "build-end": [
     {"run": 8, "statement": 6, "values": ["built"]},
     {"run": 9, "statement": 7},
@@ -12,12 +12,12 @@
       {
         "id": 4,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${state.phase}", "at": {"file": "app.wap", "line": 5}}]
+        "content": [{"display": "RUN echo ${var.phase}", "at": {"file": "app.wap", "line": 5}}]
       },
       {
         "id": 6,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${state.phase}", "at": {"file": "app.wap", "line": 8}}]
+        "content": [{"display": "RUN echo ${var.phase}", "at": {"file": "app.wap", "line": 8}}]
       },
       {"id": 7, "instruction": "SET"}
     ]

@@ -48,7 +48,7 @@ END
   single line, with no body, naming its watcher, **then any
   [`FIELD`](field.md)s**, and nothing else.
 - **For how long it watches** is
-  [states-and-signals.md § "When a signal listens"](../states-and-signals.md#when-a-signal-listens)'s.
+  [variables-and-signals.md § "When a signal listens"](../variables-and-signals.md#when-a-signal-listens)'s.
 - **`ON MANUAL TRIGGER`** is the watcher of a signal triggered only by
   [`TRIGGER`](trigger.md). A `TRIGGER` naming any other signal is an error.
 - **A `FIELD` declares a field of its data**, in the schema language
@@ -79,9 +79,9 @@ END
   So is a top-level [`ON`](on.md) with its watcher written in place that reads
   the tree, being an unnamed signal that watches from there.
 - **It has inherited scope**, as any declaration, and shares its names with
-  states: a signal and a state are never named alike.
+  variables: a signal and a variable are never named alike.
 - **What's known when planned is substituted where it's declared**
-  (`${const.…}`, `${input.…}`), **and a `${state.…}` as it's watched.**
+  (`${const.…}`, `${input.…}`), **and a `${var.…}` as it's watched.**
 - **A custom instruction can return one**, which the caller names with `AS`
   (`FOLDERS::FOLDER-STUCK Resources/game AS game-stuck`), so a module's
   signal can be made as many times as it's needed ([RETURN](return.md)).
@@ -96,7 +96,7 @@ END
 | [`missing-watcher`](../../check-ids.md#missing-watcher) | A block with no `ON` statement. |
 | [`wrong-context`](../../check-ids.md#wrong-context) | A block holding anything but one `ON` and its `FIELD`s. |
 | [`top-level-watcher-reads-tree`](../../check-ids.md#top-level-watcher-reads-tree) | A top-level signal whose watcher reads the tree. |
-| [`signal-and-state-share-name`](../../check-ids.md#signal-and-state-share-name) | A signal and a state named alike. |
+| [`signal-and-var-share-name`](../../check-ids.md#signal-and-var-share-name) | A signal and a variable named alike. |
 | [`declared-twice`](../../check-ids.md#declared-twice) | A signal already declared where it can be named. |
 
 </details>

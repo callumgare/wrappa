@@ -6,7 +6,7 @@ END
 STOP
 ON FILE /tmp/x THEN FAIL "no"
 SIGNAL s ON MANUAL TRIGGER
-STATE n = 1
+VAR n = 1
 RUN
   true
 WITH

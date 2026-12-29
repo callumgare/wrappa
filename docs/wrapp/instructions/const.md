@@ -21,7 +21,7 @@ RUN mkdir -p ${const.games}
 - **With no `--kind`, it takes its value's kind; with one, the value must
   match it**, an error naming both otherwise. `null` has no kind of its own,
   so needs `--kind`, and so does an empty list, or one whose items differ in
-  kind ([types.md](../types.md#a-states-or-constants-kind)).
+  kind ([types.md](../types.md#a-variables-or-constants-kind)).
 
 <details>
 <summary>Errors</summary>

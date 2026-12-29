@@ -127,7 +127,7 @@ export default defineConfig({
                     'wrapp/value-expressions',
                     'wrapp/types',
                     'wrapp/stores',
-                    'wrapp/states-and-signals',
+                    'wrapp/variables-and-signals',
                     'wrapp/processes-and-mounts',
                     'execution-model',
                   ],

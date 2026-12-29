@@ -9,7 +9,7 @@ import WrappaPlanner
 extension Builder {
   /// What the run order reaches between steps: a statement worked out while planning, its
   /// run reached; a lasting trigger, reported there; and a watcher armed, in the tree of
-  /// the stage it's in (docs/wrapp/states-and-signals.md § "Its signals"). For a restored
+  /// the stage it's in (docs/wrapp/variables-and-signals.md § "Its signals"). For a restored
   /// layer, its lasting triggers are reported again, `replayed`, and its watchers left to
   /// be armed where the build runs a step again: returned.
   /// docs/building/what-builds-keep.md § "Layers"

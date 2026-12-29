@@ -111,28 +111,28 @@ Other watchers find a line in a log (`LOG … MATCHES`), a folder growing
 (`GROWS`), or a process starting, ending or opening a window (`PROCESS`).
 In a step's own `WITH`, `ON OUTPUT` and `ON EXIT` hear that step's process
 alone. The full list is in
-[Signals](../../wrapp/states-and-signals.md#signals), and watching a
-process in [Watching a process](../../wrapp/states-and-signals.md#watching-a-process).
+[Signals](../../wrapp/variables-and-signals.md#signals), and watching a
+process in [Watching a process](../../wrapp/variables-and-signals.md#watching-a-process).
 
 ## Why a build's `ON` only triggers
 
-**In a build, an `ON` body may only trigger signals.** It can't set a state
+**In a build, an `ON` body may only trigger signals.** It can't set a variable
 or run a step. A watcher's triggers come whenever the installer gets there,
 and that differs from one build to the next. If a step could depend on
 them, two builds of the same `.wap` file could make different apps. So a
 build's signals report and steer, and never change what's built
-([Where `ON` can be written](../../wrapp/states-and-signals.md#where-on-can-be-written)).
+([Where `ON` can be written](../../wrapp/variables-and-signals.md#where-on-can-be-written)).
 
-A `LAUNCH` block has no such limit: an `ON` there may set states and run
+A `LAUNCH` block has no such limit: an `ON` there may set variables and run
 steps. A launch follows the person using the app, so it needn't do the same
 thing every time.
 
 ## A common mistake
 
-Setting a state from a build's `ON` fails `lint`:
+Setting a variable from a build's `ON` fails `lint`:
 
 ```wrapp
-STATE phase = "starting"
+VAR phase = "starting"
 
 STAGE game
   SIGNAL unpacked ON FILE "Resources/bass-cd-1.2/sky.dsk"
@@ -152,7 +152,7 @@ Trigger a signal there instead, and let whoever runs the build follow it.
 
 - [Show progress while an installer runs](../how-to/show-progress.md) and
   [Stop an installer that hangs](../how-to/stop-a-hanging-installer.md).
-- [States and signals](../../wrapp/states-and-signals.md): when a
+- [Variables and signals](../../wrapp/variables-and-signals.md): when a
   signal listens, a trigger's data, `QUIET`, and the run order.
 - [SIGNAL](../../wrapp/instructions/signal.md),
   [ON](../../wrapp/instructions/on.md) and

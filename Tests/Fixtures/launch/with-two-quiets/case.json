@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH, but another such QUIET"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH, but another such QUIET"
   ],
   "about": "Two QUIETs in one WITH don't break each other's quiet: each triggers once.",
   "mac": {

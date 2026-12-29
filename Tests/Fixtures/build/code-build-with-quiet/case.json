@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\" - QUIET naming no signals counts from its process's start, and hears its events as progress"
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\" - QUIET naming no signals counts from its process's start, and hears its events as progress"
   ],
   "about": "A code instruction that triggers one event and then nothing fails after its quiet spell.",
   "mac": {

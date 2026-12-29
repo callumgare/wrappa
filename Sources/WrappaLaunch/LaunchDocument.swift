@@ -21,9 +21,9 @@ package struct LaunchDocument: Sendable, Equatable {
     /// A path in the app, from `Contents/`, or an absolute path, and its arguments, each
     /// tagged (`{"value": …}` or `{"expression": …}`).
     case program(path: String, arguments: [JSONValue])
-    /// A block's nodes, as planned; the states the target had at the build's end; and the
+    /// A block's nodes, as planned; the variables the target had at the build's end; and the
     /// signals declared outside it that it names.
-    case steps([JSONValue], states: [String: JSONValue], signals: [JSONValue])
+    case steps([JSONValue], vars: [String: JSONValue], signals: [JSONValue])
   }
 
   /// A store the build or the launch uses, as the launch needs it to make, check and lock
@@ -104,7 +104,7 @@ package struct LaunchDocument: Sendable, Equatable {
     }
     if let steps = value["statements"]?.arrayValue {
       return .steps(
-        steps, states: value["states"]?.objectValue ?? [:],
+        steps, vars: value["vars"]?.objectValue ?? [:],
         signals: value["signals"]?.arrayValue ?? [])
     }
     throw LaunchFailure("can't read the app's launch: it's neither a program nor steps")

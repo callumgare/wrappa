@@ -40,14 +40,14 @@ package struct LogProbe: WatcherProbe {
 
   /// Armed now: it hears the lines written from here on; or, `fromStart`, every line of
   /// the file, for a process's own output, which it's armed with as the process starts
-  /// (docs/wrapp/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   package init(file: URL, match: Match, groups: [String] = [], fromStart: Bool = false) {
     self.init(file: file, match: match, groups: groups, fromStart: fromStart, stream: nil)
   }
 
   /// `OUTPUT`, in a `WITH`: each line the process writes, of `stream` alone when given, in
   /// the order it wrote them, both streams together
-  /// (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+  /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
   package init(
     outputOf process: MonitoredProcess, match: Match, groups: [String], stream: OutputStream?
   ) {

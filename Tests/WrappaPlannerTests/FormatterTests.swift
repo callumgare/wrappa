@@ -49,8 +49,8 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
       try formatted("STAGE a\non signal  x   then   trigger  y  --b=1 # why\nend\n")
         == "STAGE a\n  ON SIGNAL x THEN TRIGGER y --b=1 # why\nEND\n")
     #expect(
-      try formatted("on condition state.a  and state.b then set c = not state.d\n")
-        == "ON CONDITION state.a AND state.b THEN SET c = NOT state.d\n")
+      try formatted("on condition var.a  and var.b then set c = not var.d\n")
+        == "ON CONDITION var.a AND var.b THEN SET c = NOT var.d\n")
     #expect(
       try formatted("ON SIGNAL x \\\nthen \\\n  RUN echo   then  as y\n")
         == "ON SIGNAL x \\\n    THEN \\\n    RUN echo   then  as y\n")
@@ -74,8 +74,8 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   /// docs/wrapp/syntax.md § "Case"
   @Test func operatorsAreUpperCaseInsideAValueAsAnywhere() throws {
     #expect(
-      try formatted("TRIGGER s --when=${state.a and not state.b}\n")
-        == "TRIGGER s --when=${state.a AND NOT state.b}\n")
+      try formatted("TRIGGER s --when=${var.a and not var.b}\n")
+        == "TRIGGER s --when=${var.a AND NOT var.b}\n")
     #expect(
       try formatted("STAGE a\n  RUN echo ${const.a or const.b} \"${true}\"\nEND\n")
         == "STAGE a\n  RUN echo ${const.a OR const.b} \"${true}\"\nEND\n")
@@ -230,7 +230,7 @@ private func meaning(_ nodes: [Node]) -> [String] {
 /// The bare words whose case means nothing: a signature's connecting words, a watcher's,
 /// and the name `REGISTER INSTRUCTION` defines.
 private let caseless: Set<String> = [
-  "from", "in", "directly", "on", "log", "matches", "contains", "process", "state", "change",
+  "from", "in", "directly", "on", "log", "matches", "contains", "process", "var", "change",
   "manual", "trigger", "condition", "output", "exit", "window", "quiet", "file", "signal",
   // The event fmt/code-instruction-with hears: an instruction's events are read in any case.
   "installed",
@@ -328,8 +328,8 @@ private func squeezed(_ expression: Expression) -> String {
   /// A one-line signal's `ON CONDITION` watcher is an expression.
   @Test func aSignalsConditionIsAnExpression() throws {
     #expect(
-      try formatted("SIGNAL s on condition state.a and not state.b\n")
-        == "SIGNAL s ON CONDITION state.a AND NOT state.b\n")
+      try formatted("SIGNAL s on condition var.a and not var.b\n")
+        == "SIGNAL s ON CONDITION var.a AND NOT var.b\n")
   }
 
   /// docs/wrapp/syntax.md § "Names' rules" - a letter in a name is an ASCII one.

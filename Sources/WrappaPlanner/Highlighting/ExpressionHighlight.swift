@@ -177,7 +177,7 @@ struct ExpressionHighlight {
     highlighter.add(.number, row: row, column: start, length: column - start)
   }
 
-  /// A name, which keeps its dashes (`state.running-jobs`), coloured by what it is.
+  /// A name, which keeps its dashes (`var.running-jobs`), coloured by what it is.
   mutating func name(
     line: [Unicode.Scalar], limit: Int, afterDot: Bool, in highlighter: inout Highlighter
   ) {

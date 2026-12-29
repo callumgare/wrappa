@@ -22,10 +22,10 @@ struct Winetricks: WrappaInstruction {
     let pin = try scriptPin(step)
     let cabextract = WinePin.named("cabextract", .cabextract, step)
     if step.phase == .plan, let plan = step as? any CorePlanContext {
-      let version = try WineState.requireInstalled(step.states, for: what)
-      try WineState.requireCreated(step.states, for: what)
+      let version = try WineState.requireInstalled(step.vars, for: what)
+      try WineState.requireCreated(step.vars, for: what)
       plan.carry("version", WineState.json(version))
-      plan.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
+      plan.carry("mac-drives", step.vars[WineState.macDrives] ?? [:])
       if let server = WineRunner.startedServer(plan.requestContext) {
         plan.carry("server", .number(Double(server)))
       }

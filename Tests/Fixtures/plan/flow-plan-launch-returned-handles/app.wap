@@ -5,7 +5,7 @@ END
 APP --default-id=com.example.launch-returns
 RUN /usr/bin/true
 LAUNCH
-  STATE phase = "starting"
+  VAR phase = "starting"
   SERVER AS api
   M::MARK phase
   M::READY AS up

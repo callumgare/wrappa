@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaPlanner
 import WrappaSyntax
 
-/// Arming a build's watchers (docs/wrapp/states-and-signals.md § "When a signal listens").
+/// Arming a build's watchers (docs/wrapp/variables-and-signals.md § "When a signal listens").
 extension SignalBus {
   /// A signal armed by its declaration, or an `ON`'s watcher written
   /// in place, in the tree of the stage it's in; a top level's, with a target, has no

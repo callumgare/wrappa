@@ -35,7 +35,7 @@ extension LaunchSession {
         running[step] = nil
         throw error
       }
-      // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's ONs
+      // docs/wrapp/variables-and-signals.md § "When a signal listens" - its WITH's ONs
       // listen before it runs anything.
       process.resume()
     }

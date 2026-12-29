@@ -31,7 +31,7 @@ wrappa's own support is registered the same way, before anything in a
 - `store`, `bind` and `fetch` for `MOUNT-TYPE`
   ([RUN](../wrapp/instructions/run.md));
 - `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `QUIET`,
-  `STATE CHANGE`, `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
+  `VAR CHANGE`, `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
 
 wrappa has two more path schemes of its own, which can't be replaced:
@@ -281,8 +281,8 @@ and the plan shows the full form it came from.
 Only `C:` resolves: a prefix's other drives aren't in the tree. `Z:` is the
 Mac's `/`, which a path in the app must never reach. A module that adds
 drives as it goes resolves with an executable handler instead, reading
-which drives there are from a state
-([protocol/actions.md § "Example: a path scheme that resolves from a state"](protocol/actions.md#example-a-path-scheme-that-resolves-from-a-state)).
+which drives there are from a variable
+([protocol/actions.md § "Example: a path scheme that resolves from a variable"](protocol/actions.md#example-a-path-scheme-that-resolves-from-a-variable)).
 
 A scheme does up to two things with a path: **resolves** it, to what it
 means, and **downloads** it, when it's read as a source. Each is below. It
@@ -358,7 +358,7 @@ already seen is an error, naming the chain.
 
 **By an executable handler**, when the scheme has no `--match` and `--to`:
 it's asked to resolve each path, given its full form and how it's used, and
-can read the states as they stand. It answers with a path, that the path isn't
+can read the variables as they stand. It answers with a path, that the path isn't
 its own, or an error. It's asked while planning, while linting for a path
 that's written out, and while launching for a path only a launch knows
 ([protocol/actions.md § "Resolving"](protocol/actions.md#resolving)).
@@ -541,7 +541,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   `RUN python3 … # rewritten by python:3`, `RUN wine … # run by wine:2`,
   naming the file and line that registered it. In a `LAUNCH` block, a
   command reading a value only the launch knows is asked about with that
-  value as written (`${state.exe}`), and a rewrite keeps it so, filled in
+  value as written (`${var.exe}`), and a rewrite keeps it so, filled in
   when the app reaches the step.
 - **The program wrappa allows** is the first word of the command that runs,
   after any rewrite ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)).
@@ -808,7 +808,7 @@ watched, beside wrappa's own. Written with its
 arguments, it's a [watcher](../glossary.md#watcher): after an `ON`, or as a
 `SIGNAL`'s one line `ON`, so the same watcher is written the same way after
 either
-([wrapp/states-and-signals.md](../wrapp/states-and-signals.md)).
+([wrapp/variables-and-signals.md](../wrapp/variables-and-signals.md)).
 Its handler is what wrappa runs to make a watcher work: while its signal is
 [armed](../glossary.md#armed), it looks, and each thing it finds is a
 [trigger](../glossary.md#trigger).
@@ -838,8 +838,8 @@ END
   - `PROCESS`: a process starting, ending, or opening a window;
   - `SIGNAL`: a named signal's triggers;
   - `QUIET`: none of several named signals triggering for a while
-    ([wrapp/states-and-signals.md § "`QUIET`: nothing for a while"](../wrapp/states-and-signals.md#quiet-nothing-for-a-while));
-  - `STATE CHANGE`: a state changing;
+    ([wrapp/variables-and-signals.md § "`QUIET`: nothing for a while"](../wrapp/variables-and-signals.md#quiet-nothing-for-a-while));
+  - `VAR CHANGE`: a variable changing;
   - `CONDITION`: an expression becoming true;
   - `MANUAL TRIGGER`: a signal only `TRIGGER` triggers.
 

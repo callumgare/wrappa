@@ -13,18 +13,18 @@ extension Keyword {
     ],
     declares: true)
 
-  /// `STATE <name> [--kind=<kind>…] [= <expression>]`.
-  static let state = Keyword(
-    name: "STATE", contexts: BodyContext.declarations,
+  /// `VAR <name> [--kind=<kind>…] [= <expression>]`.
+  static let `var` = Keyword(
+    name: "VAR", contexts: BodyContext.declarations,
     forms: [
       KeywordForm(slots: [.argument("name")] + SlotDeclaration.kindOptions, assignment: .optional)
     ],
     declares: true)
 
-  /// `SET <name> = <expression>`: a state, written bare.
+  /// `SET <name> = <expression>`: a variable, written bare.
   static let set = Keyword(
     name: "SET", contexts: BodyContext.declarations.union([.buildEnd]),
-    forms: [KeywordForm(slots: [.argument("name", .handle(.state))], assignment: .required)])
+    forms: [KeywordForm(slots: [.argument("name", .handle(.var))], assignment: .required)])
 
   /// `INPUT <name> [--kind=<kind>…] [--default=<value>]`.
   static let input = Keyword(

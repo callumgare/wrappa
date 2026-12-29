@@ -1,8 +1,8 @@
 INPUT edition --default=gold
 CONST game = "Resources/game"
-STATE mode = "windowed"
+VAR mode = "windowed"
 APP --default-id=com.example.hello
 RUN true
 LAUNCH
-  RUN ${const.game}/drift --edition=${input.edition} --mode="${state.mode}" --arch=${platform.arch}
+  RUN ${const.game}/drift --edition=${input.edition} --mode="${var.mode}" --arch=${platform.arch}
 END

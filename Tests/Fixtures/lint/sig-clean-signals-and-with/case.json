@@ -1,13 +1,13 @@
 {
   "cites": [
     "docs/wrapp/instructions/signal.md § \"SIGNAL\"",
-    "docs/wrapp/states-and-signals.md § \"When a signal listens\"",
-    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\"",
-    "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\"",
+    "docs/wrapp/variables-and-signals.md § \"When a signal listens\"",
+    "docs/wrapp/variables-and-signals.md § \"Where `ON` can be written\"",
+    "docs/wrapp/variables-and-signals.md § \"`QUIET`: nothing for a while\"",
     "docs/wrapp/instructions/on.md § \"`ON BUILD END`\"",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\""
   ],
-  "about": "Signals declared and used as the spec allows give no errors: ONs in the WITHs of RUNs and STARTs that trigger, READY, FAIL and STOP, on output, on an exit and on named signals watching QUIET, STALLED and PROCESS; one signal triggered from two WITHs; ON SIGNAL with --latest and --when, ON STATE CHANGE and ON CONDITION, an IF on a trigger's data, and an ON BUILD END that sets a state.",
+  "about": "Signals declared and used as the spec allows give no errors: ONs in the WITHs of RUNs and STARTs that trigger, READY, FAIL and STOP, on output, on an exit and on named signals watching QUIET, STALLED and PROCESS; one signal triggered from two WITHs; ON SIGNAL with --latest and --when, ON VAR CHANGE and ON CONDITION, an IF on a trigger's data, and an ON BUILD END that sets a variable.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game"}
 }

@@ -84,8 +84,8 @@ import WrappaSyntax
   }
 
   @Test func aValuesOwnQuotesDontChangeTheShells() throws {
-    let parsed = try node(#"RUN echo ${state.x == "'"} ${d}"#)
-    #expect(rawText(parsed) == #"echo {state.x == "'"|none} {d|none}"#)
+    let parsed = try node(#"RUN echo ${var.x == "'"} ${d}"#)
+    #expect(rawText(parsed) == #"echo {var.x == "'"|none} {d|none}"#)
   }
 
   @Test func aRunTakesNoName() throws {

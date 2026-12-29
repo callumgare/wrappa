@@ -153,7 +153,7 @@ extension Binder {
       if !Schema.isHandleName(text) {
         report(
           "wrong-kind",
-          "\(slot) takes a \(handle.rawValue), written by its name: `\(text)` isn't one",
+          "\(slot) takes a \(handle.word), written by its name: `\(text)` isn't one",
           at: word.location)
       }
       return .literal(.string(text))

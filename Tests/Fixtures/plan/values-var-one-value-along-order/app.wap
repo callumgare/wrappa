@@ -1,0 +1,12 @@
+VAR n = 0
+SET n = var.n + 1
+CONST first = var.n
+SET n = var.n + 1
+CONST second = var.n
+INPUT edition --default=gold
+VAR dir = "Resources"
+SET dir = "${var.dir}/${input.edition}"
+CONST where = var.dir
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true first=${const.first} second=${const.second} ${const.where}

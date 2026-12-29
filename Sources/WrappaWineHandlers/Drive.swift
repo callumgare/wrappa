@@ -3,7 +3,7 @@ import WineKit
 import WrappaExtensionKit
 
 /// `WINE::DRIVE <letter> <folder> [--cdrom] [--seed] [--label] [--serial]` at build: the
-/// drive's link and registry type, kept in the prefix, and the `drives` state
+/// drive's link and registry type, kept in the prefix, and the `drives` variable
 /// (docs/modules/wine/drives-and-links.md § "Drives").
 struct Drive: WrappaInstruction {
   static let keyword = "DRIVE"
@@ -46,11 +46,11 @@ struct Drive: WrappaInstruction {
           + "Mac's, which a build can't write: give the folder its .windows-\(option) itself")
     }
     if step.phase == .plan {
-      _ = try WineState.requireInstalled(step.states, for: "WINE::DRIVE")
-      try WineState.requireCreated(step.states, for: "WINE::DRIVE")
+      _ = try WineState.requireInstalled(step.vars, for: "WINE::DRIVE")
+      try WineState.requireCreated(step.vars, for: "WINE::DRIVE")
       try WineState.refuseAlive(step, "WINE::DRIVE")
-      var drives = step.states[WineState.drives]?.objectValue ?? [:]
-      var macDrives = step.states[WineState.macDrives]?.objectValue ?? [:]
+      var drives = step.vars[WineState.drives]?.objectValue ?? [:]
+      var macDrives = step.vars[WineState.macDrives]?.objectValue ?? [:]
       switch place {
       case .app(let path, _):
         drives[letter] = .string(path)

@@ -28,14 +28,14 @@ private func decode(_ text: String) throws -> LaunchDocument {
     #expect(document.app == .init(id: "com.example.x", name: "X"))
   }
 
-  @Test func aBlockIsItsNodesStatesAndSignals() throws {
+  @Test func aBlockIsItsNodesVariablesAndSignals() throws {
     let document = try decode(
       """
       {"format": "wrappa-plan/2",
-       "launch": {"statements": [{"keyword": "RUN"}], "states": {"n": 1}, "signals": []},
+       "launch": {"statements": [{"keyword": "RUN"}], "vars": {"n": 1}, "signals": []},
        "stores": [], "app": {}}
       """)
-    #expect(document.launch == .steps([["keyword": "RUN"]], states: ["n": 1], signals: []))
+    #expect(document.launch == .steps([["keyword": "RUN"]], vars: ["n": 1], signals: []))
   }
 
   /// An app built with `APP --executable` records no launch.

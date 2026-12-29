@@ -8,28 +8,28 @@ import WrappaExtensionKit
 @Suite struct ExpansionEdgeTests {
   /// @see docs/formats/plan.md § "Its schema" - names with their namespaces as a
   /// launch's read names them
-  @Test func aModulesBodyReadsItsStatesThroughTheModulesName() async throws {
+  @Test func aModulesBodyReadsItsVariablesThroughTheModulesName() async throws {
     let flow = try FlowCase(
       """
       USE ./m.wap
-      STATE mode = "x"
+      VAR mode = "x"
       APP --default-id=a.b
-      RUN echo ${state.mode}
+      RUN echo ${var.mode}
       LAUNCH
         M::SHOW
       END
       """,
       files: [
         "m.wap":
-          "STATE mode = \"a\"\nREGISTER INSTRUCTION show\n  RUN echo ${state.mode}\nEND\n"
+          "VAR mode = \"a\"\nREGISTER INSTRUCTION show\n  RUN echo ${var.mode}\nEND\n"
       ])
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
     let launch = plan.json["launch"]
-    #expect(launch?["states"] == ["mode": "x", "m::mode": "a"])
+    #expect(launch?["vars"] == ["mode": "x", "m::mode": "a"])
     let command = launch?["statements"]?.arrayValue?.first?["arguments"]?.arrayValue?.first
     #expect(
-      command?["command"]?.arrayValue?.last?["read"] == ["expression": ["read": "m::state.mode"]])
+      command?["command"]?.arrayValue?.last?["read"] == ["expression": ["read": "m::var.mode"]])
   }
 
   /// @see docs/wrapp/paths.md § "Paths without a scheme" - in the folder of the file

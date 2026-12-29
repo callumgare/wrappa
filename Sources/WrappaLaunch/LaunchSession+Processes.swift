@@ -6,8 +6,8 @@ import WrappaValues
 
 // A launch's processes: `START`, `STOP` and `WAIT`, and what's alive when it ends.
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrapp/states-and-signals.md § "When a signal listens"
-// - docs/wrapp/states-and-signals.md § "Watching a process"
+// - docs/wrapp/variables-and-signals.md § "When a signal listens"
+// - docs/wrapp/variables-and-signals.md § "Watching a process"
 extension LaunchSession {
   // MARK: START
 
@@ -35,7 +35,7 @@ extension LaunchSession {
       disarmStep(step, pid: process.pid)
       throw error
     }
-    // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's ONs
+    // docs/wrapp/variables-and-signals.md § "When a signal listens" - its WITH's ONs
     // listen before it runs anything.
     process.resume()
     Task {
@@ -141,7 +141,7 @@ extension LaunchSession {
   /// Starts a step's command with its output kept, as a started process's always is and a
   /// `RUN`'s is when its `WITH` hears it: written to `stdout`, `stderr` and `output`
   /// in the session folder, and to the log
-  /// (docs/wrapp/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   func spawnKeepingOutput(_ node: LaunchNode, command: String, step: Int)
     throws(LaunchFailure) -> (SpawnedProcess, MonitoredProcess)
   {

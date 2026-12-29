@@ -30,7 +30,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrapp/types.md § "A state's or constant's kind"
+/// @see docs/wrapp/types.md § "A variable's or constant's kind"
 @Suite struct InferredKindTests {
   @Test func aValueGivesItsKind() {
     #expect(Kinds.inferred(from: 0) == .number)
@@ -81,7 +81,7 @@ import WrappaExtensionKit
     #expect(Schema.integer.problem(with: 640.5) == #"expected integer, got number 640.5"#)
   }
 
-  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a type list only
+  /// @see docs/wrapp/types.md § "A variable's or constant's kind" - a type list only
   /// ever adds null
   @Test func nullIsAdmittedOnlyByATypeList() {
     #expect(Schema.text.problem(with: .null) == #"expected text, got null"#)
@@ -195,7 +195,7 @@ import WrappaExtensionKit
     #expect(schema.dereferenced.json["enum"] == [["prefix": "a"]])
   }
 
-  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
+  /// @see docs/wrapp/types.md § "A variable's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
   @Test func aReferencedKindAdmitsNullThroughAnyOf() {
     let schema = Schema(json: ["$ref": "#/$defs/session", "$defs": ["session": record]])
     #expect(schema.problem(with: .null) == #"expected object, got null"#)

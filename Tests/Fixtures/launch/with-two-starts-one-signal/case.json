@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - a STOP <name> among the main steps waits for a started process's bodies, and whatever they triggered in turn"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - a STOP <name> among the main steps waits for a started process's bodies, and whatever they triggered in turn"
   ],
   "about": "Two processes alive at once each trigger one signal from their own WITH; each STOP waits for the ON body it led to.",
   "mac": {

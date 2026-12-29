@@ -18,13 +18,13 @@ extension Planning {
         expansion: expansion,
         topLevel: (atTopLevel && expansion.via.isEmpty) || topFrom.restrictAll))
     launch = PlannedLaunch(
-      form: .steps([], states: [:]), at: node.syntax.location,
+      form: .steps([], vars: [:]), at: node.syntax.location,
       block: flow.pendingLaunches.count - 1)
   }
 
   /// Plans the launch the target reached, if it's a block, from the build's end: with
-  /// everything the target has at its end, and each state at its value there, which the
-  /// launch records as its `states`.
+  /// everything the target has at its end, and each variable at its value there, which the
+  /// launch records as its `vars`.
   mutating func planLaunchBlock(endNames: NameTable) async {
     guard var recorded = launch, let index = recorded.block else { return }
     let pending = flow.pendingLaunches[index]
@@ -32,11 +32,11 @@ extension Planning {
       await planLaunchProgram(pending)
       return
     }
-    var states: [String: JSONValue] = [:]
+    var vars: [String: JSONValue] = [:]
     for (key, entry) in endNames {
-      guard let name = Self.stateName(key), case .value(let value)? = scope.states[entry.id]?.value
+      guard let name = Self.varName(key), case .value(let value)? = scope.vars[entry.id]?.value
       else { continue }
-      states[scope.launchNames[entry.id] ?? name] = value
+      vars[scope.launchNames[entry.id] ?? name] = value
     }
     let outside = place
     // One in a custom instruction's body finds names where the instruction is defined,
@@ -62,18 +62,18 @@ extension Planning {
     let steps = await restrictingThroughFrom(pending.topLevel) {
       await $0.launchNodes(pending.node.body ?? [])
     }
-    warnOnsReadingStatesSetBelow(in: steps)
+    warnOnsReadingVarsSetBelow(in: steps)
     scope.inLaunch = false
     flow.inLaunch = false
     enter(outside)
-    recorded.form = .steps(steps, states: states)
+    recorded.form = .steps(steps, vars: vars)
     recorded.signals = launchOutsideSignals
     recorded.block = nil
     launch = recorded
   }
 
-  /// A one-program `LAUNCH`, read where it's written, but with each state at its value
-  /// at the build's end (docs/wrapp/states-and-signals.md § "Known when planning").
+  /// A one-program `LAUNCH`, read where it's written, but with each variable at its value
+  /// at the build's end (docs/wrapp/variables-and-signals.md § "Known when planning").
   mutating func planLaunchProgram(_ pending: PendingLaunch) async {
     let outside = place
     scope.names = pending.names
@@ -88,10 +88,10 @@ extension Planning {
     launch = planned
   }
 
-  /// A state's name in `states`, from its key: `mode`, a module's `engine::mode`.
-  static func stateName(_ key: String) -> String? {
-    if key.hasPrefix("state.") { return String(key.dropFirst("state.".count)) }
-    guard let range = key.range(of: "::state.") else { return nil }
+  /// A variable's name in `vars`, from its key: `mode`, a module's `engine::mode`.
+  static func varName(_ key: String) -> String? {
+    if key.hasPrefix("var.") { return String(key.dropFirst("var.".count)) }
+    guard let range = key.range(of: "::var.") else { return nil }
     return key[..<range.lowerBound] + "::" + key[range.upperBound...]
   }
 
@@ -157,7 +157,7 @@ extension Planning {
     case "FOR": return await [launchFor(node)].compactMap { $0 }
     case "WHILE", "REPEAT": return await [launchLoop(node, keyword.name)].compactMap { $0 }
     case "BREAK": return [launchNodeShell(node, "BREAK")]
-    case "CONST", "STATE", "SET": return [launchDeclaration(node, keyword.name)].compactMap { $0 }
+    case "CONST", "VAR", "SET": return [launchDeclaration(node, keyword.name)].compactMap { $0 }
     case "MOUNT":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
       return [await launchMount(node)].compactMap { $0 }

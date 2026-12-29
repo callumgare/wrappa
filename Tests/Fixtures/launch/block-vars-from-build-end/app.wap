@@ -1,0 +1,9 @@
+VAR mode = "a"
+APP --default-id=com.example.launch-block-vars-from-build-end
+RUN true
+LAUNCH
+  RUN echo ${var.mode} >> "$HOME/modes.txt"
+  SET mode = "c"
+  RUN echo ${var.mode} >> "$HOME/modes.txt"
+END
+SET mode = "b"

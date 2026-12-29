@@ -1,5 +1,5 @@
 CONST flags = {fast: true, debug: false}
-STATE answer --kind=text = null
+VAR answer --kind=text = null
 
 STAGE game
   IF platform.arch == "arm64" AND NOT const.flags.debug
@@ -8,8 +8,8 @@ STAGE game
     RUN echo fast
   END
   LAUNCH
-    STATE done = false
-    WHILE NOT state.done
+    VAR done = false
+    WHILE NOT var.done
       SET done = true
     END
   END

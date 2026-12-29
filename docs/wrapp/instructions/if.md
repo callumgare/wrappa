@@ -34,7 +34,7 @@ END
   ([value-expressions.md § "Expressions"](../value-expressions.md#expressions)).
   [`ON CONDITION`](on.md), `WHILE` and `UNTIL` take a condition written the same
   way. An `ON`'s `--when=` takes the same expression inside `${…}`, as an
-  option's value is a word: `--when=${state.phase != "done"}`.
+  option's value is a word: `--when=${var.phase != "done"}`.
 - **It's decided when its values are known**: when planning in a stage, so a
   branch not taken is dropped from the plan; when the app reaches it in a
   `LAUNCH` block ([The block form](launch.md#the-block-form))

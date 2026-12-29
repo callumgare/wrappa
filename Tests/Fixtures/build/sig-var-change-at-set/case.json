@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrapp/variables-and-signals.md § \"Where `ON` can be written\" - ON VAR CHANGE runs its body at the SET, before the next line, so it reads the value that SET gave",
+    "docs/wrapp/variables-and-signals.md § \"Its signals\" - a trigger from a variable changing is reported at the SET that does it",
+    "docs/wrapp/variables-and-signals.md § \"Signals\" - a SET to the value it already has isn't a change",
+    "docs/wrapp/instructions/set.md § \"SET\" - a caller isn't told of it: a .wap file publishes a variable it wants followed with an ON VAR CHANGE that triggers a signal"
+  ],
+  "about": "A variable's changes are followed through the signal its ON VAR CHANGE triggers, each reported where its SET is, between the steps around it, with the value it set; the SET to the same value reports nothing.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

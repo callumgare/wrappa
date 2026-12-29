@@ -44,7 +44,7 @@ extension SignalBus {
       // docs/extensions/protocol/actions.md § "Watching" - worked out as it's armed.
       arguments.append(
         try ReachedValues.evaluate(tagged["expression"] ?? .null, at: location) { name in
-          self.resolve(name, states: [:], data: nil)
+          self.resolve(name, vars: [:], data: nil)
         })
     }
     // docs/extensions/protocol/actions.md § "Watching" - one in a WITH is sent its

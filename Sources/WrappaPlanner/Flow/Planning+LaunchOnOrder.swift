@@ -9,22 +9,22 @@ extension Planning {
     var branches: [SourceLocation: Int]
   }
 
-  /// Warns of an `ON` that reads a state which one below it, listening to the same signal
-  /// or state, sets: it reads the value from before that trigger.
+  /// Warns of an `ON` that reads a variable which one below it, listening to the same signal
+  /// or variable, sets: it reads the value from before that trigger.
   ///
   /// docs/wrapp/instructions/on.md § "ON"
-  mutating func warnOnsReadingStatesSetBelow(in steps: [PlannedStatement]) {
+  mutating func warnOnsReadingVarsSetBelow(in steps: [PlannedStatement]) {
     let placed = Self.ons(in: steps, branches: [:])
     for (index, upper) in placed.enumerated() {
       guard let heard = Self.namedListen(upper.on) else { continue }
-      let read = Self.statesRead(by: upper.on).subtracting(Self.statesSet(in: upper.on.body ?? []))
+      let read = Self.varsRead(by: upper.on).subtracting(Self.varsSet(in: upper.on.body ?? []))
       for lower in placed.dropFirst(index + 1)
       where Self.namedListen(lower.on) == heard && Self.canBothRun(upper, lower) {
-        for name in read.intersection(Self.statesSet(in: lower.on.body ?? [])).sorted() {
+        for name in read.intersection(Self.varsSet(in: lower.on.body ?? [])).sorted() {
           warnings.append(
             Problem(
-              check: "on-reads-state-set-below",
-              message: "this ON reads state.\(name) before the ON on line \(lower.on.at.line), "
+              check: "on-reads-var-set-below",
+              message: "this ON reads var.\(name) before the ON on line \(lower.on.at.line), "
                 + "which listens to the same trigger, sets it: ONs run in the order they're "
                 + "written, so write that one first", location: upper.on.at))
         }
@@ -52,19 +52,19 @@ extension Planning {
     one.branches.allSatisfy { at, branch in (other.branches[at] ?? branch) == branch }
   }
 
-  /// The signal or state an `ON` listens to by name; nil for a watcher written in place,
+  /// The signal or variable an `ON` listens to by name; nil for a watcher written in place,
   /// which is a signal of its own.
   private static func namedListen(_ on: PlannedStatement) -> JSONValue? {
     guard let listens = on.launchFields["listens"]?.objectValue,
-      listens["signal"] != nil || listens["state"] != nil
+      listens["signal"] != nil || listens["var"] != nil
     else { return nil }
     return .object(listens)
   }
 
-  /// The states an `ON`'s `--when` and body read, by the names a launch has them by.
-  private static func statesRead(by on: PlannedStatement) -> Set<String> {
+  /// The variables an `ON`'s `--when` and body read, by the names a launch has them by.
+  private static func varsRead(by on: PlannedStatement) -> Set<String> {
     let read = on.options.compactMap(\.value) + (on.body ?? []).map(\.json)
-    return Set(read.flatMap(readInTags).compactMap(stateName))
+    return Set(read.flatMap(readInTags).compactMap(varName))
   }
 
   /// The names every tagged expression in a node's JSON reads.
@@ -75,13 +75,13 @@ extension Planning {
     return object.values.flatMap(readInTags)
   }
 
-  private static func statesSet(in steps: [PlannedStatement]) -> Set<String> {
+  private static func varsSet(in steps: [PlannedStatement]) -> Set<String> {
     Set(
       steps.flatMap { step -> [String] in
         if step.keyword == "SET" {
           return step.arguments.compactMap { $0.objectValue?["value"]?.stringValue }
         }
-        return Array(statesSet(in: step.within))
+        return Array(varsSet(in: step.within))
       })
   }
 }

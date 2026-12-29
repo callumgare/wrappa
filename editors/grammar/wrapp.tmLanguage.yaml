@@ -13,13 +13,13 @@ fileTypes: [wap]
 # The keywords whose statements the grammar reads by a pattern of their own, as the
 # parser reads their rest (docs/wrapp/syntax.md § "What a signature tells the parser").
 x-wrapp-keywords:
-  keywords: [ADD, APP, BREAK, CONST, EDIT, FAIL, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, READY, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
+  keywords: [ADD, APP, BREAK, CONST, EDIT, FAIL, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, READY, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, VAR, WAIT, WHILE]
   multiWord:
     - ON BUILD END
     - ON CONDITION
     - ON MANUAL TRIGGER
     - ON SIGNAL
-    - ON STATE CHANGE
+    - ON VAR CHANGE
     - REGISTER COMMAND-RUNNER
     - REGISTER EDITOR
     - REGISTER INSTRUCTION
@@ -34,7 +34,7 @@ x-wrapp-keywords:
   expression: [IF, ON CONDITION, WHILE]
   expressionAfterWords: [FOR]
   arguments: [LAUNCH]
-  thenAfterWords: [ON, ON BUILD END, ON MANUAL TRIGGER, ON SIGNAL, ON STATE CHANGE]
+  thenAfterWords: [ON, ON BUILD END, ON MANUAL TRIGGER, ON SIGNAL, ON VAR CHANGE]
   thenAfterExpression: [ON CONDITION]
   closing: [ELSE]
   closingExpression: [ELSE IF, UNTIL]
@@ -334,7 +334,7 @@ repository:
         name: entity.name.namespace.wrapp
       - match: '(?<=\.)[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*'
         name: variable.other.wrapp
-      - match: '(?i:input|param|handler|const|state|loop|event|process|store|error|platform)(?=\.)'
+      - match: '(?i:input|param|handler|const|var|loop|event|process|store|error|platform)(?=\.)'
         name: variable.language.wrapp
       - match: '(?i:AND|OR|NOT|IN|HAS)(?![A-Za-z0-9_.:-])'
         name: keyword.operator.wrapp

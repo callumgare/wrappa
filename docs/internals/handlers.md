@@ -252,7 +252,7 @@ through the kit's public API.
   third party's refusals stay `refused`.
 - **What its handlers are told as they're planned.** A core module's `describe`
   request's context also has `at`, the line the outermost use was written on (`app.wap:7`),
-  so a step's failure can name the line that made a state what it is. Its body, as
+  so a step's failure can name the line that made a variable what it is. Its body, as
   it's planned, reads the request's whole `context` (`alive` among it). It may carry
   values into its execute step's input, read back in the work, so the plan's facts
   (a version's features, a server alive) reach the build. The body may also warn,
@@ -260,13 +260,13 @@ through the kit's public API.
   it's planned is reported at that outermost use, not at the line in the module's
   file that used it.
 - **Editors, mount types and command runners.** An editor's and a mount type's body
-  is told the states and the request's context as an instruction's is. A body's
+  is told the variables and the request's context as an instruction's is. A body's
   programs may be started with the sandbox rules a capability names (Wine's
   server, the window server), and with a copy of their output in a file of
   its own. A command runner's `stop`, given no step, runs what it
   runs itself, outside any sandbox (Wine's `wineserver -k`).
 - **A command runner's and a mount type's `describe` at launch.** A module's
-  registration is given the module's states, as its instruction's is, so `wine`
+  registration is given the module's variables, as its instruction's is, so `wine`
   at launch knows the prefix was made. A mount type at launch sends no `writes`,
   as a launch has no tree to write. A runner's body's warnings at `describe` are
   shown as `handler-warning`, as an instruction's are.

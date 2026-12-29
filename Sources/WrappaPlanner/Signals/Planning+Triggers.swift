@@ -2,8 +2,8 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `TRIGGER` between steps, the triggers that follow the run order, and `SET`'s:
-// - docs/wrapp/states-and-signals.md § "Its signals"
-// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/variables-and-signals.md § "Its signals"
+// - docs/wrapp/variables-and-signals.md § "Where `ON` can be written"
 extension Planning {
   // MARK: TRIGGER
 
@@ -132,7 +132,7 @@ extension Planning {
 
   /// A trigger that follows the run order: queued, and handled once those before it have
   /// reached every `ON` listening, never inside another's handling
-  /// (docs/wrapp/states-and-signals.md § "Signals" - triggers queue).
+  /// (docs/wrapp/variables-and-signals.md § "Signals" - triggers queue).
   mutating func fire(_ trigger: PlannedTrigger) {
     signals.queue.append(trigger)
     drain()
@@ -178,7 +178,7 @@ extension Planning {
         planning.scope.event = planning.signals.decls[key].map {
           planning.event(of: $0, data: heard ?? [:])
         }
-      case .stateChange: planning.scope.event = .stateChange
+      case .varChange: planning.scope.event = .varChange
       case .condition, .inline: planning.scope.event = .condition
       }
       if let when = Self.option("when", of: listener.node.syntax) {
@@ -246,16 +246,16 @@ extension Planning {
 
   // MARK: SET
 
-  /// A `SET` reached: each `ON STATE CHANGE` listening to the state runs its body, when the
+  /// A `SET` reached: each `ON VAR CHANGE` listening to the variable runs its body, when the
   /// value changed, and each `ON CONDITION` whose condition it makes true, before the next
-  /// line (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
-  mutating func stateSet(_ id: DeclID, from old: Evaluated?) {
-    let new = scope.states[id]?.value
+  /// line (docs/wrapp/variables-and-signals.md § "Where `ON` can be written").
+  mutating func varSet(_ id: DeclID, from old: Evaluated?) {
+    let new = scope.vars[id]?.value
     signals.draining = true
     for index in signals.active.indices {
       let listener = signals.active[index]
       switch listener.hears {
-      case .stateChange(let state) where state == id:
+      case .varChange(let variable) where variable == id:
         guard case .value? = new, new != old else { continue }
         runBody(listener, heard: nil)
       case .condition(let condition, let held):

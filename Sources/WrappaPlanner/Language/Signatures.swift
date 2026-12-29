@@ -8,10 +8,10 @@ import WrappaSyntax
 package enum KeywordTable {
   package static let all: [Keyword] =
     [
-      .const, .state, .set, .input, .store, .lock, .use, .signal, .launch, .param, .field,
+      .const, .var, .set, .input, .store, .lock, .use, .signal, .launch, .param, .field,
       .returnHandle, .stage, .from, .ifBlock, .forLoop, .repeatLoop, .whileLoop, .tryBlock,
       .breakLoop,
-      .layerHint, .onSignal, .onStateChange, .onCondition, .onManualTrigger, .onBuildEnd,
+      .layerHint, .onSignal, .onVarChange, .onCondition, .onManualTrigger, .onBuildEnd,
       .onWatcher, .fail, .ready, .registerInstruction, .registerUnpacker, .registerPathScheme,
       .registerEditor,
       .registerCommandRunner, .registerMountType, .registerTool, .registerWatchable,
@@ -22,7 +22,7 @@ package enum KeywordTable {
     grouping: all, by: { $0.words[0] }
   ).mapValues { $0.sorted { $0.words.count > $1.words.count } }
 
-  /// The keyword a line's words start with, the longest that fits (`ON STATE CHANGE`
+  /// The keyword a line's words start with, the longest that fits (`ON VAR CHANGE`
   /// before `ON`), compared case-insensitively.
   package static func keyword(startingWith words: [String]) -> Keyword? {
     let upper = words.map { $0.uppercased() }

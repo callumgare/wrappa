@@ -140,7 +140,7 @@ extension Planning {
       file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key,
       expansion: Expansion())
     if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
-    // docs/wrapp/states-and-signals.md § "Its signals" - what the run order reached
+    // docs/wrapp/variables-and-signals.md § "Its signals" - what the run order reached
     // before the stage starts is reported before it; but the statements reached before
     // it, which are the stage's that needs it, and stay there
     // (docs/formats/events.md § "The builder's events").

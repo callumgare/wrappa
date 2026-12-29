@@ -17,7 +17,7 @@ language:
 | [value-expressions.md](value-expressions.md) | `${…}`, its namespaces, and expressions |
 | [blocks-and-scope.md](blocks-and-scope.md) | What each kind of body holds, and where a name can be used |
 | [stores.md](stores.md) | Stores and locks: data kept outside the app |
-| [states-and-signals.md](states-and-signals.md) | Values that can change, following a build, and signals |
+| [variables-and-signals.md](variables-and-signals.md) | Values that can change, following a build, and signals |
 | [processes-and-mounts.md](processes-and-mounts.md) | Processes and mounts that outlive a step |
 | [execution-model.md](../execution-model.md) | How a `.wap` file is run, and when each of its values is known |
 
@@ -76,7 +76,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   comment, except in a raw command, where only a line of its own is one
   ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **Options are `--name` or `--name=value`**, and come before a line's `=`:
-  `STATE window --kind=object = {width: 800, height: 600}`.
+  `VAR window --kind=object = {width: 800, height: 600}`.
 - **A slot that takes a [handle](../glossary.md#handle) takes its name, bare** (`SET mode`,
   `ON SIGNAL copying`, `FROM base`), **and `${…}` reads a value** into a word
   (`${const.install-dir}`); where the line expects a whole expression (after
@@ -85,7 +85,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   followed by anything else is an error, except in a raw command, where it's
   the shell's.
 - **A name that's the identity of what's defined comes first** (`STAGE game`,
-  `STATE mode`); **one that labels what a line makes comes after `AS`**
+  `VAR mode`); **one that labels what a line makes comes after `AS`**
   (`START … AS server`, `USE … AS wine`).
 - **A name a module provides is written after the module's and a `::`**:
   `STAGE game FROM wine::macfixes-11.23-build4`, `WINE::INSTALL`, `${wine::const.bin}`

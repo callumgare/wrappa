@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - each WITH's other bodies run one at a time, in the order their triggers came; a RUN ends only once its own are done, and, among the main steps, once whatever they triggered in turn is done too"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - each WITH's other bodies run one at a time, in the order their triggers came; a RUN ends only once its own are done, and, among the main steps, once whatever they triggered in turn is done too"
   ],
-  "about": "A WITH's bodies set a state, read a constant and run steps, one at a time in order; the RUN ends only once they, and the ON body one of them triggers, are done, so the next step reads what they left.",
+  "about": "A WITH's bodies set a variable, read a constant and run steps, one at a time in order; the RUN ends only once they, and the ON body one of them triggers, are done, so the next step reads what they left.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

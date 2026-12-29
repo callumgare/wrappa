@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// What `wrappa lint` knows of a file's values without planning it: what's written out, and
-/// the constants its top level declares from that. An input, a state, a param and what Mac
+/// the constants its top level declares from that. An input, a variable, a param and what Mac
 /// it is are unknown, and so is a constant that decides a branch, inside that branch: `IF
 /// const.extra != ""` may be there because the constant is empty.
 private final class WholeFileValues: ValueEnvironment {

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions/on.md § \"ON\" - a state changing, a condition becoming true and a QUIET have no fields"
+    "docs/wrapp/instructions/on.md § \"ON\" - a variable changing, a condition becoming true and a QUIET have no fields"
   ],
-  "about": "A field read in an ON STATE CHANGE or an ON CONDITION is an error, as neither has data.",
+  "about": "A field read in an ON VAR CHANGE or an ON CONDITION is an error, as neither has data.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

@@ -4,7 +4,7 @@
     "docs/formats/plan.md § \"Statements\" - an ON … THEN's bodies is one body of one statement",
     "docs/formats/plan.md § \"A launch's nodes\" - word: text a watcher found, read by the kind of the slot it's given to"
   ],
-  "about": "An ON … THEN is one statement whose one chunk ends at its THEN, and the statement after it another, in its body; a launch's SET given a named group reads it by its state's kind.",
+  "about": "An ON … THEN is one statement whose one chunk ends at its THEN, and the statement after it another, in its body; a launch's SET given a named group reads it by its variable's kind.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

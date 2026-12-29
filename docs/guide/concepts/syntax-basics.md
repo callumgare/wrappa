@@ -10,12 +10,12 @@ read and write one, and the mistakes people make most often.
 # A comment, on a line of its own
 APP --name="Hello" --default-id=com.example.hello
 CONST greeting = "Hello from wrappa"
-STATE mode --one-of=window,fullscreen = "window"     # options go before the =
+VAR mode --one-of=window,fullscreen = "window"     # options go before the =
 
 RUN mkdir -p Resources/logs && \
     touch Resources/logs/first-run
 RUN echo "${const.greeting}, built on macOS $(sw_vers -productVersion)" > Resources/greeting.txt
-IF state.mode == "fullscreen"
+IF var.mode == "fullscreen"
   RUN echo fullscreen > Resources/mode.txt
 END
 LAUNCH /usr/bin/open -e Resources/greeting.txt
@@ -61,25 +61,25 @@ part before the dot says where the value comes from:
 | You write | It reads |
 | --- | --- |
 | `${const.name}` | a `CONST`, which never changes |
-| `${state.name}` | a `STATE`, which `SET` can change |
+| `${var.name}` | a `VAR`, which `SET` can change |
 | `${input.name}` | an `INPUT`, given when you build |
 | `${store.name}` | in a `LAUNCH` block, a store's folder |
 
-`CONST`, `STATE` and `SET` take a value after `=`, and **`=` needs a space on
+`CONST`, `VAR` and `SET` take a value after `=`, and **`=` needs a space on
 each side**. Without the spaces, wrappa can't see the value. This statement:
 
 ```text
-STATE foo={bar: 4}
+VAR foo={bar: 4}
 ```
 
 gives this error:
 
 ```text
-app.wap:1:7: error[equals-without-spaces]: `foo={bar:` is one word: an `=` needs a space on each side to give STATE a value, as in `STATE name = value`.
+app.wap:1:5: error[equals-without-spaces]: `foo={bar:` is one word: an `=` needs a space on each side to give VAR a value, as in `VAR name = value`.
 ```
 
 After `=`, and after `IF`, you write an expression without `${…}`:
-`IF state.mode == "fullscreen"`.
+`IF var.mode == "fullscreen"`.
 
 ## Dollar signs
 

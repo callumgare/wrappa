@@ -324,7 +324,7 @@ struct PlanReader {
       var launch = PlannedLaunch(
         form: .steps(
           try array(steps, "the launch's statements").map(launchStep),
-          states: value["states"]?.objectValue ?? [:]), at: at)
+          vars: value["vars"]?.objectValue ?? [:]), at: at)
       if let signals = value["signals"] {
         launch.signals = try array(signals, "the launch's signals").map(launchStep)
       }

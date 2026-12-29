@@ -153,13 +153,13 @@ extension Planning {
       }
       return (StoreKey.onDisk(name), false)
     }
-    // docs/wrapp/instructions/store.md § "STORE" - known when the build is planned, never a state.
+    // docs/wrapp/instructions/store.md § "STORE" - known when the build is planned, never a variable.
     let evaluated = optionEvaluated(option, .text)
     if case .reached = evaluated {
       problems.append(
         Problem(
           check: "wrong-kind",
-          message: "\(what) --key: a store key is known when the build is planned, never a state",
+          message: "\(what) --key: a store key is known when it's planned, never a variable",
           location: location))
       return (nil, true)
     }

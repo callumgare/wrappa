@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Signatures\" - events: each event its work may trigger, by name, its data's schema",
-    "docs/wrapp/states-and-signals.md § \"A code instruction's events\"",
+    "docs/wrapp/variables-and-signals.md § \"A code instruction's events\"",
     "docs/formats/plan.md § \"A step's run\" - work: events, those its instruction's signature lists"
   ],
   "about": "An ON of the event a code instruction's signature lists, in its use's WITH, in any case, plans with its data's field read; the use isn't run as a process, and its execute step has the events.",

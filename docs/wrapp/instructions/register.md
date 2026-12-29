@@ -106,7 +106,7 @@ ADD-GAME --checksum=sha256:5320… \
 - **Its body's names follow [In a `REGISTER` block](../blocks-and-scope.md#in-a-register-block)**:
   what it declares is declared in the stage using it, except a handle it
   returns ([RETURN](return.md)), and what it reads is found where it's
-  defined, a state's value as it stands where it's used.
+  defined, a variable's value as it stands where it's used.
 - **It can be defined at the top level, in a stage or in another
   `REGISTER`'s block**, but never inside an `IF`, a loop or a `TRY`.
 - **It has inherited scope**: it can be used below it in its stage and in
@@ -153,10 +153,10 @@ REGISTER KIND session
   FIELD drives --kind=list --of=text --default=["C:"]
 END
 
-STATE current --kind=session = {prefix: "SharedSupport/prefix"}   # drives takes its default
+VAR current --kind=session = {prefix: "SharedSupport/prefix"}   # drives takes its default
 ```
 
-An `INPUT`, `PARAM`, `FIELD`, `CONST` or `STATE` can then name the kind in its `--kind`:
+An `INPUT`, `PARAM`, `FIELD`, `CONST` or `VAR` can then name the kind in its `--kind`:
 `--kind=session` in the module, and `--kind=wine::session` where it's
 imported, as anything a module defines is named
 ([modules/overview.md](../../modules/overview.md#its-namespace)). A value of it
@@ -167,7 +167,7 @@ is an object with those fields, each of its own kind.
 
 - **Its body holds only `FIELD`s, each of a value's kind**, never a handle's
   ([types.md § "Handles"](../types.md#handles)). So a value of the kind can be
-  a `STATE`'s, a `CONST`'s or an `INPUT`'s, as any value can. Something that
+  a `VAR`'s, a `CONST`'s or an `INPUT`'s, as any value can. Something that
   takes a record and a process takes them as two `PARAM`s, as the wine
   module's server is one of its own beside the session
   (`PARAM server --kind=process`).
@@ -175,7 +175,7 @@ is an object with those fields, each of its own kind.
   `--default`**
   ([types.md § "Kinds"](../types.md#kinds)). A field with no default is
   required.
-- **A value of it takes exactly its fields**, as an object a `STATE` takes
+- **A value of it takes exactly its fields**, as an object a `VAR` takes
   its kind from does, so a misspelt field is an error.
 - **A field a value leaves out is its default**, filled in wherever the value is
   checked against the kind: when planned, or by the launcher when it's

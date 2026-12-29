@@ -176,13 +176,13 @@ struct MountTypeServer<MountType: WrappaMountType> {
     let mount = try Self.mount(settings, unknowns: true)
     let linting = Recording.linting(request)
     let phase: Phase = linting ? .lint : .plan
-    // A core module's body reads the states, context and environment its work would get.
+    // A core module's body reads the variables, context and environment its work would get.
     let environment = (peer as? any HostingPeer)?.host.environment ?? [:]
     let place = KitRecordingContext(
-      phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
+      phase: phase, usedIn: context.usedIn, folder: context.folder, vars: context.vars,
       context: context.json, environment: environment)
     let remove = KitRecordingContext(
-      phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
+      phase: phase, usedIn: context.usedIn, folder: context.folder, vars: context.vars,
       context: context.json, environment: environment)
     // docs/extensions/protocol/actions.md § "Mount types" - asked again: its removal alone.
     let removalOnly = request.properties["part"]?.stringValue == "remove"
@@ -230,7 +230,7 @@ struct EditorServer<Editor: WrappaEditor> {
       let linting = Recording.linting(request)
       let recorder = KitRecordingContext(
         phase: linting ? .lint : .plan, usedIn: context.usedIn, folder: context.folder,
-        states: context.states, context: context.json,
+        vars: context.vars, context: context.json,
         environment: (peer as? any HostingPeer)?.host.environment ?? [:])
       let editor = Editor()
       let (unknown, failure) = await Recording.run {

@@ -55,7 +55,7 @@ extension Planning {
     endRun(run)
   }
 
-  /// An `INPUT`, `CONST`, `STATE` or `SET`, planned and noted with what it came to.
+  /// An `INPUT`, `CONST`, `VAR` or `SET`, planned and noted with what it came to.
   mutating func planValueDeclaration(_ keyword: String, _ node: BoundStatement, run: Int?) {
     // docs/formats/events.md § "The builder's events" - result: what it
     // came to, when it isn't its expression as written; an INPUT's value.
@@ -81,7 +81,7 @@ extension Planning {
     defer { scope.fromOnly = restricted }
     switch node.meaning {
     case .keyword(let keyword):
-      if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
+      if ["INPUT", "CONST", "VAR", "SET"].contains(keyword.name) {
         planValueDeclaration(keyword.name, node, run: run)
       } else if keyword.name == "TRIGGER" {
         planTrigger(node)

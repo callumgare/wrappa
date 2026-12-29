@@ -23,7 +23,7 @@ extension Planning {
     }
     // docs/wrapp/instructions/return.md § "RETURN" - the caller's AS name is declared as if
     // the caller had declared the node returned, with the same rules: a process's or
-    // mount's beside another's of its name, a state's beside a state's, is declared twice;
+    // mount's beside another's of its name, a variable's beside a variable's, is declared twice;
     // beside another kind's, it isn't. Signals, stores and locks
     // aren't tracked here, but by the plan.
     if let handle = syntax.asName?.literal {
@@ -47,12 +47,12 @@ extension Planning {
   }
 
   /// The keys a use's `AS` name is declared under here, by the kind it returns: a process's
-  /// and a mount's are handles, a state's a state; the rest this check doesn't track. One
+  /// and a mount's are handles, a variable's a variable; the rest this check doesn't track. One
   /// whose kind can't be told is a handle, so a `STOP` of it isn't reported again.
   static func useKeys(_ name: String, kind: String?) -> [String] {
     switch kind {
     case "process", "mount", nil: ["handle." + name]
-    case "state": [NameKey.value([], "state", name)]
+    case "var": [NameKey.value([], "var", name)]
     default: []
     }
   }
@@ -69,7 +69,7 @@ extension Planning {
       Self.returnedNames(body, depth: 0) { defining.returnedKind(of: $0) }.flatMap {
         name, kind -> [String] in
         kind == nil
-          ? ["handle." + name, NameKey.value([], "state", name)]
+          ? ["handle." + name, NameKey.value([], "var", name)]
           : Self.useKeys(name, kind: kind)
       })
     return declarations(in: body, defined, visiting: &visiting, depth: 0, file: file).filter {
@@ -117,7 +117,7 @@ extension Planning {
   /// What a node of a keyword declares itself: a value, an instruction, a handle.
   private static func ownDeclarations(_ keyword: Keyword, _ syntax: Node) -> [String] {
     switch keyword.name {
-    case "INPUT", "CONST", "STATE":
+    case "INPUT", "CONST", "VAR":
       syntax.firstPlainWord?.literal.map { [NameKey.value([], keyword.name.lowercased(), $0)] }
         ?? []
     case "REGISTER INSTRUCTION":

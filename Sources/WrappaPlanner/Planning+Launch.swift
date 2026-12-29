@@ -9,12 +9,12 @@ extension Planning {
   /// arguments, an option-looking word among them as written
   /// (docs/wrapp/syntax.md § "Options" - before a LAUNCH's program), each text
   /// (docs/wrapp/instructions/launch.md § "LAUNCH" - its arguments are text). It's planned at
-  /// the build's end: a state is read at its value there, and `${platform.…}` when the
+  /// the build's end: a variable is read at its value there, and `${platform.…}` when the
   /// app is opened, so tagged as an expression:
   /// docs/execution-model.md § "When a value is known". Every one reached is also checked
-  /// where it's written (`when` `.atItsLine`), each state unknown there, so an error in one
+  /// where it's written (`when` `.atItsLine`), each variable unknown there, so an error in one
   /// a later `LAUNCH` replaces is still found, at its line. Nil when it's wrong, which
-  /// was reported, or when it reads a state, checked at its line.
+  /// was reported, or when it reads a variable, checked at its line.
   mutating func planLaunch(_ node: Node, when: Scope.OneProgramLaunch) async
     -> PlannedLaunch?
   {

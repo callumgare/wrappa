@@ -264,9 +264,9 @@ extension Planning {
       }
     }
     // A module's handler names its module's stores by their short names, as it does its
-    // states, whatever the importer called the module and wherever it's used
+    // variables, whatever the importer called the module and wherever it's used
     // (docs/extensions/executable-handlers.md § "When the build is planned" - it names
-    // states as they're named where it was registered).
+    // variables as they're named where it was registered).
     // A name the module doesn't have is found where the use is: a store an importer's
     // mount names in its settings (`source=store://saves`), which the type's steps reach.
     let namesBefore = scope.names

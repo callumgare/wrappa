@@ -90,7 +90,7 @@
         "keyword": "SIGNAL"
       },
       {
-        "keyword": "STATE"
+        "keyword": "VAR"
       },
       {
         "keyword": "ON",

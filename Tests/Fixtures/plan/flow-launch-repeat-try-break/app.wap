@@ -1,4 +1,4 @@
-STATE launched = false
+VAR launched = false
 APP --default-id=com.example.hello
 RUN true
 LAUNCH
@@ -9,5 +9,5 @@ LAUNCH
     ELSE
       RUN echo "${error.message}"
     END
-  UNTIL state.launched
+  UNTIL var.launched
 END

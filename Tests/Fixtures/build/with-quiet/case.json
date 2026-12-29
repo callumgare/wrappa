@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH",
-    "docs/wrapp/states-and-signals.md § \"`QUIET`: nothing for a while\" - in a WITH, it can name no signals"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - QUIET naming no signals listens to every other event of the WITH",
+    "docs/wrapp/variables-and-signals.md § \"`QUIET`: nothing for a while\" - in a WITH, it can name no signals"
   ],
   "about": "A command that says one line and then nothing fails after its quiet spell; the line's own trigger is reported.",
   "mac": {

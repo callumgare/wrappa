@@ -10,9 +10,9 @@ Nothing of it is specified yet.
 
 - **UI controls when the app runs.** A control is a watchable, watched by
   `ON` like any other (`ON UI::CLICK disc.continue`), and triggers nothing
-  itself; its value is a state. Choosing a value and the value changing
+  itself; its value is a variable. Choosing a value and the value changing
   differ: `ON UI::SELECT …` triggers on every pick, the same item again
-  included (as AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>`
+  included (as AppKit's `NSPopUpButton` does), and `ON VAR CHANGE <name>`
   only when it differs.
 - **A third point at which a value is known**, besides when planned and
   when reached: worked out again whenever what it reads changes, for a
@@ -46,7 +46,7 @@ that ever proves too little.
 
 - **The idea**: a launch's logic written in an existing language, run by
   the launcher, rather than grown in the `.wap` file: a `SCRIPT` step, say,
-  with bindings to states, signals and the launch's instructions.
+  with bindings to variables, signals and the launch's instructions.
 - **The candidate is JavaScriptCore**: a system framework on every Mac, so
   the launcher can embed it with nothing installed, as the goal of working
   on a standard install needs. It has no file or network access unless
@@ -65,7 +65,7 @@ that ever proves too little.
     sandboxed.
 - **When to reconsider**: when `.wap` files' launches start to read like
   programs written around the language's limits (long chains of `SET`s,
-  `REPEAT`s and states standing in for data structures), or when someone
+  `REPEAT`s and variables standing in for data structures), or when someone
   needs a library that only a real language has.
 - **What others found**: Gradle's move from Groovy to Kotlin gave better
   tools at the cost of start-up time, and WezTerm's Lua configuration must
@@ -236,14 +236,14 @@ attributes, ACLs and flags. `--chmod` overrides the mode. If an app needs them:
 - `--xattrs=false`: leaves out extended attributes, ACLs and flags (`hidden`, `uchg`).
 - Hard links: GNU's `cp -a` keeps them, macOS's doesn't, nor does `ADD`.
 
-## States and signals: not decided yet
+## Variables and signals: not decided yet
 
 > **Not yet supported:** each of these is left out for now, and possible later.
 
 - **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
   with several `ON`s (`--any`, `--all`), and which fields a combination
   has. A signal has one watcher for now.
-  [`QUIET`](wrapp/states-and-signals.md#quiet-nothing-for-a-while) is one watcher that reads several
+  [`QUIET`](wrapp/variables-and-signals.md#quiet-nothing-for-a-while) is one watcher that reads several
   signals, with no data, so it leaves this open.
 - **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
   until a process ends, such as for Steam to be signed in.
@@ -251,8 +251,8 @@ attributes, ACLs and flags. `--chmod` overrides the mode. If an app needs them:
 - **A process by pattern** (a glob or regex), as well as `--named`'s exact
   name.
 - **A guard that stops a launch when a loop looks endless**: many triggers,
-  with nothing else happening, as an `ON STATE CHANGE` that sets its own
-  state can make. A build's limits on triggers ([Signals](wrapp/states-and-signals.md#signals)) aren't
+  with nothing else happening, as an `ON VAR CHANGE` that sets its own
+  variable can make. A build's limits on triggers ([Signals](wrapp/variables-and-signals.md#signals)) aren't
   a launch's.
 
 ## Processes and mounts: not decided yet

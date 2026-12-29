@@ -70,8 +70,8 @@ ON SIGNAL s THEN TRIGGER t --n=${event.n}
 #                          ^^^^ variable.parameter.option.wrapp
 #                                ^^^^^ variable.language.wrapp
 
-ON CONDITION state.a AND state.b then RUN echo hi
-#                    ^^^ keyword.operator.wrapp
-#                                ^^^^ keyword.control.wrapp
-#                                     ^^^ keyword.other.instruction.wrapp
-#                                         ^^^^ meta.embedded.shell.wrapp
+ON CONDITION var.a AND var.b then RUN echo hi
+#                  ^^^ keyword.operator.wrapp
+#                            ^^^^ keyword.control.wrapp
+#                                 ^^^ keyword.other.instruction.wrapp
+#                                     ^^^^ meta.embedded.shell.wrapp

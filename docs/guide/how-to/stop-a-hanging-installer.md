@@ -41,7 +41,7 @@ runs, so later steps that write nothing to the folder never set it off.
 If progress shows in more than one way, such as a log and a folder, name a
 signal for each, and watch them together with `QUIET`. It triggers once
 none of them has triggered for that long
-([`QUIET`](../../wrapp/states-and-signals.md#quiet-nothing-for-a-while)).
+([`QUIET`](../../wrapp/variables-and-signals.md#quiet-nothing-for-a-while)).
 
 ## Fail when a Windows installer goes idle
 
@@ -138,4 +138,4 @@ Move the `ON` into the `RUN`'s `WITH`, with the command on a line of its own.
 - [Show progress while an installer runs](show-progress.md)
 - [Signals](../concepts/signals.md): what a signal and a trigger are
 - [RUN](../../wrapp/instructions/run.md): its `WITH`, and `--timeout`
-- [When a signal listens](../../wrapp/states-and-signals.md#when-a-signal-listens)
+- [When a signal listens](../../wrapp/variables-and-signals.md#when-a-signal-listens)

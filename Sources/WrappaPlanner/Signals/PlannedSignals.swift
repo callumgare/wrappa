@@ -67,7 +67,7 @@ public struct PlannedTrigger: Sendable, Hashable {
 
 /// A watcher as planned: a watchable and its arguments, each a tagged value
 /// (`{"value": …}`, or `{"read": "process.installer.output"}`, worked out where it's armed)
-/// (docs/wrapp/states-and-signals.md § "Signals").
+/// (docs/wrapp/variables-and-signals.md § "Signals").
 package struct PlannedWatcher: Sendable, Hashable {
   package enum Kind: Sendable, Hashable {
     /// `LOG <path> MATCHES <regex>` or `CONTAINS <text>`.
@@ -79,7 +79,7 @@ package struct PlannedWatcher: Sendable, Hashable {
     case quiet(signals: [String], seconds: Double)
     case process(ProcessTarget, event: ProcessEvent)
     /// `OUTPUT MATCHES <regex>` or `CONTAINS <text>`, in a `WITH`: what its statement's
-    /// process writes (docs/wrapp/states-and-signals.md § "Events of a statement's own").
+    /// process writes (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
     case output(OutputOf, pattern: String, isRegex: Bool)
     /// `EXIT` and `WINDOW`, in a `WITH`: its statement's process ending, and showing one.
     case exit, window
@@ -139,7 +139,7 @@ package enum PlannedPoint: Sendable, Hashable {
 }
 
 /// A watcher armed where the run order reaches it: a signal's, armed by its declaration, or an `ON`'s watcher written in place, armed from its line
-/// (docs/wrapp/states-and-signals.md § "When a signal listens").
+/// (docs/wrapp/variables-and-signals.md § "When a signal listens").
 package struct PlannedArming: Sendable, Hashable {
   /// The signal's declaration, or the `ON`'s, for one written in place.
   package var key: String
@@ -154,7 +154,7 @@ package struct PlannedArming: Sendable, Hashable {
 }
 
 /// An `ON` that hears moments as the build runs: what it listens to, the steps it listens
-/// through, and its body, as tagged values (docs/wrapp/states-and-signals.md
+/// through, and its body, as tagged values (docs/wrapp/variables-and-signals.md
 /// § "Where `ON` can be written").
 package struct PlannedListener: Sendable, Hashable {
   /// The signal it listens to: a named signal's declaration, or its own, for a watcher
@@ -167,10 +167,10 @@ package struct PlannedListener: Sendable, Hashable {
   package var when: JSONValue?
   package var latest: Bool
   package var body: [ListenerNode]
-  /// The states its body reads, at each step it listens through, by the name it reads
-  /// them as: states are known when planned (docs/wrapp/states-and-signals.md
+  /// The variables its body reads, at each step it listens through, by the name it reads
+  /// them as: variables are known when planned (docs/wrapp/variables-and-signals.md
   /// § "Known when planning").
-  package var states: [Int: [String: JSONValue]] = [:]
+  package var vars: [Int: [String: JSONValue]] = [:]
   package var at: SourceLocation
   /// For one in a `WITH`, the number of the step it's of: it listens while that step's
   /// process is alive, whatever step is running

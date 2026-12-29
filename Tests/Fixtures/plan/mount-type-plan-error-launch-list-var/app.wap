@@ -1,0 +1,7 @@
+REGISTER MOUNT-TYPE swap bin/swap
+APP --default-id=com.example.mount-type-plan-error-launch-list-var
+LAUNCH
+  VAR folders --kind=list --of=text = ["a"]
+  MOUNT swap --folders=${var.folders} AS config
+  UNMOUNT config
+END

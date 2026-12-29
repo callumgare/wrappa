@@ -146,7 +146,7 @@ extension Binder {
 
   /// The kinds of the nodes making a handle that nodes declare under a name, at any depth
   /// but inside a `REGISTER`: a `PARAM` of a handle's kind, a `START`'s or `MOUNT`'s `AS`,
-  /// a `SIGNAL`, `STORE`, `LOCK` or `STATE`, and a use's `AS`, of the kind its instruction
+  /// a `SIGNAL`, `STORE`, `LOCK` or `VAR`, and a use's `AS`, of the kind its instruction
   /// returns (docs/wrapp/instructions/return.md § "RETURN").
   static func declaredKinds(
     of name: String, in nodes: [Node], into kinds: inout [String],
@@ -162,7 +162,7 @@ extension Binder {
         if let kind = found, Schema.HandleKind(rawValue: kind) == nil { found = nil }
       } else if ["START", "MOUNT"].contains(keyword) {
         if node.asName?.literal == name { found = handleKind(made: keyword) }
-      } else if ["SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword) {
+      } else if ["SIGNAL", "STORE", "LOCK", "VAR"].contains(keyword) {
         if node.firstPlainWord?.literal == name { found = handleKind(made: keyword) }
       } else if node.asName?.literal == name, KeywordTable.keyword(startingWith: [keyword]) == nil {
         found = useKind(node.keyword)
@@ -183,7 +183,7 @@ extension Binder {
     case "SIGNAL": "signal"
     case "STORE": "store"
     case "LOCK": "lock"
-    case "STATE": "state"
+    case "VAR": "var"
     default: nil
     }
   }
@@ -221,7 +221,7 @@ extension Binder {
 
 extension Binder {
   /// The handles a body declares by name: its `PARAM`s, a `START`'s, `MOUNT`'s or use's
-  /// `AS`, a `SIGNAL`'s, `STORE`'s, `LOCK`'s or `STATE`'s name, in its blocks too.
+  /// `AS`, a `SIGNAL`'s, `STORE`'s, `LOCK`'s or `VAR`'s name, in its blocks too.
   static func handleNames(in nodes: [Node], depth: Int) -> Set<String> {
     guard depth <= deepest else { return [] }
     var names: Set<String> = []
@@ -229,7 +229,7 @@ extension Binder {
       let keyword = node.keyword.uppercased()
       // A START's, a MOUNT's, or a use's, which names what it returns.
       if let name = node.asName?.literal { names.insert(name) }
-      if ["PARAM", "SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword),
+      if ["PARAM", "SIGNAL", "STORE", "LOCK", "VAR"].contains(keyword),
         let name = node.firstPlainWord?.literal
       {
         names.insert(name)

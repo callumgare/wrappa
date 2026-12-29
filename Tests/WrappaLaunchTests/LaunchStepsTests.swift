@@ -8,11 +8,11 @@ import WrappaValues
 
 @testable import WrappaLaunch
 
-/// A block's `launch.json`, written by hand: its steps, and the states it starts from.
-func blockLaunch(_ steps: [String], states: String = "{}") -> String {
+/// A block's `launch.json`, written by hand: its steps, and the variables it starts from.
+func blockLaunch(_ steps: [String], vars: String = "{}") -> String {
   """
   {"format": "wrappa-plan/2", "launch": {"statements": [\(steps.joined(separator: ",\n"))],
-   "states": \(states), "signals": []}, "stores": [], "app": {}}
+   "vars": \(vars), "signals": []}, "stores": [], "app": {}}
   """
 }
 
@@ -66,8 +66,8 @@ func readPart(_ name: String, quoted: String = "none") -> String {
   func aListGluedToAWordFailsTheStepWhenReached() async throws {
     let app = try SessionApp(
       launchJSON: blockLaunch(
-        [runNode(#""echo x", \#(readPart("state.flags"))"#, line: 4)],
-        states: #"{"flags": ["a", "b"]}"#))
+        [runNode(#""echo x", \#(readPart("var.flags"))"#, line: 4)],
+        vars: #"{"flags": ["a", "b"]}"#))
     defer { app.remove() }
     let outcome = await app.run()
     #expect(outcome.exitStatus == 1)
@@ -80,7 +80,7 @@ func readPart(_ name: String, quoted: String = "none") -> String {
   func aLoopThatStartsNothingCanStillBeQuit() async throws {
     let set = """
       {"keyword": "SET", "options": [], "arguments": [{"value": "n"}], "as": null, "body": null,
-       "value": {"expression": {"op": "+", "args": [{"read": "state.n"}, {"value": 1}]}},
+       "value": {"expression": {"op": "+", "args": [{"read": "var.n"}, {"value": 1}]}},
        "at": {"file": "app.wap", "line": 5, "column": 5, "via": []}}
       """
     let loop = """
@@ -88,12 +88,12 @@ func readPart(_ name: String, quoted: String = "none") -> String {
        "condition": {"value": true}, "body": [\(set)],
        "at": {"file": "app.wap", "line": 4, "column": 3, "via": []}}
       """
-    let app = try SessionApp(launchJSON: blockLaunch([loop], states: #"{"n": 0}"#))
+    let app = try SessionApp(launchJSON: blockLaunch([loop], vars: #"{"n": 0}"#))
     defer { app.remove() }
     let session = LaunchSession(app.settings, ui: app.ui)
     let running = Task { await session.run() }
     // Once the loop has gone round, however long a loaded Mac takes to get there.
-    try await waitUntil("the loop went round") { await session.states["n"] != .number(0) }
+    try await waitUntil("the loop went round") { await session.vars["n"] != .number(0) }
     await session.quit(signal: SIGTERM)
     let outcome = await running.value
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
@@ -103,22 +103,22 @@ func readPart(_ name: String, quoted: String = "none") -> String {
 /// What a launch's values read, by name.
 @Suite struct LaunchScopeTests {
   @Test func aReadIsKeptUnderItsNameWithItsModules() {
-    #expect(LaunchScope.split(read: "state.mode")! == ("state", "mode"))
-    #expect(LaunchScope.split(read: "engine::state.mode")! == ("state", "engine::mode"))
+    #expect(LaunchScope.split(read: "var.mode")! == ("var", "mode"))
+    #expect(LaunchScope.split(read: "engine::var.mode")! == ("var", "engine::mode"))
     #expect(LaunchScope.split(read: "a::b::const.x")! == ("const", "a::b::x"))
     #expect(LaunchScope.split(read: "nothing") == nil)
   }
 
   /// @see docs/wrapp/value-expressions.md § "The failure a `TRY` reads"
   @Test func theFailureIsReadByItsFields() {
-    var scope = LaunchScope(states: ["mode": "a"])
+    var scope = LaunchScope(vars: ["mode": "a"])
     #expect(scope.resolve("error.step") == nil)
     scope.failures.append(
       LaunchFailure("it failed", step: PlanLocation(file: "app.wap", line: 12, column: 3)))
     #expect(scope.resolve("error.step") == "app.wap:12")
     #expect(scope.resolve("error.exit-code") == .null)
     #expect(scope.resolve("error.message") == "it failed")
-    #expect(scope.resolve("state.mode") == "a")
+    #expect(scope.resolve("var.mode") == "a")
   }
 }
 

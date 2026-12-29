@@ -44,7 +44,7 @@ package enum BodyContext: String, Sendable, CaseIterable {
   /// Where an instruction that does work in a build can be: what a stage holds, and a
   /// build's end, which holds what a stage does but declarations, `APP`, `LAUNCH` and `ON`.
   package static let buildSteps: Set<BodyContext> = build.union([.buildEnd])
-  /// Where a declaration a launch may make too (`CONST`, `STATE`, `SIGNAL`) can be.
+  /// Where a declaration a launch may make too (`CONST`, `VAR`, `SIGNAL`) can be.
   package static let declarations: Set<BodyContext> = build.union(launches)
 
   /// The body contexts a code instruction's `used-in` expands to

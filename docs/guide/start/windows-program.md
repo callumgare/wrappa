@@ -139,7 +139,7 @@ LAUNCH
   RUN wine 'C:\Program Files\PuTTY\putty.exe'
 END
 BUILD END
-  IF state.prefix == "created"
+  IF var.prefix == "created"
     PREFIX-PACK --at-build-end
       prefix-pack: pack the prefix
   END

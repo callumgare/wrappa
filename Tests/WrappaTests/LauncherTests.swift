@@ -228,12 +228,12 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   @Test func anArgumentReadingWhatALaunchDoesntHaveFailsTheLaunch() async throws {
     let app = try FakeApp(
       launchJSON: launchJSON(
-        path: "MacOS/tool", arguments: #"[{"expression": {"read": "state.mode"}}]"#))
+        path: "MacOS/tool", arguments: #"[{"expression": {"read": "var.mode"}}]"#))
     defer { app.remove() }
     try app.writeTool(recordingTool)
     let result = try await app.run()
     #expect(result.status == 1)
-    #expect(app.errorShown()?.contains("state.mode") == true)
+    #expect(app.errorShown()?.contains("var.mode") == true)
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
   }
 

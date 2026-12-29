@@ -8,15 +8,15 @@ RUN /usr/bin/true
 LAUNCH
   SIGNAL said ON MANUAL TRIGGER
   SIGNAL finished ON MANUAL TRIGGER
-  STATE phase = "starting"
+  VAR phase = "starting"
   ON SIGNAL tick --when=${event.n >= 2} --latest
     SET phase = "ticked"
     TRY
       RUN echo ${event.n}
     END
   END
-  ON STATE CHANGE phase
-    RUN echo ${state.phase}
+  ON VAR CHANGE phase
+    RUN echo ${var.phase}
   END
   START AS server
     /bin/sleep 5

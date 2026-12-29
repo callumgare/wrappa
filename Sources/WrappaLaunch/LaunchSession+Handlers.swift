@@ -61,7 +61,7 @@ extension LaunchSession {
     } catch {
       failed = error
     }
-    // docs/wrapp/states-and-signals.md § "Events of a statement's own" - the step ends once
+    // docs/wrapp/variables-and-signals.md § "Events of a statement's own" - the step ends once
     // the bodies its events run are done.
     if node.hearsItsProcess {
       poll(final: .step(number))

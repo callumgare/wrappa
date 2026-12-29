@@ -259,7 +259,7 @@ extension Planning {
     return PlannedHandling(point: .unpacker, by: registration.by, handler: handler, steps: made)
   }
 
-  /// An unpacker's `describe` context: where the step is, and the states and what's alive
+  /// An unpacker's `describe` context: where the step is, and the variables and what's alive
   /// as they stand (docs/extensions/protocol/actions.md § "The actions").
   func unpackContext(_ registration: Registration) -> [String: JSONValue] {
     [
@@ -267,7 +267,7 @@ extension Planning {
       "stage": stage.map { .string(graph.stages[$0]!.display) } ?? .null,
       "folder": .string(Self.folderText(folder)),
       "platform": ["arch": .string(request.mac.arch), "macos": .string(request.mac.macos)],
-      "states": .object(codeStates(file: registration.file)),
+      "vars": .object(codeVars(file: registration.file)),
       "alive": .array(codeAlive("")),
     ]
   }

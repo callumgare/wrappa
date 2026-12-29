@@ -60,9 +60,9 @@ struct FlowCase {
       """
       APP --default-id=a.b
       IF platform.arch == "x86_64"
-        STATE mode = "x"
+        VAR mode = "x"
       END
-      RUN echo ${state.mode}
+      RUN echo ${var.mode}
       LAUNCH /usr/bin/true
       """)
     defer { flow.remove() }

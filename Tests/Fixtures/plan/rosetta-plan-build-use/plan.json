@@ -33,7 +33,7 @@
   "statements": {
     "$includes": [
       {"id": 1, "instruction": "USE"},
-      {"id": 2, "instruction": "STATE"},
+      {"id": 2, "instruction": "VAR"},
       {"id": 3, "instruction": "REGISTER"},
       {"id": 4, "instruction": "APP"},
       {

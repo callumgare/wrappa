@@ -149,7 +149,7 @@ func withAStep(_ text: String) -> String {
 @Suite struct TopLevelScopeTests {
   @Test func aNameIsDeclaredOnce() async throws {
     let test = try Case(
-      "CONST a = 1\nCONST a = 2\nSTATE a = 3\nAPP --default-id=a.b --name=${const.a}-${state.a}\n"
+      "CONST a = 1\nCONST a = 2\nVAR a = 3\nAPP --default-id=a.b --name=${const.a}-${var.a}\n"
         + "LAUNCH /usr/bin/true")
     defer { test.remove() }
     #expect(try await test.plan().problems == ["declared-twice@2"])
@@ -165,7 +165,7 @@ func withAStep(_ text: String) -> String {
   }
 
   /// @see docs/wrapp/instructions/set.md § "SET"
-  @Test func aSetNamesAState() async throws {
+  @Test func aSetNamesAVariable() async throws {
     let test = try Case(
       "CONST c = 1\nSET c = 2\nAPP --default-id=a.b --name=n${const.c}\nLAUNCH /usr/bin/true")
     defer { test.remove() }
@@ -192,25 +192,25 @@ func withAStep(_ text: String) -> String {
 
   @Test func oneOfTakesAListWrittenAsOne() async throws {
     let test = try Case(
-      "STATE r --one-of=[\"a,b\", \"c\"] = \"a,b\"\nAPP --default-id=a.b --name=${state.r}\n"
+      "VAR r --one-of=[\"a,b\", \"c\"] = \"a,b\"\nAPP --default-id=a.b --name=${var.r}\n"
         + "LAUNCH /usr/bin/true")
     defer { test.remove() }
     #expect(try await test.plan().plan?.app.name == "a,b")
   }
 
-  /// @see docs/wrapp/types.md § "A state's or constant's kind" - with --kind and no
+  /// @see docs/wrapp/types.md § "A variable's or constant's kind" - with --kind and no
   /// value, reading it before a SET is an error
-  @Test func aStateWithAKindAndNoValueIsSetBeforeItsRead() async throws {
+  @Test func aVariableWithAKindAndNoValueIsSetBeforeItsRead() async throws {
     let test = try Case(
-      "STATE a --kind=number\nSET a = 2\nAPP --default-id=a.b --name=n${state.a}\nLAUNCH /usr/bin/true"
+      "VAR a --kind=number\nSET a = 2\nAPP --default-id=a.b --name=n${var.a}\nLAUNCH /usr/bin/true"
     )
     defer { test.remove() }
     #expect(try await test.plan().plan?.app.name == "n2")
     let early = try Case(
-      "STATE a --kind=number\nAPP --default-id=a.b --name=n${state.a}\nSET a = 2\n"
+      "VAR a --kind=number\nAPP --default-id=a.b --name=n${var.a}\nSET a = 2\n"
         + "LAUNCH /usr/bin/true")
     defer { early.remove() }
-    #expect(try await early.plan().problems == ["state-not-set@2"])
+    #expect(try await early.plan().problems == ["var-not-set@2"])
   }
 }
 
@@ -366,16 +366,16 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// A one-program launch reads `${platform.…}` when the app is opened, and a state at its
+/// A one-program launch reads `${platform.…}` when the app is opened, and a variable at its
 /// value at the build's end.
 ///
 /// @see docs/execution-model.md § "When a value is known"
-/// @see docs/wrapp/states-and-signals.md § "Known when planning"
+/// @see docs/wrapp/variables-and-signals.md § "Known when planning"
 @Suite struct LaunchReadsWhenReachedTests {
-  @Test func thePlatformIsReadWhenTheAppIsOpenedAndAStateAtTheBuildsEnd() async throws {
+  @Test func thePlatformIsReadWhenTheAppIsOpenedAndAVariableAtTheBuildsEnd() async throws {
     let test = try Case(
-      "STATE s = \"a\"\nAPP --default-id=a.b\nLAUNCH /usr/bin/printf ${platform.arch} ${state.s} "
-        + "x-${state.s}\nSET s = \"b\"")
+      "VAR s = \"a\"\nAPP --default-id=a.b\nLAUNCH /usr/bin/printf ${platform.arch} ${var.s} "
+        + "x-${var.s}\nSET s = \"b\"")
     defer { test.remove() }
     let arguments = try await test.plan().plan?.launch?.arguments
     #expect(
@@ -390,7 +390,7 @@ func withAStep(_ text: String) -> String {
 @Suite struct ValueWarningTests {
   @Test func aPlanCarriesItsValuesWarnings() async throws {
     let test = try Case(
-      "STATE a-state = 1\nCONST b = state.a-state.x\nCONST unused = 2\nAPP --default-id=a.b\n"
+      "VAR a-var = 1\nCONST b = var.a-var.x\nCONST unused = 2\nAPP --default-id=a.b\n"
         + "LAUNCH /usr/bin/true")
     defer { test.remove() }
     let (_, warnings) = try await test.lint()

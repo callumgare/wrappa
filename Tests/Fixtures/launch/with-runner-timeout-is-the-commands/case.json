@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/wrapp/instructions/run.md § \"RUN\"",
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\""
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\""
   ],
   "about": "A command runner's RUN whose command ends within its --timeout, but whose WITH's body runs past it: the time is the command's, so the body finishes and the launch goes on.",
   "mac": {

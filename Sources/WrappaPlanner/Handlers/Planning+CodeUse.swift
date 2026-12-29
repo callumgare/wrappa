@@ -235,19 +235,19 @@ extension Planning {
       "stage": flow.inLaunch ? .null : stage.map { .string(graph.stages[$0]!.display) } ?? .null,
       "folder": .string(Self.folderText(folder)),
     ]
-    // A launch's platform, states and processes are known only when it's opened; but a
-    // module's own states, which only its handlers set, are known when planned
+    // A launch's platform, variables and processes are known only when it's opened; but a
+    // module's own variables, which only its handlers set, are known when planned
     // (docs/extensions/protocol/actions.md § "The actions" - context).
     if !flow.inLaunch {
       context["platform"] = [
         "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
       ]
-      context["states"] = .object(codeStates(definition))
+      context["vars"] = .object(codeVars(definition))
       context["alive"] = .array(codeAlive(useName))
     } else if program.files.indices.contains(definition.file),
       program.files[definition.file].isModule
     {
-      context["states"] = .object(codeStates(definition))
+      context["vars"] = .object(codeVars(definition))
     }
     // A core module's handler is told where its use was written, outermost first, to name
     // the line in what it records (docs/internals/handlers.md § "What a core module is given"
@@ -305,23 +305,23 @@ extension Planning {
     return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
   }
 
-  /// The states as they stand, named as where the handler was registered: a module's own
+  /// The variables as they stand, named as where the handler was registered: a module's own
   /// by their short names, the `.wap` file's as it names them
   /// (docs/extensions/executable-handlers.md § "When the build is planned").
-  func codeStates(_ definition: Definition) -> [String: JSONValue] {
-    codeStates(file: definition.file)
+  func codeVars(_ definition: Definition) -> [String: JSONValue] {
+    codeVars(file: definition.file)
   }
 
-  /// The states as they stand, named as in the file a handler was registered in.
-  func codeStates(file: Int) -> [String: JSONValue] {
+  /// The variables as they stand, named as in the file a handler was registered in.
+  func codeVars(file: Int) -> [String: JSONValue] {
     let isModule = program.files.indices.contains(file) && program.files[file].isModule
     let names = isModule ? instances[file]?.names ?? [:] : scope.names
-    var states: [String: JSONValue] = [:]
+    var vars: [String: JSONValue] = [:]
     for (key, entry) in names {
-      guard let name = Self.stateName(key), !(isModule && name.contains("::")) else { continue }
-      if case .value(let value)? = scope.states[entry.id]?.value { states[name] = value }
+      guard let name = Self.varName(key), !(isModule && name.contains("::")) else { continue }
+      if case .value(let value)? = scope.vars[entry.id]?.value { vars[name] = value }
     }
-    return states
+    return vars
   }
 
   /// `returns`: given when, and only when, the signature returns a handle, the place of a

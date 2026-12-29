@@ -134,7 +134,7 @@ extension Builder {
             ?? [
               "used-in": "build", "folder": candidate.folder.map(JSONValue.string) ?? .null,
               "platform": ["arch": .string(mac.arch), "macos": .string(mac.macos)],
-              "states": [:], "alive": [],
+              "vars": [:], "alive": [],
             ],
         ], by: candidate.by)
       guard let answered = answer["statements"]?.arrayValue else {

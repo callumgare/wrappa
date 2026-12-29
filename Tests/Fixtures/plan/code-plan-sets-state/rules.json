@@ -1,4 +1,0 @@
-[{"when": {"action": "signature", "name": "CHOOSE-MODE"},
-  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
- {"when": {"action": "describe", "phase": "plan", "name": "CHOOSE-MODE", "context": {"states": {"mode": "plain"}}},
-  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo choosing"]}], "sets": {"mode": "patched"}}}]

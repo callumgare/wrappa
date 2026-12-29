@@ -42,7 +42,7 @@
       {"id": 8, "instruction": "PARAM", "content": [{"text": "PARAM s --kind=signal"}]},
       {"id": 9, "instruction": "TRIGGER", "content": [{"at": {"line": 12}}]},
       {"id": 10, "instruction": "REGISTER"},
-      {"id": 11, "instruction": "PARAM", "content": [{"text": "PARAM s --kind=state"}]},
+      {"id": 11, "instruction": "PARAM", "content": [{"text": "PARAM s --kind=var"}]},
       {"id": 12, "instruction": "SET"},
       {
         "id": 13,
@@ -54,7 +54,7 @@
       {"id": 16, "instruction": "UNMOUNT", "content": [{"at": {"line": 21}}]},
       {"id": 17, "instruction": "REGISTER"},
       {"id": 18, "instruction": "APP"},
-      {"id": 19, "instruction": "STATE"},
+      {"id": 19, "instruction": "VAR"},
       {"id": 22, "instruction": "SIGNAL"},
       {
         "id": 23,
@@ -78,7 +78,7 @@
       {
         "id": 29,
         "instruction": "RUN",
-        "content": [{"display": "RUN echo ${state.phase}", "at": {"line": 35}}]
+        "content": [{"display": "RUN echo ${var.phase}", "at": {"line": 35}}]
       },
       {"id": 30, "instruction": "LAUNCH"}
     ]

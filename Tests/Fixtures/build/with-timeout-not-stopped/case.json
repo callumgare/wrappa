@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/states-and-signals.md § \"Events of a statement's own\" - they do nothing once something else is ending the process: a --timeout"
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - they do nothing once something else is ending the process: a --timeout"
   ],
   "about": "A command its --timeout ends fails its step, though its WITH stops it on its exit.",
   "mac": {

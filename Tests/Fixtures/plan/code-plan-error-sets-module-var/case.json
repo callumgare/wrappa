@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"The actions\" - sets is the new values of variables, each a variable declared where it's used, by its name alone; a module's variable is set only by its own module's handlers, as a SET can't change one",
+    "docs/wrapp/variables-and-signals.md § \"Variables\" - a SET can't change a module's variable"
+  ],
+  "about": "A code instruction the .wap file registers answers sets for modes::mode, a module's variable: the plan fails at the use, and the module's variable isn't changed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/choose": "rules.json"}
+}

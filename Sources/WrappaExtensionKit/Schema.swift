@@ -67,7 +67,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The kinds of handle.
   public enum HandleKind: String, Sendable, CaseIterable {
-    case state, signal, process, store, lock, stage, mount
+    case `var`, signal, process, store, lock, stage, mount
   }
 
   /// The JSON Schema `type`, if it names one: the kind's own, when its `type` is a list
@@ -78,7 +78,7 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// Whether `null` is one of its values besides its kind's: its `type` a list with
-  /// `"null"` in it (docs/wrapp/types.md § "A state's or constant's kind").
+  /// `"null"` in it (docs/wrapp/types.md § "A variable's or constant's kind").
   public var admitsNull: Bool {
     json["type"]?.arrayValue?.contains("null") ?? (nullableBranch != nil)
   }

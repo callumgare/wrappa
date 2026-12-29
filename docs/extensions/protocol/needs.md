@@ -66,7 +66,7 @@ a code instruction's work
   isn't wrappa's child, so a `PROCESS … --end` watching it gets `0` once
   the program has ended and its work has answered, `1` once the work has
   failed
-  ([wrapp/states-and-signals.md § "A trigger's data"](../../wrapp/states-and-signals.md#a-triggers-data)).
+  ([wrapp/variables-and-signals.md § "A trigger's data"](../../wrapp/variables-and-signals.md#a-triggers-data)).
 
 ### `ready`: the process is ready
 
@@ -172,7 +172,7 @@ a code instruction's work
   signature lists ([Signatures](actions.md#signatures)), and gives `data`, an
   object of its fields. wrappa answers it, and each `ON` hearing the event in
   the `WITH` of the instruction's use is triggered
-  ([wrapp/states-and-signals.md § "A code instruction's events"](../../wrapp/states-and-signals.md#a-code-instructions-events)).
+  ([wrapp/variables-and-signals.md § "A code instruction's events"](../../wrapp/variables-and-signals.md#a-code-instructions-events)).
 - **It's answered the same whether or not anything hears it.** A handler isn't
   told what its use's `WITH` holds.
 - **An event its signature doesn't list, or data that doesn't match its
@@ -180,7 +180,7 @@ a code instruction's work
   another provider's step, it's answered with an `error` too.
 - **It's never replayed**: a step restored from a layer runs nothing, so it
   sends nothing
-  ([wrapp/states-and-signals.md § "Its signals"](../../wrapp/states-and-signals.md#its-signals)).
+  ([wrapp/variables-and-signals.md § "Its signals"](../../wrapp/variables-and-signals.md#its-signals)).
 
 ### `call`: running an instruction
 

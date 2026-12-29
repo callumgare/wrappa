@@ -15,14 +15,14 @@
     "$includes": [
       {"id": 2, "instruction": "INPUT"},
       {"id": 3, "instruction": "CONST"},
-      {"id": 4, "instruction": "STATE"},
+      {"id": 4, "instruction": "VAR"},
       {"id": 5, "instruction": "SET"},
       {
         "id": 7,
         "instruction": "RUN",
         "content": [
           {
-            "display": "RUN echo ${input.edition} ${const.dir} ${state.mode}",
+            "display": "RUN echo ${input.edition} ${const.dir} ${var.mode}",
             "at": {"file": "app.wap", "line": 11}
           }
         ]

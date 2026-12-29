@@ -1,5 +1,5 @@
 APP --default-id=com.example.sig
-STATE phase = "starting"
+VAR phase = "starting"
 SIGNAL copying
   ON MANUAL TRIGGER
   FIELD done --kind=number
@@ -24,10 +24,10 @@ SIGNAL stuck ON QUIET copying --for=10m
 ON SIGNAL copying --latest --when=${event.total > 0}
   TRIGGER progress --done=${event.done} --total=${event.total}
 END
-ON STATE CHANGE phase
-  TRIGGER phase-changed --name=${state.phase}
+ON VAR CHANGE phase
+  TRIGGER phase-changed --name=${var.phase}
 END
-ON CONDITION state.phase == "installing"
+ON CONDITION var.phase == "installing"
   TRIGGER phase-changed --name=install-began
 END
 ON SIGNAL ended

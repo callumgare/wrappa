@@ -40,7 +40,7 @@ package enum ProgramRunner {
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
-      // docs/wrapp/states-and-signals.md § "When a signal listens" - its WITH's
+      // docs/wrapp/variables-and-signals.md § "When a signal listens" - its WITH's
       // ONs, and the wait for their STOP or FAIL, are in place before it runs.
       process.resume()
       ending = Task {
@@ -70,7 +70,7 @@ package enum ProgramRunner {
       ? await container.stop() : await container.settle()
     if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
     await process.waitForOutput(SpawnedProcess.outputGrace)
-    // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
+    // docs/wrapp/variables-and-signals.md § "Watching a process" - its watchers are
     // read a last time once it has exited, and a STOP or FAIL that read
     // brings ends the step as one found before it would have
     // (docs/wrapp/processes-and-mounts.md § "Ending a process early").

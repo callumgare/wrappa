@@ -52,7 +52,7 @@ STOP wineserver
   ([MOUNT](instructions/mount.md) says which mounts a
   sandbox allows).
 - **A process is watched by the `ON`s in its statement's `WITH`**
-  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
+  ([variables-and-signals.md § "Watching a process"](variables-and-signals.md#watching-a-process)),
   which can end it too
   ([Ending a process early](#ending-a-process-early)).
 
@@ -121,12 +121,12 @@ END
 
 - **A `STOP` lets the statement succeed, and a `FAIL` fails it**, whatever
   step is running then, for a started process. The first to come decides
-  ([states-and-signals.md § "Events of a statement's own"](states-and-signals.md#events-of-a-statements-own)).
+  ([variables-and-signals.md § "Events of a statement's own"](variables-and-signals.md#events-of-a-statements-own)).
 - **The process is ended as a [`STOP <name>`](instructions/stop.md) ends one.**
   In a build a `RUN`'s, and what it started, gets `SIGTERM`, then `SIGKILL`
   ten seconds later.
 - **What's found in a `RUN`'s last read**, after its process has exited
-  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
+  ([variables-and-signals.md § "Watching a process"](variables-and-signals.md#watching-a-process)),
   ends the step as it would have before: a `FAIL` fails it, and a `STOP` lets it
   succeed, whatever its exit status.
 - **`STALLED <path> --for=<duration>`** is a watcher that triggers when the
@@ -135,7 +135,7 @@ END
   making progress.
   Where progress shows in several ways (a log, a folder growing), `QUIET`
   covers them all: every other `ON` of the `WITH`, or the signals it names
-  ([states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)).
+  ([variables-and-signals.md § "`QUIET`: nothing for a while"](variables-and-signals.md#quiet-nothing-for-a-while)).
 - **`RUN --timeout=<duration>`** ends the process and fails the step once
   it has run that long in all, progress or not, a duration such as `2h`.
   It's the command's alone ([A `RUN`'s processes](#a-runs-processes)).
@@ -211,7 +211,7 @@ END
 - **A started process's output is kept** in the launch's session folder,
   as `${process.<name>.stdout}`, `stderr` and `output`, and written to the
   launch's log as well
-  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)).
+  ([variables-and-signals.md § "Watching a process"](variables-and-signals.md#watching-a-process)).
 - **A `RUN` ends when its command and everything it started have ended**,
   unlike a build's: nothing is stopped ten seconds after the command exits.
   At launch, a program often starts the real one and exits (a game's own

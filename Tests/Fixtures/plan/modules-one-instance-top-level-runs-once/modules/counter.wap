@@ -1,2 +1,2 @@
-STATE n = 0
-SET n = state.n + 1
+VAR n = 0
+SET n = var.n + 1

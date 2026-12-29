@@ -19,14 +19,14 @@ any folder, and a Mac program can edit it by its path. At the build's end
 it's packed into a disk image
 ([The prefix in a disk image](#the-prefix-in-a-disk-image)).
 
-| Form | Does | Sets the `prefix` state to |
+| Form | Does | Sets the `prefix` variable to |
 | --- | --- | --- |
 | `--create` | Makes the prefix | `created` |
 | `--pack` | Packs it into a disk image at once, rather than at the build's end | `packed` |
 | `--unpack` | Turns a packed prefix back into a folder, for a build `FROM` an older app | `created` |
 | `--delete` | Removes it, for a build that needs Wine only to run an installer | `none` |
 
-The state is `none` before any of them.
+The variable is `none` before any of them.
 
 **`--create`** makes a 64-bit (WoW64) prefix with Wine's own `wineboot`,
 which installs the Mono and Gecko that come with the build of Wine. Then:

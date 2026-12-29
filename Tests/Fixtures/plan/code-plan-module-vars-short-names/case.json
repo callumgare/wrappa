@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"When the build is planned\" - it names variables as they're named where it was registered: a module's handler names its module's variables by their short names, whatever the importer called the module; a module's handler may set its own module's variables, even used in an importer's stage",
+    "docs/extensions/protocol/actions.md § \"The actions\" - a variable is named as it is where the handler was registered, in context.vars and sets"
+  ],
+  "about": "A module's code instruction, used by the .wap file, is told its module's variable by its short name (drives, not drives::drives) and sets it; the importer reads the new value through the module's namespace on the next line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"lib/bin/drives": "rules.json"}
+}
