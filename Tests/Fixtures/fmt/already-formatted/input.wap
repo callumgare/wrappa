@@ -23,7 +23,7 @@ STAGE game
     ON MANUAL TRIGGER
     FIELD percent --kind=number
   END
-  START sleep 30 AS sleeper
+  RUN --detach sleep 30 AS sleeper
   TRIGGER progress --percent=50
   STOP sleeper
   LAUNCH

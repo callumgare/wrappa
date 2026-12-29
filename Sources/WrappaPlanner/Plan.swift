@@ -175,7 +175,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// The registered handlers that do part of it.
   /// docs/formats/plan.md § "Handlers a step uses" - `handled-by`
   public var handledBy: [PlannedHandling] = []
-  /// For a `RUN` or `START`, the command runners that rewrote its command, in order.
+  /// For a `RUN`, the command runners that rewrote its command, in order.
   /// docs/formats/plan.md § "Handlers a step uses" - `rewritten-by`
   public var rewrittenBy: [String] = []
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
@@ -195,7 +195,7 @@ public struct PlannedStatement: Sendable, Hashable {
   /// Whether it's a step of a build that has a key: its JSON has `key`, hex or null
   /// (docs/formats/plan.md § "A step's run").
   package var keyed = false
-  /// The name its `AS` gives what it makes: a `START`'s process.
+  /// The name its `AS` gives what it makes: a `RUN --detach`'s process.
   public var asName: String?
   /// What's alive beside it as it starts, newest first, for a step of a build
   /// (docs/wrapp/processes-and-mounts.md § "Known when planning").
@@ -232,7 +232,7 @@ public struct PlannedStatement: Sendable, Hashable {
   package var before: [PlannedPoint] = []
   /// What its `WITH` asks of its process; nil when it has none, or only mounts.
   package var with: PlannedWith?
-  /// In a launch, a `RUN`'s or `START`'s `WITH`: its `ON`s, and its `MOUNT`s, whose steps
+  /// In a launch, a `RUN`'s `WITH`: its `ON`s, and its `MOUNT`s, whose steps
   /// are among `handledBy`; nil with none (docs/formats/plan.md § "A launch's nodes").
   package var launchWith: [PlannedStatement]?
   /// For an end step, the stage that registered it and the body it's in.

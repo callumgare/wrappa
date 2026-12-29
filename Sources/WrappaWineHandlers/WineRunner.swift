@@ -7,10 +7,10 @@ import WrappaExtensionKit
 /// the tree's `wine` by its path, each run with Wine's environment, in the step's sandbox
 /// at build (docs/modules/wine/running-programs.md § "Running programs").
 struct WineRunner: WrappaCommandRunner {
-  /// `RUN`'s and `START`'s own options, which a runner is given but never takes
+  /// `RUN`'s own options, which a runner is given but never takes
   /// (docs/extensions/extension-points.md § "Its options").
   static let runsOwn: Set<String> = [
-    "network", "uses", "mount", "timeout",
+    "detach", "network", "uses", "mount", "timeout",
   ]
 
   /// The runner's own options at build.
@@ -39,21 +39,21 @@ struct WineRunner: WrappaCommandRunner {
     let isServer =
       words.first.map { $0 == "wineserver" || $0.hasSuffix("/bin/wineserver") }
       ?? false
-    let isStart = run.process?["started-by"]?.stringValue == "START"
-    try Self.checkOptions(run.options, step, isStart: isStart && isServer)
-    // A START's command is the session's server; a RUN whose WITH hears its process
+    let isDetached = run.process?["detached"]?.boolValue == true
+    try Self.checkOptions(run.options, step, isDetached: isDetached && isServer)
+    // A RUN --detach's command is the session's server; a RUN whose WITH hears its process
     // is run as any RUN is, its program the process
     // (docs/modules/wine/running-programs.md § "Running programs").
-    let asProcess = run.process != nil && !isStart
-    if isStart {
+    let asProcess = run.process != nil && !isDetached
+    if isDetached {
       guard isServer else {
         throw step.refuse(
-          "START of a Wine command runs wineserver only, as Wine's session; a Windows program "
-            + "is run by RUN")
+          "RUN --detach of a Wine command runs wineserver only, as Wine's session; a Windows program "
+            + "is run by a RUN without --detach")
       }
       try await step.process(ready: true, stop: ["wine": "shut-down"])
     }
-    let what = isStart ? "START \(text)" : "RUN \(text)"
+    let what = isDetached ? "RUN --detach \(text)" : "RUN \(text)"
     if step.phase == .plan, let plan = step as? any CorePlanContext {
       let version = try WineState.requireInstalled(step.vars, for: text)
       if step.usedIn == .launch {
@@ -71,7 +71,7 @@ struct WineRunner: WrappaCommandRunner {
     if step.usedIn == .launch {
       try await WineLaunch.declareNeeds(step, runner: true)
       try await step.work(label.isEmpty ? "wine" : label) {
-        try await Self.runAtLaunch(text, run, step, isStart: isStart, asProcess: asProcess)
+        try await Self.runAtLaunch(text, run, step, isDetached: isDetached, asProcess: asProcess)
       }
       return
     }
@@ -87,7 +87,7 @@ struct WineRunner: WrappaCommandRunner {
       }
       let command = try WineCommand.read(text, in: wine.installation)
       let macDrives = BuildSession.macDrives(carried?["mac-drives"])
-      if isStart {
+      if isDetached {
         let session = BuildSession(installation: wine.installation)
         try await Self.startServer(
           command, wine, step, open: { try await session.open(macDrives: macDrives) },

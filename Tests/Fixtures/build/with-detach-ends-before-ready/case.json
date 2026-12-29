@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/ready.md § \"READY\" - a process that ends before it's ready fails the RUN --detach"
+  ],
+  "about": "A process that ends without its READY fails its RUN --detach.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

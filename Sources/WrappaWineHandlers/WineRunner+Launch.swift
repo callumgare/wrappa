@@ -9,14 +9,14 @@ extension WineRunner {
   static let ownAtLaunch = WineLaunchOptions.names.union(hostOptions)
 
   /// Every option is `RUN`'s own or the runner's where it's used; a launch's on a build's
-  /// `RUN` fails the plan naming it as a launch's, and any on a `START wineserver`.
+  /// `RUN` fails the plan naming it as a launch's, and any on a `RUN --detach wineserver`.
   static func checkOptions(
-    _ options: [CallOption], _ step: any StepContext, isStart: Bool
+    _ options: [CallOption], _ step: any StepContext, isDetached: Bool
   ) throws {
     let given = runnersOptions(options)
-    if isStart, let name = given.keys.sorted().first {
+    if isDetached, let name = given.keys.sorted().first {
       throw step.refuse(
-        "START wineserver takes none of the runner's options, as it runs no program of the "
+        "RUN --detach wineserver takes none of the runner's options, as it runs no program of the "
           + "game's: --\(name) is given to the RUN of the game")
     }
     let own = step.usedIn == .build ? ownAtBuild : ownAtLaunch
@@ -34,7 +34,7 @@ extension WineRunner {
       if let mode = given["display-mode"] { try checkDisplayMode(mode, step) }
       return
     }
-    if !isStart { try checkHostOptions(options, step) }
+    if !isDetached { try checkHostOptions(options, step) }
     // One warning, as a plan keeps one of a check at a line.
     let helpers = try launchOptions(options, step).inert.map { "--\($0)" }
     if step.phase == .plan, let plan = step as? any CorePlanContext, !helpers.isEmpty {
@@ -68,22 +68,22 @@ extension WineRunner {
     }
   }
 
-  /// docs/modules/wine/prefix.md § "At launch" - a Wine `RUN` or `START` at launch: the session
+  /// docs/modules/wine/prefix.md § "At launch" - a Wine `RUN` at launch: the session
   /// held (opened by the first), `--clear`'s paths removed, the program run, and the
   /// session let go once Wine is shut down after it, or at a started server's stop.
   static func runAtLaunch(
-    _ text: String, _ run: CommandUse, _ step: any StepContext, isStart: Bool, asProcess: Bool
+    _ text: String, _ run: CommandUse, _ step: any StepContext, isDetached: Bool, asProcess: Bool
   ) async throws {
-    let holder = "\(isStart ? "start" : "run") \(UUID().uuidString)"
+    let holder = "\(isDetached ? "start" : "run") \(UUID().uuidString)"
     let session = try await WineLaunch.hold(holder, step)
     var (wine, programs) = try await WineAtBuild.atLaunch(step, session: session)
     // docs/modules/wine/running-programs.md § "Sharing a Wine server" - a launch's alive is known only when
     // reached, so the server is found in what's alive as the work is sent, never carried.
     let server = Self.startedServer(run.context.json)
     do {
-      let options = isStart ? WineLaunchOptions() : try launchOptions(run.options, step)
+      let options = isDetached ? WineLaunchOptions() : try launchOptions(run.options, step)
       let command = try WineCommand.read(text, in: wine.installation)
-      if isStart {
+      if isDetached {
         try await startServer(
           command, wine, step,
           open: {}, close: { try await WineLaunch.release(holder, session, step) },
@@ -117,7 +117,7 @@ extension WineRunner {
         session: nil, cleanExit: options.cleanExit)
     } catch {
       // Cancelled (a quit), the launch's end closes it once its processes are stopped.
-      if !Task.isCancelled, !isStart { try? await WineLaunch.release(holder, session, step) }
+      if !Task.isCancelled, !isDetached { try? await WineLaunch.release(holder, session, step) }
       throw error
     }
     try await WineLaunch.release(holder, session, step)

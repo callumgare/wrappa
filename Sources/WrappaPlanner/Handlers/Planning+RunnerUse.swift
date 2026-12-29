@@ -3,18 +3,19 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-// A command runner's part in a `RUN` or `START`: its options, and the steps of one that
+// A command runner's part in a `RUN`: its options, and the steps of one that
 // runs the command itself (docs/extensions/extension-points.md § "Its forms", § "Its options";
 // docs/extensions/protocol/actions.md § "Running a command").
 extension Planning {
 
-  /// A `RUN`'s or `START`'s command asked about, and its options the runner's: its
-  /// rewrites, and the steps of a runner that runs it itself. Nil when that fails, which
-  /// is reported. `hearsProcess` is whether its `WITH` hears the command's process. `given` is the use's options as planned, in the order written, each a
+  /// A `RUN`'s command asked about, and its options the runner's: its rewrites, and the
+  /// steps of a runner that runs it itself. Nil when that fails, which is reported.
+  /// `hearsProcess` is whether its `WITH` hears the command's process; `detached`, whether
+  /// it's a `RUN --detach`. `given` is the use's options as planned, in the order written, each a
   /// wrappa's own option RUN has with its value, or a foreign one, the runner's.
   mutating func planRunners(
-    _ keyword: String, command: RunnerCommand, given: [RunnerOption], asName: String?,
-    hearsProcess: Bool, at location: SourceLocation
+    _ keyword: String, command: RunnerCommand, given: [RunnerOption], detached: Bool,
+    asName: String?, hearsProcess: Bool, at location: SourceLocation
   ) async -> RunnerOutcome? {
     guard let resolution = await resolveCommand(command, keyword: keyword, at: location) else {
       return nil
@@ -38,7 +39,10 @@ extension Planning {
       }
       return foreign.isEmpty ? outcome : nil
     }
-    let process = keyword == "START" || hearsProcess
+    let process = detached || hearsProcess
+    // Written out: a bare `nil` here would be a JSON null.
+    let started: JSONValue? =
+      process ? .some(Self.startedByRun(detached: detached, asName: asName)) : .none
     if registration.implementation == nil {
       guard
         let handling = await blockHandling(
@@ -50,14 +54,15 @@ extension Planning {
       guard
         let handling = await programHandling(
           registration, keyword: keyword, command: resolution.command, given: given,
-          process: process, asName: asName, at: location)
+          process: started,
+          at: location)
       else { return nil }
       outcome.handling = handling
     }
     return outcome
   }
 
-  /// A `RUN`'s or `START`'s option, as a runner is given it.
+  /// A `RUN`'s option, as a runner is given it.
   struct RunnerOption {
     var name: String
     /// As sent: the value, or `{"unknown": …}` for one only the launch knows; nil for one
@@ -68,7 +73,7 @@ extension Planning {
     /// Its text, for one of the runner's own written with no `${…}`.
     var literal: String?
     var location: SourceLocation
-    /// Whether it's one of `RUN`'s or `START`'s own.
+    /// Whether it's one of `RUN`'s own.
     var wrappas: Bool
   }
 
@@ -121,7 +126,7 @@ extension Planning {
 
   /// A block runner's steps, planned in the `RUN`'s place, given `${handler.command}`,
   /// `${handler.rest}` and its `PARAM`s; the `RUN`'s `--uses` and `--network` added to each
-  /// `RUN` and `START` among them (docs/extensions/extension-points.md § "Its forms").
+  /// `RUN` among them (docs/extensions/extension-points.md § "Its forms").
   private mutating func blockHandling(
     _ registration: Registration, keyword: String, resolution: RunnerResolution,
     given: [RunnerOption], process: Bool, at location: SourceLocation
@@ -239,7 +244,7 @@ extension Planning {
   /// (docs/extensions/protocol/actions.md § "Running a command").
   private mutating func programHandling(
     _ registration: Registration, keyword: String, command: RunnerCommand,
-    given: [RunnerOption], process: Bool, asName: String?, at location: SourceLocation
+    given: [RunnerOption], process: JSONValue?, at location: SourceLocation
   ) async -> PlannedHandling? {
     let implementation = registration.implementation!
     let useName = "\(keyword) (run by \(registration.by))"
@@ -262,12 +267,9 @@ extension Planning {
       "command": command.sent, "options": .array(options),
       "context": .object(runnerContext(registration)),
     ]
-    if process {
+    if let process {
       values.process = true
-      properties["process"] =
-        keyword == "START"
-        ? ["started-by": "START", "as": asName.map(JSONValue.string) ?? .null]
-        : ["started-by": "RUN"]
+      properties["process"] = process
     }
     // docs/extensions/protocol/actions.md § "The `lint` phase" - lint plans its target in
     // the plan phase; a build's use whose options read an input lint wasn't given is
@@ -313,6 +315,16 @@ extension Planning {
     }
     return Self.lifted(
       PlannedHandling(point: .commandRunner, by: registration.by, handler: handler, steps: made))
+  }
+
+  /// The `process` a `describe` is given for a `RUN` run as a process: a `RUN --detach`,
+  /// or one whose `WITH` hears it
+  /// (docs/extensions/protocol/actions.md § "The actions" - `process`).
+  static func startedByRun(detached: Bool, asName: String?) -> JSONValue {
+    guard detached else { return ["started-by": "RUN"] }
+    return [
+      "started-by": "RUN", "detached": true, "as": asName.map(JSONValue.string) ?? .null,
+    ]
   }
 
   /// A runner's handling, the stores and stages its steps and their calls reach its own,

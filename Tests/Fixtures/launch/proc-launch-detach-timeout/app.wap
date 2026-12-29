@@ -1,0 +1,7 @@
+APP --default-id=com.example.proc-launch-detach-timeout
+RUN /usr/bin/true
+LAUNCH
+  RUN --detach --timeout=3s $HELPER --tag=launch-detach-timeout-$RUN sleep 300 AS server
+  RUN sleep 60
+  RUN touch "$HOME/after.txt"
+END

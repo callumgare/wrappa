@@ -3,7 +3,7 @@ APP --default-id=com.example.wine-plan-drive-mount-alive
 
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
-  START wineserver AS server
+  RUN --detach wineserver AS server
   RUN
     wine 'Y:\setup.exe'
   WITH

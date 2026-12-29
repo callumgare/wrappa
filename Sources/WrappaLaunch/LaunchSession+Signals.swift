@@ -30,7 +30,7 @@ extension LaunchSession {
   /// Arms a watcher for `key`, its paths worked out now; a `QUIET`
   /// listens to its signals by their names.
   /// For one in a `WITH`, `own` is its statement's process, `endsWith` the one whose end
-  /// disarms it, a `START`'s, `step` its statement's step, and `others` what a
+  /// disarms it, a `RUN --detach`'s, `step` its statement's step, and `others` what a
   /// `QUIET` naming no signals listens to: its `WITH`'s other events.
   func arm(
     _ key: String, _ watcher: JSONValue, owner: LaunchArmOwner,
@@ -242,7 +242,7 @@ extension LaunchSession {
       if let statement {
         try arm(
           listener.key, watcher, owner: statement.owner,
-          own: statement.process, endsWith: statement.isStart ? statement.process : nil,
+          own: statement.process, endsWith: statement.isDetached ? statement.process : nil,
           step: statement.step,
           others: statement.events, at: node)
       } else {

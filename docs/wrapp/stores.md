@@ -92,8 +92,8 @@ tokens are refreshed. It's a setting of a mount whose source is a store, of
 ## Mounting a store
 
 A build step reaches a store's files through a mount: a
-[`MOUNT`](instructions/mount.md) in a `RUN`'s `WITH` for that step, or one on
-its own for several.
+[`MOUNT`](instructions/mount.md) in a `RUN`'s `WITH` for that step (with
+`--detach`, for its process), or one on its own for several.
 
 ```wrapp
 STORE downloads --retention=cache --key=com.example.scummvm.downloads

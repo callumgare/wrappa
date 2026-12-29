@@ -200,7 +200,7 @@ app. The [top level](glossary.md#top-level) is everything outside every
 target is given.
 
 - **What runs a process or changes the tree needs a tree**: the steps
-  (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
+  (`ADD`, `RUN`, `EDIT`), and `STOP`, `WAIT`, `MOUNT` and
   `UNMOUNT`. Where there's no tree, they're skipped, and so is the top
   level's [`FROM`](wrapp/instructions/from.md), which gives it one. So is a
   [code instruction](glossary.md#code-instruction)'s use with an execute

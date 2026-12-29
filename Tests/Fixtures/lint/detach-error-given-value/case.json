@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - --detach is written bare"
+  ],
+  "about": "--detach takes no value.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

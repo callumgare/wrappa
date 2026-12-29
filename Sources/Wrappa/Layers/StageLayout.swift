@@ -37,9 +37,12 @@ struct StageLayout {
   /// a `TRIGGER` or `LAYER-HINT` last in the stage carried.
   var trailing: [PlannedPoint] = []
 
-  /// The core instructions that keep no layer of their own; `RUN` and every execute
-  /// step do.
-  static let keepNone: Set<String> = ["ADD", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT"]
+  /// Whether it's of the core instructions that keep no layer of their own, a
+  /// `RUN --detach` included; any other `RUN` and every execute step do.
+  static func keepsNone(_ node: PlannedStatement) -> Bool {
+    node.isDetachedRun
+      || ["ADD", "EDIT", "STOP", "WAIT", "MOUNT", "UNMOUNT"].contains(node.keyword)
+  }
 
   init(_ steps: [PlannedStatement]) {
     var nodes: [PlannedStatement] = []
@@ -97,7 +100,7 @@ struct StageLayout {
     for (index, node) in nodes.enumerated() {
       let hintEnd = hintEnds[index]
       let insideHint = inHint[index] && hintEnd == nil
-      let ownWorth = !Self.keepNone.contains(node.keyword)
+      let ownWorth = !Self.keepsNone(node)
       if ownWorth && node.isStep { lastWorth = index }
       let worth = (!inHint[index] && ownWorth) || hintEnd != nil
       guard worth || owed, !insideHint else { continue }
@@ -133,7 +136,7 @@ struct StageLayout {
     var alive = node.alive ?? []
     let name = node.arguments.first?.stringValue
     switch node.keyword {
-    case "START":
+    case "RUN" where node.isDetachedRun:
       alive.insert(AliveEntry(kind: .process, name: node.asName, at: node.at), at: 0)
     case "MOUNT":
       alive.insert(AliveEntry(kind: .mount, name: node.asName, at: node.at), at: 0)

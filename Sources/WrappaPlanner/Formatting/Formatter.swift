@@ -204,7 +204,7 @@ struct FormatWriter {
   func isStep(_ node: Node) -> Bool {
     let words = node.keywordWords
     switch words.first {
-    case "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT": return true
+    case "ADD", "RUN", "EDIT", "STOP", "WAIT", "MOUNT", "UNMOUNT": return true
     case "IF", "FOR", "LAYER-HINT":
       return (node.body ?? []).contains(where: isStep)
         || node.branches.contains { $0.body.contains(where: isStep) }

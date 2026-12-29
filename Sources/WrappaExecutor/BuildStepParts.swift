@@ -8,7 +8,7 @@ package struct StepPlace: Sendable, Hashable {
   package var number: Int
   /// Its stage's place in the plan's stages.
   package var stage: Int
-  /// Its line's `AS` name, for a `START`.
+  /// Its line's `AS` name, for a `RUN --detach`.
   package var asName: String?
 
   package init(number: Int = 0, stage: Int = 0, asName: String? = nil) {
@@ -41,7 +41,7 @@ package struct StepHandling: Sendable {
   package init() {}
 }
 
-/// What a process a `START` began reports, for the builder's events: each line it writes,
+/// What a process a `RUN --detach` began reports, for the builder's events: each line it writes,
 /// and how it ended (docs/formats/events.md § "The builder's events").
 package struct StartedProcessEvents: Sendable {
   package var output: @Sendable (OutputStream, String) -> Void

@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its options\" - an option neither RUN nor that runner takes fails the plan, and lint, naming the runner; so does one given to a command no runner runs itself"
   ],
-  "about": "With no command runner registered at all, an option RUN or START doesn't have is unknown-option, in a build and in a launch.",
+  "about": "With no command runner registered at all, an option RUN, detached or not doesn't have is unknown-option, in a build and in a launch.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

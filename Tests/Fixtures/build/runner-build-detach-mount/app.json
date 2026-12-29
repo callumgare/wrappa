@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Resources/beside.txt": {
+      "contents": "placed\n"
+    },
+    "Resources/gone.txt": {
+      "contents": "gone\n"
+    },
+    "Resources/marker.txt": {
+      "$absent": true
+    }
+  }
+}

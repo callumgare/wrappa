@@ -13,9 +13,9 @@ public struct PlannedExecute: Sendable, Hashable {
   public var calls: [PlannedStatement]
   /// Whether it's the process a use run as one runs.
   public var process: Bool
-  /// For a `START`: whether its work sends `ready`.
+  /// For a `RUN --detach`: whether its work sends `ready`.
   public var ready: Bool
-  /// For a `START`: what its handler's `stop` is sent.
+  /// For a `RUN --detach`: what its handler's `stop` is sent.
   public var stop: JSONValue?
   /// In a launch: each `{"unknown": "<source text>"}` its input holds, with the
   /// expression it stands for (docs/extensions/protocol/messages.md § "At launch").
@@ -79,18 +79,22 @@ public struct AliveEntry: Sendable, Hashable {
   /// For a process a command runner runs itself, the runner, named as `handled-by` names
   /// it: a runner is told which of what's alive it runs.
   package var runBy: String?
-  /// For a mount, the paths in the app it writes: a mount type's `writes`, or the target
-  /// of one of wrappa's own (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
+  /// For a process, the `MOUNT`s of its `WITH`, in place as long as it is: each its target,
+  /// as ``target`` is.
+  package var mounts: [String?] = []
+  /// The paths in the app its mount, or its process's mounts, write: a mount type's
+  /// `writes`, or the target of one of wrappa's own (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
   package var writes: [String] = []
   /// For a mount, its target as written: a module's type's `target` setting, nil for one
   /// with none.
   package var target: String?
-  /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
+  /// Its `RUN --detach`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
   /// beside it has in its key (docs/wrapp/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
-  /// For a `MOUNT` of a registered type, its removal's id among what's kept to describe
-  /// it again where it's removed (docs/extensions/protocol/actions.md § "Mount types").
-  package var removal: Int?
+  /// The mounts of registered types it's or has in its `WITH`, last first: each its removal's
+  /// id among what's kept to describe it again where it's removed
+  /// (docs/extensions/protocol/actions.md § "Mount types").
+  package var removals: [Int] = []
   /// The run that started or mounted it (docs/formats/plan.md § "A step's run").
   package var run: Int?
 
@@ -175,6 +179,9 @@ public struct PlannedHandling: Sendable, Hashable {
   /// A mount type's in a launch: the expression of its `target` setting, known only when
   /// reached, which the launcher checks is outside the app before its place steps run.
   package var mountTargetReached: JSONValue?
+  /// For a mount type's use, its removal's id among what planning keeps to describe it again
+  /// where it's removed (docs/extensions/protocol/actions.md § "Mount types").
+  package var removal: Int?
   /// A mount type's, at build: the stores its settings name by `store://` paths, and
   /// whether what they hold is in its step's key (`rebuild-on-contents-change`, wrappa's
   /// own setting), as for a store mount (docs/extensions/extension-points.md

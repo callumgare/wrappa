@@ -100,7 +100,8 @@ private func bound(_ text: String) -> [String] {
   /// @see docs/wrapp/blocks-and-scope.md § "Body contexts" - a code instruction's signature says build and/or launch
   @Test func aCodeInstructionIsWhereItsSignatureSays() {
     #expect(
-      bound("LAUNCH\n  RUN true\n  EDIT x --ini=a.b=c\n  START sleep 1 AS s\n  STOP s\nEND") == [])
+      bound("LAUNCH\n  RUN true\n  EDIT x --ini=a.b=c\n  RUN --detach sleep 1 AS s\n  STOP s\nEND")
+        == [])
   }
 }
 
@@ -156,11 +157,11 @@ private func bound(_ text: String) -> [String] {
   @Test func optionsSomeoneElseDeclaresAreUncheckedNotRefused() {
     let tree = Parser.parse(
       "REGISTER COMMAND-RUNNER --match=^wine\n  PARAM prefix --option\n  RUN true\nEND\n"
-        + "RUN --prefix=x wine foo\nEDIT x --registry=y\nSTART --opt sleep 1",
+        + "RUN --prefix=x wine foo\nEDIT x --registry=y\nRUN --detach --opt sleep 1",
       file: "app.wap", signatures: Signatures())
     let bound = Binder.bind(tree)
     #expect(bound.problems.isEmpty, "\(bound.problems)")
-    // A RUN's or START's is checked by the planner against the runner that runs its
+    // A RUN's is checked by the planner against the runner that runs its
     // command, and EDIT's against the editors registered, so neither is listed
     // (docs/wrapp/instructions/edit.md § "EDIT").
     #expect(bound.unchecked.isEmpty)

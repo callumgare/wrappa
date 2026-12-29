@@ -30,7 +30,7 @@ END
 
 **Good to know**
 
-- **To react to one `RUN`'s or `START`'s own process, it needs no signal**: write
+- **To react to one `RUN`'s own process, it needs no signal**: write
   an `ON` in its `WITH`. A `TRIGGER` in that `ON` hands on what it finds, to a
   signal a caller can follow.
 - A top-level signal can't watch the tree (a `FILE` path,

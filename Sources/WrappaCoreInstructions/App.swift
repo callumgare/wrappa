@@ -57,7 +57,7 @@ public struct App: WrappaInstruction {
 /// wrappa's own instructions that do work, by keyword.
 public enum CoreInstructions {
   public static let all: [any WrappaInstruction.Type] = [
-    Add.self, Run.self, App.self, Edit.self, Start.self, Stop.self, Wait.self, Mount.self,
+    Add.self, Run.self, App.self, Edit.self, Stop.self, Wait.self, Mount.self,
     Unmount.self, Trigger.self,
   ]
 

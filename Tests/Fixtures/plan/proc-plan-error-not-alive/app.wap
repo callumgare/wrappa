@@ -1,5 +1,5 @@
 APP --default-id=com.example.proc
-START /bin/sleep 5 AS server
+RUN --detach /bin/sleep 5 AS server
 IF platform.arch == "arm64"
   STOP server
 END

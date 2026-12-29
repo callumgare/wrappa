@@ -106,7 +106,7 @@ modification time and size.
 
 ### Starting a server
 
-`START wineserver` clears programs a killed session left, opens the session, then runs Wine's
+`RUN --detach wineserver` clears programs a killed session left, opens the session, then runs Wine's
 `bin/wineserver`.
 
 - **The runner puts `--foreground` first** unless the arguments keep it there already

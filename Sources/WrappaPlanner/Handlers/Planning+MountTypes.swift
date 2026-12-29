@@ -216,13 +216,12 @@ extension Planning {
     handling.remove = removed
     handling.writes = writes
     // A RUN's mount is removed in its step, beside what was alive as it was placed, so
-    // this answer is its removal's; a MOUNT's is described again where it's removed.
-    if keyword == "MOUNT" {
-      keepRemoval(
-        MountRemoval(
-          implementation: implementation, registration: registration, name: name,
-          settings: checked.settings, useName: useName))
-    }
+    // this answer is its removal's; a MOUNT's, or a RUN --detach's, is described again
+    // where it's removed.
+    handling.removal = keepRemoval(
+      MountRemoval(
+        implementation: implementation, registration: registration, name: name,
+        settings: checked.settings, useName: useName))
     return Self.lifted(handling)
   }
 
@@ -253,7 +252,7 @@ extension Planning {
   /// (`mounts-collide`): each of `writes` the paths one of a step's mounts writes, beside
   /// what's in place already. False when they collide, which is reported.
   mutating func checkMountsCollide(_ writes: [[String]], at location: SourceLocation) -> Bool {
-    let inPlace = processes.alive.filter { $0.kind == .mount }.map(\.writes)
+    let inPlace = processes.alive.map(\.writes)
     for (index, mine) in writes.enumerated() {
       for theirs in inPlace + writes.prefix(index) {
         for one in mine {

@@ -5,7 +5,7 @@ LAUNCH
   SIGNAL go ON MANUAL TRIGGER
   ON SIGNAL go
     RUN touch "$HOME/body.started"; sleep 0.5
-    START AS server
+    RUN --detach AS server
       $HELPER --tag=server-$RUN lines 0 0.1s /dev/stdout
     WITH
       ON OUTPUT CONTAINS "line 2"

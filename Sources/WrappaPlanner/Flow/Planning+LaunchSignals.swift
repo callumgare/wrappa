@@ -15,10 +15,10 @@ extension Planning {
     switch keyword.name {
     case "RUN":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
-      return [await launchStep(node, keyword.name)].compactMap { $0 }
-    case "START":
-      guard launchMountsAllowed(node, keyword.name) else { return [] }
-      return [await launchStart(node)].compactMap { $0 }
+      return [
+        node.syntax.isDetachedRun
+          ? await launchDetached(node) : await launchStep(node, keyword.name)
+      ].compactMap { $0 }
     case "STOP" where node.syntax.firstPlainWord == nil: return [launchNodeShell(node, "STOP")]
     case "FAIL": return [launchFail(node)].compactMap { $0 }
     case "READY": return [launchNodeShell(node, "READY")]
@@ -35,11 +35,11 @@ extension Planning {
 
   // MARK: Processes
 
-  /// `START` in a launch: its command as a `RUN`'s is, with its programs, its `AS` name,
+  /// `RUN --detach` in a launch: planned as a `RUN` is, with its programs, its `AS` name,
   /// and no `alive`, as what's alive is known only as the launch runs
   /// (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
-  mutating func launchStart(_ node: BoundStatement) async -> PlannedStatement? {
-    guard var step = await launchStep(node, "START") else { return nil }
+  mutating func launchDetached(_ node: BoundStatement) async -> PlannedStatement? {
+    guard var step = await launchStep(node, "RUN") else { return nil }
     step.asName = node.syntax.asName?.literal.flatMap(planName)
     if let name = step.asName { flow.launchStarted.insert(name) }
     return step

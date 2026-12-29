@@ -1,0 +1,16 @@
+STORE saves --key=com.example.mount-type-launch-detach-never.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-detach-never
+RUN /usr/bin/true
+LAUNCH
+  TRY
+    RUN --detach AS server
+      exit 3
+    WITH
+      MOUNT marker --file=${store.saves}/marker.txt
+      ON OUTPUT CONTAINS "Listening" THEN READY
+    END
+  ELSE
+    RUN [ ! -e "${store.saves}/marker.txt" ] && echo else >> "$HOME/order.txt"
+  END
+END

@@ -124,10 +124,11 @@ extension Keyword {
       rest: signature.takesRawCommand ? .raw : .words, slots: signature.slots,
       named: signature.returns != nil)
     switch signature.keyword {
-    // docs/wrapp/syntax.md § "A raw command" - a START's command ends at its AS.
+    // docs/wrapp/syntax.md § "A raw command" - only with --detach does its command end at
+    // its AS.
     // docs/wrapp/instructions/run.md § "RUN" - an option RUN doesn't have is the runner's.
-    case "START", "RUN":
-      form.rawEndsAtAS = signature.keyword == "START"
+    case "RUN":
+      form.asNamesRawWith = Run.detachOption
       form.openOptions = true
     // docs/wrapp/instructions/edit.md § "EDIT" - its options are an editor's: wrappa's own
     // are declared on it, and the planner checks the rest against the editors registered.
@@ -154,12 +155,13 @@ extension Keyword {
       // line, the command is on the lines below.
       var block = form
       (block.opensBody, block.bodyIsRaw, block.rest) = (true, true, .words)
-      block.rawEndsAtAS = false
-      let named = form.named
+      block.asNamesRawWith = nil
+      let named = form.asNamesRawWith.map { "--" + $0 }
       block.matches = { rest in
         let words = plainWords(rest)
+        let isNamed = named.map(rest.contains) ?? false
         return words.isEmpty
-          || (named && words.count == 2 && words[0].uppercased() == "AS")
+          || (isNamed && words.count == 2 && words[0].uppercased() == "AS")
       }
       forms.insert(block, at: 0)
     }

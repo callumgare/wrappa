@@ -66,8 +66,8 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
   @Test func asIsUpperCaseWhereverItEndsALine() throws {
     #expect(try formatted("USE ./m.wap as m\n") == "USE ./m.wap AS m\n")
     #expect(
-      try formatted("STAGE a\n  START sleep 30 \\\n      as sleeper\nEND\n")
-        == "STAGE a\n  START sleep 30 \\\n      AS sleeper\nEND\n")
+      try formatted("STAGE a\n  RUN --detach sleep 30 \\\n      as sleeper\nEND\n")
+        == "STAGE a\n  RUN --detach sleep 30 \\\n      AS sleeper\nEND\n")
     #expect(try formatted("STAGE a\n  RUN say as is\nEND\n") == "STAGE a\n  RUN say as is\nEND\n")
   }
 
@@ -203,7 +203,12 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
 private func meaning(_ nodes: [Node]) -> [String] {
   nodes.flatMap { node -> [String] in
     let keyword = node.keyword.uppercased()
-    var parts = [keyword] + node.items.enumerated().map { item(keyword, $0.offset, $0.element) }
+    var items = node.items.enumerated().map { item(keyword, $0.offset, $0.element) }
+    // The formatter writes `--detach` first, and where it's written means nothing.
+    if keyword == "RUN", let detach = items.firstIndex(of: "--detach") {
+      items.insert(items.remove(at: detach), at: 0)
+    }
+    var parts = [keyword] + items
     parts += [node.assignment, node.expression].compactMap { $0.map(squeezed) }
     parts +=
       node.raw.map { raw in

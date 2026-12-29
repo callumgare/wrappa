@@ -12,7 +12,7 @@ public protocol WrappaInstruction: WrappaHandler {
   /// Where it may be used: build, launch or both.
   static var usableIn: Set<Use> { get }
   /// The kind of handle a use makes, which the line names with `AS <name>`
-  /// (`START … AS server`), or nil when it makes none.
+  /// (`RUN --detach … AS server`), or nil when it makes none.
   static var returns: Schema? { get }
   /// The events its work may trigger, which a use hears with an `ON` in its `WITH`
   /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
@@ -140,7 +140,7 @@ public protocol StepContext: Sendable {
   /// (docs/extensions/protocol/needs.md § "`started`: the process's program").
   func started(_ path: String, pid: Int32) async throws
 
-  /// From the work of a `START`'s step that declared `ready`: the process is ready
+  /// From the work of a `RUN --detach`'s step that declared `ready`: the process is ready
   /// (docs/extensions/protocol/needs.md § "`ready`: the process is ready").
   func ready() async throws
 
@@ -216,9 +216,13 @@ package protocol CoreStepContext: StepContext {
   ) async throws -> Int32
   /// Starts a process that runs beside the steps after it, in a sandbox of its own, ready
   /// once started, named by the line's `AS`, if it has one
-  /// (docs/wrapp/instructions/start.md § "START"). Only from the work.
-  func startProcess(_ executable: String, arguments: [String], environment: [String: String])
-    async throws
+  /// (docs/wrapp/instructions/run.md § "`RUN --detach`"). It's ended, which fails the
+  /// build, once it has run for `timeout` seconds. `mounts`, placed for it, are removed
+  /// once it has ended, or can't be started. Only from the work.
+  func startProcess(
+    _ executable: String, arguments: [String], environment: [String: String],
+    timeout: Double?, mounts: [PlacedMount]
+  ) async throws
   /// Stops a started process by its name, and waits until it and what it started have
   /// ended; how it ended fails nothing (docs/wrapp/instructions/stop.md § "STOP"). Only
   /// from the work.

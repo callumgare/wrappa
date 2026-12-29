@@ -181,13 +181,13 @@ package struct PlannedListener: Sendable, Hashable {
   package var watcher: PlannedWatcher?
 }
 
-/// What the `WITH` of a `RUN` or `START` in a build asks of its process, but its mounts,
+/// What the `WITH` of a `RUN` in a build asks of its process, but its mounts,
 /// which are among the step's options
 /// (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
 package struct PlannedWith: Sendable, Hashable {
   /// Whether it holds an `ON`, so the statement's process is watched.
   package var hears = false
-  /// Whether an `ON` holds a `READY`, which the `START` waits for.
+  /// Whether an `ON` holds a `READY`, which the `RUN --detach` waits for.
   package var waitsForReady = false
   /// Each `ON` holding one of the statement's own commands, as the step's key holds it: one
   /// that only reports changes nothing the step makes
@@ -201,7 +201,7 @@ package enum OwnCommand: Sendable, Hashable {
   case stop
   /// `FAIL`: its process is ended, and the statement fails, for this reason, tagged.
   case fail(JSONValue?)
-  /// `READY`: what follows the `START` goes on.
+  /// `READY`: what follows the `RUN --detach` goes on.
   case ready
 }
 

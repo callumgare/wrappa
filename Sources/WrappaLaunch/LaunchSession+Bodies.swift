@@ -40,7 +40,7 @@ extension LaunchSession {
   func isLeftToRun(_ listener: LaunchListener) -> Bool {
     guard signals.closing else { return true }
     guard let step = listener.step, let statement = signals.statements[step] else { return false }
-    return !statement.isStart || signals.startsWaiting.contains(step)
+    return !statement.isDetached || signals.startsWaiting.contains(step)
   }
 
   /// Each body yields once it's done, so a body that runs nothing that waits (a `TRIGGER`
@@ -106,7 +106,7 @@ extension LaunchSession {
   // MARK: Failing and ending
 
   /// Something beside the steps failed the launch: a body's step, the `FAIL`
-  /// of a `START`'s `WITH`, a watcher's data.
+  /// of a `RUN --detach`'s `WITH`, a watcher's data.
   func failLaunch(_ failure: LaunchFailure) {
     guard sideFailure == nil, quitSignal == nil else { return }
     log?.line("the launch failed beside its steps: \(failure.message)")
@@ -115,7 +115,7 @@ extension LaunchSession {
 
   /// The launch has failed: the triggers waiting are dropped, nothing waits for a signal
   /// any longer, and the steps running (the main one, and a body's) are ended whole. What
-  /// `START` started is stopped at the launch's end, newest first, each ended before the
+  /// `RUN --detach` started is stopped at the launch's end, newest first, each ended before the
   /// next, as at a build's failed step
   /// (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   func fail(_ failure: LaunchFailure) {
@@ -158,13 +158,14 @@ extension LaunchSession {
     while !alive.isEmpty || !mounted.isEmpty {
       if let mount = mounted.last, mount.step > (alive.last?.step ?? -1) {
         mounted.removeLast()
-        if let failed = await removeTypeMount(mount, at: LaunchNode(["keyword": "MOUNT"])) {
+        let failed = await removeTypeMount(mount, at: LaunchNode(["keyword": "MOUNT"]))
+        if let failed {
           log?.line("removing a mount at the launch's end failed: \(failed.message)")
-          if failure == nil, quitSignal == nil { fail(failed) }
         }
+        unremoved(failed, after: failure)
         continue
       }
-      await stopProcess(alive.removeLast())
+      unremoved(await stopProcess(alive.removeLast()), after: failure)
     }
     signals.watchers.close()
     await endWatches()
@@ -173,6 +174,11 @@ extension LaunchSession {
     while let closer = launchClosers.popLast() {
       await closer.body()
     }
+  }
+
+  /// A mount that couldn't be removed at the launch's end fails it, unless it has already.
+  private func unremoved(_ failed: LaunchFailure?, after failure: LaunchFailure?) {
+    if let failed, failure == nil, quitSignal == nil { fail(failed) }
   }
 
   /// Keeps a core module's closer for the launch's end, once for each key.

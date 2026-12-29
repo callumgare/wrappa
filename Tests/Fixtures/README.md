@@ -728,7 +728,7 @@ with `USE testcore`.
   - **a command runner**, `--match=^tc\s`: `tc <program> <argument>…` is its
     own, one execute step, "tc <program>", declaring the program. For a
     `RUN`, it runs the program, its output the step's, failing when it
-    doesn't exit 0. As a process (a `START`), it declares `ready` and the
+    doesn't exit 0. As a process (a `RUN --detach`), it declares `ready` and the
     stop input `{"signal": "TERM"}`, starts the program, sends `started`
     and `ready`, and waits for the program to end; its `stop` sends it
     `SIGTERM` and answers once it has ended.

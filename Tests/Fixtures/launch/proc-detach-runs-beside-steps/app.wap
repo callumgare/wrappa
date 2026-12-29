@@ -1,0 +1,8 @@
+APP --default-id=com.example.launch-proc-start-runs-beside-steps
+RUN true
+LAUNCH
+  RUN --detach $HELPER --tag=ticker-$RUN --on-term=$HOME/stopped.txt lines 0 0.1s $HOME/ticks.txt AS ticker
+  RUN for i in $(seq 12000); do [ -s "$HOME/ticks.txt" ] && break; sleep 0.05; done; cp "$HOME/ticks.txt" "$HOME/seen.txt"
+  STOP ticker
+  RUN cp "$HOME/stopped.txt" "$HOME/stopped-seen.txt"
+END

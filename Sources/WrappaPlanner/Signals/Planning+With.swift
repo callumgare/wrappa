@@ -165,13 +165,14 @@ extension Planning {
         + "triggered for a while, and this WITH has no other", location: location)
   }
 
-  /// The step counted has started: its `WITH`'s `ON`s are the plan's, and, for a `START`,
+  /// The step counted has started: its `WITH`'s `ON`s are the plan's, and, for a
+  /// `RUN --detach`,
   /// whose process lasts, given each later step's variables.
-  mutating func listenWithStep(isStart: Bool) {
+  mutating func listenWithStep(isDetached: Bool) {
     for var listener in signals.nextStepListeners {
       listener.active.runtime = signals.listeners.count
       signals.listeners.append(listener.planned)
-      if isStart { signals.active.append(listener.active) }
+      if isDetached { signals.active.append(listener.active) }
     }
     signals.nextStepListeners = []
   }

@@ -2,7 +2,7 @@
   "launch": {
     "statements": [
       {
-        "keyword": "START",
+        "keyword": "RUN",
         "as": "server",
         "with": [
           {

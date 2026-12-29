@@ -118,7 +118,8 @@ final class RunCursor: @unchecked Sendable {
   private let order: [Int]
   private let parent: [Int: Int]
   private let endsRuns: Set<Int>
-  /// The runs that are steps `steps` counts: not a `MOUNT`, `UNMOUNT`, `START`, `STOP` or
+  /// The runs that are steps `steps` counts: not a `MOUNT`, `UNMOUNT`, `RUN --detach`,
+  /// `STOP` or
   /// `WAIT`.
   private let countedSteps: Set<Int>
   private var next = 0
@@ -149,14 +150,16 @@ final class RunCursor: @unchecked Sendable {
     var counted: Set<Int> = []
     for (id, node) in plan.stepsByRun where node.isStep || node.keyword == "MOUNT" {
       ends.insert(id)
-      if node.isStep && !Self.notCounted.contains(node.keyword) { counted.insert(id) }
+      if node.isStep && !node.isDetachedRun && !Self.notCounted.contains(node.keyword) {
+        counted.insert(id)
+      }
     }
     endsRuns = ends
     countedSteps = counted
   }
 
-  /// What the builder runs that isn't a step `steps` counts.
-  static let notCounted: Set<String> = ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"]
+  /// What the builder runs that isn't a step `steps` counts, beside a `RUN --detach`.
+  static let notCounted: Set<String> = ["MOUNT", "UNMOUNT", "STOP", "WAIT"]
 
   /// The steps ended so far, each way.
   var stepCounts: Steps { lock.withLock { steps } }

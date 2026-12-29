@@ -136,7 +136,7 @@ struct LaunchStatement: Sendable {
   /// The end its own command gave a started process, going on.
   var stopping: Task<Void, Never>?
 
-  var isStart: Bool { node.keyword == "START" }
+  var isDetached: Bool { node.isDetachedRun }
   static func readyKey(_ step: Int) -> String { "with:\(step):ready" }
 }
 
@@ -177,41 +177,45 @@ struct LaunchSignalState: Sendable {
   /// Each step a registered watchable's watch failed while it ran, by number: why. The
   /// step is ended, and fails with it (docs/extensions/protocol/actions.md § "Watching").
   var watchFailures: [Int: String] = [:]
-  /// The `START`s waiting for their `READY`, by step: what each waits on.
+  /// The `RUN --detach`s waiting for their `READY`, by step: what each waits on.
   var readyWaits: [Int: UUID] = [:]
-  /// The `START`s waiting for their process to be ready, by their `WITH` or their runner.
+  /// The `RUN --detach`s waiting for their process to be ready, by their `WITH` or their runner.
   var startsWaiting: Set<Int> = []
 }
 
-/// A process a `START` started, alive until its `STOP`, its `WAIT`, or the launch's end:
+/// A process a `RUN --detach` started, alive until its `STOP`, its `WAIT`, or the launch's end:
 /// its command, or the program a command runner's work started.
 struct AliveProcess: Sendable {
   var name: String?
   var process: SpawnedProcess?
-  /// For a `START` a command runner runs itself, its process.
+  /// For one a command runner runs itself, its process.
   var runner: RunnerProcess?
   var pid: pid_t
   var step: Int
   var monitored: MonitoredProcess
   var node: LaunchNode
+  /// Its `WITH`'s mounts, in place until it's stopped or waited for.
+  var mounts: LaunchProcessMounts
   /// The signals whose watchers read it, whose `ON`s' bodies its `STOP` or `WAIT` waits
   /// for.
   var signals: Set<String> = []
 
   init(
     name: String?, process: SpawnedProcess, step: Int, monitored: MonitoredProcess,
-    node: LaunchNode
+    node: LaunchNode, mounts: LaunchProcessMounts
   ) {
     (self.name, self.process, self.pid, self.step) = (name, process, process.pid, step)
-    (self.monitored, self.node) = (monitored, node)
+    (self.monitored, self.node, self.mounts) = (monitored, node, mounts)
+    mounts.isTaken = true
   }
 
   init(
     name: String?, runner: RunnerProcess, pid: pid_t, step: Int, monitored: MonitoredProcess,
-    node: LaunchNode
+    node: LaunchNode, mounts: LaunchProcessMounts
   ) {
     (self.name, self.runner, self.pid, self.step) = (name, runner, pid, step)
-    (self.monitored, self.node) = (monitored, node)
+    (self.monitored, self.node, self.mounts) = (monitored, node, mounts)
+    mounts.isTaken = true
   }
 }
 

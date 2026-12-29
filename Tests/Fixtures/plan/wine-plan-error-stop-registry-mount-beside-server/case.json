@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/protocol/actions.md § \"Mount types\" - a mount's removal is described again at the STOP or WAIT of the RUN --detach whose WITH it's in",
+    "docs/modules/wine/registry.md § \"Registry layers\" - placed and removed only while nothing of Wine's is alive: checked when planned"
+  ],
+  "about": "A wine::registry mount in a RUN --detach's WITH, placed with nothing of Wine's alive, can't be removed beside a wineserver started after it: the STOP that would remove it fails the plan (wine-alive).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

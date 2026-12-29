@@ -84,12 +84,12 @@ struct BuildTable {
     var cap: [TableSpan]?
     /// Whether all its rows are written.
     var written = false
-    /// Whether it's left out of compact only as it isn't a step (a `START`, a `MOUNT`), so
+    /// Whether it's left out of compact only as it isn't a step (a `RUN --detach`, a `MOUNT`), so
     /// drawn after all should it fail.
     var hiddenInCompact = false
   }
 
-  /// A process a `START` began, while it lives (docs/cli/build.md § "Progress").
+  /// A process a `RUN --detach` began, while it lives (docs/cli/build.md § "Progress").
   struct ProcessState {
     var run: Int
     var name: String

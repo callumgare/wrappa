@@ -133,7 +133,7 @@ func checkPlanSchema(_ plan: WrappaExtensionKit.JSONValue) {
 /// block it's in, and each reached with `ends: true` ended once, after what's in it; on a
 /// successful build, every run reached; no event about a run before it's reached, but a
 /// restore (reported on the run of the last step it covers); a run's own output not after
-/// its end; each process a `START` started ended once; a `TRIGGER`'s trigger sent once;
+/// its end; each process a `RUN --detach` started ended once; a `TRIGGER`'s trigger sent once;
 /// nothing restored or replayed before a layer is restored.
 /// docs/formats/events.md § "Runs reached and ended" - ends is true when the run runs something or has runs in its body, and then its statement-ended follows
 /// docs/formats/events.md § "Every start has its finish"
@@ -173,8 +173,7 @@ private struct RunsCheck {
     var keywords: [Int: String] = [:]
     for statement in plan["statements"]?.arrayValue ?? [] {
       guard let id = statement["id"]?.intValue else { continue }
-      keywords[id] =
-        statement["instruction"]?.stringValue ?? statement["instruction"]?["keyword"]?.stringValue
+      keywords[id] = plannedKeyword(statement)
     }
     let runs = (plan["run-order"]?.arrayValue ?? []) + (plan["build-end"]?.arrayValue ?? [])
     for run in runs {
@@ -258,7 +257,7 @@ private struct RunsCheck {
     if let inside = open.first(where: { within($0, run) }) {
       Issue.record("run \(run) ends before run \(inside), which is in it")
     }
-    if keyword[run] == "START", outcome == .string("ran") { startsRan.insert(run) }
+    if keyword[run] == "RUN --detach", outcome == .string("ran") { startsRan.insert(run) }
   }
 
   func finish(succeeded: Bool) {
@@ -333,6 +332,12 @@ final class Canceller: @unchecked Sendable {
   }
 }
 
+/// A plan's statement's keyword, `RUN --detach` for one, which isn't a step.
+func plannedKeyword(_ statement: WrappaExtensionKit.JSONValue) -> String? {
+  if statement["detached"]?.boolValue == true { return "RUN --detach" }
+  return statement["instruction"]?.stringValue ?? statement["instruction"]?["keyword"]?.stringValue
+}
+
 /// Each run's statement's line and keyword, by run, from a build's `build-planned` plan
 /// (docs/formats/events.md § "The builder's events" - a reader looks a run and its statement up
 /// in the plan).
@@ -346,10 +351,7 @@ func plannedRuns(_ events: [BuildEvent]) -> [Int: (line: Int, keyword: String)] 
     guard let id = statement["id"]?.intValue,
       let line = statement["content"]?.arrayValue?.first?["at"]?["line"]?.intValue
     else { continue }
-    let keyword =
-      statement["instruction"]?.stringValue ?? statement["instruction"]?["keyword"]?.stringValue
-      ?? ""
-    byID[id] = (line, keyword)
+    byID[id] = (line, plannedKeyword(statement) ?? "")
   }
   var runs: [Int: (line: Int, keyword: String)] = [:]
   for run in order {
@@ -366,8 +368,11 @@ func stepOutcomes(_ events: [BuildEvent]) -> [(line: Int, outcome: String)] {
   let runs = plannedRuns(events)
   return events.compactMap { event in
     guard event.kind == .statementEnded, let run = event.run, let found = runs[run],
-      !["STAGE", "IF", "FOR", "LAYER-HINT", "USE", "MOUNT", "UNMOUNT", "START", "STOP", "WAIT"]
-        .contains(found.keyword),
+      ![
+        "STAGE", "IF", "FOR", "LAYER-HINT", "USE", "MOUNT", "UNMOUNT", "RUN --detach", "STOP",
+        "WAIT",
+      ]
+      .contains(found.keyword),
       let outcome = event.fields["outcome"]?.stringValue
     else { return nil }
     return (found.line, outcome)

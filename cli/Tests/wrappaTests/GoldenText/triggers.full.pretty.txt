@@ -98,7 +98,7 @@
           \e[2m│\e[0m    \e[1;34mVERIFY\e[0m Resources/bass-cd-1.2
           \e[2m│\e[0m      \e[3;2;36m(From handlers/verify)\e[0m
      0.3s \e[2m│\e[0m      \e[1;34mRUN\e[0m ./verify.sh Resources/bass-cd-1.2
-     0.0s \e[2m│\e[0m    \e[1;34mSTART\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
+     0.0s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--detach\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m copying
           \e[2m│\e[0m      \e[1;34mON\e[0m \e[1;34mMANUAL\e[0m \e[1;34mTRIGGER\e[0m
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m done \e[36m--kind=\e[0mnumber

@@ -271,7 +271,7 @@ private struct PlanTextWriter {
     let whole =
       (span.start == 0 || scalars[span.start - 1] == " ")
       && (span.end == scalars.count || scalars[span.end] == " " || scalars[span.end] == "\n")
-    if whole && !["RUN", "START"].contains(keyword) { return PlannedStatement.wordText(value) }
+    if whole && keyword != "RUN" { return PlannedStatement.wordText(value) }
     return value.stringValue ?? value.jsonText
   }
 

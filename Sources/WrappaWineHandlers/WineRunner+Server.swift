@@ -4,10 +4,10 @@ import WineKit
 import WrappaExtensionKit
 import os
 
-// `START wineserver`: Wine's session at build, and its stop
+// `RUN --detach wineserver`: Wine's session at build, and its stop
 // (docs/modules/wine/running-programs.md § "Sharing a Wine server").
 extension WineRunner {
-  /// docs/internals/wine.md § "Starting a server" - START wineserver: leftovers cleared,
+  /// docs/internals/wine.md § "Starting a server" - RUN --detach wineserver: leftovers cleared,
   /// kept in the foreground, ready once its socket is there.
   static func startServer(
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext,

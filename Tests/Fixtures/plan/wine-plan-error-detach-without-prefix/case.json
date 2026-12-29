@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine/running-programs.md § \"Running programs\" - a Wine RUN, detached or not fails the plan unless the prefix is created"
+  ],
+  "about": "RUN --detach wineserver with no WINE::PREFIX --create before it fails the plan (prefix-not-created).",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

@@ -1,0 +1,13 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/why.txt": {
+      "type": "file",
+      "contents": "RUN --detach at app.wap:5 failed: The port is taken\n"
+    },
+    "$HOME/after.txt": {
+      "type": "file",
+      "contents": "after\n"
+    }
+  }
+}

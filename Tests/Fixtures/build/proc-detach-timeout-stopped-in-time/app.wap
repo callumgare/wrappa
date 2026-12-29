@@ -1,0 +1,8 @@
+APP --default-id=com.example.proc-detach-timeout-stopped
+RUN mkdir Resources
+RUN --detach --timeout=5s sleep 300 AS server
+STOP server
+RUN --detach --timeout=5s true AS quick
+RUN sleep 6 && echo after > Resources/after.txt
+WAIT quick
+LAUNCH /usr/bin/true

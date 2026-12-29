@@ -58,8 +58,8 @@
       {"id": 22, "instruction": "SIGNAL"},
       {
         "id": 23,
-        "instruction": "START",
-        "content": [{"display": "START /bin/sleep 30 AS server", "at": {"line": 29}}]
+        "instruction": "RUN",
+        "content": [{"display": "RUN --detach /bin/sleep 30 AS server", "at": {"line": 29}}]
       },
       {
         "id": 24,

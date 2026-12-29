@@ -131,7 +131,7 @@ in the app, the first time only.
 **Good to know**
 
 - **It takes only what can run when the app is opened**: steps such as
-  `RUN`, `START`, `STOP`, `WAIT` and `EDIT` of a file in a store, `IF`,
+  `RUN`, `STOP`, `WAIT` and `EDIT` of a file in a store, `IF`,
   `TRY` and loops, its own `CONST`, `VAR` and `SIGNAL`, and mounts and
   code instructions usable at launch. `ADD`, `APP`, `STORE`, `LOCK`,
   `INPUT` and `USE` aren't taken.
@@ -146,7 +146,7 @@ in the app, the first time only.
 <summary>Full rules: what its body takes, planning, the build's end, steps, mounts and quitting</summary>
 
 - **Its body context is a launch's**. It takes the instructions whose
-  signatures say so: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
+  signatures say so: `RUN`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
   `${store.<name>}/…`, as the app isn't written to: [EDIT](edit.md)), and code
   instructions that can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../../extensions/executable-handlers.md#where-it-can-be-used)).
@@ -201,7 +201,7 @@ in the app, the first time only.
   fails fails the launch, as a program that fails does
   ([app-runtime.md § "Launching"](../../app-runtime.md#launching)), unless it's
   in a [`TRY`](try.md). A process
-  it `START`s runs beside the steps after it, until its `STOP` or the
+  it starts with `RUN --detach` runs beside the steps after it, until its `STOP` or the
   launch's end ([processes-and-mounts.md § "In a `LAUNCH` block"](../processes-and-mounts.md#in-a-launch-block)).
 - **The launch is all of them**: quitting the
   app ends the step running and every started process, and the launch ends
@@ -218,8 +218,9 @@ in the app, the first time only.
   It must not write to the app, which is never written to once built: a
   step writes to a store, through its folder, `${store.<name>}`.
 - **A mount in it is of a module's mount type usable at launch**, by a
-  `MOUNT`, in a `RUN`'s `WITH` or on its own, lasting until its step ends, its
-  `UNMOUNT`, or the launch's end. Its target is outside the app, so it
+  `MOUNT`, in a `RUN`'s `WITH` or on its own, lasting until its step ends
+  (a `RUN --detach`'s, its `STOP` or `WAIT`), its `UNMOUNT`, or the launch's
+  end. Its target is outside the app, so it
   changes nothing signed, and it may name a kept store
   (`--source=store://saves`). wrappa's own types (`store`, `bind`, `fetch`)
   fail the plan there: each places something in the app, and a `bind` or

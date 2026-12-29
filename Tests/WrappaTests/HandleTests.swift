@@ -12,7 +12,7 @@ import WrappaExtensionKit
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION worker
-        RETURN START /bin/sleep 5
+        RETURN RUN --detach /bin/sleep 5
       END
       REGISTER INSTRUCTION outer
         RETURN --kind=process WORKER
@@ -25,7 +25,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    #expect(plan.steps.map(\.keyword) == ["START", "STOP"])
+    #expect(plan.steps.map(\.keyword) == ["RUN", "STOP"])
     #expect(plan.steps[0].asName == "api")
     #expect(plan.steps[1].arguments.first == "api")
   }
@@ -40,7 +40,7 @@ import WrappaExtensionKit
         RETURN p
       END
       APP --default-id=a.b
-      START /bin/sleep 5 AS server
+      RUN --detach /bin/sleep 5 AS server
       PASS server AS again
       STOP again
       LAUNCH /usr/bin/true
@@ -48,7 +48,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    #expect(plan.steps.map(\.keyword) == ["START", "STOP"])
+    #expect(plan.steps.map(\.keyword) == ["RUN", "STOP"])
     #expect(plan.steps[1].arguments.first == "server")
   }
 

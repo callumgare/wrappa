@@ -4,7 +4,7 @@ import Testing
 @testable import WrappaExecutor
 
 /// A runner's `belongs-to` names a process by its place among what's alive, oldest
-/// first: a `START` planned more than once at one place (in a loop) is told apart by which
+/// first: a `RUN --detach` planned more than once at one place (in a loop) is told apart by which
 /// of them it is.
 /// @see docs/extensions/protocol/needs.md § "`belongs-to`: a started process's programs"
 @Suite struct ProcessTableTests {

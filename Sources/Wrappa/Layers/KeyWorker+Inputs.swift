@@ -32,14 +32,14 @@ extension KeyWorker {
       guard let session else { return (nil, nil) }
       ownSession = .string(session)
     }
-    if node.keyword == "MOUNT" {
+    if node.keyword == "MOUNT" || node.isDetachedRun && !Self.mountOptions(of: node).isEmpty {
       var description: [String: JSONValue] = [
         "node": node.keyNode, "sources": .array(sources), "stores": .array(stores),
       ]
       if ownSession != .null { description["session"] = ownSession }
       let described = withHandlers(.object(description), of: node)
       mounts[Self.place(node.at, node.via)] = described
-      return (described, nil)
+      if node.keyword == "MOUNT" { return (described, nil) }
     }
     guard let alive = aliveInputs(node),
       let (programs, resolved) = programInputs(
@@ -88,13 +88,17 @@ extension KeyWorker {
     return inputs
   }
 
-  /// What's alive beside a node, as its key holds it: each process's node, and each
-  /// mount's description; nil when a mount's isn't known yet.
+  /// What's alive beside a node, as its key holds it: each process's node, or, for one
+  /// with `MOUNT`s in its `WITH`, its description as a mount's, and each mount's; nil when a
+  /// mount's isn't known yet.
   func aliveInputs(_ node: PlannedStatement) -> [JSONValue]? {
     var alive: [JSONValue] = []
     for entry in node.alive ?? [] {
       switch entry.kind {
-      case .process: alive.append(["process": entry.node])
+      case .process where entry.mounts.isEmpty: alive.append(["process": entry.node])
+      case .process:
+        guard let process = mounts[Self.place(entry.at, entry.via)] else { return nil }
+        alive.append(["process": process])
       case .mount:
         guard let mount = mounts[Self.place(entry.at, entry.via)] else { return nil }
         alive.append(["mount": mount])
@@ -205,7 +209,7 @@ extension KeyWorker {
   /// path, by its hash, and every input's path, by its fingerprint, whether or not the
   /// command names it (docs/building/what-builds-keep.md § "What a source adds to a key").
   func pathsReadByCommand(_ node: PlannedStatement) -> [JSONValue] {
-    guard ["RUN", "START"].contains(node.keyword) else { return [] }
+    guard node.keyword == "RUN" else { return [] }
     var found = allowedPaths()
     for path in plan.inputAccess.paths.sorted() where path != "*" {
       let fingerprint = (try? hashing.fingerprint(URL(fileURLWithPath: path))) ?? "unreadable"

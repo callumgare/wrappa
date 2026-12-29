@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a mount that can't be removed fails the STOP or the WAIT, as it would an UNMOUNT"
+  ],
+  "about": "A mount in a RUN --detach's WITH whose remove step fails: the STOP that removes it fails, so no layer is kept with what it left.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "rules-script": {
+    "bin/marker": "rules.json"
+  }
+}

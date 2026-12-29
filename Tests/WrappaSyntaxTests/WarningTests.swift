@@ -17,11 +17,11 @@ import WrappaSyntax
 
   /// @see docs/wrapp/syntax.md § "A raw command"
   @Test func aLowerCaseAsEndingARawCommandWarns() throws {
-    let tree = parse("START say Save as draft")
+    let tree = parse("RUN --detach say Save as draft")
     #expect(tree.nodes.first?.asName?.text == "draft")
     #expect(tree.warnings.map(\.check) == ["lowercase-as"])
-    #expect(tree.warnings.first?.location == location(1, 16))
-    #expect(parse("START sleep 5 AS sleeper").warnings == [])
+    #expect(tree.warnings.first?.location == location(1, 23))
+    #expect(parse("RUN --detach sleep 5 AS sleeper").warnings == [])
     #expect(parse("RUN say Save as draft").warnings == [])
   }
 }

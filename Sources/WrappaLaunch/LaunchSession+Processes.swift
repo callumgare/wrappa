@@ -4,18 +4,21 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-// A launch's processes: `START`, `STOP` and `WAIT`, and what's alive when it ends.
+// A launch's processes: `RUN --detach`, `STOP` and `WAIT`, and what's alive when it ends.
 // - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 // - docs/wrapp/variables-and-signals.md § "When a signal listens"
 // - docs/wrapp/variables-and-signals.md § "Watching a process"
 extension LaunchSession {
-  // MARK: START
+  // MARK: RUN --detach
 
-  /// `START`: its command run as a `RUN`'s is, beside the steps after it, until its
+  /// `RUN --detach`: its command run as any `RUN`'s is, beside the steps after it, until its
   /// `STOP`, its `WAIT` or the launch's end; its output written to files in the session
-  /// folder, and to the log.
-  func start(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+  /// folder, and to the log. `mounts` are its `WITH`'s, placed for it.
+  func start(_ node: LaunchNode, mounts: LaunchProcessMounts = .init()) async throws(LaunchFailure)
+    -> Flow
+  {
     let command = try commandText(node)
+    let timeout = try timeoutSeconds(node)
     try checkPrograms(node, command: command)
     if quitSignal != nil { return .quit }
     let step = nextStep()
@@ -23,7 +26,8 @@ extension LaunchSession {
     started.append(process)
     alive.append(
       AliveProcess(
-        name: node.asName, process: process, step: step, monitored: monitored, node: node))
+        name: node.asName, process: process, step: step, monitored: monitored, node: node,
+        mounts: mounts))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
     let ready: UUID?
@@ -38,6 +42,7 @@ extension LaunchSession {
     // docs/wrapp/variables-and-signals.md § "When a signal listens" - its WITH's ONs
     // listen before it runs anything.
     process.resume()
+    limitDetached(step, to: timeout)
     Task {
       _ = await process.exit()
       await process.waitForOutput(SpawnedProcess.outputGrace)
@@ -52,7 +57,7 @@ extension LaunchSession {
     return quitSignal != nil ? .quit : .next
   }
 
-  /// A `START`'s process has started, held: its `WITH`'s `ON`s listen; what waits for their
+  /// A `RUN --detach`'s process has started, held: its `WITH`'s `ON`s listen; what waits for their
   /// first `READY`, when one of them holds one.
   func attachStart(_ node: LaunchNode, step: Int, process: MonitoredProcess)
     throws(LaunchFailure) -> UUID?
@@ -63,7 +68,7 @@ extension LaunchSession {
     return ready
   }
 
-  /// docs/wrapp/instructions/start.md § "START" - a `READY` in its `WITH`: the
+  /// docs/wrapp/instructions/run.md § "`RUN --detach`" - a `READY` in its `WITH`: the
   /// step ends at the first; one whose
   /// process ends first fails, unless its own `STOP` ended it.
   func waitUntilReady(
@@ -97,6 +102,7 @@ extension LaunchSession {
     if case .failedByOwn(let reason)? = signals.statements[step]?.ending {
       throw failure(node, reason)
     }
+    if let timedOut = timedOutFailure(node, step: step) { throw timedOut }
     guard heard != nil else {
       throw failure(node, "its process ended before it was ready")
     }
@@ -109,7 +115,7 @@ extension LaunchSession {
   func processEnded(_ pid: pid_t) {
     poll(final: .process(pid))
     signals.watchers.disarm { $0.owner == .process(pid) || $0.endsWith?.pid == pid }
-    for (step, statement) in signals.statements where statement.isStart && statement.pid == pid {
+    for (step, statement) in signals.statements where statement.isDetached && statement.pid == pid {
       stopListening(step)
     }
   }
@@ -188,10 +194,11 @@ extension LaunchSession {
   /// `STOP <process>`: SIGTERM to it and what it started, SIGKILL after the grace; the
   /// step ends once it has ended, and its signals' `ON`s' bodies are done. One that isn't
   /// alive does nothing.
-  func stop(_ node: LaunchNode) async -> Flow {
+  func stop(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
-    await stopProcess(entry)
+    let failed = await stopProcess(entry)
     await waitForBodies(of: entry.signals, step: entry.step)
+    if let failed { throw failed }
     return quitSignal != nil ? .quit : .next
   }
 
@@ -222,6 +229,7 @@ extension LaunchSession {
     await process?.waitForOutput(SpawnedProcess.outputGrace)
     processEnded(entry.pid)
     await waitForBodies(of: entry.signals, step: entry.step)
+    let unremoved = await removeMounts(entry.mounts, at: entry.node)
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
     let ended =
@@ -232,6 +240,7 @@ extension LaunchSession {
     guard status == 0 || signals.statements[entry.step]?.ending == .stoppedByOwn else {
       throw failure(node, "its process \(entry.name ?? "") \(ended)", exitCode: status)
     }
+    if let unremoved { throw unremoved }
     return .next
   }
 
@@ -247,9 +256,17 @@ extension LaunchSession {
     return alive.remove(at: index)
   }
 
-  /// Stops a started process: SIGTERM, then SIGKILL after the grace, and waits for it and
-  /// what it started to end.
-  func stopProcess(_ entry: AliveProcess) async {
+  /// Stops a started process, waits for it and what it started to end, then removes its
+  /// `WITH`'s mounts; what failed of their removal, if anything.
+  @discardableResult
+  func stopProcess(_ entry: AliveProcess) async -> LaunchFailure? {
+    await endProcess(entry)
+    return await removeMounts(entry.mounts, at: entry.node)
+  }
+
+  /// SIGTERM to a started process, then SIGKILL after the grace, until it and what it
+  /// started have ended.
+  private func endProcess(_ entry: AliveProcess) async {
     if (entry.process?.exitStatus ?? entry.runner?.exitStatus) == nil {
       signals.statements[entry.step]?.isBeingEnded = true
     }

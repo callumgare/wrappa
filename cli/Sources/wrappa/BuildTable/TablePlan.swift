@@ -22,7 +22,7 @@ struct TablePlan {
     var display: String
     var at: Place?
     var spans: [Span]
-    /// Whether its lines after the first are a block's: a `RUN`'s or `START`'s command
+    /// Whether its lines after the first are a block's: a `RUN`'s command
     /// written as one, and its `WITH`.
     var isBlock = false
 
@@ -44,6 +44,10 @@ struct TablePlan {
     var bodies: [[Int]?]?
     /// A code instruction's handler, on its `REGISTER`.
     var handler: String?
+
+    /// Whether it's a `RUN --detach`, whose process runs beside the steps after it, and
+    /// which isn't one itself.
+    var isDetachedRun = false
   }
 
   struct Run {
@@ -90,7 +94,8 @@ struct TablePlan {
         registeredBy: instruction?["registered-by"]?.intValue,
         content: content,
         bodies: statement["bodies"]?.arrayValue?.map { $0.arrayValue?.compactMap(\.intValue) },
-        handler: statement["registers"]?["handler"]?.stringValue)
+        handler: statement["registers"]?["handler"]?.stringValue,
+        isDetachedRun: statement["detached"]?.boolValue == true)
     }
     for run in (plan["run-order"]?.arrayValue ?? []) + (plan["build-end"]?.arrayValue ?? []) {
       guard let id = run["run"]?.intValue, let statement = run["statement"]?.intValue else {
@@ -158,10 +163,10 @@ struct TablePlan {
     }
   }
 
-  /// Whether it's a `RUN` or `START` written as a block: a step all the same, whose command
+  /// Whether it's a `RUN` written as a block: a step all the same, whose command
   /// and `WITH` are its own text rather than statements the build reaches in it.
   func isBlockStep(_ statement: Statement) -> Bool {
-    statement.bodies != nil && ["RUN", "START"].contains(statement.keyword)
+    statement.bodies != nil && statement.keyword == "RUN"
   }
 
   /// A step's text and its values: for one written as a block, all of it, its command, its

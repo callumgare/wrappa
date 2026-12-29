@@ -26,11 +26,13 @@ package actor BuildStepContext: CoreStepContext {
   private let onOutput: @Sendable (OutputStream, String) -> Void
   /// What a process it starts reports: its lines, and its end; nil to hand its lines to
   /// the session alone.
-  private let startedEvents: StartedProcessEvents?
+  let startedEvents: StartedProcessEvents?
   /// Told how long an `ADD`'s unpacking took, for its download's report.
   private let onUnpacked: @Sendable (Double) -> Void
   /// Hands on a warning about the step: what its processes left that couldn't be ended.
-  private let onWarning: @Sendable (String) -> Void
+  let onWarning: @Sendable (String) -> Void
+  /// What's in place for the process it starts, removed once that has ended.
+  package nonisolated let processMounts = ProcessMounts()
   private var network = false
   var reads: [URL] = []
   /// What the programs it uses let it read and run, and the links they were found through.
@@ -236,7 +238,7 @@ package actor BuildStepContext: CoreStepContext {
   /// What its mounts link to outside the tree, a store's folder, may be written too
   /// (docs/wrapp/stores.md § "Mounting a store" - what the step changes there it changes in the
   /// store).
-  private func sandbox(temporary: URL) async -> SandboxProfile {
+  func sandbox(temporary: URL) async -> SandboxProfile {
     let allowed =
       access.allowsAnyPath
       ? [URL(fileURLWithPath: "/")]
@@ -268,89 +270,12 @@ package actor BuildStepContext: CoreStepContext {
     return resolver.stepSearchPath(programs: found)
   }
 
-  /// docs/wrapp/instructions/start.md § "START" - run as a RUN's command is, in a sandbox of
-  /// its own, its profile fixed as it starts; ready once started.
-  package func startProcess(
-    _ executable: String, arguments: [String], environment: [String: String]
-  ) async throws {
-    guard let session else { throw Refusal("a process can't be started here") }
-    let folder = session.folder.appending(
-      path: "processes/\(place.number)", directoryHint: .isDirectory)
-    let processTemporary = folder.appending(path: "tmp", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: processTemporary, withIntermediateDirectories: true)
-    var environment = environment
-    for key in ["HOME", "TMPDIR"] {
-      environment[key] = processTemporary.path(percentEncoded: false)
-    }
-    let container = try Container(
-      folder: folder.appending(path: "containment", directoryHint: .isDirectory))
-    let profileFile = container.folder.appending(path: "sandbox.sb")
-    try await sandbox(temporary: processTemporary).text(container: container)
-      .write(to: profileFile, atomically: true, encoding: .utf8)
-    let files = try ProcessOutputFiles(folder: folder)
-    let name = place.asName
-    let onProcessOutput = session.onProcessOutput
-    let startedEvents = self.startedEvents
-    let process = try SpawnedProcess.spawn(
-      "/usr/bin/sandbox-exec",
-      arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
-      environment: environment, workingDirectory: contents, suspended: signals != nil, files: files
-    ) { stream, line in
-      if let startedEvents {
-        startedEvents.output(stream, line)
-      } else {
-        onProcessOutput(name, stream, line)
-      }
-    }
-    // docs/wrapp/processes-and-mounts.md § "What ends them" - a store a mount links to
-    // stays locked until the process, which can write it, ends, even once it's unmounted.
-    let mounts = self.mounts
-    let held = await mounts?.holdLinkedLocks() ?? []
-    let beingEnded = Flag()
-    let monitored = MonitoredProcess(
-      name: name, pid: process.pid, path: executable, folder: folder,
-      exitStatus: { process.exitStatus }, finished: { process.hasFinished },
-      isBeingEnded: { beingEnded.isSet })
-    let signals = self.signals
-    let started = StartedProcess(
-      name: name, stage: place.stage, process: process, container: container,
-      temporary: processTemporary, beingEnded: beingEnded, onWarning: onWarning,
-      onEnd: {
-        for lock in held { await mounts?.release(lock) }
-        // docs/wrapp/variables-and-signals.md § "Watching a process" - its watchers are
-        // read a last time, and what it armed is disarmed.
-        await signals?.processEnded(monitored)
-      }, onEnded: { startedEvents?.ended($0) })
-    await session.processes.add(started)
-    guard let signals else { return }
-    // docs/wrapp/variables-and-signals.md § "When a signal listens" - its WITH's
-    // ONs listen from its start, and a READY there is waited for before the next step.
-    await signals.started(monitored)
-    let table = session.processes
-    await signals.stoppable(monitored, by: started)
-    // docs/wrapp/variables-and-signals.md § "When a signal listens" - what's armed with it is
-    // armed as it starts: it was held until then, so a watcher misses nothing it writes.
-    process.resume()
-    let ready = await withTaskCancellationHandler {
-      await signals.ready(monitored)
-    } onCancel: {
-      started.end()
-    }
-    if Task.isCancelled { throw CancellationError() }
-    guard ready else {
-      if await table.remove(started) { await started.stop() }
-      throw Refusal(
-        "the process ended before it was ready, with status "
-          + "\(process.exitStatus ?? -1)")
-    }
-  }
-
   /// docs/wrapp/instructions/stop.md § "STOP" - how it ended fails nothing.
   package func stopProcess(_ name: String) async throws {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")
     }
-    await process.stop()
+    try await process.stopForStep()
   }
 
   /// docs/wrapp/instructions/wait.md § "WAIT" - fails as it does.
@@ -358,8 +283,8 @@ package actor BuildStepContext: CoreStepContext {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")
     }
-    let status = await withTaskCancellationHandler {
-      await process.wait()
+    let status = try await withTaskCancellationHandler {
+      try await process.wait()
     } onCancel: {
       process.end()
     }

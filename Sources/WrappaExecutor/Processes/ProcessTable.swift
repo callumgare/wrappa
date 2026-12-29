@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// A process a `START` started, in a sandbox of its own, and what it writes, kept in the
+/// A process a `RUN --detach` started, in a sandbox of its own, and what it writes, kept in the
 /// build's session folder as `stdout`, `stderr` and `output`, both streams merged in the
 /// order they're read (docs/wrapp/variables-and-signals.md § "Watching a process").
 package final class StartedProcess: Sendable {
@@ -23,6 +23,10 @@ package final class StartedProcess: Sendable {
   /// Told once how it ended, when it ends: by itself, or stopped
   /// (docs/formats/events.md § "The builder's events" - process-ended).
   let onEnded: @Sendable (ProcessEnding) -> Void
+  /// Its `WITH`'s mounts, removed once its `STOP`, its `WAIT` or its stage's end has seen to
+  /// it, not as it ends, so what the steps beside it see doesn't depend on when it does
+  /// (docs/wrapp/instructions/run.md § "`RUN --detach`").
+  private let mounts: ProcessMounts?
   private let started = Date()
   private let endState = Mutex(EndState())
   /// Set once wrappa is ending it for anything but its `WITH`'s own commands, which do
@@ -36,6 +40,8 @@ package final class StartedProcess: Sendable {
     var stopping = false
     /// Whether its `WITH`'s `STOP` ended it, so it ended as it was meant to.
     var stoppedByOwn = false
+    /// What ends it once it has run as long as it may.
+    var limit: Task<Void, Never>?
     /// Its stopping, and what's done once it has ended: each once, however many ask.
     var stop: Task<Int32, Never>?
     var finish: Task<Void, Never>?
@@ -43,13 +49,14 @@ package final class StartedProcess: Sendable {
 
   init(
     name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL,
-    beingEnded: Flag = Flag(),
+    beingEnded: Flag = Flag(), mounts: ProcessMounts? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onEnd: @escaping @Sendable () async -> Void = {},
     onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
     self.name = name
     self.beingEnded = beingEnded
+    self.mounts = mounts
     self.origin = nil
     self.stage = stage
     self.process = process
@@ -80,20 +87,21 @@ package final class StartedProcess: Sendable {
         duration: Date().timeIntervalSince(started)))
   }
 
-  /// Where its `START` was planned, for a command runner's: what's alive beside a later
+  /// Where its `RUN --detach` was planned, for a command runner's: what's alive beside a later
   /// step names it so, named or not.
   package let origin: String?
 
   /// A command runner's process.
   package init(
     name: String?, stage: Int, runner: RunnerProcess, origin: String? = nil,
-    beingEnded: Flag = Flag(),
+    beingEnded: Flag = Flag(), mounts: ProcessMounts? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onEnd: @escaping @Sendable () async -> Void = {},
     onEnded: @escaping @Sendable (ProcessEnding) -> Void = { _ in }
   ) {
     self.onEnded = onEnded
     self.beingEnded = beingEnded
+    self.mounts = mounts
     self.origin = origin
     self.name = name
     self.stage = stage
@@ -115,12 +123,30 @@ package final class StartedProcess: Sendable {
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
   /// everything in its sandbox, then, ten seconds later, `SIGKILL` of what's left
   /// (docs/wrapp/instructions/stop.md § "STOP"). One that has already ended only has
-  /// what it left stopped. Returns how it ended.
+  /// what it left stopped. Returns how it ended. A mount of its that can't be removed
+  /// is a warning.
   @discardableResult
   package func stop() async -> Int32 {
+    let (status, unremoved) = await stopThenRemoveMounts()
+    warn(unremoved)
+    return status
+  }
+
+  /// Stops it for a `STOP`, which fails when a mount of its can't be removed, as an
+  /// `UNMOUNT` does (docs/wrapp/instructions/run.md § "`RUN --detach`").
+  package func stopForStep() async throws {
+    if let unremoved = await stopThenRemoveMounts().unremoved { throw unremoved }
+  }
+
+  private func stopThenRemoveMounts() async -> (status: Int32, unremoved: (any Error)?) {
     // One that had ended by itself is still its `WITH`'s to judge.
     if !hasEnded { beingEnded.set() }
-    return await stopping().value
+    let status = await stopping().value
+    return (status, await mounts?.removeAll())
+  }
+
+  private func warn(_ unremoved: (any Error)?) {
+    if let unremoved { onWarning("a mount failed as it was removed: \(unremoved)") }
   }
 
   /// Its `WITH`'s command ends it, without waiting: a `STOP`, as it was meant to end, or a
@@ -129,6 +155,24 @@ package final class StartedProcess: Sendable {
     if succeeding { endState.withLock { $0.stoppedByOwn = true } }
     _ = stopping()
   }
+
+  /// Ends it once it has run for this long, unless it has ended or something is ending it:
+  /// `failed`, told why first, fails the build, as a `FAIL` in its `WITH` does
+  /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
+  package func limit(
+    to seconds: Double, failed: @escaping @Sendable (String) async -> Void
+  ) {
+    let limit = Task {
+      do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+      guard !self.hasEnded, !self.isStopping else { return }
+      self.beingEnded.set()
+      await failed("its command \(TimedOut(seconds: seconds))")
+      _ = self.stopping()
+    }
+    endState.withLock { $0.limit = limit }
+  }
+
+  private var isStopping: Bool { endState.withLock { $0.stop != nil || $0.stopping } }
 
   /// Whether its `WITH`'s `STOP` ended it.
   package var wasStoppedByOwn: Bool { endState.withLock { $0.stoppedByOwn } }
@@ -173,10 +217,14 @@ package final class StartedProcess: Sendable {
 
   /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
   /// (docs/wrapp/instructions/wait.md § "WAIT"). Returns how it ended: 0 for one its
-  /// `WITH`'s `STOP` ended.
-  package func wait() async -> Int32 {
-    let status = await waitForEnd()
-    return wasStoppedByOwn ? 0 : status
+  /// `WITH`'s `STOP` ended. Fails when it ended well and a mount of its can't be removed.
+  package func wait() async throws -> Int32 {
+    let ended = await waitForEnd()
+    let status = wasStoppedByOwn ? 0 : ended
+    let unremoved = await mounts?.removeAll()
+    if status == 0, let unremoved { throw unremoved }
+    warn(unremoved)
+    return status
   }
 
   private func waitForEnd() async -> Int32 {
@@ -221,6 +269,7 @@ package final class StartedProcess: Sendable {
   }
 
   private func finishOnce() async {
+    endState.withLock { $0.limit }?.cancel()
     await process?.waitForOutput(2)
     container?.remove()
     if let temporary { try? FileManager.default.removeItem(at: temporary) }
@@ -274,10 +323,10 @@ package actor ProcessTable {
     return alive.remove(at: index).process
   }
 
-  /// The alive process a runner runs that its `START`'s plan names so, named or not, left
+  /// The alive process a runner runs that its `RUN`'s plan names so, named or not, left
   /// in the table: for programs handed to it. `occurrence` is which of those planned at
   /// that place it is, oldest first, as what's alive beside the step lists them: a
-  /// `START` in a loop is planned at one place more than once.
+  /// `RUN` in a loop is planned at one place more than once.
   package func started(at origin: String, occurrence: Int) -> StartedProcess? {
     let found = alive.map(\.process).filter { $0.origin == origin }
     return found.indices.contains(occurrence) ? found[occurrence] : nil
@@ -329,52 +378,5 @@ package final class BuildSession: Sendable {
   /// next `Wrappa.init`, look for what it left.
   package static func folder(temporary: URL, build id: String) -> URL {
     temporary.appending(path: "wrappa/sessions/\(id)", directoryHint: .isDirectory)
-  }
-}
-
-/// A started process's output files, written as its lines are read.
-package final class ProcessOutputFiles: @unchecked Sendable {
-  private let lock = NSLock()
-  private let stdout: FileHandle
-  private let stderr: FileHandle
-  private let output: FileHandle
-  /// Which stream each piece of `output` came from (``OutputPlaces``).
-  private let places: FileHandle
-  private var length: UInt64 = 0
-
-  package init(folder: URL) throws {
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    func open(_ name: String) throws -> FileHandle {
-      let file = folder.appending(path: name)
-      FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
-      return try FileHandle(forWritingTo: file)
-    }
-    stdout = try open("stdout")
-    stderr = try open("stderr")
-    output = try open("output")
-    places = try open(OutputPlaces.fileName)
-  }
-
-  package func write(_ stream: OutputStream, _ line: String) {
-    write(stream, piece: line + "\n")
-  }
-
-  /// A line, or a part of one a carriage return ended, with what ended it.
-  func write(_ stream: OutputStream, piece: String) {
-    let data = Data(piece.utf8)
-    lock.withLock {
-      length += UInt64(data.count)
-      // Before the piece itself, so whoever has read the piece finds where it came from.
-      places.write(OutputPlaces.record(stream, endingAt: length))
-      (stream == .stdout ? stdout : stderr).write(data)
-      output.write(data)
-    }
-  }
-
-  deinit {
-    try? stdout.close()
-    try? stderr.close()
-    try? output.close()
-    try? places.close()
   }
 }

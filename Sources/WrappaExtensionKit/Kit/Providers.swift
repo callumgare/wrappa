@@ -282,7 +282,7 @@ public enum CommandResolution: Sendable, Hashable {
 /// One command a runner handles.
 public struct CommandUse: Sendable {
   public let command: JSONValue
-  /// The `RUN`'s or `START`'s options wrappa doesn't handle, in order.
+  /// The `RUN`'s options wrappa doesn't handle, in order.
   public let options: [CallOption]
   /// `{"started-by", "as"?}` for a command run as a process; its one execute step is the
   /// process (`step.process(ready:stop:)`).

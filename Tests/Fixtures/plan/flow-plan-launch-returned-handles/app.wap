@@ -1,6 +1,6 @@
 USE ./modules/m.wap
 REGISTER INSTRUCTION server
-  RETURN START /bin/sleep 30
+  RETURN RUN --detach /bin/sleep 30
 END
 APP --default-id=com.example.launch-returns
 RUN /usr/bin/true

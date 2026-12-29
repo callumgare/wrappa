@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - one stopped or waited for in time never reaches its --timeout"
+  ],
+  "about": "A process stopped before its --timeout, and one that has ended by itself, fail nothing once that long has passed.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

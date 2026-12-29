@@ -1,7 +1,7 @@
 # WAIT
 
-Waits for a process [`START`](start.md)ed with `AS <name>` to end by itself,
-and fails as it does: a non-zero exit fails the build here. It's how a
+Waits for a process started with [`RUN --detach … AS <name>`](run.md#run---detach)
+to end by itself, and fails as it does: a non-zero exit fails the build here. It's how a
 process's own end is part of the build. After a `WAIT` or a `STOP`, the
 process has ended, and a second of either fails the plan.
 
@@ -10,7 +10,7 @@ WAIT <name>
 ```
 
 ```wrapp
-START ./build-index.sh AS indexer   # runs beside the steps below…
+RUN --detach ./build-index.sh AS indexer   # runs beside the steps below…
 RUN ./copy-artwork.sh
 WAIT indexer                        # …and must exit 0 before the build goes on
 ```

@@ -286,7 +286,7 @@ An executable handler's processes get the same `PATH` as a `RUN` would.
 ## RUN's sandbox
 
 A `RUN`'s shell, and everything it starts, runs under `sandbox-exec` with a
-profile that denies by default. So does a `START`ed [process](glossary.md#process), its profile
+profile that denies by default. So does a [process](glossary.md#process) `RUN --detach` starts, its profile
 fixed as it starts
 ([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)). It may:
 

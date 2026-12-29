@@ -19,7 +19,7 @@ import WrappaSyntax
   }
 
   @Test func aStartsNameStaysOnTheFirstLine() throws {
-    let parsed = try node("START AS server\n  cd tools\n  ./serve AS is\nEND")
+    let parsed = try node("RUN --detach AS server\n  cd tools\n  ./serve AS is\nEND")
     #expect(parsed.asName?.literal == "server")
     #expect(rawText(parsed) == "cd tools\n./serve AS is")
   }

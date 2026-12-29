@@ -1,0 +1,22 @@
+STORE saves --key=com.example.mount-type-launch-detach-waited.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-detach-waited
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL done ON MANUAL TRIGGER
+  RUN --detach AS reader
+    trap 'exit 0' TERM
+    sleep 2
+    echo done
+    sleep 300 &
+    wait
+  WITH
+    MOUNT marker --file=${store.saves}/marker.txt
+    ON OUTPUT CONTAINS "done" THEN TRIGGER done
+  END
+  ON SIGNAL done
+    STOP reader
+  END
+  WAIT reader
+  RUN [ ! -e "${store.saves}/marker.txt" ] && echo after >> "$HOME/order.txt"
+END

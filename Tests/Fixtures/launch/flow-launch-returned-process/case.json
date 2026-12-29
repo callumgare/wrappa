@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrapp/instructions/return.md § \"RETURN\" - RETURN <a node that makes one>, with its name left out wherever it would be (RETURN START …)",
+    "docs/wrapp/instructions/return.md § \"RETURN\" - RETURN <a node that makes one>, with its name left out wherever it would be (RETURN RUN --detach …)",
     "docs/wrapp/instructions/return.md § \"RETURN\" - only the caller's AS name is declared in the using stage, so an instruction whose only declaration is what it returns can be used any number of times",
     "docs/wrapp/instructions/param.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name"
   ],

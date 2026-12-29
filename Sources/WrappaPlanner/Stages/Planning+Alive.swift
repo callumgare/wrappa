@@ -8,48 +8,36 @@ struct AliveState {
   var started: Set<String> = []
   /// The mount names mounted so far.
   var mounted: Set<String> = []
-  /// The names whose `MOUNT` or `START` failed to plan, reported there: an `UNMOUNT`,
+  /// The names whose `MOUNT` or `RUN --detach` failed to plan, reported there: an `UNMOUNT`,
   /// `STOP` or `WAIT` of one isn't reported again.
   var failedHandles: Set<String> = []
   /// Whether an `IF` nothing decided came before, so what's alive isn't known (in `lint`,
   /// without an input it reads): nothing's reported as not alive after it.
   var unknown = false
-  /// Each `MOUNT` of a registered type's removal, by its id, until it's described.
+  /// Each mount of a registered type's removal, by its id, until it's described.
   var removals: [Int: MountRemoval] = [:]
   var nextRemoval = 0
-  /// The removal of the type mount being planned, until its `MOUNT` is tracked.
-  var pendingRemoval: MountRemoval?
-  /// The mount an `UNMOUNT` just took out of what's in place, to describe its removal.
-  var unmounted: AliveEntry?
+  /// What an `UNMOUNT`, a `STOP` or a `WAIT` just took out of what's alive, to describe its
+  /// mounts' removals.
+  var ended: AliveEntry?
 }
 
 extension Planning {
-  /// A step's place among what's alive: what's alive beside it as it starts; a `START`
-  /// adds its process, a `STOP` or `WAIT` ends one, which must be alive
-  /// (docs/wrapp/instructions/stop.md § "STOP", docs/wrapp/instructions/wait.md § "WAIT", docs/wrapp/instructions/start.md § "START" - a process is started
-  /// once).
+  /// A step's place among what's alive: what's alive beside it as it starts; a
+  /// `RUN --detach` adds its process, a `STOP` or `WAIT` ends one, which must be alive
+  /// (docs/wrapp/instructions/stop.md § "STOP", docs/wrapp/instructions/wait.md § "WAIT").
   mutating func track(_ step: inout PlannedStatement, asName written: String?) {
     step.alive = processes.alive
     let asName = planNames(&step, asName: written)
     switch step.keyword {
-    case "START":
+    case "RUN":
+      guard step.isDetachedRun else { return }
       step.asName = asName
-      if let asName, !processes.started.insert(asName).inserted, !processes.unknown {
-        problems.append(
-          Problem(
-            check: "started-twice",
-            message: "START … AS \(asName): a process named \(asName) was started already "
-              + "in this build, and a process is started once", location: step.at))
-      }
-      var entry = AliveEntry(
-        kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode)
-      entry.run = step.run
-      entry.runBy = step.handledBy.first { $0.point == .commandRunner }?.by
-      processes.alive.insert(entry, at: 0)
+      trackStarted(step, named: asName)
     case "STOP", "WAIT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .process && $0.name == name }) {
-        processes.alive.remove(at: index)
+        processes.ended = processes.alive.remove(at: index)
       } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended = processes.started.contains(name) ? "it has already ended" : "it wasn't started"
         problems.append(
@@ -71,7 +59,7 @@ extension Planning {
       if let typed = step.handledBy.first(where: { $0.point == .mountType }) {
         entry.writes = typed.writes
         entry.target = typed.mountTarget
-        entry.removal = takePendingRemoval()
+        entry.removals = [typed.removal].compactMap(\.self)
       } else if let spec = try? MountSpec.parse(step.use.mount) {
         entry.writes = Self.ownWrites(spec)
         entry.target = spec.target
@@ -80,7 +68,7 @@ extension Planning {
     case "UNMOUNT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {
-        processes.unmounted = processes.alive.remove(at: index)
+        processes.ended = processes.alive.remove(at: index)
       } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended =
           processes.mounted.contains(name) ? "it has already been unmounted" : "it wasn't mounted"
@@ -93,6 +81,37 @@ extension Planning {
     default:
       break
     }
+  }
+
+  /// docs/wrapp/instructions/run.md § "`RUN --detach`" - a process is started once.
+  private mutating func trackStarted(_ step: PlannedStatement, named asName: String?) {
+    if let asName, !processes.started.insert(asName).inserted, !processes.unknown {
+      problems.append(
+        Problem(
+          check: "started-twice",
+          message: "RUN --detach … AS \(asName): a process named \(asName) was started already "
+            + "in this build, and a process is started once", location: step.at))
+    }
+    processes.alive.insert(processEntry(step, named: asName), at: 0)
+  }
+
+  /// A `RUN --detach`'s process as what's alive, with its `WITH`'s mounts, which are in place
+  /// as long as it is (docs/wrapp/instructions/run.md § "`RUN --detach`").
+  private func processEntry(_ step: PlannedStatement, named asName: String?) -> AliveEntry {
+    var entry = AliveEntry(
+      kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode)
+    entry.run = step.run
+    entry.runBy = step.handledBy.first { $0.point == .commandRunner }?.by
+    for typed in step.handledBy where typed.point == .mountType {
+      entry.mounts.append(typed.mountTarget)
+      entry.writes += typed.writes
+      if let removal = typed.removal { entry.removals.insert(removal, at: 0) }
+    }
+    for spec in mountSpecs(step.keyword, step.use) {
+      entry.mounts.append(spec.target)
+      entry.writes += Self.ownWrites(spec)
+    }
+    return entry
   }
 
   /// docs/cli/lint.md § "What it checks" - lint warns of a `RUN` with mounts while a process is
@@ -111,7 +130,7 @@ extension Planning {
 
   /// docs/wrapp/processes-and-mounts.md § "What ends them" - what's alive at a
   /// stage's end is stopped there, which is where an unnamed one is meant to end; for a
-  /// named one, lint warns, at its `START`.
+  /// named one, lint warns, at its `RUN --detach`.
   mutating func warnAliveAtEnd() {
     for entry in processes.alive.reversed() {
       guard let name = entry.name else { continue }
@@ -132,8 +151,8 @@ extension Planning {
 
 extension Planning {
   /// For `lint`, which plans only its target: a named process no `STOP` or `WAIT` in its
-  /// stage (or top level) names anywhere after its `START`, in any branch, is alive at its
-  /// stage's end, warned of at its `START` whether or not the stage is planned
+  /// stage (or top level) names anywhere after its `RUN --detach`, in any branch, is alive at its
+  /// stage's end, warned of at its `RUN --detach` whether or not the stage is planned
   /// (docs/wrapp/processes-and-mounts.md § "What ends them").
   mutating func warnNeverEnded() {
     for file in program.files {
@@ -153,7 +172,7 @@ extension Planning {
         if keyword == "STAGE" || keyword == "LAUNCH" || keyword.hasPrefix("REGISTER") {
           continue
         }
-        if keyword == "START" || keyword == "MOUNT", let name = node.syntax.asName?.literal {
+        if node.syntax.isNamedByAS, let name = node.syntax.asName?.literal {
           events.append((keyword, name, node.syntax.location))
         } else if keyword == "STOP" || keyword == "WAIT" || keyword == "UNMOUNT",
           let name = node.syntax.firstPlainWord?.literal
@@ -167,13 +186,13 @@ extension Planning {
       }
     }
     walk(nodes)
-    let ends = ["START": ["STOP", "WAIT"], "MOUNT": ["UNMOUNT"]]
+    let ends = ["RUN": ["STOP", "WAIT"], "MOUNT": ["UNMOUNT"]]
     for (index, event) in events.enumerated() {
       guard let enders = ends[event.keyword] else { continue }
       let ended = events[(index + 1)...].contains {
         enders.contains($0.keyword) && $0.name == event.name
       }
-      let kind: AliveEntry.Kind = event.keyword == "START" ? .process : .mount
+      let kind: AliveEntry.Kind = event.keyword == "RUN" ? .process : .mount
       if !ended { warnings.append(aliveAtEnd(event.name, kind: kind, at: event.at)) }
     }
   }
@@ -183,7 +202,10 @@ extension Planning {
   /// it), and each mount its `target`, null for one with none, in the order they were started
   /// or mounted (docs/extensions/protocol/actions.md § "The actions" - `alive`).
   func codeAlive(_ useName: String, runner: String? = nil) -> [JSONValue] {
-    processes.alive.reversed().map { entry in
+    let mount = { (name: JSONValue, target: String?) -> JSONValue in
+      ["as": name, "target": target.map(JSONValue.string) ?? .null]
+    }
+    return processes.alive.reversed().flatMap { entry -> [JSONValue] in
       let name = entry.name.map(JSONValue.string) ?? .null
       switch entry.kind {
       case .process:
@@ -193,9 +215,12 @@ extension Planning {
           .map(JSONValue.string) ?? argument
         let ours =
           runner.map { entry.runBy == $0 } ?? (!useName.isEmpty && entry.via.contains(useName))
-        return ["as": name, "command": command, "by-this-handler": .bool(ours)]
+        // Its WITH's mounts were placed before it started.
+        return entry.mounts.map { mount(.null, $0) } + [
+          ["as": name, "command": command, "by-this-handler": .bool(ours)]
+        ]
       case .mount:
-        return ["as": name, "target": entry.target.map(JSONValue.string) ?? .null]
+        return [mount(name, entry.target)]
       }
     }
   }

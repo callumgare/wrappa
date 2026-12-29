@@ -3,7 +3,7 @@ import WrappaSyntax
 extension Highlighter {
   /// A raw command, the shell's text, with Wrapp's `${…}` and `$$` in it
   /// (docs/wrapp/syntax.md § "A raw command"), to the statement's last line, or to the
-  /// `AS` that ends a `START`'s.
+  /// `AS` that ends a `RUN --detach`'s.
   mutating func raw(from location: SourceLocation, lastRow: Int, stop: SourceLocation? = nil) {
     var row = location.line - 1
     var column = location.column - 1

@@ -14,7 +14,7 @@ ON VAR CHANGE phase
 END
 RUN mkdir Resources
 TRIGGER progress --name=made
-START AS quitter
+RUN --detach AS quitter
   MacOS/helper --ready=quitter.ready exit 3
 WITH
   ON EXIT THEN TRIGGER ended --code=${event.code}

@@ -1,0 +1,12 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "mounts-collide",
+      "at": {
+        "file": "app.wap",
+        "line": 7
+      }
+    }
+  ]
+}

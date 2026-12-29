@@ -1,0 +1,16 @@
+USE wine
+APP --default-id=com.example.wine-plan-stop-alive
+
+STORE signin --retention=cache
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN --detach AS helper
+    sleep 60
+  WITH
+    MOUNT wine::registry --source=store://signin/signin.reg --owns=HKCU\Software\Fixture
+  END
+  RUN --detach wineserver AS server
+  STOP helper
+  STOP server
+  LAUNCH /usr/bin/true
+END

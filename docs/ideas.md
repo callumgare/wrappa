@@ -56,7 +56,7 @@ that ever proves too little.
   (allowed, as that's done when wrappa is built, not for each app). Python
   isn't on a standard install.
 - **Why not now**:
-  - A launch is mostly the same instructions as a build (`RUN`, `START`,
+  - A launch is mostly the same instructions as a build (`RUN`,
     `EDIT`, code instructions, stores), so a script would need bindings to
     all of them, and would lose the plan's checks: every value resolved,
     every [body context](glossary.md#body-context) checked, isolation decided when the app is built.
@@ -259,8 +259,6 @@ attributes, ACLs and flags. `--chmod` overrides the mode. If an app needs them:
 
 - **Whether a process that ends unexpectedly fails the build** as soon as
   wrappa notices, rather than at its `WAIT` or `STOP`.
-- **The names**: `START` reuses Docker's container command; `SPAWN` would
-  leave nothing of an old meaning behind.
 
 ## The download cache: not decided yet
 

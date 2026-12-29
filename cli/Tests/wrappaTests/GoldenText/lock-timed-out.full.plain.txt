@@ -90,7 +90,7 @@
           │    VERIFY Resources/bass-cd-1.2
           │      (From handlers/verify)
    cached │      RUN ./verify.sh Resources/bass-cd-1.2
-   cached │    START ./serve-music.sh AS server
+   cached │    RUN --detach ./serve-music.sh AS server
           │    SIGNAL copying
           │      ON MANUAL TRIGGER
           │      FIELD done --kind=number

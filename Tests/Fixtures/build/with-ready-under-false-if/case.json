@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions/ready.md § \"READY\" - a START whose WITH holds a READY waits for the first"
+    "docs/wrapp/instructions/ready.md § \"READY\" - a RUN --detach whose WITH holds a READY waits for the first"
   ],
-  "about": "A READY written under an IF that's false still has its START wait, so the process ending first fails it.",
+  "about": "A READY written under an IF that's false still has its RUN --detach wait, so the process ending first fails it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

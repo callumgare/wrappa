@@ -36,10 +36,10 @@ package struct SourceHashing: Sendable {
     return try cached(identity) { try Checksum.ofSynchronously(real).description }
   }
 
-  /// An allowed path's hash, for a `RUN`'s or `START`'s key, as `sha256:<hex>`: never
+  /// An allowed path's hash, for a `RUN`'s key, as `sha256:<hex>`: never
   /// fails, so one entry it can't read never hides a change to the rest
   /// (docs/building/what-builds-keep.md § "What a source adds to a key" - every allowed path, for a
-  /// `RUN` or `START`). Each entry beneath it, sorted, by its path and kind: a file by
+  /// `RUN`). Each entry beneath it, sorted, by its path and kind: a file by
   /// its hash and the owner's executable bit, a link by its target; a file it can't read
   /// by its size, mode and modification time; a folder it can't list by the same; a
   /// special file (a FIFO, a socket, a device) by its kind alone. What

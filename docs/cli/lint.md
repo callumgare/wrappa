@@ -89,7 +89,7 @@ it accepts each use of it: a
   [variables](../glossary.md#variable) as they stand at each use. That covers code
   instructions, command runners, editors and a launch's mount types. So a Wine
   `RUN` with no `WINE::INSTALL` before it in the target's stages fails the
-  check (`wine-not-installed`), as it fails a plan. A build's `RUN` or `START`
+  check (`wine-not-installed`), as it fails a plan. A build's `RUN`
   whose options read an input `lint` isn't given is asked in the `lint` phase
   instead.
 - **What a handler answers when planned is checked too**: its
@@ -121,7 +121,7 @@ A warning doesn't stop a build. One is given for:
   ([`backslash-ends-word`](../check-ids.md#backslash-ends-word)), a `-` between
   two names without a space on each side
   ([`dash-between-names`](../check-ids.md#dash-between-names)), and a lower-case
-  `as` ending a `START`'s raw command
+  `as` ending a `RUN --detach`'s raw command
   ([`lowercase-as`](../check-ids.md#lowercase-as));
 - in a `LAUNCH` block, an `ON` that reads a variable set by an `ON` written below it
   for the same signal or variable

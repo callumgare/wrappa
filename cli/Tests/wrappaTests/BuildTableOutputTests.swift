@@ -225,7 +225,7 @@ import WrappaExtensionKit
 
   static func serving() -> TableStream {
     var stream = TableStream()
-    stream.statement(1, "START", ["START ./server.sh AS server"])
+    stream.statement(1, "RUN", ["RUN --detach ./server.sh AS server"])
     stream.statement(2, "RUN", ["RUN ./fetch.sh"])
     stream.statement(3, "STOP", ["STOP server"])
     stream.run(1, 1)
@@ -241,7 +241,7 @@ import WrappaExtensionKit
     return stream
   }
 
-  /// @see docs/cli/build.md § "Progress" - a process START began has a group of its own while it lives
+  /// @see docs/cli/build.md § "Progress" - a process RUN --detach began has a group of its own while it lives
   @Test func aStartedProcessHasALiveGroupAboveTheRunningStep() {
     let stream = Self.serving()
     let live = stream.table(.pretty).liveRows().map {

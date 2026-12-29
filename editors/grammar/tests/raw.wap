@@ -20,9 +20,14 @@ RUN \
     make all
 #   ^^^^ meta.embedded.shell.wrapp
 
-START server --port 80 AS srv
-#                      ^^ keyword.other.as.wrapp
-#                         ^^^ entity.name.variable.wrapp
+RUN --detach server --port 80 AS srv
+#   ^^^^^^^^ variable.parameter.option.wrapp
+#                             ^^ keyword.other.as.wrapp
+#                                ^^^ entity.name.variable.wrapp
+
+# Without --detach, an AS is the command's.
+RUN say Save AS draft
+#            ^^^^^^^^ meta.embedded.shell.wrapp
 
 # A value in a shell comment is still put in.
 RUN echo hi   # for ${const.v}
@@ -44,9 +49,10 @@ RUN --network=default   # fetches
 END
 # <--- keyword.control.wrapp
 
-START AS srv
-#     ^^ keyword.other.as.wrapp
-#        ^^^ entity.name.variable.wrapp
+RUN --detach AS srv
+#   ^^^^^^^^ variable.parameter.option.wrapp
+#            ^^ keyword.other.as.wrapp
+#               ^^^ entity.name.variable.wrapp
   serve
 # ^^^^^ meta.embedded.shell.wrapp
 END

@@ -200,8 +200,8 @@ thing whichever version of Unicode a reader has
 
 ### Process
 
-A program a `RUN` or `START` runs. A `RUN`'s lives only for its step; a
-`START`ed one runs beside the statements after it until it's stopped or its
+A program a `RUN` runs. It lives only for its step; one started with
+`RUN --detach` runs beside the statements after it until it's stopped or its
 stage ends
 ([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)).
 
@@ -488,13 +488,13 @@ launcher ([app-runtime.md](app-runtime.md)).
 A [custom instruction](#custom-instruction) implemented by a program, an
 [executable handler](#executable-handler):
 `REGISTER INSTRUCTION <name> <path>`. wrappa's own instructions that do work
-(`ADD`, `RUN`, `EDIT`, `START` and the like) are code instructions too, run
+(`ADD`, `RUN`, `EDIT` and the like) are code instructions too, run
 in-process
 ([extensions/executable-handlers.md](extensions/executable-handlers.md)).
 
 ### Command runner
 
-A way to run a `RUN`'s or `START`'s command, rewriting it or running it
+A way to run a `RUN`'s command, rewriting it or running it
 itself, such as with a bundled program: one of the
 [extension points](#extension-point), registered with
 `REGISTER COMMAND-RUNNER`

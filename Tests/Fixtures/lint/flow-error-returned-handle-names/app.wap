@@ -1,5 +1,5 @@
 REGISTER INSTRUCTION server
-  START Resources/server/run --port=8123 AS server
+  RUN --detach Resources/server/run --port=8123 AS server
   RETURN server
 END
 REGISTER INSTRUCTION nothing

@@ -264,7 +264,7 @@ enum TableText {
   }
 
   /// A statement's words, split at spaces outside quotes, its quotes kept:
-  /// `START "./my server.sh" AS server` is 4.
+  /// `RUN "./my server.sh" --fast` is 3.
   static func words(_ text: String) -> [String] {
     var words: [String] = []
     var word = ""

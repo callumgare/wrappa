@@ -1,0 +1,12 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/order.txt": {
+      "type": "file",
+      "contents": "placed\nremoved\n"
+    },
+    "$HOME/after.txt": {
+      "$absent": true
+    }
+  }
+}

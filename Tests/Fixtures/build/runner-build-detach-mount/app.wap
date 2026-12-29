@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.runner-build-detach-mount
+RUN mkdir Resources
+RUN --detach AS wineserver
+  wine server
+WITH
+  MOUNT marker --target=Resources/marker.txt --text=placed
+END
+RUN cp Resources/marker.txt Resources/beside.txt
+STOP wineserver
+RUN [ ! -e Resources/marker.txt ] && echo gone > Resources/gone.txt
+LAUNCH /usr/bin/true

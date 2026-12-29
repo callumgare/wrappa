@@ -81,10 +81,10 @@ extension BuildTable {
 
   // MARK: Started processes
 
-  /// A process a `START` began: its name, as `START … AS` gives it or its command's first
+  /// A process a `RUN --detach` began: its name, as its `AS` gives it or its command's first
   /// word, and its command (docs/cli/build.md § "Progress").
   func startedProcess(_ id: Int, _ state: RunState) -> ProcessState? {
-    guard let plan, let statement = plan.statement(of: id), statement.keyword == "START",
+    guard let plan, let statement = plan.statement(of: id), statement.isDetachedRun,
       let run = plan.runs[id]
     else { return nil }
     var chunk = statement.content.first ?? .init(display: "", at: nil, spans: [])

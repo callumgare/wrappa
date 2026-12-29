@@ -1,0 +1,13 @@
+APP --default-id=com.example.proc-launch-detach-timeout-before-ready
+RUN /usr/bin/true
+LAUNCH
+  TRY
+    RUN --detach --timeout=3s AS server
+      $HELPER --tag=launch-detach-timeout-ready-$RUN sleep 300
+    WITH
+      ON OUTPUT CONTAINS "Listening" THEN READY
+    END
+  ELSE
+    RUN printf '%s\n' ${error.message} > "$HOME/why.txt"
+  END
+END

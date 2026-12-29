@@ -216,7 +216,7 @@ struct ParseState {
     return outer
   }
 
-  /// Reads the lines below a `RUN` or `START` as its command, to the line that's only
+  /// Reads the lines below a `RUN` as its command, to the line that's only
   /// `WITH` or `END`: `END` closes the statement, and `WITH` opens its second part, whose
   /// statements are read as any body's are.
   ///

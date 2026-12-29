@@ -260,7 +260,7 @@ package struct ExitProbe: WatcherProbe {
 /// A process a step started, for what watches it and reads its fields
 /// (docs/wrapp/variables-and-signals.md § "Watching a process").
 package struct MonitoredProcess: Sendable {
-  /// Its `AS` name, for a `START`'s.
+  /// Its `AS` name, for a `RUN --detach`'s.
   package var name: String?
   package var pid: pid_t
   /// The program's path on this Mac.
@@ -335,7 +335,7 @@ package struct FailedByOwn: Error, CustomStringConvertible {
 
 /// What a step's processes tell the build's signals, and wait for from them: a process
 /// started (which a watcher may watch, or a value read from), its `WITH`'s `STOP` or
-/// `FAIL`, a `START`'s `READY`
+/// `FAIL`, a `RUN --detach`'s `READY`
 /// (docs/wrapp/variables-and-signals.md § "When a signal listens").
 package protocol StepSignals: Sendable {
   /// Whether the step's own process's output is written to files, for its `WITH`'s
@@ -345,7 +345,7 @@ package protocol StepSignals: Sendable {
   func started(_ process: MonitoredProcess) async
   /// Waits until its `WITH` ends the step's process; nil once cancelled, or when nothing can.
   func ending() async -> StepEnding?
-  /// Waits until a `START`'s `WITH` says it's `READY`, or its process ends; true once it's
+  /// Waits until a `RUN --detach`'s `WITH` says it's `READY`, or its process ends; true once it's
   /// ready, at once for one with no `READY`.
   func ready(_ process: MonitoredProcess) async -> Bool
   /// A started process its `WITH`'s commands can end: its `ON`s listen from here.
@@ -353,7 +353,9 @@ package protocol StepSignals: Sendable {
   /// The step's process has ended: its watchers read a last time, and what it armed
   /// disarmed.
   func ended(_ process: MonitoredProcess) async
-  /// A process a `START` started has ended, however it ended (by itself, `STOP`, `WAIT`,
+  /// A process a `RUN --detach` started has ended, however it ended (by itself, `STOP`, `WAIT`,
   /// its stage's end): its watchers read a last time, then disarmed.
   func processEnded(_ process: MonitoredProcess) async
+  /// A process a `RUN --detach` started ran past its `--timeout`, which fails the build.
+  func failed(_ message: String) async
 }

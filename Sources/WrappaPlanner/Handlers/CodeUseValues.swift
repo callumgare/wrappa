@@ -22,5 +22,5 @@ struct CodeUseValues {
 /// The instructions a code instruction's step or call may be, besides custom instructions
 /// in its scope (docs/extensions/executable-handlers.md § "What it may call").
 let codeStepInstructions: Set<String> = [
-  "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT", "TRIGGER", "APP",
+  "ADD", "RUN", "EDIT", "STOP", "WAIT", "MOUNT", "UNMOUNT", "TRIGGER", "APP",
 ]

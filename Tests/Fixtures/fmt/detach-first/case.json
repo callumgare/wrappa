@@ -1,0 +1,6 @@
+{
+  "cites": [
+    "docs/cli/fmt.md \u00a7 \"The style\" - a RUN's --detach first of the options on its line"
+  ],
+  "about": "--detach is moved before a RUN's other options; one in the command itself is the command's."
+}

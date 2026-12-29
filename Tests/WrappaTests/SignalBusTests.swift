@@ -38,17 +38,17 @@ extension SignalBus {
 
 /// What a build's signal bus does with its watchers' reads, driven directly.
 @Suite struct SignalBusTests {
-  /// A `START`'s process that ends while the bus reads its watchers, writing its trigger
+  /// A `RUN --detach`'s process that ends while the bus reads its watchers, writing its trigger
   /// last, still fails the build: the read that comes with its end finds the trigger.
   /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - a
-  /// START's FAIL fails the build
+  /// RUN --detach's FAIL fails the build
   /// @see docs/wrapp/variables-and-signals.md § "Watching a process" - after the process
   /// exits, wrappa reads each watcher a last time
   @Test func aStartsFailWhoseProcessEndsDuringAReadStillFails() async throws {
     let (wrappa, request, folder) = try building(
       """
       APP --default-id=com.example.events
-      START AS server
+      RUN --detach AS server
         /bin/sleep 30
       WITH
         ON LOG "Resources/log" CONTAINS "stopped-badly" THEN FAIL "it's broken"
@@ -64,7 +64,7 @@ extension SignalBus {
       name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
     let step = BuildStep(
-      number: try #require(listener.step), stage: nil, keyword: "START",
+      number: try #require(listener.step), stage: nil, keyword: "RUN",
       at: SourceLocation(file: "app.wap", line: 2, column: 1))
     let started = StartedProcess(
       name: "server", stage: 0,
@@ -84,7 +84,7 @@ extension SignalBus {
     await bus.processEnded(process)
     let failure = try #require(await bus.failure)
     #expect(failure.message.contains("it's broken"))
-    #expect(failure.step?.keyword == "START")
+    #expect(failure.step?.keyword == "RUN")
     await bus.close()
   }
 

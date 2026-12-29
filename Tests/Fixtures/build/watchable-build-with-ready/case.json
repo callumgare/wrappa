@@ -1,10 +1,10 @@
 {
   "cites": [
-    "docs/wrapp/instructions/start.md § \"START\" - with a READY in its WITH, what follows waits for it",
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - with a READY in its WITH, what follows waits for it",
     "docs/extensions/protocol/actions.md § \"Watching\" - unwatch ends it: wrappa sends it when its WITH's process has ended",
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - written with its arguments, it's a watcher: after an ON, or as a SIGNAL's one line ON"
   ],
-  "about": "A START whose WITH gives READY on a registered watchable: the START waits for the watcher's trigger, a second after it's watched, before the next step runs; unwatch is sent once, when the process ends, and answered.",
+  "about": "A RUN --detach whose WITH gives READY on a registered watchable: the RUN --detach waits for the watcher's trigger, a second after it's watched, before the next step runs; unwatch is sent once, when the process ends, and answered.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
   "after": {"not-running": ["watchable-build-ready-when-$RUN"]},

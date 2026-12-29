@@ -29,7 +29,10 @@ import WrappaTestSupport
         let shape = form.shape(keywordWords: keyword.words.count)
         switch shape.rest {
         case .raw:
-          lists[shape.rawEndsAtAS ? "rawEndingAtAS" : "raw", default: []].insert(keyword.name)
+          lists["raw", default: []].insert(keyword.name)
+          if let option = shape.asNamesRawWith {
+            lists["asNamesRawWith", default: []].insert(option)
+          }
         case .expression where shape.wordsBeforeRest == 0:
           lists["expression", default: []].insert(keyword.name)
         case .expression:

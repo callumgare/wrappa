@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - every allowed path, for a RUN or START, whether or not its command names it, is in its key as its hash",
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - every allowed path, for a RUN, detached or not, whether or not its command names it, is in its key as its hash",
     "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a file or folder of the .wap file's folder is in the key as its hash: a file's SHA-256",
     "docs/building/what-builds-keep.md § \"Layers\" - so a change anywhere changes every key after it, and none before"
   ],

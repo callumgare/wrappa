@@ -16,8 +16,8 @@ struct TestSignatures: SignatureLookup {
       let watches = context.last == "SIGNAL"
       return LineShape(opensBody: !watches, takesThen: !watches)
     // docs/wrapp/syntax.md § "A command as a block"
-    case "RUN" where plain.count == 1, "START" where plain.count == 1,
-      "START" where plain.count == 3 && plain[1] == "AS":
+    case "RUN" where plain.count == 1,
+      "RUN" where plain.count == 3 && plain[1] == "AS" && upper.contains("--DETACH"):
       return LineShape(opensBody: true, bodyIsRaw: true)
     case let keyword?: return Self.shapes[keyword]
     case nil: return nil
@@ -35,8 +35,7 @@ struct TestSignatures: SignatureLookup {
   }
 
   static let shapes: [String: LineShape] = [
-    "RUN": LineShape(rest: .raw),
-    "START": LineShape(rest: .raw, rawEndsAtAS: true),
+    "RUN": LineShape(rest: .raw, asNamesRawWith: "detach"),
     "IF": LineShape(
       opensBody: true, rest: .expression,
       closings: [Closing(["ELSE", "IF"], rest: .expression), Closing(["ELSE"])]),

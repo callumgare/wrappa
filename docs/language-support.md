@@ -40,7 +40,7 @@ equivalent, by its type.
 | A name read in an expression: `attempt` in `var.attempt` | `variable.other.wrapp` | `variable` |
 | An object's key: `width` in `{width: 800}` | `support.type.property-name.wrapp` | `property` |
 | A `$` that starts no value, outside a raw command | `invalid.illegal.wrapp` | (a problem instead) |
-| A `RUN`'s or `START`'s command, the shell's ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)) | `meta.embedded.shell.wrapp` | (the grammar's colours) |
+| A `RUN`'s command, the shell's ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)) | `meta.embedded.shell.wrapp` | (the grammar's colours) |
 | A comment | `comment.line.number-sign.wrapp` | `comment` |
 | A ` \` that continues a line on the next | `constant.character.escape.line-continuation.wrapp` | `operator` |
 

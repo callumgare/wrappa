@@ -55,12 +55,17 @@ extension KeyWorker {
   static func mounts(of node: PlannedStatement) -> [MountSpec] {
     var values: [JSONValue] = []
     switch node.keyword {
-    case "RUN": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
+    case "RUN": values = mountOptions(of: node)
     case "MOUNT": values = [node.use.mount]
     // An execute step's `mounts` need, placed as a `RUN`'s mounts are.
     default: values = node.execute?.needs["mounts"]?.arrayValue ?? []
     }
     return values.compactMap { try? MountSpec.parse($0) }
+  }
+
+  /// A `RUN`'s mounts as planned, of a registered type or wrappa's own.
+  static func mountOptions(of node: PlannedStatement) -> [JSONValue] {
+    node.options.filter { $0.name == "mount" }.compactMap(\.value)
   }
 
   /// What decides a store's folder.

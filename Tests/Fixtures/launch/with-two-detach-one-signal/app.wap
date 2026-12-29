@@ -1,0 +1,34 @@
+APP --default-id=com.example.with-two-detach-one-signal
+RUN true
+LAUNCH
+  SIGNAL up
+    ON MANUAL TRIGGER
+    FIELD who --kind=text
+  END
+  ON SIGNAL up
+    RUN echo ${event.who} >> "$HOME/up.txt"
+  END
+  RUN --detach AS one
+    : --tag=one-$RUN
+    echo ready
+    sleep 300
+  WITH
+    ON OUTPUT CONTAINS "ready"
+      TRIGGER up --who=one
+      READY
+    END
+  END
+  RUN --detach AS two
+    : --tag=two-$RUN
+    echo ready
+    sleep 300
+  WITH
+    ON OUTPUT CONTAINS "ready"
+      TRIGGER up --who=two
+      READY
+    END
+  END
+  STOP one
+  STOP two
+  RUN cp "$HOME/up.txt" "$HOME/seen.txt"
+END

@@ -216,7 +216,7 @@ extension Planning {
     if let run = step.run { recorder.stepRuns[signals.counter] = run }
     step.before = signals.pending
     signals.pending = []
-    listenWithStep(isStart: step.keyword == "START")
+    listenWithStep(isDetached: step.isDetachedRun)
     for listener in signals.active where !listener.varReads.isEmpty {
       guard let index = listener.runtime else { continue }
       signals.listeners[index].vars[signals.counter] = varValues(listener.varReads)

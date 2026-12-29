@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - with a READY in its WITH, what follows waits for it",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - any other ON can be written there too"
+  ],
+  "about": "A RUN --detach with a READY in its WITH waits until its ON triggers (the third line of the server's log) before the next step runs, which finds that line already written.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["sig-start-ready-when-$RUN"]}
+}

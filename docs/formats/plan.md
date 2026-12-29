@@ -265,6 +265,9 @@ statements, in order. Each statement is:
   use has the statements its answer gave, so a use in a `FOR`'s body has
   statements for each round, where they differ. Two alike in one answer
   are two statements, as two alike in a file are.
+- **`detached`** is `true` on a
+  [`RUN --detach`](../wrapp/instructions/run.md#run---detach), and absent from
+  any other: its process runs beside the steps after it, and it isn't a step.
 - **An execute step** is a statement with `origin` and `"execute": true`,
   its `instruction` the use's. Its one chunk has only `display`: the
   handler's name for it and its label, as the plan's text writes it
@@ -491,7 +494,7 @@ too. A path in the step's temporary folder, known only when it runs, is
 written `/<step-temp>/…`. wrappa's own `https` and unpacking have no
 entry.
 
-**A `RUN` or `START` whose command a runner rewrote** has
+**A `RUN` whose command a runner rewrote** has
 `"rewritten-by": ["python:3", …]`, the runners that rewrote it in order,
 named as `by` is, and `command`, its command as rewritten, a raw command
 as a node's is (below). In a build they're on its run; in a launch, its
@@ -1340,7 +1343,7 @@ calls and a handler's statements in `handled-by`:
 - **`written`** is the statement as written, continuation lines joined, an
   `ON … THEN` as far as its `THEN` (a
   block's, its first line, with its command's first line, and `…` for any
-  after it, when the block is a `RUN`'s or `START`'s command); for one a handler's answer made, the text the
+  after it, when the block is a `RUN`'s command); for one a handler's answer made, the text the
   handler gave. Nothing is built at launch, so a launch's nodes have no
   key (an execute step's is `null`), and what they read is worked out when reached.
 - **`result`** is on a node in a build that was given a value: a command
@@ -1368,7 +1371,7 @@ calls and a handler's statements in `handled-by`:
   (`FOR`) as `"condition"`, `"name"` and `"list"`. In a launch, an `IF`
   and a `FOR` are kept with their bodies, even when what they read is
   known when planned (then a tagged `{"value": …}`).
-- **A raw command** (`RUN`'s, `START`'s) is one argument,
+- **A raw command** (`RUN`'s) is one argument,
   `{"command": [ <part>, … ]}`. Each part is a piece of text as written
   (`$$` already a `$`, and a continued line joined to the one before it by
   one space, the `\` and the line's indent taken out). Or it's
@@ -1386,7 +1389,7 @@ calls and a handler's statements in `handled-by`:
   ([wrapp/syntax.md § "A command as a block"](../wrapp/syntax.md#a-command-as-a-block)).
 - **A step a handler takes part in has `handled-by`** in a launch too, as
   [Handlers a step uses](#handlers-a-step-uses) says.
-- **A `RUN` or `START` whose command a runner rewrote** keeps its node, its
+- **A `RUN` whose command a runner rewrote** keeps its node, its
   command as rewritten, with `"rewritten-by": ["python:3", …]`, the
   runners that rewrote it in order, named as `by` is.
 
@@ -1420,7 +1423,7 @@ calls and a handler's statements in `handled-by`:
   A use whose statements are all instruction statements is expanded: it
   has no node of its own, and its statements are where it was, each with
   `via` naming it, as a block custom instruction's are.
-- **A `RUN` or `START` node has `programs`**: each program
+- **A `RUN` node has `programs`**: each program
   its command uses, found by a build's rule (its first word,
   and its `--uses`,
   [isolation.md § "Which programs"](../isolation.md#which-programs)), as
@@ -1460,7 +1463,7 @@ calls and a handler's statements in `handled-by`:
   kept so the launcher checks
   each trigger of a watcher written in place too. A `FIELD` node has
   `schema` and its default as `value`.
-- **A `RUN`, `START` or code instruction's node with a `WITH` has `"with"`**, the nodes of its
+- **A `RUN`'s or code instruction's node with a `WITH` has `"with"`**, the nodes of its
   `ON`s and `MOUNT`s, in order
   ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](../wrapp/syntax.md#with-whats-attached-to-a-statement)).
   A `MOUNT` in it is placed by the `RUN`'s `handled-by`.

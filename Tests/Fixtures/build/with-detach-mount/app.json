@@ -1,0 +1,16 @@
+{
+  "files": {
+    "Resources/read.txt": {
+      "contents": "yes\n"
+    },
+    "Resources/beside.txt": {
+      "contents": "yes\n"
+    },
+    "Resources/gone.txt": {
+      "contents": "gone\n"
+    },
+    "Resources/answers.txt": {
+      "$absent": true
+    }
+  }
+}

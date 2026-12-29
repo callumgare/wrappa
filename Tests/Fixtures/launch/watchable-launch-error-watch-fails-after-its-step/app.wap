@@ -6,7 +6,7 @@ LAUNCH
     ON MANUAL TRIGGER
     FIELD port --kind=integer
   END
-  START AS server
+  RUN --detach AS server
     $HELPER --tag=server-$RUN sleep 300
   WITH
     ON NET::PORT-OPEN 8123 THEN TRIGGER up --port=${event.port}

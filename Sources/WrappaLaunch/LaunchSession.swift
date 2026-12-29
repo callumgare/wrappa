@@ -76,7 +76,7 @@ package actor LaunchSession {
   @TaskLocal static var callLines: CallLines?
   /// The launch's signals, `ON`s and triggers as it runs.
   var signals = LaunchSignalState()
-  /// The processes `START` started, oldest first, until their `STOP`, their `WAIT` or the
+  /// The processes `RUN --detach` started, oldest first, until their `STOP`, their `WAIT` or the
   /// launch's end; and each named one, by its name, whose fields are read after it ends.
   var alive: [AliveProcess] = []
   /// The mounts of registered types a `MOUNT` placed, oldest first, until their `UNMOUNT`
@@ -98,7 +98,7 @@ package actor LaunchSession {
   var bodySteps: [(process: SpawnedProcess, step: Int)] {
     signals.strands.values.compactMap(\.step).sorted { $0.step < $1.step }
   }
-  /// What failed the launch beside its steps: an `ON`'s body, a `START`'s `FAIL`, a
+  /// What failed the launch beside its steps: an `ON`'s body, a `RUN --detach`'s `FAIL`, a
   /// watcher's data.
   var sideFailure: LaunchFailure?
   /// What a block's values read as it runs, as the strand running sees them:
@@ -131,7 +131,7 @@ package actor LaunchSession {
   var stores: LaunchStores?
   /// The execute steps' work going on, by step number, which a quit ends.
   var handlerWork: [Int: Task<Void, any Error>] = [:]
-  /// Those of them a step waits for, which end with it when the launch fails: a `START`'s
+  /// Those of them a step waits for, which end with it when the launch fails: a `RUN --detach`'s
   /// goes on until its process is stopped.
   var waitedWork: Set<Int> = []
   /// What core modules' work asked to run at the launch's end, in the order asked.

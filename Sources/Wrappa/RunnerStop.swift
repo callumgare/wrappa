@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 
-/// How a runner's `START`ed process is asked to stop in a build: its `stop`, sent to a
+/// How a runner's detached process is asked to stop in a build: its `stop`, sent to a
 /// fresh process of its handler, under its work's sandbox, which may signal the process it
 /// stops, being in another sandbox; answered once the process has ended.
 /// - docs/extensions/protocol/actions.md § "Stopping a started process"

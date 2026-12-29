@@ -132,8 +132,9 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
         "instruction RUN", "shellCommand a", "lineContinuation \\", "shellCommand b",
       ])
     #expect(
-      parts("START server --port 1 AS srv") == [
-        "instruction START", "shellCommand server --port 1", "asKeyword AS", "declaredName srv",
+      parts("RUN --detach server --port 1 AS srv") == [
+        "instruction RUN", "option --detach", "shellCommand server --port 1", "asKeyword AS",
+        "declaredName srv",
       ])
   }
 

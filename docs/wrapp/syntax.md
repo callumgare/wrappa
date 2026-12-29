@@ -17,7 +17,7 @@ USE wine                                            # for wine::macfixes-11.23-b
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   ADD ${input.disc} Resources/game/
-  START wineserver --foreground --persistent AS wineserver
+  RUN --detach wineserver --foreground --persistent AS wineserver
   RUN wine C:\setup\setup.exe /s \
       /dir="C:\Games\OpenTTD"
   STOP wineserver
@@ -97,7 +97,7 @@ A keyword's signature decides seven things about how a line is read:
   - **an expression**: the conditions of `IF`, `ELSE IF`, `WHILE` and
     `UNTIL`, and a `FOR`'s list, so `IF "a" IN {a: 1}` parses, and a bracket
     may continue onto the next line ([After `=`](#after-)); or
-  - **raw**: a `RUN`'s or `START`'s command, handed on as written
+  - **raw**: a `RUN`'s command, handed on as written
     ([A raw command](#a-raw-command)).
 - **Its closing lines other than `END`**: `ELSE` and `ELSE IF` for `IF`,
   `UNTIL` for `REPEAT`.
@@ -105,7 +105,7 @@ A keyword's signature decides seven things about how a line is read:
   `ON`'s does, wherever it has a body
   ([below](#then-a-body-of-one-statement)).
 - **Whether a line with no command opens a block that is one**, as a `RUN`'s
-  and a `START`'s does ([A command as a block](#a-command-as-a-block)).
+  does ([A command as a block](#a-command-as-a-block)).
 - **Whether a last word `WITH` opens a block**, as it does for an instruction
   the language doesn't have itself
   ([below](#with-whats-attached-to-a-statement)).
@@ -270,7 +270,7 @@ option  := "--" name [ "=" ( word | list | object ) ]
 
 ### A raw command
 
-A `RUN`'s or `START`'s command is the shell's, as in Docker: it's handed on
+A `RUN`'s command is the shell's, as in Docker: it's handed on
 as written once `${…}` values are read into it and continued lines joined
 ([RUN](instructions/run.md)). A continued line is
 joined to the one before it by one space, the `\` and the line's indent
@@ -280,7 +280,7 @@ taken out, and the command's trailing spaces are dropped.
   in the line is the shell's, which reads a word starting with `#` as a
   comment too, so `RUN make   # builds it` works as it reads, and
   `RUN echo '[Video] # set by wrappa' >> scummvm.ini` writes the whole text.
-  So a `START`'s `AS <name>` takes no comment after its command: the comment
+  So a `RUN --detach`'s `AS <name>` takes no comment after its command: the comment
   goes on the line above.
 - **`$` is the `.wap` file's first.** `${…}` reads a `.wap` file value, so a
   shell variable in braces is written `$${HOME}`; `$HOME` and `$$` are left
@@ -338,25 +338,26 @@ taken out, and the command's trailing spaces are dropped.
   that reads the command first can read it its own way (the wine module's
   does, so `RUN wine C:\setup.exe` works where `USE wine` is in scope);
   without one, quote the path: `RUN wine "C:\setup.exe"`.
-- **A `START`'s command ends at the line's last unquoted `AS <name>`**, and
-  `AS` is case-insensitive ([Names and `AS`](#names-and-as)). So
-  `START say Save as draft` runs `say Save`, as a process named `draft`. To
-  keep the word, quote it: `START say Save "as" draft` always works, as the
-  shell removes the quotes and the program gets the same three words.
-  Quoting the phrase, `START say "Save as draft"`, also stops `AS` ending
+- **Without `--detach`, a `RUN` takes no `AS`**, so the shell gets every word:
+  `RUN say Save as draft` says all three.
+- **A `RUN --detach`'s command ends at the line's last unquoted `AS <name>`**,
+  and `AS` is case-insensitive ([Names and `AS`](#names-and-as)). So
+  `RUN --detach say Save as draft` runs `say Save`, as a process named
+  `draft`. To keep the word, quote it: `RUN --detach say Save "as" draft`
+  always works, as the shell removes the quotes and the program gets the same
+  three words.
+  Quoting the phrase, `RUN --detach say "Save as draft"`, also stops `AS` ending
   the command, and often reads better, but the program then gets one
   argument instead of three, which is the same only to a program that joins
   its arguments, as `say` does.
 - **`wrappa fmt` writes it `AS`**, which shows what wrappa reads
-  (`START say Save AS draft`), and **`wrappa lint` warns about a lower-case
+  (`RUN --detach say Save AS draft`), and **`wrappa lint` warns about a lower-case
   `as` ending a raw command**, which is only seen in a file `fmt` hasn't
   formatted, in case quotes were meant.
-- **`RUN` takes no `AS`**, so in a `RUN` the shell gets every word:
-  `RUN say Save as draft` says all three.
 
 ### A command as a block
 
-A `RUN` or `START` with no command on its line takes the lines below it, to
+A `RUN` with no command on its line takes the lines below it, to
 its `END`, as its command:
 
 ```wrapp
@@ -367,9 +368,10 @@ RUN --network=default
 END
 ```
 
-- **Its options stay on its first line**, with a `START`'s `AS <name>`, and
-  a comment may follow them. Anything else on the line is a command, so
-  there's no block: `RUN \` continues onto the next line as ever.
+- **Its options stay on its first line**, with a
+  [`RUN --detach`](instructions/run.md#run---detach)'s `AS <name>`, and a comment may
+  follow them. Anything else on the line is a command, so there's no block:
+  `RUN \` continues onto the next line as ever.
 - **Its lines are one command, run by one shell**, so a `cd` or a variable
   one line sets lasts to the last of them.
 - **The first command that fails ends it**, with that command's exit code,
@@ -403,7 +405,7 @@ END
 
 ### `WITH`: what's attached to a statement
 
-A `RUN`'s or `START`'s block can have a second part, after a line that's only
+A `RUN`'s block can have a second part, after a line that's only
 `WITH`: what's attached to the statement while its process is alive.
 
 ```wrapp
@@ -418,7 +420,7 @@ WITH
   ON QUIET --for=10m THEN FAIL "The installer stopped making progress"
 END
 
-START AS server
+RUN --detach AS server
   ./serve.sh
 WITH
   ON OUTPUT CONTAINS "Listening" THEN READY
@@ -428,7 +430,7 @@ END
 | In a `WITH` | Does |
 | --- | --- |
 | [`ON`](instructions/on.md) | Hears the process's own events, and any other `ON`'s ([variables-and-signals.md § "Events of a statement's own"](variables-and-signals.md#events-of-a-statements-own)). |
-| [`MOUNT`](instructions/mount.md), for a `RUN` | Puts a mount in the app before the command starts, and removes it after it ends. |
+| [`MOUNT`](instructions/mount.md), for a `RUN` | Puts a mount in the app before the command starts, and removes it after it ends (a `RUN --detach`'s, after its `STOP`, its `WAIT` or its stage's end). |
 
 An `ON`'s body in a `WITH` can give its own statement three commands:
 
@@ -436,22 +438,24 @@ An `ON`'s body in a `WITH` can give its own statement three commands:
 | --- | --- |
 | [`STOP`](instructions/stop.md) | Ends the process, and the statement succeeds. |
 | [`FAIL`](instructions/fail.md) | Ends the process, and the statement fails. |
-| [`READY`](instructions/ready.md), for a `START` | Lets what follows the `START` go on. |
+| [`READY`](instructions/ready.md), for a `RUN --detach` | Lets what follows it go on. |
 
 - **The command is always a block.** A command written on the statement's
   line has no `WITH`: to give it one, move it to a line of its own.
 - **It's a line that's only `WITH`**, in upper case, which a comment may
   follow, as the block's `END` is. A `with` in lower case is the command's.
   In a heredoc or a quote, a line that's only `WITH` ends the command too.
-- **What's attached lasts as long as the process.** Its `ON`s are armed
-  before the process runs anything, and hear nothing once it has ended. In a
-  build, a `RUN`'s mounts are gone before the next statement.
+- **Its `ON`s last as long as the process**: they're armed before it runs
+  anything, and hear nothing once it has ended.
+- **Its mounts last as long as the statement.** In a build, a `RUN`'s are gone
+  before the next statement, and a `RUN --detach`'s once its `STOP`, its `WAIT`
+  or its stage's end has seen to it.
 - **A process a command runner runs has a `WITH` too**
   ([processes-and-mounts.md § "Command runners"](processes-and-mounts.md#command-runners)),
   except a command a block runner takes, whose process wrappa can't tell
   ([`not-one-process-step`](../check-ids.md#not-one-process-step)).
-- **A name can't be declared in one**: a `MOUNT` in it takes no `AS`, as it's
-  removed with its statement.
+- **A name can't be declared in one**: a `MOUNT` in it takes no `AS`, as
+  nothing unmounts it by name.
 - **The statements a registered handler answers with take no `ON` in a
   `WITH`**, as they're part of the statement the handler works for. That
   statement can have one.
@@ -484,12 +488,12 @@ Where a line's name goes depends on what it names:
   `PARAM`, `FIELD`, `REGISTER INSTRUCTION`, `REGISTER PATH-SCHEME`,
   `REGISTER WATCHABLE`, `REGISTER KIND`.
 - **A name that labels the result of something a line does comes after
-  `AS`**, as in Docker's `FROM … AS`: `START … AS <name>`,
+  `AS`**, as in Docker's `FROM … AS`: `RUN --detach … AS <name>`,
   `MOUNT … AS <name>`, `USE … AS <name>`, and a custom
   instruction that returns a [handle](../glossary.md#handle)
   (`SERVER --port=8123 AS api`).
 - **The test**: could the line make sense with no name at all? If so, its
-  name comes after `AS`. So `AS` is optional on `START` and `MOUNT`: an
+  name comes after `AS`. So `AS` is optional on `RUN --detach` and `MOUNT`: an
   unnamed process or mount lasts until its stage's end
   ([processes-and-mounts.md](processes-and-mounts.md)). A stage is only ever
   built by being named, so `STAGE <name>` keeps its name first.
@@ -498,7 +502,7 @@ Where a line's name goes depends on what it names:
   unquoted. Anywhere else it's an ordinary word, and a
   literal "as" in that place is quoted.
 - **`AS` is case-insensitive**, as every keyword is ([Case](#case)), so a
-  lower-case `as` can end a `START`'s command
+  lower-case `as` can end a `RUN --detach`'s command
   ([A raw command](#a-raw-command)). `wrappa fmt` writes it `AS`.
 
 ## Handles and values
@@ -531,7 +535,7 @@ The slot decides how a word is read, never the word:
 - **Keywords are case-insensitive, and written in upper case by
   convention**, as in Docker: `stage` and `run` are `STAGE` and `RUN`. So
   are `END`, a signature's connecting words (`from`, `matches`) and `AS`:
-  `START … as wineserver` is `START … AS wineserver`, as Docker's
+  `USE ./wine.wap as wine` is `USE ./wine.wap AS wine`, as Docker's
   `FROM base as builder` is.
 - **A `.wap` file's own instructions are too**, though by convention
   `REGISTER INSTRUCTION` names one in lower case, and it's used in upper

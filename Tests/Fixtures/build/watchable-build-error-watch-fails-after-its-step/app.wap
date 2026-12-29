@@ -5,7 +5,7 @@ SIGNAL port-up
   ON MANUAL TRIGGER
   FIELD port --kind=integer
 END
-START AS server
+RUN --detach AS server
   MacOS/helper --tag=watchable-build-error-watch-fails-after-its-step-$RUN sleep 300
 WITH
   ON NET::PORT-OPEN 8123 THEN TRIGGER port-up --port=${event.port}

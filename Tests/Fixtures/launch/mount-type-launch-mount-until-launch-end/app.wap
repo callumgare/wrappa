@@ -3,7 +3,7 @@ REGISTER MOUNT-TYPE marker bin/marker
 APP --default-id=com.example.mount-type-launch-end
 RUN /usr/bin/true
 LAUNCH
-  START /bin/sleep 300 AS server
+  RUN --detach /bin/sleep 300 AS server
   MOUNT marker --file=${store.saves}/marker.txt
   RUN cat "${store.saves}/marker.txt" > "$HOME/seen.txt"
 END

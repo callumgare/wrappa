@@ -3,14 +3,14 @@ REGISTER INSTRUCTION try
   RUN echo ${param.what}
 END
 REGISTER INSTRUCTION run
-  START /usr/bin/true AS p
-  STOP p
+  EDIT a.ini --ini=a.b=1
+  EDIT a.ini --ini=a.c=1
 END
 
 STAGE base
   REGISTER INSTRUCTION add
-    START /usr/bin/true AS q
-    STOP q
+    EDIT a.ini --ini=a.b=1
+    EDIT a.ini --ini=a.c=1
   END
   TRY custom
 END
@@ -19,7 +19,7 @@ STAGE game FROM base
   ADD tool MacOS/
   LAUNCH
     TRY
-      START /usr/bin/true
+      SIGNAL up ON MANUAL TRIGGER
     END
   END
 END

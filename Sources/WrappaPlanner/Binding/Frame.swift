@@ -86,11 +86,12 @@ struct Frame {
   private func withRefusal(of keyword: Keyword, _ node: Node) -> String? {
     guard let withOf else { return nil }
     switch keyword.name {
-    case "MOUNT" where BodyContext.withs.contains(context) && withOf != "RUN":
+    case "MOUNT"
+    where BodyContext.withs.contains(context) && !["RUN", "RUN --detach"].contains(withOf):
       return "a \(withOf)'s WITH takes no MOUNT, as only a RUN's mounts last as long as it does: "
         + "write the MOUNT on a line of its own above the \(withOf)"
-    case "READY" where withOf != "START":
-      return "READY lets what follows a START go on, and this WITH is a \(withOf)'s"
+    case "READY" where withOf != "RUN --detach":
+      return "READY lets what follows a RUN --detach go on, and this WITH is a \(withOf)'s"
     case "STOP" where context == .buildWithOn && node.firstPlainWord != nil:
       return "in a build, an ON in a WITH acts only on its own statement: STOP alone ends the "
         + "\(withOf)'s process"
@@ -110,11 +111,11 @@ struct Frame {
   }
 
   /// Why a `PARAM` isn't taken here, with its check: a runner's named like one of `RUN`'s
-  /// or `START`'s own options is `reserved-option`, any other `wrong-context`.
+  /// own options is `reserved-option`, any other `wrong-context`.
   func paramRefusal(_ param: ParamLine) -> (check: String, message: String)? {
     guard let message = paramRefusalMessage(param) else { return nil }
     if point == "COMMAND-RUNNER", param.options.keys.contains("option"), let name = param.name,
-      Self.runAndStartOptions.contains(name)
+      Self.runOptions.contains(name)
     {
       return ("reserved-option", message)
     }
@@ -131,15 +132,15 @@ struct Frame {
       return "a PARAM comes before every other statement of its block"
     }
     // docs/extensions/extension-points.md § "Its options" - a runner's PARAMs are only options,
-    // and none RUN or START has.
+    // and none RUN has.
     // docs/modules/overview.md § "Its params" - a module's are of no handle's kind, and none is
     // named checksum, format, help or allow-path.
     if point == "COMMAND-RUNNER" {
       if !param.options.keys.contains("option") {
         return "a command runner's PARAMs are options: give it --option"
       }
-      if let name = param.name, Self.runAndStartOptions.contains(name) {
-        return "a command runner's PARAM can't be named \(name), an option RUN or START has"
+      if let name = param.name, Self.runOptions.contains(name) {
+        return "a command runner's PARAM can't be named \(name), an option RUN has"
       }
     }
     if isFile {
@@ -154,9 +155,8 @@ struct Frame {
     return nil
   }
 
-  /// The options `RUN` and `START` have, which a runner's `PARAM`s can't share.
-  static let runAndStartOptions: Set<String> = Set(
-    (Run.signature.options + Start.signature.options).map { $0.name })
+  /// The options `RUN` has, which a runner's `PARAM`s can't share.
+  static let runOptions: Set<String> = Set(Run.signature.options.map { $0.name })
 
   /// What the blocks around a node narrow its context by.
   private func narrowing(of keyword: Keyword) -> String? {

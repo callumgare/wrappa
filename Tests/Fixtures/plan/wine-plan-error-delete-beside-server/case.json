@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/modules/wine/prefix.md § \"The prefix\" - --delete fails the plan while a Wine process is alive, naming its START",
+    "docs/modules/wine/prefix.md § \"The prefix\" - --delete fails the plan while a Wine process is alive, naming its RUN --detach",
     "docs/cli.md § \"Check ids\""
   ],
-  "about": "WINE::PREFIX --delete while a started wineserver is alive fails the plan, naming its START.",
+  "about": "WINE::PREFIX --delete while a started wineserver is alive fails the plan, naming its RUN --detach.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

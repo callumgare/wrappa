@@ -46,8 +46,8 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.
 - **With `--option`, it's an option**, given as `--<name>=<value>` anywhere
-  in the statement. A command runner's are all options, given on the `RUN` or
-  `START` whose command it handles, as its command is its only argument
+  in the statement. A command runner's are all options, given on the `RUN`
+  whose command it handles, as its command is its only argument
   ([extensions/extension-points.md § "Its options"](../../extensions/extension-points.md#its-options)).
 - **`--default=<value>`** is its value when it isn't given. One with no
   default must be given, or planning fails, except for an option of kind
@@ -125,6 +125,6 @@ ADD-ICON assets/putty-hd.icns --name=putty-hd    # Resources/putty-hd.icns
 | [`missing-option`](../../check-ids.md#missing-option) | A use leaving out an option with no default. |
 | [`wrong-kind`](../../check-ids.md#wrong-kind) | A value of another kind, a handle of another kind, or a `--default` on a handle's kind. |
 | [`undeclared-name`](../../check-ids.md#undeclared-name) | A handle's name that nothing declares where the instruction is used. |
-| [`reserved-option`](../../check-ids.md#reserved-option) | A command runner's option named as one of `RUN`'s or `START`'s own. |
+| [`reserved-option`](../../check-ids.md#reserved-option) | A command runner's option named as one of `RUN`'s own. |
 
 </details>

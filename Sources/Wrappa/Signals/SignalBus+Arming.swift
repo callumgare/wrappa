@@ -26,7 +26,7 @@ extension SignalBus {
   }
 
   /// A watcher added to those read. `own` is the process of the statement whose `WITH` it's
-  /// in, and `endsWith` the one whose end disarms it, a `START`'s.
+  /// in, and `endsWith` the one whose end disarms it, a `RUN --detach`'s.
   func add(
     _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL?,
     own: MonitoredProcess? = nil, endsWith: MonitoredProcess? = nil, run: Int? = nil

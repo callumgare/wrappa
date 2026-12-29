@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/why.txt": {
+      "type": "file",
+      "contents": "RUN --detach at app.wap:5 failed: its command ran past its --timeout of 3s, so it was ended\n"
+    }
+  }
+}

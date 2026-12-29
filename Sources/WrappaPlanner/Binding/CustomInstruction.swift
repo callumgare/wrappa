@@ -159,7 +159,7 @@ extension CustomInstruction {
       let words = node.keyword.split(separator: " ").map { $0.uppercased() }
       if let stated = Binder.statedKind(node) { return stated }
       if let made = words.dropFirst().first(where: { !$0.hasPrefix("--") }) {
-        return Binder.handleKind(made: made)
+        return Binder.handleKind(madeBy: node, made)
       }
       guard let name = node.firstPlainWord?.literal else { return nil }
       var kinds: [String] = []

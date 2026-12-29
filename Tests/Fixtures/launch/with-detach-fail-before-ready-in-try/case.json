@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/fail.md § \"FAIL\" - while the RUN --detach still waits to be ready, it's the RUN --detach that fails, which in a launch a TRY around it can catch"
+  ],
+  "about": "A FAIL before the READY fails the RUN --detach, which a TRY catches, and the launch goes on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "server-$RUN"
+    ]
+  }
+}

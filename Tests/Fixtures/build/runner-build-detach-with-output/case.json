@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"As a process\" - a command a runner runs itself in a RUN --detach is a process; its standard output and standard error are the process's stdout and stderr, and so its output",
+    "docs/wrapp/variables-and-signals.md § \"Events of a statement's own\" - an ON in a RUN --detach's WITH listens while the started process is alive"
+  ],
+  "about": "A RUN --detach the wine runner runs as a process, with an ON OUTPUT in its WITH: it hears the line its work wrote, and triggers once with its data, before the STOP ends it.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "rules-script": {"bin/wine": "rules.json"}
+}

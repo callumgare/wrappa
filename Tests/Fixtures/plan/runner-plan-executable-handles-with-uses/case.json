@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/protocol/actions.md § \"Example: a command runner\" - the second it handles itself: handle: true, then describe with the command and the RUN's options, --uses among them, answering an execute step",
-    "docs/extensions/protocol/actions.md § \"Running a command\" - handle: true: its own; wrappa then sends describe, with the command and the RUN's or START's options (--uses, --network, a mount for each MOUNT of its WITH, and those RUN doesn't have, which are the runner's own), and plans the steps it answers in its place",
+    "docs/extensions/protocol/actions.md § \"Running a command\" - handle: true: its own; wrappa then sends describe, with the command and the RUN's or RUN --detach's options (--uses, --network, a mount for each MOUNT of its WITH, and those RUN doesn't have, which are the runner's own), and plans the steps it answers in its place",
     "docs/extensions/extension-points.md § \"Its options\" - an executable handler is given them with the RUN's own and checks them",
     "docs/extensions/protocol/actions.md § \"The actions\" - a use's options are in the order written, each a name and its value; context has used-in, stage and platform",
     "docs/formats/plan.md § \"Handlers a step uses\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",

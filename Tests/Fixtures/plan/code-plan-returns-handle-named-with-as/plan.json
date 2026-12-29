@@ -15,7 +15,7 @@
       {"id": 4, "instruction": "RUN", "content": [{"at": {"file": "app.wap", "line": 4}}]},
       {"id": 5, "instruction": "STOP", "content": [{"at": {"file": "app.wap", "line": 5}}]},
       {"id": 6, "instruction": "LAUNCH"},
-      {"id": 7, "origin": {"handler": "bin/server", "use": 3}, "instruction": "START", "content": [{"display": "START /bin/sleep 30 AS api"}]}
+      {"id": 7, "origin": {"handler": "bin/server", "use": 3}, "instruction": "RUN", "content": [{"display": "RUN --detach /bin/sleep 30 AS api"}]}
     ]
   }
 }

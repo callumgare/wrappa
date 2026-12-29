@@ -31,7 +31,6 @@
       "SET",
       "SIGNAL",
       "STAGE",
-      "START",
       "STOP",
       "STORE",
       "TRIGGER",
@@ -61,8 +60,8 @@
     "raw": [
       "RUN"
     ],
-    "rawEndingAtAS": [
-      "START"
+    "asNamesRawWith": [
+      "detach"
     ],
     "expression": [
       "IF",
@@ -258,7 +257,7 @@
           ]
         },
         {
-          "begin": "(?:^|\\G)\\s*((?i:RUN|START))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*)(?:[ \\t]+((?i:AS))[ \\t]+([^\\s\"#]+))?[ \\t]*((?<=[ \\t])#.*)?$",
+          "begin": "(?:^|\\G)\\s*((?i:RUN))(?=(?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*[ \\t]*(?:(?<=[ \\t])#.*)?$|(?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*[ \\t]+--detach(?=\\s|$))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*)(?:[ \\t]+((?i:AS))[ \\t]+([^\\s\"#]+))?[ \\t]*((?<=[ \\t])#.*)?$",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"
@@ -297,35 +296,7 @@
           ]
         },
         {
-          "begin": "(?:^|\\G)\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:RUN))(?=\\s|$)",
-          "beginCaptures": {
-            "1": {
-              "name": "keyword.other.instruction.wrapp"
-            },
-            "2": {
-              "patterns": [
-                {
-                  "include": "#leading-options"
-                }
-              ]
-            },
-            "3": {
-              "name": "keyword.other.instruction.wrapp"
-            }
-          },
-          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
-          "contentName": "meta.embedded.shell.wrapp",
-          "patterns": [
-            {
-              "include": "#raw-options"
-            },
-            {
-              "include": "#raw-command"
-            }
-          ]
-        },
-        {
-          "begin": "(?:^|\\G)\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:START))(?=\\s|$)",
+          "begin": "(?:^|\\G)\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:RUN))(?=(?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|\\{[^}]*\\}|\\[[^\\]]*\\]|[^\\s\"\\[{])*)?)*[ \\t]+--detach(?=\\s|$))",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"
@@ -357,6 +328,34 @@
                   "name": "entity.name.variable.wrapp"
                 }
               }
+            },
+            {
+              "include": "#raw-command"
+            }
+          ]
+        },
+        {
+          "begin": "(?:^|\\G)\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:RUN))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "contentName": "meta.embedded.shell.wrapp",
+          "patterns": [
+            {
+              "include": "#raw-options"
             },
             {
               "include": "#raw-command"
@@ -440,7 +439,7 @@
           ]
         },
         {
-          "begin": "(?:^|\\G)\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|REGISTER[ \\t]+EDITOR|ON[ \\t]+VAR[ \\t]+CHANGE|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|READY|STAGE|START|STORE|WHILE|EDIT|FAIL|FROM|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|VAR|IF|ON))(?=\\s|$))?",
+          "begin": "(?:^|\\G)\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|REGISTER[ \\t]+EDITOR|ON[ \\t]+VAR[ \\t]+CHANGE|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|READY|STAGE|STORE|WHILE|EDIT|FAIL|FROM|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|VAR|IF|ON))(?=\\s|$))?",
           "beginCaptures": {
             "1": {
               "name": "keyword.other.instruction.wrapp"

@@ -1,10 +1,18 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `RUN`: runs a shell command, sandboxed (docs/wrapp/instructions/run.md § "RUN"). A
-/// command runner's options are its signature's, planned by the planner.
+/// `RUN`: runs a shell command, sandboxed (docs/wrapp/instructions/run.md § "RUN"), or,
+/// with `--detach`, starts it as a process that runs beside the steps after it
+/// (docs/wrapp/instructions/run.md § "`RUN --detach`"). A command runner's options
+/// are its signature's, planned by the planner.
 public struct Run: WrappaInstruction {
   public static let keyword = "RUN"
+  /// A `RUN --detach` makes one, named by its `AS`.
+  public static let returns: Schema? = .handle(.process)
+  /// The option that has its command run beside what follows, and its line end at its `AS`.
+  package static let detachOption = "detach"
+
+  @Option(name: Run.detachOption) var detach = false
 
   @Option(name: "network", kind: Schema.text.oneOf(["none", "default"])) var network = "none"
   @Option(name: "uses", repeating: .text) var uses: [String]
@@ -36,6 +44,15 @@ public struct Run: WrappaInstruction {
     let shellCommand = try command.shellText()
     let path = try await core.usePrograms(
       (ShellWords.firstProgram(shellCommand).map { [$0] } ?? []) + uses)
+    if detach {
+      try await step.work("start") {
+        try await core.startProcess(
+          "/bin/sh", arguments: command.shellArguments(shellCommand),
+          environment: try Self.environment(core, path: path), timeout: limit,
+          mounts: try await core.placeMounts(specs))
+      }
+      return
+    }
     try await step.work("run") {
       let environment = try Self.environment(core, path: path)
       let placed = try await core.placeMounts(specs)

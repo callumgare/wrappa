@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a process that ends before it's ready fails the statement",
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a MOUNT in its WITH is placed before the process starts, and removed once its STOP, its WAIT or its stage's end has seen to it"
+  ],
+  "about": "In a launch, a RUN --detach that fails as its process ends before it's ready has its mount removed before its TRY's ELSE runs.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/marker": "rules.json"
+  }
+}

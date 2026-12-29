@@ -148,7 +148,7 @@ struct RunnerCommand: Equatable {
   }
 }
 
-/// What the runners made of a `RUN`'s or `START`'s command: the command that runs, the
+/// What the runners made of a `RUN`'s command: the command that runs, the
 /// runners that rewrote it, in order, and the one that runs it itself, if one does.
 struct RunnerResolution {
   var command: RunnerCommand
@@ -158,7 +158,7 @@ struct RunnerResolution {
   var matched = 0
 }
 
-/// A command runner's part in a `RUN` or `START`: its rewrites, and, for one that runs the
+/// A command runner's part in a `RUN`: its rewrites, and, for one that runs the
 /// command itself, its steps.
 struct RunnerOutcome {
   var rewrittenBy: [String] = []
@@ -166,15 +166,15 @@ struct RunnerOutcome {
   var handling: PlannedHandling?
 }
 
-// Command runners, asked about each `RUN`'s and `START`'s command while planning:
+// Command runners, asked about each `RUN`'s command while planning:
 // - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER"
 // - docs/extensions/protocol/actions.md § "Running a command"
 extension Planning {
-  /// The `RUN` and `START` options a runner's `describe` is given, beside its own, and a
+  /// The `RUN` options a runner's `describe` is given, beside its own, and a
   /// `WITH`'s mounts: the rest are wrappa's alone (docs/extensions/protocol/actions.md § "Running a command").
   static let runnerGivenOptions: Set<String> = ["uses", "network", "mount"]
 
-  /// The command a build's `RUN` or `START` runs, as asked about: text, every value known.
+  /// The command a build's `RUN` runs, as asked about: text, every value known.
   static func buildCommand(_ argument: JSONValue) -> RunnerCommand? {
     guard let raw = WrappaExtensionKit.RawCommand(json: argument),
       let text = try? raw.shellText()

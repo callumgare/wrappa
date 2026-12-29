@@ -1,0 +1,3 @@
+[{"when": {"action": "resolve", "phase": "plan"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan"}, "answer": {"statements": [{"execute": {"serve": "server"}, "label": "wine server", "calls": [], "process": true}]}},
+ {"when": {"provider": "command-runner", "action": "execute", "phase": "launch"}, "do": [{"sh": "touch \"$HOME/asked.txt\"; sleep 300"}], "answer": {}, "times": 1}]

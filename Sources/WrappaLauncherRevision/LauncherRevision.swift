@@ -2,5 +2,5 @@
 
 /// The launcher's revision: a hash of its sources, its dependencies' and Package.swift.
 public enum LauncherRevision {
-  public static let value = "ee696629d123e53a"
+  public static let value = "263b91c5f3072902"
 }

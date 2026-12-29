@@ -258,7 +258,7 @@ days after.
   A launch's, and what the tests start themselves, aren't.
 - **What's left can stall the whole Mac.** Leftovers seen on one Mac included handlers
   waiting for a `hello` that never came, lock holders, headless launchers, and
-  `START until [ -e Resources/go ]; do sleep 0.05; done` loops. Each loop started a
+  `RUN --detach until [ -e Resources/go ]; do sleep 0.05; done` loops. Each loop started a
   `sleep` 20 times a second. Under load, one waited for the CPU partway through `execve`,
   and the kernel's process lookup waited on it. So `ps`, and everything else that lists
   processes, took up to 33 s.

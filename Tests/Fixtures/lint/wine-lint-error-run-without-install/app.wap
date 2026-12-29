@@ -2,7 +2,7 @@ USE wine
 APP --default-id=com.example.wine-lint-no-install
 
 STAGE game
-  START wineserver --foreground --persistent AS wineserver
+  RUN --detach wineserver --foreground --persistent AS wineserver
   RUN wine 'C:\setup.exe'
   STOP wineserver
   LAUNCH /usr/bin/true

@@ -2,7 +2,7 @@
   "run-order": {"$includes": [{"run": 4, "statement": 6, "in": 3, "from": null, "stage": "game"}]},
   "statements": {
     "$includes": [
-      {"id": 3, "instruction": "START"},
+      {"id": 3, "instruction": "RUN"},
       {"id": 5, "instruction": "STOP"},
       {"id": 9, "origin": {"handler": "bin/checker", "use": 4}, "instruction": "RUN", "content": [{"display": "RUN echo checked"}]}
     ]

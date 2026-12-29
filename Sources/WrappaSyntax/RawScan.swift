@@ -55,7 +55,7 @@ struct RawScan {
   /// Whether the last character was a `\` the shell reads as escaping the next.
   var escaped = false
   /// Where each shell word outside quotes starts, as an index into `elements`, and its
-  /// location: for finding a `START`'s `AS <name>`.
+  /// location: for finding a `RUN --detach`'s `AS <name>`.
   var wordStarts: [(index: Int, location: SourceLocation)] = []
 
   /// The `((`s open, each by how many contexts and `(`s were open before its second `(`.

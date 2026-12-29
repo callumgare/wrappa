@@ -1,10 +1,10 @@
 # FAIL
 
-Ends the [`RUN`](run.md), [`START`](start.md) or code instruction's use whose
+Ends the [`RUN`](run.md) or code instruction's use whose
 `WITH` it's in, which fails.
 
 ```text
-FAIL ["<reason>"]         # in an ON of a RUN's, START's or code instruction's WITH
+FAIL ["<reason>"]         # in an ON of a RUN's or code instruction's WITH
 ```
 
 ```wrapp
@@ -25,8 +25,8 @@ A build that fails so says `The disk is full`, with the step it was.
   [error window](../../app-runtime.md#the-error-window) shows it. Without a
   reason, the failure says where the `FAIL` is. It's text, and may read values,
   the trigger's included: `FAIL "Copying ${event.file} failed"`.
-- **A failure of a `START`'s fails the build, or the launch**, whatever step is
-  running then. While the `START` still waits to be ready, it's the `START`
+- **A failure of a `RUN --detach`'s fails the build, or the launch**, whatever step is
+  running then. While it still waits to be ready, it's the `RUN --detach`
   that fails, which in a launch a `TRY` around it can catch.
 - **It does nothing once the statement has been ended** by an earlier `STOP` or
   `FAIL` of its own, or while something else is ending its process

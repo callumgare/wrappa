@@ -6,8 +6,8 @@ their windows and graphics, and the module's signals.
 
 ## Running programs
 
-The module's [command runner](../../glossary.md#command-runner) runs a `RUN`'s
-or `START`'s command when it's Wine's. That's one starting with:
+The module's [command runner](../../glossary.md#command-runner) runs a `RUN`'s command when
+it's Wine's. That's one starting with:
 
 - `wine`, `wine64` (if the version ships it) or `wineserver`;
 - a Windows path (`C:\…`), which is as if `wine` came before it;
@@ -87,7 +87,7 @@ finds its own folder, and `D:\…` follows that drive's link.
 Each option is one word, `--<name>=<value>`. Its value is text the runner reads
 itself, so wrappa never resolves a Windows path in one. A launch option on a
 build's `RUN` fails the plan, named as a launch's. So does any of them on a
-`START wineserver`, which runs no program of the game's.
+`RUN --detach wineserver`, which runs no program of the game's.
 
 - **`--clear`** takes Windows paths split at `;`, each on `C:`. One that's
   `C:\` itself, or has a `.` or `..` part, fails the plan. Each is removed at
@@ -173,8 +173,8 @@ program started, with no limit
 
 | Check id | When |
 | --- | --- |
-| [`prefix-not-created`](../../check-ids.md#prefix-not-created) | A Wine `RUN` or `START` with the prefix `none` (never created, or deleted); or, in a build, `packed`, naming what packed it |
-| [`wine-not-installed`](../../check-ids.md#wine-not-installed) | A Wine `RUN` or `START` with no `WINE::INSTALL` before it |
+| [`prefix-not-created`](../../check-ids.md#prefix-not-created) | A Wine `RUN` with the prefix `none` (never created, or deleted); or, in a build, `packed`, naming what packed it |
+| [`wine-not-installed`](../../check-ids.md#wine-not-installed) | A Wine `RUN` with no `WINE::INSTALL` before it |
 | [`feature-missing`](../../check-ids.md#feature-missing) | An `EDIT --registry` of `ColorDepth` for a version without `color-depth` |
 | [`handler-warning`](../../check-ids.md#handler-warning) | A warning: a launch option that does nothing (`--window`, `--mouse`, `--quit-key`, `--quit-confirm-key`, `--fullscreen-setting`) |
 
@@ -185,7 +185,7 @@ program started, with no limit
 Sharing a server between steps is written, never implicit:
 
 ```wrapp
-START wineserver --foreground --persistent AS wineserver
+RUN --detach wineserver --foreground --persistent AS wineserver
 RUN wine 'C:\setup\setup.exe' /s
 RUN wine 'C:\setup\patch.exe' /s
 STOP wineserver
@@ -196,7 +196,7 @@ STOP wineserver
   before the next [layer](../../glossary.md#layer), as no layer is kept while
   it's alive
   ([processes-and-mounts.md § "Layers"](../../wrapp/processes-and-mounts.md#layers)).
-- **Only `wineserver` can be `START`ed.** A `START` of any other Wine program
+- **`wineserver` is the only Wine program `RUN --detach` takes.** Any other
   fails the plan, as only the server says when it's ready and how it's
   stopped. The runner adds `--foreground` when the command doesn't have it, as
   a server that forks away would be lost track of.

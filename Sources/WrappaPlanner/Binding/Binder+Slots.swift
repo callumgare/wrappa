@@ -1,3 +1,4 @@
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 import WrappaValues
@@ -99,6 +100,12 @@ extension Binder {
           "repeated-option", "--\(option.name) may be given once", at: option.location)
       }
       given.insert(option.name)
+      // docs/wrapp/instructions/run.md § "`RUN --detach`" - whether its line ends at its `AS`
+      // is known before any value is.
+      if name == "RUN", option.name == Run.detachOption, option.value != nil {
+        report(
+          "wrong-kind", "RUN --detach is written bare: it takes no value", at: option.location)
+      }
       let schema = slot.repeats ? (slot.schema.items ?? .any) : slot.schema
       bound.append(
         BoundOption(

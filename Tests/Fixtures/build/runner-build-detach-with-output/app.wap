@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-start-monitor
+SIGNAL copying
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+RUN --detach AS wineserver
+  wine server
+WITH
+  ON OUTPUT MATCHES "Copying (?<done>\d+)" THEN TRIGGER copying --done=${event.done}
+END
+STOP wineserver
+LAUNCH /usr/bin/true

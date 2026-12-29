@@ -1,7 +1,7 @@
 APP --default-id=com.example.proc
 
 STAGE base
-  START /bin/sleep 5
+  RUN --detach /bin/sleep 5
   RUN /usr/bin/true
 END
 

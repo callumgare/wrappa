@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - in a block, no later step runs, and the started processes and mounts still alive are stopped and removed, newest first, as at any launch's end"
+  ],
+  "about": "A quit that comes after a RUN --detach's mount is placed, but before its command runner has said which program it started, removes the mount.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "quit": {
+    "signal": "TERM",
+    "when-file": "$HOME/asked.txt"
+  },
+  "rules-script": {
+    "bin/marker": "rules.json",
+    "bin/wine": "wine-rules.json"
+  }
+}

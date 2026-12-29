@@ -16,7 +16,7 @@ extension RealWineTests {
       WINE::INSTALL --version=real-1.0
       WINE::PREFIX --create
       EDIT --registry="HKCU\\Software\\WrappaTest\\Alone=written-alone"
-      START wineserver --foreground --persistent AS wineserver
+      RUN --detach wineserver --foreground --persistent AS wineserver
       EDIT --registry="HKCU\\Software\\WrappaTest\\Beside=written-beside"
       EDIT --registry="HKCU\\Software\\WrappaTest\\Wide=written-Café-東京"
       RUN wine reg query 'HKCU\\Software\\WrappaTest'

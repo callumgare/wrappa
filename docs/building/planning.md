@@ -57,7 +57,7 @@ needs at least 2.4 GB on Macintosh HD, and 6.1 GB on Games, and what 3 steps wri
   handler's work, writes; and a download not yet in the cache, as planning
   makes no request. A layer the build will keep, which costs what its step
   changed, isn't counted either.
-- **What's listed** is every step that writes but `ADD`: `RUN`, `START`,
+- **What's listed** is every step that writes but `ADD`: `RUN`,
   `EDIT`, and a module's or custom instruction. `STOP`, `WAIT`, `MOUNT`,
   `UNMOUNT`, `TRIGGER` and `SET` write nothing of their own. An `ADD` is
   listed only when what it writes can't be counted: one from a store, a

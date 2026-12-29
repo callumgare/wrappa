@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaPlanner
 import WrappaRuntime
 
-// A `RUN` or `START` whose command a command runner runs itself, built: the runner's
+// A `RUN` whose command a command runner runs itself, built: the runner's
 // steps in the `RUN`'s place, part of its step, its mounts in place for all of them; a
 // process its runner's work runs, started, ready and stopped as the runner says.
 // - docs/extensions/extension-points.md § "Its forms"
@@ -17,7 +17,7 @@ import WrappaRuntime
 extension Builder {
   /// The step's command runner, if one runs its command itself.
   static func commandRunner(of planned: PlannedStatement) -> PlannedHandling? {
-    guard ["RUN", "START"].contains(planned.keyword), planned.execute == nil else { return nil }
+    guard planned.keyword == "RUN", planned.execute == nil else { return nil }
     return planned.handledBy.first { $0.point == .commandRunner }
   }
 
@@ -38,12 +38,22 @@ extension Builder {
     // docs/extensions/extension-points.md § "Its forms" - the RUN's mounts are in place
     // for all of its runner's steps.
     let placed = try await context.placeMounts(specs)
+    // docs/wrapp/instructions/run.md § "`RUN --detach`" - they're the process's until it ends,
+    // as its time is.
+    if planned.isDetachedRun {
+      context.processMounts.keep { await context.removeMounts(placed) }
+      do {
+        try await runnerSteps(planned, handling, at: place)
+      } catch {
+        await context.processMounts.notStarted()
+        throw error
+      }
+      return
+    }
     do {
       // docs/wrapp/instructions/run.md § "RUN" - `--timeout` ends a handled RUN's work as
       // it ends a RUN's command, and fails the step.
-      let limit = planned.options.first { $0.name == "timeout" }?.value?.stringValue
-        .flatMap(DurationText.seconds)
-      if planned.keyword == "RUN", let limit {
+      if let limit = Self.timeout(planned) {
         try await Self.within(limit) { try await self.runnerSteps(planned, handling, at: place) }
       } else {
         try await runnerSteps(planned, handling, at: place)
@@ -55,10 +65,16 @@ extension Builder {
     await context.removeMounts(placed)
   }
 
+  /// Its `--timeout`, in seconds.
+  private static func timeout(_ planned: PlannedStatement) -> Double? {
+    planned.options.first { $0.name == "timeout" }?.value?.stringValue
+      .flatMap(DurationText.seconds)
+  }
+
   private func runnerSteps(
     _ planned: PlannedStatement, _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
-    let isProcess = planned.keyword == "START" || planned.with?.hears == true
+    let isProcess = planned.isDetachedRun || planned.with?.hears == true
     for node in handling.steps.flatMap(\.runnable) {
       let node = node.replacingStepTemp(with: place.stepTemp)
       guard let execute = node.execute else {
@@ -71,7 +87,7 @@ extension Builder {
         continue
       }
       if isProcess && execute.process {
-        if planned.keyword == "START" {
+        if planned.isDetachedRun {
           try await startRunnerProcess(planned, node, execute, handling, at: place)
         } else {
           try await runWorkProcess(node, execute, runner: (planned, handling), at: place)
@@ -126,7 +142,7 @@ extension Builder {
     return nil
   }
 
-  /// A `START` a runner runs: its work started, and left running; the `START` moves on
+  /// A `RUN --detach` a runner runs: its work started, and left running; it moves on
   /// once it has said which program it started, and once it's ready, when its step
   /// declared `ready` and no `READY` in its `WITH` decides instead
   /// (docs/extensions/protocol/needs.md § "`ready`: the process is ready").
@@ -147,7 +163,7 @@ extension Builder {
     }
     let onWarning = warning(at: place.execute.step.at, run: place.execute.step.run)
     // docs/formats/events.md § "Every run is in the plan" - a started process's output is on
-    // its START's run, by its name.
+    // its RUN's run, by its name.
     let processName = Self.processName(planned)
     let stop = RunnerStop(
       implementation: implementation, tree: place.execute.contents, temporary: temporary,
@@ -206,6 +222,7 @@ extension Builder {
     // docs/formats/events.md § "Runs reached and ended" - every started process has its
     // process-ended, a runner's too.
     let startedEvents = self.startedEvents(planned, step: place.execute.step)
+    let processMounts = place.context.processMounts
     let beingEnded = Flag()
     let monitored = MonitoredProcess(
       name: planned.asName, pid: pid, path: path, folder: folder,
@@ -213,17 +230,22 @@ extension Builder {
     let started = StartedProcess(
       name: planned.asName, stage: place.execute.stage, runner: runner,
       origin: Self.origin(planned.at, via: planned.via), beingEnded: beingEnded,
+      mounts: processMounts,
       onWarning: warning(at: place.execute.step.at, run: place.execute.step.run),
       onEnd: { await signals?.processEnded(monitored) },
       onEnded: { ending in startedEvents?.ended(ending) })
+    processMounts.started()
     await session.processes.add(started)
     let table = session.processes
     if let signals {
       await signals.started(monitored)
       await signals.stoppable(monitored, by: started)
     }
-    // Waiting until it's ready ends it when the build is cancelled, as a START's wait
-    // does, so a cancel never waits on a process that won't be ready.
+    if let limit = Self.timeout(planned) {
+      started.limit(to: limit) { await signals?.failed($0) }
+    }
+    // Waiting until it's ready ends it when the build is cancelled, as any detached RUN's
+    // wait does, so a cancel never waits on a process that won't be ready.
     if planned.with?.waitsForReady == true, let signals {
       let ready = await withTaskCancellationHandler {
         await signals.ready(monitored)
@@ -269,7 +291,7 @@ extension Builder {
       guard entry.runBy == by else {
         return "process \(index) (\(named)) isn't one it runs"
       }
-      // Which of those alive planned at its place it is, as a START in a loop is planned
+      // Which of those alive planned at its place it is, as a RUN in a loop is planned
       // there more than once.
       let origin = Self.origin(entry.at, via: entry.via)
       let occurrence = processes[..<index].filter {
@@ -299,7 +321,7 @@ extension Builder {
     }
   }
 
-  /// Where a `START` was planned, as what's alive beside a later step names it.
+  /// Where a `RUN --detach` was planned, as what's alive beside a later step names it.
   static func origin(_ at: SourceLocation, via: [String]) -> String {
     ([at.description] + via).joined(separator: "\u{0}")
   }

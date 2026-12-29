@@ -18,7 +18,7 @@ LAUNCH
   ON VAR CHANGE phase
     RUN echo ${var.phase}
   END
-  START AS server
+  RUN --detach AS server
     /bin/sleep 5
   WITH
     ON OUTPUT CONTAINS "ready" THEN TRIGGER said
@@ -38,7 +38,7 @@ LAUNCH
   EDIT store://saves/drift.ini --ini=Video.Height=960
   STOP server
   STOP server
-  START /bin/sleep 5 AS writer
+  RUN --detach /bin/sleep 5 AS writer
   WAIT writer
-  START /bin/sleep 5
+  RUN --detach /bin/sleep 5
 END

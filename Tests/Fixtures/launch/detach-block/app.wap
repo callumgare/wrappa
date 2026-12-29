@@ -1,0 +1,8 @@
+APP --default-id=com.example.block
+LAUNCH
+  RUN --detach AS worker
+    cd "$HOME"
+    echo worked > worked.txt
+  END
+  WAIT worker
+END

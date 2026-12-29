@@ -1,0 +1,16 @@
+STORE saves --key=com.example.mount-type-launch-detach-end.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-detach-end
+RUN /usr/bin/true
+LAUNCH
+  RUN --detach
+    trap 'echo stopped >> "$HOME/order.txt"; exit 0' TERM
+    echo ready
+    sleep 300 &
+    wait
+  WITH
+    MOUNT marker --file=${store.saves}/marker.txt
+    ON OUTPUT CONTAINS "ready" THEN READY
+  END
+  RUN sleep 1 && echo step >> "$HOME/order.txt"
+END

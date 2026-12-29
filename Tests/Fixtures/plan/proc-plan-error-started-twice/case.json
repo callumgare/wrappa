@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions/start.md § \"START\" - a process is started once: a name that's started again, in a target, fails the plan"
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a process is started once: a name that's started again, in a target, fails the plan"
   ],
-  "about": "A name started again, even after its process was stopped, fails the plan at the second START.",
+  "about": "A name started again, even after its process was stopped, fails the plan at the second RUN --detach.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

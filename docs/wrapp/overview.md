@@ -71,7 +71,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   and so are `AS` and an expression's operators (`AND`, `OR`, `NOT`, `IN`,
   `HAS`).
 - **Words are split on spaces**, and double quotes make one word of what's
-  between them; a `RUN`'s or `START`'s command is handed to the shell as
+  between them; a `RUN`'s command is handed to the shell as
   written, values quoted for it. `#` at the start of a word starts a
   comment, except in a raw command, where only a line of its own is one
   ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
@@ -86,7 +86,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   the shell's.
 - **A name that's the identity of what's defined comes first** (`STAGE game`,
   `VAR mode`); **one that labels what a line makes comes after `AS`**
-  (`START … AS server`, `USE … AS wine`).
+  (`RUN --detach … AS server`, `USE … AS wine`).
 - **A name a module provides is written after the module's and a `::`**:
   `STAGE game FROM wine::macfixes-11.23-build4`, `WINE::INSTALL`, `${wine::const.bin}`
   ([modules/overview.md](../modules/overview.md)).

@@ -57,7 +57,7 @@ import WrappaSyntax
   }
 
   @Test func anEscapedBlankIsntABlank() throws {
-    let parsed = try node(#"START foo bar\ as x"#)
+    let parsed = try node(#"RUN --detach foo bar\ as x"#)
     #expect(parsed.asName == nil)
     #expect(rawText(parsed) == #"foo bar\ as x"#)
     #expect(rawText(try node(#"RUN echo a\ "#)) == #"echo a\ "#)
@@ -88,39 +88,39 @@ import WrappaSyntax
     #expect(rawText(parsed) == #"echo {var.x == "'"|none} {d|none}"#)
   }
 
-  @Test func aRunTakesNoName() throws {
+  @Test func aRunWithoutDetachTakesNoName() throws {
     let parsed = try node("RUN say Save as draft")
     #expect(rawText(parsed) == "say Save as draft")
     #expect(parsed.asName == nil)
   }
 
-  @Test func aStartsCommandEndsAtItsLastUnquotedAs() throws {
-    let parsed = try node("START say Save as draft")
+  @Test func aDetachedRunsCommandEndsAtItsLastUnquotedAs() throws {
+    let parsed = try node("RUN --detach say Save as draft")
     #expect(rawText(parsed) == "say Save")
     #expect(parsed.asName?.text == "draft")
-    #expect(parsed.asName?.location == location(1, 19))
+    #expect(parsed.asName?.location == location(1, 26))
   }
 
-  @Test func aStartsNameMayFollowAContinuation() throws {
-    let parsed = try node("START wineserver --foreground \\\n  AS wineserver")
+  @Test func aDetachedRunsNameMayFollowAContinuation() throws {
+    let parsed = try node("RUN --detach wineserver --foreground \\\n  AS wineserver")
     #expect(rawText(parsed) == "wineserver --foreground")
     #expect(parsed.asName?.text == "wineserver")
   }
 
-  @Test func aQuotedAsDoesntEndAStartsCommand() throws {
-    #expect(try node(#"START say Save "as" draft"#).asName == nil)
-    #expect(rawText(try node(#"START say "Save as draft""#)) == #"say "Save as draft""#)
-    #expect(try node("START say 'Save as' draft").asName == nil)
+  @Test func aQuotedAsDoesntEndADetachedRunsCommand() throws {
+    #expect(try node(#"RUN --detach say Save "as" draft"#).asName == nil)
+    #expect(rawText(try node(#"RUN --detach say "Save as draft""#)) == #"say "Save as draft""#)
+    #expect(try node("RUN --detach say 'Save as' draft").asName == nil)
   }
 
-  @Test func onlyAnAsBeforeTheLastWordEndsAStartsCommand() throws {
-    let parsed = try node("START say as many as you like")
+  @Test func onlyAnAsBeforeTheLastWordEndsADetachedRunsCommand() throws {
+    let parsed = try node("RUN --detach say as many as you like")
     #expect(parsed.asName == nil)
     #expect(rawText(parsed) == "say as many as you like")
   }
 
-  @Test func aStartsNameTakesNoCommentAfterIt() throws {
-    let parsed = try node("START wineserver AS wineserver # the server")
+  @Test func aDetachedRunsNameTakesNoCommentAfterIt() throws {
+    let parsed = try node("RUN --detach wineserver AS wineserver # the server")
     #expect(parsed.asName == nil)
   }
 }

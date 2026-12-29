@@ -9,7 +9,7 @@ import WrappaExtensionKit
 ///   volume, what an archive it unpacks lists, and a pinned download already in the
 ///   download cache cloned from another volume; a copy within one volume is a clone, and
 ///   costs nothing;
-/// - **not counted, listed**: every other step that writes (`RUN`, `START`, `EDIT`, a
+/// - **not counted, listed**: every other step that writes (`RUN`, `EDIT`, a
 ///   module's or a custom instruction), and an `ADD` from a store, of a download not
 ///   yet cached, or of an archive whose listing gives no sizes or that another stage makes;
 /// - **restored**: a step a layer already kept covers costs nothing;

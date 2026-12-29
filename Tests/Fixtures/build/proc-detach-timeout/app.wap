@@ -1,0 +1,6 @@
+APP --default-id=com.example.proc-detach-timeout
+ADD --chmod=755 $HELPER MacOS/helper
+RUN --detach --timeout=3s MacOS/helper --tag=proc-detach-timeout-$RUN sleep 300 AS server
+RUN sleep 60
+STOP server
+LAUNCH /usr/bin/true

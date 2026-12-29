@@ -1,9 +1,9 @@
 REGISTER INSTRUCTION server
-  START /bin/sleep 30 AS server
+  RUN --detach /bin/sleep 30 AS server
   RETURN server
 END
 REGISTER INSTRUCTION worker
-  RETURN START /bin/sleep 20
+  RETURN RUN --detach /bin/sleep 20
 END
 REGISTER INSTRUCTION files
   RETURN MOUNT bind --source=assets --target=assets
@@ -17,7 +17,7 @@ SERVER AS admin
 WORKER AS one
 ENDED AS one-ended
 FILES AS assets
-START AS two
+RUN --detach AS two
   /bin/sleep 10
 WITH
   ON EXIT THEN TRIGGER one-ended

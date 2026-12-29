@@ -16,12 +16,12 @@ package enum BodyContext: String, Sendable, CaseIterable {
   case launch = "a LAUNCH block"
   /// An `ON`'s body in a launch.
   case launchOn = "a launch's ON body"
-  /// A `RUN`'s or `START`'s `WITH` in a build: `ON`s, and a `RUN`'s `MOUNT`s.
+  /// A `RUN`'s `WITH` in a build: `ON`s and `MOUNT`s.
   case buildWith = "a build's WITH"
   /// An `ON`'s body in a build's `WITH`: `TRIGGER`s, the statement's own commands (`STOP`,
   /// `FAIL`, `READY`), and `IF`s around them.
   case buildWithOn = "an ON's body in a build's WITH"
-  /// A `RUN`'s or `START`'s `WITH` in a launch.
+  /// A `RUN`'s `WITH` in a launch.
   case launchWith = "a launch's WITH"
   /// An `ON`'s body in a launch's `WITH`: what a launch's `ON` holds, and the statement's
   /// own commands.

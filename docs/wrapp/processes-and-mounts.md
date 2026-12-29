@@ -3,7 +3,7 @@
 A `RUN`'s [process](../glossary.md#process) lives only for its step.
 Something that should outlive a step, such as a server that many steps use,
 is started with
-[`START`](instructions/start.md) and ended with [`STOP`](instructions/stop.md)
+[`RUN --detach`](instructions/run.md#run---detach) and ended with [`STOP`](instructions/stop.md)
 or [`WAIT`](instructions/wait.md). Something a process should reach for a
 while, such as a store or a file of the Mac's, is placed in the
 [tree](../glossary.md#tree) with [`MOUNT`](instructions/mount.md) and removed
@@ -13,7 +13,7 @@ with
 ```wrapp
 USE wine      # its command runner runs `wine C:\…` (unquoted, the shell would take the `\`)
 MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers
-START wineserver --foreground --persistent AS wineserver
+RUN --detach wineserver --foreground --persistent AS wineserver
 RUN wine C:\setup\setup.exe /s      # reads the answers mounted at setup.iss
 UNMOUNT answers
 RUN wine C:\setup\patch.exe /s
@@ -32,14 +32,15 @@ STOP wineserver
 
   ```wrapp
   USE wine
-  START wineserver --foreground --persistent
+  RUN --detach wineserver --foreground --persistent
   RUN wine C:\setup\setup.exe /s
   # the server is stopped at the stage's end
   ```
 
 - **For one `RUN`, a `MOUNT` goes in its `WITH`**: it's placed before the
   command and removed after it, with no `UNMOUNT`
-  ([MOUNT](instructions/mount.md)).
+  ([MOUNT](instructions/mount.md)). A `RUN --detach`'s is in place
+  until its `STOP`, its `WAIT` or its stage's end.
 - **A mount's type is wrappa's or a module's**: `store`, `bind` and
   `fetch`, or one a module registers, such as the wine module's drives
   ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
@@ -69,17 +70,19 @@ mounted, or already stopped, waited for or unmounted) fails the plan.
 
 ## Layers
 
-A `RUN`'s mounts in its `WITH` are its own, so a layer is kept after it.
+A `RUN`'s mounts in its `WITH` are its own, so a layer is kept after it. A
+`RUN --detach`'s last until its `STOP` or `WAIT`, and no layer is kept while its
+process is alive.
 
 - **No layer is kept while a process is alive or a mount is in place.** A
   running server may hold changes it hasn't written yet (Wine's registry),
-  and a mount's target isn't part of the tree. So everything from a `START`
-  to its `STOP` or `WAIT`, or a `MOUNT` to its `UNMOUNT`, is in one layer,
-  kept at the first point after where nothing is alive
+  and a mount's target isn't part of the tree. So everything from a
+  `RUN --detach` to its `STOP` or `WAIT`, or a `MOUNT` to its `UNMOUNT`, is in
+  one layer, kept at the first point after where nothing is alive
   ([building/what-builds-keep.md](../building/what-builds-keep.md#layers)). A `.wap` file that wants a
   layer between stops and starts again, which says plainly what it costs.
 - **A step's key includes what's alive beside it**, as planned: each
-  started process's command and options, and each mount. `RUN wine a.exe`
+  started process's command, options and mounts, and each mount. `RUN wine a.exe`
   with a server started and without one are different steps.
 
 ## What ends them
@@ -138,7 +141,11 @@ END
   ([variables-and-signals.md § "`QUIET`: nothing for a while"](variables-and-signals.md#quiet-nothing-for-a-while)).
 - **`RUN --timeout=<duration>`** ends the process and fails the step once
   it has run that long in all, progress or not, a duration such as `2h`.
-  It's the command's alone ([A `RUN`'s processes](#a-runs-processes)).
+  It's the command's alone ([A `RUN`'s processes](#a-runs-processes)). A
+  `RUN --detach`'s counts from its process's start, however many steps run
+  beside it, and fails the build or the launch, as a `FAIL` in its `WITH`
+  does. One that ends, or is stopped, before then never reaches it. A `WAIT`
+  doesn't stop the count.
 
 ```wrapp
 STAGE game FROM wine::macfixes-11.23-build4
@@ -197,9 +204,9 @@ A Wine prefix's links to stores, made in its attached image, are one.
 
 ```wrapp
 LAUNCH
-  START 'C:\Program Files (x86)\Steam\steam.exe' -silent AS steam
-  RUN wine 'C:\Program Files (x86)\Steam\steamapps\common\OpenTTD\openttd.exe'
-  STOP steam
+  RUN --detach "${app.contents}/Resources/server" --port=8080 AS server
+  RUN "${app.contents}/MacOS/game" --server=localhost:8080
+  STOP server
 END
 ```
 
@@ -223,7 +230,7 @@ END
     failed step once what it started has ended too.
   - **What a `RUN` leaves running by accident is waited for too.** A
     process meant to run beside the steps after it is started with
-    [`START`](instructions/start.md) instead, and one that belongs to a
+    [`RUN --detach`](instructions/run.md#run---detach) instead, and one that belongs to a
     started process (a command runner's `belongs-to`) is left to it, as in
     a build.
   - **A step ended early is ended whole**: its `--timeout`, counted
@@ -249,7 +256,7 @@ END
 
 ## Command runners
 
-A command runner that takes a `START`'s command runs it as it would a
+A command runner that takes a `RUN --detach`'s command runs it as it would a
 `RUN`'s, one of its steps marked as the process, and can also say
 ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)):
 
@@ -266,4 +273,5 @@ runner's steps, or its work, at build and at launch, and what's still
 running when it's reached is ended as a `RUN`'s command is, failing the
 step: `SIGTERM`, then `SIGKILL` ten seconds
 later. What its work handed to a started process (`belongs-to`) is never
-sent either: it's left to that process.
+sent either: it's left to that process. A `RUN --detach`'s `--timeout` covers
+its process, however many steps run beside it.

@@ -58,6 +58,7 @@ extension Planning {
         let keyword = node.keyword.split(separator: " ").first.map { $0.uppercased() } ?? ""
         recorder.statements.append(
           PlanStatement(id: id, instruction: .keyword(keyword), content: content, bodies: bodies))
+        recorder.statements[id - 1].detached = node.isDetachedRun
         recorder.ids[node.location] = id
         recorder.fileOf[id] = file
         recorder.pathSources[id] = pathSources(node, bound[node.location], paths[node.location])
@@ -207,6 +208,7 @@ extension Planning {
           })
       ])
     statement.origin = PlanStatement.Origin(use: use, handler: handler)
+    statement.detached = node.syntax.isDetachedRun
     if case .custom(let name) = node.meaning,
       let location = program.files[file].instructions[name.uppercased()]?.location,
       let by = recorder.ids[location]

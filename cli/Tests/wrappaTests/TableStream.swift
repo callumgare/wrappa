@@ -46,6 +46,7 @@ struct TableStream {
         ?? .string(instruction),
       "content": .array(content),
     ]
+    if displays[0].hasPrefix("RUN --detach") { object["detached"] = true }
     if let bodies {
       object["bodies"] = .array(
         bodies.map { $0.map { .array($0.map { .number(Double($0)) }) } ?? .null })

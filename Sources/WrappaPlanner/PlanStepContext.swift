@@ -158,7 +158,8 @@ actor PlanStepContext: CoreStepContext {
   }
 
   nonisolated func startProcess(
-    _ executable: String, arguments: [String], environment: [String: String]
+    _ executable: String, arguments: [String], environment: [String: String],
+    timeout: Double?, mounts: [PlacedMount]
   ) async throws {
     throw Refusal("a process is started from a step's work, which isn't done when it's planned")
   }

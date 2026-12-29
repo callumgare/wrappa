@@ -41,6 +41,7 @@ extension PlanReader {
         handler: try string(origin["handler"], "an origin's handler"))
     }
     statement.execute = value["execute"]?.boolValue ?? false
+    statement.detached = value["detached"]?.boolValue ?? false
     return statement
   }
 

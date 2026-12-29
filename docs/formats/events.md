@@ -25,12 +25,12 @@ its JSON Schema,
 | `build-started` | first, before planning | `format` (`wrappa-events/1`), `wrappa` (its `version` and `revision`), `file` (the `.wap` file's path, absolute from the CLI; an `at`'s `file` is from its folder), `target` (a stage's name, or `null` for the default build), `inputs` (those given, not defaults), `cache` (the build's cache policy, as `--cache` names it: `all` or `off`), `out` (the destination's path, or `null`) |
 | `build-planned` | planning is done | `plan`: the plan's JSON (`wrappa-plan/2`), as `wrappa plan --format json` prints it ([plan.md § "Its schema"](plan.md#its-schema)), in Swift too, a `JSONValue` |
 | `statement-reached` | the build reaches a run | `run`, `ends` (whether a `statement-ended` follows), `unchanged`, `cache-miss-reason` (on a step that runs), `handled-by` (on a step or a `MOUNT` that runs: those known before it runs) |
-| `statement-ended` | a run that runs something (a step, a `MOUNT` that isn't in a `WITH`, `UNMOUNT`, `START`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
+| `statement-ended` | a run that runs something (a step, a `MOUNT` that isn't in a `WITH`, `UNMOUNT`, `RUN --detach`, `STOP` or `WAIT`), or one whose body has runs, after them (a `STAGE`, an `IF`, a `FOR`, a `LAYER-HINT`, a custom or code instruction's use, a `USE`) | `run`, `outcome` (`ran`, `restored`, `failed` or `cancelled`), `duration`, `handled-by` (on a step or a `MOUNT` that ran: every handler that took part), `error` |
 | `layer-restoring-started`, `layer-restoring-finished` | a [layer](../glossary.md#layer) is restored | `run`; on a finish, `outcome`, `duration`, `error`, and `size` when the layer store knows it without walking the tree |
 | `layer-keeping-started`, `layer-keeping-finished` | a layer is kept, after a step, or once nothing is alive after it, or at a block's end | as restoring's, and `after` (the run of the step whose result it holds, when it's kept later than that step's end) |
-| `output` | a run, or a process a `START` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
+| `output` | a run, or a process a `RUN --detach` began, writes a line | `run`, `process` (a started process's `AS` name, absent for the run's own output), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([swift-api.md § "Building"](../swift-api.md#building)) | `run`, `process`, `count` |
-| `process-ended` | a process a `START` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `START`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
+| `process-ended` | a process a `RUN --detach` began ends: when it ends, before the `statement-ended` of the `STOP` or `WAIT` that ended it, and at the latest before its stage's or the build's end | `run` (the `RUN --detach`'s), `process` (its `AS` name, or, without one, its command's first word), `outcome` (`exited`: status 0, by itself or at a `WAIT`; `stopped`: by a `STOP`, or at its stage's or the build's end; `failed`: a non-zero status, or a signal not wrappa's), `exit-code` (when it exited), `signal` (its name, such as `SIGKILL`, when a signal not wrappa's ended it), `duration`, `error` (on `failed`) |
 | `warning` | the build comes across something worth knowing that isn't an error, such as a hint not followed | `statement`, `run`, `at`, `check` (when a check found it), `message` |
 | `signal-triggered` | a signal is triggered | `run`, `signal`, `data`, `by`, `replayed` ([Triggers](#triggers)) |
 | `download-started` | a step starts a download | `run`, `url` (the first it tries, when it has several) |
@@ -49,7 +49,7 @@ its JSON Schema,
   value meaning none where a field has it: `target`, `out`, `total`, a
   `signal-triggered`'s `run`.
 - **`steps`** counts each step once, by how it ended: `ran` (and
-  succeeded), `restored`, `failed` or `cancelled`. A `MOUNT`, `START` or
+  succeeded), `restored`, `failed` or `cancelled`. A `MOUNT`, `RUN --detach` or
   the like isn't counted, as it isn't a step.
 - **The list grows**: a reader ignores a `kind` it doesn't know and a field
   it doesn't know, so a later wrappa can add both. A field is never removed
@@ -114,7 +114,7 @@ its JSON Schema,
   fails the build naming its line ([MOUNT](../wrapp/instructions/mount.md)).
   Its `handled-by` names its mount type when that's a registered handler's
   ([Handlers a step uses](#handlers-a-step-uses)).
-  So are an `UNMOUNT`, a `START`, a `STOP` and a `WAIT`. A `START` ends once
+  So are an `UNMOUNT`, a `RUN --detach`, a `STOP` and a `WAIT`. A `RUN --detach` ends once
   its process has started (with a `READY` in its `WITH`, once it's ready). The
   process's own end is its `process-ended`, which every started process
   has, as wrappa stops what's still alive at its stage's end, at a failure
@@ -139,7 +139,7 @@ a run it can't look up.
   before, the restore is reported on the run of the step that layer was
   kept after, and the steps it covers are `restored`.
 - **What the build's processes do** is reported on the run that started
-  them: a `START`'s, for a started process's output and the triggers of
+  them: a `RUN --detach`'s, for a started process's output and the triggers of
   the signals watching it. What a mount type's remove steps write is
   reported on the `UNMOUNT`'s run, or, for a mount removed at its stage's
   end, on its `MOUNT`'s.
@@ -407,7 +407,7 @@ ended `ran`: what it had started, each open block, then the build.
 ```
 
 **A started process's output, its end, and a layer kept once it has
-ended**, were stage `game` to run `START ./serve-music.sh AS server`
+ended**, were stage `game` to run `RUN --detach ./serve-music.sh AS server`
 (run 36), a step beside it (run 38), then `STOP server` (run 40). The
 layer holding run 38's result is kept once the server is stopped:
 

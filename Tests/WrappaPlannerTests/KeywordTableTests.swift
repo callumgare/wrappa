@@ -28,7 +28,8 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(documented.count >= 30)
     for name in documented {
       // REGISTER is a keyword with each extension point (everyExtensionPointIsAKeyword).
-      let words = name == "REGISTER" ? [name, "INSTRUCTION"] : [name]
+      // RUN --detach has a row of its own.
+      let words = name == "REGISTER" ? [name, "INSTRUCTION"] : [String(name.prefix { $0 != " " })]
       #expect(KeywordTable.keyword(startingWith: words) != nil, "\(name) isn't in the table")
     }
   }
@@ -113,8 +114,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(shape("FOR x IN y")?.rest == .expression)
     #expect(shape("FOR x IN y")?.wordsBeforeRest == 2)
     #expect(shape("RUN echo")?.rest == .raw)
-    #expect(shape("START say hi")?.rawEndsAtAS == true)
-    #expect(shape("RUN say hi")?.rawEndsAtAS == false)
+    #expect(shape("RUN say hi")?.asNamesRawWith == "detach")
     #expect(shape("VAR x = 1")?.rest == .words)
   }
 

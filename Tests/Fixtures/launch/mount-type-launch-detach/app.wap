@@ -1,0 +1,19 @@
+STORE saves --key=com.example.mount-type-launch-detach.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-detach
+RUN /usr/bin/true
+LAUNCH
+  RUN --detach AS reader
+    cat "${store.saves}/marker.txt" > "$HOME/read.txt"
+    echo done
+    trap 'echo stopped >> "$HOME/order.txt"; exit 0' TERM
+    sleep 300 &
+    wait
+  WITH
+    MOUNT marker --file=${store.saves}/marker.txt
+    ON OUTPUT CONTAINS "done" THEN READY
+  END
+  RUN sleep 1 && cat "${store.saves}/marker.txt" > "$HOME/beside.txt"
+  STOP reader
+  RUN [ ! -e "${store.saves}/marker.txt" ] && echo after >> "$HOME/order.txt"
+END

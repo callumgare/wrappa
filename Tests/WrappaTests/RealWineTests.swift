@@ -152,7 +152,7 @@ struct RealWineTests {
       APP --default-id=com.example.real-wine
       WINE::INSTALL --version=real-1.0
       WINE::PREFIX --create
-      START wineserver --foreground --persistent AS wineserver
+      RUN --detach wineserver --foreground --persistent AS wineserver
       RUN wine reg add 'HKCU\\Software\\WrappaTest' /v Beside /d server /f
       STOP wineserver
       RUN wine reg add 'HKCU\\Software\\WrappaTest' /v Alone /d shut-down /f

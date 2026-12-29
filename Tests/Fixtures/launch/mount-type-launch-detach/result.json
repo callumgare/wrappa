@@ -1,0 +1,17 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/read.txt": {
+      "type": "file",
+      "contents": "placed\n"
+    },
+    "$HOME/beside.txt": {
+      "type": "file",
+      "contents": "placed\n"
+    },
+    "$HOME/order.txt": {
+      "type": "file",
+      "contents": "placed\nstopped\nremoved\nafter\n"
+    }
+  }
+}

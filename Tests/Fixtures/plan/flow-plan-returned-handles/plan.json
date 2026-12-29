@@ -40,12 +40,12 @@
   ],
   "statements": {
     "$includes": [
-      {"id": 1, "instruction": "START", "content": [{"at": {"line": 2}}]},
-      {"id": 4, "instruction": "RETURN", "content": [{"display": "RETURN START /bin/sleep 20"}]},
+      {"id": 1, "instruction": "RUN", "content": [{"at": {"line": 2}}]},
+      {"id": 4, "instruction": "RETURN", "content": [{"display": "RETURN RUN --detach /bin/sleep 20"}]},
       {"id": 6, "instruction": "RETURN", "content": [{"at": {"line": 9}}]},
       {"id": 8, "instruction": "RETURN", "content": [{"display": "RETURN SIGNAL ON MANUAL TRIGGER"}]},
       {"id": 11, "instruction": {"keyword": "SERVER", "registered-by": 3}},
-      {"id": 18, "instruction": "START"}
+      {"id": 18, "instruction": "RUN"}
     ]
   },
   "signals": [{"name": "one-ended"}]

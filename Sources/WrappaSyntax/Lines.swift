@@ -80,7 +80,8 @@ extension ParseState {
     case .raw:
       readLeadingOptions(into: &header, comments: false)
       if skipToNextWord(comments: false) {
-        (header.raw, header.asName) = scanRaw(endsAtAS: shape.rawEndsAtAS)
+        (header.raw, header.asName) = scanRaw(
+          endsAtAS: header.items.hasOption(shape.asNamesRawWith))
       }
     }
     header.comment = comment
@@ -141,6 +142,15 @@ extension ParseState {
   private mutating func readLeadingOptions(into header: inout LineHeader, comments: Bool) {
     while skipToNextWord(comments: comments), atOption {
       header.items.append(.option(lexOption()))
+    }
+  }
+}
+
+extension [Item] {
+  /// Whether an option is written with this name; never for no name.
+  fileprivate func hasOption(_ name: String?) -> Bool {
+    contains { item in
+      if case .option(let option) = item { option.name == name } else { false }
     }
   }
 }

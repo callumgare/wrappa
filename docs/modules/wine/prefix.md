@@ -70,7 +70,7 @@ Its layer is keyed on Wine's version.
 | --- | --- |
 | [`prefix-not-created`](../../check-ids.md#prefix-not-created) | `--create` of a prefix that's `created` or `packed`, `--pack` or `--delete` of one that isn't `created`, or `--unpack` of one that isn't `packed` |
 | [`wine-not-installed`](../../check-ids.md#wine-not-installed) | Any form before a `WINE::INSTALL` |
-| [`wine-alive`](../../check-ids.md#wine-alive) | `--pack`, `--unpack` or `--delete` while a Wine process is alive, naming its `START` |
+| [`wine-alive`](../../check-ids.md#wine-alive) | `--pack`, `--unpack` or `--delete` while a Wine process is alive, naming its `RUN --detach` |
 
 Exactly one form is given, or the plan fails. That's checked for each use,
 where it's planned, by `lint` too.
@@ -162,12 +162,12 @@ first needs the prefix, and closes it once nothing does.
 ```wrapp
 LAUNCH
   MOUNT wine::link --source=store://saves --target="C:\users\wrappa\Documents"
-  START wineserver --foreground --persistent AS wine
+  RUN --detach wineserver --foreground --persistent AS wine
   RUN --graphics=direct-draw wine 'C:\Program Files (x86)\Game\Game.exe'
 END
 ```
 
-- **What opens it** is a Wine `RUN` or `START`, a `wine::link`,
+- **What opens it** is a Wine `RUN`, a `wine::link`,
   `wine::registry` or `wine::drive` mount, or a `WINE::DRIVE`. The next of them
   finds it open. **A launch with none of these never attaches the image or
   asks for Rosetta.**

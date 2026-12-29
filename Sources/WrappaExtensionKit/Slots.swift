@@ -285,8 +285,8 @@ public struct Argument<Value: Sendable>: DeclaredSlot, Sendable {
   }
 }
 
-/// A raw command, the rest of the line handed to the shell as written: `RUN`'s and
-/// `START`'s only (docs/wrapp/syntax.md § "A raw command"). Not offered to third
+/// A raw command, the rest of the line handed to the shell as written: `RUN`'s
+/// only (docs/wrapp/syntax.md § "A raw command"). Not offered to third
 /// parties, whose arguments are words.
 @propertyWrapper
 package struct RawCommandArgument: DeclaredSlot, Sendable {

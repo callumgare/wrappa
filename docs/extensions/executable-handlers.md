@@ -361,15 +361,15 @@ use without planning, which `lint` reports without failing
 
 A use run as a process is the handler's to run: a code instruction's use
 whose `WITH` needs a process
-([wrapp/variables-and-signals.md § "A code instruction's events"](../wrapp/variables-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `START`
+([wrapp/variables-and-signals.md § "A code instruction's events"](../wrapp/variables-and-signals.md#a-code-instructions-events)), or a command a runner runs itself in a `RUN --detach`
 or in a `RUN` with a `WITH` that hears its process
 ([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
 The `ON`s in its `WITH` listen from before its program starts until it ends.
 A code instruction's own events are heard from the start of its work
 ([wrapp/variables-and-signals.md § "Events of a statement's own"](../wrapp/variables-and-signals.md#events-of-a-statements-own)).
 
-- **It's told so when it's planned**, with the name a `START` gives it with
-  `AS`, if any, and
+- **It's told so when it's planned**, with the name a `RUN --detach` gives it
+  with `AS`, if any, and
   answers with one execute step marked as the process. One that answers
   otherwise fails the plan, naming the use, as only one step can be the
   process.
@@ -380,11 +380,11 @@ A code instruction's own events are heard from the start of its work
 - **Its standard output and standard error are the process's `stdout` and
   `stderr`**, and so its `output`
   ([protocol/messages.md § "Messages"](protocol/messages.md#messages)).
-- **For a `START`, it can say when the process is ready**, used when
+- **For a `RUN --detach`, it can say when the process is ready**, used when
   its `WITH` has no `READY`: the step declares so, and its work tells wrappa
   once it is (Wine: once the server answers). Otherwise it's ready once
   started.
-- **For a `START`, it can say how to stop the process gracefully**: the step
+- **For a `RUN --detach`, it can say how to stop the process gracefully**: the step
   gives what wrappa sends when it's to be stopped, by a `STOP` or by
   wrappa, and the handler stops it then. wrappa ends what's left only if
   that fails.
@@ -444,7 +444,7 @@ make is kept in the download cache when it's pinned.
   ([protocol/needs.md § "The planning sandbox"](protocol/needs.md#the-planning-sandbox)).
 
 **A [command runner](extension-points.md#register-command-runner)'s work** for a
-`RUN` or `START` runs in the same sandbox, from its own needs alone. The
+`RUN` runs in the same sandbox, from its own needs alone. The
 `RUN`'s `--uses`, `--network` and mounts aren't added to it, though its
 mounts are in place while it runs. Whatever it starts is contained as a `RUN`'s
 programs are
@@ -493,7 +493,7 @@ without asking.
 
 The same for its statements and its calls:
 
-- **Statements**: any instruction that does work (`ADD`, `RUN`, `EDIT`, `START`,
+- **Statements**: any instruction that does work (`ADD`, `RUN`, `EDIT`,
   `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), as each is a code
   instruction, and custom instructions in its scope, code instructions
   included. So one can start a process or make a mount, and return it. A

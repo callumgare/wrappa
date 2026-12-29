@@ -129,7 +129,8 @@
           "properties": {"use": {"$ref": "#/$defs/id"}, "handler": {"type": "string"}},
           "required": ["use", "handler"]
         },
-        "execute": {"type": "boolean"}
+        "execute": {"type": "boolean"},
+        "detached": {"type": "boolean"}
       },
       "required": ["id", "instruction", "content"]
     },

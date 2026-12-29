@@ -1,0 +1,8 @@
+APP --default-id=com.example.with-detach-ends-before-ready
+RUN --detach AS server
+  echo no
+WITH
+  ON OUTPUT CONTAINS "Listening" THEN READY
+END
+STOP server
+LAUNCH /usr/bin/true

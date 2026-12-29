@@ -13,7 +13,7 @@ fileTypes: [wap]
 # The keywords whose statements the grammar reads by a pattern of their own, as the
 # parser reads their rest (docs/wrapp/syntax.md § "What a signature tells the parser").
 x-wrapp-keywords:
-  keywords: [ADD, APP, BREAK, CONST, EDIT, FAIL, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, READY, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, VAR, WAIT, WHILE]
+  keywords: [ADD, APP, BREAK, CONST, EDIT, FAIL, FIELD, FOR, FROM, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, READY, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, VAR, WAIT, WHILE]
   multiWord:
     - ON BUILD END
     - ON CONDITION
@@ -30,7 +30,7 @@ x-wrapp-keywords:
     - REGISTER UNPACKER
     - REGISTER WATCHABLE
   raw: [RUN]
-  rawEndingAtAS: [START]
+  asNamesRawWith: [detach]
   expression: [IF, ON CONDITION, WHILE]
   expressionAfterWords: [FOR]
   arguments: [LAUNCH]
@@ -124,11 +124,11 @@ repository:
           '1': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
-      # docs/wrapp/syntax.md § "A command as a block": only options, and a START's AS, on
-      # the line; the lines below to one that's only `END` are the shell's, or `WITH`, after
+      # docs/wrapp/syntax.md § "A command as a block": only options, and with --detach an
+      # AS, on the line; the lines below to one that's only `END` are the shell's, or `WITH`, after
       # which they're statements
       # (docs/wrapp/syntax.md § "`WITH`: what's attached to a statement").
-      - begin: '(?:^|\G)\s*((?i:{{raw}}|{{rawEndingAtAS}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*)(?:[ \t]+((?i:AS))[ \t]+([^\s"#]+))?[ \t]*((?<=[ \t])#.*)?$'
+      - begin: '(?:^|\G)\s*((?i:{{raw}}))(?=(?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*[ \t]*(?:(?<=[ \t])#.*)?$|(?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*[ \t]+--{{asNamesRawWith}}(?=\s|$))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*)(?:[ \t]+((?i:AS))[ \t]+([^\s"#]+))?[ \t]*((?<=[ \t])#.*)?$'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
@@ -144,17 +144,8 @@ repository:
           - include: '#raw-command'
       # docs/wrapp/syntax.md § "A raw command"; after RETURN too, which reads the rest as
       # the statement it makes (docs/wrapp/instructions/return.md § "RETURN").
-      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
-        beginCaptures:
-          '1': { name: keyword.other.instruction.wrapp }
-          '2': { patterns: [{ include: '#leading-options' }] }
-          '3': { name: keyword.other.instruction.wrapp }
-        end: '{{end}}'
-        contentName: meta.embedded.shell.wrapp
-        patterns:
-          - include: '#raw-options'
-          - include: '#raw-command'
-      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{rawEndingAtAS}}))(?=\s|$)'
+      # With `--detach`, an `AS <name>` ends it.
+      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=(?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|\{[^}]*\}|\[[^\]]*\]|[^\s"\[{])*)?)*[ \t]+--{{asNamesRawWith}}(?=\s|$))'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
           '2': { patterns: [{ include: '#leading-options' }] }
@@ -167,6 +158,16 @@ repository:
             captures:
               '1': { name: keyword.other.as.wrapp }
               '2': { name: entity.name.variable.wrapp }
+          - include: '#raw-command'
+      - begin: '(?:^|\G)\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        contentName: meta.embedded.shell.wrapp
+        patterns:
+          - include: '#raw-options'
           - include: '#raw-command'
       # `FOR <name> IN <list>`.
       - begin: '(?:^|\G)\s*((?i:{{expressionAfterWords}}))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)(?:[ \t]+(\S+)[ \t]+(\S+)(?=\s|$))?'

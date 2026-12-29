@@ -7,7 +7,7 @@ public enum RestKind: Sendable, Equatable {
   /// Leading options, then an expression to the end of the line (an `IF`'s condition, a
   /// `FOR`'s list), which may continue onto the next line while a bracket is open.
   case expression
-  /// Leading options, then a command for the shell (`RUN`, `START`), handed on as written.
+  /// Leading options, then a command for the shell (`RUN`), handed on as written.
   case raw
   /// Leading options, then a program and its arguments (a one-line `LAUNCH`): from the
   /// first word that isn't an option, every word is a plain word, even one starting with
@@ -51,8 +51,9 @@ public struct LineShape: Sendable, Equatable {
   public var closings: [Closing]
   /// Whether `END` closes the body. A `REPEAT`'s is closed only by `UNTIL`.
   public var closedByEnd: Bool
-  /// Whether a raw command ends at the line's last unquoted `AS <name>`, as `START`'s does.
-  public var rawEndsAtAS: Bool
+  /// The leading option that has a raw command end at the line's last unquoted `AS <name>`:
+  /// `RUN`'s `--detach`. Without it, or with none, an `AS` is the command's.
+  public var asNamesRawWith: String?
   /// For a rest that's an expression, how many words come before it, after the leading
   /// options: a `FOR`'s name and its `IN` (`FOR patch IN input.patches`).
   public var wordsBeforeRest: Int
@@ -67,14 +68,14 @@ public struct LineShape: Sendable, Equatable {
   /// See docs/wrapp/syntax.md § "`WITH`: what's attached to a statement".
   public var takesWith: Bool
   /// Whether the body is a raw command's text, to its `END`, rather than statements: a
-  /// `RUN`'s or `START`'s with no command on its line.
+  /// `RUN`'s with no command on its line.
   ///
   /// See docs/wrapp/syntax.md § "A command as a block".
   public var bodyIsRaw: Bool
 
   public init(
     keywordWords: Int = 1, opensBody: Bool = false, rest: RestKind = .words,
-    closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false,
+    closings: [Closing] = [], closedByEnd: Bool = true, asNamesRawWith: String? = nil,
     wordsBeforeRest: Int = 0, takesThen: Bool = false, takesWith: Bool = false,
     bodyIsRaw: Bool = false
   ) {
@@ -83,7 +84,7 @@ public struct LineShape: Sendable, Equatable {
     self.rest = rest
     self.closings = closings
     self.closedByEnd = closedByEnd
-    self.rawEndsAtAS = rawEndsAtAS
+    self.asNamesRawWith = asNamesRawWith
     self.wordsBeforeRest = wordsBeforeRest
     self.takesThen = takesThen
     self.takesWith = takesWith

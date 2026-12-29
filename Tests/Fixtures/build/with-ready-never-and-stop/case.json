@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrapp/instructions/stop.md § \"STOP\" - a START still waiting to be ready goes on, and a later WAIT of its process finds it ended, and succeeds"
+    "docs/wrapp/instructions/stop.md § \"STOP\" - a RUN --detach still waiting to be ready goes on, and a later WAIT of its process finds it ended, and succeeds"
   ],
-  "about": "A START waiting for a READY that never comes goes on once its own STOP has ended it.",
+  "about": "A RUN --detach waiting for a READY that never comes goes on once its own STOP has ended it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

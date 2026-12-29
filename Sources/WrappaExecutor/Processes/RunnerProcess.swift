@@ -1,9 +1,9 @@
 import Foundation
 import WrappaExtensionKit
 
-/// A process a command runner runs for a `START`, or for a `RUN` given a signal that
+/// A process a command runner runs for a `RUN --detach`, or for a `RUN` given a signal that
 /// takes its process: its execute step's work, which says which program it started and,
-/// for a `START`, when it's ready; stopped by the runner's `stop` when its step gave one,
+/// for a `RUN --detach`, when it's ready; stopped by the runner's `stop` when its step gave one,
 /// and by wrappa otherwise, or when that fails
 /// (docs/extensions/executable-handlers.md § "As a process",
 /// docs/extensions/protocol/actions.md § "Stopping a started process").
@@ -20,6 +20,8 @@ package final class RunnerProcess: Sendable {
     var ended = false
     /// It's being ended: nothing more is handed to it.
     var stopping = false
+    /// Its `stop`, once, however many ask.
+    var stop: Task<Int32, Never>?
     var cancel: (@Sendable () -> Void)?
   }
 
@@ -155,9 +157,18 @@ package final class RunnerProcess: Sendable {
   /// gave one, given its time; then, for what's left, `SIGTERM` and `SIGKILL` ten seconds
   /// later, as for a process wrappa stops itself; what belongs to it, and what its work
   /// started, too. Its work is given that long to answer, then ended. Returns how its
-  /// work ended.
+  /// work ended. It's stopped once, however many ask.
   @discardableResult
   package func stop() async -> Int32 {
+    var stop: Task<Int32, Never>?
+    state.update {
+      stop = $0.stop ?? Task { await self.stopOnce() }
+      $0.stop = stop
+    }
+    return await stop?.value ?? 1
+  }
+
+  private func stopOnce() async -> Int32 {
     let found = state.get()
     if let input = stopInput, let pid = found.pid, !found.ended, found.identity?.isAlive == true {
       let ask = askStop

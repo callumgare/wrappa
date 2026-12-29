@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "check": "wrong-kind",
+      "at": {
+        "line": 2
+      }
+    }
+  ]
+}

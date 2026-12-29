@@ -171,7 +171,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "wrong-context",
-          message: "\(written.watchable) is an event of a RUN's or START's own process, heard only "
+          message: "\(written.watchable) is an event of a RUN's own process, heard only "
             + "in the WITH after its command", location: written.at))
       return nil
     }
@@ -280,7 +280,7 @@ extension Planning {
           Problem(
             check: "undeclared-name",
             message: "no process \(name) is declared here: a process is a PARAM of kind process, "
-              + "or started with START … AS", location: written.words[0].location))
+              + "or started with RUN --detach … AS", location: written.words[0].location))
         return nil
       }
       return PlannedWatcher(

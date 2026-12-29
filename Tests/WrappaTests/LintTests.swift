@@ -46,7 +46,7 @@ private func lint(_ text: String) async throws -> [String] {
     let file = folder.appending(path: "app.wap")
     try """
     APP --default-id=com.example.lint
-    START /bin/sleep 5 AS server
+    RUN --detach /bin/sleep 5 AS server
     RUN
       /usr/bin/true
     WITH

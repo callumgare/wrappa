@@ -59,11 +59,11 @@ public struct BuildEvent: Sendable {
     public static let layerKeepingStarted = Kind(rawValue: "layer-keeping-started")
     /// It's kept, or keeping it failed or was cancelled.
     public static let layerKeepingFinished = Kind(rawValue: "layer-keeping-finished")
-    /// A line a run, or a process a `START` began, wrote to its output or error output.
+    /// A line a run, or a process a `RUN --detach` began, wrote to its output or error output.
     public static let output = Kind(rawValue: "output")
     /// Lines were dropped for a reader that fell behind.
     public static let outputDropped = Kind(rawValue: "output-dropped")
-    /// A process a `START` began ends.
+    /// A process a `RUN --detach` began ends.
     public static let processEnded = Kind(rawValue: "process-ended")
     /// Something worth knowing that isn't an error, which the build came across.
     public static let warning = Kind(rawValue: "warning")

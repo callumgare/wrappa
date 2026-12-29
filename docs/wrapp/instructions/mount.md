@@ -3,7 +3,8 @@
 Puts something in the app for a while: a file or folder of the Mac's, a store,
 a download, or what a module's type gives, such as a Windows drive. It lasts
 until its [`UNMOUNT`](unmount.md), or, in a `RUN`'s `WITH`, for that `RUN`
-([processes-and-mounts.md](../processes-and-mounts.md)).
+(a `RUN --detach`'s, until its `STOP` or `WAIT`:
+[processes-and-mounts.md](../processes-and-mounts.md)).
 
 ```wrapp
 MOUNT <type> [--<setting>=<value>]… [AS <name>]
@@ -46,7 +47,7 @@ their own:
 ```wrapp
 USE wine      # its command runner runs `wine C:\…`
 MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers
-START wineserver --foreground --persistent AS wineserver
+RUN --detach wineserver --foreground --persistent AS wineserver
 UNMOUNT answers
 RUN wine C:\game\config.exe
 STOP wineserver
@@ -129,6 +130,8 @@ STOP wineserver
 - **In a `RUN`'s `WITH`, it lasts for that `RUN`**: it's placed before the
   command starts and removed after it ends, whatever happens, so it takes no
   `AS` ([syntax.md § "`WITH`: what's attached to a statement"](../syntax.md#with-whats-attached-to-a-statement)).
+  In a [`RUN --detach`](run.md#run---detach)'s, it lasts for its process, and is
+  removed at its `STOP`, its `WAIT` or its stage's end.
   A process started beside the step can reach a `bind` or `fetch` one while
   it's in place, and lint warns of a `RUN` with one while a process is alive.
 - **In a launch, only a mount of a type usable there**, whose target is

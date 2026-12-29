@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - --timeout: while the statement still waits for it to be ready, it's the statement that fails"
+  ],
+  "about": "A started process that's never ready is ended at its --timeout, failing its RUN --detach for that reason.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {},
+    "search-path": [
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  },
+  "after": {
+    "not-running": [
+      "proc-detach-timeout-ready-$RUN"
+    ]
+  }
+}

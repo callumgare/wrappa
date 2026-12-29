@@ -1,0 +1,11 @@
+APP --default-id=com.example.with-detach-mount
+RUN mkdir Resources
+RUN --detach AS reader
+  cat Resources/answers.txt > Resources/read.txt
+WITH
+  MOUNT bind --source=answers.txt --target=Resources/answers.txt
+END
+RUN sleep 2 && cp Resources/answers.txt Resources/beside.txt
+WAIT reader
+RUN [ ! -e Resources/answers.txt ] && echo gone > Resources/gone.txt
+LAUNCH /usr/bin/true

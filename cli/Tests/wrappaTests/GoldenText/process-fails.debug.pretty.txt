@@ -119,7 +119,7 @@
           \e[2m│\e[0m        \e[2m│\e[0m \e[2mbass-cd-1.2: 26 files, every checksum matches\e[0m
           \e[2m│\e[0m        \e[2m│\e[0m \e[3;2;36m(Kept a layer of 39.8 MB in 0.9s)\e[0m
           \e[2m│\e[0m        \e[2m╰─\e[0m
-     0.0s \e[2m│\e[0m    \e[1;34mSTART\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
+     0.0s \e[2m│\e[0m    \e[1;34mRUN\e[0m \e[36m--detach\e[0m ./serve-music.sh \e[1;34mAS\e[0m \e[33mserver\e[0m
           \e[2m│\e[0m    \e[1;34mSIGNAL\e[0m copying
           \e[2m│\e[0m      \e[1;34mON\e[0m \e[1;34mMANUAL\e[0m \e[1;34mTRIGGER\e[0m
           \e[2m│\e[0m      \e[1;34mFIELD\e[0m done \e[36m--kind=\e[0mnumber

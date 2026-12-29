@@ -1,0 +1,13 @@
+STORE saves --key=com.example.mount-type-launch-detach-quit.saves
+REGISTER MOUNT-TYPE marker bin/marker
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.mount-type-launch-detach-quit
+RUN /usr/bin/true
+LAUNCH
+  RUN --detach AS server
+    wine server
+  WITH
+    MOUNT marker --file=${store.saves}/marker.txt
+  END
+  RUN touch "$HOME/after.txt"
+END

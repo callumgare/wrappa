@@ -1,36 +1,5 @@
 import WrappaExtensionKit
 
-/// `START`: starts a process that runs beside the lines after it
-/// (docs/wrapp/instructions/start.md § "START").
-public struct Start: WrappaInstruction {
-  public static let keyword = "START"
-  public static let returns: Schema? = .handle(.process)
-
-  @Option(name: "network", kind: Schema.text.oneOf(["none", "default"])) var network = "none"
-  @Option(name: "uses", repeating: .text) var uses: [String]
-  @RawCommandArgument var command: RawCommand
-
-  public init() {}
-
-  public func body(_ step: any StepContext) async throws {
-    guard let core = step as? any CoreStepContext else {
-      throw step.refuse("START is wrappa's own")
-    }
-    if network == "default" {
-      try await core.networkAccess()
-    }
-    // The process is run as a RUN's command is: with a shell, its sandbox and environment.
-    let shellCommand = try command.shellText()
-    let path = try await core.usePrograms(
-      (ShellWords.firstProgram(shellCommand).map { [$0] } ?? []) + uses)
-    try await step.work("start") {
-      let environment = try Run.environment(core, path: path)
-      try await core.startProcess(
-        "/bin/sh", arguments: command.shellArguments(shellCommand), environment: environment)
-    }
-  }
-}
-
 /// `STOP`: stops a started process (docs/wrapp/instructions/stop.md § "STOP").
 public struct Stop: WrappaInstruction {
   public static let keyword = "STOP"

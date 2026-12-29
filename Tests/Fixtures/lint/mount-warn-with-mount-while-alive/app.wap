@@ -1,5 +1,5 @@
 APP --default-id=com.example.mount
-START /bin/sleep 5 AS server
+RUN --detach /bin/sleep 5 AS server
 RUN
   /usr/bin/true
 WITH

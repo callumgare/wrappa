@@ -243,7 +243,7 @@ extension Planning {
     step.written = written ?? writtenLine(node)
     track(&step, asName: node.asName?.literal)
     steps.append(step)
-    if keyword == "UNMOUNT" { await describeUnmounted(at: node.location) }
+    if ["UNMOUNT", "STOP", "WAIT"].contains(keyword) { await describeUnmounted(at: node.location) }
   }
 }
 

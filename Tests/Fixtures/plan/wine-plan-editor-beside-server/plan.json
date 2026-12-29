@@ -68,7 +68,7 @@
       {"id": 51, "instruction": "ON"},
       {"id": 58, "instruction": "IF"},
       {"id": 75, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
-      {"id": 76, "instruction": "START"},
+      {"id": 76, "instruction": "RUN"},
       {"id": 77, "instruction": "EDIT"},
       {"id": 78, "instruction": "STOP"},
       {"id": 79, "instruction": "LAUNCH"}

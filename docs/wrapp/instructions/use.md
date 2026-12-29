@@ -61,7 +61,7 @@ USE ./engine.wap DIRECTLY                     # its names are this file's own, w
 - **The module's top level runs once, without a
   [tree](../../glossary.md#tree)**, the first time the build reaches a `USE`
   of it, so a second `USE` doesn't set its variables again. Its declarations and
-  `SET`s take effect, in its own order. What needs a tree (`ADD`, `RUN`, `EDIT`, `START`, `STOP`,
+  `SET`s take effect, in its own order. What needs a tree (`ADD`, `RUN`, `EDIT`, `STOP`,
   `WAIT`, `MOUNT` and `UNMOUNT`, and its `FROM`) never runs, and `lint` warns
   of each. So a code instruction's use with an execute
   step sets nothing there, as at the top level of a build given a target

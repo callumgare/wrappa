@@ -3,7 +3,7 @@
     "docs/modules/wine/running-programs.md § \"Running programs\" - a WITH works as on any RUN, the Windows program being the process",
     "docs/extensions/executable-handlers.md § \"As a process\""
   ],
-  "about": "A Wine RUN with a WITH that hears its process is planned as a process the runner runs as any RUN, its one execute step the process, rather than refused as a START of a program other than wineserver.",
+  "about": "A Wine RUN with a WITH that hears its process is planned as a process the runner runs as any RUN, its one execute step the process, rather than refused as a RUN --detach of a program other than wineserver.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

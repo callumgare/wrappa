@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-points.md § \"Its options\" - a runner can't declare an option RUN or START has, and registering one that does is an error"
+    "docs/extensions/extension-points.md § \"Its options\" - a runner can't declare an option RUN, detached or not has, and registering one that does is an error"
   ],
   "about": "A runner block declaring --uses, an option RUN has, fails the plan at its PARAM, though no command uses the runner.",
   "mac": {

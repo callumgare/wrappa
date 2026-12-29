@@ -10,9 +10,9 @@ extension Planning {
   {
     let stepsBefore = steps.count
     await planInstructionUse(instruction, bound)
-    // A MOUNT or START that fails to plan is reported there, not again at its UNMOUNT or
+    // A MOUNT or RUN --detach that fails to plan is reported there, not again at its UNMOUNT or
     // STOP.
-    if ["MOUNT", "START"].contains(instruction.signature.keyword), steps.count == stepsBefore,
+    if bound.syntax.isNamedByAS, steps.count == stepsBefore,
       let name = bound.syntax.asName?.literal.flatMap(planName)
     {
       processes.failedHandles.insert(name)
@@ -62,8 +62,8 @@ extension Planning {
         signature.keyword, bound, &planned, attached: attached)
     else { return }
     guard await planStageSources(signature.keyword, &planned) else { return }
-    // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - every RUN's and
-    // START's command is asked about, and its options RUN doesn't have are its runner's.
+    // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - every RUN's
+    // command is asked about, and its options RUN doesn't have are its runner's.
     var handling: PlannedHandling?
     // docs/extensions/extension-points.md § "REGISTER EDITOR" - an EDIT of a registered
     // editor's options is its editor's steps, part of the step.
@@ -72,10 +72,10 @@ extension Planning {
     {
       return
     }
-    if ["RUN", "START"].contains(signature.keyword) {
+    if signature.keyword == "RUN" {
       guard
         let outcome = await runCommandRunners(
-          signature.keyword, bound, &planned, mounts: attached.map(\.option))
+          bound, &planned, mounts: attached.map(\.option))
       else { return }
       handling = outcome.handling
       flow.rewrittenBy = outcome.rewrittenBy
@@ -140,10 +140,10 @@ extension Planning {
     return await stageSource(path, at: bound.syntax.location) != nil
   }
 
-  /// A `RUN`'s or `START`'s command asked about: rewritten in its argument, and the steps
+  /// A `RUN`'s command asked about: rewritten in its argument, and the steps
   /// of a runner that runs it itself. Nil when that fails, which is reported.
   private mutating func runCommandRunners(
-    _ keyword: String, _ bound: BoundStatement, _ planned: inout PlannedUse,
+    _ bound: BoundStatement, _ planned: inout PlannedUse,
     mounts: [InstructionUse.GivenOption]
   ) async -> RunnerOutcome? {
     guard let index = planned.use.arguments.indices.last,
@@ -157,11 +157,12 @@ extension Planning {
     }
     guard
       let outcome = await planRunners(
-        keyword, command: command, given: given, asName: bound.syntax.asName?.literal,
+        bound.syntax.namedKeyword, command: command, given: given,
+        detached: bound.syntax.isDetachedRun, asName: bound.syntax.asName?.literal,
         hearsProcess: Self.hearsItsProcess(bound), at: bound.syntax.location)
     else { return nil }
     if outcome.handling == nil, let raw = bound.syntax.raw,
-      !(await checkLaterLines(raw, keyword: keyword))
+      !(await checkLaterLines(raw, keyword: bound.syntax.namedKeyword))
     {
       return nil
     }
@@ -170,7 +171,7 @@ extension Planning {
   }
 
   /// In a block runner's steps, the `RUN`'s `--uses` and `--network`, added to each `RUN`'s
-  /// and `START`'s own: a `--uses` beside its own, a `--network` where it gives none
+  /// own: a `--uses` beside its own, a `--network` where it gives none
   /// (docs/extensions/extension-points.md § "Its forms").
   private func addRunOptions(_ planned: inout PlannedUse, at location: SourceLocation) {
     for option in flow.runOptionsAdded {

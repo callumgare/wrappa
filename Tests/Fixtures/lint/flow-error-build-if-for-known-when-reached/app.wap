@@ -1,5 +1,5 @@
 APP --default-id=com.example.known-when-reached
-START /bin/sleep 5 AS server
+RUN --detach /bin/sleep 5 AS server
 IF ${process.server.pid} == 1
   RUN /usr/bin/true
 END

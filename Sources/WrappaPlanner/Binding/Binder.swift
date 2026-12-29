@@ -132,7 +132,7 @@ package struct Binder {
   /// still first), and its words aren't read, so it's reported once.
   mutating func accept(_ keyword: Keyword, _ node: Node, in frame: inout Frame) -> Bool {
     // docs/extensions/extension-points.md § "Its options" - a runner can't declare an
-    // option RUN or START has (reserved-option).
+    // option RUN has (reserved-option).
     if keyword.name == "PARAM", let refusal = frame.paramRefusal(ParamLine(node)) {
       report(refusal.check, "\(refusal.message).", at: node.location)
       return false
@@ -254,8 +254,8 @@ package struct Binder {
     if name == "WITH" && self.custom[name] == nil {
       report(
         "unexpected-with",
-        "This WITH follows no command: it's on a line of its own after the command of a RUN or "
-          + "START written as a block, once.", at: node.location)
+        "This WITH follows no command: it's on a line of its own after the command of a RUN "
+          + "written as a block, once.", at: node.location)
       return .unknown
     }
     let custom = self.custom[name]

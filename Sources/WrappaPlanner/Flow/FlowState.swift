@@ -105,7 +105,7 @@ struct FlowState {
   var planned = 0
   /// Whether planning stopped there.
   var tooMany = false
-  /// The names a launch's `START`s give their processes, for a `PROCESS` watcher there.
+  /// The names a launch's `RUN --detach`s give their processes, for a `PROCESS` watcher there.
   var launchStarted: Set<String> = []
   /// The registered watchable's program an `ON` in a launch listens with, as it's planned.
   var launchListenHandler: PlannedHandler?
@@ -129,12 +129,12 @@ struct FlowState {
   /// step's sources: collected for its execute steps' keys.
   var valueResolvedBy: [String] = []
   /// While a block command runner's steps are planned: the `RUN`'s `--uses` and
-  /// `--network` added to each `RUN` and `START` among them, and the runners whose blocks
+  /// `--network` added to each `RUN` among them, and the runners whose blocks
   /// are being planned, by their registrations' order, so one reached again is a cycle
   /// (docs/extensions/extension-points.md § "Its forms").
   var runOptionsAdded: [InstructionUse.GivenOption] = []
   var runnersPlanning: [Int] = []
-  /// The runners that rewrote the command of the `RUN` or `START` being planned, in order
+  /// The runners that rewrote the command of the `RUN` being planned, in order
   /// (docs/formats/plan.md § "Handlers a step uses" - `rewritten-by`).
   var rewrittenBy: [String] = []
 }

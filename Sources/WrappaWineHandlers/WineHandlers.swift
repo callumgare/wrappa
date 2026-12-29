@@ -69,7 +69,7 @@ enum WineState {
     return version
   }
 
-  /// The prefix made and not packed, or the plan fails: a Wine `RUN` or `START` runs
+  /// The prefix made and not packed, or the plan fails: a Wine `RUN` runs
   /// in the prefix (docs/modules/wine/running-programs.md § "Running programs" - the prefix is created).
   static func requireCreated(_ vars: [String: JSONValue], for what: String) throws {
     let current = vars[prefix]?.stringValue ?? "none"
@@ -83,7 +83,7 @@ enum WineState {
       "prefix-not-created", "\(what) runs in Wine's prefix, which isn't created: \(why)")
   }
 
-  /// The prefix made, or the plan fails: at launch, a Wine `RUN` or `START` runs in the
+  /// The prefix made, or the plan fails: at launch, a Wine `RUN` runs in the
   /// app's packed prefix, attached (docs/modules/wine/prefix.md § "At launch").
   static func requireMade(_ vars: [String: JSONValue], for what: String) throws {
     let current = vars[prefix]?.stringValue ?? "none"
@@ -119,7 +119,7 @@ enum WineState {
     return WineVersion(id: json?["id"]?.stringValue ?? "", has: Set(features))
   }
 
-  /// The first Wine process alive beside the use, named as its START was, or nil: what a
+  /// The first Wine process alive beside the use, named as its RUN was, or nil: what a
   /// step that changes the prefix's files can't be done beside.
   static func aliveWine(_ step: any StepContext) -> String? {
     aliveWine((step as? any CorePlanContext)?.requestContext["alive"])
@@ -130,8 +130,8 @@ enum WineState {
       guard let command = entry["command"]?.stringValue,
         WineCommand.claims(command, in: WineTree.planned)
       else { continue }
-      let name = entry["as"]?.stringValue.map { "\($0) (START \(command))" }
-      return name ?? "START \(command)"
+      let name = entry["as"]?.stringValue.map { "\($0) (RUN --detach \(command))" }
+      return name ?? "RUN --detach \(command)"
     }
     return nil
   }

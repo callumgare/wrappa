@@ -7,7 +7,7 @@ LAUNCH
     FIELD port --kind=integer
   END
   TRY
-    START AS server
+    RUN --detach AS server
       $HELPER --tag=server-$RUN sleep 300
     WITH
       ON NET::PORT-OPEN 8123

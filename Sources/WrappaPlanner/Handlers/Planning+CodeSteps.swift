@@ -40,7 +40,7 @@ extension Planning {
         refuse(
           useName,
           "its step \(instruction) isn't an instruction it may use: a step is ADD, RUN, EDIT, "
-            + "START, STOP, WAIT, MOUNT, UNMOUNT, TRIGGER, APP or a custom instruction in its scope",
+            + "STOP, WAIT, MOUNT, UNMOUNT, TRIGGER, APP or a custom instruction in its scope",
           at: at)
         return nil
       }
@@ -68,7 +68,7 @@ extension Planning {
       refuse(useName, "its step \(line) can't be read: \(why)", at: at)
       return nil
     }
-    if ["RUN", "START"].contains(instruction),
+    if instruction == "RUN",
       let why = Self.commandMisread(
         tree.nodes[0], command: step["arguments"]?.arrayValue?.first?.stringValue ?? "",
         options: step["options"]?.arrayValue?.count ?? 0, asName: asName)
@@ -121,7 +121,7 @@ extension Planning {
   }
 
   /// A step as a `.wap` file line: its keyword, each option `--name` or `--name=<value>`,
-  /// then its arguments, a `RUN`'s or `START`'s command as it is, and `AS <name>`. A `$`
+  /// then its arguments, a `RUN`'s command as it is, and `AS <name>`. A `$`
   /// is written `$$`, so nothing in it is read as `${…}`.
   static func line(
     _ instruction: String, options: [JSONValue], arguments: [JSONValue], asName: String?
@@ -137,7 +137,7 @@ extension Planning {
       }
       words.append("--\(name)=" + (try word(value)))
     }
-    if ["RUN", "START"].contains(instruction) {
+    if instruction == "RUN" {
       guard arguments.count == 1, let command = arguments[0].stringValue else {
         throw LineUnwritable(message: "\(instruction) takes one argument, its command, as text")
       }
@@ -153,7 +153,7 @@ extension Planning {
     return words.joined(separator: " ")
   }
 
-  /// Why a `RUN`'s or `START`'s command, written as a line, isn't read back as exactly
+  /// Why a `RUN`'s command, written as a line, isn't read back as exactly
   /// the command the handler gave: a leading `--…` read as an option, a last `AS <name>`
   /// as a name, a last `\` as a continued line, or blanks at either end, which a raw
   /// command drops (docs/wrapp/syntax.md § "A raw command"). `nil` when it is.

@@ -1,6 +1,6 @@
 APP --default-id=com.example.with-ready-when-and-stop
 SIGNAL never ON PROCESS --named=no-such-program --start
-START AS worker
+RUN --detach AS worker
   : --tag=with-ready-when-and-stop-$RUN
   echo finished
   sleep 300

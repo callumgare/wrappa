@@ -20,7 +20,7 @@ USE ./modules/net.wap
 
 REGISTER INSTRUCTION server
   SIGNAL server-up ON NET::PORT-OPEN 8123
-  START AS server
+  RUN --detach AS server
     Resources/server/run --port=8123
   WITH
     ON SIGNAL server-up THEN READY
@@ -69,7 +69,7 @@ END
 - **It has two forms**: `RETURN <handle>`, one the body made and named; or
   `RETURN <a use that makes one>`, an instruction's use that's part of the
   `RETURN` statement, with its name left out wherever it
-  would be (`RETURN SIGNAL …`, `RETURN START …`,
+  would be (`RETURN SIGNAL …`, `RETURN RUN --detach …`,
   `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
   (`RETURN SIGNAL ON MANUAL TRIGGER`). Returning what another instruction
   returns composes: `RETURN FOLDERS::FOLDER-STUCK Resources/game`.
@@ -105,7 +105,7 @@ END
 
   ```wrapp
   REGISTER INSTRUCTION server
-    START Resources/server/run --port=8123 AS server   # the body's own name
+    RUN --detach Resources/server/run --port=8123 AS server   # the body's own name
     RETURN server
   END
 
@@ -135,8 +135,8 @@ END
   ([blocks-and-scope.md § "Finding a name"](../blocks-and-scope.md#finding-a-name)).
   It's declared as the kind of handle the use returns, so whatever the
   caller may declare beside that handle it may have beside the use, and the
-  reverse. `START … AS m` then `MODE AS m` (`MODE` returning a variable) is
-  fine, as `START … AS m` then `VAR m` is. `START … AS p` then
+  reverse. `RUN --detach … AS m` then `MODE AS m` (`MODE` returning a variable) is
+  fine, as `RUN --detach … AS m` then `VAR m` is. `RUN --detach … AS p` then
   `SERVE AS p` (`SERVE` returning a process) is `declared-twice`. A
   returned signal and a variable, or a returned variable and a signal, named
   alike are `signal-and-var-share-name`, as declaring them would be.
@@ -145,12 +145,12 @@ END
   the store it was given, in the plan's `stores` by that name. A build's
   names for its processes and mounts never reach a launch.
 - **`RETURN <name>` takes any statement in the body that makes a
-  handle**: a `VAR`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
+  handle**: a `VAR`, `SIGNAL`, `STORE` or `LOCK` as well as a `RUN --detach`'s
   or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
   name, of the kind that use returns (`INNER AS x` then `RETURN x`). So a
   handle of any kind is passed on through any number of instructions.
   A name the body declares as more than one kind of handle (`VAR server` and
-  `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
+  `RUN --detach … AS server`) is ambiguous: `RETURN server` is an error at `lint`
   (`ambiguous-return`), unless `--kind` says which
   (`RETURN --kind=process server`); the other keeps inherited scope, as
   anything else the body declares does.

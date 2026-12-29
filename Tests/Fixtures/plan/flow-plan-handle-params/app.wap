@@ -26,7 +26,7 @@ SIGNAL progress
   ON MANUAL TRIGGER
   FIELD step
 END
-START /bin/sleep 30 AS server
+RUN --detach /bin/sleep 30 AS server
 MOUNT bind --source=assets --target=assets AS files
 STOP-LATER server
 TELL progress

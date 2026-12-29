@@ -37,7 +37,7 @@ extension BuildTable {
     let ends = event["ends"]?.boolValue ?? false
     // What a step only holds isn't drawn; nor, in compact, what isn't a step (docs/cli/build.md § "Detail levels").
     let inLeaf = parentState.map { !$0.block } ?? false
-    let notStep = Self.notSteps.contains(statement.keyword)
+    let notStep = Self.isNoStep(statement)
     let visible = isFull ? !(inLeaf && !ends) : !block && ends && !notStep
     // A step that has a stage built in it (one it needs) has its first rows written first.
     if visible, let parent = run.parent, let state = parentState, !state.block, !state.headed,
@@ -82,15 +82,17 @@ extension BuildTable {
     }
   }
 
-  /// What isn't a step though the build runs it: compact draws no row for it.
-  static let notSteps: Set<String> = ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"]
+  /// Whether a statement isn't a step though the build runs it: compact draws no row for it.
+  static func isNoStep(_ statement: TablePlan.Statement) -> Bool {
+    statement.isDetachedRun || ["MOUNT", "UNMOUNT", "STOP", "WAIT"].contains(statement.keyword)
+  }
 
   /// Whether a step reached is a stage's first that runs with no reason, the cache on and no
   /// step before it in its chain restored: debug says there was nothing to restore.
   mutating func nothingToRestore(_ id: Int, _ event: JSONValue) -> Bool {
     guard let plan, event["ends"]?.boolValue == true, let stage = plan.stageRun(of: id),
       let statement = plan.statement(of: id), !plan.isBlock(statement),
-      !Self.notSteps.contains(statement.keyword)
+      !Self.isNoStep(statement)
     else { return false }
     let first = stagesStepped.insert(stage).inserted
     let runs = event["handled-by"] != nil
@@ -323,9 +325,9 @@ extension BuildTable {
   }
 
   /// Whether a run is a step, which `Slowest steps` and the footer count: not a `MOUNT`,
-  /// `START` or the like (docs/formats/events.md § "The builder's events").
+  /// `RUN --detach` or the like (docs/formats/events.md § "The builder's events").
   func isStep(_ id: Int) -> Bool {
     guard let statement = plan?.statement(of: id) else { return false }
-    return !Self.notSteps.contains(statement.keyword)
+    return !Self.isNoStep(statement)
   }
 }

@@ -49,7 +49,7 @@ An option is `--name=value`, as in a Dockerfile: `ADD --chmod=755 …`. A
 yes-or-no option can be written alone, `--accept-license`, to mean yes.
 
 Options can go anywhere among a statement's words, as long as they come
-before an `=`, before a `RUN`'s or `START`'s command, and before a
+before an `=`, before a `RUN`'s command, and before a
 `LAUNCH`'s program. Anything after those belongs to the value, the command
 or the program.
 
@@ -98,16 +98,16 @@ A statement that gives a name to something it starts, such as a process,
 puts the name last, after `AS`:
 
 ```wrapp
-START caffeinate -d AS awake
+RUN --detach caffeinate -d AS awake
 STOP awake
 ```
 
 Here `caffeinate` keeps the display awake until `STOP awake` ends it.
 
-`AS` works in any case, so in a `START` command, a lower-case `as` before the
-last word ends the command. `START say Save as draft` runs `say Save` and
+`AS` works in any case, so in a `RUN --detach` command, a lower-case `as` before the
+last word ends the command. `RUN --detach say Save as draft` runs `say Save` and
 names the process `draft`. Quote the word to keep it:
-`START say Save "as" draft`.
+`RUN --detach say Save "as" draft`.
 
 ## Where to go next
 

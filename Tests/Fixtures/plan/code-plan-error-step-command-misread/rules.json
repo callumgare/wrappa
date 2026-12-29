@@ -3,7 +3,7 @@
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 1}]},
   "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["--network=host curl https://example.com"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 2}]},
-  "answer": {"statements": [{"instruction": "START", "options": [], "arguments": ["echo hi AS server"]}]}},
+  "answer": {"statements": [{"instruction": "RUN", "options": [{"name": "detach"}], "arguments": ["echo hi AS server"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 3}]},
   "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo hi \\"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 4}]},

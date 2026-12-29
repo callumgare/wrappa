@@ -23,7 +23,7 @@ struct LaunchScope: Sendable {
   var stores: LaunchStores?
   /// The trigger an `ON`'s body is running for, for `${event.…}`: its data.
   var heard: JSONValue?
-  /// The processes `START … AS` named, for `${process.…}`
+  /// The processes `RUN --detach … AS` named, for `${process.…}`
   /// (docs/wrapp/variables-and-signals.md § "Watching a process").
   var processes: [String: MonitoredProcess] = [:]
 

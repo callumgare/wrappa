@@ -98,7 +98,7 @@
           │    VERIFY Resources/bass-cd-1.2
           │      (From handlers/verify)
      0.3s │      RUN ./verify.sh Resources/bass-cd-1.2
-     0.0s │    START ./serve-music.sh AS server
+     0.0s │    RUN --detach ./serve-music.sh AS server
           │    SIGNAL copying
           │      ON MANUAL TRIGGER
           │      FIELD done --kind=number

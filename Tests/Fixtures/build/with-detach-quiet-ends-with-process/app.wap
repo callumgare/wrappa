@@ -1,0 +1,11 @@
+APP --default-id=com.example.with-detach-quiet-ends-with-process
+SIGNAL said ON MANUAL TRIGGER
+RUN --detach AS worker
+  echo one
+WITH
+  ON OUTPUT CONTAINS "one" THEN TRIGGER said
+  ON QUIET --for=2s THEN FAIL "it went quiet"
+END
+RUN sleep 5
+WAIT worker
+LAUNCH /usr/bin/true

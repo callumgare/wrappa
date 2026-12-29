@@ -112,7 +112,7 @@
           │      RUN ./verify.sh Resources/bass-cd-1.2
           │        │ bass-cd-1.2: 26 files, every checksum matches
      0.3s │        ╰─
-     0.0s │    START ./serve-music.sh AS server
+     0.0s │    RUN --detach ./serve-music.sh AS server
           │    server │ serving music/ on 127.0.0.1:8123
           │    SIGNAL copying
           │      ON MANUAL TRIGGER

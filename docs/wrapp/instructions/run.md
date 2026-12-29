@@ -2,6 +2,8 @@
 
 Runs a shell command, sandboxed, as a Dockerfile's `RUN` does: what it
 changes in the app is kept, and a step that exits non-zero fails the build.
+With [`--detach`](#run---detach) it starts a process that runs beside the
+statements after it.
 
 ```wrapp
 RUN [--network=none|default] [--uses=<program>]… [--timeout=<duration>] [--<runner option>[=<value>]]… <command>
@@ -13,6 +15,13 @@ RUN   # with the same options
   <ON or MOUNT>
   …]
 END
+
+RUN --detach <command> [AS <name>]   # with the same options
+
+RUN --detach AS <name>   # with the same options, and a WITH as above
+  <command>
+  …
+END
 ```
 
 ```wrapp
@@ -20,10 +29,12 @@ RUN chmod +x MacOS/stay-awake.sh
 RUN mkdir -p Resources/games && cp -R Resources/bass-cd-1.2 Resources/games/bass
 RUN --network=default ./fetch-translations.sh          # a command that needs the network
 RUN --timeout=2h wine setup.exe                        # with the wine module
+RUN --detach ./serve.sh AS server                      # runs beside the steps below
 ```
 
 | Option | Does |
 | --- | --- |
+| `--detach` | Runs the command beside the statements after it, until its [`STOP`](stop.md) or [`WAIT`](wait.md) ([`RUN --detach`](#run---detach)). |
 | `--network=none\|default` | Whether the command may reach the network: `none`, the default, or all of it. |
 | `--uses=<program>` | Allows a program the command runs, other than its first word. |
 | `--timeout=<duration>` | Ends the process and fails the step after that long (`30m`). |
@@ -75,7 +86,8 @@ END
 
 > **Familiar with Docker?** It's the shell form, `/bin/sh -c "<command>"`.
 > Unlike Docker's, `--network=none` is the default, so what a build reaches
-> is written in the `.wap` file, and Docker's `host` isn't taken. Docker's
+> is written in the `.wap` file, and Docker's `host` isn't taken. `--detach` is
+> `docker run --detach`'s, which Docker's `RUN` has no form of. Docker's
 > `RUN --mount` is a [`MOUNT`](mount.md) in the `RUN`'s `WITH`.
 
 <details>
@@ -152,7 +164,7 @@ no further into it ([syntax.md](../syntax.md)).
 - **Its processes are its own**: in a build, nothing it starts outlives the
   step, and in a launch the step waits for all of it to end
   ([processes-and-mounts.md § "A `RUN`'s processes"](../processes-and-mounts.md#a-runs-processes)).
-  A process that should outlive it is [`START`](start.md)ed.
+  A process that should outlive the statement is a [`RUN --detach`](#run---detach)'s.
 - **`--timeout=<duration>`** ends the process and fails the step once it has
   run that long. An `ON` in its `WITH` can end it on something that happens,
   failing the step or letting it succeed
@@ -169,6 +181,99 @@ no further into it ([syntax.md](../syntax.md)).
 
 </details>
 
+## `RUN --detach`
+
+Starts a process that runs beside the statements after it, until its
+[`STOP`](stop.md) or [`WAIT`](wait.md)
+([processes-and-mounts.md](../processes-and-mounts.md)).
+
+```wrapp
+RUN --detach caffeinate -i AS awake        # keeps the Mac awake…
+RUN ./install-data.sh                      # …while this long step runs
+STOP awake
+
+USE wine                                   # its command runner runs `wine C:\…`
+RUN --detach wineserver --foreground --persistent AS wineserver
+RUN wine C:\setup\setup.exe /s             # both installers share one Wine server
+RUN wine C:\setup\patch.exe /s
+STOP wineserver
+```
+
+Its options and its block are any `RUN`'s. Its `WITH` reacts to what the
+process does while it's alive, and mounts what the process needs for as long as
+it runs
+([syntax.md § "`WITH`: what's attached to a statement"](../syntax.md#with-whats-attached-to-a-statement)):
+
+```wrapp
+STORE tiles --retention=cache --key=tile-server
+RUN --detach --timeout=1h AS server
+  ./serve.sh --port=8080 --cache=tiles
+WITH
+  MOUNT store --source=tiles --target=tiles
+  ON OUTPUT CONTAINS "Listening" THEN READY          # what follows waits for this
+  ON EXIT THEN FAIL "The server ended by itself"
+END
+```
+
+**Good to know**
+
+- **Without `AS <name>`, the process can't be stopped or waited for.** It lasts
+  until its stage's end.
+- **Only with `--detach` does `AS <name>` name anything.** The command then
+  ends at the statement's last unquoted `AS <name>`, in any case:
+  `RUN --detach say Save as draft` runs `say Save` as a process named `draft`.
+  Quote the word to keep it (`"as"`)
+  ([syntax.md § "A raw command"](../syntax.md#a-raw-command)).
+- Written as a block, its `AS <name>` goes on the first line, after the options
+  ([syntax.md § "A command as a block"](../syntax.md#a-command-as-a-block)).
+- It isn't a step and keeps no layer, though what the process writes lands in
+  the tree.
+
+<details>
+<summary>Full rules: readiness, failing, time limits, mounts, naming and layers</summary>
+
+- **It starts the process and moves on once it's ready**, so the next statement
+  runs beside it. The process is run as any `RUN`'s command is: with a shell,
+  its sandbox and environment built from its own options and the mounts in
+  place as it starts, a command runner asked about it.
+- **With a [`READY`](ready.md) in its `WITH`**, it waits for the first. A
+  process that ends before it's ready fails the statement, unless its own
+  `STOP` ended it. Without one, a command runner that runs the command says
+  when it's ready, and otherwise it's ready once started.
+- **A process that ends by itself once it's ready doesn't fail the build or
+  launch at that moment**, whatever its exit status. Its `WAIT` fails as it did
+  ([processes-and-mounts.md § "What ends them"](../processes-and-mounts.md#what-ends-them)).
+- **A `FAIL` in its `WITH`** ends the process and fails the build, or the
+  launch, whatever step is running then
+  ([processes-and-mounts.md § "Ending a process early"](../processes-and-mounts.md#ending-a-process-early)).
+- **`--timeout=<duration>`** counts from the process's start. A process still
+  running after that long is ended, and fails the build or the launch as a
+  `FAIL` in its `WITH` does. While the statement still waits for it to be
+  ready, it's the statement that fails, which in a launch a `TRY` around it can
+  catch.
+- **A `MOUNT` in its `WITH`** is placed before the process starts, and removed
+  once its `STOP`, its `WAIT` or its stage's end has seen to it. A process that
+  ends sooner, by itself or by a `STOP` in its `WITH`, leaves its mounts in
+  place until then, so what the steps beside it see never depends on when it
+  ended. Those steps can reach a `bind` or `fetch` mount of its. One that can't
+  be removed fails the `STOP` or the `WAIT`, as it would an
+  [`UNMOUNT`](unmount.md).
+- **`AS <name>` names it**, a handle with inherited scope, written bare
+  where a process is named (`STOP wineserver`) and read as
+  `${process.<name>.…}`: its program and its output as files. It's never a
+  mount's name. Where the command ends, and `lint`'s warning of a
+  lower-case `as`, are [syntax.md § "A raw command"](../syntax.md#a-raw-command)'s.
+- **Without `AS`**, the process can't be named, so it can't be stopped or
+  waited for: it lasts until its stage's end.
+- **It isn't a step**: it changes nothing in the tree itself, and keeps no
+  layer. What the process writes lands in the tree as it runs. Its command,
+  options and mounts are in the key of every step while it's alive
+  ([processes-and-mounts.md § "Layers"](../processes-and-mounts.md#layers)).
+- **A process is started once**: a name that's started again, in a target,
+  fails the plan.
+
+</details>
+
 <details>
 <summary>Errors</summary>
 
@@ -176,7 +281,10 @@ no further into it ([syntax.md](../syntax.md)).
 | --- | --- |
 | [`unexpected-with`](../../check-ids.md#unexpected-with) | A `WITH` after a command written on the statement's own line. |
 | [`unknown-option`](../../check-ids.md#unknown-option) | An option neither `RUN` nor the command runner that runs its command takes. |
-| [`wrong-kind`](../../check-ids.md#wrong-kind) | An option's value isn't of its kind, such as a `--timeout` that's no duration. |
+| [`wrong-kind`](../../check-ids.md#wrong-kind) | An option's value isn't of its kind, such as a `--timeout` that's no duration, or `--detach` is given one. |
+| [`started-twice`](../../check-ids.md#started-twice) | With `--detach`, a name a process was started with already, in the stage or in what it inherits. |
+| [`alive-at-stage-end`](../../check-ids.md#alive-at-stage-end) | A warning: with `--detach`, a named process still alive at its stage's end. |
+| [`lowercase-as`](../../check-ids.md#lowercase-as) | A warning: with `--detach`, a lower-case `as` ending the command. |
 | [`run-mount-while-alive`](../../check-ids.md#run-mount-while-alive) | A warning: a `MOUNT` in its `WITH` while a process is alive. |
 | [`value-not-quotable`](../../check-ids.md#value-not-quotable) | A list inside the shell's quotes, text inside its `((…))`, or an object, is read into the command. |
 | [`runner-on-later-line`](../../check-ids.md#runner-on-later-line) | A line after the first of a command written as a block is one a command runner would take. |

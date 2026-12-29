@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - every input's path, for a RUN or START, whether or not its command names it, is in its key as its fingerprint",
+    "docs/building/what-builds-keep.md § \"What a source adds to a key\" - every input's path, for a RUN, detached or not, whether or not its command names it, is in its key as its fingerprint",
     "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a file or folder an input's path gives is in the key as its fingerprint",
     "docs/building/what-builds-keep.md § \"What a source adds to a key\" - a fingerprint is quick to read and changes when the contents do: for a folder, each entry beneath it by its path, kind, size and modification time"
   ],

@@ -1,8 +1,0 @@
-APP --default-id=com.example.block
-RUN mkdir -p Resources
-START AS worker
-  cd Resources
-  echo "from $(basename "$PWD")" > worked.txt
-END
-WAIT worker
-LAUNCH /usr/bin/true

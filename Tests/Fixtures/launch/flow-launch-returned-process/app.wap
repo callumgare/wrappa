@@ -2,7 +2,7 @@ APP --default-id=com.example.launch-flow-returned-process
 RUN true
 REGISTER INSTRUCTION helper
   PARAM tag
-  RETURN START $HELPER --tag=${param.tag}-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/${param.tag}.ready sleep 300
+  RETURN RUN --detach $HELPER --tag=${param.tag}-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/${param.tag}.ready sleep 300
 END
 REGISTER INSTRUCTION stop-it
   PARAM p --kind=process

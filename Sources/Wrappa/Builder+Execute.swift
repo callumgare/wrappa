@@ -102,7 +102,7 @@ extension Builder {
     var sandbox = await context.handlerSandbox(
       own: implementation.own, exact: implementation.exact, network: needs.network)
     // docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
-    // a RUN or START is contained, as the RUN's command would be.
+    // a RUN is contained, as the RUN's command would be.
     if let runner {
       if let own = runner.temporary { sandbox.readWrite.append(own) }
       if let container = runner.container { sandbox.containerRules = container.profileRules }
@@ -373,9 +373,9 @@ struct ExecutePlace {
   var call: String?
 }
 
-/// A command runner's work for a `RUN` or `START`, beside an execute step's own: what
+/// A command runner's work for a `RUN`, beside an execute step's own: what
 /// finds the processes it starts, what it says of its process, a temporary folder that
-/// outlives its step (a `START`'s), and its sandbox and environment as made, which its
+/// outlives its step (a `RUN --detach`'s), and its sandbox and environment as made, which its
 /// `stop` is run with.
 struct RunnerWork: Sendable {
   var container: Container?
@@ -385,7 +385,7 @@ struct RunnerWork: Sendable {
   /// For work run as a process, the process's `stdout`, `stderr` and `output`, which its
   /// work's lines are written to.
   var outputFiles: ProcessOutputFiles?
-  /// For a `START`'s process, its name as its events give it: its work's lines are the
+  /// For a `RUN --detach`'s process, its name as its events give it: its work's lines are the
   /// process's (docs/formats/events.md § "Every run is in the plan").
   var process: String?
 }

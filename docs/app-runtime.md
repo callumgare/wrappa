@@ -135,7 +135,7 @@ Before it starts the program, or a block's first step, the launcher:
   whose launch isn't still running
   ([extensions/protocol/needs.md § "`set-aside`: moving a target's contents aside"](extensions/protocol/needs.md#set-aside-moving-a-targets-contents-aside)).
 - **Checks the programs the launch is sure to use**, for a block: each
-  program a `RUN` or `START` uses that's reached whatever happens, outside
+  program a `RUN` uses that's reached whatever happens, outside
   every `IF`, `TRY`, loop and `ON`. A step's programs are its first word
   and its `--uses`, as its statement's `programs` record them, and, for a
   script, the interpreter its first line names. That interpreter is read

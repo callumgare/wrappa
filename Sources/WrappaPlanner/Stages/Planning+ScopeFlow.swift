@@ -122,7 +122,7 @@ extension Planning {
         ?? []
     case "REGISTER INSTRUCTION":
       syntax.firstPlainWord?.literal.map { [NameKey.instruction($0)] } ?? []
-    case "START", "MOUNT":
+    case "RUN", "MOUNT":
       syntax.asName?.literal.map { ["handle." + $0] } ?? []
     default:
       []
@@ -172,17 +172,18 @@ extension Planning {
       } else if node.returned == nil {
         read = syntax.firstPlainWord
       }
-    case "START", "MOUNT":
-      if let name = syntax.asName?.literal, keyword.name == "START",
+    case "RUN", "MOUNT":
+      if let name = syntax.asName?.literal, keyword.name == "RUN",
         let existing = names["handle." + name],
         existing.id != DeclID(file, syntax.asName!.location)
       {
-        // docs/wrapp/instructions/start.md § "START" - a process is started once, which the
+        // docs/wrapp/instructions/run.md § "`RUN --detach`" - a process is started once, which the
         // plan checks too, at the same line.
         problems.append(
           Problem(
             check: "started-twice",
-            message: "START … AS \(name): a process named \(name) is started already, on line "
+            message:
+              "RUN --detach … AS \(name): a process named \(name) is started already, on line "
               + "\(existing.id.line), and a process is started once", location: syntax.location))
       } else if let name = syntax.asName?.literal {
         declare(
@@ -202,8 +203,8 @@ extension Planning {
     problems.append(
       Problem(
         check: "undeclared-name",
-        message: "no handle \(name) is declared here: a process is named by START … AS, a mount by "
-          + "MOUNT … AS, a custom instruction's handle by the AS its use gives it",
+        message: "no handle \(name) is declared here: a process is named by RUN --detach … AS, a "
+          + "mount by MOUNT … AS, a custom instruction's handle by the AS its use gives it",
         location: read.location))
   }
 }
@@ -212,7 +213,7 @@ extension Planning {
   /// What runs a process or changes the tree, which needs one
   /// (docs/execution-model.md § "The top level and the tree").
   static let treeKeywords: Set<String> = [
-    "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT",
+    "ADD", "RUN", "EDIT", "STOP", "WAIT", "MOUNT", "UNMOUNT",
   ]
 
   /// A name's key as a message says it: `const.dir`, the instruction `INNER`, the handle

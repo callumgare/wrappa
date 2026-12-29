@@ -278,7 +278,7 @@ extension Planning {
     planned.syntax.keyword = made.name
     let name = Word(
       pieces: [.text(Self.returnKey)], text: Self.returnKey, location: node.syntax.location)
-    if ["START", "MOUNT"].contains(made.name) {
+    if ["RUN", "MOUNT"].contains(made.name) {
       planned.syntax.asName = name
     } else if made.namesFirst {
       planned.syntax.items.insert(.word(name), at: 0)

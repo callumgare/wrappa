@@ -19,8 +19,8 @@
   "statements": {
     "$includes": [
       {"id": 3, "instruction": "MOUNT"},
-      {"id": 4, "instruction": "START"},
-      {"id": 5, "instruction": "START"},
+      {"id": 4, "instruction": "RUN"},
+      {"id": 5, "instruction": "RUN"},
       {"id": 6, "instruction": "RUN"},
       {"id": 7, "instruction": "STOP"},
       {"id": 8, "instruction": "STOP"},

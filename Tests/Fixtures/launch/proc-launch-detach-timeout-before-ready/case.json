@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - --timeout: while the statement still waits for it to be ready, it's the statement that fails, which in a launch a TRY around it can catch"
+  ],
+  "about": "In a launch, a started process that's never ready is ended at its --timeout, which fails its RUN --detach, so a TRY around it catches it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "launch-detach-timeout-ready-$RUN"
+    ]
+  }
+}

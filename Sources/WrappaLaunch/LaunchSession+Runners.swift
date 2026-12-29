@@ -5,7 +5,7 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
-// A `RUN` or `START` in a `LAUNCH` block whose command a command runner runs itself: its
+// A `RUN` in a `LAUNCH` block whose command a command runner runs itself: its
 // steps as planned when the app was built, an execute step's work done by the app's copy
 // of the runner's handler in the `launch` phase, unsandboxed; a process its work runs
 // started, ready and stopped as the runner says.
@@ -17,17 +17,18 @@ import WrappaValues
 extension LaunchSession {
   /// The step's command runner, if one runs its command itself.
   static func commandRunner(of node: LaunchNode) -> JSONValue? {
-    guard ["RUN", "START"].contains(node.keyword), node.json["execute"] == nil else {
+    guard node.keyword == "RUN", node.json["execute"] == nil else {
       return nil
     }
     return node.json["handled-by"]?.arrayValue?.first { $0["point"] == "command-runner" }
   }
 
-  func runHandledSteps(_ node: LaunchNode, by handling: JSONValue)
-    async throws(LaunchFailure) -> Flow
-  {
+  /// `mounts` are a `RUN --detach`'s `WITH`'s, its process's from its start.
+  func runHandledSteps(
+    _ node: LaunchNode, by handling: JSONValue, mounts: LaunchProcessMounts = .init()
+  ) async throws(LaunchFailure) -> Flow {
     let handler = handling["handler"].flatMap { $0 == .null ? nil : $0 }
-    let isProcess = node.keyword == "START" || node.hearsItsProcess
+    let isProcess = node.isDetachedRun || node.hearsItsProcess
     for json in handling["statements"]?.arrayValue ?? [] {
       if quitSignal != nil { return .quit }
       if let sideFailure { throw sideFailure }
@@ -39,8 +40,8 @@ extension LaunchSession {
       let step = LaunchNode(json).named(as: node.keyword)
       let by = handling["by"]?.stringValue ?? ""
       if isProcess && json["process"]?.boolValue == true {
-        if node.keyword == "START" {
-          try await startRunner(node, step, handler: handler)
+        if node.isDetachedRun {
+          try await startRunner(node, step, handler: handler, mounts: mounts)
         } else {
           try await runRunnerProcess(node, step, handler: handler, by: by)
         }
@@ -218,12 +219,13 @@ extension LaunchSession {
     }
   }
 
-  /// A `START` a runner runs: its work started, and left running; the `START` moves on
+  /// A `RUN --detach` a runner runs: its work started, and left running; it moves on
   /// once it has said which program it started, and once it's ready, when its step
   /// declared `ready` and no `READY` in its `WITH` decides instead.
-  private func startRunner(_ node: LaunchNode, _ step: LaunchNode, handler: JSONValue)
-    async throws(LaunchFailure)
-  {
+  private func startRunner(
+    _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, mounts: LaunchProcessMounts
+  ) async throws(LaunchFailure) {
+    let timeout = try timeoutSeconds(node)
     let number = nextStep()
     let temp = try handlerTemp(number, at: step)
     let stop = step.json["stop"].flatMap { $0 == .null ? nil : $0 }
@@ -258,7 +260,7 @@ extension LaunchSession {
       self.runnerEnded(number)
     }
     runner.cancelling { work.cancel() }
-    // A quit ends it while it's waited for, as a START's wait is ended.
+    // A quit ends it while it's waited for, as any detached RUN's wait is ended.
     let started = await withTaskCancellationHandler {
       await runner.waitStarted()
     } onCancel: {
@@ -277,7 +279,7 @@ extension LaunchSession {
     alive.append(
       AliveProcess(
         name: node.asName, runner: runner, pid: pid, step: number, monitored: monitored,
-        node: node))
+        node: node, mounts: mounts))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(pid)), run by its command runner")
     Task {
@@ -286,6 +288,7 @@ extension LaunchSession {
       self.processEnded(pid)
     }
     let ready = try attachStart(node, step: number, process: monitored)
+    limitDetached(number, to: timeout)
     if let ready {
       try await waitUntilReady(node, ready, step: number) { _ = await runner.wait() }
     } else if step.json["ready"]?.boolValue == true {
@@ -293,8 +296,8 @@ extension LaunchSession {
     }
   }
 
-  /// Waits until a `START`'s command runner says its process is ready; one that ends first
-  /// fails the `START`, unless its own `WITH` or a quit ended it.
+  /// Waits until a `RUN --detach`'s command runner says its process is ready; one that ends first
+  /// fails it, unless its own `WITH` or a quit ended it.
   private func waitUntilRunnerReady(_ node: LaunchNode, _ runner: RunnerProcess, step number: Int)
     async throws(LaunchFailure)
   {
@@ -310,6 +313,7 @@ extension LaunchSession {
     if let pid = signals.statements[number]?.pid { processEnded(pid) }
     await waitWhilePending { $0.listener.step == number }
     if quitSignal != nil { return }
+    if let timedOut = timedOutFailure(node, step: number) { throw timedOut }
     if let own = signals.statements[number]?.ending {
       _ = try flow(node, endedBy: own)
       return
@@ -320,7 +324,7 @@ extension LaunchSession {
         + (runner.failure.map { ": \($0)" } ?? ""))
   }
 
-  /// A runner's `START`ed process's work has ended.
+  /// A runner's detached process's work has ended.
   private func runnerEnded(_ number: Int) {
     handlerWork[number] = nil
   }

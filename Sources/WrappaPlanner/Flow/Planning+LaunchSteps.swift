@@ -18,7 +18,7 @@ extension Planning {
     var options: [PlannedStatement.Option] = []
     var failed = false
     for option in node.options {
-      // docs/extensions/extension-points.md § "Its options" - a RUN's or START's options
+      // docs/extensions/extension-points.md § "Its options" - a RUN's options
       // RUN doesn't have are its command runner's.
       if !option.declared && runners { continue }
       // docs/wrapp/instructions/edit.md § "EDIT" - an option no editor takes is an error
@@ -112,10 +112,10 @@ extension Planning {
     return planned
   }
 
-  /// A step in a launch (`RUN`, `START`), its values tagged: a raw command's read parts too, the
+  /// A step in a launch (`RUN`), its values tagged: a raw command's read parts too, the
   /// command itself staying `{"command": […]}`.
   mutating func launchStep(_ node: BoundStatement, _ keyword: String) async -> PlannedStatement? {
-    let isCommand = keyword == "RUN" || keyword == "START"
+    let isCommand = keyword == "RUN"
     guard let options = launchOptions(node, runners: isCommand) else { return nil }
     var arguments: [JSONValue] = []
     for argument in node.arguments {
@@ -139,11 +139,15 @@ extension Planning {
         attached = mounts.compactMap(\.typed)
         guard
           let asked = await planRunners(
-            keyword, command: Self.launchCommand(raw, parts: written), given: given,
-            asName: node.syntax.asName?.literal, hearsProcess: Self.hearsItsProcess(node),
+            node.syntax.namedKeyword,
+            command: Self.launchCommand(raw, parts: written), given: given,
+            detached: node.syntax.isDetachedRun, asName: node.syntax.asName?.literal,
+            hearsProcess: Self.hearsItsProcess(node),
             at: node.syntax.location)
         else { return nil }
-        if asked.handling == nil, !(await checkLaterLines(raw, keyword: keyword)) { return nil }
+        if asked.handling == nil, !(await checkLaterLines(raw, keyword: node.syntax.namedKeyword)) {
+          return nil
+        }
         outcome = asked
         if !asked.rewrittenBy.isEmpty { parts = asked.command.parts }
       }

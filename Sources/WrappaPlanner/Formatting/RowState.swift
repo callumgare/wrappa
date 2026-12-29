@@ -33,6 +33,15 @@ struct RowState {
     lastEnd = index
   }
 
+  /// Moves the last token, a `RUN`'s `--detach`, before the options written before it on
+  /// its row (docs/cli/fmt.md § "The style").
+  mutating func moveBeforeOptions() {
+    guard let token = tokens.popLast(), let start = starts.popLast() else { return }
+    let first = (tokens.lastIndex(of: "RUN") ?? -1) + 1
+    tokens.insert(token, at: first)
+    starts.insert(start, at: first)
+  }
+
   mutating func add(_ token: String, end: Int) {
     tokens.append(token)
     starts.append(index)

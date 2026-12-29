@@ -14,7 +14,7 @@ ON BUILD END THEN RUN echo "a THEN b"
 SET phase = "done"
 RUN /usr/bin/true
 LAUNCH
-  START /usr/bin/true AS worker
+  RUN --detach /usr/bin/true AS worker
   ON PROCESS worker --end THEN RUN echo ${event.code}
   WAIT worker
 END

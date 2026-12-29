@@ -87,17 +87,17 @@ extension LaunchSession {
     if let flow = try await runByHandlers(node) { return flow }
     if try await runInPlace(node) { return .next }
     switch node.keyword {
+    case "RUN" where node.isDetachedRun: return try await start(node)
     case "RUN": return try await runCommand(node)
     case "IF": return try await runIf(node)
     case "TRY": return try await runTry(node)
     case "WHILE", "REPEAT": return try await runLoop(node)
     case "FOR": return try await runFor(node)
     case "BREAK": return .breaking
-    case "START": return try await start(node)
     case "STOP" where node.arguments.isEmpty, "FAIL", "READY":
       try give(node)
       return .next
-    case "STOP": return await stop(node)
+    case "STOP": return try await stop(node)
     case "WAIT": return try await waitFor(node)
     case "UNMOUNT": return try await unmount(node)
     default:
@@ -107,7 +107,7 @@ extension LaunchSession {
   }
 
   /// Runs a node registered handlers do: a registered editor's `EDIT`, a `MOUNT` of a
-  /// registered type or a `RUN` with one, a command runner's `RUN` or `START`; nil for
+  /// registered type or a `RUN` with one, a command runner's `RUN`; nil for
   /// any other.
   private func runByHandlers(_ node: LaunchNode) async throws(LaunchFailure) -> Flow? {
     if let handling = Self.editor(of: node) { return try await runEdited(node, by: handling) }

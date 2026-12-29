@@ -36,11 +36,11 @@ struct TriggerCause: Sendable {
 }
 
 /// What the build's signals fail it with, whatever step is running then: the `FAIL`
-/// of a `START`'s `WITH`, a trigger whose data doesn't fit its signal, an `ON`
+/// of a `RUN --detach`'s `WITH`, a trigger whose data doesn't fit its signal, an `ON`
 /// that couldn't run, or triggers without end.
 struct SignalFailure: Error, Sendable {
   var message: String
-  /// The step it's about: a `START`'s, for its `WITH`'s `FAIL`; nil for the step running.
+  /// The step it's about: a `RUN --detach`'s, for its `WITH`'s `FAIL`; nil for the step running.
   var step: BuildStep?
   /// Whether it's the build's own, no step's: a watch that failed once the step that
   /// armed its signal had finished, or one armed by its declaration
@@ -168,8 +168,8 @@ actor SignalBus {
     if stepRunning == number { stepRunning = nil }
     poll(finalFor: .step(number))
     disarm(.step(number))
-    // A START's process goes on, and is listened to until it ends.
-    if attached[number]?.isStart == false { attached[number] = nil }
+    // A RUN --detach's process goes on, and is listened to until it ends.
+    if attached[number]?.isDetached == false { attached[number] = nil }
     hearsEvents.remove(number)
   }
 
@@ -207,7 +207,7 @@ actor SignalBus {
     drain()
   }
 
-  /// A process a `START` started, whose fields `${process.<name>.…}` reads.
+  /// A process a `RUN --detach` started, whose fields `${process.<name>.…}` reads.
   func processStarted(_ process: MonitoredProcess) {
     if let name = process.name { processes[name] = process }
   }
@@ -219,7 +219,7 @@ actor SignalBus {
     poll(finalFor: .process(process.pid))
     watchers.disarm { $0.endsWith?.pid == process.pid }
     disarm(.process(process.pid))
-    attached = attached.filter { !($0.value.isStart && $0.value.process?.pid == process.pid) }
+    attached = attached.filter { !($0.value.isDetached && $0.value.process?.pid == process.pid) }
   }
 
   // MARK: Reading the watchers
@@ -229,13 +229,13 @@ actor SignalBus {
   func poll(finalFor owner: ArmOwner? = nil) {
     guard !closed else { return }
     let finishedStarts = attached.filter {
-      $0.value.isStart && $0.value.process?.finished() == true
+      $0.value.isDetached && $0.value.process?.finished() == true
     }.keys
     // docs/wrapp/syntax.md § "`WITH`: what's attached to a statement" - a QUIET of a process
     // that has exited counts no more, though what it wrote last is yet to be read.
     for (number, statement) in attached {
       guard let process = statement.process, process.exitStatus() != nil else { continue }
-      removeQuiet(of: statement.isStart ? .process(process.pid) : .step(number))
+      removeQuiet(of: statement.isDetached ? .process(process.pid) : .step(number))
     }
     let read = watchers.read { watcher in
       if watcher.owner == owner { return true }

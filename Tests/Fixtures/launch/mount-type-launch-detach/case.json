@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a MOUNT in its WITH is placed before the process starts, and removed once its STOP, its WAIT or its stage's end has seen to it"
+  ],
+  "about": "In a launch, a mount in a RUN --detach's WITH is placed before its process, is there for the step beside it, and is removed once its STOP has ended the process, before the next step.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/marker": "rules.json"
+  }
+}

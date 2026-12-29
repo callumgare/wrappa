@@ -75,8 +75,8 @@ WITH
 END
 ```
 
-`START` takes a `WITH` too, for a process that runs beside other steps
-([START](../../wrapp/instructions/start.md)).
+`RUN --detach` takes a `WITH` too, for a process that runs beside other steps
+([`RUN --detach`](../../wrapp/instructions/run.md#run---detach)).
 
 ## A complete example
 

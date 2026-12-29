@@ -12,7 +12,7 @@
     "$includes": [
       {
         "id": 2,
-        "instruction": "START",
+        "instruction": "RUN",
         "content": [{"at": {"file": "app.wap", "line": 4, "column": 3}}]
       },
       {

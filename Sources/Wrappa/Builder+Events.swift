@@ -8,10 +8,10 @@ import WrappaRuntime
 // What a step's work reports as the builder's events: its started processes' lines and
 // ends, its downloads, its warnings (docs/formats/events.md § "The builder's events").
 extension Builder {
-  /// What a process a `START` begins reports: its lines, on the `START`'s run, by its
+  /// What a process a `RUN --detach` begins reports: its lines, on its run, by its
   /// `AS` name, and its end; nil for anything else.
   func startedEvents(_ planned: PlannedStatement, step: BuildStep) -> StartedProcessEvents? {
-    guard planned.keyword == "START" else { return nil }
+    guard planned.isDetachedRun else { return nil }
     let events = self.events
     let name = Self.processName(planned)
     let place = step.place

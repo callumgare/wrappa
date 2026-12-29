@@ -74,7 +74,8 @@ package struct KeywordForm: Sendable {
   package var rest: RestKind = .words
   package var closings: [Closing] = []
   package var closedByEnd = true
-  package var rawEndsAtAS = false
+  /// The leading option with which a raw command ends at its `AS <name>`.
+  package var asNamesRawWith: String?
   package var wordsBeforeRest = 0
   /// Whether `THEN` and one statement may stand for its body (an `ON`'s).
   package var takesThen = false
@@ -100,7 +101,7 @@ package struct KeywordForm: Sendable {
   package func shape(keywordWords: Int) -> LineShape {
     LineShape(
       keywordWords: keywordWords, opensBody: opensBody, rest: rest, closings: closings,
-      closedByEnd: closedByEnd, rawEndsAtAS: rawEndsAtAS, wordsBeforeRest: wordsBeforeRest,
+      closedByEnd: closedByEnd, asNamesRawWith: asNamesRawWith, wordsBeforeRest: wordsBeforeRest,
       takesThen: takesThen,
       // None of these takes one: it's read so that it can be reported, with its body.
       takesWith: rest == .words && !opensBody && !takesThen, bodyIsRaw: bodyIsRaw)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A `RUN`'s or `START`'s command read Wine's way: the program it runs and its arguments
+/// A `RUN`'s command read Wine's way: the program it runs and its arguments
 /// (docs/modules/wine/running-programs.md § "Running programs").
 public struct WineCommand: Sendable, Equatable {
   /// The program run: `wine` or `wineserver` in the app's Wine.

@@ -1,0 +1,10 @@
+APP --default-id=com.example.alive-detach-mounts
+RUN --detach AS server
+  sleep 5
+WITH
+  MOUNT bind --source=answers.txt --target=Resources/answers.txt
+END
+RUN /usr/bin/true
+STOP server
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

@@ -18,14 +18,14 @@ WITH   # what's attached
   END
   ON QUIET --for=10m THEN FAIL
 END
-START AS server
+RUN --detach AS server
   sleep 1
 WITH
   ON WINDOW THEN READY
 END
 STOP server
 LAUNCH
-  START
+  RUN --detach
     sleep 1
   WITH
     ON OUTPUT --stdout CONTAINS "up"

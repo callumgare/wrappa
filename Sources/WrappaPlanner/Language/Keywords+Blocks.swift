@@ -117,7 +117,7 @@ extension Keyword {
     name: "FAIL", contexts: BodyContext.withOns,
     forms: [KeywordForm(slots: [.argument("reason", required: false)])])
 
-  /// `READY`: lets what follows the `START` whose `WITH` the `ON` is in go on
+  /// `READY`: lets what follows the `RUN --detach` whose `WITH` the `ON` is in go on
   /// (docs/wrapp/instructions/ready.md § "READY").
   static let ready = Keyword(
     name: "READY", contexts: BodyContext.withOns, forms: [KeywordForm()])

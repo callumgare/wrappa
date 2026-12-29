@@ -137,13 +137,13 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
-      START AS quick
+      RUN --detach AS quick
         /usr/bin/true
       WITH
         ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "it's broken"
       END
       WAIT quick
-      START AS control
+      RUN --detach AS control
         echo bad >> Resources/log && sleep 120
       WITH
         ON LOG "Resources/log" CONTAINS "bad" THEN READY
@@ -162,13 +162,13 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       """
       APP --default-id=com.example.events
       RUN mkdir Resources && touch Resources/log
-      START AS first
+      RUN --detach AS first
         /usr/bin/true
       WITH
         ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "the first is broken"
       END
       WAIT first
-      START AS second
+      RUN --detach AS second
         sleep 120
       WITH
         ON LOG "Resources/log" CONTAINS "bad" THEN FAIL "the second is broken"
@@ -190,7 +190,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       APP --default-id=com.example.events
       ADD --chmod=755 HELPER MacOS/helper
       RUN mkdir Resources && touch Resources/log
-      START AS server
+      RUN --detach AS server
         MacOS/helper --tag=stopped-badly --on-term=Resources/log --ready=ready sleep 30
       WITH
         ON LOG "Resources/log" CONTAINS "stopped-badly" THEN FAIL "it's broken"
@@ -245,14 +245,14 @@ private func helper(_ request: inout BuildRequest) throws -> String {
     #expect(error == nil)
   }
 
-  /// @see docs/wrapp/instructions/start.md § "START" - with a READY in its
+  /// @see docs/wrapp/instructions/run.md § "`RUN --detach`" - with a READY in its
   /// WITH, the build moves on once it's reached
   @Test func aReadyLineWrittenAsItExitsIsHeard() async throws {
     let (events, error) = try await buildWatching(
       """
       APP --default-id=com.example.events
       SIGNAL up ON MANUAL TRIGGER
-      START AS quick
+      RUN --detach AS quick
         echo up
       WITH
         ON OUTPUT CONTAINS "up"

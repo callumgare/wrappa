@@ -1,0 +1,15 @@
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-build-detach
+RUN mkdir Resources
+RUN --detach AS reader
+  cat Resources/marker.txt > Resources/read.txt
+  echo done
+  sleep 300
+WITH
+  MOUNT marker --target=Resources/marker.txt --text=placed
+  ON OUTPUT CONTAINS "done" THEN READY
+END
+RUN cp Resources/marker.txt Resources/beside.txt
+STOP reader
+RUN [ ! -e Resources/marker.txt ] && echo gone > Resources/gone.txt
+LAUNCH /usr/bin/true

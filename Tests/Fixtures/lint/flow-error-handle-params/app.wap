@@ -12,7 +12,7 @@ REGISTER INSTRUCTION defaulted
 END
 APP --default-id=com.example.handles
 LOCK gate
-START /bin/sleep 30 AS server
+RUN --detach /bin/sleep 30 AS server
 WATCH nothing
 WATCH gate
 HOLD gate

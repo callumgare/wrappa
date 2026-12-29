@@ -1,7 +1,7 @@
 # STOP
 
-Stops a process [`START`](start.md)ed with `AS <name>`, and waits until it has
-ended and the `ON`s watching it are done.
+Stops a process started with [`RUN --detach … AS <name>`](run.md#run---detach),
+and waits until it has ended and the `ON`s watching it are done.
 
 ```wrapp
 STOP <name>
@@ -12,7 +12,7 @@ STOP              # in an ON of a statement's WITH: that statement
 ```
 
 ```wrapp
-START caffeinate -i AS awake
+RUN --detach caffeinate -i AS awake
 RUN ./install-data.sh
 STOP awake                          # ends caffeinate; how it exits never fails the build
 
@@ -34,7 +34,7 @@ END
   block, it does nothing.
 - **With no name, it stops the statement whose `WITH` it's in**, which
   succeeds, whatever the process's exit status. A `RUN` goes on to the next
-  step. A `START` still waiting to be ready goes on too, and a later
+  step. A `RUN --detach` still waiting to be ready goes on too, and a later
   `STOP <name>` or `WAIT <name>` of its process finds it ended, and succeeds.
 - **It does nothing once the statement has been ended** by an earlier `STOP`
   or `FAIL` of its own, or while something else is ending its process

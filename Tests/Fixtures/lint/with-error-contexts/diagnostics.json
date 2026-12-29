@@ -59,12 +59,6 @@
       "at": {
         "line": 16
       }
-    },
-    {
-      "check": "wrong-context",
-      "at": {
-        "line": 21
-      }
     }
   ]
 }

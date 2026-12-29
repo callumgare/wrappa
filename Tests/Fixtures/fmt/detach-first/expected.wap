@@ -1,0 +1,8 @@
+STAGE talk
+  RUN --detach --timeout=1h sleep 5 AS s
+  RUN --detach --network=default ./serve.sh AS t
+  RUN --detach --uses=node AS u
+    ./serve.sh --detach
+  END
+  RUN docker run --rm --detach server
+END

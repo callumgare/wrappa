@@ -62,7 +62,7 @@ import WrappaExtensionKit
   never carry one request's state into the next. Shared state is only
   what's kept outside it, which must only save time.
 - **It's what wrappa's own instructions that do work are written with**:
-  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
+  `ADD`, `RUN`, `EDIT`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
   `TRIGGER` and `APP` use the same `StepContext`
   ([internals/handlers.md § "Two transports, one protocol"](../internals/handlers.md#two-transports-one-protocol)),
   and a third party's statements and calls may include any of them

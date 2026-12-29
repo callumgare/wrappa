@@ -100,7 +100,7 @@
           \e[2m│\e[0m    \e[2mVERIFY Resources/bass-cd-1.2\e[0m
           \e[2m│\e[0m      \e[3;2m(From handlers/verify)\e[0m
    \e[2mcached\e[0m \e[2m│\e[0m      \e[2mRUN ./verify.sh Resources/bass-cd-1.2\e[0m
-   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mSTART ./serve-music.sh AS server\e[0m
+   \e[2mcached\e[0m \e[2m│\e[0m    \e[2mRUN --detach ./serve-music.sh AS server\e[0m
           \e[2m│\e[0m    \e[2mSIGNAL copying\e[0m
           \e[2m│\e[0m      \e[2mON MANUAL TRIGGER\e[0m
           \e[2m│\e[0m      \e[2mFIELD done --kind=number\e[0m

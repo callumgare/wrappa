@@ -35,7 +35,7 @@ ON … THEN <statement>          # any of them, with a body of one statement
 | `SIGNAL <signal>` | the [signal](../../glossary.md#signal), declared with [`SIGNAL`](signal.md), is: `ON SIGNAL copying`, `ON SIGNAL wine::busy` |
 | `VAR CHANGE <variable>` | the variable's value changes |
 | `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](if.md) takes one: `ON CONDITION var.copied == var.total` |
-| `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s or `START`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([variables-and-signals.md § "Events of a statement's own"](../variables-and-signals.md#events-of-a-statements-own)) |
+| `OUTPUT`, `EXIT`, `WINDOW` | in a `RUN`'s `WITH`, that statement's own process writes a line, ends, or shows a window ([variables-and-signals.md § "Events of a statement's own"](../variables-and-signals.md#events-of-a-statements-own)) |
 | an event of a code instruction's | in that instruction's use's `WITH`, its work says so: `ON INSTALLED` ([variables-and-signals.md § "A code instruction's events"](../variables-and-signals.md#a-code-instructions-events)) |
 | a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [variables-and-signals.md § "`QUIET`: nothing for a while"](../variables-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
@@ -62,9 +62,9 @@ END
 - **In a build, its body may only hold `TRIGGER`s**, and `IF`s around
   them, so nothing a step reads depends on when a trigger comes.
   `ON BUILD END` is the exception: its body holds steps.
-- **In a `RUN`'s or `START`'s `WITH`, its body may also end the statement**,
-  with [`STOP`](stop.md) or [`FAIL`](fail.md), or say it's [`READY`](ready.md).
-  In a code instruction's, it may do the first two.
+- **In a `RUN`'s `WITH`, its body may also end the statement**,
+  with [`STOP`](stop.md) or [`FAIL`](fail.md), as in a code instruction's. In a
+  `RUN --detach`'s, it may also say it's [`READY`](ready.md).
 - In a `LAUNCH` block, its body may hold anything the launch may run,
   except another `ON`.
 - What triggered it is read in its body as `${event.<field>}`:

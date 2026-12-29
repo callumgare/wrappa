@@ -5,7 +5,7 @@ STAGE game
   WINE::INSTALL --version=fake-1.0-build1
   WINE::PREFIX --create
   RUN : > SharedSupport/wine-calls.log
-  START wineserver --persistent AS wineserver
+  RUN --detach wineserver --persistent AS wineserver
   STOP wineserver
   WINE::PREFIX --delete
   LAUNCH /usr/bin/true

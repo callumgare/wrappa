@@ -55,9 +55,9 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `unknown-option`
 
-An option the instruction doesn't take. For a `RUN` or `START`, it's an option neither the instruction nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a setting a mount's type doesn't have, or an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
+An option the instruction doesn't take. For a `RUN`, it's an option neither the instruction nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a setting a mount's type doesn't have, or an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
 
-Raised by: [`EDIT`](wrapp/instructions/edit.md), [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`START`](wrapp/instructions/start.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
+Raised by: [`EDIT`](wrapp/instructions/edit.md), [`MOUNT`](wrapp/instructions/mount.md), [`PARAM`](wrapp/instructions/param.md), [`RUN`](wrapp/instructions/run.md), [`TRIGGER`](wrapp/instructions/trigger.md) and [`USE`](wrapp/instructions/use.md).
 
 <!-- expect: unknown-option -->
 ```wrapp
@@ -223,7 +223,7 @@ END
 
 ### `unclosed-body`
 
-A body left open at the end of the file, naming the line that opened it. A `RUN` or `START` with no command on its line opens one ([wrapp/syntax.md § "A command as a block"](wrapp/syntax.md#a-command-as-a-block)).
+A body left open at the end of the file, naming the line that opened it. A `RUN` with no command on its line opens one ([wrapp/syntax.md § "A command as a block"](wrapp/syntax.md#a-command-as-a-block)).
 
 <!-- expect: unclosed-body -->
 ```wrapp
@@ -265,9 +265,9 @@ LAUNCH /usr/bin/caffeinate -d
 
 ### `unexpected-with`
 
-A `WITH` where nothing takes one: it isn't the second part of a `RUN`'s or `START`'s block, or it ends the line of an instruction that isn't a code instruction ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)). The likeliest cause is a command written on the statement's own line, which has no block for the `WITH` to be part of.
+A `WITH` where nothing takes one: it isn't the second part of a `RUN`'s block, or it ends the line of an instruction that isn't a code instruction ([wrapp/syntax.md § "`WITH`: what's attached to a statement"](wrapp/syntax.md#with-whats-attached-to-a-statement)). The likeliest cause is a command written on the statement's own line, which has no block for the `WITH` to be part of.
 
-Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
+Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: unexpected-with -->
 ```wrapp
@@ -541,15 +541,15 @@ LAUNCH MacOS/putty
 
 ### `lowercase-as`
 
-A warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant.
+A warning: a lower-case `as` ending a `RUN --detach`'s raw command, in case quotes were meant.
 
-Raised by: [`START`](wrapp/instructions/start.md).
+Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: lowercase-as -->
 ```wrapp
 RUN mkdir -p Resources
 # names the process draft
-START say Save as draft
+RUN --detach say Save as draft
 LAUNCH MacOS/stay-awake
 ```
 
@@ -558,7 +558,7 @@ The fix: quote the words, so `as` stays one of them.
 <!-- lint-clean -->
 ```wrapp
 RUN mkdir -p Resources
-START say "Save as draft" AS speech
+RUN --detach say "Save as draft" AS speech
 STOP speech
 LAUNCH MacOS/stay-awake
 ```
@@ -1721,7 +1721,7 @@ Raised by: [`REGISTER INSTRUCTION`](wrapp/instructions/register.md#register-inst
 <!-- expect: name-taken-by-wrappa -->
 ```wrapp
 REGISTER INSTRUCTION run
-  START /usr/bin/true
+  RUN --detach /usr/bin/true
 END
 RUN mkdir -p Resources   # wrappa's RUN, or the custom one?
 LAUNCH /usr/bin/true
@@ -1747,7 +1747,7 @@ Raised by: [`RETURN`](wrapp/instructions/return.md).
 <!-- expect: return-not-last -->
 ```wrapp
 REGISTER INSTRUCTION server
-  START Resources/openttd/openttd -D AS server
+  RUN --detach Resources/openttd/openttd -D AS server
   RETURN server
   RUN echo started   # after the RETURN
 END
@@ -1762,7 +1762,7 @@ The fix: move the other statements above the `RETURN`.
 ```wrapp
 REGISTER INSTRUCTION server
   RUN echo starting
-  START Resources/openttd/openttd -D AS server
+  RUN --detach Resources/openttd/openttd -D AS server
   RETURN server
 END
 SERVER AS game
@@ -1781,7 +1781,7 @@ Raised by: [`RETURN`](wrapp/instructions/return.md).
 INPUT online --kind=bool --default=false
 REGISTER INSTRUCTION server
   IF input.online   # no ELSE
-    START Resources/openttd/openttd -D AS server
+    RUN --detach Resources/openttd/openttd -D AS server
     RETURN server
   END
 END
@@ -1797,10 +1797,10 @@ The fix: add an `ELSE` that returns one too.
 INPUT online --kind=bool --default=false
 REGISTER INSTRUCTION server
   IF input.online
-    START Resources/openttd/openttd -D AS server
+    RUN --detach Resources/openttd/openttd -D AS server
     RETURN server
   ELSE
-    START Resources/openttd/openttd -D -n AS server
+    RUN --detach Resources/openttd/openttd -D -n AS server
     RETURN server
   END
 END
@@ -1811,7 +1811,7 @@ LAUNCH MacOS/openttd
 
 ### `ambiguous-return`
 
-A `RETURN <name>` whose body declares the name as more than one kind of handle (`VAR server` and `START … AS server`), with no `--kind` saying which ([RETURN](wrapp/instructions/return.md)).
+A `RETURN <name>` whose body declares the name as more than one kind of handle (`VAR server` and `RUN --detach … AS server`), with no `--kind` saying which ([RETURN](wrapp/instructions/return.md)).
 
 Raised by: [`RETURN`](wrapp/instructions/return.md).
 
@@ -1819,7 +1819,7 @@ Raised by: [`RETURN`](wrapp/instructions/return.md).
 ```wrapp
 REGISTER INSTRUCTION server
   VAR server = "starting"
-  START Resources/openttd/openttd -D AS server
+  RUN --detach Resources/openttd/openttd -D AS server
   RETURN server   # the variable or the process?
 END
 SERVER AS game
@@ -1833,7 +1833,7 @@ The fix: say which with `--kind`.
 ```wrapp
 REGISTER INSTRUCTION server
   VAR server = "starting"
-  START Resources/openttd/openttd -D AS server
+  RUN --detach Resources/openttd/openttd -D AS server
   RETURN server --kind=process
 END
 SERVER AS game
@@ -1950,7 +1950,7 @@ END
 
 ### `not-one-process-step`
 
-A code instruction's use run as a process, as its `WITH` needs, or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process. It's also such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
+A code instruction's use run as a process, as its `WITH` needs, or a `RUN --detach`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process. It's also such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
 
 Reported when an executable handler, asked for a use that's run as a process, answers with no execute step marked as the process, or with more than one.
 
@@ -1984,7 +1984,7 @@ LAUNCH /usr/bin/true
 
 ### `reserved-option`
 
-A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--timeout`), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli/module.md § "wrappa module"](cli/module.md)).
+A command runner's `PARAM … --option` named as one of `RUN`'s own options (`--detach`, `--network`, `--uses`, `--timeout`), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)). It's also a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli/module.md § "wrappa module"](cli/module.md)).
 
 Raised by: [`PARAM`](wrapp/instructions/param.md).
 
@@ -2080,7 +2080,7 @@ LAUNCH /usr/bin/true
 
 A line after the first of a [command written as a block](wrapp/syntax.md#a-command-as-a-block) that a command runner would take. A runner is asked about the whole command, so the shell would be given a program it may not know.
 
-Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
+Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: runner-on-later-line -->
 ```wrapp
@@ -2404,9 +2404,9 @@ Programs a step runs, named processes, and mounts.
 
 ### `program-not-found`
 
-A program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)).
+A program a step uses (a `RUN`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)).
 
-Raised by: [`RUN`](wrapp/instructions/run.md) and [`START`](wrapp/instructions/start.md).
+Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: program-not-found -->
 ```wrapp
@@ -2471,7 +2471,7 @@ Raised by: [`STOP`](wrapp/instructions/stop.md), [`UNMOUNT`](wrapp/instructions/
 
 <!-- expect: not-alive -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
 STOP awake   # stopped already
 LAUNCH /usr/bin/caffeinate -d
@@ -2481,23 +2481,23 @@ The fix: stop the process once.
 
 <!-- lint-clean -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
 LAUNCH /usr/bin/caffeinate -d
 ```
 
 ### `started-twice`
 
-A `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([START](wrapp/instructions/start.md)).
+A `RUN --detach … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([`RUN --detach`](wrapp/instructions/run.md#run---detach)).
 
-Raised by: [`START`](wrapp/instructions/start.md).
+Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: started-twice -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
 # awake was started above
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
 LAUNCH /usr/bin/caffeinate -d
 ```
@@ -2506,24 +2506,24 @@ The fix: give the second process a name of its own.
 
 <!-- lint-clean -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
-START /usr/bin/caffeinate -d AS awake-again
+RUN --detach /usr/bin/caffeinate -d AS awake-again
 STOP awake-again
 LAUNCH /usr/bin/caffeinate -d
 ```
 
 ### `alive-at-stage-end`
 
-A warning: a named process still alive, or a named mount still in place, at its stage's end, where wrappa stops or removes it, at its `START` or `MOUNT` ([wrapp/processes-and-mounts.md § "What ends them"](wrapp/processes-and-mounts.md#what-ends-them)).
+A warning: a named process still alive, or a named mount still in place, at its stage's end, where wrappa stops or removes it, at its `RUN --detach` or `MOUNT` ([wrapp/processes-and-mounts.md § "What ends them"](wrapp/processes-and-mounts.md#what-ends-them)).
 
-Raised by: [`MOUNT`](wrapp/instructions/mount.md) and [`START`](wrapp/instructions/start.md).
+Raised by: [`MOUNT`](wrapp/instructions/mount.md) and [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: alive-at-stage-end -->
 ```wrapp
 STAGE stay-awake
   # never stopped
-  START /usr/bin/caffeinate -d AS awake
+  RUN --detach /usr/bin/caffeinate -d AS awake
   RUN /usr/bin/true
   LAUNCH /usr/bin/caffeinate -d
 END
@@ -2535,7 +2535,7 @@ The fix: stop the process where it should end.
 <!-- lint-clean -->
 ```wrapp
 STAGE stay-awake
-  START /usr/bin/caffeinate -d AS awake
+  RUN --detach /usr/bin/caffeinate -d AS awake
   RUN /usr/bin/true
   STOP awake
   LAUNCH /usr/bin/caffeinate -d
@@ -2551,7 +2551,7 @@ Raised by: [`RUN`](wrapp/instructions/run.md).
 
 <!-- expect: run-mount-while-alive -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 # awake is alive
 RUN
   /bin/ls -l scummvm.dmg
@@ -2566,7 +2566,7 @@ The fix: stop the process before the `RUN`.
 
 <!-- lint-clean -->
 ```wrapp
-START /usr/bin/caffeinate -d AS awake
+RUN --detach /usr/bin/caffeinate -d AS awake
 STOP awake
 RUN
   /bin/ls -l scummvm.dmg
@@ -3247,7 +3247,7 @@ The core modules' own checks.
 
 ### `wine-not-installed`
 
-A Wine step (a `RUN` or `START` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
+A Wine step (a `RUN` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
 
 Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md), [Wine: the registry](modules/wine/registry.md) and [Wine: running programs](modules/wine/running-programs.md).
 
@@ -3293,7 +3293,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\putty.exe\Mac Driver\ColorDepth=
 
 ### `prefix-not-created`
 
-`WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, or `--create` of one that is. It's also a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed), or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Running programs"](modules/wine/running-programs.md#running-programs), [§ "Windows paths"](modules/wine/drives-and-links.md#windows-paths)).
+`WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, or `--create` of one that is. It's also a Wine `RUN` while the prefix isn't `created` (none made, deleted, or packed), or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Running programs"](modules/wine/running-programs.md#running-programs), [§ "Windows paths"](modules/wine/drives-and-links.md#windows-paths)).
 
 Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md), [Wine: the registry](modules/wine/registry.md) and [Wine: running programs](modules/wine/running-programs.md).
 
@@ -3328,7 +3328,7 @@ END
 
 ### `wine-alive`
 
-`WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `START` ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Drives"](modules/wine/drives-and-links.md#drives), [§ "Registry layers"](modules/wine/registry.md#registry-layers)).
+`WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `RUN --detach` ([modules/wine/prefix.md § "The prefix"](modules/wine/prefix.md#the-prefix), [§ "Drives"](modules/wine/drives-and-links.md#drives), [§ "Registry layers"](modules/wine/registry.md#registry-layers)).
 
 Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [Wine: the prefix](modules/wine/prefix.md) and [Wine: the registry](modules/wine/registry.md).
 
@@ -3337,7 +3337,7 @@ Raised by: [Wine: paths, drives and links](modules/wine/drives-and-links.md), [W
 USE wine
 WINE::INSTALL
 WINE::PREFIX --create
-START wineserver --foreground --persistent AS wineserver
+RUN --detach wineserver --foreground --persistent AS wineserver
 WINE::PREFIX --pack   # wineserver is alive
 STOP wineserver
 LAUNCH
@@ -3352,7 +3352,7 @@ The fix: stop the Wine process first.
 USE wine
 WINE::INSTALL
 WINE::PREFIX --create
-START wineserver --foreground --persistent AS wineserver
+RUN --detach wineserver --foreground --persistent AS wineserver
 STOP wineserver
 WINE::PREFIX --pack
 LAUNCH

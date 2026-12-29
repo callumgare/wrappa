@@ -1,5 +1,5 @@
 REGISTER INSTRUCTION SERVE
-  START AS server
+  RUN --detach AS server
     sleep 1
   WITH
     ON EXIT

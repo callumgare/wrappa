@@ -19,7 +19,7 @@ one either in-process or over the JSON protocol, and treats both the same way.
   `main` drives it over descriptor 3, and wrappa drives it directly in-process, so
   both give the same JSON.
 - **wrappa's own instructions that do work are `WrappaInstruction`s too**:
-  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`
+  `ADD`, `RUN`, `EDIT`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`
   and `APP`. They're written against the public `StepContext` a third party
   gets, and run in-process as core modules' are. What only they may do
   (starting, stopping and waiting for [processes](../glossary.md#process),

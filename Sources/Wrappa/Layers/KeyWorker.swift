@@ -76,7 +76,7 @@ final class KeyWorker {
   let fetch: ((String) async throws -> Fetched?)?
   /// The build's id, for its session stores.
   let session: String?
-  /// The allowed paths a `RUN` or `START` may read, real, each hashed into its key; and
+  /// The allowed paths a `RUN` may read, real, each hashed into its key; and
   /// what's left out of their hashes, besides the apps wrappa built and those being
   /// staged: the `.wap` files the plan was read from, the app being built, wrappa's caches
   /// and the inputs' paths (docs/building/what-builds-keep.md § "What a source adds to a key").
@@ -91,7 +91,8 @@ final class KeyWorker {
   var failed: [String: any Error] = [:]
   /// Each stage's keys, by its place in the plan; the end steps' at `plan.stages.count`.
   var stages: [Int: StageKeys] = [:]
-  /// What a mount in place holds of a step's key, by where its `MOUNT` is.
+  /// What a mount in place holds of a step's key, by where its `MOUNT`, or its
+  /// `RUN --detach`, is.
   var mounts: [String: JSONValue] = [:]
   /// The stores a step before each node mounts writable, by stage and node: a step
   /// reaching one has its key worked out when reached (G3).
@@ -132,7 +133,7 @@ final class KeyWorker {
     self.fetch = fetch
   }
 
-  /// The allowed paths' entries in a `RUN`'s or `START`'s key: each one's hash, as a
+  /// The allowed paths' entries in a `RUN`'s key: each one's hash, as a
   /// command may read anything they allow.
   /// docs/building/what-builds-keep.md § "What a source adds to a key"
   func allowedPaths() -> [JSONValue] {

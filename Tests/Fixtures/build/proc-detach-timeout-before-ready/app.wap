@@ -1,0 +1,9 @@
+APP --default-id=com.example.proc-detach-timeout-ready
+ADD --chmod=755 $HELPER MacOS/helper
+RUN --detach --timeout=3s AS server
+  MacOS/helper --tag=proc-detach-timeout-ready-$RUN sleep 300
+WITH
+  ON OUTPUT CONTAINS "Listening" THEN READY
+END
+STOP server
+LAUNCH /usr/bin/true

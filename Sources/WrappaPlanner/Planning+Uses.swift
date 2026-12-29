@@ -38,7 +38,7 @@ extension Planning {
       }
       return true
     }
-    // docs/extensions/extension-points.md § "Its options" - an option RUN or START doesn't
+    // docs/extensions/extension-points.md § "Its options" - an option RUN doesn't
     // have is the runner's that runs its command; given to a command no runner runs
     // itself, it fails the plan.
     for option in foreign {

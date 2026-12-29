@@ -35,7 +35,7 @@
       {"id": 58, "instruction": "IF"},
       {"id": 76, "instruction": {"keyword": "WINE::PREFIX", "registered-by": 59}},
       {"id": 77, "instruction": "MOUNT"},
-      {"id": 78, "instruction": "START"},
+      {"id": 78, "instruction": "RUN"},
       {"id": 79, "instruction": "RUN"},
       {"id": 80, "instruction": "STOP"},
       {"id": 81, "instruction": "UNMOUNT"},

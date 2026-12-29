@@ -75,10 +75,10 @@ a code instruction's work
 → { "type": "response", "id": "r1", "ok": true }
 ```
 
-- **Sent once, by a `START`'s execute step that declared `ready`**, after
-  `started`, when the process is ready, so the `START` moves on. It's
-  ignored when the `START`'s `WITH` has a `READY`, which decides instead.
-- **A process that ends before it's sent** fails the `START`. Sent by a step
+- **Sent once, by a `RUN --detach`'s execute step that declared `ready`**,
+  after `started`, when the process is ready, so the build or launch moves on.
+  It's ignored when the statement's `WITH` has a `READY`, which decides instead.
+- **A process that ends before it's sent** fails the statement. Sent by a step
   that didn't declare `ready`, or twice, it's answered with an `error`.
 
 ### `belongs-to`: a started process's programs

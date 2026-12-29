@@ -1,8 +1,8 @@
 APP --default-id=com.example.proc
 
 STAGE game
-  START /bin/sleep 5 AS server
-  START /bin/sleep 5
+  RUN --detach /bin/sleep 5 AS server
+  RUN --detach /bin/sleep 5
   RUN /usr/bin/true
   LAUNCH /usr/bin/true
 END

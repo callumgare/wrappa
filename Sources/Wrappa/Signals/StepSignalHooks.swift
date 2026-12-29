@@ -7,7 +7,8 @@ import WrappaPlanner
 /// (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
 actor StepSignalHooks: StepSignals {
   let bus: SignalBus
-  let keyword: String
+  /// Whether it's a `RUN --detach`: its process outlives the step.
+  private let isDetached: Bool
   let step: BuildStep
   /// The tree the step runs in, which a relative path a watcher reads is in.
   let contents: URL
@@ -22,16 +23,14 @@ actor StepSignalHooks: StepSignals {
 
   init(bus: SignalBus, planned: PlannedStatement, step: BuildStep, contents: URL) {
     self.bus = bus
-    keyword = planned.keyword
+    isDetached = planned.isDetachedRun
     self.step = step
     self.contents = contents
     hears = planned.with?.hears == true
     waitsForReady = planned.with?.waitsForReady == true
     isProcess = planned.execute?.process == true
-    keepsOutput = planned.keyword == "RUN" && hears
+    keepsOutput = planned.keyword == "RUN" && !planned.isDetachedRun && hears
   }
-
-  private var isStart: Bool { keyword == "START" }
 
   /// A code instruction's use's work is about to start: its `WITH`'s `ON`s hear its events
   /// from here, and, when it isn't run as a process, all they listen to.
@@ -46,9 +45,9 @@ actor StepSignalHooks: StepSignals {
 
   func started(_ process: MonitoredProcess) async {
     await bus.processStarted(process)
-    if hears && !isStart { endingWait = await bus.expect([SignalBus.endKey(step.number)]) }
+    if hears && !isDetached { endingWait = await bus.expect([SignalBus.endKey(step.number)]) }
     if waitsForReady { readyWait = await bus.expect([SignalBus.readyKey(step.number)]) }
-    if hears && !isStart { await attach(process, started: nil) }
+    if hears && !isDetached { await attach(process, started: nil) }
   }
 
   /// Its `WITH`'s `ON`s listen from here, before the process writes anything.
@@ -90,7 +89,7 @@ actor StepSignalHooks: StepSignals {
   }
 
   func stoppable(_ process: MonitoredProcess, by started: StartedProcess) async {
-    if hears && isStart { await attach(process, started: started) }
+    if hears && isDetached { await attach(process, started: started) }
   }
 
   /// A `RUN`'s process has ended: its watchers read a last time, and its `WITH`'s commands
@@ -101,5 +100,9 @@ actor StepSignalHooks: StepSignals {
 
   func processEnded(_ process: MonitoredProcess) async {
     await bus.processEnded(process)
+  }
+
+  func failed(_ message: String) async {
+    await bus.fail(SignalFailure(message: message, step: step))
   }
 }

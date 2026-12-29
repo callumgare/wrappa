@@ -86,6 +86,9 @@ extension Builder {
       }
       let inner = try stepBody(
         Self.withoutTypeMounts(planned), instruction: instruction, context: context, at: place)
+      if planned.isDetachedRun {
+        return { try await self.keepTypeMounts(types, at: place, forProcessOf: inner) }
+      }
       return { try await self.withTypeMounts(types, at: place, inner) }
     }
     if let runner = Self.commandRunner(of: planned) {

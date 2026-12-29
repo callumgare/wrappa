@@ -10,7 +10,7 @@ WITH    # attached
   fail   "why"
         end
 END
-START AS s
+RUN --detach AS s
   sleep 1
 WITH
 on window then ready

@@ -71,7 +71,7 @@ import WrappaExtensionKit
   /// @see docs/cli/build.md § "Progress" - `failed`, `(Ended by SIGKILL)` when a signal not wrappa's ended it
   @Test func aProcessASignalEndedSaysWhichAndKeepsItsLines() {
     var stream = TableStream()
-    stream.statement(1, "START", ["START ./server.sh AS server"])
+    stream.statement(1, "RUN", ["RUN --detach ./server.sh AS server"])
     stream.statement(2, "RUN", ["RUN ./fetch.sh"])
     stream.run(1, 1)
     stream.run(2, 2)
@@ -91,10 +91,10 @@ import WrappaExtensionKit
     #expect(lines.map(TableStream.content).contains("  │ Listening on port 8123"))
   }
 
-  /// @see docs/cli/build.md § "Detail levels" - compact has no row for `START`, `STOP`, `WAIT`, `MOUNT` or `UNMOUNT`
+  /// @see docs/cli/build.md § "Detail levels" - compact has no row for `RUN --detach`, `STOP`, `WAIT`, `MOUNT` or `UNMOUNT`
   @Test func compactHasNoRowForWhatIsntAStep() {
     var stream = TableStream()
-    stream.statement(1, "START", ["START ./server.sh AS server"])
+    stream.statement(1, "RUN", ["RUN --detach ./server.sh AS server"])
     stream.statement(2, "STOP", ["STOP server"])
     stream.statement(3, "MOUNT", ["MOUNT store --source=saves --target=saves/ AS saves"])
     stream.statement(4, "UNMOUNT", ["UNMOUNT saves"])
@@ -112,7 +112,7 @@ import WrappaExtensionKit
     stream.finish()
     let compact = stream.drawn(.pretty, .compact).map(TableStream.content)
     #expect(compact.contains("server › ./server.sh (Stopped)"))
-    #expect(!compact.contains { $0.hasPrefix("START") || $0.hasPrefix("STOP") })
+    #expect(!compact.contains { $0.hasPrefix("RUN --detach") || $0.hasPrefix("STOP") })
     #expect(!compact.contains { $0.hasPrefix("MOUNT") || $0.hasPrefix("UNMOUNT") })
     let full = stream.drawn(.pretty, .full).map(TableStream.content)
     #expect(full.contains("STOP server") && full.contains("UNMOUNT saves"))
@@ -187,7 +187,7 @@ import WrappaExtensionKit
   /// A layer kept once a process has ended hangs from the statement that ended it.
   @Test func aDeferredKeepHangsFromTheStopRow() {
     var stream = TableStream()
-    stream.statement(1, "START", ["START ./server.sh AS server"])
+    stream.statement(1, "RUN", ["RUN --detach ./server.sh AS server"])
     stream.statement(2, "RUN", ["RUN make"])
     stream.statement(3, "STOP", ["STOP server"])
     for id in 1...3 { stream.run(id, id) }

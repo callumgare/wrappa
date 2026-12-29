@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - --timeout counts from the process's start; a process still running after that long is ended, and fails the build or the launch as a FAIL in its WITH does"
+  ],
+  "about": "In a launch, a runner's detached process still running at its --timeout is ended while the next step runs, and the launch fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-launch-detach-timeout-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

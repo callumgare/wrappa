@@ -25,6 +25,8 @@ public struct PlanStatement: Sendable, Hashable {
   public var origin: Origin?
   /// Whether it's an execute step of a code instruction's use.
   public var execute = false
+  /// Whether it's a `RUN --detach`, whose process runs beside the steps after it.
+  public var detached = false
 
   /// A statement's instruction.
   public enum Instruction: Sendable, Hashable {
@@ -67,6 +69,7 @@ public struct PlanStatement: Sendable, Hashable {
       json["origin"] = ["use": .number(Double(origin.use)), "handler": .string(origin.handler)]
     }
     if execute { json["execute"] = true }
+    if detached { json["detached"] = true }
     return .object(json)
   }
 }

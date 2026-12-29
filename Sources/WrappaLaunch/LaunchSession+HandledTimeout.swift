@@ -19,7 +19,7 @@ extension LaunchSession {
   func runHandled(_ node: LaunchNode, by handling: JSONValue) async throws(LaunchFailure)
     -> Flow
   {
-    guard node.keyword == "RUN", let seconds = try timeoutSeconds(node) else {
+    guard !node.isDetachedRun, let seconds = try timeoutSeconds(node) else {
       return try await runHandledSteps(node, by: handling)
     }
     let first = stepsStarted + 1

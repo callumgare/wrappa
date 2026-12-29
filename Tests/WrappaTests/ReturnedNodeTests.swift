@@ -153,7 +153,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
       """
       REGISTER INSTRUCTION serve
         VAR server = "up"
-        START /bin/sleep 5 AS server
+        RUN --detach /bin/sleep 5 AS server
         RETURN server
       END
       APP --default-id=a.b
@@ -171,7 +171,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
       """
       REGISTER INSTRUCTION serve
         VAR server = "up"
-        START /bin/sleep 5 AS server
+        RUN --detach /bin/sleep 5 AS server
         RETURN --kind=process server
       END
       APP --default-id=a.b
@@ -185,7 +185,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     #expect(linted == [], "\(linted)")
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    #expect(plan.steps.map(\.keyword) == ["START", "STOP", "RUN"])
+    #expect(plan.steps.map(\.keyword) == ["RUN", "STOP", "RUN"])
     #expect(plan.steps[0].asName == "api")
     let commands = try await flow.commands()
     #expect(commands.last == "RUN echo 'up'", "\(commands)")
@@ -291,7 +291,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
 
   @Test func aProcessReturnedThroughTwoLevelsIsTheCallers() async throws {
     let flow = try FlowCase(
-      Self.pair("START /bin/sleep 5 AS m")
+      Self.pair("RUN --detach /bin/sleep 5 AS m")
         + """
         APP --default-id=a.b
         OUTER AS api
@@ -303,7 +303,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     #expect(linted == [], "\(linted)")
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    #expect(plan.steps.map(\.keyword) == ["START", "STOP"])
+    #expect(plan.steps.map(\.keyword) == ["RUN", "STOP"])
     #expect(plan.steps[0].asName == "api")
   }
 
@@ -318,7 +318,7 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
       END
       REGISTER INSTRUCTION outer
         INNER AS x
-        START /bin/sleep 5 AS x
+        RUN --detach /bin/sleep 5 AS x
         RETURN x
       END
       APP --default-id=a.b

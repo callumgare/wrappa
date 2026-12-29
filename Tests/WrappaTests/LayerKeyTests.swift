@@ -129,7 +129,7 @@ import WrappaTestSupport
   /// a change there runs it again, though its command names no file; the `.wap` file itself
   /// is left out, so editing it elsewhere keeps the step's layer.
   /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - every allowed path, for
-  /// a RUN or START, whether or not its command names it: its hash, leaving out the
+  /// a RUN, detached or not, whether or not its command names it: its hash, leaving out the
   /// `.wap` files the plan was read from and the app being built
   @Test func aRunIsKeyedOnWhatTheAllowedPathsHold() async throws {
     let bench = try Bench("allowed-paths")
@@ -272,7 +272,7 @@ import WrappaTestSupport
   /// An input's path is in a RUN's key, by its fingerprint, though its command doesn't
   /// name it.
   /// @see docs/building/what-builds-keep.md § "What a source adds to a key" - every input's path, for
-  /// a RUN or START, whether or not its command names it: its fingerprint
+  /// a RUN, detached or not, whether or not its command names it: its fingerprint
   @Test func aRunIsKeyedOnEveryInputsPath() async throws {
     let bench = try Bench("input-paths")
     defer { bench.remove() }

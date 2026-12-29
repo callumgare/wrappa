@@ -11,9 +11,9 @@ struct AttachedProcess: Sendable {
   var step: Int
   var process: MonitoredProcess?
 
-  var isStart: Bool { node.keyword == "START" }
+  var isDetached: Bool { node.isDetachedRun }
   var owner: LaunchArmOwner {
-    if isStart, let process { .process(process.pid) } else { .step(step) }
+    if isDetached, let process { .process(process.pid) } else { .step(step) }
   }
   /// Its `ON`s, in the order they're armed: its `EXIT`s last, so what the process wrote last
   /// is found before its end is.
@@ -195,7 +195,7 @@ extension LaunchSession {
         reason ?? "the FAIL at \(command.at.step) failed it")
     }
     log?.line("step \(step) is ended by the \(command.named)")
-    guard statement.isStart else {
+    guard statement.isDetached else {
       endRunningStep(step)
       return
     }
@@ -205,19 +205,20 @@ extension LaunchSession {
       signals.watchers.heard(LaunchStatement.readyKey(step), [:])
       return
     }
-    // While its START waits for it to be ready, that step fails, which a TRY can catch.
+    // While its RUN --detach waits for it to be ready, that step fails, which a TRY can catch.
     if let id = signals.readyWaits[step] { cancelWait(id) }
     if !signals.startsWaiting.contains(step) { failLaunch(failure(statement.node, reason)) }
   }
 
   /// Ends a started process for its own command, beside whatever runs; its `STOP`, its `WAIT`
   /// or the launch's end finds it ended.
-  private func endStarted(_ step: Int) {
+  func endStarted(_ step: Int) {
     guard let entry = alive.first(where: { $0.step == step }) else { return }
     if let process = entry.process {
       endWhole(process, step: step)
     } else if let runner = entry.runner {
-      signals.statements[step]?.stopping = Task { await self.stopRunner(entry, runner) }
+      let stopping = Task { await self.stopRunner(entry, runner) }
+      signals.statements[step]?.stopping = stopping
     }
   }
 }

@@ -207,7 +207,7 @@ signal with no output between them share a line, which counts them and shows
 the latest one's data. They go with the output when the step succeeds. A
 `TRIGGER` statement's own trigger stays under it, where the statement is shown.
 
-**A [process](../glossary.md#process) that `START` began** has a group of its
+**A [process](../glossary.md#process) that `RUN --detach` began** has a group of its
 own while it lives, headed by its name and command. A row then says how it
 ended, such as `(Stopped)` or `(Exited with status 1)`. Its output stays only
 when it failed.
@@ -267,7 +267,7 @@ How much of the build the table shows is its
 | debug | `-vv` | full, with each step's output and triggers kept, no checksum shortened, notes such as a file coming from the download cache, and the three slowest steps |
 
 - **compact leaves out what isn't a step.** `APP` and `LAUNCH` are worked out
-  while planning, so they have no row. Nor do `START`, `STOP`, `WAIT`, `MOUNT`
+  while planning, so they have no row. Nor do `RUN --detach`, `STOP`, `WAIT`, `MOUNT`
   and `UNMOUNT`, though a started process's output is still shown. A stage's
   restored steps share one row (`cached │ 1 step`). A warning has a row saying
   where its statement is written. A step that fails is shown as full shows it,

@@ -17,7 +17,7 @@ extension Binder {
     }
     var child = frame.child(rule, point: point)
     if case .with = rule {
-      child.withOf = node.keyword.uppercased()
+      child.withOf = node.namedKeyword
       // docs/wrapp/blocks-and-scope.md § "Body contexts" - a custom instruction's body that's
       // a launch's has a launch's WITHs.
       if frame.point == "INSTRUCTION", bodyModes.last??.mode == .launch {

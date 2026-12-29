@@ -87,7 +87,7 @@ public struct Node: Sendable, Equatable {
   /// statement, on the same line, with no `END`; nil for any other line.
   public var thenKeyword: SourceLocation?
   /// Where the `WITH` ending the line is, its body being what's attached to this use of an
-  /// instruction; nil for any other line. (A `RUN`'s or `START`'s `WITH` is on a line of
+  /// instruction; nil for any other line. (A `RUN`'s `WITH` is on a line of
   /// its own, a branch.)
   public var withKeyword: SourceLocation?
   /// The body's nodes, or nil when the line opens none.
@@ -206,7 +206,7 @@ public struct Expression: Sendable, Equatable {
   }
 }
 
-/// A `RUN`'s or `START`'s command, handed to the shell as written once values are read
+/// A `RUN`'s command, handed to the shell as written once values are read
 /// into it. See docs/wrapp/syntax.md § "A raw command".
 public struct RawCommand: Sendable, Equatable {
   /// The command's text and values, in order. Continued lines are joined by one space.

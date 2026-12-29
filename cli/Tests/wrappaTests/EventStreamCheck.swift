@@ -234,7 +234,7 @@ struct EventStreamCheck {
     }
   }
 
-  /// build-finished's `steps` counts each step once, by how it ended; a MOUNT, START or
+  /// build-finished's `steps` counts each step once, by how it ended; a MOUNT, RUN --detach or
   /// the like isn't counted. (docs/formats/events.md § "The builder's events" - steps)
   private mutating func checkSteps() {
     var counted: [String: Int] = ["ran": 0, "restored": 0, "failed": 0, "cancelled": 0]
@@ -319,8 +319,8 @@ struct EventStreamCheck {
     }
   }
 
-  /// Every process a `START` began has one `process-ended`, on the `START`'s run, before
-  /// the build finishes, and writes nothing after it, as wrappa stops what's still alive.
+  /// Every process a `RUN --detach` began has one `process-ended`, on its run, before the
+  /// build finishes, and writes nothing after it, as wrappa stops what's still alive.
   /// (docs/formats/events.md § "Runs reached and ended" - a process's own end is its
   /// process-ended)
   private mutating func checkProcesses() {
@@ -328,7 +328,7 @@ struct EventStreamCheck {
     for (index, event) in events.enumerated() {
       let run = event["run"]?.intValue ?? 0
       switch event["kind"]?.stringValue {
-      case "statement-ended" where instruction(ofRun: run) == "START":
+      case "statement-ended" where instruction(ofRun: run) == "RUN --detach":
         if event["outcome"] == "ran" { alive.insert(run) }
       case "statement-ended" where runs[run]?["stage"] != nil:
         // A process ends at the latest at its stage's end.
@@ -337,7 +337,9 @@ struct EventStreamCheck {
           fail(index, "stage \(stage ?? "?") ends while run \(start)'s process is alive")
         }
       case "process-ended":
-        if instruction(ofRun: run) != "START" { fail(index, "run \(run) isn't a START") }
+        if instruction(ofRun: run) != "RUN --detach" {
+          fail(index, "run \(run) isn't a RUN --detach")
+        }
         if alive.remove(run) == nil { fail(index, "run \(run)'s process isn't alive") }
       case "output" where event["process"] != nil:
         if !alive.contains(run) { fail(index, "output of a process that isn't alive") }
@@ -354,8 +356,10 @@ struct EventStreamCheck {
     runs[run]?["statement"]?.intValue.flatMap { instruction(of: $0) }
   }
 
+  /// Its keyword, or `RUN --detach` for one, which isn't a step.
   func instruction(of statement: Int) -> String? {
     let found = statements[statement]?["instruction"]
+    if statements[statement]?["detached"] == true { return "RUN --detach" }
     return found?.stringValue ?? found?["keyword"]?.stringValue
   }
 
@@ -372,6 +376,6 @@ struct EventStreamCheck {
   func runsSomething(_ run: Int) -> Bool {
     if let parent = runs[run]?["in"]?.intValue, isStep(parent) { return false }
     guard let id = runs[run]?["statement"]?.intValue else { return false }
-    return ["MOUNT", "UNMOUNT", "START", "STOP", "WAIT"].contains(instruction(of: id) ?? "")
+    return ["MOUNT", "UNMOUNT", "RUN --detach", "STOP", "WAIT"].contains(instruction(of: id) ?? "")
   }
 }

@@ -520,9 +520,9 @@ REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
 RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tools/convert.py data.ini
 ```
 
-- **Every `RUN`'s command is asked about**, the whole of it, after `${…}`
-  is substituted: in a stage, in a `LAUNCH` block, in a handler's block, a
-  call an executable handler makes, and a `START`'s. wrappa
+- **Every `RUN`'s command is asked about**, with `--detach` or without, the
+  whole of it, after `${…}` is substituted: in a stage, in a `LAUNCH` block, in
+  a handler's block, and in a call an executable handler makes. wrappa
   never splits a command into words to ask, or one written as a block into
   its lines, so a command may hold line breaks, each ending a command
   ([syntax.md § "A command as a block"](../wrapp/syntax.md#a-command-as-a-block)). `LAUNCH <program>` isn't
@@ -567,11 +567,11 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   written there, under the `RUN`'s statement in the plan, and run in turn as part of the
   `RUN`'s step, so they're kept and restored as one layer. The `RUN`'s options apply to them: its mounts are in place
   for all of them, and its `--uses` and `--network` are added to each
-  `RUN`'s and `START`'s own (a `--network` only where it gives none). What
+  `RUN`'s own (a `--network` only where it gives none). What
   they reach is the `RUN`'s step's: a stage one adds or mounts from is
   built before it, and a store one reaches is reached by the step, as an
   executable runner's statements' and their calls' are.
-  A block can't run a `START`'s command, or one run as a process, as only an
+  A block can't run a `RUN --detach`'s command, or any other `RUN`'s that's run as a process, as only an
   executable handler says which program it started: it fails the plan
   (`not-one-process-step`).
 - **An executable handler** with `--match` is asked only about the commands
@@ -588,17 +588,17 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   `\` in a command, so `RUN wine C:\setup.exe` reaches Wine as
   `C:setup.exe`; a runner for `wine` reads the command its own way and
   quotes what it hands on.
-- **A `START`'s command that a runner handles itself is a process its
+- **A `RUN --detach`'s command that a runner handles itself is a process its
   handler runs**, as is a command a runner handles itself for a `RUN`
   with a `WITH` that hears its process. The handler
-  says which program it started, and, for a `START`, can say when it's
+  says which program it started, and, for a `RUN --detach`, can say when it's
   ready and how to stop it
   ([executable-handlers.md § "As a process"](executable-handlers.md#as-a-process)).
 
 ### Its options
 
 A runner that runs a command itself can take options of its own, given on
-the `RUN` or `START` beside `RUN`'s own, not namespaced, as a custom
+the `RUN` beside `RUN`'s own, not namespaced, as a custom
 instruction's are:
 
 ```wrapp
@@ -633,8 +633,8 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 - **Each is one word before the command**, `--<name>` or
   `--<name>=<value>`, never a value as the next word, so wrappa can tell
   where the command starts before it knows which runner takes it.
-- **A runner can't declare an option `RUN` or `START` has**
-  (`--network`, `--uses`, `--timeout`), nor one named `mount`, which holds
+- **A runner can't declare an option `RUN` has**
+  (`--detach`, `--network`, `--uses`, `--timeout`), nor one named `mount`, which holds
   its `WITH`'s mounts where a handler is given its options,
   and registering one that does is an error. So an option `RUN` gains in a
   later wrappa makes a runner declaring it an error until its module
@@ -820,7 +820,7 @@ REGISTER WATCHABLE PORT-OPEN tools/port-open
 # server.wap
 USE ./modules/net.wap
 SIGNAL server-up ON NET::PORT-OPEN 8123
-START AS server
+RUN --detach AS server
   Resources/server/run --port=8123
 WITH
   ON SIGNAL server-up THEN READY

@@ -170,7 +170,7 @@ import WrappaSyntax
   }
 
   @Test func itsStatementKeepsItsAsItsCommandAndItsComment() throws {
-    let named = try node("ON a THEN START sleep 5 AS s")
+    let named = try node("ON a THEN RUN --detach sleep 5 AS s")
     #expect(named.asName == nil)
     #expect(named.body?.first?.asName?.literal == "s")
     let raw = try node("ON a then RUN echo THEN \"x y\"")

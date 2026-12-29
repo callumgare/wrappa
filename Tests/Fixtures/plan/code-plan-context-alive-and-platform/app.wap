@@ -1,7 +1,7 @@
 REGISTER INSTRUCTION check-server bin/checker
 APP --default-id=com.example.code
 STAGE game
-  START /bin/sleep 30 AS server
+  RUN --detach /bin/sleep 30 AS server
   CHECK-SERVER
   STOP server
 END

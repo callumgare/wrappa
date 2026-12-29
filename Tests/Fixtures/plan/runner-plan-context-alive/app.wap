@@ -2,8 +2,8 @@ REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
 APP --default-id=com.example.runner
 STAGE game
   MOUNT bind --source=assets/setup.iss --target=setup.iss AS answers
-  START /bin/sleep 30 AS sleeper
-  START wine server AS wineserver
+  RUN --detach /bin/sleep 30 AS sleeper
+  RUN --detach wine server AS wineserver
   RUN wine setup.exe
   STOP wineserver
   STOP sleeper

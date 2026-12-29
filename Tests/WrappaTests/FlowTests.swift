@@ -278,14 +278,14 @@ struct FlowCase {
       REGISTER INSTRUCTION half
         PARAM fast --option --kind=bool
         IF param.fast
-          START sleep 1 AS fast
+          RUN --detach sleep 1 AS fast
           RETURN fast
         END
       END
       REGISTER INSTRUCTION mixed
         PARAM fast --option --kind=bool
         IF param.fast
-          START sleep 1 AS p
+          RUN --detach sleep 1 AS p
           RETURN p
         ELSE
           MOUNT store=x AS m
@@ -293,7 +293,7 @@ struct FlowCase {
         END
       END
       REGISTER INSTRUCTION stated
-        START sleep 1 AS p
+        RUN --detach sleep 1 AS p
         RETURN --kind=signal p
       END
       RUN true

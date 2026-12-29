@@ -3,7 +3,7 @@ APP --default-id=com.example.proc
 STAGE base
   ADD --chmod=755 $HELPER MacOS/helper
   RUN mkdir Resources
-  START MacOS/helper --tag=proc-stage-end-before-from-$RUN --on-term=Resources/stopped.txt lines 0 0.1s Resources/ticks.txt
+  RUN --detach MacOS/helper --tag=proc-stage-end-before-from-$RUN --on-term=Resources/stopped.txt lines 0 0.1s Resources/ticks.txt
   RUN --timeout=60s for i in $(seq 12000); do [ -s Resources/ticks.txt ] && break; sleep 0.05; done
 END
 

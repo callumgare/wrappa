@@ -184,7 +184,7 @@ END
 
 ## Signals
 
-To react to one `RUN`'s or `START`'s own process, write an `ON` in its `WITH`
+To react to one `RUN`'s own process, write an `ON` in its `WITH`
 ([Events of a statement's own](#events-of-a-statements-own)): it needs no
 signal.
 
@@ -369,7 +369,7 @@ END
 
 ### Events of a statement's own
 
-An `ON` in a `RUN`'s or `START`'s `WITH`
+An `ON` in a `RUN`'s `WITH`
 ([syntax.md § "`WITH`: what's attached to a statement"](syntax.md#with-whats-attached-to-a-statement))
 hears what happens to that statement's process:
 
@@ -401,7 +401,7 @@ Any other `ON` can be written there too: a named signal, a watcher such as
   another `QUIET` naming none. A `WITH` with no other event for it to listen
   to is an error (`wrong-argument-count`).
 - **Its body may give the statement commands**: `STOP`, `FAIL` and, for a
-  `START`, `READY`. In a build it may hold only those,
+  `RUN --detach`, `READY`. In a build it may hold only those,
   [`TRIGGER`](instructions/trigger.md)s, and `IF`s around them. In a launch it may hold
   anything a launch's `ON` may
   ([Where `ON` can be written](#where-on-can-be-written)).
@@ -414,7 +414,7 @@ Any other `ON` can be written there too: a named signal, a watcher such as
   whatever the exit status was.
 - **They do nothing once something else is ending the process**: a
   `STOP <name>`, its stage's or launch's end, a `--timeout`. So
-  `ON EXIT THEN FAIL` in a `START` fails for a server that ends by itself,
+  `ON EXIT THEN FAIL` in a `RUN --detach` fails for a server that ends by itself,
   never for one that's stopped.
 - **Each `WITH`'s other bodies run one at a time**, in the order their
   triggers came, beside those of any other. A `RUN` ends only once its own are
@@ -456,7 +456,7 @@ END
   then
   ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
 - **`STOP` and `FAIL` do nothing until its process has started**, as there's
-  nothing to end. `READY` is a `START`'s alone.
+  nothing to end. `READY` is a `RUN --detach`'s alone.
 - **Its events, and named signals and variables, are heard from the start of its
   work.** So is what a watcher finds, except in a use run as a process, whose
   watchers start with its process, as a `RUN`'s do. `QUIET` naming no signals
@@ -490,7 +490,7 @@ WITH
 END
 ```
 
-An `ON` after a `START` can watch a process started with `AS` too, by its name
+An `ON` after a `RUN --detach` can watch a process started with `AS` too, by its name
 (`ON PROCESS server --end`).
 
 - **A started process's fields** are read as `${process.<name>.…}`, known

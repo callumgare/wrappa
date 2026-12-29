@@ -65,25 +65,53 @@ extension Builder {
     let placed = try await placeTypeMount(handling, at: place)
     await place.execute.mounts.keep(
       KeptTypeMount(name: handling.mountName, stage: place.execute.stage) {
-        // Its step's temporary folder is gone by now: its remove steps have one again.
-        try? FileManager.default.createDirectory(
-          at: place.temporary, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: place.temporary) }
-        // docs/formats/events.md § "Every run is in the plan" - what its remove steps write is
-        // on its UNMOUNT's run, or, removed as its stage ends, its MOUNT's.
-        var removing = place
-        if let remover = RunningNow.run {
-          removing.execute.step.run = remover
-          removing.execute.step.statement = self.plan.run(remover)?.statement
-        }
-        do {
-          try await self.removeTypeMount(placed, at: removing)
-        } catch {
-          await place.context.finish()
-          throw error
-        }
-        await place.context.finish()
+        try await self.removeKept(placed, at: place)
       })
+  }
+
+  /// A `RUN --detach`'s mounts of registered types, in place before its process starts and
+  /// removed once it has ended
+  /// (docs/wrapp/instructions/run.md § "`RUN --detach`").
+  func keepTypeMounts(
+    _ types: [PlannedHandling], at place: HandlingPlace,
+    forProcessOf body: @escaping () async throws -> Void
+  ) async throws {
+    let mounts = place.context.processMounts
+    do {
+      for handling in types {
+        let placed = try await placeTypeMount(handling, at: place)
+        mounts.keep { try await self.removeKept(placed, at: place) }
+      }
+      try await body()
+    } catch {
+      if let unremoved = await mounts.notStarted() {
+        warning(at: place.execute.step.at, run: place.execute.step.run)(
+          "a mount failed as it was removed: \(unremoved)")
+      }
+      throw error
+    }
+  }
+
+  /// Removes a mount of a registered type kept past its step.
+  private func removeKept(_ placed: PlacedTypeMount, at place: HandlingPlace) async throws {
+    // Its step's temporary folder is gone by now: its remove steps have one again.
+    try? FileManager.default.createDirectory(
+      at: place.temporary, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: place.temporary) }
+    // docs/formats/events.md § "Every run is in the plan" - what its remove steps write is
+    // on its UNMOUNT's run, or, removed as its stage ends, its MOUNT's.
+    var removing = place
+    if let remover = RunningNow.run {
+      removing.execute.step.run = remover
+      removing.execute.step.statement = self.plan.run(remover)?.statement
+    }
+    do {
+      try await self.removeTypeMount(placed, at: removing)
+    } catch {
+      await place.context.finish()
+      throw error
+    }
+    await place.context.finish()
   }
 
   /// Its target checked, the mounts its steps need placed, and its place steps run; when

@@ -41,7 +41,7 @@ STAGE game
   RUN mkdir -p Resources/work
   SIGNAL stalled ON STALLED "Resources/work" --for=10m
   SET phase = "installing"
-  START AS server
+  RUN --detach AS server
     /bin/sleep 5
   WITH
     ON OUTPUT CONTAINS "ready"
@@ -58,7 +58,7 @@ STAGE game
     ON SIGNAL stalled THEN FAIL
   END
   STOP server
-  START AS again
+  RUN --detach AS again
     /bin/sleep 5
   WITH
     ON OUTPUT MATCHES "Copying (?<done>\d+) of (?<total>\d+)" THEN TRIGGER copying --done=${event.done} --total=${event.total}

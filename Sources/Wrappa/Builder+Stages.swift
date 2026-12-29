@@ -28,7 +28,7 @@ extension Builder {
       folder: BuildSession.folder(temporary: roots.temporary, build: buildID),
       searchPath: wrappa.configuration.searchPath.folders,
       // docs/formats/events.md § "Every run is in the plan" - a started process's output is
-      // reported on its START's run, through the step that started it.
+      // reported on its RUN's run, through the step that started it.
       onProcessOutput: { _, _, _ in })
     defer { try? AppTree.removeTree(session.folder) }
     // docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - what the build starts,
@@ -132,14 +132,14 @@ extension Builder {
   }
 
   /// Fails the build if its signals have, while no step was running: the `FAIL` of a
-  /// `START`'s `WITH` between steps
+  /// `RUN --detach`'s `WITH` between steps
   /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func checkSignals(_ bus: SignalBus) async throws {
     guard let failure = await bus.failure else { return }
     throw signalError(failure, running: nil)
   }
 
-  /// What the build fails with when its signals fail it: naming the `START` whose
+  /// What the build fails with when its signals fail it: naming the `RUN --detach` whose
   /// `WITH` failed it, or else the step running then, if any.
   func signalError(_ failure: SignalFailure, running: BuildStep?) -> WrappaError {
     guard !failure.ofTheBuild, let step = failure.step ?? running else {
@@ -161,8 +161,8 @@ extension Builder {
   }
 
   /// Runs one step, numbered, between its `statement-reached` and `statement-ended`; the
-  /// `FAIL` of a `START`'s `WITH` while it runs ends it, and fails the build naming the
-  /// `START` (docs/wrapp/processes-and-mounts.md § "Ending a process early").
+  /// `FAIL` of a `RUN --detach`'s `WITH` while it runs ends it, and fails the build naming the
+  /// `RUN` (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func runStep(
     _ given: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages
@@ -212,7 +212,7 @@ extension Builder {
         handledBy: planned.handledBy.map(\.by) + handledAsItRan.get(), error: error)
     }
     let hooks =
-      planned.keyword == "START" || planned.with?.hears == true
+      planned.isDetachedRun || planned.with?.hears == true
       ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
     if planned.execute != nil { await hooks?.useStarted() }
     let stages = built.byName(plan)
@@ -233,7 +233,7 @@ extension Builder {
         }
       }
     }
-    // The FAIL of a START's WITH, or another failure of the signals, while the step runs
+    // The FAIL of a RUN --detach's WITH, or another failure of the signals, while the step runs
     // cancels it.
     await bus.running { running.cancel() }
     var caught: (any Error)?

@@ -20,7 +20,9 @@ struct LaunchNode: Sendable {
   var at: PlanLocation { PlanLocation(json: json["at"]) }
 
   /// `<keyword> at <file>:<line>`, as the log and the error window name a step.
-  var named: String { "\(keyword) at \(at.step)" }
+  var named: String {
+    "\(isDetachedRun ? "RUN --\(Run.detachOption)" : keyword) at \(at.step)"
+  }
 
   var arguments: [JSONValue] { json["arguments"]?.arrayValue ?? [] }
 
@@ -36,6 +38,9 @@ struct LaunchNode: Sendable {
     (json["options"]?.arrayValue ?? []).contains { $0["name"]?.stringValue == name }
   }
 
+  /// Whether it's a `RUN --detach`: a process started, which the steps after it run beside.
+  var isDetachedRun: Bool { keyword == "RUN" && has(Run.detachOption) }
+
   /// Its options in the order written, each name and value, tagged (nil for a flag).
   var allOptions: [(name: String, value: JSONValue?)] {
     (json["options"]?.arrayValue ?? []).compactMap { option in
@@ -43,7 +48,7 @@ struct LaunchNode: Sendable {
     }
   }
 
-  /// The name after `AS`: a `START`'s process's.
+  /// The name after `AS`: a `RUN --detach`'s process's.
   var asName: String? { json["as"]?.stringValue }
 
   /// A block's nodes; none for a node without.
@@ -64,9 +69,9 @@ struct LaunchNode: Sendable {
   /// Whether its `WITH` holds an `ON`, so its process, if it has one, is watched.
   var hearsItsProcess: Bool { with.contains { $0.keyword == "ON" } }
 
-  /// Whether a `START`'s `WITH` holds a `READY`, which it waits for.
+  /// Whether a `RUN --detach`'s `WITH` holds a `READY`, which it waits for.
   var waitsForItsReady: Bool {
-    keyword == "START" && with.contains { $0.keyword == "ON" && $0.holdsReady }
+    isDetachedRun && with.contains { $0.keyword == "ON" && $0.holdsReady }
   }
 
   private var holdsReady: Bool {
@@ -105,7 +110,7 @@ struct LaunchNode: Sendable {
     return Schema(json: json)
   }
 
-  /// A `RUN`'s or `START`'s programs as planned, each as written.
+  /// A `RUN`'s programs as planned, each as written.
   var programs: [WrittenProgram] {
     (json["programs"]?.arrayValue ?? []).compactMap(WrittenProgram.init(json:))
   }

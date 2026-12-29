@@ -29,8 +29,8 @@ fails on one that isn't:
   (`AND`, `OR`, `NOT`, `IN`, `HAS`) are in upper case too, inside a `${…}`
   as anywhere, and `true`, `false` and `null` are as JSON writes them
   ([wrapp/syntax.md § "Case"](../wrapp/syntax.md#case)). So an `as`
-  ending a `START`'s raw command is written `AS`, showing what wrappa reads:
-  `START say Save as draft` becomes `START say Save AS draft`
+  ending a `RUN --detach`'s raw command is written `AS`, showing what wrappa reads:
+  `RUN --detach say Save as draft` becomes `RUN --detach say Save AS draft`
   ([wrapp/syntax.md § "A raw command"](../wrapp/syntax.md#a-raw-command)).
   An expression is wherever one is written: after `=`, the rest of an `IF`'s
   line, a `${…}` (in a raw command too) and an option's bracketed value. A
@@ -54,16 +54,18 @@ fails on one that isn't:
   keeps its order. As where a stage is written never changes what it does,
   this never changes what anything reads
   ([The top level](../wrapp/blocks-and-scope.md#the-top-level)). A step
-  here is a statement that runs a process or changes the tree (`ADD`, `RUN`, `EDIT`,
-  `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), one of a custom or module's
-  instruction, which may, or an `IF`, `FOR` or `LAYER-HINT` holding one.
+  here is a statement that runs a process or changes the tree
+  (`ADD`, `RUN`, `EDIT`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), one of a custom or
+  module's instruction, which may, or an `IF`, `FOR` or `LAYER-HINT` holding one.
   The comment lines leading into the step or `FROM` (with no blank line
   between) stay with it, the stages going above them;
+- a `RUN`'s `--detach` first of the options on its line, as it says what the
+  `RUN` is (`RUN --timeout=1h --detach …` becomes `RUN --detach --timeout=1h …`);
 - a line continued with `\` indented four spaces past its statement, and
   a comment line between its continued lines with them. A line continuing an
   expression whose bracket is open keeps the indent it had past the line it
   continues (a tab counting as two spaces);
-- a `RUN`'s or `START`'s [command written as a block](../wrapp/syntax.md#a-command-as-a-block)
+- a `RUN`'s [command written as a block](../wrapp/syntax.md#a-command-as-a-block)
   moved to its body's indent as a whole: a command's own lines keep their
   indentation within it, and are otherwise left as written;
 - one space between a line's words, and within an expression outside

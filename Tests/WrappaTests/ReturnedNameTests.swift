@@ -25,7 +25,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
       RETURN VAR = "b"
     END
     REGISTER INSTRUCTION serve
-      RETURN START /bin/sleep 5
+      RETURN RUN --detach /bin/sleep 5
     END
     REGISTER INSTRUCTION ready
       RETURN SIGNAL
@@ -38,8 +38,8 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
   /// What the caller may declare beside a node of a kind, it may have beside a use that
   /// returns one, in either order, in a build and in a launch.
   @Test(arguments: [
-    ("START /bin/sleep 5 AS m2", "MODE AS m2"),
-    ("MODE AS m2", "START /bin/sleep 5 AS m2"),
+    ("RUN --detach /bin/sleep 5 AS m2", "MODE AS m2"),
+    ("MODE AS m2", "RUN --detach /bin/sleep 5 AS m2"),
     ("VAR m2 = \"a\"", "SERVE AS m2"),
     ("SERVE AS m2", "VAR m2 = \"a\""),
     ("SERVE AS m2", "MODE AS m2"),
@@ -62,13 +62,13 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
   /// One the caller may not declare beside a node of a kind, it may not have beside a use
   /// that returns one: the same problem at the second, as declaring it would be. A launch
-  /// checks no process's name twice, a START's (the fifth) or a use's.
+  /// checks no process's name twice, a RUN --detach's (the fifth) or a use's.
   @Test(arguments: [
-    ("START /bin/sleep 5 AS p", "SERVE AS p", "declared-twice", false),
+    ("RUN --detach /bin/sleep 5 AS p", "SERVE AS p", "declared-twice", false),
     ("SERVE AS p", "SERVE AS p", "declared-twice", false),
     ("VAR p = \"a\"", "MODE AS p", "declared-twice", true),
     ("MODE AS p", "MODE AS p", "declared-twice", true),
-    ("START /bin/sleep 5 AS p", "START /bin/sleep 5 AS p", "started-twice", false),
+    ("RUN --detach /bin/sleep 5 AS p", "RUN --detach /bin/sleep 5 AS p", "started-twice", false),
     ("VAR p = \"a\"", "VAR p = \"b\"", "declared-twice", true),
     ("VAR p = \"a\"", "READY AS p", "signal-and-var-share-name", true),
     ("READY AS p", "MODE AS p", "signal-and-var-share-name", true),
@@ -226,7 +226,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION serve
-        START /bin/sleep 5 AS server
+        RUN --detach /bin/sleep 5 AS server
         SIGNAL gone ON PROCESS server --end
         RETURN server
       END
@@ -240,7 +240,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     #expect(linted == [], "\(linted)")
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let start = try #require(plan.steps.first { $0.keyword == "START" })
+    let start = try #require(plan.steps.first { $0.keyword == "RUN" })
     let name = try #require(start.asName)
     #expect(name.contains("#"))
     let watcher = try #require(plan.signals.first { $0.name == "gone" }?.watcher)
@@ -251,7 +251,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION serve
-        START /usr/bin/true AS server
+        RUN --detach /usr/bin/true AS server
         WAIT server
         RETURN server
       END
@@ -264,7 +264,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     #expect(linted == [], "\(linted)")
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    #expect(plan.steps.map(\.keyword) == ["START", "WAIT"])
+    #expect(plan.steps.map(\.keyword) == ["RUN", "WAIT"])
     let name = try #require(plan.steps[0].asName)
     #expect(plan.steps[1].arguments.first?.stringValue == name)
   }
@@ -273,7 +273,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION serve
-        START /usr/bin/true AS server
+        RUN --detach /usr/bin/true AS server
         WAIT server
         RETURN server
       END
@@ -289,7 +289,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
     let steps = launchSteps(plan)
-    #expect(steps.map { $0["keyword"] } == ["START", "WAIT"])
+    #expect(steps.map { $0["keyword"] } == ["RUN", "WAIT"])
     let name = try #require(steps[0]["as"]?.stringValue)
     #expect(steps[1]["arguments"] == [["value": .string(name)]])
   }
@@ -305,12 +305,12 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
         RETURN p
       END
       APP --default-id=a.b
-      START /bin/sleep 5 AS server
+      RUN --detach /bin/sleep 5 AS server
       PASS server AS again
       STOP again
       LAUNCH
-        START /bin/sleep 5 AS server
-        START /bin/sleep 5 AS again
+        RUN --detach /bin/sleep 5 AS server
+        RUN --detach /bin/sleep 5 AS again
         STOP again
         STOP server
       END

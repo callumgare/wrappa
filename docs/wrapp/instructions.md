@@ -44,10 +44,10 @@ Besides these, a `.wap` file can use the instructions it defines with
 
 | Instruction | Is | Does |
 | --- | --- | --- |
-| [`START`](instructions/start.md) | declaration | Starts a process that runs beside the steps after it. |
+| [`RUN --detach`](instructions/run.md#run---detach) | declaration | Starts a process that runs beside the steps after it. |
 | [`STOP`](instructions/stop.md) | declaration | Stops a started process. |
 | [`FAIL`](instructions/fail.md) | command to its own statement | Ends the statement whose `WITH` it's in, which fails. |
-| [`READY`](instructions/ready.md) | command to its own statement | Says the `START` whose `WITH` it's in is ready. |
+| [`READY`](instructions/ready.md) | command to its own statement | Says the `RUN --detach` whose `WITH` it's in is ready. |
 | [`WAIT`](instructions/wait.md) | declaration | Waits for a started process to end by itself. |
 | [`MOUNT`](instructions/mount.md) | declaration | Places a store, a file or a download in the tree until its `UNMOUNT`. |
 | [`UNMOUNT`](instructions/unmount.md) | declaration | Removes a `MOUNT`'s mount. |

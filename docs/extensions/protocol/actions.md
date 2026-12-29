@@ -23,7 +23,7 @@ in [what a handler asks for](needs.md).
 | `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`: a rewritten one, or `null` for one that's not its own; or `handle: true` ([Running a command](#running-a-command)) |
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `statements`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
-| `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
+| `command-runner` | `stop` | `build` or `launch` | when a process a `RUN --detach` started, whose step gave `stop`, is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
 | `mount-type` | `describe` | `lint` or `plan` | for each mount of the type, and again where a `MOUNT`'s is removed | `settings`, `context`, and `part: "remove"` for its removal ([Mount types](#mount-types)) | in `plan`: `place`, `remove` and `writes`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
@@ -95,9 +95,10 @@ in [what a handler asks for](needs.md).
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
   as an option's meaning can depend on both (`ADD`'s `--unpack`). The
-  options wrappa handles itself, `--timeout` and `AS <name>`, aren't among
-  them: a use run as a process is given **`process`** instead, `{ "started-by": "START"
-  | "RUN" | "instruction", "as": <name, for a START named with AS> }`
+  options wrappa handles itself, `--timeout`, `--detach` and `AS <name>`, aren't
+  among them: a use run as a process is given **`process`** instead,
+  `{ "started-by": "RUN" | "instruction" }`, with `"detached": true` and
+  `"as"` (its name after `AS`, or `null`) for a `RUN --detach`
   ([`started`](needs.md#started-the-processs-program)). **`arguments`** are as
   written. `${…}` is already substituted in both.
 - **`sets`**, from an instruction's or an editor's `describe` in `plan`, is the new values
@@ -115,7 +116,7 @@ in [what a handler asks for](needs.md).
   The wine module, for one, warns of DXMT and DXVK on a version without
   `view-layer`. A skipped use's are dropped with its `sets`.
   A command runner's, an editor's and a mount type's `describe` may answer
-  `warnings` too, shown at the `RUN`'s, `START`'s, `EDIT`'s or mount's line
+  `warnings` too, shown at the `RUN`'s, `EDIT`'s or mount's line
   the same way. The wine module's runner, for one, warns of launch options
   whose helpers aren't built. A core module's warning may be
   `{"check": <id>, "message": <text>}` instead, shown with that check and
@@ -195,7 +196,7 @@ The archive is only there once the build has downloaded it, so `match` and
 
 - **An instruction statement** is planned by wrappa as if written in the
   `.wap` file. It may be any instruction that does work (`ADD`, `RUN`,
-  `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), or
+  `EDIT`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), or
   a custom instruction in the handler's scope, so a use can make a process
   or a mount and return it
   ([executable-handlers.md § "What it may call"](../executable-handlers.md#what-it-may-call)).
@@ -208,7 +209,7 @@ The archive is only there once the build has downloaded it, so `match` and
   each, an object of the mount's `type` and settings
   (`{ "name": "mount", "value": { "type": "store", "source": "work", "target": "w" } }`),
   as a command runner is given them. A `.wap` file can't write that option.
-  A `RUN`'s or `START`'s command is run exactly as given, or the statement is
+  A `RUN`'s command is run exactly as given, or the statement is
   refused (`refused`). It's refused when its command is one a `.wap` file
   line wouldn't hand on as it is
   ([wrapp/syntax.md § "A raw command"](../../wrapp/syntax.md#a-raw-command)).
@@ -230,10 +231,10 @@ The archive is only there once the build has downloaded it, so `match` and
     fully planned ([`call`](needs.md#call-running-an-instruction)).
   - **`process`**: `true` on the one step of a use given `process`, which is
     the process.
-  - **`ready`**: `true`, for a `START`, if its work will send
+  - **`ready`**: `true`, for a `RUN --detach`, if its work will send
     [`ready`](needs.md#ready-the-process-is-ready). Without it, the process is ready
     once `started` is sent.
-  - **`stop`**, for a `START`: the input wrappa sends the same handler's
+  - **`stop`**, for a `RUN --detach`: the input wrappa sends the same handler's
     `stop` when the process is to be stopped (any JSON). Without it, wrappa
     stops the process itself.
 - **Each is a statement of the plan**, a step among them kept as a layer.
@@ -404,7 +405,7 @@ editor's or a mount type's) and
 plan, and in `IF` branches a plan wouldn't take. It then plans the
 target too, as `wrappa plan` does, asking each instruction, command
 runner and editor, and a launch's mount types, in the `plan` phase, with the variables as they stand there, and each
-path scheme in the `lint` phase. A build's `RUN` or `START` given an option
+path scheme in the `lint` phase. A build's `RUN` given an option
 read from an input `lint` isn't given is asked in the `lint` phase instead,
 as that value isn't known. So a mistake is found even where no plan
 reaches, and one only the variables show is found where the target reaches
@@ -581,7 +582,7 @@ It answers:
 - **`command`**: a rewritten command, run by the same `RUN` with the same
   options, and asked about again from the newest runner;
 - **`handle: true`**: its own. wrappa then sends `describe`, with the
-  command, the `RUN`'s or `START`'s **`options`**, and `process` for one run
+  command, the `RUN`'s **`options`**, and `process` for one run
   as a process, and plans the statements it answers in its place. The
   options are `--uses`, `--network`, a `mount` for each `MOUNT` of its
   `WITH`, and those `RUN` doesn't have, which are the runner's own, each as
@@ -602,7 +603,7 @@ value, or, in [the `lint` phase](#the-lint-phase), one that reads what
 text.
 
 A command a runner handles itself in a `LAUNCH` block is run by the app's
-copy of the runner's program: `execute`, and a `START`'s `stop`, are sent in
+copy of the runner's program: `execute`, and a `RUN --detach`'s `stop`, are sent in
 the `launch` phase.
 
 **A build's `RUN` given `--timeout` keeps it wrappa's**: the runner isn't
@@ -612,7 +613,8 @@ seconds the step has left as the request is sent, so a runner that waits
 for what its command leaves running can wait no longer than that (the
 wine module's leftover wait;
 [modules/wine/running-programs.md § "Running programs"](../../modules/wine/running-programs.md#running-programs)).
-A `RUN` with no `--timeout`, a `START` and a launch's steps send none.
+A `RUN` with no `--timeout`, a `RUN --detach` and a launch's steps send none:
+a detached process's time is counted from its start, and wrappa ends it.
 
 `lint` asks the runners registered above a command in its file, and at the
 top level of each module imported above it, newest first, as a plan would
@@ -664,7 +666,7 @@ is work of its own:
 
 ## Stopping a started process
 
-When a `START`ed process is to be stopped (its `STOP`, the end of its stage
+When a process a `RUN --detach` started is to be stopped (its `STOP`, the end of its stage
 or launch, a failed step or a cancelled build), wrappa sends a new request,
 `stop`, to the handler, if the process's step gave a `stop` input, while its
 `execute` is still running:
@@ -687,7 +689,7 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
   the process, with one more allowance: it may signal processes outside that
   sandbox, as the process it stops is in another. What the `stop` itself starts
   is contained as a step's programs are, and ended once it has answered.
-- **Its output is the `START`'s**, as the process's is.
+- **Its output is the `RUN --detach`'s**, as the process's is.
 
 ## Mount types
 
@@ -756,17 +758,19 @@ mount of it is described, when it's linted and planned:
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
 - **A `MOUNT`'s removal is described again where it's removed**, as what's
-  alive there may differ from where it was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
-  end. wrappa sends `describe` once more, with the same `settings`,
+  alive there may differ from where it was placed: at its `UNMOUNT`, at the
+  `STOP` or `WAIT` of the `RUN --detach` whose `WITH` it's in, or, for one still
+  in place, at its stage's end. wrappa sends `describe` once more, with the same `settings`,
   `"part": "remove"`, and the `context` as it stands there: the variables
   then, and `alive` without the mount itself; at a stage's end, only what's
   older than the mount, as what's in place is stopped or removed newest
   first. The handler describes only the removal, answering `place: []`;
-  an error fails the plan at the `UNMOUNT`, or, at a stage's end, at the
-  `MOUNT`. It's a check: the remove statements that run are those the
+  an error fails the plan at the `UNMOUNT`, `STOP` or `WAIT`, or, at a
+  stage's end, at the `MOUNT` or the `RUN --detach`. It's a check: the remove statements that run are those the
   first `describe` answered, so a type's remove statements shouldn't depend
-  on the request's context. A mount in a `RUN`'s `WITH` is removed in its own step, beside what was
-  alive as it was placed, so its one `describe` covers its removal too. In
+  on the request's context. A mount in the `WITH` of a `RUN` without `--detach`
+  is removed in its own step, beside what was alive as it was placed, so its one
+  `describe` covers its removal too. In
   `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
   a launch's type checks what's alive as its remove step runs.
   (`wine::registry` and `wine::drive` refuse to be removed while a Wine
@@ -889,7 +893,7 @@ then, each time a signal it's the watcher of is
   running fails that step. The step is ended, as a
   `FAIL` in its `WITH` would end it, and fails naming why, which at launch a
   [`TRY`](../../wrapp/instructions/try.md) around it catches. Once that
-  step has finished (a watcher in a `START`'s `WITH`, after it started),
+  step has finished (a watcher in a `RUN --detach`'s `WITH`, after it started),
   or for a signal armed by its declaration, it fails the build or launch
   itself, naming no step: not the step running then, which didn't arm it,
   so no `TRY` around that step catches it.

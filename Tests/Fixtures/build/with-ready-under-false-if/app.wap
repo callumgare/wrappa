@@ -1,6 +1,6 @@
 APP --default-id=com.example.with-ready-under-false-if
 CONST waits = "no"
-START AS worker
+RUN --detach AS worker
   sleep 1
 WITH
   ON EXIT

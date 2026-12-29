@@ -4,7 +4,7 @@ APP --default-id=com.example.wine-plan-registry-alive
 STORE signin --retention=cache
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
-  START wineserver AS server
+  RUN --detach wineserver AS server
   RUN
     wine 'C:\game.exe'
   WITH

@@ -211,7 +211,7 @@ END
   read it, and a `store` mount and a launch's `EDIT` write it. As `ADD`'s
   destination, or any build step's, it's an error: a build step writes a
   store only through a mount of it.
-- **Never in a `RUN`'s or `START`'s command**, as no scheme is: a command's
+- **Never in a `RUN`'s command**, as no scheme is: a command's
   text is the shell's, so a `store://` in it is left as written, and never
   makes its store the step's or the launch's. A launch's command takes
   `${store.<name>}`, a real folder, and a build step mounts the store.

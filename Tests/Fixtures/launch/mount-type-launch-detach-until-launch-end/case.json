@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - a MOUNT in its WITH is placed before the process starts, and removed once its STOP, its WAIT or its stage's end has seen to it",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed"
+  ],
+  "about": "In a launch, an unnamed RUN --detach's mount is removed at the launch's end, after its process has been stopped.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/marker": "rules.json"
+  }
+}

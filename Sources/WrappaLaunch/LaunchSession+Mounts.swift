@@ -50,27 +50,44 @@ extension LaunchSession {
   }
 
   /// A `RUN` with mounts of registered types: each placed before it, and removed after it,
-  /// newest first, whatever happened.
+  /// newest first, whatever happened; a `RUN --detach`'s once its process has been stopped
+  /// or waited for.
   func runMounted(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
-    var placed: [LaunchTypeMount] = []
+    let mounts = LaunchProcessMounts()
     var flow = Flow.next
     var failed: LaunchFailure?
-    do throws(LaunchFailure) {
+    running: do throws(LaunchFailure) {
       for handling in Self.typeMounts(of: node) {
-        placed.append(try await placeTypeMount(handling, at: node))
+        mounts.placed.append(try await placeTypeMount(handling, at: node))
       }
       var fields = node.json.objectValue ?? [:]
       fields["handled-by"] = .array(
         (fields["handled-by"]?.arrayValue ?? []).filter { $0["point"] != "mount-type" })
-      flow = try await run(LaunchNode(.object(fields)))
+      let own = LaunchNode(.object(fields))
+      guard node.isDetachedRun else {
+        flow = try await run(own)
+        break running
+      }
+      if let handling = Self.commandRunner(of: own) {
+        flow = try await runHandledSteps(own, by: handling, mounts: mounts)
+      } else {
+        flow = try await start(own, mounts: mounts)
+      }
+      // Its process has them now, unless a quit came before it started.
+      if mounts.isTaken { return flow }
     } catch {
       failed = error
+      // One that started, and failed before it was ready, is over; one that's no longer
+      // alive is being ended by what took it, which removes them.
+      if mounts.isTaken {
+        if let index = alive.firstIndex(where: { $0.mounts === mounts }) {
+          await stopProcess(alive.remove(at: index))
+        }
+        throw error
+      }
     }
-    for mount in placed.reversed() {
-      let removed = await removeTypeMount(mount, at: node)
-      failed = failed ?? removed
-    }
-    if let failed { throw failed }
+    let unremoved = await removeMounts(mounts, at: node)
+    if let failed = failed ?? unremoved { throw failed }
     return flow
   }
 
@@ -166,7 +183,7 @@ extension LaunchSession {
 
   /// The mounts in place, as `context.alive` lists them, by the step that placed each.
   func mountsAlive() -> [(step: Int, entry: JSONValue)] {
-    mounted.map { mount in
+    (mounted + alive.flatMap(\.mounts.placed)).map { mount in
       (
         mount.step,
         [

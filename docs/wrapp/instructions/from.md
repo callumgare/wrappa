@@ -59,7 +59,7 @@ END
   Written twice, it's an error, as the top level is one stage.
 - **It's written above the first step.** A step here is what `wrappa fmt`
   counts as one ([cli/fmt.md § "The style"](../../cli/fmt.md#the-style)): `ADD`,
-  `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, a use of a
+  `RUN`, `EDIT`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, a use of a
   custom, module or code instruction, which may change the tree, and an
   `IF`, `FOR` or `LAYER-HINT` holding any of them. `ON BUILD END`, whose
   body holds steps, counts too. `USE`, declarations, `SET`, `APP`,

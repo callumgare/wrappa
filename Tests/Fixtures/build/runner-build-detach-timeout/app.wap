@@ -1,0 +1,7 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-detach-timeout
+RUN mkdir Resources
+RUN --detach --timeout=5s wine server AS wineserver
+RUN sleep 60
+STOP wineserver
+LAUNCH /usr/bin/true

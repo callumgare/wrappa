@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/formats/plan.md § \"A launch's nodes\" - a RUN or START node with a WITH has with, the nodes of its ONs and MOUNTs, in order"
+    "docs/formats/plan.md § \"A launch's nodes\" - a RUN, detached or not node with a WITH has with, the nodes of its ONs and MOUNTs, in order"
   ],
   "about": "A launch's WITH is in its node, with its own watchers and commands; a build's in its statement's second body.",
   "mac": {

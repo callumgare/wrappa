@@ -12,19 +12,19 @@ struct AttachedStatement: Sendable {
   var step: BuildStep
   /// Its process; nil for a use that isn't run as one.
   var process: MonitoredProcess?
-  /// A `START`'s process, which its commands stop; nil for a `RUN`, whose step waits to
-  /// be told how it ends.
+  /// A `RUN --detach`'s process, which its commands stop; nil for any other `RUN`, whose
+  /// step waits to be told how it ends.
   var started: StartedProcess?
   /// How a command ended it: the first `STOP` or `FAIL` decides.
   var ending: StepEnding?
 
-  var isStart: Bool { started != nil }
+  var isDetached: Bool { started != nil }
 }
 
 // The `ON`s of a `WITH`, armed with their statement's process, and the commands they give it
 // (docs/wrapp/variables-and-signals.md § "Events of a statement's own").
 extension SignalBus {
-  /// What a `RUN`'s step waits for to be ended by its own command, and a `START`'s to be
+  /// What a `RUN`'s step waits for to be ended by its own command, and a `RUN --detach`'s to be
   /// ready: heard as a signal is, but by nothing else.
   static func endKey(_ step: Int) -> String { "with:\(step):end" }
   static func readyKey(_ step: Int) -> String { "with:\(step):ready" }
@@ -62,12 +62,12 @@ extension SignalBus {
       guard let watcher = listener.watcher else { continue }
       // Its work triggers it: nothing's watched.
       if case .event = watcher.kind { continue }
-      let started = statement.isStart ? statement.process : nil
+      let started = statement.isDetached ? statement.process : nil
       add(
         listener.key, watcher,
         owner: started.map { .process($0.pid) } ?? .step(number),
         contents: contents, own: statement.process,
-        endsWith: statement.isStart ? statement.process : nil, run: statement.step.run)
+        endsWith: statement.isDetached ? statement.process : nil, run: statement.step.run)
     }
   }
 

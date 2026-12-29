@@ -7,7 +7,7 @@
     "docs/wrapp/instructions/stop.md § \"STOP\"",
     "docs/check-ids.md § \"`unexpected-end`\""
   ],
-  "about": "A WITH after a one-line command; commands outside a WITH; a READY in a RUN's, a SET, a named STOP and a step in a build's; and a MOUNT in a START's.",
+  "about": "A WITH after a one-line command; commands outside a WITH; a READY in a RUN's, a SET, a named STOP and a step in a build's; and a MOUNT in a RUN --detach's.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

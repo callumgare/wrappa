@@ -2,7 +2,7 @@ REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
 APP --default-id=com.example.runner-launch-timeout-spares-handed
 RUN /usr/bin/true
 LAUNCH
-  START wine server AS wineserver
+  RUN --detach wine server AS wineserver
   TRY
     RUN --timeout=5s wine setup.exe
   ELSE

@@ -20,7 +20,7 @@ struct LintRunner {
 // marked unknown in the command and its options; a runner registered in the file above the
 // command, or at the top level of a module imported above it, is asked, newest first.
 extension Planning {
-  /// Asks the runners about each well-formed `RUN` and `START` in every file.
+  /// Asks the runners about each well-formed `RUN` in every file.
   mutating func lintRunners() async {
     for index in program.files.indices {
       var runners: [LintRunner] = []
@@ -46,7 +46,7 @@ extension Planning {
           runners += moduleRunners(module, depth: depth + 1)
         }
         continue
-      case "RUN", "START":
+      case "RUN":
         if node.isWellFormed { await lintCommand(node, file: file, place, runners: runners) }
         continue
       case "STAGE":
@@ -234,7 +234,7 @@ extension Planning {
     let at = node.syntax.location
     let useName = "\(keyword) (run by \(runner.by))"
     var options: [JSONValue] = []
-    let process = keyword == "START" || Self.hearsItsProcess(node)
+    let detached = node.syntax.isDetachedRun
     for option in node.options {
       guard !option.declared || Self.runnerGivenOptions.contains(option.name) else { continue }
       var json: [String: JSONValue] = ["name": .string(option.name)]
@@ -244,11 +244,9 @@ extension Planning {
     var properties: [String: JSONValue] = [
       "command": command.sent, "options": .array(options), "context": context,
     ]
-    if process {
-      properties["process"] =
-        keyword == "START"
-        ? ["started-by": "START", "as": node.syntax.asName?.literal.map(JSONValue.string) ?? .null]
-        : ["started-by": "RUN"]
+    if detached || Self.hearsItsProcess(node) {
+      properties["process"] = Self.startedByRun(
+        detached: detached, asName: node.syntax.asName?.literal)
     }
     guard
       let answer = await ask(

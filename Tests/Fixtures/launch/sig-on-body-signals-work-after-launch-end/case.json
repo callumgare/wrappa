@@ -1,10 +1,10 @@
 {
   "cites": [
     "docs/wrapp/variables-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running: when the launch ends by itself, a body that's running finishes, and the triggers still waiting are dropped",
-    "docs/wrapp/instructions/start.md § \"START\" - with a READY in its WITH, what follows waits for it",
+    "docs/wrapp/instructions/run.md § \"`RUN --detach`\" - with a READY in its WITH, what follows waits for it",
     "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - a STOP ends the process and lets the statement succeed"
   ],
-  "about": "The launch's last step ends while an ON body runs; the body, left to finish, still has its signals: its START is ready at the READY in its WITH, its RUN is ended by the STOP in its, and its last step runs; the launch succeeds, the started process stopped at its end.",
+  "about": "The launch's last step ends while an ON body runs; the body, left to finish, still has its signals: its RUN --detach is ready at the READY in its WITH, its RUN is ended by the STOP in its, and its last step runs; the launch succeeds, the started process stopped at its end.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "after": {"not-running": ["server-$RUN", "installer-$RUN"]}
